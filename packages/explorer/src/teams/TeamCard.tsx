@@ -9,7 +9,7 @@
 
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { teamErrorMessage, type TeamDetails, type TeamMember, type TeamRole } from '../data/teams';
-import { Button, PictureDisc, Select } from '@liveworkspace/ui';
+import { Button, PictureDisc, Select, Tooltip } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { initialsOf as personInitials } from '@liveworkspace/model-core/names';
 import { avatarFill } from '@liveworkspace/account-menu/initials';
@@ -53,7 +53,7 @@ export function TeamCard({
   const teams = useTeams();
   const { team } = details;
   const actions = useTeamActions({ details, reload, viewerId, onGone });
-  const { admin, rule, me } = actions;
+  const { admin, rule, me, isSelf, changeRole, askRemove, askLink, dialogs, homeRef } = actions;
   const [menuAnchor, setMenuAnchor] = useState<HTMLElement | null>(null);
 
   return (
@@ -73,7 +73,7 @@ export function TeamCard({
           {admin ? (
             <button
               type="button"
-              onClick={actions.askLink}
+              onClick={askLink}
               className="relative touch-target-y inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium text-brand-700 transition hover:bg-brand-50 dark:text-brand-300 dark:hover:bg-brand-500/10"
             >
               <LinkIcon size={12} />
@@ -81,19 +81,20 @@ export function TeamCard({
             </button>
           ) : null}
           {helpHref ? (
-            <a
-              href={helpHref}
-              target="_blank"
-              rel="noreferrer noopener"
-              aria-label="Help: team roles and invites"
-              title="Help"
-              className="relative touch-target-y inline-flex h-7 w-7 items-center justify-center rounded-md text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200"
-            >
-              ?
-            </a>
+            <Tooltip label={'Help'}>
+              <a
+                href={helpHref}
+                target="_blank"
+                rel="noreferrer noopener"
+                aria-label="Help: team roles and invites"
+                className="relative touch-target-y inline-flex h-7 w-7 items-center justify-center rounded-md text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+              >
+                ?
+              </a>
+            </Tooltip>
           ) : null}
           <EllipsisTriggerButton
-            ref={actions.homeRef}
+            ref={homeRef}
             label={`${team.name} options`}
             expanded={menuAnchor !== null}
             onClick={(e) => setMenuAnchor(menuAnchor ? null : e.currentTarget)}
@@ -137,7 +138,7 @@ export function TeamCard({
       ) : null}
       <ul className="divide-y divide-slate-100 dark:divide-slate-700/60">
         {orderMembers(details.members).map((m) => {
-          const self = actions.isSelf(m);
+          const self = isSelf(m);
           return (
             <TeamMemberRow
               key={m.id}
@@ -145,8 +146,8 @@ export function TeamCard({
               self={self}
               manage={admin}
               pinned={self && rule.onlyAdmin}
-              onRole={(role) => void actions.changeRole(m, role)}
-              onRemove={self ? undefined : () => actions.askRemove(m)}
+              onRole={(role) => void changeRole(m, role)}
+              onRemove={self ? undefined : () => askRemove(m)}
             />
           );
         })}
@@ -158,7 +159,7 @@ export function TeamCard({
       ) : null}
       {admin && teams.host ? <InviteFooter teamId={team.id} onInvited={reload} /> : null}
 
-      {actions.dialogs}
+      {dialogs}
     </div>
   );
 }
@@ -231,32 +232,40 @@ function TeamMemberRow({
           <option value="admin">Admin</option>
         </Select>
       ) : (
-        <span
-          className="flex items-center gap-1.5"
-          title={pinned ? 'The team’s only admin' : undefined}
-        >
-          {pinned ? (
-            <span className="text-[10px] text-slate-500 dark:text-slate-400">Only admin</span>
-          ) : null}
-          <RolePill role={m.role} />
-        </span>
+        <Tooltip label={pinned ? 'Only admin' : ''}>
+          <span className="flex items-center gap-1.5">
+            {pinned ? (
+              <span className="text-[10px] text-slate-500 dark:text-slate-400">Only admin</span>
+            ) : null}
+            <RolePill role={m.role} />
+          </span>
+        </Tooltip>
       )}
       {manage && onRemove ? (
-        <button
-          type="button"
-          onClick={onRemove}
-          aria-label={
+        <Tooltip
+          label={
             waiting
               ? `Withdraw invite to ${name}`
               : answered
                 ? `Remove ${name} from list`
                 : `Remove ${name}`
           }
-          title={waiting ? 'Withdraw Invite' : answered ? 'Remove from List' : 'Remove Member'}
-          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-slate-400 transition hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-700 dark:hover:text-rose-400"
         >
-          <CloseIcon size={12} />
-        </button>
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label={
+              waiting
+                ? `Withdraw invite to ${name}`
+                : answered
+                  ? `Remove ${name} from list`
+                  : `Remove ${name}`
+            }
+            className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded text-slate-400 transition hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-slate-700 dark:hover:text-rose-400"
+          >
+            <CloseIcon size={12} />
+          </button>
+        </Tooltip>
       ) : manage ? (
         <span aria-hidden className="w-6 shrink-0" />
       ) : null}

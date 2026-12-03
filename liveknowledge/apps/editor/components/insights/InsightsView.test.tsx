@@ -60,7 +60,13 @@ import { ContextBudgetError } from '@/lib/api/knowledge';
 import { track } from '@/lib/telemetry';
 import { goToBlock } from '@/lib/knowledge/go-to-block';
 import { closeAiSettings, useAiSettingsOpen } from '@/lib/knowledge-ask/ai-settings-open';
-import { ROLES, chromeValue, renderInEditor, type Role } from '@/components/ask/test-chrome';
+import {
+  ROLES,
+  chromeValue,
+  renderInEditor,
+  settleRead,
+  type Role,
+} from '@/components/ask/test-chrome';
 import { knowledgeSettingsStore } from '@/lib/knowledge-settings/knowledge-settings-store';
 import { resetKnowledgeViewTrail } from '@/lib/knowledge-ask/knowledge-view';
 import {
@@ -211,6 +217,9 @@ async function open(
 ) {
   window.history.replaceState(null, '', `/document/d1?view=insights&topic=${topic}`);
   const utils = renderInEditor(<InsightsView />, chromeValue(role, over));
+  // The read lands inside act, so the dashboard has subscribed to the settings store before a test changes it
+  // (test-chrome.tsx, settleRead).
+  await settleRead();
   await waitFor(() =>
     expect(screen.queryByRole('status', { name: 'Loading Insights' })).toBeNull(),
   );

@@ -45,7 +45,7 @@ function stub() {
     return { transform: s ? `matrix(1, 0, 0, 1, ${s.x}, ${s.y})` : 'none' } as CSSStyleDeclaration;
   });
   const cancel = vi.fn();
-  const animate = vi.fn();
+  const animate = vi.fn<(keyframes: Keyframe[], options?: KeyframeAnimationOptions) => void>();
   Object.assign(HTMLElement.prototype, {
     animate,
     getAnimations: () => [{ cancel }],
@@ -64,7 +64,7 @@ describe('useFlip', () => {
     layout.set('a', { x: 200, y: 0 }).set('b', { x: 0, y: 0 });
     rerender(<Pieces order="b,a" />);
     expect(animate).toHaveBeenCalledTimes(2);
-    expect(animate.mock.calls.map((c) => c[0][0].transform)).toEqual([
+    expect(animate.mock.calls.map((c) => c[0][0]?.transform)).toEqual([
       'translate(200px, 0px)',
       'translate(-200px, 0px)',
     ]);
@@ -76,7 +76,7 @@ describe('useFlip', () => {
     layout.set('a', { x: 0, y: 0 }).set('b', { x: 200, y: 0 });
     rerender(<Pieces order="a,b" />);
     expect(cancel).toHaveBeenCalled();
-    const from = animate.mock.calls.map((c) => c[0][0].transform);
+    const from = animate.mock.calls.map((c) => c[0][0]?.transform);
     expect(from).toEqual(['translate(100px, 0px)', 'translate(-100px, 0px)']);
   });
 });

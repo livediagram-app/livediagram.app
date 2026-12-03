@@ -35,8 +35,8 @@ function browser() {
       read,
       storage,
       now: () => Date.now(),
-      doc: doc as unknown as Document,
-      win: win as unknown as Window,
+      doc: doc,
+      win: win,
       channel: () => {
         const me = { listeners: new Set<(e: { data: unknown }) => void>() };
         channels.add(me);
@@ -152,7 +152,7 @@ describe('reading', () => {
       storage: null,
       channel: () => null,
       doc: doc as never,
-      win: doc as never,
+      win: doc,
     });
     const heard = vi.fn();
     const stop = watch.subscribe(heard, { readNow: true });
@@ -287,7 +287,7 @@ describe('only while someone is there', () => {
       },
       channel: () => null,
       doc: doc as never,
-      win: win as never,
+      win: win,
     });
     const stop = watch.subscribe(() => {}, { readNow: true });
     await settle();

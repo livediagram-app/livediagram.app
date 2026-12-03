@@ -2,7 +2,7 @@
 
 // Settings › Calls' data (liveworkspace/docs/specs/004-index/item-calls.md "Your Calls Space"): the Spaces a person may
 // choose, and each one's preview. Plain helpers and one hook, apart from the panel so a test reads them alone.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useInsertionEffect, useRef, useState } from 'react';
 import { CALL_SPACES_LISTED, type Item } from '@liveworkspace/index-client';
 import { PREVIEWS_PATH } from '@liveworkspace/sites/workspace-proxy';
 
@@ -119,10 +119,14 @@ export function useSpacePreviews(
   token: () => Promise<string | null>,
 ): { previews: ReadonlyMap<string, string>; watch: (id: string) => (el: Element | null) => void } {
   const [previews, setPreviews] = useState<ReadonlyMap<string, string>>(() => new Map());
+  // The latest items and token, for the loader and the observer, which outlive a render: kept in refs written as
+  // the render commits (an insertion effect runs before every other effect), never during it.
   const byId = useRef(new Map<string, Wanted>());
-  byId.current = new Map(items.map((item) => [item.id, item]));
   const tokenRef = useRef(token);
-  tokenRef.current = token;
+  useInsertionEffect(() => {
+    byId.current = new Map(items.map((item) => [item.id, item]));
+    tokenRef.current = token;
+  });
   const live = useRef<{
     loader: ReturnType<typeof previewLoader>;
     observer: IntersectionObserver | null;
@@ -131,10 +135,11 @@ export function useSpacePreviews(
   const cards = useRef(new Map<string, Element>());
   const watchers = useRef(new Map<string, (el: Element | null) => void>());
 
-  const see = (id: string) => {
+  // Reads refs alone, so it is one function for the panel's life and every effect below can name it.
+  const see = useCallback((id: string) => {
     const item = byId.current.get(id);
     if (item) live.current?.loader.want(item);
-  };
+  }, []);
 
   useEffect(() => {
     const loader = previewLoader(
@@ -164,9 +169,8 @@ export function useSpacePreviews(
       loader.stop();
       live.current = null;
     };
-    // Once for the panel's life: what it reads is kept in refs.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    // Once for the panel's life: what it reads is kept in refs, and `see` never changes.
+  }, [see]);
 
   // A Space shown again in a new version (its picture changed) is asked for again when next in view.
   const versions = items.map((item) => `${item.id}:${item.updatedAt}`).join(',');
@@ -179,30 +183,31 @@ export function useSpacePreviews(
         observer.observe(el);
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [versions]);
+  }, [versions, see]);
 
-  const watch = useCallback((id: string) => {
-    let ref = watchers.current.get(id);
-    if (!ref) {
-      ref = (el: Element | null) => {
-        const was = cards.current.get(id);
-        if (was && was !== el) {
-          live.current?.observer?.unobserve(was);
-          cards.current.delete(id);
-        }
-        if (!el) return;
-        cards.current.set(id, el);
-        const now = live.current;
-        if (!now) return;
-        if (now.observer) now.observer.observe(el);
-        else see(id);
-      };
-      watchers.current.set(id, ref);
-    }
-    return ref;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const watch = useCallback(
+    (id: string) => {
+      let ref = watchers.current.get(id);
+      if (!ref) {
+        ref = (el: Element | null) => {
+          const was = cards.current.get(id);
+          if (was && was !== el) {
+            live.current?.observer?.unobserve(was);
+            cards.current.delete(id);
+          }
+          if (!el) return;
+          cards.current.set(id, el);
+          const now = live.current;
+          if (!now) return;
+          if (now.observer) now.observer.observe(el);
+          else see(id);
+        };
+        watchers.current.set(id, ref);
+      }
+      return ref;
+    },
+    [see],
+  );
 
   return { previews, watch };
 }

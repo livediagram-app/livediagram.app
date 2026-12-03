@@ -139,9 +139,7 @@ describe('SettingsView on a phone', () => {
 
   it('keeps a desktop-only row visible but inert, with its note', () => {
     view({ isMobile: true, initialCategoryId: 'editor' });
-    const quickAdd = screen.getByRole('switch', {
-      name: 'Quick-Add on Hover',
-    }) as HTMLButtonElement;
+    const quickAdd = screen.getByRole<HTMLButtonElement>('switch', { name: 'Quick-Add on Hover' });
     expect(quickAdd.disabled).toBe(true);
     expect(screen.getByRole('note').textContent).toContain('Desktop only.');
   });

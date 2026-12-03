@@ -40,7 +40,7 @@ const listing = {
 
 function fakeApi() {
   const calls: { path: string; method: string; body?: unknown }[] = [];
-  const api: InboxApi = vi.fn(async (path, init) => {
+  const api: InboxApi = vi.fn<InboxApi>(async (path, init) => {
     calls.push({ path, method: init.method, body: init.body });
     if (init.method === 'GET') return new Response(JSON.stringify(listing), { status: 200 });
     return new Response(null, { status: 204 });
@@ -137,7 +137,7 @@ describe('createInboxActions', () => {
   // inbox-reading.md: a card's thread reads with its card's threads alone, and an agent's comment keeps its marks.
   it('reads a card’s thread with its card alone, marking an agent’s comment and its ask', async () => {
     const calls: string[] = [];
-    const api: InboxApi = vi.fn(async (path) => {
+    const api: InboxApi = vi.fn<InboxApi>(async (path) => {
       calls.push(path);
       return Response.json({
         threads: [
@@ -225,7 +225,7 @@ describe('createInboxActions', () => {
 
   it('reads, replies to and resolves a Sheet cell’s thread by its cell', async () => {
     const calls: { method: string; path: string; body?: unknown }[] = [];
-    const api: InboxApi = vi.fn(async (path, init) => {
+    const api: InboxApi = vi.fn<InboxApi>(async (path, init) => {
       calls.push({ path, method: init.method, body: init.body });
       if (init.method === 'GET') return new Response(JSON.stringify(cellListing), { status: 200 });
       return new Response(null, { status: 204 });

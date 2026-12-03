@@ -109,6 +109,7 @@ export function PortalMenu({
     return () => {
       const now = document.activeElement;
       const lost = now === null || now === document.body || !!menu?.contains(now);
+      // oxlint-disable-next-line react-hooks/exhaustive-deps -- the anchor as the menu closes, not as it opened: a latest-value ref
       const trigger = latestAnchor.current;
       if (lost && trigger?.isConnected) trigger.focus({ preventScroll: true });
     };

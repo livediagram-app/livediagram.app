@@ -158,6 +158,7 @@ export function ShareTourStage({ tour, helpHref }: { tour: ShareTour; helpHref?:
   );
   useLayoutEffect(() => {
     if (!target) {
+      // oxlint-disable-next-line react/set-state-in-effect -- the ring is measured off the DOM after layout; no step, no ring
       setBox(null);
       return;
     }

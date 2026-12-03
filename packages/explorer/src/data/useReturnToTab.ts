@@ -4,11 +4,13 @@
 // focus), at most once per `minGapMs`, so a list left open since yesterday reads itself again without a click. Both
 // events fire on one return; the gap folds them into one call.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 
 export function useReturnToTab(onReturn: () => void, minGapMs = 30_000, enabled = true): void {
   const latest = useRef(onReturn);
-  latest.current = onReturn;
+  useInsertionEffect(() => {
+    latest.current = onReturn;
+  });
   useEffect(() => {
     if (!enabled || typeof document === 'undefined') return;
     let last = Date.now();

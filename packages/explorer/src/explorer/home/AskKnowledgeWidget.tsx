@@ -25,6 +25,7 @@ import {
 } from './knowledge-host';
 import type { Look } from './RecentWidget';
 import { bodyHeight, rowsOf } from './rows';
+import { useChanged } from '../../ui/useChanged';
 
 const SEARCH_DELAY_MS = 250;
 
@@ -72,9 +73,9 @@ export default function AskKnowledgeWidget({
 
   // The knowledgebase itself (its name and address), from the index.
   const [kb, setKb] = useState<Read<Item>>({ state: 'loading' });
+  if (useChanged(client, kbId)) setKb({ state: 'loading' });
   useEffect(() => {
     let live = true;
-    setKb({ state: 'loading' });
     client.getItem(kbId).then(
       (r) =>
         live &&
@@ -93,10 +94,11 @@ export default function AskKnowledgeWidget({
 
   // Its pages, before a search.
   const [pages, setPages] = useState<Read<KnowledgePage[]>>({ state: 'loading' });
+  const pagesAnew = useChanged(host, kbId);
+  if (pagesAnew && host) setPages({ state: 'loading' });
   useEffect(() => {
     if (!host) return;
     const ctl = new AbortController();
-    setPages({ state: 'loading' });
     host.pages(kbId, ctl.signal).then(
       (value) => setPages({ state: 'ready', value }),
       (e: unknown) => {
@@ -108,15 +110,20 @@ export default function AskKnowledgeWidget({
 
   // The search: a quarter second after the last key, the one before cancelled.
   const [query, setQuery] = useState('');
-  const [hits, setHits] = useState<Read<KnowledgeHit[]> | null>(null);
+  const [searched, setHits] = useState<Read<KnowledgeHit[]> | null>(null);
   const trimmed = query.trim();
+  const searching = Boolean(host) && trimmed !== '';
+  // A new query keeps the hits on show while it reads (Loading only before any); a cleared field (or no host) drops
+  // them, so the next search starts from Loading.
+  if (useChanged(host, kbId, trimmed)) {
+    if (!searching) {
+      if (searched) setHits(null);
+    } else if (searched?.state !== 'ready') setHits({ state: 'loading' });
+  }
+  const hits = searching ? searched : null;
   useEffect(() => {
-    if (!host || trimmed === '') {
-      setHits(null);
-      return;
-    }
+    if (!host || trimmed === '') return;
     const ctl = new AbortController();
-    setHits((had) => (had?.state === 'ready' ? had : { state: 'loading' }));
     const timer = setTimeout(() => {
       host.search(kbId, trimmed, ctl.signal).then(
         (value) => setHits({ state: 'ready', value: onePerPage(value) }),

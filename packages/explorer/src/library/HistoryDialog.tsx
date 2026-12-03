@@ -67,7 +67,6 @@ export function HistoryDialog({
   });
   const read = useCallback(
     (cursor: string | null, signal?: AbortSignal) => {
-      setState((s) => ({ ...s, loading: true, failed: false }));
       client
         .itemHistory(item.id, { limit: HISTORY_PAGE, ...(cursor ? { cursor } : {}) }, { signal })
         .then(
@@ -85,6 +84,11 @@ export function HistoryDialog({
     },
     [client, item.id],
   );
+  // Try Again and Load More show loading as they ask; the first read opens on it.
+  const again = (cursor: string | null) => {
+    setState((s) => ({ ...s, loading: true, failed: false }));
+    read(cursor);
+  };
   useEffect(() => {
     const controller = new AbortController();
     read(null, controller.signal);
@@ -118,7 +122,7 @@ export function HistoryDialog({
           Couldn’t load its history
         </p>
         <p className={`-mt-2 text-xs ${MUTED}`}>Check your connection, then try again.</p>
-        <button type="button" onClick={() => read(null)} className={BUTTON}>
+        <button type="button" onClick={() => again(null)} className={BUTTON}>
           Try again
         </button>
       </div>
@@ -170,7 +174,7 @@ export function HistoryDialog({
             <Button
               variant="none"
               busy={state.loading}
-              onClick={() => read(state.cursor)}
+              onClick={() => again(state.cursor)}
               className={BUTTON}
             >
               {state.loading ? 'Loading…' : state.failed ? 'Try again' : 'Show older events'}

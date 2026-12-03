@@ -1,6 +1,6 @@
 'use client';
 
-import { forwardRef, useEffect, type HTMLAttributes, type ReactNode } from 'react';
+import { forwardRef, useEffect, useEffectEvent, type HTMLAttributes, type ReactNode } from 'react';
 import { Portal, SheetHandle, useSheetDrag, safeInset } from '@liveworkspace/ui';
 
 // A menu as a bottom sheet on a phone (docs/specs/007-editor/editor-app.md "Menus are bottom sheets on
@@ -27,9 +27,10 @@ export const BottomSheet = forwardRef<HTMLDivElement, BottomSheetProps>(function
 ) {
   const sheet = useSheetDrag(onClose);
   const { dismiss } = sheet;
+  // Slides out once, when closing turns on: the latest dismiss, never a reason to run again.
+  const slideOut = useEffectEvent(dismiss);
   useEffect(() => {
-    if (closing) dismiss();
-    // oxlint-disable-next-line react/exhaustive-deps -- slides out once, when closing turns on
+    if (closing) slideOut();
   }, [closing]);
   return (
     <Portal>

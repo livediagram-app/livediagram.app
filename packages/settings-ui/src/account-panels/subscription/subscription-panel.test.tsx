@@ -177,10 +177,10 @@ describe('the Subscription category', () => {
   it('mounts its own read where the page has none: one for all three cells', async () => {
     const { fetcher, calls } = serviceFetch();
     const seen: string[] = [];
-    vi.stubGlobal('fetch', ((input: RequestInfo | URL, init?: RequestInit) => {
-      seen.push(String(input));
+    vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
+      seen.push(input instanceof Request ? input.url : String(input));
       return fetcher(input, init);
-    }) as typeof fetch);
+    });
     render(
       <SubscriptionScope
         access={{ getToken: tokenOf('tok'), origin: () => 'https://www.liveworkspace.app' }}
@@ -447,9 +447,9 @@ describe('Settings › Subscription, your teams', () => {
     fireEvent.click(within(garden).getByRole('button', { name: 'Upgrade Team: Garden Club' }));
     const dialog = screen.getByRole('dialog', { name: 'One Upgrade, Every App' });
     await waitFor(() =>
-      expect(
-        (within(dialog).getByRole('combobox', { name: 'Team' }) as HTMLSelectElement).value,
-      ).toBe('team_garden'),
+      expect(within(dialog).getByRole<HTMLSelectElement>('combobox', { name: 'Team' }).value).toBe(
+        'team_garden',
+      ),
     );
   });
 
@@ -666,7 +666,7 @@ describe('Settings › Subscription, Show Usage For (Work Tracker 1553)', () => 
       }),
     });
     await ready(tier);
-    const select = within(usage).getByLabelText('Show Usage For') as HTMLSelectElement;
+    const select = within(usage).getByLabelText<HTMLSelectElement>('Show Usage For');
     expect([...select.options].map((option) => option.textContent)).toEqual([
       'Personal Library',
       'North',

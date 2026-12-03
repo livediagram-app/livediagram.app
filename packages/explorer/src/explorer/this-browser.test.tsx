@@ -25,6 +25,7 @@ import type { ExplorerView } from '../views';
 import { Explorer } from './Explorer';
 import type { ThisBrowserHost } from './ThisBrowser';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import { hintOf } from '../test/hint';
 
 const local = (n: number, extra: Partial<ThisBrowserItem> = {}): ThisBrowserItem => ({
   id: `local-${n}`,
@@ -216,7 +217,7 @@ describe('Offline in the Explorer', () => {
     const when = await screen.findByText('Changed 3 hours ago');
     expect(when.tagName).toBe('TIME');
     expect(when.getAttribute('dateTime')).toBe(new Date(at).toISOString());
-    expect(when.getAttribute('title')).toBe(
+    expect(await hintOf(when)).toBe(
       new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(at),
     );
   });

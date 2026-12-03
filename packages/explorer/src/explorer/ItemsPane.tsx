@@ -6,7 +6,7 @@
 // own grouped page, neither with the layout toggle; New Folder only where folders live.
 
 import { MoreFailed } from './MoreFailed';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { App, Folder } from '@liveworkspace/index-client';
 import { folderPath, type FolderStore } from '../data/useFolders';
 import { useItemList } from '../data/useItemList';
@@ -61,7 +61,8 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   useEffect(() => {
     if (mode === 'details') void DetailsView.preload();
   }, [mode]);
-  const sharedMeta = useRef(new Map<string, SharedMeta>());
+  // What the shared list learns of each item as it loads: one map for the pane's life.
+  const [sharedMeta] = useState(() => new Map<string, SharedMeta>());
   // The lens the address carries (the field writes it at most every 250 ms): parsed once per change.
   const lensKind = lensViewOf(view.kind);
   const lensContext = useLensContext();
@@ -73,8 +74,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   // render keeps the same list.
   const viewKey = explorerPath(withLens(view, ''));
   const list = useMemo(
-    () => viewList(client, view, app, filter, sharedMeta.current, listLens),
-    [client, viewKey, app, filter, listLens],
+    () => viewList(client, view, app, filter, sharedMeta, listLens),
+    // oxlint-disable-next-line react/exhaustive-deps -- `view` is read through `viewKey`: a host may build a new view object each render
+    [client, viewKey, app, filter, listLens, sharedMeta],
   );
   const state = useItemList({
     key: list?.key ?? 'none',
@@ -99,6 +101,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     }
     if (view.kind === 'team') return folders.childrenOf(view.folderId ?? null, view.id);
     return NO_FOLDERS;
+    // oxlint-disable-next-line react/exhaustive-deps -- `view` is read through `viewKey`, as above
   }, [viewKey, folders, lensOn]);
 
   const { title, crumbs } = heading(view, ctx);
@@ -169,7 +172,8 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   // A space's root (a team's, My Work's) counts for its Files tab.
   const spaceRoot = teamRoot || view.kind === 'all';
   const whole = spaceRoot && !lensOn && !state.loading && !state.error && !state.hasMore;
-  const counted = useRef<{
+  // The counts of the last whole listing of this place, kept while a later read loads.
+  const [counted, setCounted] = useState<{
     key: string;
     kinds: ReturnType<typeof kindCounts>;
     total: number;
@@ -177,18 +181,18 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   } | null>(null);
   if (
     whole &&
-    (counted.current?.key !== viewKey ||
-      counted.current.total !== state.items.length ||
-      counted.current.folders !== folderRows.length)
+    (counted?.key !== viewKey ||
+      counted.total !== state.items.length ||
+      counted.folders !== folderRows.length)
   ) {
-    counted.current = {
+    setCounted({
       key: viewKey,
       kinds: kindCounts(state.items),
       total: state.items.length,
       folders: folderRows.length,
-    };
+    });
   }
-  const libraryCounts = counted.current?.key === viewKey ? counted.current : null;
+  const libraryCounts = counted?.key === viewKey ? counted : null;
   // The Library tab counts what its root lists: the items and the folders beside them (Work Tracker 1504), so a
   // library of folders alone never reads 0. The kind chips count items only, as they filter items.
   const libraryTabCount = libraryCounts ? libraryCounts.total + libraryCounts.folders : null;
@@ -413,6 +417,7 @@ function useListLens(
   return useMemo(() => {
     if (!parsed || lensKind === null) return null;
     const subtree = folderId ? subtreeOf(folders, folderId) : undefined;
+    // oxlint-disable-next-line react/purity -- the lens takes the clock as it is built, when its inputs change; a ticking clock would rebuild it on every tick
     return makeListLens(parsed.lens, lensKind, viewerId, Date.now(), subtree);
   }, [parsed, lensKind, folderId, folders, viewerId]);
 }

@@ -15,23 +15,13 @@ export const PHONE_SECTION = 'Phone';
 const MailGlyph = lucideGlyph(lucideMail, 16);
 
 // A phone, not a handset: these arrive on the person's phone as notifications, not calls.
-function PhoneGlyph() {
-  return (
-    <svg
-      viewBox="0 0 16 16"
-      width={16}
-      height={16}
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.4}
-      strokeLinecap="round"
-      aria-hidden
-    >
-      <rect x="4.25" y="1.5" width="7.5" height="13" rx="1.75" />
-      <path d="M7.25 12.25h1.5" />
-    </svg>
-  );
-}
+const PhoneGlyph = lucideGlyph(
+  [
+    { t: 'rect', x: 6.375, y: 2.25, w: 11.25, h: 19.5, rx: 2.625 },
+    { t: 'path', d: 'M10.875 18.375h2.25' },
+  ],
+  16,
+);
 
 /** The channel mark for a row in `section`, or null for any other section. */
 export function channelGlyph(section: string | undefined): ReactNode {

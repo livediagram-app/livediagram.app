@@ -196,7 +196,7 @@ describe("the Library's hosts over an app's API", () => {
       'fetch',
       vi.fn(async (url: string, init: RequestInit = {}) => {
         calls.push([url, init]);
-        if (init.method === 'PUT' && String(init.body).includes('"name"'))
+        if (init.method === 'PUT' && typeof init.body === 'string' && init.body.includes('"name"'))
           return json({ error: 'shape_library_name_taken' }, 409);
         return json({ library: {} });
       }),
@@ -217,7 +217,7 @@ describe("the Library's hosts over an app's API", () => {
     await host.removeShape(library, library.items[0]!);
     const [url, init] = calls[1]!;
     expect(url).toMatch(/\/api\/shape-libraries\/L1$/);
-    expect(JSON.parse(String(init.body))).toEqual({
+    expect(JSON.parse(typeof init.body === 'string' ? init.body : '')).toEqual({
       items: [{ id: 's2', title: 'B', elements: [2] }],
     });
   });

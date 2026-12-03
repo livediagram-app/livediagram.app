@@ -69,17 +69,15 @@ export function Pane({
     section.kind === 'offline',
   );
   const tab = library && tabs.includes(library) ? library : tabs[0]!;
-  const newFolder =
-    space && !inLibrary
-      ? () =>
-          void folders
-            .create({
-              name: 'New Folder',
-              parentId: here,
-              teamId: section.kind === 'team' ? section.id : null,
-            })
-            .then((f) => f && pendingRename.current?.(f.id))
-      : undefined;
+  const canNewFolder = space && !inLibrary;
+  const newFolder = () =>
+    void folders
+      .create({
+        name: 'New Folder',
+        parentId: here,
+        teamId: section.kind === 'team' ? section.id : null,
+      })
+      .then((f) => f && pendingRename.current?.(f.id));
   const body =
     section.kind === 'home' ? (
       <HomeSection currentId={currentId} onOpenExplorer={onOpenExplorer} />
@@ -120,7 +118,7 @@ export function Pane({
         <h3 className="mr-1 min-w-[5rem] flex-1 text-[15px] font-semibold leading-5 text-balance break-words text-slate-900 dark:text-slate-50">
           {title}
         </h3>
-        {newFolder ? (
+        {canNewFolder ? (
           <HeaderIconButton label={here ? 'New Subfolder' : 'New Folder'} onClick={newFolder}>
             <NewFolderIcon />
           </HeaderIconButton>

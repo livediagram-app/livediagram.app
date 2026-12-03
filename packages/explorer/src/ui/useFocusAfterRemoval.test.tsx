@@ -1,5 +1,5 @@
 import { act, render, screen } from '@testing-library/react';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { describe, expect, it } from 'vitest';
 import { rowKeyOf, rowKeys, useFocusAfterRemoval } from './useFocusAfterRemoval';
 
@@ -47,8 +47,10 @@ let hide!: (id: string) => void;
 function Harness({ initial }: { initial: string[] }) {
   const [items, setItems] = useState(() => initial.map((id) => ({ id })));
   const [hidden, setHidden] = useState<string[]>([]);
-  remove = (id) => setItems((now) => now.filter((i) => i.id !== id));
-  hide = (id) => setHidden((now) => [...now, id]);
+  useEffect(() => {
+    remove = (id) => setItems((now) => now.filter((i) => i.id !== id));
+    hide = (id) => setHidden((now) => [...now, id]);
+  });
   return <List folders={[{ id: 'f1' }]} items={items} shown={(id) => !hidden.includes(id)} />;
 }
 

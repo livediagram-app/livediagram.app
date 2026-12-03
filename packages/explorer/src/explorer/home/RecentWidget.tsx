@@ -8,7 +8,7 @@
 
 import { memo, useEffect, useLayoutEffect, useMemo, useState, type ReactNode } from 'react';
 import { BRAND_APPS, BrandMark } from '@liveworkspace/brand';
-import { CountBadge } from '@liveworkspace/ui';
+import { CountBadge, Tooltip } from '@liveworkspace/ui';
 import type { App } from '@liveworkspace/index-client';
 import type { ShownItem } from '../../data/overlay';
 import type { ThisBrowserItem } from '../../this-browser';
@@ -37,6 +37,7 @@ import {
   useHomeItem,
   type LiveInfo,
 } from './HomeItem';
+import { useBrowserValue } from '../../ui/useChanged';
 
 type Candidate = ShownItem | ThisBrowserItem;
 const isIndexItem = (item: Candidate): item is ShownItem => 'app' in item;
@@ -45,6 +46,7 @@ const isIndexItem = (item: Candidate): item is ShownItem => 'app' in item;
 const TAIL_MIN = 200;
 
 export const RECENT_APP_KEY = 'liveworkspace:explorer-home-recent-app';
+const readRecentApp = () => readStored(RECENT_APP_KEY);
 // A card's height and the gaps, for whole rows: the grid's rows are this tall.
 const CARD_H = 184;
 const CARD_MIN_W = 188;
@@ -115,11 +117,10 @@ export function RecentWidget({
   className?: string;
 }) {
   const { app: hostApp, navigate } = useExplorer();
-  const [chosen, setChosen] = useState<App | 'all'>('all');
-  useEffect(() => {
-    const saved = readStored(RECENT_APP_KEY);
-    if (saved && saved in BRAND_APPS) setChosen(saved as App);
-  }, []);
+  // The chip this browser chose last, read once the page is in the browser; one picked here wins.
+  const saved = useBrowserValue(readRecentApp, null);
+  const [picked, setChosen] = useState<App | 'all' | null>(null);
+  const chosen = picked ?? (saved && saved in BRAND_APPS ? (saved as App) : 'all');
   const counts = useMemo(() => {
     const out = new Map<App, number>();
     for (const a of recent) {
@@ -280,19 +281,20 @@ function AppChips({
         const name = siteOf(app).name;
         const n = counts.get(app)!;
         return (
-          <button
-            key={app}
-            type="button"
-            aria-pressed={value === app}
-            aria-label={`${name}, ${n}`}
-            title={compact ? name : undefined}
-            onClick={() => onChange(app)}
-            className={chip(value === app)}
-          >
-            <BrandMark app={app} className="size-4" />
-            {compact ? null : <Logotype app={app} />}
-            <Count n={n} on={value === app} />
-          </button>
+          <Tooltip label={compact ? name : ''}>
+            <button
+              key={app}
+              type="button"
+              aria-pressed={value === app}
+              aria-label={`${name}, ${n}`}
+              onClick={() => onChange(app)}
+              className={chip(value === app)}
+            >
+              <BrandMark app={app} className="size-4" />
+              {compact ? null : <Logotype app={app} />}
+              <Count n={n} on={value === app} />
+            </button>
+          </Tooltip>
         );
       })}
     </div>

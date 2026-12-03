@@ -17,6 +17,7 @@ import { TOOLBAR_CONTROL } from '../../ui/classes';
 import { CaretDownIcon, CheckIcon, SortIcon } from '../../ui/icons';
 import { siteOf } from '../../words';
 import { LIBRARY_SORTS, type LibrarySort } from './library';
+import { Tooltip } from '@liveworkspace/ui';
 
 export function KindChips({
   counts,
@@ -132,27 +133,28 @@ function SortSheetButton({
   const changed = sort !== LIBRARY_SORTS[0]!.id;
   return (
     <>
-      <button
-        type="button"
-        aria-haspopup="dialog"
-        aria-expanded={open}
-        aria-label={`Sort: ${label}`}
-        title={`Sort: ${label}`}
-        data-sort-button={sort}
-        onPointerDown={() => void preloadChoiceSheet()}
-        onFocus={() => void preloadChoiceSheet()}
-        onClick={() => setOpen(true)}
-        className={`${TOOLBAR_CONTROL} w-9 shrink-0`}
-      >
-        <SortIcon />
-        {changed ? (
-          <span
-            aria-hidden
-            data-sort-dot=""
-            className="absolute right-1 top-1 size-2 rounded-full bg-brand-600 ring-2 ring-white dark:bg-brand-400 dark:ring-slate-800"
-          />
-        ) : null}
-      </button>
+      <Tooltip label={`Sort: ${label}`}>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded={open}
+          aria-label={`Sort: ${label}`}
+          data-sort-button={sort}
+          onPointerDown={() => void preloadChoiceSheet()}
+          onFocus={() => void preloadChoiceSheet()}
+          onClick={() => setOpen(true)}
+          className={`${TOOLBAR_CONTROL} w-9 shrink-0`}
+        >
+          <SortIcon />
+          {changed ? (
+            <span
+              aria-hidden
+              data-sort-dot=""
+              className="absolute right-1 top-1 size-2 rounded-full bg-brand-600 ring-2 ring-white dark:bg-brand-400 dark:ring-slate-800"
+            />
+          ) : null}
+        </button>
+      </Tooltip>
       <LazyChoiceSheet
         open={open}
         title="Sort by"

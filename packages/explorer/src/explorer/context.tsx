@@ -9,6 +9,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useInsertionEffect,
   useMemo,
   useRef,
   useState,
@@ -223,7 +224,6 @@ function DefaultLink({
   className,
   children,
   onClick,
-  title,
   'aria-label': ariaLabel,
   'aria-describedby': describedBy,
 }: LinkProps) {
@@ -232,7 +232,6 @@ function DefaultLink({
       href={href}
       className={className}
       onClick={onClick}
-      title={title}
       aria-label={ariaLabel}
       aria-describedby={describedBy}
     >
@@ -400,7 +399,9 @@ export function ExplorerProvider({
   const viewHref = useCallback((v: ExplorerView) => explorerPath(v, basePath), [basePath]);
   // Read when moving, so `navigate` stays the same function across lens writes.
   const viewRef = useRef(view);
-  viewRef.current = view;
+  useInsertionEffect(() => {
+    viewRef.current = view;
+  });
   const navigate = useCallback(
     (v: ExplorerView, options?: NavigateOptions) => {
       const to = carryLens(viewRef.current, v);

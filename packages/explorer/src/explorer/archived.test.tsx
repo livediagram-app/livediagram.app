@@ -318,8 +318,8 @@ describe('Search', () => {
     const { onNavigate } = page(index, { kind: 'search', q: 'Item' });
     await waitFor(() => expect(document.querySelector('[data-item-card="item-2"]')).toBeTruthy());
     const card = document.querySelector('[data-item-card="item-2"]') as HTMLElement;
-    expect(within(card).queryByTitle('Plans')).toBeNull();
-    fireEvent.click(within(card).getByTitle('Archived'));
+    expect(within(card).queryByRole('button', { name: 'Plans' })).toBeNull();
+    fireEvent.click(within(card).getByRole('button', { name: 'Archived' }));
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'archived' }, '/explorer/archived');
   });
 

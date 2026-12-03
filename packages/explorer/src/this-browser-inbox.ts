@@ -70,7 +70,7 @@ export function readInboxSnapshot(
   app: App,
   store: Storage | null = storage(),
 ): InboxSnapshot | null {
-  let raw: string | null = null;
+  let raw: string | null;
   try {
     raw = store?.getItem(inboxSnapshotKey(app)) ?? null;
   } catch {

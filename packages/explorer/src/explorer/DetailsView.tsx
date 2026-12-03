@@ -225,7 +225,6 @@ export function DetailsView({
               <button
                 type="button"
                 data-sort-column={c.id}
-                title={`Sort by ${c.label}`}
                 onClick={() => sortBy(c.id)}
                 className={`group/sort -mx-1.5 inline-flex min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 transition hover:bg-slate-200/60 hover:text-slate-900 dark:hover:bg-slate-700/60 dark:hover:text-white ${
                   c.align === 'end' ? 'flex-row-reverse' : ''
@@ -382,8 +381,8 @@ const DetailsRow = memo(function DetailsRow({
     if (prefetched.current || !prefetchThumbnail) return;
     prefetched.current = true;
     prefetchThumbnail(item);
-    // Once per row.
-  }, [prefetchThumbnail]);
+    // Once per row: `prefetched` holds it to the first item seen.
+  }, [prefetchThumbnail, item]);
   const card = preview.spot ? renderThumbnail?.(item, 'card') : null;
   const kind = typeLabel(item, kindWords(item.app).one);
   const onContextMenu = useCallback(

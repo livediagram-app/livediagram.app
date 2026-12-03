@@ -27,9 +27,10 @@ describe('useOpenItem', () => {
     const a = makeItem(1);
     const b = makeItem(2);
     const index = createFakeIndex({ items: [a, b] });
-    const { result, rerender } = renderHook(({ id }) => useOpenItem(index.client, id), {
-      initialProps: { id: a.id as string | null },
-    });
+    const { result, rerender } = renderHook<ReturnType<typeof useOpenItem>, { id: string | null }>(
+      ({ id }) => useOpenItem(index.client, id),
+      { initialProps: { id: a.id } },
+    );
     await waitFor(() => expect(result.current?.id).toBe(a.id));
     rerender({ id: b.id });
     expect(result.current).toBeNull();

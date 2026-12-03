@@ -18,7 +18,7 @@ function deferredHost() {
       pending.push({ path, resolve: resolve as (r: SettingsApiResult<unknown>) => void });
     });
   const wrapper = ({ children }: { children: ReactNode }) => (
-    <AccountPanelsProvider host={{ request: request as never }}>{children}</AccountPanelsProvider>
+    <AccountPanelsProvider host={{ request: request }}>{children}</AccountPanelsProvider>
   );
   return { pending, wrapper };
 }

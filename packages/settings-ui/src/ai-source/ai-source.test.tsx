@@ -236,7 +236,9 @@ describe('the line', () => {
     // A blur closes it after the hint's grace.
     const leave = () => {
       act(() => button()!.blur());
-      act(() => vi.advanceTimersByTime(2000));
+      act(() => {
+        vi.advanceTimersByTime(2000);
+      });
     };
     // Keyboard focus (jsdom counts every focus as keyboard) shows it.
     act(() => button()!.focus());

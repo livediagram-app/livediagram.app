@@ -2,6 +2,7 @@
 // within a budget, and the DOM must hold a screenful, not the list.
 
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { useEffect } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { cpuBudgetMs, cpuMsOf, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
 import { createItemOverlay } from '../data/overlay';
@@ -46,7 +47,10 @@ function Harness({ layout, raw }: { layout: 'list' | 'card' | 'details'; raw: It
 
 let overlayRef: ReturnType<typeof createItemOverlay> | null = null;
 function Grab() {
-  overlayRef = useExplorer().overlay;
+  const { overlay } = useExplorer();
+  useEffect(() => {
+    overlayRef = overlay;
+  });
   return null;
 }
 
@@ -115,7 +119,7 @@ describe('2,000 items', () => {
         ...style,
         gridTemplateColumns: '300px 300px 300px',
         rowGap: '16px',
-      } as CSSStyleDeclaration;
+      };
     });
     const rectSpy = vi
       .spyOn(HTMLElement.prototype, 'getBoundingClientRect')

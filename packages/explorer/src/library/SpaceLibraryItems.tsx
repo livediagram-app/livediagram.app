@@ -6,7 +6,7 @@
 // editor's Library palette. One read on arrival.
 
 import { useEffect, useMemo, useState } from 'react';
-import { ConfirmDialog, EmptyState } from '@liveworkspace/ui';
+import { ConfirmDialog, EmptyState, Tooltip } from '@liveworkspace/ui';
 import { ShapesIcon } from '../ui/library-icons';
 import { TILE_GRID } from '../ui/classes';
 import { isAbort } from '../data/errors';
@@ -210,12 +210,9 @@ function ItemTile({
           onDone={() => setRenaming(false)}
         />
       ) : (
-        <p
-          className="truncate text-xs font-medium text-slate-700 dark:text-slate-200"
-          title={title}
-        >
-          {title}
-        </p>
+        <Tooltip label={title}>
+          <p className="truncate text-xs font-medium text-slate-700 dark:text-slate-200">{title}</p>
+        </Tooltip>
       )}
       {canTidy && !renaming ? (
         <div className="flex flex-wrap gap-1">

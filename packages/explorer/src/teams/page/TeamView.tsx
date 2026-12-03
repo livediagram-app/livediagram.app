@@ -150,6 +150,7 @@ function TeamHeader({
 }) {
   const phone = useIsPhone();
   const { team } = details;
+  const { homeRef } = actions;
   const tier = useTeamTier(team.id);
   const toast = useToast();
   const link = details.inviteLink ?? null;
@@ -247,7 +248,7 @@ function TeamHeader({
           </button>
         ) : null}
         {menu.length > 0 ? (
-          <span ref={(el) => void (actions.homeRef.current = el?.querySelector('button') ?? null)}>
+          <span ref={(el) => void (homeRef.current = el?.querySelector('button') ?? null)}>
             <RowMenu label={`${team.name} options`} rows={menu} />
           </span>
         ) : null}
@@ -328,8 +329,7 @@ function PeopleTab({
   const counts = useMemo(() => peopleCounts(details.members), [details.members]);
   const { joined, waiting } = useMemo(
     () => shownPeople(details.members, filter, query, actions.isSelf),
-    // isSelf reads the team and the viewer, both in details.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    // oxlint-disable-next-line react/exhaustive-deps -- isSelf reads the team and the viewer, both in details; it is a new function each render
     [details, filter, query],
   );
   const nothing = joined.length === 0 && waiting.length === 0;

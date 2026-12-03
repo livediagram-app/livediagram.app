@@ -229,7 +229,7 @@ describe('expansion', () => {
     expect(JSON.parse(localStorage.getItem('test-key-two')!)).toEqual(['library']);
     // And a toggle there starts from what is kept too.
     frame.toggle('team:A');
-    expect(new Set(JSON.parse(localStorage.getItem('test-key-two')!))).toEqual(
+    expect(new Set(JSON.parse(localStorage.getItem('test-key-two')!) as string[])).toEqual(
       new Set(['library', 'team:A']),
     );
   });

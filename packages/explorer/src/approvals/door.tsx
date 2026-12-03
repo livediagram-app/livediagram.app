@@ -11,12 +11,14 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useInsertionEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react';
 import type { Approval, IndexClient, ShareAccess } from '@liveworkspace/index-client';
+import { useChanged } from '../ui/useChanged';
 
 /** How often a tab coming back into view reads the approval again, at most. */
 export const APPROVAL_REFRESH_MS = 30_000;
@@ -105,7 +107,9 @@ export function useEditorApprovalDoor(input: {
   const { accountId, itemId, teamId, shareCode, client, noun } = input;
   const wholeEditor = input.level === 'edit' && !input.isStructureReadOnly;
   const live = useRef(input);
-  live.current = input;
+  useInsertionEffect(() => {
+    live.current = input;
+  });
   const hasSnapshots = input.snapshots !== null;
   const loadTeamPeople = useCallback(async (): Promise<ApprovalTeamPerson[]> => {
     const { accountId: me, teamId: team, teamMembers } = live.current;
@@ -170,6 +174,13 @@ export function ApprovalDoorProvider({
   const itemId = door?.itemId;
   const code = door?.share?.code ?? null;
 
+  // Another item (or client): its approval is unknown until read.
+  if (useChanged(client, itemId)) {
+    setApproval(null);
+    setLoaded(false);
+    setFailed(false);
+  }
+
   const read = useCallback(() => {
     if (!client || !itemId) return;
     reading.current?.abort();
@@ -192,9 +203,6 @@ export function ApprovalDoorProvider({
   }, [client, itemId, code]);
 
   useEffect(() => {
-    setApproval(null);
-    setLoaded(false);
-    setFailed(false);
     if (!client || !itemId) return;
     read();
     const onVisible = () => {

@@ -63,7 +63,7 @@ export function useOtherApps({
         // Aborted, or refused: the plain empty state stands.
       });
     return () => controller.abort();
-    // `list` is read through `key`.
+    // oxlint-disable-next-line react/exhaustive-deps -- `list` is built each render and read through `key`
   }, [key, app]);
 
   return answer && answer.key === key ? answer.value : null;

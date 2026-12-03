@@ -11,6 +11,7 @@ import {
   Suspense,
   useCallback,
   useContext,
+  useInsertionEffect,
   useMemo,
   useRef,
   useState,
@@ -79,7 +80,9 @@ export function PinsProvider({
   const pending = useRef(0);
   const asked = useRef(false);
   const stateRef = useRef(state);
-  stateRef.current = state;
+  useInsertionEffect(() => {
+    stateRef.current = state;
+  });
 
   const seed = useCallback((pins: readonly Item[]) => {
     if (pending.current > 0) return;

@@ -9,7 +9,7 @@
 // A person the index keeps no read state for (a guest: the answer has no `read`) still has this page's marks, for
 // this visit alone.
 
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import type { InboxReadState, IndexClient } from '@liveworkspace/index-client';
 import { INBOX_READ_BATCH_MAX } from '@liveworkspace/index-client';
 
@@ -55,15 +55,13 @@ export function useInboxReadMarks(
   const [marks, setMarks] = useState<Marks>(NO_MARKS);
   // Marks by when they were made, and when the last of them was kept (or failed): a read that started after every
   // mark was kept holds them all.
-  const made = useRef(0);
-  const settled = useRef(0);
-  const inFlight = useRef(0);
+  const [sent, setSent] = useState({ made: 0, settled: 0, inFlight: 0 });
   const [heldFrom, setHeldFrom] = useState(0);
   // A newer read than every kept mark: its answer is the truth, and this page's marks go.
   if (
-    inFlight.current === 0 &&
-    made.current > 0 &&
-    readStarted > settled.current &&
+    sent.inFlight === 0 &&
+    sent.made > 0 &&
+    readStarted > sent.settled &&
     heldFrom !== readStarted
   ) {
     setHeldFrom(readStarted);
@@ -72,15 +70,15 @@ export function useInboxReadMarks(
 
   const send = useCallback(
     (change: Parameters<IndexClient['markInbox']>[0]) => {
-      made.current = Date.now();
+      const made = Date.now();
+      setSent((was) => ({ ...was, made, inFlight: was.inFlight + (keeps ? 1 : 0) }));
       if (!keeps) return;
-      inFlight.current++;
       void client
         .markInbox(change)
         .catch((e: unknown) => console.warn('[explorer] inbox-read-failed', e))
         .finally(() => {
-          inFlight.current--;
-          settled.current = Date.now();
+          const settled = Date.now();
+          setSent((was) => ({ ...was, settled, inFlight: was.inFlight - 1 }));
         });
     },
     [client, keeps],

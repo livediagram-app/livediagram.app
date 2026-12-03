@@ -98,7 +98,7 @@ describe('Home’s hero', () => {
       level: 1,
       name: /^Good (morning|afternoon|evening), what are you planning today\?$/,
     });
-    expect(screen.getByRole('region', { name: heading.textContent! })).toBeTruthy();
+    expect(screen.getByRole('region', { name: heading.textContent })).toBeTruthy();
     expect(
       screen.getByText('Jump back into what you use most, or start something new.'),
     ).toBeTruthy();

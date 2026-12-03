@@ -5,7 +5,15 @@
 // overlay is laid over the pins and Live Now's items as over every list, so a rename or a Trash here shows at once.
 // Coming back to the tab reads again quietly (Live Now is about now), keeping what is on screen until the answer lands.
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useInsertionEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type { HomeDash, LiveNowItem } from '@liveworkspace/index-client';
 import { readDashForHome } from '../../data/homeReads';
 import { isAbort } from '../../data/errors';
@@ -39,7 +47,9 @@ export function useHomeDash(enabled = true): HomeDashState {
   const key = base;
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const overlayRef = useRef(overlay);
-  overlayRef.current = overlay;
+  useInsertionEffect(() => {
+    overlayRef.current = overlay;
+  });
 
   useEffect(() => {
     if (!enabled) return;
@@ -70,7 +80,7 @@ export function useHomeDash(enabled = true): HomeDashState {
   const raw = current?.dash;
   const pins = useMemo(
     () => (raw ? raw.pins.map((p) => overlay.apply(p)).filter(openable) : NO_ITEMS),
-    // `version` re-runs the overlay when a patch lands.
+    // oxlint-disable-next-line react/exhaustive-deps -- `version` re-runs the overlay when a patch lands: the overlay is a store that changes in place
     [raw, overlay, version],
   );
   const live = useMemo(
@@ -81,6 +91,7 @@ export function useHomeDash(enabled = true): HomeDashState {
             return openable(item) ? [{ ...l, item }] : [];
           })
         : NO_LIVE,
+    // oxlint-disable-next-line react/exhaustive-deps -- `version` re-runs the overlay when a patch lands, as above
     [raw, overlay, version],
   );
   const retry = useCallback(() => setAttempt((n) => n + 1), []);
