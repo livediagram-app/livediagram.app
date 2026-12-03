@@ -133,15 +133,22 @@ can't import the engine, so what needs the engine's classes lives beside them.
   (`itemId`, `app`, `baseUrl`, `index`, `env`, `telemetry`) is the half of the kit every room binds alike: `sends`,
   `crossApp`, `ai` with its gateway, `telemetry`, `hookUrl`, `putAway` and `defer`. `crossAppAuthor(id, profile)` names a step's author from
   another app, `Someone` where the profile can't be read.
+- **`@liveworkspace/automations/room` `version-steps.ts`**, for the rooms whose tabs keep named versions
+  (livedocuments and liveknowledge): `queueVersionEvent(host, kinds, kind, input)` for Version Named and Version
+  Restored, `personWho` and `ruleWho` for who did it, `versionStepRunners(input)` for Name This Version and Restore a
+  Version, and `namedVersionsOf(db, ids)` for the kit's `owns`, 40 ids a query. Hooks: the app's kind names
+  (`VersionKinds`), `namedMax`, `truncateName`, and its version routes (`nameCurrent`, `readDocument`, `readVersion`,
+  `versionName`, `restore`). Agent Made Changes is the platform's `queueAgentChanged` (`host.ts`), which each room's
+  `version-events` re-exports.
 
 Each room's `automations/` keeps its file names and exports, each now a few lines over these: `document-automations`
 (livehuddle `space-automations`, livedesign `design-automations`), `document-kit` (`space-kit`, `design-kit`),
-`kit-outline`, `kit-text` and `cross-app-door`. What stays the product's: its kinds, its stored outline and link,
+`kit-outline`, `kit-text`, `cross-app-door`, and in livedocuments and liveknowledge `kit-versions` and
+`version-events`. What stays the product's: its kinds, its stored outline and link,
 its agent view, the template compiler and tab write behind `kit-add-tab`, its accounts and email reads behind
 `kit-mail`, its snapshot door behind `kit-snapshots` (each already one call into the platform's step), the steps and
-events of its own (livehuddle's Suggestion Box and visits, livedocuments' and liveknowledge's versions,
-liveknowledge's knowledge, questions and reviews, livedesign's components, livediagram's polls), and the schema
-calls (`hasSchema` and `ensureSchema` in livediagram and livehuddle, `storedSchema` and the content module's
+events of its own (livehuddle's Suggestion Box and visits, liveknowledge's knowledge, questions and reviews,
+livedesign's components, livediagram's polls), and the schema calls (`hasSchema` and `ensureSchema` in livediagram and livehuddle, `storedSchema` and the content module's
 `ensureSchema` in the rest). Two differences between the copies are kept as each product had them: the kit's
 `itemWord` (livediagram says `canvas` and livedocuments `document`; the rest their kinds' word) and livehuddle's
 standing, which has no comment watch.
