@@ -21,9 +21,9 @@ window.matchMedia = ((q: string) => ({
 window.scrollTo = () => {};
 
 // docs/specs/019-marketing/marketing-site.md "Structure" 3: the gallery's cards are knowledgebase structures, each a
-// picture of the knowledgebase it makes and a link that makes a new knowledgebase from it.
+// picture of the knowledgebase it makes and a link to its template page.
 describe('the template gallery', () => {
-  it('opens on Company, each card a structure linking to /new?structure=', () => {
+  it('opens on Company, each card a structure linking to its template page', () => {
     render(<TemplateGallery />);
     const cards = [...document.querySelectorAll<HTMLAnchorElement>('[data-structure-card]')];
     expect(cards.map((c) => c.dataset.structureCard)).toEqual([
@@ -33,14 +33,14 @@ describe('the template gallery', () => {
       'people-operations',
     ]);
     const handbook = cards[1]!;
-    expect(handbook.getAttribute('href')).toBe('/new?structure=team-handbook&via=Home.Gallery');
+    expect(handbook.getAttribute('href')).toBe('/templates/team-handbook');
     expect(handbook.textContent).toContain('Team Handbook');
     expect(handbook.textContent).toContain('11 Pages');
     // Its picture: its top pages in the tree, How We Work chosen and opened on two of its subpages.
     const art = handbook.querySelector('[data-structure-art="team-handbook"]')!;
     expect(art.textContent).toContain('WelcomeWho We AreHow We WorkMeetingsCommunication');
-    // Its name starts with its own visible title (WCAG 2.5.3); the picture is decoration.
-    expect(handbook.querySelector('.sr-only')!.textContent).toBe('Create a ');
+    // It opens a page, so its name is its title alone (no "Create a"); the picture is decoration.
+    expect(handbook.querySelector('.sr-only')).toBeNull();
     expect(art.getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -66,7 +66,7 @@ describe('the template gallery', () => {
     expect(links).toHaveLength(SETUP_STRUCTURES.length - 4);
     expect(links.map((a) => a.textContent)).toContain('Sales Playbook');
     expect(index.getByRole('link', { name: 'Design System' }).getAttribute('href')).toBe(
-      '/new?structure=design-system&via=Home.Gallery',
+      '/templates/design-system',
     );
   });
 });

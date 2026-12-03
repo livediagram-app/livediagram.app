@@ -5,21 +5,16 @@ import { ctaHref } from '@liveknowledge/api-schema';
 import { templateCreateHref } from '@liveknowledge/templates';
 import { StructureCard } from '@/components/StructureCard';
 import { StructurePreview } from '@/components/StructurePreview';
+import { templatePath } from '@liveworkspace/marketing-site/lib/template-pages';
 import { TemplateCarousel } from '@liveworkspace/marketing-site/components/TemplateCarousel';
-import {
-  BLANK_START,
-  galleryShelves,
-  structureCreateHref,
-  type GalleryStructure,
-} from '@/lib/template-gallery';
+import { BLANK_START, galleryShelves, type GalleryStructure } from '@/lib/template-gallery';
 
 // "Browse every template" (docs/specs/019-marketing/marketing-site.md "Structure" 3), anchored #templates: the
 // knowledgebase structures, liveknowledge's templates, the same thirty-two a new knowledgebase's start offers. ONE group
 // is open as a four-across carousel (TemplateCarousel), Company on load; Blank Knowledgebase leads the
 // folded tiles as a link that makes a blank knowledgebase at once (no group); every other group sits folded
 // underneath as a tile that opens it in the open one's place, fanning its structures' trees (StructurePreview).
-// Every card is the structure's outline and a link that makes a new knowledgebase from it straight away
-// (StructureCard). The band itself is @liveworkspace/marketing-site's components/TemplateGallery.tsx, unchanged: it
+// Every card is the structure's outline and a link to its template page (StructureCard). The band itself is @liveworkspace/marketing-site's components/TemplateGallery.tsx, unchanged: it
 // draws only the open shelf's cards, a folded shelf's structures being plain links under the tiles until it opens.
 // This hands in the shelves, the pieces, the create link and the copy.
 
@@ -32,8 +27,9 @@ const START = {
   href: ctaHref(templateCreateHref(BLANK_START.kind), 'Home.Gallery'),
 };
 
-// A folded shelf's plain link goes where its card would.
-const createHref = (t: GalleryStructure) => ctaHref(structureCreateHref(t.kind), 'Home.Gallery');
+// Where a card and a folded shelf's plain link go: the structure's page (docs/specs/019-marketing/marketing-site.md
+// "Template pages"). Blank Knowledgebase, the one that creates straight away, is START.
+const pageHref = (t: GalleryStructure) => templatePath(t.kind);
 
 export function TemplateGallery() {
   return (
@@ -45,7 +41,7 @@ export function TemplateGallery() {
       Carousel={TemplateCarousel}
       Preview={StructurePreview}
       Card={StructureCard}
-      href={createHref}
+      href={pageHref}
       start={START}
     />
   );

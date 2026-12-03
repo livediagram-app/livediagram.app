@@ -5,6 +5,7 @@ import { comparisonSitemap } from '@liveworkspace/comparisons';
 import { COMPARISONS } from '@/lib/alternatives';
 import { LANDING_SECTION_IDS } from '@/lib/landing-content';
 import { SITE_URL } from '@liveknowledge/ui';
+import { templatesSitemap } from '@/lib/template-pages';
 import { COMMUNITY_HOME_PATH } from '@liveknowledge/api-schema';
 
 // Required for `output: 'export'` (same reason as robots.ts):
@@ -86,5 +87,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     }, // The comparisons (packages/comparisons/README.md "Metadata"): the hub and one page per
     // competitor, from the same list as the routes, dated by their last review rather than the build.
     ...comparisonSitemap(COMPARISONS),
+    // The template hub and one page per structure (docs/specs/019-marketing/marketing-site.md "Template pages"), from
+    // the same list the routes read, so a new structure is sitemapped with no other change.
+    ...templatesSitemap(now),
   ];
 }
