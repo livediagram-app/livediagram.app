@@ -2,13 +2,15 @@
 // constructor, so without this gate a socket could be handed the freshly minted values and defeat the ordering. Then
 // the facilitator, the agents, the standing, the content's maintenance state, stale attendance and the call meter.
 import { agentPresenceLog } from '@liveworkspace/api-kit/room-agent-presence';
+import { ORDER_STATE_KEY } from '@liveworkspace/api-kit/room/sessions/order';
 import type { DocumentRoom } from './document-room';
 import { sweepStaleAttendance } from './room-attendance';
 import { MAINTENANCE_KEY, restoreContentState } from './room-content-state';
-import { ORDER_STATE_KEY } from './room-order';
 
 export async function restoreRoom(room: DocumentRoom): Promise<void> {
   const { storage } = room.state;
+  // Read here rather than through api-kit's restoreOrder (room/sessions/order.ts), which does the same: this room's
+  // tests time its wake to the storage reads it awaits, and an extra await layer moves the restores behind it.
   const saved = await storage.get<{ epoch: string; seq: number }>(ORDER_STATE_KEY);
   if (saved) {
     room.epoch = saved.epoch;

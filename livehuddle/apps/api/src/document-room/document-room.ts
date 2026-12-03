@@ -112,7 +112,8 @@ import {
 } from './room-sockets';
 import { alarm, armAlarm, purge } from './room-lifecycle';
 import { roomMessage } from './room-message';
-import { sequenceMutation } from './room-order';
+import { broadcastSystemOp, sequenceMutation } from '@liveworkspace/api-kit/room/sessions/order';
+import { sendTo } from '@liveworkspace/api-kit/room/sessions/sockets';
 import { callSessions, storedTabRev } from './room-call-sessions';
 import {
   broadcastPresence,
@@ -692,9 +693,7 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   broadcastSystemOp(op: unknown): void {
-    // System ops broadcast to ALL peers: the originator is the worker itself,
-    // not any connected session, so nobody is excluded.
-    this.broadcast({ kind: 'op', from: 'system', op });
+    broadcastSystemOp(this, op);
   }
 
   // One step on the tab write queue (blueprint SR2), after every step before it. A failed step must not wedge
@@ -713,11 +712,7 @@ export class DocumentRoom extends DurableObject<Env> {
 
   /** Deliver one frame to one socket. */
   sendTo(ws: WebSocket, payload: ServerMessage): void {
-    try {
-      ws.send(JSON.stringify(payload));
-    } catch {
-      this.opRates.delete(ws);
-    }
+    sendTo(this, ws, payload);
   }
 
   armAlarm(): void {
