@@ -39,13 +39,15 @@ export const templatePreviewPath = (kind: string): `/${string}` =>
 export const categoryAnchor = (id: string): string => `category-${id}`;
 
 /**
- * The product's listed templates as pages, in the order given (the gallery's), once each. Every one needs its copy:
- * a missing entry throws, so the build fails rather than ship a page with nothing of its own to say.
+ * The product's listed templates as pages, once each, grouped by their first category in `categoryOrder` (the
+ * picker's) and otherwise in the order given. Every one needs its copy: a missing entry throws, so the build fails
+ * rather than ship a page with nothing of its own to say.
  */
 export function templatePages<T>(
   items: readonly T[],
   read: (item: T) => Omit<TemplatePage, 'copy'>,
   copy: Readonly<Record<string, TemplatePageCopy>>,
+  categoryOrder: readonly string[] = [],
 ): TemplatePage[] {
   const seen = new Set<string>();
   const pages: TemplatePage[] = [];
@@ -57,7 +59,24 @@ export function templatePages<T>(
     if (!words) throw new Error(`Template page "${page.kind}" has no copy (lib/template-copy.ts)`);
     pages.push({ ...page, copy: words });
   }
-  return pages;
+  const rank = (p: TemplatePage) => {
+    const at = categoryOrder.indexOf(p.categories[0]?.id ?? '');
+    return at === -1 ? categoryOrder.length : at;
+  };
+  // Array sort is stable, so each category keeps the order given.
+  return pages.sort((a, b) => rank(a) - rank(b));
+}
+
+/** Where a page's comparison link goes: the alternatives page `byCategory` names for its first category, if the
+ *  product has that page. */
+export function templateComparison(
+  page: TemplatePage,
+  byCategory: Readonly<Record<string, string>>,
+  alternatives: readonly { slug: string; name: string }[],
+): { href: string; name: string } | null {
+  const slug = byCategory[page.categories[0]?.id ?? ''];
+  const found = slug ? alternatives.find((a) => a.slug === slug) : undefined;
+  return found ? { href: `/alternatives/${found.slug}`, name: found.name } : null;
 }
 
 /** A page by its kind, or null for a kind with no page (hidden, a blank, or unknown): the route's 404. */

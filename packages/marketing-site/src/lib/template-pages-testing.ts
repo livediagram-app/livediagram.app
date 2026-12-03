@@ -1,4 +1,7 @@
+import { createElement, type ComponentType } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { svgMarkup } from './svg-markup';
 import {
   META_DESCRIPTION_MAX,
   TEMPLATES_PATH,
@@ -26,6 +29,8 @@ export function describeTemplatePages(f: {
   copy: Readonly<Record<string, TemplatePageCopy>>;
   /** The product's whole sitemap. */
   sitemap: () => readonly { url: string }[];
+  /** The product's preview, which the preview.svg route and the social card write out with svgMarkup. */
+  Preview: ComponentType<{ kind: string }>;
 }): void {
   const kinds = f.pages.map((p) => p.kind);
 
@@ -75,6 +80,15 @@ export function describeTemplatePages(f: {
           related.map((r) => r.kind),
           p.kind,
         ).not.toContain(p.kind);
+      }
+    });
+
+    it("writes every template's picture as React would, for its preview.svg and its social card", () => {
+      for (const p of f.pages) {
+        const element = createElement(f.Preview, { kind: p.kind });
+        const markup = svgMarkup(element);
+        expect(markup.startsWith('<svg'), p.kind).toBe(true);
+        expect(markup, p.kind).toBe(renderToStaticMarkup(element));
       }
     });
 

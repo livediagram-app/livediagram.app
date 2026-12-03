@@ -10,6 +10,7 @@ import {
   templatePageOf,
   templatePages,
   templatePageTitle,
+  templateComparison,
   templatePath,
   templatePreviewPath,
   templateSitemap,
@@ -50,6 +51,11 @@ describe('templatePages', () => {
   it('keeps the order given, once each, with its copy', () => {
     expect(PAGES.map((p) => p.kind)).toEqual(['a', 'b', 'c', 'd', 'e']);
     expect(page('b').copy).toEqual(words('b'));
+  });
+
+  it('groups by first category in the order asked for, the rest after, each run as given', () => {
+    const ordered = templatePages(ITEMS, read, COPY, ['team', 'flow']);
+    expect(ordered.map((p) => p.kind)).toEqual(['c', 'd', 'a', 'b', 'e']);
   });
 
   it('fails the build for a template with no copy', () => {
@@ -116,6 +122,18 @@ describe('metadata words', () => {
     expect(out.length).toBeLessThanOrEqual(160);
     expect(out.endsWith('word…')).toBe(true);
     expect(fitDescription('x'.repeat(200)).length).toBe(160);
+  });
+});
+
+describe('templateComparison', () => {
+  const ALTS = [{ slug: 'miro', name: 'Miro' }];
+  it('links the comparison its first category names, if the product has that page', () => {
+    expect(templateComparison(page('a'), { flow: 'miro' }, ALTS)).toEqual({
+      href: '/alternatives/miro',
+      name: 'Miro',
+    });
+    expect(templateComparison(page('a'), { flow: 'gone' }, ALTS)).toBeNull();
+    expect(templateComparison(page('c'), { flow: 'miro' }, ALTS)).toBeNull();
   });
 });
 
