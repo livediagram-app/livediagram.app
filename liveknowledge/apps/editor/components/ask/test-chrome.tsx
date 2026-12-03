@@ -1,7 +1,7 @@
 // What the Ask and Insights tests stand the editor's chrome store up with: one opened knowledgebase and a
 // session of a given role.
 import type { ReactElement } from 'react';
-import { render, type RenderResult } from '@testing-library/react';
+import { act, render, type RenderResult } from '@testing-library/react';
 import type { Tab } from '@liveknowledge/document';
 import {
   EditorChromeContext,
@@ -66,4 +66,13 @@ export function renderInEditor(
     <EditorChromeContext.Provider value={store}>{ui}</EditorChromeContext.Provider>,
   );
   return { store, ...utils };
+}
+
+/** Lets a view's first read (a mocked request, already resolved) land inside act. React then commits what it draws
+ *  and runs that tree's effects before act returns, so every store subscription is in place. Left to waitFor, the
+ *  commit happens on React's scheduler and its effects follow on a later turn, which a busy runner can put after
+ *  waitFor has returned: a store change the test makes next is then heard by nothing, and the view shows the old
+ *  value. */
+export async function settleRead(): Promise<void> {
+  await act(async () => {});
 }

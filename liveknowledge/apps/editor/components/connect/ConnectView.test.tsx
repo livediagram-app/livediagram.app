@@ -23,7 +23,13 @@ vi.mock('@/hooks/persistence/useIsOfflineDocument', () => ({
 }));
 
 import { track } from '@/lib/telemetry';
-import { ROLES, chromeValue, renderInEditor, type Role } from '@/components/ask/test-chrome';
+import {
+  ROLES,
+  chromeValue,
+  renderInEditor,
+  settleRead,
+  type Role,
+} from '@/components/ask/test-chrome';
 import { CONNECT_APP_KEY } from '@/lib/knowledge-connect/connect-apps';
 import { knowledgeSettingsStore } from '@/lib/knowledge-settings/knowledge-settings-store';
 import { ConnectView } from './ConnectView';
@@ -53,6 +59,9 @@ afterEach(() => {
 
 async function open(role: Role = 'edit', over: Record<string, unknown> = {}) {
   const utils = renderInEditor(<ConnectView />, chromeValue(role, over));
+  // The read lands inside act, so Already Connected has subscribed to the settings store before a test changes it
+  // (test-chrome.tsx, settleRead).
+  await settleRead();
   await waitFor(() =>
     expect(
       document.querySelector('[data-connect-status]')?.getAttribute('data-connect-status'),
