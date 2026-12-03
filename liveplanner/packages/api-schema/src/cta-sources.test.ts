@@ -58,6 +58,8 @@ describe('CTA_SOURCES', () => {
       'Compare.HeaderPlan',
       'Compare.HeaderSession',
       'Compare.Card',
+      'Template.Use',
+      'Template.Closing',
       'Faq.Header',
       'Faq.HeaderBlank',
       'Faq.HeaderDraw',
@@ -176,6 +178,8 @@ describe('ctaSurfaceOfPath', () => {
     expect(ctaSurfaceOfPath('/features/present')).toBe('Feature');
     expect(ctaSurfaceOfPath('/alternatives')).toBe('Compare');
     expect(ctaSurfaceOfPath('/alternatives/miro')).toBe('Compare');
+    expect(ctaSurfaceOfPath('/templates')).toBe('Template');
+    expect(ctaSurfaceOfPath('/templates/retrospective')).toBe('Template');
     expect(ctaSurfaceOfPath('/faq')).toBe('Faq');
     expect(ctaSurfaceOfPath('/ai')).toBe('Ai');
     expect(ctaSurfaceOfPath('/status')).toBe('Status');
