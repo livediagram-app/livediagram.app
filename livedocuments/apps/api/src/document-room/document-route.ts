@@ -2,8 +2,14 @@
 // "Storage"). The worker resolves who is calling (accounts or guest token, API token, workbench session) and the
 // index's grant on the document (routes/document-grant.ts), runs the cross-cutting gates (rate limits, read-only tokens,
 // workbench confinement, body caps), then hands the request and that identity to the document's room (`route` RPC).
-// The room rebuilds the RouteContext and runs the handlers against its own SQLite; every access check (gateRead / gateEdit / gateParticipate) reads the grant.
+// The room rebuilds the RouteContext and runs the handlers against its own SQLite; every access check (gateRead / gateEdit / gateParticipate) reads the grant. The route's
+// plumbing is every room's (@liveworkspace/api-kit room/storage/route.ts).
 
+import {
+  isItemCreate,
+  roomRouteContext,
+  roomRouteIdentity,
+} from '@liveworkspace/api-kit/room/storage/route';
 import type { DocumentRouteContext, RouteContext, WorkbenchContext } from '../routes/context';
 import { handleDocumentRequest } from '../routes/documents';
 import { learnVersionRetention } from '../versions/version-retention';
@@ -27,26 +33,13 @@ export type RouteIdentity = {
   grant: DocumentGrant | null;
 };
 
-export function identityOf(ctx: RouteContext): RouteIdentity {
-  return {
-    accountUserId: ctx.accountUserId,
-    verifiedUserId: ctx.verifiedUserId,
-    accountEmail: ctx.accountEmail,
-    owner: ctx.resolveOwner(),
-    token: ctx.token ?? null,
-    workbench: ctx.workbench ?? null,
-    teams: ctx.teams ?? null,
-    bearer: ctx.bearer ?? null,
-    grant: ctx.grant ?? null,
-  };
-}
+export const identityOf = (ctx: RouteContext): RouteIdentity => roomRouteIdentity(ctx);
 
 // A document's create (`POST /api/documents`, a re-commit of its own id too) is its making, not an edit: whether making
 // it is a use is the create's `markUsed` (docs/specs/015-api/api.md "Marking a document used"), so the room records no
 // editor for it, which would count a use day for every document a script makes with `markUsed: false`.
-export function isDocumentCreate(request: Request): boolean {
-  return request.method === 'POST' && new URL(request.url).pathname === '/api/documents';
-}
+export const isDocumentCreate = (request: Request): boolean =>
+  isItemCreate(request, '/api/documents');
 
 // The room's side: the request answered as the worker would have answered it. `community` is the document's
 // Community post's link, as the room holds it (routes/context.ts grantOn).
@@ -57,24 +50,7 @@ export async function answerDocumentRequest(
   waitUntil: (promise: Promise<unknown>) => void,
   community: { code: string; open: boolean } | null = null,
 ): Promise<Response> {
-  const url = new URL(request.url);
-  const ctx: DocumentRouteContext = {
-    request,
-    env,
-    url,
-    segments: url.pathname.replace(/^\//, '').split('/'),
-    accountUserId: identity.accountUserId,
-    verifiedUserId: identity.verifiedUserId,
-    accountEmail: identity.accountEmail,
-    resolveOwner: () => identity.owner,
-    token: identity.token,
-    workbench: identity.workbench,
-    teams: identity.teams,
-    bearer: identity.bearer,
-    grant: identity.grant,
-    community,
-    waitUntil,
-  };
+  const ctx: DocumentRouteContext = roomRouteContext(env, request, identity, waitUntil, community);
   // With Pro on, the owner's tier's retention of automatic versions, learnt at most once an hour and after the answer
   // (versions/version-retention.ts). Nothing with Pro off.
   learnVersionRetention(ctx);

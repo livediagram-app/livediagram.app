@@ -14,6 +14,14 @@ import {
 import { replaceTabs } from '../db/tabs';
 import { authorOf } from '../routes/changesets';
 import { gateEdit, type DocumentRouteContext } from '../routes/context';
+import {
+  isSnapshotTaken,
+  revertedTabsOf,
+  snapshotCallerOf,
+  snapshotRouteOf,
+  snapshotTextOf,
+} from '@liveworkspace/api-kit/room/storage/snapshots';
+import type { TabConnection } from '@liveworkspace/index-client';
 import { hearsEvent, keptSnapshots, queueEvent, silently } from '@liveworkspace/automations/room';
 import { setDocumentPresentation } from './document-content';
 import { exportDocumentFile, readDocumentFile } from './document-file';
@@ -23,20 +31,11 @@ export function documentSnapshotDoor(
   documentId: string,
 ): SnapshotDoor {
   return {
-    exportFile: async () => {
-      const file = await exportDocumentFile(env, documentId, null);
-      if (file.status !== 'ok') return null;
-      return typeof file.body === 'string' ? file.body : new TextDecoder().decode(file.body);
-    },
+    exportFile: async () => snapshotTextOf(await exportDocumentFile(env, documentId, null)),
     replaceContent: async (text) => {
       const read = readDocumentFile(text, { keepIds: true });
       if (!read.ok) return read.failure === 'too_large' ? 'too_large' : 'invalid';
-      const tabs = read.content.copy.tabs.map((t) => ({
-        tab: { ...(JSON.parse(t.data) as Omit<Tab, 'id' | 'name'>), id: t.id, name: t.name },
-        folder: t.folder,
-        folderColor: t.folderColor ?? null,
-        connection: t.connection,
-      }));
+      const tabs = revertedTabsOf<Omit<Tab, 'id' | 'name'>, TabConnection>(read.content.copy.tabs);
       // Nothing a revert rewrites is an edit, a tab added or a tab removed to the document's rules, whoever reverts
       // (docs/specs/013-workspace/automations.md; liveworkspace 018-automations "Revert to Snapshot"). Its rules stay
       // as they are: a snapshot puts back content, never a rule.
@@ -54,18 +53,14 @@ export function documentSnapshotDoor(
 
 // Editors of the whole document: a tab-scoped link, a workbench embed and a Participant or Viewer see nothing, and an
 // API token is refused before anything is read.
-async function snapshotCaller(
-  ctx: DocumentRouteContext,
-  documentId: string,
-): Promise<SnapshotCaller> {
-  const owner = ctx.resolveOwner();
-  const mayUse = owner !== null && !ctx.workbench && (await gateEdit(ctx, documentId));
-  return {
+const snapshotCaller = (ctx: DocumentRouteContext, documentId: string): Promise<SnapshotCaller> =>
+  snapshotCallerOf({
     token: ctx.token !== null,
-    mayUse,
-    person: mayUse && owner !== null ? await authorOf(ctx, owner) : null,
-  };
-}
+    owner: ctx.resolveOwner(),
+    workbench: !!ctx.workbench,
+    mayEdit: () => gateEdit(ctx, documentId),
+    person: (owner) => authorOf(ctx, owner),
+  });
 
 // Every request the room answers passes here: `/api/documents/<id>/snapshots...` is answered, a write on the document
 // from before a revert is fenced, and the rest go on to `handle`.
@@ -73,12 +68,10 @@ export async function serveDocumentSnapshots(
   ctx: DocumentRouteContext,
   handle: () => Promise<Response>,
 ): Promise<Response> {
-  // By index, and the rest as a slice: the drift test's sweep follows which segments a request reads
-  // (docs/specs/015-api/api-documentation.md "Drift test"), and a rest pattern reads them all.
-  const { segments } = ctx;
-  const documentId = segments[2];
-  if (segments[0] !== 'api' || segments[1] !== 'documents' || !documentId) return handle();
-  const rest = segments.slice(3);
+  // By index, and the rest as a slice (docs/specs/015-api/api-documentation.md "Drift test").
+  const route = snapshotRouteOf(ctx.segments, 'documents');
+  if (!route) return handle();
+  const { itemId: documentId, rest } = route;
   const answer = await serveSnapshots({
     db: ctx.env.DOCUMENT_DB,
     itemId: documentId,
@@ -98,12 +91,7 @@ export async function serveDocumentSnapshots(
   });
   // Snapshot Taken (docs/specs/013-workspace/automations.md): a person's take, never a rule's own or a revert's
   // safety snapshot.
-  const taken =
-    rest.length === 1 &&
-    rest[0] === 'snapshots' &&
-    ctx.request.method.toUpperCase() === 'POST' &&
-    answer.status === 201;
-  if (taken && hearsEvent(ctx.env, 'snapshot_taken')) {
+  if (isSnapshotTaken(rest, ctx.request, answer) && hearsEvent(ctx.env, 'snapshot_taken')) {
     const owner = ctx.resolveOwner();
     queueEvent(ctx.env, {
       id: `snapshot:${crypto.randomUUID()}`,
