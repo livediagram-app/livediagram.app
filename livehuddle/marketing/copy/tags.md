@@ -5,10 +5,8 @@ Hunt. Ranked by how tightly they fit the product, then split by platform so you
 can paste the right set into each field.
 
 Built from [`facts.md`](facts.md). No tag may imply something the fact sheet
-says not to claim: that means no `video-chat`, `voice-chat` or
-`proximity-chat` (calls are off in production), no `whiteboard`,
-`diagrams`, `workshops` or `retrospectives` (livediagram's now), and no
-`crdt` or `conflict-free`.
+says not to claim: that means no `whiteboard`, `diagrams`, `workshops` or
+`retrospectives` (livediagram's now), and no `crdt` or `conflict-free`.
 
 ## Ranked by fit
 
@@ -29,9 +27,8 @@ says not to claim: that means no `video-chat`, `voice-chat` or
 
 ## Judgment calls
 
-- **`proximity-chat`** and **`video-chat`** pull search traffic for virtual
-  offices, but livehuddle has no voice or video in production yet. Add them
-  only once calls are on at livehuddle.app.
+- **`proximity-chat`**, **`voice-chat`** and **`video-chat`** pull search
+  traffic for virtual offices, and calls are on at livehuddle.app: use them.
 - **`3d`** describes the Space honestly (a real WebGL scene, walls up, lit by
   the time of day) and finds the right crowd, but it isn't the product; keep it
   to directories that want more.

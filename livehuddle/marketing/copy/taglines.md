@@ -5,8 +5,7 @@ fields, social bios, and the like. Pick the longest one that fits the field's
 limit. Counts in brackets are exact character counts including spaces.
 
 Every line is built from [`facts.md`](facts.md). Don't add a claim that isn't
-there, and never one about talking by voice or video (see "Do not claim"). No
-em dashes. The pitch: **Meet your team in a Space.**
+there (see "Do not claim"). No em dashes. The pitch: **Meet your team in a Space.**
 
 ## Ultra-short, <= 30 characters
 
