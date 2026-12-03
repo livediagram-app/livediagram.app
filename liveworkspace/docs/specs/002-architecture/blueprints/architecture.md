@@ -109,7 +109,42 @@ becomes a thin call into it, or goes.
 
 #### Automations kit steps
 
-<!-- filled by the automations extraction -->
+The steps themselves (add a tab, mail, snapshots, sends, the cross-app door) were already
+`@liveworkspace/automations/room`'s; what each room still repeated was the glue round them. It is shared in two
+places, because `@liveworkspace/automations` reaches `@liveworkspace/index-app`, which depends on api-kit: api-kit
+can't import the engine, so what needs the engine's classes lives beside them.
+
+- **`@liveworkspace/api-kit/room/automations/kit-outline`**: `roomItemOutline(stored, url, reads)` builds the outline
+  a run reads (the name, or Untitled; the link; the owner; the tabs; the people; `editedAt` once saved) from the
+  room's stored outline. `outlinePeople` names the team's joined accounts (`Someone` for no name, at most
+  `OUTLINE_PEOPLE_MAX`, 200) and then the owner (`The owner` with no profile) once. `itemTabUrl(itemUrl, tabId)` is
+  the editor's `#t=` pin. Hooks (`OutlineReads`): `team(teamId)` and `ownerName(ownerId)`.
+- **`@liveworkspace/api-kit/room/automations/kit-text`**: `itemText({ tabs, tab, render, max }, tabId?)` is Summarise
+  with AI's text: one tab's render, or every tab under `# <name>` in order, a tab at a time, stopped once `max`
+  (`AI_SUMMARISE_TEXT_MAX`) is held. `pagesWords(rendered)` keeps only the words of a `pages` view (no header, no
+  layouts line, no coordinates note), for livedocuments, liveknowledge and livedesign; livediagram and livehuddle
+  render their `outline` view whole.
+- **`@liveworkspace/automations/room` `room-wiring.ts`** (`src/room/app/`): the room through one structural shape,
+  `AutomationsRoom` (`state` with its SQL, `put` and `waitUntil`; `schemaReady`; `armAlarm`; `tier`; `standing`;
+  `automations`; `collab?`). `newRoomEngine(room, { kinds, kit })`, `newRoomCollabWatch(room, { links, rows })`
+  (it follows every rule write), `newRoomStanding(room, { key, itemWord, collab })`,
+  `roomDoors(room, { started, ensure })`, `restoreRoomAutomations`, `runRoomAutomations` and
+  `forgetRoomAutomations` (each touches the watch only where the room has one). `roomKitShared(room, input)`
+  (`itemId`, `app`, `baseUrl`, `index`, `env`, `telemetry`) is the half of the kit every room binds alike: `sends`,
+  `crossApp`, `ai` with its gateway, `telemetry`, `hookUrl`, `putAway` and `defer`. `crossAppAuthor(id, profile)` names a step's author from
+  another app, `Someone` where the profile can't be read.
+
+Each room's `automations/` keeps its file names and exports, each now a few lines over these: `document-automations`
+(livehuddle `space-automations`, livedesign `design-automations`), `document-kit` (`space-kit`, `design-kit`),
+`kit-outline`, `kit-text` and `cross-app-door`. What stays the product's: its kinds, its stored outline and link,
+its agent view, the template compiler and tab write behind `kit-add-tab`, its accounts and email reads behind
+`kit-mail`, its snapshot door behind `kit-snapshots` (each already one call into the platform's step), the steps and
+events of its own (livehuddle's Suggestion Box and visits, livedocuments' and liveknowledge's versions,
+liveknowledge's knowledge, questions and reviews, livedesign's components, livediagram's polls), and the schema
+calls (`hasSchema` and `ensureSchema` in livediagram and livehuddle, `storedSchema` and the content module's
+`ensureSchema` in the rest). Two differences between the copies are kept as each product had them: the kit's
+`itemWord` (livediagram says `canvas` and livedocuments `document`; the rest their kinds' word) and livehuddle's
+standing, which has no comment watch.
 
 ## Behaviour and state
 
