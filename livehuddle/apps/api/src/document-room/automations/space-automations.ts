@@ -5,12 +5,9 @@
 // no comment threads, so there is no collab watch. The kit the engine runs with is space-kit.ts.
 import { KINDS } from '@livehuddle/document/automations';
 import {
-  forgetRoomAutomations,
   newRoomEngine,
   newRoomStanding,
-  restoreRoomAutomations,
   roomDoors,
-  runRoomAutomations,
   type ItemDoorRoom,
   type ItemEngine,
   type ItemStandingKeeper,
@@ -18,21 +15,14 @@ import {
 import type { DocumentRoom } from '../document-room';
 import { spaceKit } from './space-kit';
 
-// The storage key the Space's standing is kept under.
-export const STANDING_KEY = 'documentStanding';
-
 /** The room's engine. */
 export const newSpaceAutomations = (room: DocumentRoom): ItemEngine =>
   newRoomEngine(room, { kinds: KINDS, kit: () => spaceKit(room) });
 
 /** Where the Space stands at the index. */
 export const newStanding = (room: DocumentRoom): ItemStandingKeeper =>
-  newRoomStanding(room, { key: STANDING_KEY, itemWord: KINDS.itemWord, collab: false });
+  newRoomStanding(room, { itemWord: KINDS.itemWord, collab: false });
 
 /** The room as the public doors need it (an Incoming Webhook call, a rule email's unsubscribe). */
 export const automationDoors = (room: DocumentRoom): ItemDoorRoom =>
   roomDoors(room, { started: () => room.hasSchema(), ensure: () => room.ensureSchema() });
-
-export const restoreAutomations = restoreRoomAutomations;
-export const runSpaceAutomations = runRoomAutomations;
-export const forgetAutomations = forgetRoomAutomations;

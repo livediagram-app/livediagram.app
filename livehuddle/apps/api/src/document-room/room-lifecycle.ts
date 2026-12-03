@@ -9,7 +9,7 @@ import { checkCommunity, leaveCommunity } from './room-community';
 import { checkGrants, nextGrantDue } from '@liveworkspace/index-app/room/sessions/grants';
 import { closeSockets } from '@liveworkspace/index-app/room/sessions/sockets';
 import { documentShares } from './tab-shares';
-import { forgetAutomations, runSpaceAutomations } from './automations/space-automations';
+import { forgetRoomAutomations, runRoomAutomations } from '@liveworkspace/automations/room';
 import type { DocumentRoom } from './document-room';
 
 // The room's alarm and its end (document-room.ts): what is due when, and the purge that drops it all. Each function
@@ -40,7 +40,7 @@ export async function purge(room: DocumentRoom, documentId?: string): Promise<vo
   room.callMeter.forget();
   room.head.forget();
   // Its rules went with its SQLite: nothing is heard and nothing of theirs wakes it.
-  forgetAutomations(room);
+  forgetRoomAutomations(room);
   console.info('[room] purged');
 }
 
@@ -98,6 +98,6 @@ export async function alarm(room: DocumentRoom): Promise<void> {
   if (room.maintenanceAt !== null && room.maintenanceAt <= now) await maintain(room, now);
   await room.callMeter.alarm(now);
   // The Space's rules, last of the duties. Never throws.
-  await runSpaceAutomations(room, Date.now());
+  await runRoomAutomations(room, Date.now());
   armAlarm(room);
 }

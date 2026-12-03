@@ -216,8 +216,9 @@ A shared module never imports a product. It takes the product's room through one
 (`RoomHost`: its storage, its sockets and their sessions, how it sends) and the product's differences as named
 hooks, so the same code runs in every room and a product's types stay its own. What every room does alike is the
 shared module's default rather than a hook each product passes: the tables an item keeps (`document`, or livedesign's
-`design`), the outbox table, the tab cap, the connection a tab carries, the anonymised person, the trashed close and
-the index's own outbox, anonymise and connection rules. A product passes only what is really its own. Where two copies
+`design`), the outbox table, the tab cap, the connection a tab carries, the anonymised person, the trashed close, the
+Automations standing key and tab links, and the index's own outbox, anonymise and connection rules. A product passes
+only what is really its own, and calls a shared function directly rather than through a wrapper of its own. Where two copies
 had drifted, the shared module keeps the behaviour that is right for every room, and the products' existing tests run
 against it unchanged.
 

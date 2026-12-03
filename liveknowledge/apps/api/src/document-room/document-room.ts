@@ -113,13 +113,13 @@ import {
   type ItemStandingKeeper,
   type StandingGrant,
 } from '@liveworkspace/automations/room';
+import { runRoomAutomations } from '@liveworkspace/automations/room';
 import {
   automationDoors,
   newCollabWatch,
   newDocumentAutomations,
   watchReviewRules,
   newStanding,
-  runDocumentAutomations,
 } from './automations/document-automations';
 import { RoomKnowledge } from '../knowledge/room-knowledge';
 import { CONFLICT_CHECK_DELAY_MS, oweConflictChecks } from '../knowledge/conflict-check';
@@ -777,7 +777,7 @@ export class DocumentRoom extends DurableObject<Env> {
       await this.knowledge.turn(now);
     // The knowledgebase's rules, after the drain and the knowledge turn that may have queued their triggers. Never
     // throws.
-    await runDocumentAutomations(this, Date.now());
+    await runRoomAutomations(this, Date.now());
     this.armAlarm();
   }
 

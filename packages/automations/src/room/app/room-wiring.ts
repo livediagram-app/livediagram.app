@@ -55,18 +55,22 @@ export function newRoomEngine(
   });
 }
 
-/** The comment and action triggers' watch over each tab's threads, following every rule write. `links`: the app's
- *  tab link table; `rows`: a stored tab body's threads and actions. Made after the engine. */
+/** The storage key an item's standing is kept under: `documentStanding` unless the item is named otherwise. */
+export const standingKey = (item = 'document'): string => `${item}Standing`;
+
+/** The comment and action triggers' watch over each tab's threads, following every rule write. `item`: the item's
+ *  name, whose `<item>_tabs` table links its tabs (`document` by default); `rows`: a stored tab body's threads and
+ *  actions. Made after the engine. */
 export function newRoomCollabWatch(
   room: AutomationsRoom,
-  input: { links: string; rows: (data: string) => CollabRows },
+  input: { item?: string; rows: (data: string) => CollabRows },
 ): CollabWatch {
   const watch = new CollabWatch({
     engine: () => room.automations,
     sql: () => room.state.storage.sql,
     ready: () => room.schemaReady,
     arm: () => room.armAlarm(),
-    links: input.links,
+    links: `${input.item ?? 'document'}_tabs`,
     rows: input.rows,
   });
   watchRules(room.automations, watch);
@@ -74,19 +78,20 @@ export function newRoomCollabWatch(
 }
 
 /** Where the item stands at the index: while it is archived or in the Trash its rules hear nothing and nothing of
- *  theirs wakes it. `collab`: whether the room has a comment watch (made later, so read when needed). */
+ *  theirs wakes it. Kept under standingKey(item). `collab`: whether the room has a comment watch (made later, so read
+ *  when needed); every room but one has, so it defaults to true. */
 export function newRoomStanding(
   room: AutomationsRoom,
-  input: { key: string; itemWord: ItemWord; collab: boolean },
+  input: { item?: string; itemWord: ItemWord; collab?: boolean },
 ): ItemStandingKeeper {
   return new ItemStandingKeeper({
-    key: input.key,
+    key: standingKey(input.item),
     itemWord: input.itemWord,
     put: (key, value) => room.state.storage.put(key, value),
     sql: () => room.state.storage.sql,
     ready: () => room.schemaReady,
     engine: () => room.automations,
-    ...(input.collab ? { collab: () => room.collab as CollabWatch } : {}),
+    ...(input.collab !== false ? { collab: () => room.collab as CollabWatch } : {}),
     arm: () => room.armAlarm(),
   });
 }

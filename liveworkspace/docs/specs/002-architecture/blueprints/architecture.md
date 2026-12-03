@@ -96,21 +96,26 @@ A handler that catches broadly and would turn an outage into another answer reth
 
 The rooms: livediagram, livehuddle, livedocuments, liveknowledge `apps/api/src/document-room/`, livedesign
 `apps/api/src/design-room/`. A shared module imports no product package; it takes `RoomHost` (structural: the room's
-`state`, `readSession(ws)`, `opRates`, and its send and close) and per-product hooks. Each product's file it replaces
-becomes a thin call into it, or goes.
+`state`, `readSession(ws)`, `opRates`, and its send and close) and per-product hooks. A product calls a shared
+function straight from where it is used; a product file stays only to hold what is its own (its hooks, its frame
+rules, its session attachment).
 
 #### Sessions
 
 `packages/index-app/src/room/sessions/`, imported as `@liveworkspace/index-app/room/sessions/<module>`: in index-app,
 not api-kit, because it runs on index-app's grant rules (room-ticket.ts) and index-app already imports api-kit, so
-api-kit importing it back would make a package cycle. All five rooms run it; each product's old file is now a thin binding that keeps its export names.
+api-kit importing it back would make a package cycle. All five rooms run it. A room calls these functions itself (its
+`broadcast` is `broadcastFramed(this, FRAME_RULES, ...)`); the product files keep only `FRAME_RULES` (liveknowledge's
+`frameRules(room)`), `renewGrant`'s and `roomFetch`'s hooks, the positional `acceptSession`, `liveSessions`' holds,
+`dropSession`'s leave work and `noteMultiplayer`'s report.
 
 - `room-host.ts`: `RoomHost<S, M>`, the room as the session code sees it: `state` (its `getWebSockets(tag?)` and
   `acceptWebSocket`), `readSession(ws)`, `opRates` (only its `delete`) and the product's own `broadcast`. A module
   that needs more asks for it in its own type (`FramingHost` adds the `scopes` and `viewers` caches, `PresenceHost`
   the agents and the roster fan-out, `OrderedRoom` the epoch, seq, log and ledger).
 - `sockets.ts`: `sendTo`, `closeSockets`, `closeSocket`; the closes a change makes (`closeSessionsOfChangedLink`,
-  4003; `closeSessionsForAccessChange`; `closeAllIfTrashed` with the product's trashed op and code;
+  4003; `closeSessionsForAccessChange`; `closeAllIfTrashed` with the trashed op and code (`DOCUMENT_TRASHED` by
+  default, livedesign's own `design-trashed`);
   `closeAllReverted`); `turnAwayIfFull` (people and `VIEW_ONLY_TAG` views counted apart; `viewOnly` null for a room
   that has no views) and `admitSocket`; and the framing: `scopeOf`, `viewerOf`, `frameFor`, `replayFor`,
   `broadcastFramed`, `sendToPresenceFramed`. Hooks (`FrameRules`): `opForScope` (every product's own), `opForSocket`
@@ -120,10 +125,10 @@ api-kit importing it back would make a package cycle. All five rooms run it; eac
   awaits), and `sendCatchup`, which frames a resolved catch-up as the live relay does (each product keeps its own
   `resolveCatchup`).
 - `grants.ts`: `nextGrantDue`, `checkGrants` (a lapsed socket closed directly, one pass for the room) and
-  `renewGrant`. Hooks: the index service and env, `itemOf(session)`, `takeHead`, `armAlarm`, and `trashed`: a fresh
-  grant on an item in the Trash ends the session with the product's trashed code, in every room.
+  `renewGrant`. Hooks: the index service and env, `itemOf(session)`, `takeHead`, `armAlarm`, and `trashed` (`DOCUMENT_TRASHED` by default): a fresh
+  grant on an item in the Trash ends the session with that close, in every room.
 - `presence.ts`: `socketByPresence`, `sendFollowers`, `noteFollow`, `releaseSelectionLock`, `handleAgentPresence`,
-  `clearAgentsFor` (the product's trashed op), `dropSession` (hooks `leaving` and `left` for a product's own leave
+  `clearAgentsFor` (the trashed op, `document-trashed` by default), `dropSession` (hooks `leaving` and `left` for a product's own leave
   work: diagram's relay, baton and service status; huddle's calls, knocks, bells, games, call meter, attendance and
   item call), `liveSessions` (a `more` hook adds documents', knowledge's and design's `holds`), `roomPeople`,
   `noteMultiplayer` (the product's `report`) and `broadcastPresence` (an early agent sweep that fails is logged in
@@ -134,7 +139,7 @@ api-kit importing it back would make a package cycle. All five rooms run it; eac
   (every product's `revokeCodes`).
 - `head.ts`: `sqlItemHeadSync`, the item's owner and team in its own row (`table`, `stored`, `before`, `taken`
   hooks); `namespace.ts`: `localNamespace`, the room's own binding answering its own id with itself.
-- `testing.ts`: a fake room and sockets for these modules' tests (held at 100% coverage in api-kit's
+- `testing.ts`: a fake room and sockets for these modules' tests (held at 100% coverage in index-app's
   `vitest.config.ts`).
 
 What stays each product's own: its session attachment and the positional `acceptSession` that builds it, its
@@ -200,10 +205,12 @@ can't import the engine, so what needs the engine's classes lives beside them.
   render their `outline` view whole.
 - **`@liveworkspace/automations/room` `room-wiring.ts`** (`src/room/app/`): the room through one structural shape,
   `AutomationsRoom` (`state` with its SQL, `put` and `waitUntil`; `schemaReady`; `armAlarm`; `tier`; `standing`;
-  `automations`; `collab?`). `newRoomEngine(room, { kinds, kit })`, `newRoomCollabWatch(room, { links, rows })`
-  (it follows every rule write), `newRoomStanding(room, { key, itemWord, collab })`,
+  `automations`; `collab?`). `newRoomEngine(room, { kinds, kit })`, `newRoomCollabWatch(room, { item?, rows })`
+  (it follows every rule write; the links are `<item>_tabs`, `document_tabs` by default),
+  `newRoomStanding(room, { item?, itemWord, collab? })` (kept under `standingKey(item)`, `documentStanding` by default;
+  `collab` defaults to true, livehuddle alone has no comment watch),
   `roomDoors(room, { started, ensure })`, `restoreRoomAutomations`, `runRoomAutomations` and
-  `forgetRoomAutomations` (each touches the watch only where the room has one). `roomKitShared(room, input)`
+  `forgetRoomAutomations` (each touches the watch only where the room has one; a room calls them directly). `roomKitShared(room, input)`
   (`itemId`, `app`, `baseUrl`, `index`, `env`, `telemetry`) is the half of the kit every room binds alike: `sends`,
   `crossApp`, `ai` with its gateway, `telemetry`, `hookUrl`, `putAway` and `defer`. `crossAppAuthor(id, profile)` names a step's author from
   another app, `Someone` where the profile can't be read.

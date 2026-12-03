@@ -8,6 +8,7 @@ import {
   newRoomCollabWatch,
   newRoomEngine,
   newRoomStanding,
+  standingKey,
   restoreRoomAutomations,
   roomDoors,
   roomKitShared,
@@ -45,20 +46,31 @@ function roomOf(w: World, withCollab: boolean): TestRoom {
   room.armAlarm = () => void (room.armed += 1);
   // As a room's constructor makes them: the standing first, then the engine, then the watch.
   room.standing = newRoomStanding(room, {
-    key: 'itemStanding',
+    item: 'item',
     itemWord: 'document',
     collab: withCollab,
   });
   room.automations = newRoomEngine(room, { kinds: w.kit.kinds, kit: () => w.kit });
   if (withCollab)
     room.collab = newRoomCollabWatch(room, {
-      links: 'document_tabs',
       rows: () => ({ threads: [], actions: [] }),
     });
   return room;
 }
 
 describe('the room wiring', () => {
+  it("keeps a document's standing under documentStanding unless the item is named, and watches its comments", async () => {
+    expect(standingKey()).toBe('documentStanding');
+    expect(standingKey('design')).toBe('designStanding');
+    const w = world();
+    const room = roomOf(w, true);
+    room.standing = newRoomStanding(room, { itemWord: 'document' });
+    const changed = vi.spyOn(room.collab as CollabWatch, 'rulesChanged');
+    await room.standing.take({ archived: true, trashed: false, at: 1 });
+    expect(room.stored.get('documentStanding')).toMatchObject({ putAway: true });
+    expect(changed).toHaveBeenCalledTimes(1);
+  });
+
   it("builds the engine over the room's storage, kinds, kit, standing and alarm", async () => {
     const w = world();
     const room = roomOf(w, false);

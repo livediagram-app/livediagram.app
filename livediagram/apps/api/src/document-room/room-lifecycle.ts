@@ -9,7 +9,7 @@ import { checkCommunity, leaveCommunity } from './room-community';
 import { checkGrants, nextGrantDue } from '@liveworkspace/index-app/room/sessions/grants';
 import { closeSockets } from '@liveworkspace/index-app/room/sessions/sockets';
 import { documentShares } from './tab-shares';
-import { forgetAutomations, runDocumentAutomations } from './automations/document-automations';
+import { forgetRoomAutomations, runRoomAutomations } from '@liveworkspace/automations/room';
 import type { DocumentRoom } from './document-room';
 
 // The room's alarm and its end (document-room.ts): what is due when, and the purge that drops it all. Each function
@@ -40,7 +40,7 @@ export async function purge(room: DocumentRoom, documentId?: string): Promise<vo
   room.serviceStatus.forget();
   room.head.forget();
   // Its rules went with its SQLite: nothing is heard and nothing of theirs wakes it.
-  forgetAutomations(room);
+  forgetRoomAutomations(room);
   console.info('[room] purged');
 }
 
@@ -99,7 +99,7 @@ export async function alarm(room: DocumentRoom): Promise<void> {
   if (room.communityAt !== null && room.communityAt <= now) await checkCommunity(room, now);
   if (room.maintenanceAt !== null && room.maintenanceAt <= now) await maintain(room, now);
   // The document's rules, after the drain that may have queued their comment triggers. Never throws.
-  await runDocumentAutomations(room, Date.now());
+  await runRoomAutomations(room, Date.now());
   // Last: a round waits on its checks (at most a few seconds each), and every duty above is owed first.
   await room.serviceStatus.alarm(now);
   armAlarm(room);

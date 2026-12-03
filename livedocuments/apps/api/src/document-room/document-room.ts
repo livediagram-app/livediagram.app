@@ -125,12 +125,12 @@ import {
   type ItemStandingKeeper,
   type StandingGrant,
 } from '@liveworkspace/automations/room';
+import { runRoomAutomations } from '@liveworkspace/automations/room';
 import {
   automationDoors,
   newCollabWatch,
   newDocumentAutomations,
   newStanding,
-  runDocumentAutomations,
 } from './automations/document-automations';
 import { LinkChanges } from '@liveworkspace/api-kit/room-link-changes';
 import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
@@ -731,7 +731,7 @@ export class DocumentRoom extends DurableObject<Env> {
     if (this.communityAt !== null && this.communityAt <= now) await checkCommunity(this, now);
     if (this.maintenanceAt !== null && this.maintenanceAt <= now) await maintain(this, now);
     // The document's rules, after the drain that may have queued their comment triggers. Never throws.
-    await runDocumentAutomations(this, Date.now());
+    await runRoomAutomations(this, Date.now());
     this.armAlarm();
   }
 
