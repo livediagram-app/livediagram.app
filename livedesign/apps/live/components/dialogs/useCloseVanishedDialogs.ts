@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useEffectEvent } from 'react';
 import type { Element } from '@livedesign/design';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 
@@ -26,7 +26,8 @@ export function useCloseVanishedDialogs(
   const open = dialogs.filter(([id]) => id !== null);
   // Only the open ids drive the check, so an idle editor does nothing per elements change.
   const key = `${open.map(([id]) => id).join('\n')}|${gate}`;
-  useEffect(() => {
+  // Reads this render's dialogs, whose callbacks are fresh each render: `key` says when there is anything to check.
+  const closeVanished = useEffectEvent(() => {
     for (const [id, close, shows] of open) {
       // One lookup per open dialog (there are a handful at most), not a set of every element per change.
       const el = elements.find((e) => e.id === id);
@@ -34,6 +35,6 @@ export function useCloseVanishedDialogs(
       debugLog('[element-dialog] closed: cannot show', { id, gone: !el });
       close();
     }
-    // oxlint-disable-next-line react/exhaustive-deps -- `open` is rebuilt every render; `key` names what it holds
-  }, [elements, key]);
+  });
+  useEffect(() => closeVanished(), [elements, key]);
 }

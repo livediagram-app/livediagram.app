@@ -131,10 +131,11 @@ export function useSpacePreviews(
   const cards = useRef(new Map<string, Element>());
   const watchers = useRef(new Map<string, (el: Element | null) => void>());
 
-  const see = (id: string) => {
+  // Reads refs alone, so it is one function for the panel's life and every effect below can name it.
+  const see = useCallback((id: string) => {
     const item = byId.current.get(id);
     if (item) live.current?.loader.want(item);
-  };
+  }, []);
 
   useEffect(() => {
     const loader = previewLoader(
@@ -164,9 +165,8 @@ export function useSpacePreviews(
       loader.stop();
       live.current = null;
     };
-    // Once for the panel's life: what it reads is kept in refs.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    // Once for the panel's life: what it reads is kept in refs, and `see` never changes.
+  }, [see]);
 
   // A Space shown again in a new version (its picture changed) is asked for again when next in view.
   const versions = items.map((item) => `${item.id}:${item.updatedAt}`).join(',');
@@ -179,30 +179,31 @@ export function useSpacePreviews(
         observer.observe(el);
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [versions]);
+  }, [versions, see]);
 
-  const watch = useCallback((id: string) => {
-    let ref = watchers.current.get(id);
-    if (!ref) {
-      ref = (el: Element | null) => {
-        const was = cards.current.get(id);
-        if (was && was !== el) {
-          live.current?.observer?.unobserve(was);
-          cards.current.delete(id);
-        }
-        if (!el) return;
-        cards.current.set(id, el);
-        const now = live.current;
-        if (!now) return;
-        if (now.observer) now.observer.observe(el);
-        else see(id);
-      };
-      watchers.current.set(id, ref);
-    }
-    return ref;
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  const watch = useCallback(
+    (id: string) => {
+      let ref = watchers.current.get(id);
+      if (!ref) {
+        ref = (el: Element | null) => {
+          const was = cards.current.get(id);
+          if (was && was !== el) {
+            live.current?.observer?.unobserve(was);
+            cards.current.delete(id);
+          }
+          if (!el) return;
+          cards.current.set(id, el);
+          const now = live.current;
+          if (!now) return;
+          if (now.observer) now.observer.observe(el);
+          else see(id);
+        };
+        watchers.current.set(id, ref);
+      }
+      return ref;
+    },
+    [see],
+  );
 
   return { previews, watch };
 }

@@ -9,7 +9,14 @@
 // focuses its first control and closing hands focus back to the anchor. With `pointer`, it draws its own surface and a
 // small arrow on the side facing the anchor, aimed at the anchor's middle, so it reads as coming out of that control;
 // with `scrim`, a dim layer behind it sets it apart from everything else.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Portal, useClickOutside } from '@liveworkspace/ui';
 import { announceToastFloorChange } from '@liveworkspace/ui/toast';
 import { voiceInputListening } from '@liveworkspace/ui/voice-input';
@@ -220,12 +227,13 @@ export function AnchoredPopover({
     };
   }, [anchor, width, beside, pointer, align, prefer]);
 
-  useEffect(() => {
+  // The focus moves in once, as the panel opens.
+  const focusOnOpen = useEffectEvent(() => {
     if (initialFocus === 'none') return;
     if (initialFocus === 'panel') panel.current?.focus({ preventScroll });
     else panel.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus({ preventScroll });
-    // oxlint-disable-next-line react/exhaustive-deps -- opening only
-  }, []);
+  });
+  useEffect(() => focusOnOpen(), []);
 
   // Escape closes this panel only, before the dialog's own Escape, and only while it is the top popover
   // (popover-stack.ts): a popover it opened (a colour picker, a ConfirmPopover) takes Escape first, and this one

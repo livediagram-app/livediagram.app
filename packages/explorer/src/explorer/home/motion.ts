@@ -65,7 +65,6 @@ export function useFlip(root: RefObject<HTMLElement | null>, deps: readonly unkn
     }
     last.current = next;
     // The pieces are read from the DOM; `deps` say when to look again.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }
 

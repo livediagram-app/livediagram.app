@@ -329,7 +329,6 @@ function PeopleTab({
   const { joined, waiting } = useMemo(
     () => shownPeople(details.members, filter, query, actions.isSelf),
     // isSelf reads the team and the viewer, both in details.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [details, filter, query],
   );
   const nothing = joined.length === 0 && waiting.length === 0;
