@@ -34,10 +34,8 @@ function Carousel(props: {
 function Preview(props: { kind: string }) {
   return <span data-testid="preview" data-kind={props.kind} />;
 }
-function Card(props: { template: T; source: 'Home.Gallery' }) {
-  return (
-    <a href={`/new?template=${props.template.kind}`}>{`${props.template.kind} ${props.source}`}</a>
-  );
+function Card(props: { template: T; href: string }) {
+  return <a href={props.href}>{`${props.template.kind} card`}</a>;
 }
 
 const renderGallery = (shelves = SHELVES) =>
@@ -50,7 +48,7 @@ const renderGallery = (shelves = SHELVES) =>
       Carousel={Carousel}
       Preview={Preview}
       Card={Card}
-      href={(t) => `/new?template=${t.kind}&from=index`}
+      href={(t) => (t.kind === 'blank' ? '/new?template=blank' : `/templates/${t.kind}`)}
     />,
   );
 
@@ -68,7 +66,7 @@ describe('TemplateGallery', () => {
     const shelf = screen.getByTestId('shelf');
     expect(shelf.dataset.key).toBe('blank');
     expect(shelf.dataset.reveal).toBe('false');
-    expect(screen.getByText('blank Home.Gallery')).toBeTruthy();
+    expect(screen.getByText('blank card').getAttribute('href')).toBe('/new?template=blank');
     expect(screen.getByRole('button', { name: /Show\s*Flow\s*2 templates/ })).toBeTruthy();
     expect(scrollTo).not.toHaveBeenCalled();
   });
@@ -103,9 +101,7 @@ describe('TemplateGallery', () => {
   it('draws no cards for a folded shelf, listing its templates as plain links once each, A to Z', () => {
     const { container } = renderGallery();
     // Only Blank Slate's card; Flow and Team are category cards, their templates links in the index.
-    expect(screen.getAllByText(/Home\.Gallery$/).map((a) => a.textContent)).toEqual([
-      'blank Home.Gallery',
-    ]);
+    expect(screen.getAllByText(/ card$/).map((a) => a.textContent)).toEqual(['blank card']);
     // Each folded category's card fans its own previews (only the front one in the first paint).
     const tiles = screen.getAllByRole('button', { name: /Show/ });
     expect(
@@ -119,9 +115,9 @@ describe('TemplateGallery', () => {
     expect(index?.querySelector('summary')?.textContent).toBe('Every Template A to Z3');
     const links = [...(index?.querySelectorAll('a') ?? [])];
     expect(links.map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
-      ['Alpha', '/new?template=a&from=index'],
-      ['Bravo', '/new?template=b&from=index'],
-      ['Charlie', '/new?template=c&from=index'],
+      ['Alpha', '/templates/a'],
+      ['Bravo', '/templates/b'],
+      ['Charlie', '/templates/c'],
     ]);
   });
 
@@ -130,8 +126,9 @@ describe('TemplateGallery', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
     const { container } = renderGallery();
     fireEvent.click(screen.getByRole('button', { name: /Show\s*Team\s*2 templates/ }));
-    expect(screen.getByText('a Home.Gallery')).toBeTruthy();
-    expect(screen.getByText('c Home.Gallery')).toBeTruthy();
+    // Each card goes where the product sends it: here, its template's page.
+    expect(screen.getByText('a card').getAttribute('href')).toBe('/templates/a');
+    expect(screen.getByText('c card').getAttribute('href')).toBe('/templates/c');
     const links = [...(container.querySelector('details')?.querySelectorAll('a') ?? [])];
     expect(links.map((a) => a.textContent)).toEqual(['Blank', 'Bravo']);
     expect(screen.getByText('2 more categories, 3 more templates')).toBeTruthy();

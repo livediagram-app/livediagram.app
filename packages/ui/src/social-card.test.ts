@@ -36,6 +36,21 @@ describe('createSocialCard', () => {
     expect(html).toContain('Own foot');
     expect(html).not.toContain('A pitch.');
   });
+
+  it("draws a template's picture beside its words, fitted to the plate at its own aspect", () => {
+    const wide = renderToStaticMarkup(
+      renderCard({ title: 'Flowchart template', art: { src: 'data:image/svg+xml,a', aspect: 2 } }),
+    );
+    expect(wide).toContain('src="data:image/svg+xml,a"');
+    expect(wide).toContain('width="374" height="187"');
+    const tall = renderToStaticMarkup(
+      renderCard({ title: 'Poster template', art: { src: 'data:image/svg+xml,b', aspect: 0.5 } }),
+    );
+    expect(tall).toContain('width="137" height="274"');
+    expect(renderToStaticMarkup(renderCard({ title: 'No art' }))).not.toContain(
+      'border-radius:28px',
+    );
+  });
 });
 
 describe('cardSubtitle', () => {

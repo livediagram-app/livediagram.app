@@ -1,0 +1,174 @@
+// Template pages (each product's docs/specs/019-marketing/marketing-site.md "Template pages"): a hub at /templates and
+// one page per listed template at /templates/<kind>, so a search for a template by its name ("retro board template")
+// lands on a page about that template. The data half lives here, built once and fed each product's templates: the
+// pages, their paths, related templates, their metadata words and their sitemap entries. The pages themselves are
+// components/TemplatesHub.tsx and components/TemplatePage.tsx.
+
+/** The words a template's page carries beyond its catalogue line, written for that template (the product's
+ *  lib/template-copy.ts): never its name swapped into one sentence for all, which reads as a thin page. */
+export type TemplatePageCopy = {
+  /** What it is for: the job it does and when you reach for it. */
+  useFor: string;
+  /** Who uses it. */
+  usedBy: string;
+};
+
+export type TemplateCategoryRef = { id: string; label: string };
+
+export type TemplatePage = {
+  kind: string;
+  title: string;
+  /** Its one line: the catalogue's description, the same the gallery card shows. */
+  line: string;
+  /** Its first category, then any it is cross-listed in. */
+  categories: readonly TemplateCategoryRef[];
+  copy: TemplatePageCopy;
+};
+
+export const TEMPLATES_PATH = '/templates';
+
+/** A template's page. */
+export const templatePath = (kind: string): `/${string}` =>
+  `${TEMPLATES_PATH}/${encodeURIComponent(kind)}`;
+
+/** A template's picture as a static file, written at build time by the product's preview.svg route. */
+export const templatePreviewPath = (kind: string): `/${string}` =>
+  `${templatePath(kind)}/preview.svg`;
+
+/** A category's section on the hub. */
+export const categoryAnchor = (id: string): string => `category-${id}`;
+
+/**
+ * The product's listed templates as pages, in the order given (the gallery's), once each. Every one needs its copy:
+ * a missing entry throws, so the build fails rather than ship a page with nothing of its own to say.
+ */
+export function templatePages<T>(
+  items: readonly T[],
+  read: (item: T) => Omit<TemplatePage, 'copy'>,
+  copy: Readonly<Record<string, TemplatePageCopy>>,
+): TemplatePage[] {
+  const seen = new Set<string>();
+  const pages: TemplatePage[] = [];
+  for (const item of items) {
+    const page = read(item);
+    if (seen.has(page.kind)) continue;
+    seen.add(page.kind);
+    const words = copy[page.kind];
+    if (!words) throw new Error(`Template page "${page.kind}" has no copy (lib/template-copy.ts)`);
+    pages.push({ ...page, copy: words });
+  }
+  return pages;
+}
+
+/** A page by its kind, or null for a kind with no page (hidden, a blank, or unknown): the route's 404. */
+export function templatePageOf(pages: readonly TemplatePage[], kind: string): TemplatePage | null {
+  return pages.find((p) => p.kind === kind) ?? null;
+}
+
+/**
+ * Up to `max` templates to show beside one: its own first category first, then those sharing any category it is
+ * listed in, then (for a category of one or two) the rest, each run in the pages' order, never itself.
+ * Deterministic, so a build is the same every time.
+ */
+export function relatedTemplates(
+  page: TemplatePage,
+  pages: readonly TemplatePage[],
+  max = 6,
+): TemplatePage[] {
+  const first = page.categories[0]?.id;
+  const ids = new Set(page.categories.map((c) => c.id));
+  const others = pages.filter((p) => p.kind !== page.kind);
+  const sameFirst = others.filter((p) => p.categories[0]?.id === first);
+  const shared = others.filter(
+    (p) => !sameFirst.includes(p) && p.categories.some((c) => ids.has(c.id)),
+  );
+  const near = [...sameFirst, ...shared];
+  const rest = others.filter((p) => !near.includes(p));
+  return [...near, ...rest].slice(0, max);
+}
+
+export type TemplateGroup = { category: TemplateCategoryRef; templates: TemplatePage[] };
+
+/** The hub's sections: each template under its first category only, the categories in the order they first come. */
+export function templateGroups(pages: readonly TemplatePage[]): TemplateGroup[] {
+  const groups = new Map<string, TemplateGroup>();
+  for (const page of pages) {
+    const category = page.categories[0];
+    if (!category) continue;
+    const group = groups.get(category.id) ?? { category, templates: [] };
+    group.templates.push(page);
+    groups.set(category.id, group);
+  }
+  return [...groups.values()];
+}
+
+/** The most a meta description shows in a search result before it is cut. */
+export const META_DESCRIPTION_MAX = 160;
+
+/** `text` cut at the last whole word that fits `max`, with an ellipsis; as it is when it fits. */
+export function fitDescription(text: string, max = META_DESCRIPTION_MAX): string {
+  const clean = text.replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  const space = cut.lastIndexOf(' ');
+  return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.]+$/, '')}…`;
+}
+
+/** A template page's title: what people search for, then the product. */
+export const templatePageTitle = (page: TemplatePage, product: string): string =>
+  `Free ${page.title} Template | ${product}`;
+
+/** A template page's description: its line, then who uses it when both fit, else its line alone, fitted. */
+export function templatePageDescription(page: TemplatePage): string {
+  const both = `${page.line} ${page.copy.usedBy}`;
+  return fitDescription(both.length <= META_DESCRIPTION_MAX ? both : page.line);
+}
+
+/** The hub's title, `noun` the product's own word for what it makes ("diagram"). */
+export const templatesHubTitle = (noun: string, product: string): string =>
+  `Free ${noun[0]!.toUpperCase()}${noun.slice(1)} Templates | ${product}`;
+
+export type TemplateSitemapEntry = {
+  url: string;
+  lastModified: Date;
+  changeFrequency: 'weekly' | 'monthly';
+  priority: number;
+};
+
+/** The hub and every template page for the product's sitemap, from the same list the routes read. */
+export function templateSitemap(
+  base: string,
+  pages: readonly TemplatePage[],
+  lastModified: Date,
+): TemplateSitemapEntry[] {
+  return [
+    { url: `${base}${TEMPLATES_PATH}`, lastModified, changeFrequency: 'weekly', priority: 0.8 },
+    ...pages.map((p) => ({
+      url: `${base}${templatePath(p.kind)}`,
+      lastModified,
+      changeFrequency: 'monthly' as const,
+      priority: 0.7,
+    })),
+  ];
+}
+
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** A preview's markup (renderToStaticMarkup of the product's preview) as a file of its own: an <svg> a browser shows
+ *  from an <img> and next/og's renderer reads, so it needs its namespace. */
+export function standaloneSvg(markup: string): string {
+  const svg = markup.trim();
+  if (!svg.startsWith('<svg')) throw new Error('A template preview must render one <svg>');
+  return svg.includes('xmlns=') ? svg : svg.replace('<svg', `<svg xmlns="${SVG_NS}"`);
+}
+
+/** An SVG as a data URI, for next/og's <img>. */
+export const svgDataUri = (svg: string): string => `data:image/svg+xml,${encodeURIComponent(svg)}`;
+
+/** An SVG's own width over height, from its viewBox (or its width and height), for drawing it to scale. */
+export function svgAspect(svg: string): number {
+  const box = svg.match(/viewBox="[\d.-]+[\s,]+[\d.-]+[\s,]+([\d.]+)[\s,]+([\d.]+)"/);
+  const w = Number(box?.[1] ?? svg.match(/\bwidth="([\d.]+)"/)?.[1]);
+  const h = Number(box?.[2] ?? svg.match(/\bheight="([\d.]+)"/)?.[1]);
+  return w > 0 && h > 0 ? w / h : 1.6;
+}
