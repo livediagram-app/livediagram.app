@@ -41,6 +41,7 @@ const SURFACE_LABELS: Readonly<Record<string, string>> = {
   Home: 'Landing Page',
   Feature: 'Feature Pages',
   Compare: 'Comparison Pages',
+  Template: 'Template Pages',
   Faq: 'FAQ',
   Ai: 'Build with AI',
   Status: 'Status Page',
@@ -87,6 +88,9 @@ const SOURCE_LABELS: Readonly<Record<string, string>> = {
   'Feature.Hero': 'Hero: Start Drawing',
   // Help's header carried a lone Start Drawing until October 2026, then the shared Choose Template pair.
   'Help.Header': 'Header: Choose Template (was Start Drawing)',
+  // A template's page says Use This Template in its hero and again in its closing band.
+  'Template.Use': 'Hero: Use This Template',
+  'Template.Closing': 'Closing Band: Use This Template',
 };
 
 /** An app's call-to-action vocabulary: its api-schema's cta-sources.ts, handed in as is. */

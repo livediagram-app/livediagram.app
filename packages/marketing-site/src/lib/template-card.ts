@@ -36,3 +36,26 @@ export function templateCardOptions(
     art: { src: svgDataUri(svg), aspect: svgAspect(svg) },
   };
 }
+
+/** What a preview.svg route answers: the build-time params of every template page and the picture of one. */
+export interface TemplatePreviewRoute {
+  generateStaticParams: () => { kind: string }[];
+  GET: (request: Request, context: { params: Promise<{ kind: string }> }) => Promise<Response>;
+}
+
+/**
+ * A product's app/templates/[kind]/preview.svg route, bound to its template pages and its preview: one SVG file per
+ * template, written at build time (generateStaticParams is all a static export needs, no segment config), which the
+ * hub's and the related templates' tiles load lazily.
+ */
+export const templatePreviewRoute = (
+  pages: readonly { kind: string }[],
+  Preview: ComponentType<{ kind: string }>,
+  colours?: PreviewColours,
+): TemplatePreviewRoute => ({
+  generateStaticParams: () => pages.map((p) => ({ kind: p.kind })),
+  GET: async (_request, { params }) =>
+    new Response(templatePreviewSvg(Preview, (await params).kind, colours), {
+      headers: { 'Content-Type': 'image/svg+xml' },
+    }),
+});

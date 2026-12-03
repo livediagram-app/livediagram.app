@@ -1,6 +1,6 @@
 import { createElement } from 'react';
 import { describe, expect, it } from 'vitest';
-import { templateCardOptions, templatePreviewSvg } from './template-card';
+import { templateCardOptions, templatePreviewRoute, templatePreviewSvg } from './template-card';
 import type { TemplatePage } from './template-pages';
 
 const Preview = ({ kind }: { kind: string }) =>
@@ -35,5 +35,21 @@ describe('templateCardOptions', () => {
     const card = templateCardOptions({ ...PAGE, categories: [], line: '' }, Preview);
     expect(card.kicker).toBe('Template');
     expect(card.subtitle).toBeUndefined();
+  });
+});
+
+describe('templatePreviewRoute', () => {
+  const route = templatePreviewRoute([PAGE, { ...PAGE, kind: 'swimlane' }], Preview);
+
+  it('builds one file per template page', () => {
+    expect(route.generateStaticParams()).toEqual([{ kind: 'flow' }, { kind: 'swimlane' }]);
+  });
+
+  it("answers a template's picture as an SVG file", async () => {
+    const res = await route.GET(new Request('https://example.test/'), {
+      params: Promise.resolve({ kind: 'swimlane' }),
+    });
+    expect(res.headers.get('Content-Type')).toBe('image/svg+xml');
+    expect(await res.text()).toBe(templatePreviewSvg(Preview, 'swimlane'));
   });
 });
