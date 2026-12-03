@@ -186,9 +186,19 @@ moves between them, and the one account that joins them.
    (`components/together/Together.tsx`, `lib/together.ts`), shared with every product's landing page):
    the suite story, the features that hand work from one app to another, between the apps and the promises. Eyebrow
    "Better together", heading "Work moves between the apps.", then "Each app hands its work to the next, so nothing is
-   typed twice and nothing goes stale." Nine cards, three columns from `lg` and two from `sm` (the ninth across the
-   foot), one on a phone. Each card shows the apps it joins as their prisms (the apps it starts from, an arrow, the
-   app it lands in; one row of prisms where every app takes part), its name, one or two sentences, and a link to its
+   typed twice and nothing goes stale." Two kinds of card. A **handoff** card (Send to Plan, Send to Diagram, Diagrams
+   and Plans, Live Data From a Plan, Embed File, Start a Call Here) moves work from one app into another, and shows
+   it: a small drawing of the handoff itself in the apps' colours, light and dark (a sticky becoming a plan card that
+   shows its status, shapes becoming cards, a page's words becoming a flow, a Sheet becoming a chart, a diagram live
+   inside a document, a board with people on a call; `components/together/TogetherArt.tsx`, decorative, its card's
+   words carry the meaning). Under the drawing, the route: the apps it joins as chips with their names in their own
+   colours (where it starts, an arrow, where it lands; a two-way arrow for Diagrams and Plans; more than three apps
+   read "Any app", and one where every app takes part alike reads "Every app"), then its name, one or two sentences,
+   and a link that names it ("How Send to Plan works"). Handoff cards sit three across from `lg`, two from `sm` and
+   one on a phone; when their count does not fill whole rows of three, the first is drawn twice as wide, and a last
+   card left short of a row widens to fill it, so the grid never has a hole. The **suite** cards (Ask AI, Automations
+   Across Apps, Start a Project), which every app has rather than handing work on, sit in one dark band under the
+   grid, "Built into every app", each with an icon, its name, its words and its link. Each card's link goes to its
    help article on its canonical address (`canonicalArticleUrl` from `@liveworkspace/help-registry`, resolved at
    build, so no catalogue reaches the browser), or for Start a Project, to `/kits`:
    **Send to Plan** (a sticky, comment, paragraph or meeting action becomes a liveplanner card that links back and
@@ -204,10 +214,11 @@ moves between them, and the one account that joins them.
    this list in the same change.
    Each product's landing page shows the same band after its story beats, before Privacy: eyebrow "Better together",
    heading "Works with your other apps", the lede "<app> hands its work to the other liveworkspace apps and takes
-   theirs in.", then at most six of these cards, those the product takes part in, picked in a fixed order (Ask AI,
-   Send to Plan, Diagrams and Plans, Send to Diagram, Live Data From a Plan, Start a Call Here, Automations Across
-   Apps, Embed File, Start a Project), and a closing link, "See how every app works together", to this section. On a
-   product's site Start a Project's link is this site's `/kits`, absolute.
+   theirs in.", then at most five handoff cards, those the product takes part in, picked in a fixed order (Send to
+   Plan, Diagrams and Plans, Send to Diagram, Live Data From a Plan, Start a Call Here, Embed File), the product's own
+   name standing in its chips for the list of apps it belongs to, and the band of the suite cards it has, which closes
+   on a link, "See how every app works together", to this section. On a product's site Start a Project's link is
+   this site's `/kits`, absolute.
 4. **What every app shares** (`#what-you-get`, `components/landing/Promises.tsx`): "Different apps,
    the same promises", thirteen tiles that fill every row (18 cells over three columns, 16 over two), each with a small piece of the product drawn
    in the apps' colours (`components/landing/PromiseArt.tsx`) above its words and no icon: one
