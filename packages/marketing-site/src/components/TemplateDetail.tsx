@@ -196,7 +196,7 @@ export function TemplateDetail({
                 <ArrowIcon aria-hidden />
               </a>
             </div>
-            <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
               {related.map((t) => (
                 <li key={t.kind}>
                   <TemplateTile page={t} />

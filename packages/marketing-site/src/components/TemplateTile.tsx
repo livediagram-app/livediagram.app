@@ -12,7 +12,7 @@ export function TemplateTile({ page }: { page: Pick<TemplatePage, 'kind' | 'titl
       href={templatePath(page.kind)}
       className={`group flex h-full flex-col p-3 ${BAND_CARD} ${BAND_CONTROL_HOVER}`}
     >
-      <span className="preview-art-tile flex aspect-[8/5] items-center justify-center overflow-hidden rounded-xl bg-slate-50 p-5">
+      <span className="preview-art-tile flex aspect-[8/5] items-center justify-center overflow-hidden rounded-xl bg-slate-50 p-2.5 sm:p-5">
         <img
           src={templatePreviewPath(page.kind)}
           alt=""
