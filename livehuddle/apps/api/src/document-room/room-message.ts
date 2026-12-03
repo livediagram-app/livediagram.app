@@ -1,14 +1,14 @@
 import { DOCUMENT_FORMAT, isRoomOpRef, parseBuildId, type NudgeOp } from '@livehuddle/api-schema';
-import { hidePeople } from '@liveworkspace/api-kit/hidden-people';
 import { opForTheWire, stampCommentAuthor, stampSenderName } from '@livehuddle/document';
 import { helloChangesRoster } from '@liveworkspace/api-kit/room-roster';
-import { followerIdsOf, followTargetOf } from '@liveworkspace/api-kit/room-follows';
+import { sendCatchup as sendResolvedCatchup } from '@liveworkspace/api-kit/room/sessions/order';
+import { noteFollow } from '@liveworkspace/api-kit/room/sessions/presence';
 import { admitFrame, helloPresence, MAX_TAB_ID_LEN, resolveCatchup } from '../document-room-rules';
-import { opForScope, scopedTabOp } from '../room-scope';
+import { scopedTabOp } from '../room-scope';
 import { gateClientOp } from '../room-op-gate';
 import { selectionFromOp } from '../room-selections';
 import type { SessionAttachment } from '../room-session';
-import type { ClientMessage, ParticipantPresence, ServerMessage } from '../types';
+import type { ClientMessage } from '../types';
 import { storedTabName } from './room-content-state';
 import { noteCallSession, relayNudge } from './room-call-sessions';
 import { noteAttendance } from './room-attendance';
@@ -16,7 +16,7 @@ import { noteItemCall } from './room-item-call';
 import { nameVisitor, storedVisitorName } from './room-names';
 import { recolourSession } from './room-colour';
 import { isVisitorSecret, visitorCollabKey } from '../visitor-key';
-import { relaySessionOf, scopeOf, viewerOf } from './room-sockets';
+import { FRAME_RULES, relaySessionOf } from './room-sockets';
 import type { DocumentRoom } from './document-room';
 
 // One inbound frame and what it asks of the room (document-room.ts webSocketMessage): the hello, a sync, a
@@ -335,34 +335,12 @@ function sendCatchup(
   epoch: string | null,
   lastSeq: number,
 ): void {
-  const { ops, resync } = resolveCatchup(
+  const resolved = resolveCatchup(
     { epoch, lastSeq },
     { epoch: room.epoch, seq: room.seq, opLog: room.opLog },
   );
   // A tab-scoped session replays its own tab only, and a Viewer's without other people's ids, like the live relay.
-  const scope = scopeOf(room, ws);
-  const viewer = viewerOf(room, ws);
-  const visible =
-    scope === null && viewer === null
-      ? ops
-      : ops.flatMap((o) => {
-          const op = scope === null ? o.op : opForScope(o.op, scope);
-          if (op === null) return [];
-          const seen = viewer === null ? op : hidePeople(op, viewer);
-          return seen === o.op ? [o] : [{ ...o, op: seen }];
-        });
-  const payload: ServerMessage = {
-    kind: 'catchup',
-    epoch: room.epoch,
-    seq: room.seq,
-    ops: visible,
-    resync,
-  };
-  try {
-    ws.send(JSON.stringify(payload));
-  } catch {
-    room.opRates.delete(ws);
-  }
+  sendResolvedCatchup(room, FRAME_RULES, ws, resolved);
 }
 
 // The element gate (the room's `elementGate`): answers a refused op to its sender alone.
@@ -374,36 +352,4 @@ function refusesElementOp(
   const refused = room.elementGate(msg.op, msg.ref);
   if (refused) room.sendTo(ws, refused);
   return refused !== null;
-}
-
-// Who this session follows (docs/specs/012-collaboration/follow-me-viewport.md "Who follows whom"): kept on the
-// session, then the person it stopped following and the one it now follows each hear their new list.
-function noteFollow(
-  room: DocumentRoom,
-  ws: WebSocket,
-  session: SessionAttachment,
-  sender: ParticipantPresence,
-  op: unknown,
-): void {
-  const target = followTargetOf(op, sender.id);
-  const before = session.following ?? null;
-  if (before === target) return;
-  const { following: _drop, ...rest } = session;
-  ws.serializeAttachment({
-    ...rest,
-    presence: sender,
-    ...(target ? { following: target } : {}),
-  } satisfies SessionAttachment);
-  if (before) sendFollowers(room, before);
-  if (target) sendFollowers(room, target);
-}
-
-// Tell `target` who follows them, on their socket alone; `except` is a socket on its way out.
-export function sendFollowers(room: DocumentRoom, target: string, except?: WebSocket): void {
-  const sessions = room.state
-    .getWebSockets()
-    .filter((s) => s !== except)
-    .map((s) => room.readSession(s))
-    .map((s) => ({ presenceId: s?.presence?.id, following: s?.following }));
-  room.sendToPresence(target, { kind: 'followers', ids: followerIdsOf(sessions, target) }, except);
 }

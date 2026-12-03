@@ -1,5 +1,4 @@
 import {
-  createItemHeadSync,
   FLUSH_IDLE_MS,
   FLUSH_RETRY_MS,
   flushAfterWrite,
@@ -7,6 +6,7 @@ import {
   nextOutboxFlushAt,
   outboxDueAt,
 } from '@liveworkspace/index-app';
+import { sqlItemHeadSync } from '@liveworkspace/api-kit/room/sessions/head';
 import { settleRuleCount } from '@liveworkspace/automations/room';
 import { CHANGESET_RETENTION_MS } from '@livehuddle/api-schema';
 import { deleteOldChangesets } from '../db/changesets';
@@ -27,31 +27,17 @@ import type { DocumentRoom } from './document-room';
 export const MAINTENANCE_EVERY_MS = 24 * 60 * 60 * 1000;
 export const MAINTENANCE_KEY = 'maintenance-at';
 
-// The room's `head`: the canvas's owner and team as its own row holds them, read and written as a grant names them.
+// The room's `head`: the Space's owner and team as its own row holds them, read and written as a grant names them
+// (api-kit room/sessions/head.ts). The summary push names the owner; a team change can open or close a Community post.
 export function roomHeadSync(room: DocumentRoom): ItemHeadSync {
-  const state = room.state;
-  return createItemHeadSync({
-    read: async () => {
-      if (room.documentId === null || !room.hasSchema()) return null;
-      room.ensureSchema();
-      const row = state.storage.sql
-        .exec<{ owner_id: string; team_id: string | null }>(
-          'SELECT owner_id, team_id FROM document WHERE id = ? AND created_at > 0',
-          room.documentId,
-        )
-        .toArray()[0];
-      return row ? { ownerId: row.owner_id, teamId: row.team_id ?? null } : null;
-    },
-    write: async (h) => {
-      state.storage.sql.exec(
-        'UPDATE document SET owner_id = ?, team_id = ? WHERE id = ?',
-        h.ownerId,
-        h.teamId,
-        room.documentId,
-      );
-      console.info('[room] owner or team taken from the grant', { team: h.teamId !== null });
-      // The summary push names the owner; a team change can open or close a Community post.
-      state.storage.sql.exec(
+  return sqlItemHeadSync({
+    sql: () => room.state.storage.sql,
+    table: 'document',
+    itemId: () => room.documentId,
+    stored: () => room.hasSchema(),
+    ensureSchema: () => room.ensureSchema(),
+    taken: () => {
+      room.state.storage.sql.exec(
         "INSERT OR IGNORE INTO outbox (document_id, kind, key) VALUES (?, 'summary', '')",
         room.documentId,
       );
@@ -228,23 +214,5 @@ function storedTabIds(room: DocumentRoom): ReadonlySet<string> | null {
   return ids.size > 0 ? ids : null;
 }
 
-// This env's DOCUMENT_ROOM, answering this document's own id with this object: the code shared with the worker (a
-// document read's outline, the room relays) then calls straight in rather than through a stub.
-export function localNamespace(
-  room: DocumentRoom,
-  real: DurableObjectNamespace<DocumentRoom> | undefined,
-): DurableObjectNamespace<DocumentRoom> {
-  const ns = (real ?? {}) as DurableObjectNamespace<DocumentRoom>;
-  return new Proxy(ns, {
-    get: (target, prop, receiver) => {
-      if (prop === 'get') {
-        return (id: DurableObjectId, opts?: DurableObjectNamespaceGetDurableObjectOptions) =>
-          id.equals(room.state.id) ? room : target.get(id, opts);
-      }
-      const value: unknown = Reflect.get(target, prop, receiver);
-      return typeof value === 'function'
-        ? (value as (...a: unknown[]) => unknown).bind(target)
-        : value;
-    },
-  });
-}
+// This env's DOCUMENT_ROOM, answering this item's own id with this object (api-kit room/sessions/namespace.ts).
+export { localNamespace } from '@liveworkspace/api-kit/room/sessions/namespace';

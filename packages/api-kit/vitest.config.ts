@@ -75,6 +75,8 @@ export default defineProject({
           functions: 100,
           lines: 100,
         },
+        // And the rooms' shared session code (room/sessions): five products' sockets, grants and roster run on it.
+        'src/room/sessions/**.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
       },
     },
   },

@@ -101,7 +101,46 @@ becomes a thin call into it, or goes.
 
 #### Sessions
 
-<!-- filled by the sessions extraction -->
+`packages/api-kit/src/room/sessions/`, imported as `@liveworkspace/api-kit/room/sessions/<module>`. All five rooms
+run it; each product's old file is now a thin binding that keeps its export names.
+
+- `room-host.ts`: `RoomHost<S, M>`, the room as the session code sees it: `state` (its `getWebSockets(tag?)` and
+  `acceptWebSocket`), `readSession(ws)`, `opRates` (only its `delete`) and the product's own `broadcast`. A module
+  that needs more asks for it in its own type (`FramingHost` adds the `scopes` and `viewers` caches, `PresenceHost`
+  the agents and the roster fan-out, `OrderedRoom` the epoch, seq, log and ledger).
+- `sockets.ts`: `sendTo`, `closeSockets`, `closeSocket`; the closes a change makes (`closeSessionsOfChangedLink`,
+  4003; `closeSessionsForAccessChange`; `closeAllIfTrashed` with the product's trashed op and code;
+  `closeAllReverted`); `turnAwayIfFull` (people and `VIEW_ONLY_TAG` views counted apart; `viewOnly` null for a room
+  that has no views) and `admitSocket`; and the framing: `scopeOf`, `viewerOf`, `frameFor`, `replayFor`,
+  `broadcastFramed`, `sendToPresenceFramed`. Hooks (`FrameRules`): `opForScope` (every product's own), `opForSocket`
+  and `opForViewer` (liveknowledge's draft filter and a page's people as a Viewer reads them).
+- `order.ts`: the ordered stream. `sequenceMutation`, `broadcastSystemOp`, `restoreOrder` (documents, knowledge and
+  design; diagram and huddle read the same `ORDER_STATE_KEY` inline, since their tests time the wake to the reads it
+  awaits), and `sendCatchup`, which frames a resolved catch-up as the live relay does (each product keeps its own
+  `resolveCatchup`).
+- `grants.ts`: `nextGrantDue`, `checkGrants` (a lapsed socket closed directly, one pass for the room) and
+  `renewGrant`. Hooks: the index service and env, `itemOf(session)`, `takeHead`, `armAlarm`, and `trashed`: a fresh
+  grant on an item in the Trash ends the session with the product's trashed code, in every room.
+- `presence.ts`: `socketByPresence`, `sendFollowers`, `noteFollow`, `releaseSelectionLock`, `handleAgentPresence`,
+  `clearAgentsFor` (the product's trashed op), `dropSession` (hooks `leaving` and `left` for a product's own leave
+  work: diagram's relay, baton and service status; huddle's calls, knocks, bells, games, call meter, attendance and
+  item call), `liveSessions` (a `more` hook adds documents', knowledge's and design's `holds`), `roomPeople`,
+  `noteMultiplayer` (the product's `report`) and `broadcastPresence` (an early agent sweep that fails is logged in
+  every room).
+- `door.ts`: `openRoomDoor`, the room's `fetch`: internal endpoints, the upgrade, a full room (`turnAway`, diagram
+  and huddle; the other three turn a full room away inside their `acceptSession`), a join its link change left
+  behind, then the product's `accept` and `join`. `revokeLinkSessions` ends a revoked or rescoped link's sessions
+  (every product's `revokeCodes`).
+- `head.ts`: `sqlItemHeadSync`, the item's owner and team in its own row (`table`, `stored`, `before`, `taken`
+  hooks); `namespace.ts`: `localNamespace`, the room's own binding answering its own id with itself.
+- `testing.ts`: a fake room and sockets for these modules' tests (held at 100% coverage in api-kit's
+  `vitest.config.ts`).
+
+What stays each product's own: its session attachment and the positional `acceptSession` that builds it, its
+inbound frame switch (`room-message.ts`, `*-room-frames.ts`), the paragraph holds (documents and knowledge, all
+article-hold rules of their own), the alarm's duty list, purge, drains and upkeep (`room-lifecycle.ts`,
+`room-content-state.ts`, `*-room-content.ts`), what the constructor wires (`room-wiring.ts`: the facilitator, the call
+meter, the internal surface) and the item doors in `room-rpc.ts` and `*-room-doors.ts` beyond `revokeCodes`.
 
 #### Storage glue
 
