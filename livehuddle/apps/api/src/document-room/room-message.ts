@@ -235,9 +235,10 @@ export function roomMessage(
       if (opKind === 'avatar') room.calls.noteAvatar(sender.id, msg.op);
       if (opKind === 'avatar-hand') room.calls.noteHand(sender.id, msg.op);
       if (opKind === 'call-track') room.calls.noteTrack(sender.id, msg.op);
-      // A call proves its session (proximity-audio.md "The wire"): checked, kept, never relayed.
+      // A call proves its session (proximity-audio.md "The wire"): checked, kept, never relayed. The check is
+      // WebCrypto, so the room keeps it alive until it lands rather than leaving it to finish if it can.
       if (opKind === 'call-session') {
-        void noteCallSession(room, ws, msg.op);
+        room.state.waitUntil(noteCallSession(room, ws, msg.op));
         return;
       }
       // An Editor stopping someone's share (#469; the gate let only an Editor's through): addressed like a shove.
