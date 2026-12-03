@@ -47,6 +47,10 @@ const STYLES: Partial<Record<TemplateKind, TemplateStyle>> = {
   'data-story': { font: 'space-grotesk', finish: 'professional' },
   'how-it-works': { font: 'poppins', finish: 'flexible' },
   versus: { font: 'poppins', finish: 'flexible' },
+  // Print templates: their own art, a serif for the words (their display lines set their own face).
+  certificate: { font: 'lora', finish: 'professional' },
+  invitation: { font: 'lora', finish: 'professional' },
+  'restaurant-menu': { font: 'lora', finish: 'professional' },
 };
 
 /** A template's style as tab settings (templateCanvasOverrides): its design, typeface and finish. */

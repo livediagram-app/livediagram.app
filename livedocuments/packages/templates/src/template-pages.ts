@@ -14,6 +14,9 @@ import { howItWorksPages } from './template-builders-how-it-works';
 import { versusPages } from './template-builders-versus';
 import { socialCarouselPages } from './template-builders-social-carousel';
 import { layoutDeckPages } from './template-builders-layout-decks';
+import { certificatePages } from './template-builders-certificate';
+import { invitationPages } from './template-builders-invitation';
+import { restaurantMenuPages } from './template-builders-menu';
 import type { TemplateKind } from './templates';
 import { designTemplatePages, isDesignTemplate } from './template-design-pages';
 
@@ -40,6 +43,12 @@ export function templatePages(kind: TemplateKind): Page[] | undefined {
       return versusPages();
     case 'social-carousel':
       return socialCarouselPages();
+    case 'certificate':
+      return certificatePages();
+    case 'invitation':
+      return invitationPages();
+    case 'restaurant-menu':
+      return restaurantMenuPages();
     case 'launch-keynote':
     case 'quarterly-review':
     case 'team-welcome':
