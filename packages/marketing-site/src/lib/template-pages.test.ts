@@ -83,6 +83,30 @@ describe('relatedTemplates', () => {
   it('fills a category of one from the rest, up to the most asked for', () => {
     expect(relatedTemplates(page('e'), PAGES, 2).map((p) => p.kind)).toEqual(['a', 'b']);
   });
+
+  it('fills past its categories from its own family first: kinds named alike', () => {
+    const fam = (kind: string, cat: string): TemplatePage => ({
+      ...page('a'),
+      kind,
+      categories: [{ id: cat, label: cat }],
+    });
+    const pages = [
+      fam('model-key', 'print'),
+      fam('wire-ride', 'travel'),
+      fam('wire-shop', 'shop'),
+      fam('solo', 'x'),
+    ];
+    expect(relatedTemplates(pages[1]!, pages).map((p) => p.kind)).toEqual([
+      'wire-shop',
+      'model-key',
+      'solo',
+    ]);
+    expect(relatedTemplates(pages[3]!, pages).map((p) => p.kind)).toEqual([
+      'model-key',
+      'wire-ride',
+      'wire-shop',
+    ]);
+  });
 });
 
 describe('templateGroups', () => {
@@ -122,6 +146,10 @@ describe('metadata words', () => {
     expect(out.length).toBeLessThanOrEqual(160);
     expect(out.endsWith('word…')).toBe(true);
     expect(fitDescription('x'.repeat(200)).length).toBe(160);
+    const sentences = `${'First sentence that is long enough to count. '.repeat(3)}Then one more that runs past the end of the room.`;
+    expect(fitDescription(sentences)).toBe(
+      'First sentence that is long enough to count. '.repeat(3).trim(),
+    );
   });
 });
 

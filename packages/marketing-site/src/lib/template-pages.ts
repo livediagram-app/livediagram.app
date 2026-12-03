@@ -89,6 +89,10 @@ export function templatePageOf(pages: readonly TemplatePage[], kind: string): Te
  * listed in, then (for a category of one or two) the rest, each run in the pages' order, never itself.
  * Deterministic, so a build is the same every time.
  */
+/** The word a kind's name starts with when it has more than one (`wireframe` of `wireframe-ride-app`), else null. */
+const kindFamily = (kind: string): string | null =>
+  kind.includes('-') ? kind.split('-')[0]! : null;
+
 export function relatedTemplates(
   page: TemplatePage,
   pages: readonly TemplatePage[],
@@ -102,8 +106,13 @@ export function relatedTemplates(
     (p) => !sameFirst.includes(p) && p.categories.some((c) => ids.has(c.id)),
   );
   const near = [...sameFirst, ...shared];
+  // Past its categories, a template's own family first: kinds named alike (wireframe-ride-app, wireframe-travel-app)
+  // are the same sort of thing, so a wireframe in a category of one is followed by wireframes, not by whatever the
+  // catalogue lists first.
+  const family = kindFamily(page.kind);
   const rest = others.filter((p) => !near.includes(p));
-  return [...near, ...rest].slice(0, max);
+  const kin = family ? rest.filter((p) => kindFamily(p.kind) === family) : [];
+  return [...near, ...kin, ...rest.filter((p) => !kin.includes(p))].slice(0, max);
 }
 
 export type TemplateGroup = { category: TemplateCategoryRef; templates: TemplatePage[] };
@@ -124,10 +133,13 @@ export function templateGroups(pages: readonly TemplatePage[]): TemplateGroup[] 
 /** The most a meta description shows in a search result before it is cut. */
 export const META_DESCRIPTION_MAX = 160;
 
-/** `text` cut at the last whole word that fits `max`, with an ellipsis; as it is when it fits. */
+/** `text` as it is when it fits `max`; else cut after its last whole sentence that fits, or at the last whole word with an ellipsis. */
 export function fitDescription(text: string, max = META_DESCRIPTION_MAX): string {
   const clean = text.replace(/\s+/g, ' ').trim();
   if (clean.length <= max) return clean;
+  // A whole sentence reads better than one cut short: end at the last full stop that keeps at least half the room.
+  const sentence = clean.slice(0, max).lastIndexOf('. ');
+  if (sentence >= max / 2) return clean.slice(0, sentence + 1);
   const cut = clean.slice(0, max - 1);
   const space = cut.lastIndexOf(' ');
   return `${(space > 0 ? cut.slice(0, space) : cut).replace(/[\s,;:.]+$/, '')}…`;
