@@ -112,8 +112,8 @@ import {
 } from './room-sockets';
 import { alarm, armAlarm, purge } from './room-lifecycle';
 import { roomMessage } from './room-message';
-import { broadcastSystemOp, sequenceMutation } from '@liveworkspace/api-kit/room/sessions/order';
-import { sendTo } from '@liveworkspace/api-kit/room/sessions/sockets';
+import { broadcastSystemOp, sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
+import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
 import { callSessions, storedTabRev } from './room-call-sessions';
 import {
   broadcastPresence,

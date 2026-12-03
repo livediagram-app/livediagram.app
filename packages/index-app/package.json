@@ -8,25 +8,28 @@
     ".": "./src/index.ts",
     "./testing": "./src/testing.ts",
     "./timing-safe": "./src/timing-safe.ts",
-    "./worker-http": "./src/worker-http.ts"
+    "./worker-http": "./src/worker-http.ts",
+    "./room/sessions/*": "./src/room/sessions/*.ts"
   },
   "scripts": {
     "lint": "oxlint",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@liveworkspace/api-kit": "workspace:^",
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/auth-client": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",
-    "@liveworkspace/model-core": "workspace:*",
-    "@liveworkspace/migration": "workspace:*"
+    "@liveworkspace/migration": "workspace:*",
+    "@liveworkspace/model-core": "workspace:*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261125.1",
-    "@liveworkspace/api-kit": "workspace:^",
     "@liveworkspace/vitest-config": "workspace:^",
     "@types/node": "^26.6.10",
+    "@vitest/coverage-v8": "^5.1.2",
     "oxlint": "^1.94.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

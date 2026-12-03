@@ -1,7 +1,7 @@
 // The room's own doors (its `fetch`): its internal endpoints (room-internal.ts) and the WebSocket upgrade, through
 // @liveworkspace/api-kit's (room/sessions/door.ts). Takes what a stub's fetch takes, so the worker's relays
 // (room-client.ts) call it the same way here as through a stub.
-import { openRoomDoor } from '@liveworkspace/api-kit/room/sessions/door';
+import { openRoomDoor } from '@liveworkspace/index-app/room/sessions/door';
 import { tokenRoomRole } from '../knowledge/agent-access';
 import { answerInternal, type InternalRoom } from '../room-internal';
 import { verifiedSessionOf } from '../room-session';

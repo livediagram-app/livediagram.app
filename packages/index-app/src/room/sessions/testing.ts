@@ -1,6 +1,6 @@
 // A stand-in room for the session code's tests: sockets that record what they are sent and how they close, and a host
 // over them. Not for production code.
-import type { IsOwnId } from '../../hidden-people';
+import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 import type { RoomHost } from './room-host';
 
 export type FakeSocket = {

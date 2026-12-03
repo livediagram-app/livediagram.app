@@ -2,8 +2,8 @@
 // its internal endpoints first, then the WebSocket upgrade. Takes what a stub's fetch takes, so the worker's relays
 // (room-client.ts) call it the same way in the room as through a stub. The product's own steps (its internal doors,
 // the verified facts it reads, how it admits a socket and what a join does) come in as RoomDoor.
-import { openRoomSockets } from '@liveworkspace/index-app';
-import { turnAwayStaleLinkJoin, type LinkChanges } from '../../room-link-changes';
+import { openRoomSockets } from '../../index';
+import { turnAwayStaleLinkJoin, type LinkChanges } from '@liveworkspace/api-kit/room-link-changes';
 
 /** The facts the api worker resolved for an upgrade (each product's room-session.ts); the door reads its link. */
 export type VerifiedJoin = { shareCode?: string | null };

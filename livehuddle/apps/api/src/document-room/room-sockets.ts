@@ -1,5 +1,5 @@
 import { DOCUMENT_TRASHED_CLOSE, type AccessLevel } from '@livehuddle/api-schema';
-import * as sockets from '@liveworkspace/api-kit/room/sessions/sockets';
+import * as sockets from '@liveworkspace/index-app/room/sessions/sockets';
 import type { AccessCloseMatch } from '@liveworkspace/api-kit/room-access';
 import type { AvatarRelaySession } from '../room-avatar-track';
 import { opForScope } from '../room-scope';
@@ -10,7 +10,7 @@ import type { DocumentRoom } from './document-room';
 // The room's sockets (document-room.ts): who is turned away, what each one is sent, and which ones are closed. The
 // room's side is @liveworkspace/api-kit's (room/sessions/sockets.ts); this binds it to the Space's room.
 
-export { closeSockets, scopeOf, viewerOf } from '@liveworkspace/api-kit/room/sessions/sockets';
+export { closeSockets, scopeOf, viewerOf } from '@liveworkspace/index-app/room/sessions/sockets';
 
 // A tab-scoped session sees its own tab only (docs/specs/013-workspace/tab-scoped-share-links.md).
 export const FRAME_RULES: sockets.FrameRules = { opForScope };

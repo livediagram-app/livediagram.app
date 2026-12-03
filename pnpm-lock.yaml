@@ -8191,9 +8191,6 @@ importers:
       '@liveworkspace/auth-client':
         specifier: workspace:*
         version: link:../auth-client
-      '@liveworkspace/index-app':
-        specifier: workspace:*
-        version: link:../index-app
       '@liveworkspace/media':
         specifier: workspace:*
         version: link:../media
@@ -9276,6 +9273,9 @@ importers:
 
   packages/index-app:
     dependencies:
+      '@liveworkspace/api-kit':
+        specifier: workspace:^
+        version: link:../api-kit
       '@liveworkspace/api-schema':
         specifier: workspace:*
         version: link:../api-schema
@@ -9295,12 +9295,12 @@ importers:
       '@cloudflare/workers-types':
         specifier: ^5.20261125.1
         version: 5.20261125.1
-      '@liveworkspace/api-kit':
-        specifier: workspace:^
-        version: link:../api-kit
       '@liveworkspace/vitest-config':
         specifier: workspace:^
         version: link:../vitest-config
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
       '@types/node':
         specifier: ^26.6.10
         version: 26.6.10

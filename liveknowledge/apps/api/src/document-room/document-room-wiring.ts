@@ -2,7 +2,7 @@
 // the document's owner and team kept from its grants, a Participant's writes, and the surface the internal endpoints act
 // on. Each takes the room.
 import type { ItemHeadSync } from '@liveworkspace/index-app';
-import { sqlItemHeadSync } from '@liveworkspace/api-kit/room/sessions/head';
+import { sqlItemHeadSync } from '@liveworkspace/index-app/room/sessions/head';
 import { RoomParticipantWrites } from '../room-participant';
 import { type InternalRoom } from '../room-internal';
 import type { DocumentRoom } from './document-room';
@@ -19,7 +19,7 @@ import { readHolds } from './document-room-holds';
 import { moveSiteGauge } from '../publishing/published-gauge';
 
 // This env's DOCUMENT_ROOM, answering this knowledgebase's own id with this object (api-kit room/sessions/namespace.ts).
-export { localNamespace } from '@liveworkspace/api-kit/room/sessions/namespace';
+export { localNamespace } from '@liveworkspace/index-app/room/sessions/namespace';
 
 // The knowledgebase's owner and team as its own row keeps them (api-kit room/sessions/head.ts).
 export function roomHead(room: DocumentRoom): ItemHeadSync {

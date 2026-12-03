@@ -92,7 +92,7 @@ A handler that catches broadly and would turn an outage into another answer reth
   logged `[ledger] upkeep` when it changed anything, `[ledger] upkeep failed` on a throw, never stopping the rest.
 - `settled()`: the queue; `purge` awaits it before `deleteAll`.
 
-### One room, five products (`packages/api-kit/src/room-*`)
+### One room, five products (`packages/api-kit/src/room/`, `packages/index-app/src/room/`, `packages/automations/src/room/`)
 
 The rooms: livediagram, livehuddle, livedocuments, liveknowledge `apps/api/src/document-room/`, livedesign
 `apps/api/src/design-room/`. A shared module imports no product package; it takes `RoomHost` (structural: the room's
@@ -101,8 +101,9 @@ becomes a thin call into it, or goes.
 
 #### Sessions
 
-`packages/api-kit/src/room/sessions/`, imported as `@liveworkspace/api-kit/room/sessions/<module>`. All five rooms
-run it; each product's old file is now a thin binding that keeps its export names.
+`packages/index-app/src/room/sessions/`, imported as `@liveworkspace/index-app/room/sessions/<module>`: in index-app,
+not api-kit, because it runs on index-app's grant rules (room-ticket.ts) and index-app already imports api-kit, so
+api-kit importing it back would make a package cycle. All five rooms run it; each product's old file is now a thin binding that keeps its export names.
 
 - `room-host.ts`: `RoomHost<S, M>`, the room as the session code sees it: `state` (its `getWebSockets(tag?)` and
   `acceptWebSocket`), `readSession(ws)`, `opRates` (only its `delete`) and the product's own `broadcast`. A module

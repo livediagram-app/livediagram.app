@@ -197,8 +197,10 @@ in it is its own (each product's `collab-race-hardening.md` "A save is merged wi
 Five products keep each item's live state in a Durable Object of their own: livediagram's, livehuddle's,
 livedocuments' and liveknowledge's `document-room`, and livedesign's `design-room` (liveplanner's `plan-room` is
 shaped differently and stays its own). They grew as copies of each other, so a fix to one had to be made four more
-times, and the copies drifted. What is the same in every room is written once, in `@liveworkspace/api-kit`
-(`room-*` modules, beside the alarm and the ledger store above); a product's room keeps only what is its own:
+times, and the copies drifted. What is the same in every room is written once, beside the shared room code each package already holds: the storage glue in `@liveworkspace/api-kit`
+(`room/storage`, beside the alarm and the ledger store above), the session code in `@liveworkspace/index-app`
+(`room/sessions`, beside the grant rules it runs on), and the Automations steps in `@liveworkspace/automations`
+(`room`, beside the engine they bind); a product's room keeps only what is its own:
 
 - **Shared, once**: a session's life in the room (its grant asked for, renewed or lapsed; holds; who is present;
   sending to one socket, to everyone, or closing them; the room's wiring of those), and the storage glue every room

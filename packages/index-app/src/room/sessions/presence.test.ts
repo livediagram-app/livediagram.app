@@ -3,7 +3,7 @@ import {
   agentPresenceKey,
   RoomAgentPresence,
   type AgentPresenceRecord,
-} from '../../room-agent-presence';
+} from '@liveworkspace/api-kit/room-agent-presence';
 import {
   broadcastPresence,
   clearAgentsFor,

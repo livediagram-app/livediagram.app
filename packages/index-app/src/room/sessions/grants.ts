@@ -13,7 +13,7 @@ import {
   type IndexService,
   type RoomGrantHold,
   type RoomGrantRenewal,
-} from '@liveworkspace/index-app';
+} from '../../index';
 import {
   ACCESS_CHANGED_CLOSE,
   GRANT_LAPSED_CLOSE,

@@ -2,7 +2,7 @@
 // constructor, so without this gate a socket could be handed the freshly minted values and defeat the ordering. Then
 // the facilitator, the poll, the agents, the standing, the content's maintenance state and the service status.
 import { agentPresenceLog } from '@liveworkspace/api-kit/room-agent-presence';
-import { ORDER_STATE_KEY } from '@liveworkspace/api-kit/room/sessions/order';
+import { ORDER_STATE_KEY } from '@liveworkspace/index-app/room/sessions/order';
 import type { DocumentRoom } from './document-room';
 import { MAINTENANCE_KEY, restoreContentState } from './room-content-state';
 

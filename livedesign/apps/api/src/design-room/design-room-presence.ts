@@ -2,7 +2,7 @@
 // people a phone notification skips, and the multiplayer count. The room's side is @liveworkspace/api-kit's
 // (room/sessions/presence.ts); this binds it to the design's room.
 import { levelAtLeast, parseStoredLevel } from '@livedesign/api-schema';
-import * as presence from '@liveworkspace/api-kit/room/sessions/presence';
+import * as presence from '@liveworkspace/index-app/room/sessions/presence';
 import { type LiveSession } from '../room-selections';
 import { reportServerEvent } from '../server-telemetry';
 import type { DesignRoom } from './design-room';

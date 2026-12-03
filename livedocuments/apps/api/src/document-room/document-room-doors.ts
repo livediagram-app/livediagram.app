@@ -1,6 +1,6 @@
 // The bodies of the room's RPC doors (document-room.ts) that do more than one read: what the worker asks of a document
 // (its routes, the Community post, the export door, copies, share links, a closed account). Each takes the room.
-import { revokeLinkSessions } from '@liveworkspace/api-kit/room/sessions/door';
+import { revokeLinkSessions } from '@liveworkspace/index-app/room/sessions/door';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import {
   recordItemEditor,

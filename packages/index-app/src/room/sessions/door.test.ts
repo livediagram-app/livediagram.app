@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { GRANT_ISSUED_HEADER, LinkChanges } from '../../room-link-changes';
+import { GRANT_ISSUED_HEADER, LinkChanges } from '@liveworkspace/api-kit/room-link-changes';
 import { openRoomDoor, revokeLinkSessions, type RoomDoor } from './door';
 import { closeSessionsOfChangedLink } from './sockets';
 import { fake, fakeRoom } from './testing';

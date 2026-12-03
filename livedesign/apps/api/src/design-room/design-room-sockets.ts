@@ -2,14 +2,14 @@
 // tab scope), the ordered mutation stream, and closing the sessions a change ends. The room's side is
 // @liveworkspace/api-kit's (room/sessions/sockets.ts, order.ts); this binds it to the design's room.
 import { DESIGN_TRASHED_CLOSE } from '@livedesign/api-schema';
-import * as order from '@liveworkspace/api-kit/room/sessions/order';
-import * as sockets from '@liveworkspace/api-kit/room/sessions/sockets';
+import * as order from '@liveworkspace/index-app/room/sessions/order';
+import * as sockets from '@liveworkspace/index-app/room/sessions/sockets';
 import type { AccessCloseMatch } from '@liveworkspace/api-kit/room-access';
 import type { ServerMessage } from '../types';
 import { opForScope } from '../room-scope';
 import type { DesignRoom } from './design-room';
 
-export { closeSockets, scopeOf, viewerOf } from '@liveworkspace/api-kit/room/sessions/sockets';
+export { closeSockets, scopeOf, viewerOf } from '@liveworkspace/index-app/room/sessions/sockets';
 
 // A tab-scoped session sees its own tab only (docs/specs/013-workspace/tab-scoped-share-links.md).
 export const FRAME_RULES: sockets.FrameRules = { opForScope };

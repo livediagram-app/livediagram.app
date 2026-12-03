@@ -1,6 +1,6 @@
 // The bodies of the room's RPC doors (design-room.ts) that do more than one read: what the worker asks of a design
 // (its routes, the Community post, the export door, copies, share links, a closed account). Each takes the room.
-import { revokeLinkSessions } from '@liveworkspace/api-kit/room/sessions/door';
+import { revokeLinkSessions } from '@liveworkspace/index-app/room/sessions/door';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import { recordItemEditor, putAwayGate, itemAgentOf } from '@liveworkspace/index-app';
 import { designServesImage } from '../db/image-grants';

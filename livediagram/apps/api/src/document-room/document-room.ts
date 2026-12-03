@@ -80,8 +80,8 @@ import {
   roomHeadSync,
 } from './room-content-state';
 import { restoreRoom } from './room-restore';
-import { broadcastSystemOp, sequenceMutation } from '@liveworkspace/api-kit/room/sessions/order';
-import { sendTo } from '@liveworkspace/api-kit/room/sessions/sockets';
+import { broadcastSystemOp, sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
+import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
 import { newFacilitator, newInternalRoom, newRoomTier } from './room-wiring';
 import * as rpc from './room-rpc';
 import type { PlanTabOutcome, PlanTabWrite } from './plan-diagram-tab';

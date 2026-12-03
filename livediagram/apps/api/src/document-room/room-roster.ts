@@ -1,4 +1,4 @@
-import * as presence from '@liveworkspace/api-kit/room/sessions/presence';
+import * as presence from '@liveworkspace/index-app/room/sessions/presence';
 import type { LiveSession } from '../room-selections';
 import { reportServerEvent } from '../server-telemetry';
 import type { DocumentRoom } from './document-room';

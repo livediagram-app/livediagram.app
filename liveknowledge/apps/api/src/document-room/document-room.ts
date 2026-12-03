@@ -81,7 +81,7 @@ import {
   receiveShares,
 } from './document-room-doors';
 import { nextGrantDue, checkGrants, renewGrant, acceptSession } from './document-room-grants';
-import { restoreOrder } from '@liveworkspace/api-kit/room/sessions/order';
+import { restoreOrder } from '@liveworkspace/index-app/room/sessions/order';
 import {
   sendToPresence,
   broadcast,

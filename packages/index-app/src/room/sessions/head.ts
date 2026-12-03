@@ -1,7 +1,7 @@
 // A room's `head`: the item's owner and team as its own row holds them, read and written as a grant names them
 // (@liveworkspace/index-app item-head.ts). The row is the product's (`document`, `design`); what follows a change
 // (the summary push, a Community post's check) is the product's too.
-import { createItemHeadSync, type ItemHead, type ItemHeadSync } from '@liveworkspace/index-app';
+import { createItemHeadSync, type ItemHead, type ItemHeadSync } from '../../index';
 
 export type ItemHeadRow<B = undefined> = {
   sql(): SqlStorage;

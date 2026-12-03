@@ -1,6 +1,6 @@
 import { DOCUMENT_TRASHED_CLOSE } from '@livehuddle/api-schema';
-import { openRoomDoor } from '@liveworkspace/api-kit/room/sessions/door';
-import * as grants from '@liveworkspace/api-kit/room/sessions/grants';
+import { openRoomDoor } from '@liveworkspace/index-app/room/sessions/door';
+import * as grants from '@liveworkspace/index-app/room/sessions/grants';
 import { indexService } from '../index-service';
 import { answerInternal } from '../room-internal';
 import { verifiedSessionOf } from '../room-session';

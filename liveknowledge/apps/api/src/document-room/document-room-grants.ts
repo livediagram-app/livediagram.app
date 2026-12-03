@@ -1,8 +1,8 @@
 // A session's grant on the room (document-room.ts): admitting a socket, asking for a fresh grant before the
 // old one lapses, closing the lapsed, and taking a renewal. The room's side is @liveworkspace/api-kit's
 // (room/sessions/grants.ts); this binds it to the document's room.
-import * as grants from '@liveworkspace/api-kit/room/sessions/grants';
-import { admitSocket } from '@liveworkspace/api-kit/room/sessions/sockets';
+import * as grants from '@liveworkspace/index-app/room/sessions/grants';
+import { admitSocket } from '@liveworkspace/index-app/room/sessions/sockets';
 import { indexService } from '../index-service';
 import {
   DOCUMENT_TRASHED_CLOSE,

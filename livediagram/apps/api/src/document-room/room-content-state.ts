@@ -6,7 +6,7 @@ import {
   nextOutboxFlushAt,
   outboxDueAt,
 } from '@liveworkspace/index-app';
-import { sqlItemHeadSync } from '@liveworkspace/api-kit/room/sessions/head';
+import { sqlItemHeadSync } from '@liveworkspace/index-app/room/sessions/head';
 import { settleRuleCount } from '@liveworkspace/automations/room';
 import { CHANGESET_RETENTION_MS } from '@livediagram/api-schema';
 import { deleteOldChangesets } from '../db/changesets';
@@ -209,4 +209,4 @@ function storedTabIds(room: DocumentRoom): ReadonlySet<string> | null {
 }
 
 // This env's DOCUMENT_ROOM, answering this item's own id with this object (api-kit room/sessions/namespace.ts).
-export { localNamespace } from '@liveworkspace/api-kit/room/sessions/namespace';
+export { localNamespace } from '@liveworkspace/index-app/room/sessions/namespace';

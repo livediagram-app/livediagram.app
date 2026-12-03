@@ -14,12 +14,12 @@ import {
   viewerOwnIds,
   type IsOwnId,
   type ViewerSession,
-} from '../../hidden-people';
+} from '@liveworkspace/api-kit/hidden-people';
 import {
   accessCloseCode,
   sessionMatchesAccessClose,
   type AccessCloseMatch,
-} from '../../room-access';
+} from '@liveworkspace/api-kit/room-access';
 import type { RoomHost } from './room-host';
 
 /** A close code and its reason. */

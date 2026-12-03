@@ -1,8 +1,8 @@
 import { DOCUMENT_FORMAT, isRoomOpRef, parseBuildId, type NudgeOp } from '@livehuddle/api-schema';
 import { opForTheWire, stampCommentAuthor, stampSenderName } from '@livehuddle/document';
 import { helloChangesRoster } from '@liveworkspace/api-kit/room-roster';
-import { sendCatchup as sendResolvedCatchup } from '@liveworkspace/api-kit/room/sessions/order';
-import { noteFollow } from '@liveworkspace/api-kit/room/sessions/presence';
+import { sendCatchup as sendResolvedCatchup } from '@liveworkspace/index-app/room/sessions/order';
+import { noteFollow } from '@liveworkspace/index-app/room/sessions/presence';
 import { admitFrame, helloPresence, MAX_TAB_ID_LEN, resolveCatchup } from '../document-room-rules';
 import { scopedTabOp } from '../room-scope';
 import { gateClientOp } from '../room-op-gate';

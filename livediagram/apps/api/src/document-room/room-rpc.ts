@@ -1,4 +1,4 @@
-import { revokeLinkSessions } from '@liveworkspace/api-kit/room/sessions/door';
+import { revokeLinkSessions } from '@liveworkspace/index-app/room/sessions/door';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import {
   recordItemEditor,

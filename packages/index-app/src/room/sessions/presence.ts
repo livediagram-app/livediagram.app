@@ -5,10 +5,14 @@ import {
   answerAgentPresence,
   clearAgentsForOp,
   type RoomAgentPresence,
-} from '../../room-agent-presence';
-import { followerIdsOf, followTargetOf } from '../../room-follows';
-import { multiplayerDecision } from '../../room-multiplayer';
-import { rosterFrames, type RosterEntry, type RosterPresence } from '../../room-roster';
+} from '@liveworkspace/api-kit/room-agent-presence';
+import { followerIdsOf, followTargetOf } from '@liveworkspace/api-kit/room-follows';
+import { multiplayerDecision } from '@liveworkspace/api-kit/room-multiplayer';
+import {
+  rosterFrames,
+  type RosterEntry,
+  type RosterPresence,
+} from '@liveworkspace/api-kit/room-roster';
 import type { RoomHost } from './room-host';
 
 /** A session's hello'd presence, as the roster and the selection store read it. */
