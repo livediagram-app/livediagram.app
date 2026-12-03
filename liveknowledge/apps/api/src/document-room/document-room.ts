@@ -81,8 +81,8 @@ import {
   receiveShares,
 } from './document-room-doors';
 import { nextGrantDue, checkGrants, renewGrant, acceptSession } from './document-room-grants';
+import { restoreOrder } from '@liveworkspace/api-kit/room/sessions/order';
 import {
-  ORDER_STATE_KEY,
   sendToPresence,
   broadcast,
   broadcastSystemOp,
@@ -404,14 +404,7 @@ export class DocumentRoom extends DurableObject<Env> {
     // the constructor, so without this gate a socket could be handed the
     // freshly-minted field values above and defeat the whole point.
     void state.blockConcurrencyWhile(async () => {
-      const saved = await state.storage.get<{ epoch: string; seq: number }>(ORDER_STATE_KEY);
-      if (saved) {
-        this.epoch = saved.epoch;
-        this.seq = saved.seq;
-      } else {
-        // First instantiation for this document: adopt the random epoch above.
-        await state.storage.put(ORDER_STATE_KEY, { epoch: this.epoch, seq: this.seq });
-      }
+      await restoreOrder(this);
       for (const r of await this.agents.restore()) agentPresenceLog('expired', r);
       this.standing.restore(await state.storage.get(this.standing.key));
       restoreContentState(this, await state.storage.get<number>(MAINTENANCE_KEY));
