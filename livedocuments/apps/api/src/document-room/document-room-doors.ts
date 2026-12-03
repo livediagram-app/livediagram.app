@@ -1,8 +1,8 @@
 // The bodies of the room's RPC doors (document-room.ts) that do more than one read: what the worker asks of a document
 // (its routes, the Community post, the export door, copies, share links, a closed account). Each takes the room.
+import { revokeLinkSessions } from '@liveworkspace/api-kit/room/sessions/door';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import {
-  openRoomSockets,
   recordItemEditor,
   type ExportCommentsResult,
   type ExportQuery,
@@ -314,25 +314,18 @@ export async function exportCopy(
 }
 
 // Share links the index revoked: each one's sessions hear it and end now, as the worker's own revoke does.
-export async function revokeCodes(
+export function revokeCodes(
   room: DocumentRoom,
   documentId: string,
   codes: string[],
   reason: 'revoked' | 'rescoped' = 'revoked',
 ): Promise<number> {
   room.bindDocument(documentId);
-  let closed = 0;
-  for (const code of codes) {
-    // Noted first, so a socket whose join is still on its way is turned away as it lands.
-    room.linkChanges.note(code);
-    const op = { kind: reason === 'rescoped' ? 'share-rescoped' : 'share-revoked', code };
-    const before = openRoomSockets(room.state.getWebSockets()).length;
-    room.broadcastSystemOp(op);
-    closeSessionsOfChangedLink(room, op);
-    await clearAgentsFor(room, op);
-    closed += before - openRoomSockets(room.state.getWebSockets()).length;
-  }
-  return closed;
+  return revokeLinkSessions(room, codes, reason, {
+    broadcastSystemOp: (op) => room.broadcastSystemOp(op),
+    closeSessionsOfChangedLink: (op) => closeSessionsOfChangedLink(room, op),
+    clearAgentsFor: (op) => clearAgentsFor(room, op),
+  });
 }
 
 // Someone opened the document through a share link for the first time: the owner hears of it (email/notifications.ts
