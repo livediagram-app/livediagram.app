@@ -17,7 +17,7 @@ export const renderSocialCard = /* @__PURE__ */ createSocialCard({
   domain: 'livedesign.app',
   headline: 'Make pages together,',
   pitch: sentencePitch,
-  footer: 'No sign-up. Open the link and start writing.',
+  footer: 'No sign-up. Open the link and start designing.',
   // The brand-700 rose the marketing Brand uses (rose-600 is too pale for text on white).
   colours: { ground: ['#fff1f2', '#ffe4e6'], ink: '#4c0519', accent: '#be123c' },
 });

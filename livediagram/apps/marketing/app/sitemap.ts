@@ -4,6 +4,7 @@ import { comparisonSitemap } from '@liveworkspace/comparisons';
 
 import { COMPARISONS } from '@/lib/alternatives';
 import { LANDING_SECTION_IDS } from '@/lib/landing-content';
+import { templatesSitemap } from '@/lib/template-pages';
 import { SITE_URL } from '@livediagram/ui';
 
 // Required for `output: 'export'` (same reason as robots.ts):
@@ -66,6 +67,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly' as const,
       priority: 0.7,
     })),
+    // The template hub and one page per listed template (docs/specs/019-marketing/marketing-site.md "Template
+    // pages"), from the same list the routes read, so a new template is sitemapped with no other change.
+    ...templatesSitemap(now),
     // /terms and /privacy are intentionally omitted: both legal pages moved
     // into the help centre (its own sitemap lists the canonical articles), and
     // each marketing route is now a noindex redirect there.

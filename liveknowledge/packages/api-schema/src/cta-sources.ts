@@ -53,6 +53,9 @@ export const CTA_SOURCES = {
     'Closing',
   ],
   Compare: ['Header', 'HeaderBlank', 'HeaderDraw', 'HeaderIllustration', 'HeaderSession', 'Card'],
+  // A template's page (docs/specs/019-marketing/marketing-site.md "Template pages"): its Use this template, in its hero
+  // and again in its closing band. Its header has no create link of its own, so the surface has no header slots.
+  Template: ['Use', 'Closing'],
   Faq: ['Header', 'HeaderBlank', 'HeaderDraw', 'HeaderIllustration', 'HeaderSession', 'Card'],
   // The Build with AI page (docs/specs/019-marketing/build-with-ai.md): its header only. Its own buttons open
   // a third-party tool or sign-up, never /new, so they are not funnel sources.
@@ -126,6 +129,8 @@ export function ctaSurfaceOfPath(path: string): CtaSurface | null {
       return path === '/features' ? null : 'Feature';
     case 'alternatives':
       return 'Compare';
+    case 'templates':
+      return 'Template';
     case 'faq':
       return 'Faq';
     case 'ai':

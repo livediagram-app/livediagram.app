@@ -14,6 +14,9 @@ packages/marketing-site/src
 │  ├─ TemplateGallery.tsx, CategoryTiles.tsx, TemplateIndex.tsx
 │  │                            the landing page's "Browse every template" band: the open shelf's
 │  │                            cards, the folded categories' cards and their templates as plain links
+│  ├─ TemplatesHub.tsx, TemplateDetail.tsx, TemplateTile.tsx
+│  │                            the template pages: the /templates hub and one page per template
+│  │                            (/templates/<kind>), each tile a link to a template's page
 │  ├─ privacy/                  the landing page's Privacy band (PrivacySection, handed the product's
 │  │                            promises) and its art (PrivacyArt; DataIsYoursArt takes the work's noun)
 │  ├─ feature-art/              what every product's card art draws from: shared (Frame, colours, the
@@ -29,6 +32,9 @@ packages/marketing-site/src
 │  ├─ ai-clients.ts             the AI clients as data, bound to a product by aiClients()
 │  ├─ faq.ts                    the FAQ's shape, its plain-text answers and its search
 │  ├─ together.ts               the cross-app cards, their links, togetherFor, handoffSpans, routeFor
+│  ├─ template-pages.ts         the template pages' data: pages from a product's templates and copy,
+│  │                            related, groups, metadata words, sitemap entries, the preview as a file
+│  │                            (template-pages-testing.ts: every product's template pages test)
 │  ├─ licences-manifest.ts      reads generated/licences.json at build time
 │  ├─ legal-moved.ts            the /terms, /privacy and /security stubs' metadata and words, by product
 │  ├─ view-transition-guard.ts  the inline script that skips a transition into another app
@@ -45,6 +51,9 @@ packages/marketing-site/src
 │                               (liveworkspace.app's too: liveworkspace/apps/site/app/ai, for every app)
 ├─ lib/ai-clients.ts            AI_PRODUCT (its name, MCP_URL, hosted MCP host) and its starter prompts
 ├─ lib/faq-content.tsx          its questions; components/faq/FaqBrowser.tsx hands them over
+├─ lib/template-pages.ts        its template pages from its gallery, its steps and comparison links;
+│                               lib/template-copy.ts what each is for and who uses it
+├─ app/templates/               the hub, each template's page, its social card and its preview.svg
 └─ app/licences/page.tsx        its heading and lede for the licences page
 ```
 
