@@ -2,6 +2,7 @@ import { createElement, type ComponentType } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { svgMarkup } from './svg-markup';
+import { templatePreviewSvg } from './template-card';
 import {
   META_DESCRIPTION_MAX,
   TEMPLATES_PATH,
@@ -10,6 +11,7 @@ import {
   templatePageOf,
   templatePageTitle,
   templatePath,
+  type PreviewColours,
   type TemplatePage,
   type TemplatePageCopy,
 } from './template-pages';
@@ -31,6 +33,10 @@ export function describeTemplatePages(f: {
   sitemap: () => readonly { url: string }[];
   /** The product's preview, which the preview.svg route and the social card write out with svgMarkup. */
   Preview: ComponentType<{ kind: string }>;
+  /** The theme colours its previews use (`var(--color-brand-50)`), written into the files; none when they use none. */
+  colours?: PreviewColours;
+  /** The product's theme.css, whose light `@theme` block the colours must match. */
+  themeCss?: string;
 }): void {
   const kinds = f.pages.map((p) => p.kind);
 
@@ -89,6 +95,19 @@ export function describeTemplatePages(f: {
         const markup = svgMarkup(element);
         expect(markup.startsWith('<svg'), p.kind).toBe(true);
         expect(markup, p.kind).toBe(renderToStaticMarkup(element));
+      }
+    });
+
+    it('leaves no theme variable in a written-out picture, which would paint black', () => {
+      for (const p of f.pages) {
+        expect(templatePreviewSvg(f.Preview, p.kind, f.colours), p.kind).not.toMatch(/var\(/);
+      }
+    });
+
+    it("writes in the theme's own light colours", () => {
+      const light = f.themeCss?.match(/@theme\s*\{([^}]*)\}/)?.[1] ?? '';
+      for (const [name, colour] of Object.entries(f.colours ?? {})) {
+        expect(light, name).toContain(`--${name}: ${colour};`);
       }
     });
 

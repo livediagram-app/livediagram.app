@@ -193,6 +193,26 @@ export function standaloneSvg(markup: string): string {
   return svg.includes('xmlns=') ? svg : svg.replace('<svg', `<svg xmlns="${SVG_NS}"`);
 }
 
+/** A theme's colours by custom property name without its dashes (`color-brand-50`), for `resolveCssVars`. */
+export type PreviewColours = Readonly<Record<string, string>>;
+
+/**
+ * `svg` with every `var(--name)` written in as its colour, or its own fallback (`var(--name, #fff)`). A preview drawn in
+ * a page takes its theme from the page's stylesheet; written out as a file (an <img>'s preview.svg, the social card's
+ * picture) it has none, and an unresolved variable paints black. One left unresolved throws, so a build fails rather
+ * than ship one.
+ */
+export function resolveCssVars(svg: string, colours: PreviewColours = {}): string {
+  return svg.replace(
+    /var\(\s*--([\w-]+)\s*(?:,\s*([^)]+?)\s*)?\)/g,
+    (match, name: string, fallback?: string) => {
+      const colour = colours[name] ?? fallback;
+      if (!colour) throw new Error(`A template preview uses ${match}, which no colour resolves`);
+      return colour;
+    },
+  );
+}
+
 /** An SVG as a data URI, for next/og's <img>. */
 export const svgDataUri = (svg: string): string => `data:image/svg+xml,${encodeURIComponent(svg)}`;
 

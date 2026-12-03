@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { TEMPLATES, isBlankTemplate } from '@livedesign/templates';
 import { SITE_URL } from '@livedesign/ui';
 import { describeTemplatePages } from '@liveworkspace/marketing-site/lib/template-pages-testing';
@@ -5,7 +6,12 @@ import { describe, expect, it } from 'vitest';
 import sitemap from '../app/sitemap';
 import { galleryTemplates } from './template-gallery';
 import { TEMPLATE_COPY } from './template-copy';
-import { TEMPLATE_PAGES, TemplatePagePreview, comparisonFor } from './template-pages';
+import {
+  PREVIEW_COLOURS,
+  TEMPLATE_PAGES,
+  TemplatePagePreview,
+  comparisonFor,
+} from './template-pages';
 
 // docs/specs/019-marketing/marketing-site.md "Template pages".
 describeTemplatePages({
@@ -17,6 +23,11 @@ describeTemplatePages({
   copy: TEMPLATE_COPY,
   sitemap,
   Preview: TemplatePagePreview,
+  colours: PREVIEW_COLOURS,
+  themeCss: readFileSync(
+    new URL('../../../packages/tailwind-config/theme.css', import.meta.url),
+    'utf8',
+  ),
 });
 
 describe('livedesign template comparisons', () => {

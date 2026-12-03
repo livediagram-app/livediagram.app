@@ -2,7 +2,12 @@ import { ImageResponse } from 'next/og';
 
 import { renderSocialCard } from '@livedocuments/ui';
 import { templateCardOptions } from '@liveworkspace/marketing-site/lib/template-card';
-import { TEMPLATE_PAGES, TemplatePagePreview, templatePage } from '@/lib/template-pages';
+import {
+  PREVIEW_COLOURS,
+  TEMPLATE_PAGES,
+  TemplatePagePreview,
+  templatePage,
+} from '@/lib/template-pages';
 
 // Each template page's own social card (docs/specs/019-marketing/marketing-site.md "Template pages"): the site's
 // branded card with the template's category, name and line, its picture beside them. A static PNG per template at
@@ -23,7 +28,10 @@ export default async function TemplateOpenGraphImage({
   params: Promise<{ kind: string }>;
 }) {
   const page = templatePage((await params).kind)!;
-  return new ImageResponse(renderSocialCard(templateCardOptions(page, TemplatePagePreview)), {
-    ...size,
-  });
+  return new ImageResponse(
+    renderSocialCard(templateCardOptions(page, TemplatePagePreview, PREVIEW_COLOURS)),
+    {
+      ...size,
+    },
+  );
 }

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   fitDescription,
   relatedTemplates,
+  resolveCssVars,
   standaloneSvg,
   svgAspect,
   svgDataUri,
@@ -197,5 +198,22 @@ describe('SVG files', () => {
 
   it('encodes it as a data URI', () => {
     expect(svgDataUri('<svg/>')).toBe('data:image/svg+xml,%3Csvg%2F%3E');
+  });
+});
+
+describe('resolveCssVars', () => {
+  it('writes in each theme colour, else its own fallback, and leaves the rest alone', () => {
+    const svg =
+      '<svg><path style="fill:var(--color-brand-50);stroke:var( --line , #ccc )" fill="#fff"/></svg>';
+    expect(resolveCssVars(svg, { 'color-brand-50': '#fff1f2' })).toBe(
+      '<svg><path style="fill:#fff1f2;stroke:#ccc" fill="#fff"/></svg>',
+    );
+    expect(resolveCssVars('<svg/>')).toBe('<svg/>');
+  });
+
+  it('throws on a variable nothing resolves, so a build cannot ship it painted black', () => {
+    expect(() => resolveCssVars('<path fill="var(--color-brand-300)"/>', {})).toThrow(
+      /var\(--color-brand-300\)/,
+    );
   });
 });
