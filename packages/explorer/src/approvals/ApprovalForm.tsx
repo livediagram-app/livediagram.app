@@ -35,26 +35,39 @@ export function requestErrorWords(err: unknown, noun: string): string {
 
 type People = { state: 'loading' } | { state: 'failed' } | { state: 'ready'; people: Nameable[] };
 
+const LOADING: People = { state: 'loading' };
+const NO_PEOPLE: Nameable[] = [];
+
 function usePeople(ctx: ApprovalContext): [People, () => void] {
   const { client, itemId, share, viewerId, loadTeamPeople } = ctx.door;
-  const [people, setPeople] = useState<People>({ state: 'loading' });
   const [tries, setTries] = useState(0);
+  // Each read's answer is kept with the read it answers: a new read shows Loading until its own answer.
+  const request = useMemo(
+    () => ({ client, itemId, share, viewerId, loadTeamPeople, tries }),
+    [client, itemId, share, viewerId, loadTeamPeople, tries],
+  );
+  const [answer, setAnswer] = useState<{ request: object; people: People } | null>(null);
   useEffect(() => {
     let live = true;
-    setPeople({ state: 'loading' });
+    const { client, itemId, share, viewerId, loadTeamPeople } = request;
     // A team the host can't read leaves the owner and link visitors; the index's list failing is a failed read.
     const team = loadTeamPeople ? loadTeamPeople().catch(() => []) : Promise.resolve([]);
     Promise.all([team, client.approvalPeople(itemId, share)])
       .then(([members, { people: others }]) => {
-        if (live) setPeople({ state: 'ready', people: mergeNameable(members, others, viewerId) });
+        if (live)
+          setAnswer({
+            request,
+            people: { state: 'ready', people: mergeNameable(members, others, viewerId) },
+          });
       })
       .catch(() => {
-        if (live) setPeople({ state: 'failed' });
+        if (live) setAnswer({ request, people: { state: 'failed' } });
       });
     return () => {
       live = false;
     };
-  }, [client, itemId, share, viewerId, loadTeamPeople, tries]);
+  }, [request]);
+  const people = answer?.request === request ? answer.people : LOADING;
   return [people, useCallback(() => setTries((n) => n + 1), [])];
 }
 
@@ -79,7 +92,7 @@ export function ApprovalForm({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const ids = { list: useId(), filter: useId(), note: useId(), due: useId(), snap: useId() };
-  const all = people.state === 'ready' ? people.people : [];
+  const all = people.state === 'ready' ? people.people : NO_PEOPLE;
   const shown = useMemo(() => filterNameable(all, query), [all, query]);
   const full = ticked.length >= APPROVERS_MAX;
 

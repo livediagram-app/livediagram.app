@@ -8,7 +8,15 @@
 // panel on a return to the page), reads again, quietly: its rows stay on screen until the new read lands, and stay when
 // it fails.
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useInsertionEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type { Item } from '@liveworkspace/index-client';
 import { LIST_LIMIT_MAX } from '@liveworkspace/index-client';
 import type { ItemOverlay, ShownItem } from './overlay';
@@ -82,9 +90,13 @@ export function useItemList({
   const [quiet, setQuiet] = useState(0);
   const [loadingMore, setLoadingMore] = useState(false);
   const loadRef = useRef(load);
-  loadRef.current = load;
+  useInsertionEffect(() => {
+    loadRef.current = load;
+  });
   const overlayRef = useRef(overlay);
-  overlayRef.current = overlay;
+  useInsertionEffect(() => {
+    overlayRef.current = overlay;
+  });
   const more = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -195,7 +207,7 @@ export function useItemList({
       if (out.length === cap) break;
     }
     return out;
-    // `version` re-runs the overlay when a patch lands.
+    // oxlint-disable-next-line react/exhaustive-deps -- `version` re-runs the overlay when a patch lands: the overlay is a store that changes in place
   }, [raw, version, belongs, overlay, cap]);
 
   const retry = useCallback(() => setAttempt((n) => n + 1), []);

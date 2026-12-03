@@ -5,7 +5,7 @@
 // dialog and each list's folder rows all read this one copy, so no view asks for folders again. Create,
 // rename, move and delete change it at once and take the change back when the index refuses.
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import type { Folder, IndexClient } from '@liveworkspace/index-client';
 import { LIST_LIMIT_MAX } from '@liveworkspace/index-client';
 import type { OrganiseTelemetry } from '../types';
@@ -48,7 +48,9 @@ export function useFolderStore(
   const [error, setError] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const latest = useRef(folders);
-  latest.current = folders;
+  useInsertionEffect(() => {
+    latest.current = folders;
+  });
 
   useEffect(() => {
     const controller = new AbortController();

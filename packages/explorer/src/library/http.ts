@@ -228,7 +228,7 @@ function galleryHost(
       } catch (e) {
         const limit = e instanceof LibraryError ? imageLimitRefusalOf(e.body) : null;
         if (limit) throw new UploadLimitError(uploadRefusal(e), limit);
-        throw new Error(uploadRefusal(e));
+        throw new Error(uploadRefusal(e), { cause: e });
       }
     },
     helpHref: `${origin}/help/explorer/image-gallery/`,
@@ -487,7 +487,7 @@ export function appLibraryHosts(
   }: { token: Token; origin?: string; originOf?: (app: AppName) => string },
 ): AppLibraryHosts {
   let byApp = cache.get(token);
-  if (!byApp) cache.set(token, (byApp = new Map()));
+  if (!byApp) cache.set(token, (byApp = new Map<string, AppLibraryHosts>()));
   const key = `${app} ${origin}`;
   let hosts = byApp.get(key);
   if (!hosts) {
@@ -599,7 +599,7 @@ export function everyAppLibraryHosts(
   }: { token: Token; originOf?: (app: AppName) => string; apps?: readonly AppName[] },
 ): AppLibraryHosts {
   let byPrefer = everyAppCache.get(token);
-  if (!byPrefer) everyAppCache.set(token, (byPrefer = new Map()));
+  if (!byPrefer) everyAppCache.set(token, (byPrefer = new Map<string, AppLibraryHosts>()));
   let hosts = byPrefer.get(prefer);
   if (hosts) return hosts;
   const order = [prefer, ...apps.filter((app) => app !== prefer)];

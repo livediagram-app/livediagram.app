@@ -122,7 +122,7 @@ describe('<Explorer>', () => {
     });
     const { onNavigate, unmount } = renderExplorer(
       index,
-      { kind: 'folder', id: 'ft', q: 'road' } as ExplorerView,
+      { kind: 'folder', id: 'ft', q: 'road' },
       { teams: [{ id: 'team1', name: 'Team One' }] },
     );
     await waitFor(() => expect(onNavigate).toHaveBeenCalled());

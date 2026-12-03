@@ -7,7 +7,7 @@
 // overshoot, so as a gap moves within a cell the one closing and the one opening always add up to one gap's room: the
 // cards beyond both stay still and the cell keeps its height (plan-board.md "A steady drag"). Web Animations, no React
 // render; reduced motion shows and hides.
-import { useLayoutEffect, type RefObject } from 'react';
+import { useEffectEvent, useLayoutEffect, type RefObject } from 'react';
 
 // One length and one easing both ways: the closing gap's room and the opening one's are complements at every frame.
 export const GAP_MOTION_MS = 180;
@@ -55,7 +55,7 @@ function foldList(list: HTMLElement, from: number, to: number, keep: boolean): A
 
 export function useGapMotion(ref: RefObject<HTMLElement | null>, height: number): void {
   // Opens once as it mounts; a height change while held (a group picked up) needs no animation.
-  useLayoutEffect(() => {
+  const openGap = useEffectEvent(() => {
     const gap = ref.current;
     if (!gap || still() || typeof gap.animate !== 'function') return;
     const parent = gap.parentElement;
@@ -132,6 +132,6 @@ export function useGapMotion(ref: RefObject<HTMLElement | null>, height: number)
       };
       shut.finished.then(drop, drop);
     }
-    // oxlint-disable-next-line react/exhaustive-deps -- opens once as it mounts; a later height change needs no animation
-  }, []);
+  });
+  useLayoutEffect(() => openGap(), []);
 }

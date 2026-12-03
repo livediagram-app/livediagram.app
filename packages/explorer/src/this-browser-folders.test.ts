@@ -54,7 +54,11 @@ const folder = (id: string, parentId: string | null = null, name = id): ThisBrow
   updatedAt: 1,
 });
 
-const stored = () => JSON.parse(localStorage.getItem(thisBrowserKey(APP)) ?? 'null');
+const stored = () =>
+  JSON.parse(localStorage.getItem(thisBrowserKey(APP)) ?? 'null') as {
+    v: number;
+    folders: unknown[];
+  };
 
 afterEach(() => localStorage.clear());
 

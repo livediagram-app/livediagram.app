@@ -59,9 +59,10 @@ function stubLayout(nav: HTMLElement, room: { h: number }, pic: number, width = 
   vi.spyOn(card!, 'getBoundingClientRect').mockImplementation(() => rect(12, cardH()));
   vi.spyOn(mid!, 'getBoundingClientRect').mockImplementation(() => rect(12 + cardH(), 300));
   vi.spyOn(last!, 'getBoundingClientRect').mockImplementation(() => rect(312 + cardH(), 120));
-  vi.spyOn(picture, 'getBoundingClientRect').mockImplementation(
-    () => ({ ...rect(12, pic), width }) as DOMRect,
-  );
+  vi.spyOn(picture, 'getBoundingClientRect').mockImplementation(() => ({
+    ...rect(12, pic),
+    width,
+  }));
   vi.spyOn(picture, 'getClientRects').mockImplementation(
     () => (shown() ? [rect(12, pic)] : []) as unknown as DOMRectList,
   );

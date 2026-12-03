@@ -8,7 +8,7 @@ import { memo, useCallback, useMemo } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import type { ShownFolderPreview } from '../data/useFolderPreviews';
 import type { ShownItem } from '../data/overlay';
-import { Chip, CountBadge } from '@liveworkspace/ui';
+import { Chip, CountBadge, Tooltip } from '@liveworkspace/ui';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { RelativeTimeChip } from '../ui/RelativeTimeChip';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
@@ -257,12 +257,14 @@ export function FolderCount({
   if (count === 0) return null;
   const label = folderCountLabel(subfolders, items, words);
   return (
-    <span title={label} data-folder-count className={`inline-flex shrink-0 ${className ?? ''}`}>
-      <span aria-hidden className="inline-flex">
-        <CountBadge count={count} />
+    <Tooltip label={label}>
+      <span data-folder-count className={`inline-flex shrink-0 ${className ?? ''}`}>
+        <span aria-hidden className="inline-flex">
+          <CountBadge count={count} />
+        </span>
+        <span className="sr-only">{label}</span>
       </span>
-      <span className="sr-only">{label}</span>
-    </span>
+    </Tooltip>
   );
 }
 

@@ -36,6 +36,9 @@ function DeviceGlyph() {
   );
 }
 
+// One read of the devices: null when accounts could not be reached.
+type Read = { answer: DevicesAnswer; mine: string | null } | null;
+
 export function PhoneNotificationsRow({
   phone,
   support: givenSupport,
@@ -72,31 +75,36 @@ export function PhoneNotificationsRow({
     };
   }, []);
 
-  const load = useCallback(async () => {
+  // The devices at accounts, and which is this browser's (its subscription still the one it registered): read
+  // apart from being shown, so the first read sets state only once it lands.
+  const read = useCallback(async (): Promise<Read> => {
     const result = await phone.request<DevicesAnswer>(PUSH_DEVICES_PATH);
-    if (!live.current) return;
-    if (!result.ok) {
-      setLoadError(true);
-      return;
-    }
-    setLoadError(false);
-    setAnswer(result.data);
-    // This browser's device, when its subscription is still the one it registered.
+    if (!result.ok) return null;
     const stored = readThisDevice();
     const subscription = stored ? await currentSubscription() : null;
-    if (!live.current) return;
     const mine =
       stored &&
       subscription?.endpoint === stored.endpoint &&
       result.data.devices.some((d) => d.id === stored.id)
         ? stored.id
         : null;
-    setThisDevice(mine);
+    return { answer: result.data, mine };
   }, [phone]);
+  const show = useCallback((read: Read) => {
+    if (!live.current) return;
+    if (!read) {
+      setLoadError(true);
+      return;
+    }
+    setLoadError(false);
+    setAnswer(read.answer);
+    setThisDevice(read.mine);
+  }, []);
+  const load = async () => show(await read());
 
   useEffect(() => {
-    void load();
-  }, [load]);
+    void read().then(show);
+  }, [read, show]);
 
   const turnOn = async () => {
     if (!answer?.publicKey || busy) return;
@@ -156,7 +164,9 @@ export function PhoneNotificationsRow({
           ? 'on'
           : support;
   const copy = phoneCopy.state(state);
-  const now = givenNow ?? Date.now();
+  // The clock as the row opened: "added 3 days ago" needs no finer.
+  const [openedAt] = useState(() => Date.now());
+  const now = givenNow ?? openedAt;
   const devices = answer?.devices ?? [];
 
   return (

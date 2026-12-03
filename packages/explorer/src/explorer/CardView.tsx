@@ -8,7 +8,7 @@
 
 import { useCascade } from '../ui/useCascade';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import type { ShownItem } from '../data/overlay';
 import { useFolderPreviews } from '../data/useFolderPreviews';
@@ -57,7 +57,9 @@ export function CardView({
     else if (hasMore && !loadingMore) onLoadMore();
   };
   const showMoreRef = useRef(showMore);
-  showMoreRef.current = showMore;
+  useInsertionEffect(() => {
+    showMoreRef.current = showMore;
+  });
 
   useEffect(() => {
     const el = sentinel.current;
@@ -100,7 +102,11 @@ export function CardView({
       : null;
   };
   const win = useCardWindow(grid, shownFolders, shownItems, runStartOf);
-  runFirstId.current = win.start < win.end ? items[win.start]!.id : null;
+  const firstId = win.start < win.end ? items[win.start]!.id : null;
+  // Read by the window's layout effect, which runs after this.
+  useInsertionEffect(() => {
+    runFirstId.current = firstId;
+  });
   // The item an editor's door came from: loaded, revealed past the batches shown and brought into the card window, so
   // it is drawn and marked.
   useRevealArrived({
@@ -146,10 +152,10 @@ export function CardView({
       <ItemCard key={item.id} item={item} renaming={renamingId === item.id} options={options} />
     );
   };
-  const spacer = (rows: number, key: string, ref?: typeof spacerAbove) => (
+  const spacer = (rows: number, key: 'before' | 'after') => (
     <div
       key={key}
-      ref={ref}
+      ref={key === 'before' ? spacerAbove : undefined}
       aria-hidden
       data-card-spacer
       className="col-span-full"
@@ -157,7 +163,7 @@ export function CardView({
     />
   );
   for (let i = 0; i < win.shared; i++) cards.push(itemCard(i));
-  if (win.rowsBefore > 0) cards.push(spacer(win.rowsBefore, 'before', spacerAbove));
+  if (win.rowsBefore > 0) cards.push(spacer(win.rowsBefore, 'before'));
   for (let i = win.start; i < win.end; i++) cards.push(itemCard(i));
   if (win.rowsAfter > 0) cards.push(spacer(win.rowsAfter, 'after'));
 

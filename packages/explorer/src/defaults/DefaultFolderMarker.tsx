@@ -9,6 +9,7 @@ import { memo } from 'react';
 import { DefaultPinIcon } from '../ui/icons';
 import { useOptionalExplorer } from '../explorer/context';
 import { defaultFolderDescription, folderDefaultEntries } from './entries';
+import { Tooltip } from '@liveworkspace/ui';
 
 export const DefaultFolderMarker = memo(function DefaultFolderMarker({
   folderId,
@@ -21,18 +22,19 @@ export const DefaultFolderMarker = memo(function DefaultFolderMarker({
   if (held.length === 0) return null;
   const description = defaultFolderDescription(held);
   return (
-    <span
-      data-default-marker=""
-      title={description}
-      className="inline-flex shrink-0 items-center gap-0.5 text-slate-500 dark:text-slate-400"
-    >
-      <span aria-hidden className="inline-flex items-center gap-0.5">
-        <DefaultPinIcon size={12} />
-        {held.length > 1 ? (
-          <span className="text-[10px] font-semibold leading-none">{held.length}</span>
-        ) : null}
+    <Tooltip label={description}>
+      <span
+        data-default-marker=""
+        className="inline-flex shrink-0 items-center gap-0.5 text-slate-500 dark:text-slate-400"
+      >
+        <span aria-hidden className="inline-flex items-center gap-0.5">
+          <DefaultPinIcon size={12} />
+          {held.length > 1 ? (
+            <span className="text-[10px] font-semibold leading-none">{held.length}</span>
+          ) : null}
+        </span>
+        <span className="sr-only">{description}</span>
       </span>
-      <span className="sr-only">{description}</span>
-    </span>
+    </Tooltip>
   );
 });

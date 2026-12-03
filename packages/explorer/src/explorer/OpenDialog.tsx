@@ -4,7 +4,7 @@
 // spaces, the confirmations, This Browser's dialogs and the dialog frame) loads from its own chunk, the first time a
 // dialog opens or once the page is idle (Dialogs.tsx, lazy-dialogs.ts), never in the Explorer's first load.
 
-import { lazy, Suspense, useMemo } from 'react';
+import { lazy, Suspense, useMemo, useRef } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import { isWithin } from '../data/useFolders';
 import {
@@ -85,6 +85,13 @@ export function OpenDialog() {
     : undefined;
   // Refresh after New Team's unconfirmed answer: the team, if it was made after all.
   const onFindTeam = teamsCtx.canRun ? teamsCtx.findMadeTeam : undefined;
+  // A place in the account picked in Move: the dialog closes onto the question of syncing there.
+  const next = useRef<DialogTarget>(null);
+  const closeOntoNext = () => {
+    const to = next.current;
+    next.current = null;
+    ctx.openDialog(to);
+  };
   const {
     dialog,
     openDialog,
@@ -185,7 +192,6 @@ export function OpenDialog() {
       // Into the account goes through Sync, as an offline drop on a place does: only where the host syncs.
       const syncs = Boolean(thisBrowser?.sync || thisBrowser?.syncHref?.(item));
       // A place in the account asks to sync next: the dialog closes onto that question.
-      let next: DialogTarget = null;
       return (
         <MoveToFolderDialog
           subjectName={item.title || 'Untitled'}
@@ -193,7 +199,7 @@ export function OpenDialog() {
           personalFolders={syncs ? personal : undefined}
           teams={syncs ? teamDests : []}
           onCreateFolder={syncs ? createFolder : undefined}
-          onPick={(to) => void (next = { kind: 'sync-local', item, to, archived: true })}
+          onPick={(to) => void (next.current = { kind: 'sync-local', item, to, archived: true })}
           spaces={[THIS_BROWSER_SPACE, ARCHIVED_SPACE]}
           currentSpace={ARCHIVED_PLACEMENT}
           onPickSpace={(value) => {
@@ -206,7 +212,7 @@ export function OpenDialog() {
               },
             );
           }}
-          onClose={() => openDialog(next)}
+          onClose={closeOntoNext}
         />
       );
     }

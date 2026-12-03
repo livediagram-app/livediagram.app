@@ -68,7 +68,7 @@ function batcher<A, R>(run: (client: IndexClient, asks: A[], signal: AbortSignal
       const waiter: Waiter<A, R> = { ask, resolve, reject, signal };
       signal?.addEventListener('abort', () => reject(abortError()), { once: true });
       let byKey = open.get(client);
-      if (!byKey) open.set(client, (byKey = new Map()));
+      if (!byKey) open.set(client, (byKey = new Map<string, Batch<A, R>>()));
       const batch = byKey.get(key);
       if (batch) {
         batch.waiters.push(waiter);

@@ -4,7 +4,7 @@
 // <img>), once its tile nears the screen, at most BLOB_CONCURRENCY at a time across the page, as an object URL
 // revoked when the tile goes. A gallery of hundreds asks only for what is looked at.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useInsertionEffect, useRef, useState } from 'react';
 
 const BLOB_CONCURRENCY = 4;
 const ROOT_MARGIN = '200px';
@@ -40,7 +40,9 @@ export function useBlobUrl<T extends Element>(
   const [state, setState] = useState<BlobState>({ status: 'loading' });
   const [near, setNear] = useState(false);
   const loadRef = useRef(load);
-  loadRef.current = load;
+  useInsertionEffect(() => {
+    loadRef.current = load;
+  });
   const observer = useRef<IntersectionObserver | null>(null);
   // Read by `ref`, which never changes: once near, a remounted element needs no observer.
   const nearRef = useRef(false);

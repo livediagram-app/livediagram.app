@@ -4,7 +4,7 @@
 // Live and expired passes share it, so the two read as one object in two states. A pass just issued opens into the
 // list and wears a ring for a moment; one on its way out closes its space (usePassExit).
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useInsertionEffect, useRef, useState, type ReactNode } from 'react';
 import type { Level } from '@liveworkspace/index-client';
 import { VISIBILITY_TONE } from '../../visibility-tones';
 import { GlobeGlyph } from './glyphs';
@@ -81,7 +81,9 @@ const PASS_EXIT_MS = 200;
 export function usePassExit(onGone: () => void): { leaving: boolean; leave: () => void } {
   const [leaving, setLeaving] = useState(false);
   const gone = useRef(onGone);
-  gone.current = onGone;
+  useInsertionEffect(() => {
+    gone.current = onGone;
+  });
   return {
     leaving,
     leave: () => {

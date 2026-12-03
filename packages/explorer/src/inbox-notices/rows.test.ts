@@ -71,7 +71,7 @@ const action = (over: Partial<InboxAction> = {}): InboxAction => ({
     typeLabel: 'Task',
     title: 'Fix login',
     board: { tabId: 'b', elementId: 'board-1', title: 'Board', tabName: 'Board' },
-  } as InboxAction['card'],
+  },
   createdAt: NOW - 900,
   updatedAt: NOW - 400,
   ...over,

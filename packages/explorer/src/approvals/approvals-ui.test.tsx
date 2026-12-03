@@ -53,7 +53,7 @@ function fakeClient(
   start: Approval | null,
   opts: {
     people?: ApprovalCandidate[];
-    fail?: Partial<Record<keyof ApprovalClient, unknown>>;
+    fail?: Partial<Record<keyof ApprovalClient, Error>>;
   } = {},
 ) {
   let current = start;
@@ -295,7 +295,7 @@ describe('the banner (a Viewer’s one write)', () => {
     const client = fakeClient(approvalOf({ due: null, note: null }));
     wrap(doorOf(client), <ApprovalBanner />);
     fireEvent.click(await screen.findByRole('button', { name: 'Request Changes' }));
-    const send = screen.getByRole('button', { name: 'Send' }) as HTMLButtonElement;
+    const send = screen.getByRole<HTMLButtonElement>('button', { name: 'Send' });
     expect(send.disabled).toBe(true);
     const field = screen.getByPlaceholderText('What needs to change?');
     fireEvent.keyDown(field, { key: 'Escape' });
@@ -370,7 +370,7 @@ describe('the Approval tab', () => {
     await screen.findByText('Tam');
     expect(screen.getByText('Team')).toBeTruthy();
     expect(screen.getByText('Owner')).toBeTruthy();
-    const ask = screen.getByRole('button', { name: 'Request Approval' }) as HTMLButtonElement;
+    const ask = screen.getByRole<HTMLButtonElement>('button', { name: 'Request Approval' });
     expect(ask.disabled).toBe(true);
     fireEvent.click(screen.getByRole('checkbox', { name: /Tam/ }));
     fireEvent.click(screen.getByRole('checkbox', { name: /Lin/ }));
@@ -435,7 +435,7 @@ describe('the Approval tab', () => {
     for (let i = 0; i < 10; i++) {
       fireEvent.click(screen.getByRole('checkbox', { name: new RegExp(`Person ${i}(?!\\d)`) }));
     }
-    expect((screen.getByRole('checkbox', { name: /Person 11/ }) as HTMLInputElement).disabled).toBe(
+    expect(screen.getByRole<HTMLInputElement>('checkbox', { name: /Person 11/ }).disabled).toBe(
       true,
     );
     expect(screen.getByText('10 picked (at most 10)')).toBeTruthy();

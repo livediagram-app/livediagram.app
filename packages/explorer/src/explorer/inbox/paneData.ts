@@ -67,7 +67,7 @@ export function useSettledRead<T>(
       clearTimeout(timer);
       controller.abort();
     };
-    // `read` is the caller's closure over the same row as `key`; the key says when it changed.
+    // oxlint-disable-next-line react/exhaustive-deps -- `read` is the caller's closure over the same row as `key`; the key says when it changed
   }, [key, cached, cache, bump]);
   if (key === null) return undefined;
   if (cache.has(key)) return cache.get(key);

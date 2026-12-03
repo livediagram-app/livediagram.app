@@ -179,7 +179,12 @@ function ExplorerInner({
   const root = useRef<HTMLDivElement>(null);
   useIntentPrefetch(root, prefetchItem);
   // What Open Containing Folder would open is on show already: the row is hidden.
-  const here = useCallback((place: ExplorerView) => sameView(place, view), [view]);
+  // Keyed on the view's place, so a host that builds a new view object each render keeps the same function.
+  const here = useCallback(
+    (place: ExplorerView) => sameView(place, view),
+    // oxlint-disable-next-line react/exhaustive-deps -- `view` is read through `viewKey`
+    [viewKey],
+  );
   const renderItemMark = useMemo(
     () => withDriveMarks(hostItemMark, driveMarks),
     [hostItemMark, driveMarks],

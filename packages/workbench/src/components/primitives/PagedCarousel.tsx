@@ -9,7 +9,14 @@
 // tiles are whole SVG scenes, so the far pages cost a dialog's open for nothing). A move by the dots keeps the pages
 // it slides past mounted until it lands, and a page holding focus stays mounted, so focus is never dropped.
 
-import { useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from 'react';
+import {
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type ReactNode,
+} from 'react';
 import { lucideGlyph } from '@liveworkspace/ui';
 import { lucideChevronLeft, lucideChevronRight } from '@liveworkspace/icons/lucide';
 
@@ -74,11 +81,12 @@ export function PagedCarousel<T>({
   // Clamped, so a list that shrinks under the carousel (a filter without a remount) never leaves it on a page that
   // is gone, with nothing mounted.
   const page = Math.min(chosen, Math.max(0, pages.length - 1));
-  useLayoutEffect(() => {
+  // The opening page only: later moves scroll the strip themselves.
+  const showOpeningPage = useEffectEvent(() => {
     const el = strip.current;
     if (el) el.scrollLeft = page * el.clientWidth;
-    // oxlint-disable-next-line react/exhaustive-deps -- the opening page only: later moves scroll the strip themselves
-  }, []);
+  });
+  useLayoutEffect(() => showOpeningPage(), []);
   // A dots move's span, until the strip arrives; the page holding focus.
   const [slide, setSlide] = useState<Slide | null>(null);
   const [focused, setFocused] = useState<number | null>(null);

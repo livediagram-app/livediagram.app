@@ -12,6 +12,7 @@ import {
 import { createFakeIndex, madeLater, makeItem } from '../../test/fakeClient';
 import { Explorer, type ExplorerProps } from '../Explorer';
 import { HOME_LAYOUT_KEY } from './useHomeLayout';
+import { hintOf } from '../../test/hint';
 
 const NOW = Date.now();
 const MIN = 60_000;
@@ -34,7 +35,7 @@ beforeEach(() => {
     x: 0,
     y: 0,
     toJSON: () => ({}),
-  } as DOMRect);
+  });
 });
 afterEach(() => {
   vi.restoreAllMocks();
@@ -65,12 +66,14 @@ function home(
 const section = (id: string) => document.querySelector<HTMLElement>(`[data-home-section="${id}"]`);
 const pinnedTiles = () =>
   [...document.querySelectorAll('[data-pin-tile]')].map((t) => t.getAttribute('data-pin-tile'));
-const columns = () =>
+const columns = (): Record<string, (string | undefined)[]> =>
   Object.fromEntries(
-    [...document.querySelectorAll<HTMLElement>('[data-home-column]')].map((c) => [
-      c.dataset.homeColumn,
-      [...c.querySelectorAll<HTMLElement>(':scope > [data-widget]')].map((w) => w.dataset.widget),
-    ]),
+    [...document.querySelectorAll<HTMLElement>('[data-home-column]')].map(
+      (c): [string, (string | undefined)[]] => [
+        c.dataset.homeColumn ?? '',
+        [...c.querySelectorAll<HTMLElement>(':scope > [data-widget]')].map((w) => w.dataset.widget),
+      ],
+    ),
   );
 
 describe('Continue and each item once', () => {
@@ -303,7 +306,9 @@ describe('Edit Layout', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Move Recent to Side' }));
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));
     await waitFor(() => expect(localStorage.getItem(HOME_LAYOUT_KEY)).toBeTruthy());
-    expect(JSON.parse(localStorage.getItem(HOME_LAYOUT_KEY)!).side).toContain('recent');
+    expect(
+      (JSON.parse(localStorage.getItem(HOME_LAYOUT_KEY)!) as { side: string[] }).side,
+    ).toContain('recent');
     expect(index.count('saveHomeLayout')).toBe(0);
   });
 });
@@ -345,7 +350,7 @@ describe('the widgets', () => {
     // A new row says so: its name begins "Unread.", and its dot's tooltip says Unread.
     const row = widget.querySelector('[data-inbox-unread]')!;
     expect(row.getAttribute('aria-label')).toMatch(/^Unread\. /);
-    expect(row.querySelector('[data-unread-dot]')!.getAttribute('title')).toBe('Unread');
+    expect(await hintOf(row.querySelector('[data-unread-dot]')!)).toBe('Unread');
     fireEvent.click(within(widget).getByText(/Book the room/));
     await waitFor(() =>
       expect(onNavigate).toHaveBeenCalledWith({ kind: 'inbox' }, expect.anything()),

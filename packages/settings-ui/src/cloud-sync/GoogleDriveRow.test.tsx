@@ -79,7 +79,7 @@ describe('GoogleDriveRow', () => {
   it('Connect leaves for liveworkspace’s /drive/connect, coming back with Cloud Sync open', async () => {
     window.history.replaceState(null, '', '/project/p1?tab=2');
     const assign = vi.fn();
-    vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, assign } as Location);
+    vi.spyOn(window, 'location', 'get').mockReturnValue({ ...window.location, assign });
     const { client, calls } = fakeClient({});
     renderWithKit(<GoogleDriveRow cloudSync={cloudSyncOf(client)} />);
     // Not connected: nothing asked of the service.

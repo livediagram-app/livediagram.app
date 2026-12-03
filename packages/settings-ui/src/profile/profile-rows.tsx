@@ -41,6 +41,11 @@ function Cells({ children }: { children: ReactNode }) {
 
 function SignOutRow({ onSignOut }: { onSignOut: NonNullable<AccountSection['onSignOut']> }) {
   const [state, setState] = useState<'idle' | 'busy' | 'failed'>('idle');
+  const signOut = async () => {
+    setState('busy');
+    const result = await Promise.resolve(onSignOut()).catch(() => false);
+    setState(result === false ? 'failed' : 'idle');
+  };
   return (
     <SettingsRowShell
       row={{
@@ -54,11 +59,7 @@ function SignOutRow({ onSignOut }: { onSignOut: NonNullable<AccountSection['onSi
           variant="none"
           className={SETTINGS_ROW_BUTTON}
           busy={state === 'busy'}
-          onClick={async () => {
-            setState('busy');
-            const result = await Promise.resolve(onSignOut()).catch(() => false);
-            setState(result === false ? 'failed' : 'idle');
-          }}
+          onClick={() => void signOut()}
         >
           {state === 'busy' ? 'Signing out…' : 'Sign Out'}
         </Button>

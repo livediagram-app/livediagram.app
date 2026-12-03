@@ -56,7 +56,7 @@ const phoneHosts = new WeakMap<object, Map<string, PhoneHost>>();
 function phoneHost(request: SettingsRequest, current: SettingsAppId | null): PhoneHost {
   const app = current ? (APP_NAMES[current] as PhoneHost['app']) : 'liveworkspace';
   let byApp = phoneHosts.get(request);
-  if (!byApp) phoneHosts.set(request, (byApp = new Map()));
+  if (!byApp) phoneHosts.set(request, (byApp = new Map<string, PhoneHost>()));
   let host = byApp.get(app);
   if (!host) byApp.set(app, (host = { request, app }));
   return host;
@@ -104,11 +104,14 @@ type Load =
 export default function CatalogueSettingsView({
   store: source,
   errorMessage = settingsApiErrorMessage,
+  mode,
+  current,
+  own,
+  withShared = false,
   ...rest
 }: CatalogueSettingsViewProps) {
   const store = useMemo(() => storeFor(source), [source]);
-  const props = { ...rest, store, errorMessage };
-  const { mode, current, own, withShared = false } = props;
+  const props = { ...rest, mode, current, own, withShared, store, errorMessage };
   const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [attempt, setAttempt] = useState(0);
   // The apps read here: just the one in its own view; in All every app but the one whose own Settings the host

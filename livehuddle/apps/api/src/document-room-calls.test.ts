@@ -5,6 +5,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { sealSessionToken } from './calls/call-tokens';
 import { DocumentRoom } from './document-room/document-room';
+import { callProofsSettled } from './test-call-proofs';
+
+vi.mock('./document-room/room-call-sessions', async (actual) =>
+  (await import('./test-call-proofs')).withTrackedProofs(await actual()),
+);
 
 type Socket = { sent: string[]; attachment: Record<string, unknown> };
 type Frame = { kind: string; from?: string; op?: { kind?: string } };
@@ -82,7 +87,8 @@ function newRoom() {
       sessionId,
       sessionToken: token ?? (await sealSessionToken(SECRET, DOC, sessionId, 'l')),
     });
-    await vi.waitFor(() => expect(s.attachment.callSession ?? 'none').toBeDefined());
+    // Checked and kept (or refused) before the test looks: the check's own promise, awaited.
+    await callProofsSettled();
   };
   // A socket dropping: gone from the room's sockets, then its close handled.
   const drop = (s: Socket) => {

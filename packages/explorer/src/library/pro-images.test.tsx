@@ -166,7 +166,7 @@ describe('the Image Gallery', () => {
     });
     page(host({ upload }));
     await screen.findByText('No images yet');
-    const input = screen.getByLabelText('Upload an image') as HTMLInputElement;
+    const input = screen.getByLabelText<HTMLInputElement>('Upload an image');
     fireEvent.change(input, { target: { files: [png()] } });
     const notice = await limitNotice();
     await waitFor(() => expect(notice.textContent).toContain('Free takes images up to 5 MB.'));

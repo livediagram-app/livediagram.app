@@ -588,7 +588,7 @@ export function createFakeIndex(
               (query.from === undefined || e.occurredAt >= query.from) &&
               (query.to === undefined || e.occurredAt < query.to),
           )
-          .map(({ team: _team, ...e }) => e as TeamAuditEvent);
+          .map(({ team: _team, ...e }) => e);
         const { slice, next } = page(rows, query.limit, query.cursor);
         return { events: slice, nextCursor: next };
       }),

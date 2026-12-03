@@ -5,7 +5,7 @@
 // is kept in this browser. While editing, moves change a draft only: Done saves it, Escape (Cancel) drops it, and Reset
 // puts the default in the draft.
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import {
   HOME_LAYOUT_DEFAULT,
   normaliseHomeLayout,
@@ -15,6 +15,7 @@ import { readStored, writeStored } from '../../ui/storage';
 import { useExplorer } from '../context';
 import { useExtras } from '../extras';
 import { sameLayout } from './dashboard';
+import { useBrowserValue } from '../../ui/useChanged';
 
 export const HOME_LAYOUT_KEY = 'liveworkspace:explorer-home-layout';
 
@@ -35,8 +36,9 @@ export type HomeLayoutState = {
   isDefault: boolean;
 };
 
-function readLocal(): HomeLayout | null {
-  const raw = readStored(HOME_LAYOUT_KEY);
+const readLocalRaw = () => readStored(HOME_LAYOUT_KEY);
+
+function parseLocal(raw: string | null): HomeLayout | null {
   if (!raw) return null;
   try {
     return normaliseHomeLayout(JSON.parse(raw));
@@ -50,10 +52,8 @@ export function useHomeLayout(saved: HomeLayout | null, answered: boolean): Home
   const { client, toast } = useExplorer();
   const { signedIn } = useExtras();
   // A guest's own, from this browser.
-  const [local, setLocal] = useState<HomeLayout | null>(null);
-  useEffect(() => {
-    if (!signedIn) setLocal(readLocal());
-  }, [signedIn]);
+  const localRaw = useBrowserValue(readLocalRaw, null);
+  const local = useMemo(() => (signedIn ? null : parseLocal(localRaw)), [signedIn, localRaw]);
   // What this page saved last: shown at once, before (and whatever) the next read says.
   const [mine, setMine] = useState<HomeLayout | null>(null);
   const settled = useMemo(() => {

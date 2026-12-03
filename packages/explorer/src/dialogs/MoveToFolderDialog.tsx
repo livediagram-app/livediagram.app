@@ -4,7 +4,7 @@
 // plain folders and teams, so a host can use it without the rest of the Explorer.
 
 import { useId, useState } from 'react';
-import { Button } from '@liveworkspace/ui';
+import { Button, Tooltip } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { moveToFolderHeroArt } from '@liveworkspace/ui/dialog-hero-art/move-to-folder';
 import { Dialog, DialogFooter } from '../ui/Dialog';
@@ -78,7 +78,11 @@ export function MoveToFolderDialog({
       <HeroDialogHeader
         art={moveToFolderHeroArt}
         titleId={titleId}
-        title={<span title={subjectName}>{`Move “${subjectName}”`}</span>}
+        title={
+          <Tooltip label={`Move “${subjectName}”`}>
+            <span>{`Move “${subjectName}”`}</span>
+          </Tooltip>
+        }
         subtitle={
           subtitle ??
           (subjectKind === 'folder'

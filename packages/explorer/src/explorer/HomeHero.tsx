@@ -22,6 +22,7 @@ import { WelcomeSearch } from '../welcome/HomeWelcome';
 import { WELCOME_COPY } from '../welcome/types';
 import { HeroBackdrop, heroBackdropOf, heroHeadingFace } from '../hero/HeroBackdrop';
 import { LENS_VALUE_SEPARATOR, SPACE_TEAM_PREFIX } from '../lens/dimensions';
+import { Tooltip } from '@liveworkspace/ui';
 
 const HEADING_ID = 'explorer-home-hero';
 
@@ -264,16 +265,17 @@ function HeroCorner({ onHide }: { onHide?: () => void }) {
     <span className="inline-flex items-center gap-1.5">
       {help ? <HelpButton href={help} /> : null}
       {onHide ? (
-        <button
-          type="button"
-          onClick={onHide}
-          aria-label={HERO_COPY.hideBanner}
-          title={HERO_COPY.hideBanner}
-          data-home-banner-close=""
-          className={`relative touch-target-y flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white ${FOCUS_RING}`}
-        >
-          <CloseIcon size={14} />
-        </button>
+        <Tooltip label={HERO_COPY.hideBanner}>
+          <button
+            type="button"
+            onClick={onHide}
+            aria-label={HERO_COPY.hideBanner}
+            data-home-banner-close=""
+            className={`relative touch-target-y flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white ${FOCUS_RING}`}
+          >
+            <CloseIcon size={14} />
+          </button>
+        </Tooltip>
       ) : null}
     </span>
   );

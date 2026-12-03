@@ -76,7 +76,7 @@ function defaultStorage(): Pick<Storage, 'getItem' | 'setItem'> | null {
 function defaultChannel(): WatchChannel | null {
   if (typeof BroadcastChannel === 'undefined') return null;
   try {
-    return new BroadcastChannel(INBOX_WATCH_CHANNEL) as unknown as WatchChannel;
+    return new BroadcastChannel(INBOX_WATCH_CHANNEL);
   } catch {
     return null;
   }
@@ -103,7 +103,7 @@ export function createInboxWatch(deps: InboxWatchDeps): InboxWatch {
   const visible = () => doc()?.visibilityState !== 'hidden';
   const used = () => now() - usedAt < INBOX_WATCH_IDLE_MS;
   const lastRead = () => {
-    let stored = 0;
+    let stored: number;
     try {
       stored = Number(storage?.getItem(INBOX_WATCH_READ_AT_KEY)) || 0;
     } catch {

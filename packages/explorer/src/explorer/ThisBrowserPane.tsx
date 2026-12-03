@@ -58,6 +58,7 @@ export function ThisBrowserPane({
   const parsed = useMemo(() => parseLens(q, lensContext), [q, lensContext]);
   const atLevel = useMemo(() => live.filter((i) => (i.folderId ?? null) === here), [live, here]);
   const items = useMemo(
+    // oxlint-disable-next-line react/purity -- the lens takes the clock as it narrows, when its inputs change; a ticking clock would narrow again on every tick
     () => narrowThisBrowser(atLevel, parsed.lens, app, Date.now()),
     [atLevel, parsed, app],
   );

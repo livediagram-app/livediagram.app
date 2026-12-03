@@ -19,7 +19,15 @@
 // Arriving from an editor's notice (`?at=<row key>`, inbox-notices.md) chooses that row once it is listed, and while
 // the list is on screen its rows count as read for the notices (./inbox/useInboxArrival).
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useInsertionEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Select, useMediaQuery } from '@liveworkspace/ui';
 import { readStored, writeStored } from '../ui/storage';
@@ -50,7 +58,8 @@ import { HeaderIconButton } from '../ui/HeaderIconButton';
 import { CheckAllIcon } from '../ui/icons';
 import { readOf } from './inbox/inbox-keys';
 import type { InboxReadState } from '@liveworkspace/index-client';
-import { useNow } from '../time';
+import { useClock } from '../time';
+import { useChanged } from '../ui/useChanged';
 
 export const INBOX_FILTER_KEY = 'liveworkspace:explorer-inbox-filter';
 const filterKey = (viewerId: string | null) => `${INBOX_FILTER_KEY}:${viewerId ?? 'guest'}`;
@@ -93,7 +102,9 @@ export function InboxPane({
   // `Activity / Opened` once per visit, through the host's hook as it is when the Inbox opens: not per read
   // (returning to the tab re-reads, which is not a visit), nor when the filter or the host's props change.
   const telemetry = useRef(onTelemetry);
-  telemetry.current = onTelemetry;
+  useInsertionEffect(() => {
+    telemetry.current = onTelemetry;
+  });
   useEffect(() => {
     telemetry.current?.('Opened');
   }, []);
@@ -209,9 +220,11 @@ export function InboxPane({
   // A row marked unread by hand stays unread while it is on show: the timer reads it only once it is chosen again.
   const [keptUnread, setKeptUnread] = useState<string | null>(null);
   const pickedKey = picked?.key ?? null;
-  useEffect(() => setKeptUnread(null), [pickedKey]);
+  if (useChanged(pickedKey)) setKeptUnread(null);
   const toRead = useRef(shownRead);
-  toRead.current = shownRead;
+  useInsertionEffect(() => {
+    toRead.current = shownRead;
+  });
   useEffect(() => {
     if (!readKey || readKey === keptUnread) return;
     const timer = setTimeout(() => {
@@ -523,8 +536,8 @@ function Rows({
   read: InboxReadState | undefined;
   onPick: (key: string) => void;
 }) {
-  const now = useNow();
-  const edges = bucketEdges(now || Date.now());
+  const now = useClock();
+  const edges = bucketEdges(now);
   const out: React.ReactNode[] = [];
   let last: InboxBucket | null = null;
   visible.forEach((e, i) => {

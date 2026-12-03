@@ -147,7 +147,9 @@ describe(`${N} Inbox rows`, () => {
       cpuMsOf(() => {
         for (let round = 0; round < 2; round++)
           for (const f of [...filters.slice(1), filters[0]!])
-            act(() => fireEvent.change(select, { target: { value: f } }));
+            act(() => {
+              fireEvent.change(select, { target: { value: f } });
+            });
       }) /
       (2 * filters.length);
     console.info(`inbox: ${N} rows, a filter change ${per.toFixed(1)} ms`);

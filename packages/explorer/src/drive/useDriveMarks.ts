@@ -3,7 +3,7 @@
 // the marks (and the connection, for the reconnect banner) asked for, so someone who never connected costs one cheap
 // read per Explorer and nothing more. Read once per mount and again when the window regains focus, at most every
 // DRIVE_MARKS_MIN_GAP_MS; there is no polling loop.
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import type { DriveClient } from '@liveworkspace/drive/client';
 import type { DriveMarksAnswer } from '@liveworkspace/drive';
 
@@ -35,7 +35,9 @@ export function useDriveMarks(
   const client = host?.client ?? null;
   // The clock is the caller's (a test's); read through a ref so a fresh function each render changes nothing.
   const clock = useRef(now);
-  clock.current = now;
+  useInsertionEffect(() => {
+    clock.current = now;
+  });
 
   useEffect(() => {
     if (!client) return;

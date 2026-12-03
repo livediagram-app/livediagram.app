@@ -13,6 +13,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useInsertionEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -325,7 +326,9 @@ export function HomeDashboard() {
   };
   const dragging = useRef<HomeWidgetId | null>(null);
   const layoutRef = useRef(layout);
-  layoutRef.current = layout;
+  useInsertionEffect(() => {
+    layoutRef.current = layout;
+  });
   const over = useCallback((point: DragPoint) => dropPlace(grid.current, point), []);
   const begin = usePointerDrag<{ column: keyof HomeLayout; index: number }>({
     over,

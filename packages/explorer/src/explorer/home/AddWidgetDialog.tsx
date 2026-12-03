@@ -32,6 +32,7 @@ import { FOCUS_RING, MUTED, SKELETON } from '../../ui/classes';
 import { useExplorer } from '../context';
 import { addWidget, placeOf, replaceWidget } from './dashboard';
 import { DashArt, DashEmpty } from './DashEmpty';
+import { useChanged } from '../../ui/useChanged';
 
 export type AddStep = 'choose' | 'folder' | 'knowledge';
 
@@ -342,10 +343,12 @@ function KnowledgeStep({
   const [list, setList] = useState<Item[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    const ctl = new AbortController();
+  if (useChanged(client, attempt)) {
     setFailed(false);
     setList(null);
+  }
+  useEffect(() => {
+    const ctl = new AbortController();
     client
       .listItems({ app: 'liveknowledge', view: 'all', limit: 100 }, { signal: ctl.signal })
       .then(

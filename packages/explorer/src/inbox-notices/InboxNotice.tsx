@@ -128,7 +128,7 @@ export function InboxNotice({ notice, inboxHref, onDismiss, onFollow, onHold }: 
             onPointerLeave={() => onHold(false)}
             onFocus={() => onHold(true)}
             onBlur={(e) => {
-              if (!rootRef.current?.contains(e.relatedTarget as Node | null)) onHold(false);
+              if (!rootRef.current?.contains(e.relatedTarget)) onHold(false);
             }}
             onKeyDown={(e) => {
               if (e.key !== 'Escape') return;

@@ -154,7 +154,7 @@ export function createItemOverlay(): ItemOverlay {
         // Re-inserted, so the Map's order is oldest word first.
         bases.delete(item.id);
         bases.set(item.id, {
-          values: values as ItemPatch,
+          values: values,
           seenAt: base && !fresher ? base.seenAt : startedAt,
         });
         if (bases.size > OVERLAY_BASE_MAX) {

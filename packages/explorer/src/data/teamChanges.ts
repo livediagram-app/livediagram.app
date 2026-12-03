@@ -32,7 +32,7 @@ function set(next: Changes) {
 const capped = <T>(entries: T[]) => entries.slice(-MAX_CHANGES);
 
 export const teamChanges = {
-  subscribe(listen: () => void): () => void {
+  subscribe: (listen: () => void): (() => void) => {
     listeners.add(listen);
     return () => listeners.delete(listen);
   },

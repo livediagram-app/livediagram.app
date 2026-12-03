@@ -150,7 +150,7 @@ describe('the Image Gallery', () => {
     });
     page({ kind: 'gallery' }, { gallery: host });
     expect(await screen.findByText('No images yet')).toBeTruthy();
-    const input = screen.getByLabelText('Upload an image') as HTMLInputElement;
+    const input = screen.getByLabelText<HTMLInputElement>('Upload an image');
     const file = new File(['x'], 'a.png', { type: 'image/png' });
     fireEvent.change(input, { target: { files: [file] } });
     await waitFor(() => expect(host.list).toHaveBeenCalledTimes(2));

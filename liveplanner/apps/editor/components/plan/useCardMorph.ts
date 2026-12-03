@@ -5,7 +5,7 @@
 // it lands; on close, while that card is on screen, it eases back onto the card, the dim fading, before it goes. One
 // Web Animations pass each way, on the panel the Dialog already draws (found from a probe inside it). A phone's sheet
 // keeps its own rise, and reduced motion, a card off screen or one not on any board keep the Dialog's own fade.
-import { useCallback, useLayoutEffect, useRef } from 'react';
+import { useCallback, useEffectEvent, useLayoutEffect, useRef } from 'react';
 
 const OPEN_MS = 360;
 const CLOSE_MS = 260;
@@ -47,7 +47,7 @@ export function useCardMorph(itemId: string, onClose: () => void) {
   // The panel opens once (it then moves from card to card in place): the first card's box only.
   const opened = useRef(false);
   // Opens once per mount; the card id at that moment is the one it grew from.
-  useLayoutEffect(() => {
+  const morphIn = useEffectEvent(() => {
     if (opened.current) return;
     const box = cardBox(itemId);
     if (!box || !mayMorph()) return;
@@ -82,8 +82,8 @@ export function useCardMorph(itemId: string, onClose: () => void) {
       cancelAnimationFrame(frame);
       if (first) first.style.opacity = '';
     };
-    // oxlint-disable-next-line react/exhaustive-deps -- opens once per mount, from the card it grew from
-  }, []);
+  });
+  useLayoutEffect(() => morphIn(), []);
 
   const close = useCallback(() => {
     if (closing.current) return;

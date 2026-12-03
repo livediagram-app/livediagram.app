@@ -19,11 +19,11 @@ import { AiChip as SharedAiChip } from '@liveworkspace/ui/ai-comment-marks';
 import { memo, type ReactNode } from 'react';
 import { cardNumber, type CardColumn, type InboxThread } from '@liveworkspace/index-client';
 import { actionDueWords } from '@liveworkspace/index-client/action-due';
-import { PictureDisc } from '@liveworkspace/ui';
+import { PictureDisc, Tooltip } from '@liveworkspace/ui';
 import { DAY_MONTH, MEDIUM_DATE_TIME } from '@liveworkspace/ui/date-format';
 import { usePersonPicture } from '../../data/usePeople';
 import { initials } from '../../library/person-name';
-import { useNow } from '../../time';
+import { useClock, useNow } from '../../time';
 import { avatarFill } from '../../ui/avatar-fill';
 import {
   ActionIcon,
@@ -387,6 +387,8 @@ export const InboxRow = memo(function InboxRow({
   onPick: (key: string) => void;
 }) {
   const f = entryFacts(entry, viewerId);
+  // The due date's words for the row's label, read off the clock as the row renders: no tick of its own.
+  const clock = useClock(false);
   const compact = density === 'compact';
   const fullTitle = f.cardNumber == null ? f.title : `${f.cardNumber} ${f.title}`;
   const appName = siteOf(entry.row.app).name;
@@ -402,7 +404,7 @@ export const InboxRow = memo(function InboxRow({
     fullTitle,
     f.column ? `Status: ${f.column.name}` : null,
     f.reason?.label,
-    f.due ? actionDueWords(f.due, Date.now())?.text : null,
+    f.due ? actionDueWords(f.due, clock)?.text : null,
     f.ai ? `${f.who}, AI${f.ai.forYou ? ', for you' : ''}` : f.who,
     `In ${appName}, ${[f.item, ...f.where].join(', ')}${f.local ? `, ${SIDEBAR_LABELS.thisBrowser}` : ''}`,
   ]
@@ -448,22 +450,23 @@ export const InboxRow = memo(function InboxRow({
           <InboxTime at={entry.at} />
         </span>
         <span className="flex min-w-0 items-center gap-1.5">
-          <span
-            data-inbox-title=""
-            title={fullTitle}
-            className={`block min-w-0 truncate text-[13px] leading-5 ${
-              unread
-                ? 'font-semibold text-slate-900 dark:text-slate-50'
-                : 'font-medium text-slate-700 dark:text-slate-200'
-            }`}
-          >
-            {f.cardNumber == null ? null : (
-              <span className="mr-1 tabular-nums text-slate-500 dark:text-slate-400">
-                {f.cardNumber}
-              </span>
-            )}
-            {f.title}
-          </span>
+          <Tooltip label={fullTitle}>
+            <span
+              data-inbox-title=""
+              className={`block min-w-0 truncate text-[13px] leading-5 ${
+                unread
+                  ? 'font-semibold text-slate-900 dark:text-slate-50'
+                  : 'font-medium text-slate-700 dark:text-slate-200'
+              }`}
+            >
+              {f.cardNumber == null ? null : (
+                <span className="mr-1 tabular-nums text-slate-500 dark:text-slate-400">
+                  {f.cardNumber}
+                </span>
+              )}
+              {f.title}
+            </span>
+          </Tooltip>
           <CardStatusChip column={f.column} />
         </span>
         {snippet ? (
@@ -482,20 +485,22 @@ export const InboxRow = memo(function InboxRow({
             </span>
           ) : null}
           {f.due ? <DueTag due={f.due} /> : null}
-          <span title={`${appName} › ${path}`} className="flex min-w-0 items-center gap-1">
-            <AppMark app={entry.row.app} size={13} />
-            {/* The app's name, then the item (inbox-reading.md "A row says ... where"): which app, at a glance. */}
-            <span data-inbox-app="" className="shrink-0 text-slate-600 dark:text-slate-300">
-              {appName}
+          <Tooltip label={`${appName} › ${path}`}>
+            <span className="flex min-w-0 items-center gap-1">
+              <AppMark app={entry.row.app} size={13} />
+              {/* The app's name, then the item (inbox-reading.md "A row says ... where"): which app, at a glance. */}
+              <span data-inbox-app="" className="shrink-0 text-slate-600 dark:text-slate-300">
+                {appName}
+              </span>
+              {/* The chevron truncates with the item, so a tight row (a due tag, a phone) never ends on a lone "›". */}
+              <span className="min-w-0 truncate text-slate-500 dark:text-slate-400">
+                <span aria-hidden className="text-slate-300 dark:text-slate-600">
+                  ›
+                </span>{' '}
+                {f.item}
+              </span>
             </span>
-            {/* The chevron truncates with the item, so a tight row (a due tag, a phone) never ends on a lone "›". */}
-            <span className="min-w-0 truncate text-slate-500 dark:text-slate-400">
-              <span aria-hidden className="text-slate-300 dark:text-slate-600">
-                ›
-              </span>{' '}
-              {f.item}
-            </span>
-          </span>
+          </Tooltip>
           {f.local ? <ThisBrowserPill inLink /> : null}
         </span>
       </span>

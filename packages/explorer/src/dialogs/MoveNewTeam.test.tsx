@@ -50,7 +50,7 @@ describe('New Team in the Move dialog', () => {
     });
     fireEvent.click(screen.getByRole('button', { name: 'Create' }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/could not be made/);
-    expect((screen.getByRole('textbox', { name: 'New team name' }) as HTMLInputElement).value).toBe(
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'New team name' }).value).toBe(
       'Design',
     );
   });

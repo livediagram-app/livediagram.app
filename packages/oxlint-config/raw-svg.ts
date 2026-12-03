@@ -30,6 +30,8 @@ export const ICON_ART_ALLOWLIST = [
   '**/components/palette/sankey-menu-glyphs.tsx',
   '**/components/canvas/quick-style-rows.tsx',
   '**/components/dialogs/export-format-icons.tsx',
+  // The Explorer's Import From sources, painted tiles in the export format icons' manner (packages/explorer).
+  '**/library/import-source-icons.tsx',
   // Layout thumbnails: an infographic's (livedocuments) and a page layout's (livedesign).
   '**/components/canvas/infographic-layout-thumb.tsx',
   '**/components/canvas/layout-thumb.tsx',

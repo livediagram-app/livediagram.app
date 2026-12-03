@@ -9084,6 +9084,9 @@ importers:
       '@liveworkspace/icons':
         specifier: workspace:^
         version: link:../icons
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
       '@liveworkspace/style-guards':
         specifier: workspace:^
         version: link:../style-guards
@@ -9744,6 +9747,9 @@ importers:
         specifier: workspace:^
         version: link:../ui
     devDependencies:
+      '@liveworkspace/oxlint-config':
+        specifier: workspace:*
+        version: link:../oxlint-config
       '@liveworkspace/style-guards':
         specifier: workspace:^
         version: link:../style-guards

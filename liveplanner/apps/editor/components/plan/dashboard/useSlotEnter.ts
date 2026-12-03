@@ -5,7 +5,7 @@
 // right. Only once the page is up (DashboardPage marks it `data-dashboard-ready`), so opening a Dashboard draws it
 // still; never under reduced motion. Driven from a layout effect with the Web Animations API, so it runs on the
 // slot's first frame and costs nothing after.
-import { useLayoutEffect, type RefObject } from 'react';
+import { useEffectEvent, useLayoutEffect, type RefObject } from 'react';
 import { MOTION_MS, cascadeDelayMs } from '@liveworkspace/style-guards/motion';
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 
@@ -16,7 +16,8 @@ const SLOT_ENTER_KEYFRAMES: Keyframe[] = [
 export const SLOT_ENTER_EASING = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 export function useSlotEnter(ref: RefObject<HTMLElement | null>, index: number) {
-  useLayoutEffect(() => {
+  // Mount only: a slot that stays put never animates again.
+  const enter = useEffectEvent(() => {
     const el = ref.current;
     if (!el || typeof el.animate !== 'function') return;
     if (!el.closest('[data-dashboard-ready]') || prefersReducedMotion()) return;
@@ -28,6 +29,6 @@ export function useSlotEnter(ref: RefObject<HTMLElement | null>, index: number) 
       easing: SLOT_ENTER_EASING,
       fill: 'backwards',
     });
-    // oxlint-disable-next-line react/exhaustive-deps -- mount only: a slot that stays put never animates again
-  }, []);
+  });
+  useLayoutEffect(() => enter(), []);
 }

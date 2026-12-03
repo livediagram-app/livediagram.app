@@ -315,21 +315,26 @@ describe('what the triggers cost a tab save', () => {
   // against the same schema with the three dropped; the fresh-text figure (a statement compiled anew every time)
   // is what a save would pay were nothing kept.
   it('is nothing a save can feel while no rule is on, because exec reuses the compiled statement', async () => {
-    const N = 10_000;
+    // workerd has no CPU clock to read, so the saves are timed by the wall, and a shared runner's other jobs land
+    // on that clock at random. Many short samples, the four kinds taken in turn, each kind's least: whatever lands on
+    // a sample only ever adds to it, so the least is the save's own cost, and every kind had the same quiet moments
+    // to find it. (Three long runs of each, one kind after another, read 50 against 28 µs on a busy runner.)
+    const N = 1_000;
+    const ROUNDS = 15;
     const per = (ms: number) => (ms * 1000) / N;
     const bench = async (name: string, fresh: boolean) =>
       per((await post<{ ms: number }>('/bench', { name, n: N, fresh })).ms);
     await post('/bench', { name: 'with', setup: true, n: 1 });
     await post('/bench', { name: 'without', setup: false, n: 1 });
     const best = { with: Infinity, without: Infinity, withFresh: Infinity, withoutFresh: Infinity };
-    for (let round = 0; round < 3; round += 1) {
+    for (let round = 0; round < ROUNDS; round += 1) {
       best.with = Math.min(best.with, await bench('with', false));
       best.without = Math.min(best.without, await bench('without', false));
       best.withFresh = Math.min(best.withFresh, await bench('with', true));
       best.withoutFresh = Math.min(best.withoutFresh, await bench('without', true));
     }
     console.log(
-      `[automations] a tab save on workerd, no rule on (µs, best of 3 × ${N}): ` +
+      `[automations] a tab save on workerd, no rule on (µs, least of ${ROUNDS} × ${N}): ` +
         `${best.with.toFixed(1)} with the triggers, ${best.without.toFixed(1)} without; ` +
         `compiled afresh each time: ${best.withFresh.toFixed(1)} with, ${best.withoutFresh.toFixed(1)} without`,
     );

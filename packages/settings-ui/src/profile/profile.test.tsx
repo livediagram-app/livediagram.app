@@ -445,12 +445,10 @@ describe('Name and Colour, in place', () => {
     const profile = fakeProfile();
     await editor(profile);
     const preview = screen.getByText('How others see you').closest('figure')!;
-    expect(within(preview as HTMLElement).getByText('Your colour in every app')).toBeTruthy();
+    expect(within(preview).getByText('Your colour in every app')).toBeTruthy();
     fireEvent.click(screen.getByRole('radio', { name: 'Automatic: picked from your name' }));
     await waitFor(() => expect(profile.save).toHaveBeenLastCalledWith({ color: null }));
-    expect(
-      within(preview as HTMLElement).getByText('Picked from your name, in every app'),
-    ).toBeTruthy();
+    expect(within(preview).getByText('Picked from your name, in every app')).toBeTruthy();
     const painted = [...preview.querySelectorAll<HTMLElement | SVGElement>('[style]')].map((e) =>
       e.style.getPropertyValue('--identity'),
     );
