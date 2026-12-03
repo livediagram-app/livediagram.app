@@ -192,6 +192,30 @@ from before it ignores it. Its steps are `@liveworkspace/model-core/id-list-step
 the same steps an op carries to a receiver, so the store and every screen end with the same list. What a product sends
 in it is its own (each product's `collab-race-hardening.md` "A save is merged with the stored tab").
 
+## One room, five products
+
+Five products keep each item's live state in a Durable Object of their own: livediagram's, livehuddle's,
+livedocuments' and liveknowledge's `document-room`, and livedesign's `design-room` (liveplanner's `plan-room` is
+shaped differently and stays its own). They grew as copies of each other, so a fix to one had to be made four more
+times, and the copies drifted. What is the same in every room is written once, in `@liveworkspace/api-kit`
+(`room-*` modules, beside the alarm and the ledger store above); a product's room keeps only what is its own:
+
+- **Shared, once**: a session's life in the room (its grant asked for, renewed or lapsed; holds; who is present;
+  sending to one socket, to everyone, or closing them; the room's wiring of those), and the storage glue every room
+  repeats (the outbox that tells the index what changed, snapshots, the item's file and its migration, comments for
+  the data export, anonymising a person, a Community post, a connected tab, the route an API request takes into the
+  room), and the Automations kit steps every room offers (add a tab, mail, outline, snapshots, text, the cross-app
+  door).
+- **The product's own**: its element and tab shapes, its schema and content reads, its ops and how they apply, its
+  own doors and frames, and anything only that product does (livehuddle's calls and attendance, liveknowledge's
+  page tree and drafts, livedesign's components).
+
+A shared module never imports a product. It takes the product's room through one small structural interface
+(`RoomHost`: its storage, its sockets and their sessions, how it sends) and the product's differences as named
+hooks, so the same code runs in every room and a product's types stay its own. Where two copies had drifted, the
+shared module keeps the behaviour that is right for every room, and the products' existing tests run against it
+unchanged.
+
 ## Environments and the account
 
 Two environments, production and staging, each a `wrangler.toml` environment with its own Worker name (`-staging`),

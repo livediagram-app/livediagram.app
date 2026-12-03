@@ -92,6 +92,25 @@ A handler that catches broadly and would turn an outage into another answer reth
   logged `[ledger] upkeep` when it changed anything, `[ledger] upkeep failed` on a throw, never stopping the rest.
 - `settled()`: the queue; `purge` awaits it before `deleteAll`.
 
+### One room, five products (`packages/api-kit/src/room-*`)
+
+The rooms: livediagram, livehuddle, livedocuments, liveknowledge `apps/api/src/document-room/`, livedesign
+`apps/api/src/design-room/`. A shared module imports no product package; it takes `RoomHost` (structural: the room's
+`state`, `readSession(ws)`, `opRates`, and its send and close) and per-product hooks. Each product's file it replaces
+becomes a thin call into it, or goes.
+
+#### Sessions
+
+<!-- filled by the sessions extraction -->
+
+#### Storage glue
+
+<!-- filled by the storage extraction -->
+
+#### Automations kit steps
+
+<!-- filled by the automations extraction -->
+
 ## Behaviour and state
 
 ### How a request reaches a service
