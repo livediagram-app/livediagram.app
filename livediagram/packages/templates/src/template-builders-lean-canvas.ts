@@ -346,6 +346,21 @@ export function buildLeanCanvas(cx: number, cy: number): Element[] {
         note(n, x + pad, ny, innerW, nh, big);
         ny += nh + noteGap;
       });
+      if (hero) {
+        // A sticker on the headline's corner, as the Business Model Canvas's sparkle sits on its promise.
+        const stickerSize = 64;
+        elements.push({
+          ...createShape(
+            'sticker',
+            x + w - pad - stickerSize - 12,
+            noteY + heroNoteH - stickerSize - 12,
+          ),
+          width: stickerSize,
+          height: stickerSize,
+          stickerId: 'emoji-dog',
+          ...content,
+        });
+      }
     } else {
       b.notes.forEach((n, i) =>
         note(n, x + pad, noteY + i * (halfNoteH + noteGap), innerW, halfNoteH),

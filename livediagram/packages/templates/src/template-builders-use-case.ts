@@ -52,7 +52,7 @@ const DEPENDENCIES: [string, Anchor, string, Anchor, string][] = [
   ['Place order', 'n', 'Sign in', 'w', '«include»'],
   ['Accept order', 'n', 'Sign in', 'e', '«include»'],
   ['Place order', 's', 'Pay for order', 'w', '«include»'],
-  ['Apply promo code', 'w', 'Place order', 'e', '«extend» · code entered'],
+  ['Apply promo code', 'w', 'Place order', 'e', '«extend»\n[has code]'],
 ];
 
 // [meaning, drawn as a dependency (dashed, open head) rather than a plain association].
@@ -65,7 +65,7 @@ const KEY: [string, boolean][] = [
 export function buildUseCaseDiagram(cx: number, cy: number): Element[] {
   const ucW = 220;
   const ucH = 90;
-  const colPitch = 290;
+  const colPitch = 340;
   const rowPitch = 170;
   const boxPadX = 50;
   const boxPadTop = 70;
@@ -146,7 +146,6 @@ export function buildUseCaseDiagram(cx: number, cy: number): Element[] {
     height: providerH,
     label: '«system»\nPayment provider',
     textSize: 'md',
-    colorPreset: 'outline',
   };
   ids.set('Payment provider', provider.id);
   elements.push(provider);

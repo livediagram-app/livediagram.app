@@ -505,8 +505,8 @@ describe('layered templates (docs/specs/006-document/layers.md)', () => {
     // quotes, three insights and three questions, and the timer and vote.
     'interview-synthesis': { names: ['Board', 'Notes'], scaffold: 16, content: 31 },
     // Canvas: how-to, the three key chips, nine blocks of container, header, glyph, prompt and fill-order chip, and
-    // the three companion boxes' rule and heading. Notes: the title, 25 stickies and the session kit's five.
-    'lean-canvas': { names: ['Canvas', 'Notes'], scaffold: 55, content: 31 },
+    // the three companion boxes' rule and heading. Notes: the title, 25 stickies, the sticker and the session kit's five.
+    'lean-canvas': { names: ['Canvas', 'Notes'], scaffold: 55, content: 32 },
     // Forces: how-to, five panels of panel, glyph, name and questions, the four arrows, the rating key (two lines,
     // three chips and their meanings) and the strip's frame, glyph, heading and hint. Findings: the title, five
     // rating chips, 15 stickies, the market card (card, glyph, heading, text), three moves and the session kit's five.

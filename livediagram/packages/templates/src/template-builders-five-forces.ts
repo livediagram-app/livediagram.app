@@ -188,11 +188,11 @@ const MOVES: { chip: string; move: string }[] = [
 ];
 
 export function buildFiveForces(cx: number, cy: number): Element[] {
-  const panelW = 540;
+  const panelW = 580;
   const pad = 20;
   const headerH = 44;
   const iconSize = 32;
-  const chipW = 150;
+  const chipW = 140;
   const chipH = 30;
   const questionsH = 52;
   const stickyGap = 12;
@@ -387,7 +387,7 @@ export function buildFiveForces(cx: number, cy: number): Element[] {
   // Top right: the market the forces are judged in, on a paper card.
   const marketX = colX(2);
   const marketY = rowY(0);
-  const marketH = panelH - 40;
+  const marketH = 172;
   elements.push(
     {
       ...createShape('square', marketX, marketY + 20),
@@ -421,7 +421,7 @@ export function buildFiveForces(cx: number, cy: number): Element[] {
       width: panelW - pad * 2,
       height: marketH - pad * 2 - 52,
       label:
-        'Sit-down and takeaway coffee in York city centre, about £38m a year.\nJudged for Brightside’s first café outside Leeds, opening spring 2027.',
+        'Sit-down and takeaway coffee in York city centre.\n41 cafés, about £38m a year, footfall flat since 2023.\nJudged for Brightside’s first café outside Leeds, spring 2027.',
       textSize: 'sm',
       textColor: PAPER_INK,
       textAlignX: 'left',
