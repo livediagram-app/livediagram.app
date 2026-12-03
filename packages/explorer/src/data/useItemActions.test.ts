@@ -2,13 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { EMPTY_TRASH_MAX, IndexError, type IndexClient } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { createItemOverlay } from './overlay';
+import type { ToastApi } from '../ui/Toasts';
 import { createItemActions } from './useItemActions';
 
 function setup() {
   const item = makeItem(1);
   const index = createFakeIndex({ items: [item] });
   const overlay = createItemOverlay();
-  const toast = { show: vi.fn(), error: vi.fn() };
+  const toast = { show: vi.fn<ToastApi['show']>(), error: vi.fn<ToastApi['error']>() };
   const reloadLists = vi.fn();
   const actions = createItemActions({ client: index.client, overlay, toast, reloadLists });
   return { item, index, overlay, toast, reloadLists, actions };
@@ -108,7 +109,7 @@ describe('item actions: optimistic, with rollback', () => {
     await actions.trash(item);
     expect(overlay.apply(item).trashedAt).not.toBeNull();
     const [, options] = toast.show.mock.calls[0]!;
-    options.action.run();
+    options?.action?.run();
     expect(overlay.apply(item).trashedAt).toBeNull();
   });
 
@@ -164,7 +165,7 @@ describe('item actions: what the toasts say', () => {
     await actions.move(item, { folderId: 'f1', teamId: null });
     expect(toast.show.mock.calls.at(-1)![0]).toBe('Moved “\u2068Item 1\u2069” to \u2068Q3\u2069.');
     // Its Undo moves it back.
-    toast.show.mock.calls.at(-1)![1].action.run();
+    toast.show.mock.calls.at(-1)![1]?.action?.run();
     await vi.waitFor(() =>
       expect(index.calls.at(-1)).toEqual({
         method: 'updateItem',
@@ -193,7 +194,7 @@ describe('item actions: what the toasts say', () => {
     await actions.trash(item);
     const [text, options] = toast.show.mock.calls.at(-1)!;
     expect(text).toBe('Moved “\u2068Item 1\u2069” to the Trash.');
-    options.action.run();
+    options?.action?.run();
     await vi.waitFor(() =>
       expect(toast.show).toHaveBeenLastCalledWith('“\u2068Item 1\u2069” restored.', {
         tone: 'success',

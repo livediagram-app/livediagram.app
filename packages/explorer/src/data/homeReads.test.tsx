@@ -149,7 +149,7 @@ describe('the folding', () => {
         const { mine: _m, any: _a, ...rest } = await index.client.listItems(q, o);
         return rest;
       },
-    } as IndexClient;
+    };
     const [mine, any] = await Promise.all([
       readMineCount(bare, 'liveplanner', 'app', 200),
       readRecentForHome(bare, 'liveplanner', 'app', { limit: 8, used: 4 }).then(() =>

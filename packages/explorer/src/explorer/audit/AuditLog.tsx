@@ -13,7 +13,16 @@ import {
   type TeamAuditEventType,
   isTeamAuditEventType,
 } from '@liveworkspace/index-client';
-import { Button, DateInput, EmptyState, GlyphDisc, PictureDisc, Select } from '@liveworkspace/ui';
+import {
+  Button,
+  DateInput,
+  EmptyState,
+  GlyphDisc,
+  HoverCard,
+  PictureDisc,
+  Select,
+  Tooltip,
+} from '@liveworkspace/ui';
 import { avatarFill } from '@liveworkspace/account-menu/initials';
 import { initialsOf as personInitials } from '@liveworkspace/model-core/names';
 import { downloadBlob } from '@liveworkspace/ui/download-blob';
@@ -271,16 +280,17 @@ function AuditBody({
               </Button>
             ) : null}
             {helpHref ? (
-              <a
-                href={helpHref}
-                target="_blank"
-                rel="noreferrer noopener"
-                aria-label="Help: the audit log"
-                title="Help"
-                className="relative touch-target-y inline-flex h-7 w-7 items-center justify-center rounded-md text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200"
-              >
-                ?
-              </a>
+              <Tooltip label={'Help'}>
+                <a
+                  href={helpHref}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  aria-label="Help: the audit log"
+                  className="relative touch-target-y inline-flex h-7 w-7 items-center justify-center rounded-md text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200"
+                >
+                  ?
+                </a>
+              </Tooltip>
             ) : null}
             <Button
               variant="secondary"
@@ -438,13 +448,14 @@ function AuditRow({
           {line.after ? ` ${line.after}` : null}
         </p>
         <p className={`m-0 mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-1 text-xs ${MUTED}`}>
-          <span
-            data-audit-pill={pill}
-            className="rounded-full bg-slate-100 px-2 py-px text-[11px] font-medium text-slate-600 ring-1 ring-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:ring-slate-600"
-            title={TEAM_AUDIT_EVENT_LABELS[event.type]}
-          >
-            <span className="text-optical-line">{pill}</span>
-          </span>
+          <HoverCard title={TEAM_AUDIT_EVENT_LABELS[event.type]}>
+            <span
+              data-audit-pill={pill}
+              className="rounded-full bg-slate-100 px-2 py-px text-[11px] font-medium text-slate-600 ring-1 ring-slate-200 dark:bg-slate-700 dark:text-slate-300 dark:ring-slate-600"
+            >
+              <span className="text-optical-line">{pill}</span>
+            </span>
+          </HoverCard>
           {detail ? <bdi>{detail}</bdi> : null}
           {detail ? <span aria-hidden>·</span> : null}
           <span className="inline-flex items-center gap-1">
@@ -455,13 +466,14 @@ function AuditRow({
           </span>
         </p>
       </div>
-      <time
-        dateTime={at.toISOString()}
-        title={`${at.toISOString().slice(0, 16).replace('T', ' ')} UTC`}
-        className={`mt-0.5 shrink-0 text-xs tabular-nums ${MUTED}`}
-      >
-        {TIME.format(at)}
-      </time>
+      <HoverCard title={`${at.toISOString().slice(0, 16).replace('T', ' ')} UTC`}>
+        <time
+          dateTime={at.toISOString()}
+          className={`mt-0.5 shrink-0 text-xs tabular-nums ${MUTED}`}
+        >
+          {TIME.format(at)}
+        </time>
+      </HoverCard>
     </li>
   );
 }

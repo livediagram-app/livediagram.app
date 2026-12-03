@@ -17,6 +17,7 @@ import { DashPanel, PanelEmpty } from './DashPanel';
 import { cardsCount, myCards, overdueCount, type MyCard } from './my-cards';
 import type { Look } from './RecentWidget';
 import { bodyHeight, rowsOf } from './rows';
+import { Tooltip } from '@liveworkspace/ui';
 
 export default function MyCardsWidget({
   look,
@@ -140,12 +141,11 @@ const CardRow = memo(function CardRow({ card: c }: { card: MyCard }) {
         ) : null}
       </span>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span
-          className="block min-w-0 truncate text-sm font-semibold leading-5 text-[#17153a] dark:text-slate-100"
-          title={title}
-        >
-          {title}
-        </span>
+        <Tooltip label={title}>
+          <span className="block min-w-0 truncate text-sm font-semibold leading-5 text-[#17153a] dark:text-slate-100">
+            {title}
+          </span>
+        </Tooltip>
         <span className={`flex min-w-0 items-center gap-1.5 text-xs leading-[18px] ${MUTED}`}>
           {number ? (
             <span className="shrink-0 rounded-md bg-slate-100 px-1.5 font-mono text-[11px] font-semibold tabular-nums text-slate-600 dark:bg-slate-700 dark:text-slate-300">

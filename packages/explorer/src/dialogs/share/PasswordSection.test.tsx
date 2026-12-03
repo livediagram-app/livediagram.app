@@ -15,7 +15,9 @@ describe('PasswordSection', () => {
     );
     fireEvent.click(screen.getByRole('switch'));
     // Opening the field focuses it on the next frame; let that run so the only timer left is the flash's.
-    act(() => vi.runOnlyPendingTimers());
+    act(() => {
+      vi.runOnlyPendingTimers();
+    });
     fireEvent.change(container.querySelector('input:not([role])') as HTMLInputElement, {
       target: { value: 'correct horse' },
     });
@@ -24,11 +26,15 @@ describe('PasswordSection', () => {
     });
     expect(onSet).toHaveBeenCalledWith('correct horse');
     // Let the frame-later focus moves run, short of the flash's 1.5 s.
-    act(() => vi.advanceTimersByTime(100));
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
     expect(vi.getTimerCount()).toBe(1);
     unmount();
     // Unmounting removes the focused field, so jsdom runs its focus fixup on the next frame; let that one go.
-    act(() => vi.advanceTimersByTime(20));
+    act(() => {
+      vi.advanceTimersByTime(20);
+    });
     expect(vi.getTimerCount()).toBe(0);
   });
 

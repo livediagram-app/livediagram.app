@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import { useFolderPreviews } from '../data/useFolderPreviews';
 import { useItemList } from '../data/useItemList';
-import { viewList } from '../data/viewLists';
+import { viewList, type SharedMeta } from '../data/viewLists';
 import { useExplorer } from '../explorer/context';
 import { emptyCopy } from '../explorer/EmptyPane';
 import { OtherAppsHere } from '../explorer/OtherAppsHere';
@@ -25,7 +25,7 @@ export function PlaceSection({
   onOpenFolder,
   currentId,
   rootLabel,
-  pendingRename,
+  pendingRename: pendingRenameRef,
 }: {
   section: Exclude<PanelSection, { kind: 'home' } | { kind: 'inbox' } | { kind: 'offline' }>;
   folderId: string | null;
@@ -46,11 +46,12 @@ export function PlaceSection({
     setRenamingId,
     returns,
   } = useExplorer();
-  const sharedMeta = useRef(new Map());
-  const view = paneView(section, folderId);
+  // What the shared list learns of each item as it loads: one map for the section's life.
+  const [sharedMeta] = useState(() => new Map<string, SharedMeta>());
+  const view = useMemo(() => paneView(section, folderId), [section, folderId]);
   const list = useMemo(
-    () => viewList(client, view, app, filter, sharedMeta.current),
-    [client, app, filter, view.kind, 'id' in view ? view.id : null, folderId],
+    () => viewList(client, view, app, filter, sharedMeta),
+    [client, view, app, filter, sharedMeta],
   );
   const state = useItemList({
     key: list?.key ?? 'none',
@@ -73,11 +74,11 @@ export function PlaceSection({
   });
   // A folder just made opens renaming.
   useEffect(() => {
-    pendingRename.current = (id) => setRenamingId(id);
+    pendingRenameRef.current = (id) => setRenamingId(id);
     return () => {
-      pendingRename.current = null;
+      pendingRenameRef.current = null;
     };
-  }, [pendingRename, setRenamingId]);
+  }, [pendingRenameRef, setRenamingId]);
 
   const teamId = section.kind === 'team' ? section.id : null;
   const space = section.kind === 'mine' || section.kind === 'team';

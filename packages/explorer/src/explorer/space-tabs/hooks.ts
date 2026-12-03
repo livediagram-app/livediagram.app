@@ -21,7 +21,7 @@ import {
 export function useAssetKinds(space: TrashSpace): AssetKind[] {
   const host = useLibraryHost();
   const key = 'offline' in space ? 'offline' : (space.team ?? '');
-  // `key` stands for `space`, a fresh object each render.
+  // oxlint-disable-next-line react/exhaustive-deps -- `key` stands for `space`, a fresh object each render
   return useMemo(() => assetKindsOf(host, space), [host, key]);
 }
 

@@ -21,8 +21,7 @@ export type PushWindow = {
   localStorage?: Storage;
 };
 
-const browserWindow = (): PushWindow | null =>
-  typeof window === 'undefined' ? null : (window as unknown as PushWindow);
+const browserWindow = (): PushWindow | null => (typeof window === 'undefined' ? null : window);
 
 /** An iPhone or iPad, including an iPad that says it is a Mac. */
 export function isAppleMobile(w: PushWindow): boolean {

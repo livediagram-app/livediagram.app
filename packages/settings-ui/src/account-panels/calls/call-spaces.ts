@@ -2,7 +2,7 @@
 
 // Settings › Calls' data (liveworkspace/docs/specs/004-index/item-calls.md "Your Calls Space"): the Spaces a person may
 // choose, and each one's preview. Plain helpers and one hook, apart from the panel so a test reads them alone.
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useInsertionEffect, useRef, useState } from 'react';
 import { CALL_SPACES_LISTED, type Item } from '@liveworkspace/index-client';
 import { PREVIEWS_PATH } from '@liveworkspace/sites/workspace-proxy';
 
@@ -119,10 +119,14 @@ export function useSpacePreviews(
   token: () => Promise<string | null>,
 ): { previews: ReadonlyMap<string, string>; watch: (id: string) => (el: Element | null) => void } {
   const [previews, setPreviews] = useState<ReadonlyMap<string, string>>(() => new Map());
+  // The latest items and token, for the loader and the observer, which outlive a render: kept in refs written as
+  // the render commits (an insertion effect runs before every other effect), never during it.
   const byId = useRef(new Map<string, Wanted>());
-  byId.current = new Map(items.map((item) => [item.id, item]));
   const tokenRef = useRef(token);
-  tokenRef.current = token;
+  useInsertionEffect(() => {
+    byId.current = new Map(items.map((item) => [item.id, item]));
+    tokenRef.current = token;
+  });
   const live = useRef<{
     loader: ReturnType<typeof previewLoader>;
     observer: IntersectionObserver | null;

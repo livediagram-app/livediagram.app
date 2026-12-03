@@ -8,7 +8,16 @@
 // opens and applies each change at once, taking it back if the index refuses. Everything app-specific (the links'
 // address, the embed and live image, help articles, telemetry, the guest's name) comes from the host.
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useInsertionEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   APP_DEFAULT_LINK_LEVEL,
   APP_LINK_LEVELS,
@@ -21,7 +30,7 @@ import { ApprovalPanel } from '../approvals/ApprovalPanel';
 import { useApprovalDoor } from '../approvals/door';
 import { useShareLinks } from '../data/useShareLinks';
 import { quoted } from '../quoted';
-import { useNow } from '../time';
+import { useClock } from '../time';
 import { APP_ITEMS } from '@liveworkspace/sites';
 import { Button, CountBadge } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
@@ -198,12 +207,16 @@ export function ShareDialog({
   const notifyError = useCallback((text: string) => notify(text, 'error'), [notify]);
   const share = useShareLinks(client, item.id, notifyError, quoted(item.title || 'Untitled'));
   const passwordSetChanged = useRef(onPasswordSetChange);
-  passwordSetChanged.current = onPasswordSetChange;
+  useInsertionEffect(() => {
+    passwordSetChanged.current = onPasswordSetChange;
+  });
   useEffect(() => {
     passwordSetChanged.current?.(share.passwordSet);
   }, [share.passwordSet]);
   const signInChanged = useRef(onSignInChange);
-  signInChanged.current = onSignInChange;
+  useInsertionEffect(() => {
+    signInChanged.current = onSignInChange;
+  });
   const signInOn = share.signIn.requireAccount;
   useEffect(() => {
     signInChanged.current?.(signInOn);
@@ -234,8 +247,7 @@ export function ShareDialog({
   const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
 
   // The shared clock ticks the countdowns, and moves a pass that lapses with the dialog open to Expired.
-  const ticked = useNow();
-  const now = ticked || Date.now();
+  const now = useClock();
   const { active, expired } = useMemo(() => {
     const newestFirst = [...share.links].sort((a, b) => b.createdAt - a.createdAt);
     return {
@@ -555,7 +567,9 @@ function useLoadedTabs(
 ) {
   const [loaded, setLoaded] = useState<ShareTab[]>(NO_TABS);
   const loader = useRef(load);
-  loader.current = load;
+  useInsertionEffect(() => {
+    loader.current = load;
+  });
   const wantsLoad = !given && Boolean(load);
   useEffect(() => {
     if (!wantsLoad) return;

@@ -17,6 +17,7 @@ import { panelSectionStorageKey } from './sections';
 import type { ThisBrowserHost } from '../explorer/ThisBrowser';
 import type { ThisBrowserItem } from '../this-browser';
 import { comeBackToPage, leaveReturnClock } from '../data/return-to-tab-testing';
+import { hintOf } from '../test/hint';
 
 const itemHref: ExplorerPanelProps['itemHref'] = (item) => `/project/${item.id}`;
 
@@ -119,8 +120,12 @@ describe('<ExplorerPanel>', () => {
       within(within(el).getByRole('list'))
         .getAllByRole('listitem')
         .map((c) => c.textContent);
-    expect(names(used)).toEqual([1, 2, 3, 4].map((k) => expect.stringContaining(`Item ${k}`)));
-    expect(names(recent)).toEqual([5, 6, 7, 8].map((k) => expect.stringContaining(`Item ${k}`)));
+    expect(names(used)).toEqual(
+      [1, 2, 3, 4].map((k): unknown => expect.stringContaining(`Item ${k}`)),
+    );
+    expect(names(recent)).toEqual(
+      [5, 6, 7, 8].map((k): unknown => expect.stringContaining(`Item ${k}`)),
+    );
     // A row of four ends on a full row at three across too.
     for (const el of [used, recent])
       expect(within(el).getByRole('list').className.split(' ')).toContain(
@@ -151,9 +156,11 @@ describe('<ExplorerPanel>', () => {
         .getAllByRole('listitem')
         .map((c) => c.textContent);
     // The open item left out first, then cut to four: still a full row of four, two full rows of two.
-    expect(names(used)).toEqual([2, 3, 4, 5].map((k) => expect.stringContaining(`Item ${k}`)));
+    expect(names(used)).toEqual(
+      [2, 3, 4, 5].map((k): unknown => expect.stringContaining(`Item ${k}`)),
+    );
     expect(names(screen.getByRole('region', { name: 'Recent' }))).toEqual(
-      [6, 7, 8, 9].map((k) => expect.stringContaining(`Item ${k}`)),
+      [6, 7, 8, 9].map((k): unknown => expect.stringContaining(`Item ${k}`)),
     );
     expect(index.count('listItems')).toBe(1);
   });
@@ -718,9 +725,9 @@ describe("the panel's Offline", () => {
       const card = () => screen.getByRole('region', { name: 'Current plan' });
       expect(within(card()).queryByRole('textbox')).toBeNull();
       rerender(<ExplorerPanel {...props} renameCurrentRequest={1} />);
-      const input = within(card()).getByRole('textbox', {
+      const input = within(card()).getByRole<HTMLInputElement>('textbox', {
         name: 'Rename Roadmap',
-      }) as HTMLInputElement;
+      });
       expect(document.activeElement).toBe(input);
       expect([input.selectionStart, input.selectionEnd]).toEqual([0, 'Roadmap'.length]);
       expect(onRenameCurrentHandled).toHaveBeenCalledTimes(1);
@@ -951,7 +958,7 @@ describe("the panel's Offline", () => {
     }
   });
 
-  it('says when each changed in words, its full date on hover, and the page’s sentence with none', () => {
+  it('says when each changed in words, its full date on hover, and the page’s sentence with none', async () => {
     const now = Date.now();
     renderPanel(createFakeIndex({ items: [] }), {
       thisBrowser: host({ items: [local('l1', 'Kept here', { updatedAt: now - 3 * 3_600_000 })] }),
@@ -959,7 +966,7 @@ describe("the panel's Offline", () => {
     fireEvent.click(within(rail()).getByRole('button', { name: 'Offline (1)' }));
     const when = screen.getByText('Changed 3 hours ago');
     expect(when.tagName).toBe('TIME');
-    expect(when.getAttribute('title')).toBe(
+    expect(await hintOf(when)).toBe(
       new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
         now - 3 * 3_600_000,
       ),
@@ -1056,9 +1063,9 @@ describe('<ExplorerPanel> Inbox filter', () => {
     });
     renderPanel(index, { viewerId: 'user_me' });
     fireEvent.click(within(rail()).getByRole('button', { name: /^Inbox/ }));
-    const select = (await screen.findByRole('combobox', {
+    const select = await screen.findByRole<HTMLSelectElement>('combobox', {
       name: 'Inbox filter',
-    })) as HTMLSelectElement;
+    });
     // In the heading's row, not in the scrolling body.
     expect(select.closest('[data-explorer-pane]')).toBeNull();
     fireEvent.change(select, { target: { value: 'waiting' } });

@@ -14,7 +14,7 @@ describe('createWorkspaceTokenSource', () => {
     const token = createWorkspaceTokenSource({
       url: '/api/workspace/account/workspace-token',
       bearer: async () => bearer,
-      fetch: fetch as unknown as typeof globalThis.fetch,
+      fetch: fetch,
       now: () => now,
     });
     // Two callers at once share one trade.
@@ -37,7 +37,7 @@ describe('createWorkspaceTokenSource', () => {
       createWorkspaceTokenSource({
         url: '/t',
         bearer: async () => bearer,
-        fetch: fetch as unknown as typeof globalThis.fetch,
+        fetch: fetch,
       });
     const never = vi.fn(async () => answer('x', Date.now() + 600_000));
     expect(await make(never, null)()).toBeNull();
@@ -55,11 +55,7 @@ describe('createWorkspaceTokenSource', () => {
 describe('crossAppInboxApi', () => {
   it('calls the other app’s API by the workspace token, and refuses without one', async () => {
     const fetch = vi.fn(async () => new Response(null, { status: 204 }));
-    const api = crossAppInboxApi(
-      'livediagram',
-      async () => 'ws',
-      fetch as unknown as typeof globalThis.fetch,
-    );
+    const api = crossAppInboxApi('livediagram', async () => 'ws', fetch);
     await api('/documents/d1/tabs/t1/comments', { method: 'POST', body: { text: 'Hi' } });
     const [url, init] = fetch.mock.calls[0] as unknown as [string, RequestInit];
     expect(url).toBe('https://www.livediagram.app/api/documents/d1/tabs/t1/comments');
@@ -67,7 +63,7 @@ describe('crossAppInboxApi', () => {
     expect(new Headers(init.headers).get('content-type')).toBe('application/json');
     expect(init.body).toBe('{"text":"Hi"}');
     expect(init.credentials).toBe('omit');
-    const none = crossAppInboxApi('livediagram', async () => null, fetch as never);
+    const none = crossAppInboxApi('livediagram', async () => null, fetch);
     expect((await none('/documents/d1/comments', { method: 'GET' })).status).toBe(401);
     expect(fetch).toHaveBeenCalledTimes(1);
   });

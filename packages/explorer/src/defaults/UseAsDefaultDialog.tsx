@@ -11,7 +11,7 @@
 
 import { useId } from 'react';
 import { Callout } from '@liveworkspace/ui/callout';
-import { Button } from '@liveworkspace/ui';
+import { Button, Tooltip } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { useAsDefaultHeroArt } from '@liveworkspace/ui/dialog-hero-art/use-as-default';
 import { Dialog, DialogFooter } from '../ui/Dialog';
@@ -47,7 +47,11 @@ export function UseAsDefaultDialog({
       <HeroDialogHeader
         art={useAsDefaultHeroArt}
         titleId={titleId}
-        title={<span title={name}>{`Use ${quoted(name)} as Default for`}</span>}
+        title={
+          <Tooltip label={`Use ${quoted(name)} as Default for`}>
+            <span>{`Use ${quoted(name)} as Default for`}</span>
+          </Tooltip>
+        }
         subtitle={`New ${kind.lowerMany} you make without choosing a place are saved in your default folder.`}
         onClose={onClose}
       />

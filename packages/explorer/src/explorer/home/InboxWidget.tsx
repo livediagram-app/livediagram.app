@@ -17,6 +17,7 @@ import { DashEmpty } from './DashEmpty';
 import { DashPanel, PanelEmpty, PanelLink } from './DashPanel';
 import type { Look } from './RecentWidget';
 import { bodyHeight, rowsOf } from './rows';
+import { HoverCard } from '@liveworkspace/ui';
 
 export default function InboxWidget({
   look,
@@ -115,12 +116,13 @@ const InboxGlance = memo(function InboxGlance({
       className={`relative flex min-w-0 gap-2.5 rounded-[14px] py-2 pl-5 pr-2 transition duration-micro hover:bg-slate-100 dark:hover:bg-slate-700/50 ${wide ? 'items-start' : 'items-center'} ${FOCUS_RING}`}
     >
       {unread ? (
-        <span
-          aria-hidden
-          title="Unread"
-          data-unread-dot=""
-          className={`absolute left-1.5 size-2 rounded-full bg-brand-600 dark:bg-brand-400 ${wide ? 'top-[1.125rem]' : 'top-1/2 -translate-y-1/2'}`}
-        />
+        <HoverCard title="Unread">
+          <span
+            aria-hidden
+            data-unread-dot=""
+            className={`absolute left-1.5 size-2 rounded-full bg-brand-600 dark:bg-brand-400 ${wide ? 'top-[1.125rem]' : 'top-1/2 -translate-y-1/2'}`}
+          />
+        </HoverCard>
       ) : null}
       <Lead person={f.person} compact glyph={leadGlyph(entry)} agent={f.agent} />
       <span className="flex min-w-0 flex-1 flex-col">

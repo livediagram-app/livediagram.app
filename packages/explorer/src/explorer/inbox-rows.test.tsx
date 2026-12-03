@@ -8,6 +8,7 @@ import { createFakeIndex } from '../test/fakeClient';
 import { ToastProvider } from '../ui/Toasts';
 import { ExplorerProvider } from './context';
 import { InboxPane } from './InboxPane';
+import { hintOf } from '../test/hint';
 
 const NOW = 1_700_000_000_000;
 
@@ -107,7 +108,7 @@ describe('an Inbox row', () => {
     expect(row.querySelector('[data-inbox-reason="assigned"]')!.textContent).toBe('To do');
     // Where: the app's mark (the All filter) and the item; the whole path on hover and in the name.
     expect(row.querySelector('[data-app-mark="livediagram"]')).toBeTruthy();
-    expect(row.querySelector('[title*="›"]')!.getAttribute('title')).toBe(
+    expect(await hintOf(row.querySelector('[data-inbox-app]')!.parentElement!)).toBe(
       'livediagram › Payments architecture › Overview › Billing service',
     );
     expect(row.getAttribute('aria-label')).toBe(
@@ -124,9 +125,11 @@ describe('an Inbox row', () => {
     await settle();
     const row = screen.getByRole('option', { name: /Split the ledger out/ });
     expect(row.getAttribute('data-density')).toBe('compact');
-    expect(row.querySelector('[data-inbox-title]')!.getAttribute('title')).toBe(
-      'Split the ledger out',
-    );
+    // A title cut off by the narrow row reads whole in its tooltip.
+    const title = row.querySelector<HTMLElement>('[data-inbox-title]')!;
+    Object.defineProperty(title, 'clientWidth', { configurable: true, value: 40 });
+    Object.defineProperty(title, 'scrollWidth', { configurable: true, value: 120 });
+    expect(await hintOf(title)).toBe('Split the ledger out');
     vi.restoreAllMocks();
   });
 
@@ -220,7 +223,7 @@ describe('the Inbox filter dropdown', () => {
     const { container } = renderPane(index, { compact: true });
     await settle();
     expect(container.querySelector('[role="group"][aria-label="Inbox filters"]')).toBeNull();
-    const select = screen.getByRole('combobox', { name: 'Inbox filter' }) as HTMLSelectElement;
+    const select = screen.getByRole<HTMLSelectElement>('combobox', { name: 'Inbox filter' });
     expect(
       within(select)
         .getAllByRole('option')

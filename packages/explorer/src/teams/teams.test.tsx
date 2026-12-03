@@ -61,12 +61,12 @@ function fakeHost(team: TeamDetails | null = details(), over: Partial<TeamsHost>
     })),
     team: vi.fn(async () => team),
     create: vi.fn(async ({ name }) => ({ ok: true as const, value: { id: 't-new', name } })),
-    update: vi.fn(async (id, patch) => ({
+    update: vi.fn<TeamsHost['update']>(async (id, patch) => ({
       ok: true as const,
       value: { id, name: patch.name ?? 'Design', organisation: patch.organisation ?? null },
     })),
     remove: vi.fn(async () => ({ ok: true as const, value: null })),
-    invite: vi.fn(async (_id, input) => ({
+    invite: vi.fn<TeamsHost['invite']>(async (_id, input) => ({
       ok: true as const,
       value: {
         id: 'm9',

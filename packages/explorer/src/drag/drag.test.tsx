@@ -272,7 +272,9 @@ describe('drag and drop on the Explorer page', () => {
     fireEvent.dragStart(row, { dataTransfer: dt });
     fireEvent.dragEnter(target, { dataTransfer: dt });
     fireEvent.dragOver(target, { dataTransfer: dt });
-    act(() => vi.advanceTimersByTime(DRAG_HOVER_OPEN_MS));
+    act(() => {
+      vi.advanceTimersByTime(DRAG_HOVER_OPEN_MS);
+    });
     expect(sections().getByRole('treeitem', { name: 'Q3' })).toBeTruthy();
     fireEvent.dragEnd(row, { dataTransfer: dt });
   });

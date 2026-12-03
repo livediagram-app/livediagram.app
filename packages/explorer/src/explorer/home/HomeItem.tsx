@@ -74,9 +74,9 @@ export function HomeItemName({
       />
     );
   return (
-    <span className={`block min-w-0 truncate ${className}`} title={handle.title}>
-      {handle.title}
-    </span>
+    <Tooltip label={handle.title}>
+      <span className={`block min-w-0 truncate ${className}`}>{handle.title}</span>
+    </Tooltip>
   );
 }
 
@@ -182,17 +182,18 @@ export function LiveMark({ live, now }: { live: LiveInfo; now: number }) {
       ? `${callWords(live)} in the call now`
       : `${live.name ?? 'Someone'} edited it ${minutesAgo(live.at, now)}`;
   return (
-    <span
-      data-live-mark={live.kind}
-      title={tip}
-      className="inline-flex items-center gap-1 rounded-full bg-white/95 px-1.5 py-0.5 text-[10.5px] font-bold leading-4 text-red-600 shadow-sm ring-1 ring-red-200 dark:bg-slate-900/95 dark:text-red-400 dark:ring-red-500/40"
-    >
-      <LivePulse />
-      <span className="text-optical-line">
-        {text}
-        <span className="sr-only">{`: ${tip}`}</span>
+    <Tooltip label={tip}>
+      <span
+        data-live-mark={live.kind}
+        className="inline-flex items-center gap-1 rounded-full bg-white/95 px-1.5 py-0.5 text-[10.5px] font-bold leading-4 text-red-600 shadow-sm ring-1 ring-red-200 dark:bg-slate-900/95 dark:text-red-400 dark:ring-red-500/40"
+      >
+        <LivePulse />
+        <span className="text-optical-line">
+          {text}
+          <span className="sr-only">{`: ${tip}`}</span>
+        </span>
       </span>
-    </span>
+    </Tooltip>
   );
 }
 

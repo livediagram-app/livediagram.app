@@ -4,7 +4,7 @@
 // open it. The host reads the team (the Explorer from accounts, an editor through its app's api); the dialog asks
 // once, when the Team tab first shows, and keeps the joined members.
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import type { TeamRole } from '../../data/teams';
 import { memberName } from '../../teams/rules';
 
@@ -63,9 +63,13 @@ export function useShareTeamMembers(
 ): ShareTeamMembersLoad {
   const [result, setResult] = useState<ShareTeamMembersLoad>({ state: 'none' });
   const loader = useRef(load);
-  loader.current = load;
+  useInsertionEffect(() => {
+    loader.current = load;
+  });
   const viewer = useRef(viewerUserId);
-  viewer.current = viewerUserId;
+  useInsertionEffect(() => {
+    viewer.current = viewerUserId;
+  });
   const wanted = show && Boolean(load);
   const asked = useRef(false);
   const live = useRef(true);

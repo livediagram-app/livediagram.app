@@ -7,7 +7,7 @@
 //   - `useListedSeen`: while the list is on screen (the tab in view), every row it lists is seen and gone for this
 //     person in this browser, so no notice tells of it again and one still showing it closes, in every tab.
 
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useInsertionEffect, useRef, useSyncExternalStore } from 'react';
 import { seenStoreFor } from '../../inbox-notices/seen';
 import type { InboxEntry } from './sections';
 
@@ -39,7 +39,9 @@ export function useInboxAt(entries: readonly InboxEntry[], reveal: (entry: Inbox
   // undefined: not read yet; null: nothing asked, or already revealed.
   const wanted = useRef<string | null | undefined>(undefined);
   const latest = useRef(reveal);
-  latest.current = reveal;
+  useInsertionEffect(() => {
+    latest.current = reveal;
+  });
   useEffect(() => {
     if (wanted.current === undefined) wanted.current = takeRequested() ?? readAtParam();
     const key = wanted.current;

@@ -56,9 +56,10 @@ beforeEach(() => {
     'fetch',
     vi.fn((url: string, init?: RequestInit) => {
       const method = init?.method ?? 'GET';
-      const body = init?.body
-        ? (JSON.parse(String(init.body)) as Record<string, string>)
-        : undefined;
+      const body =
+        typeof init?.body === 'string'
+          ? (JSON.parse(init.body) as Record<string, string>)
+          : undefined;
       sent.push({ url, method, body });
       if (method === 'GET') return json(200, state);
       if (refusal) return json(refusal.status, { error: refusal.error });

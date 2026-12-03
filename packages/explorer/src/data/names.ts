@@ -27,7 +27,7 @@ export function useNamedEvents<E extends Pick<ItemEvent, 'actorId' | 'actorName'
         const actorName = people.name(e.actorId);
         return actorName ? { ...e, actorName } : e;
       }),
-    // version is what changes people.name
+    // oxlint-disable-next-line react/exhaustive-deps -- `version` is what changes people.name: the people store changes in place
     [events, people, version],
   );
 }

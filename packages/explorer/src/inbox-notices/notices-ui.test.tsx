@@ -148,7 +148,7 @@ describe('a new row shows', () => {
           assignerId: 'user_b',
           assignerName: 'Bo',
           teamId: null,
-          card: { key: 3, title: 'Fix login', type: 't', typeLabel: 'Task', board: null } as never,
+          card: { key: 3, title: 'Fix login', type: 't', typeLabel: 'Task', board: null },
           createdAt: NOW - 90,
           updatedAt: NOW - 90,
         },

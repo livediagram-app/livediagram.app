@@ -11,7 +11,14 @@
 // listener hears whichever element scrolls). Without layout (tests, server) nothing is measured and every card
 // draws, as before.
 
-import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
+import {
+  useEffect,
+  useInsertionEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type RefObject,
+} from 'react';
 
 const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
@@ -103,9 +110,13 @@ export function useCardWindow(
   // row costs a rect read and no render.
   const [place, setPlace] = useState({ runTop: 0, viewport: 0 });
   const metricsRef = useRef(metrics);
-  metricsRef.current = metrics;
+  useInsertionEffect(() => {
+    metricsRef.current = metrics;
+  });
   const runStartRef = useRef(runStart);
-  runStartRef.current = runStart;
+  useInsertionEffect(() => {
+    runStartRef.current = runStart;
+  });
 
   // The grid's shape: its columns, its row gap and an item card's height. Read again when the grid resizes (a
   // rotation, the sidebar opening, a breakpoint) and when the cards first arrive.
@@ -140,9 +151,15 @@ export function useCardWindow(
     return () => ro.disconnect();
   }, [grid, count > 0]);
 
+  // The window, one object until it moves: held in state, taken anew in render when it differs.
   const next = cardWindowOf({ folders, count, metrics, ...place });
-  const last = useRef(next);
-  if (!sameWindow(last.current, next)) last.current = next;
+  const [held, setHeld] = useState(next);
+  if (!sameWindow(held, next)) setHeld(next);
+  const shown = sameWindow(held, next) ? held : next;
+  const last = useRef(shown);
+  useInsertionEffect(() => {
+    last.current = shown;
+  });
 
   // Where the run is, on each scroll frame and resize: a state update only when the window moves.
   useIsoLayoutEffect(() => {
@@ -168,5 +185,5 @@ export function useCardWindow(
     };
   }, [metrics, folders, count]);
 
-  return last.current;
+  return shown;
 }

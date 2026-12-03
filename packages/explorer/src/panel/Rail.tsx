@@ -245,12 +245,12 @@ function RailEntry({
   // My Work's entry carries its menu on a right-click, as the sidebar's My Work row does.
   const { setRenamingId } = useExplorer();
   const menu = useRowMenu({ disabled: s.kind !== 'mine' });
-  const entryRef = useRef<HTMLButtonElement>(null);
+  const [entry, setEntry] = useState<HTMLButtonElement | null>(null);
   return (
     <li className={phone ? 'shrink-0' : ''}>
       {menu.open ? (
         <MyWorkMenu
-          anchor={entryRef.current}
+          anchor={entry}
           onClose={menu.close}
           onOpen={() => onPick(s)}
           onRename={(id) => {
@@ -260,7 +260,7 @@ function RailEntry({
         />
       ) : null}
       <button
-        ref={entryRef}
+        ref={setEntry}
         type="button"
         onContextMenu={menu.onContextMenu}
         data-rail-entry=""

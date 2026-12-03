@@ -26,10 +26,8 @@ export function useTeamDetails(teamId: string) {
   });
   const [epoch, setEpoch] = useState(0);
   useEffect(() => {
-    if (!host) {
-      setLoad({ teamId, load: { state: 'unknown' } });
-      return;
-    }
+    // No host: nothing to ask, and the team shows as unknown (below).
+    if (!host) return;
     const controller = new AbortController();
     host.team(teamId, controller.signal).then(
       (details) =>
@@ -41,7 +39,11 @@ export function useTeamDetails(teamId: string) {
     return () => controller.abort();
   }, [host, teamId, epoch]);
   const reload = useCallback(() => setEpoch((n) => n + 1), []);
-  const current: TeamLoad = load.teamId === teamId ? load.load : { state: 'loading' };
+  const current: TeamLoad = !host
+    ? { state: 'unknown' }
+    : load.teamId === teamId
+      ? load.load
+      : { state: 'loading' };
   return [current, reload] as const;
 }
 

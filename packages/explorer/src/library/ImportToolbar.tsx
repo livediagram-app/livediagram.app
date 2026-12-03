@@ -8,6 +8,7 @@
 import type { Placement } from '../types';
 import { useLibraryHost } from './context';
 import type { ImportSource } from './types';
+import { Tooltip } from '@liveworkspace/ui';
 
 export function ImportToolbar({
   placement,
@@ -41,18 +42,19 @@ export function ImportToolbar({
         Import from
       </span>
       {sources.map((source) => (
-        <button
-          key={source.id}
-          type="button"
-          title={source.name}
-          aria-label={`Import from ${source.name}`}
-          onClick={() => run(source)}
-          className={`flex h-6 items-center justify-center rounded-md transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-slate-700 ${
-            source.icon ? 'w-6' : 'px-1.5'
-          }`}
-        >
-          {source.icon ?? source.name}
-        </button>
+        <Tooltip label={source.name}>
+          <button
+            key={source.id}
+            type="button"
+            aria-label={`Import from ${source.name}`}
+            onClick={() => run(source)}
+            className={`flex h-6 items-center justify-center rounded-md transition hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 dark:hover:bg-slate-700 ${
+              source.icon ? 'w-6' : 'px-1.5'
+            }`}
+          >
+            {source.icon ?? source.name}
+          </button>
+        </Tooltip>
       ))}
     </div>
   );

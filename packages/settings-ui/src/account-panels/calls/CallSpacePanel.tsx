@@ -24,6 +24,8 @@ const SEARCH_FROM = 7;
 const SHOWN_FIRST = 9;
 
 type Load = { state: 'loading' } | { state: 'error' } | { state: 'ready'; spaces: Item[] };
+const LOADING: Load = { state: 'loading' };
+const NO_SPACES: Item[] = [];
 
 // One card of the choice: a native radio under the whole card, so arrows move between them and Space picks.
 const CARD =
@@ -117,24 +119,27 @@ export function CallSpacePanel({
   value,
   onChange,
 }: { spaces: CallSpacesHost } & CallSpaceChoice) {
-  const [load, setLoad] = useState<Load>({ state: 'loading' });
   const [attempt, setAttempt] = useState(0);
+  // What came back, for the request it answers: a new host or a Try Again is loading until its own answer lands.
+  const request = useMemo(() => ({ host, attempt }), [host, attempt]);
+  const [answer, setAnswer] = useState<{ request: object; load: Load } | null>(null);
+  const load = answer?.request === request ? answer.load : LOADING;
   const [query, setQuery] = useState('');
   const [all, setAll] = useState(false);
 
   useEffect(() => {
     let live = true;
-    setLoad({ state: 'loading' });
-    host.list().then(
-      (items) => live && setLoad({ state: 'ready', spaces: choosableSpaces(items) }),
-      () => live && setLoad({ state: 'error' }),
+    request.host.list().then(
+      (items) =>
+        live && setAnswer({ request, load: { state: 'ready', spaces: choosableSpaces(items) } }),
+      () => live && setAnswer({ request, load: { state: 'error' } }),
     );
     return () => {
       live = false;
     };
-  }, [host, attempt]);
+  }, [request]);
 
-  const spaces = load.state === 'ready' ? load.spaces : [];
+  const spaces = load.state === 'ready' ? load.spaces : NO_SPACES;
   const matching = useMemo(() => spaces.filter((s) => matchesSpace(s, query)), [spaces, query]);
   // The chosen Space always shows: one changed long ago comes first rather than hiding behind Show All.
   const shown = useMemo(() => {

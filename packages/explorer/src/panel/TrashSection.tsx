@@ -18,7 +18,7 @@ import {
   useThisBrowserItems,
 } from '../explorer/ThisBrowser';
 import { ItemIcon, RestoreIcon, TrashIcon } from '../ui/icons';
-import { useNow } from '../time';
+import { useClock } from '../time';
 import { quoted } from '../quoted';
 import type { ExplorerView } from '../views';
 import {
@@ -51,7 +51,7 @@ export function TrashSection({ team }: { team: string | null }) {
     epoch,
     fresh: returns,
   });
-  const now = useNow();
+  const now = useClock();
   const [confirming, setConfirming] = useState<ShownItem | null>(null);
   if (state.error) return <PaneFailed message="The Trash could not load." onRetry={state.retry} />;
   if (state.loading) return <PaneSkeleton rows={4} />;
@@ -74,7 +74,7 @@ export function TrashSection({ team }: { team: string | null }) {
               </PaneTile>
             }
             title={row.title || `Untitled ${kind.lowerOne}`}
-            meta={`${trashedOnLabel(row)} · ${daysLeftLabel(row.trashedAt ?? 0, now || Date.now())}`}
+            meta={`${trashedOnLabel(row)} · ${daysLeftLabel(row.trashedAt ?? 0, now)}`}
             trailing={
               <>
                 <PaneIconButton label="Restore" onClick={() => void actions.restore(row)}>
@@ -123,7 +123,7 @@ export function TrashSection({ team }: { team: string | null }) {
 export function OfflineTrashSection() {
   const { app, words, kind } = useExplorer();
   const { host } = useThisBrowserItems();
-  const now = useNow();
+  const now = useClock();
   const trashed = useMemo(() => host?.items.filter(localTrashed) ?? [], [host]);
   if (!host || trashed.length === 0) {
     const copy = emptyCopy({ kind: 'trash' }, words);
@@ -145,7 +145,7 @@ export function OfflineTrashSection() {
               }
               title={name}
               label={name}
-              meta={daysLeftLabel(item.trashedAt ?? 0, now || Date.now())}
+              meta={daysLeftLabel(item.trashedAt ?? 0, now)}
               onActivate={() => openThisBrowserItem(host, item)}
               rowProps={
                 { 'data-this-browser-trash-row': item.id } as React.HTMLAttributes<HTMLLIElement>

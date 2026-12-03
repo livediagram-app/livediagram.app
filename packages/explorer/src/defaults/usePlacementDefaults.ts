@@ -6,11 +6,12 @@
 // roll back, with a toast, when the index refuses. A key an app retired reads as the app's own while that holds none,
 // and clearing the app's entry clears its retired keys too (foldRetiredDefaults, RETIRED_PLACEMENT_KEYS).
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useInsertionEffect, useMemo, useRef, useState } from 'react';
 import type { IndexClient } from '@liveworkspace/index-client';
 import { isAbort } from '../data/errors';
 import { placementDefaultTelemetry, type OrganiseTelemetry } from '../types';
 import { foldRetiredDefaults, isApp, retiredKeysClearedWith } from '@liveworkspace/index-client';
+import { useChanged } from '../ui/useChanged';
 
 export type PlacementDefaultsStatus = 'loading' | 'ready' | 'failed';
 
@@ -36,11 +37,13 @@ export function usePlacementDefaults(
   const [status, setStatus] = useState<PlacementDefaultsStatus>('loading');
   const [defaults, setDefaults] = useState<ReadonlyMap<string, string>>(EMPTY);
   const latest = useRef(defaults);
-  latest.current = defaults;
+  useInsertionEffect(() => {
+    latest.current = defaults;
+  });
 
+  if (useChanged(client)) setStatus('loading');
   useEffect(() => {
     let live = true;
-    setStatus('loading');
     Promise.resolve()
       .then(() => client.listPlacementDefaults())
       .then(

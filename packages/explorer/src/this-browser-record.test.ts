@@ -14,7 +14,7 @@ async function seed(idb: IDBFactory, ids: string[], version = 2, store = STORE):
   await new Promise<void>((resolve, reject) => {
     const req = idb.open(DB, version);
     req.onupgradeneeded = () => req.result.createObjectStore(store, { keyPath: 'id' });
-    req.onerror = () => reject(req.error);
+    req.onerror = () => reject(req.error ?? new Error('the database did not open'));
     req.onsuccess = () => {
       const tx = req.result.transaction(store, 'readwrite');
       for (const id of ids) tx.objectStore(store).put({ id, name: id });

@@ -9,6 +9,7 @@ import { APP_ITEMS, workspaceOriginFor } from '@liveworkspace/sites';
 import type { CSSProperties } from 'react';
 import { siteOf } from '../words';
 import { workTiles, type WorkTile } from './work-kinds';
+import { Tooltip } from '@liveworkspace/ui';
 
 /** Where a tile starts its kind: the app's New route with the template, or null for no link. */
 export type TemplateHref = (app: App, template: string, param?: 'structure') => string | null;
@@ -77,16 +78,17 @@ function Tile({ tile, all, href }: { tile: WorkTile; all: boolean; href: string 
   );
   const data = { 'data-work-kind': kind.id, 'data-work-app': app };
   return href ? (
-    <a
-      href={href}
-      aria-label={name}
-      title={name}
-      style={rampOf(app)}
-      className={`${TILE} ${LINKED}`}
-      {...data}
-    >
-      {body}
-    </a>
+    <Tooltip label={name}>
+      <a
+        href={href}
+        aria-label={name}
+        style={rampOf(app)}
+        className={`${TILE} ${LINKED}`}
+        {...data}
+      >
+        {body}
+      </a>
+    </Tooltip>
   ) : (
     <div role="img" aria-label={label} style={rampOf(app)} className={TILE} {...data}>
       {body}

@@ -16,6 +16,7 @@ import { CATALOGUE as LIVEHUDDLE } from '@liveworkspace/settings/catalogues/live
 import { CATALOGUE as LIVEPLANNER } from '@liveworkspace/settings/catalogues/liveplanner';
 import { APPS_GROUP, panelModel } from './CatalogueSettingsView';
 import { groupCategories } from './groups';
+import type { ScopesSaver } from './saver';
 import { mergeAppCategories, type MergeSource } from './merge-categories';
 import type { SettingsCategory, SettingsRow } from './model';
 import { SettingsCategoryPane } from './SettingsCategoryPane';
@@ -401,7 +402,10 @@ describe('All in the Settings panel', () => {
   };
 
   it('writes a shared row to every app it covers, each through its own change', () => {
-    const saver = { changeApp: vi.fn(), changeShared: vi.fn() };
+    const saver = {
+      changeApp: vi.fn<ScopesSaver['changeApp']>(),
+      changeShared: vi.fn<ScopesSaver['changeShared']>(),
+    };
     const { categories } = panelModel({
       mode: 'all',
       current: null,

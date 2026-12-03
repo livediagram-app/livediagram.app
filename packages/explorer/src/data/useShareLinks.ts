@@ -3,7 +3,7 @@
 // One item's share links, whether it has a password and who may open them (its sign-in rule), for the Share dialog:
 // one request when it opens, each change applied at once and taken back on a refusal.
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useInsertionEffect, useRef, useState } from 'react';
 import {
   SHARE_SIGN_IN_OFF,
   type CreateShareLinkInput,
@@ -13,6 +13,7 @@ import {
   type UpdateShareLinkInput,
 } from '@liveworkspace/index-client';
 import { failureText } from './errors';
+import { useChanged } from '../ui/useChanged';
 
 type ShareLinksState = {
   links: ShareLink[];
@@ -52,11 +53,13 @@ export function useShareLinks(
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const latest = useRef(links);
-  latest.current = links;
+  useInsertionEffect(() => {
+    latest.current = links;
+  });
 
+  if (useChanged(client, itemId)) setLoading(true);
   useEffect(() => {
     let live = true;
-    setLoading(true);
     client
       .listShareLinks(itemId)
       .then((res) => {
@@ -119,7 +122,7 @@ export function useShareLinks(
         }
         return later;
       };
-      setLinks((all) => all.map((l) => (l.code === code ? ({ ...l, ...input } as ShareLink) : l)));
+      setLinks((all) => all.map((l) => (l.code === code ? { ...l, ...input } : l)));
       try {
         const { link } = await client.updateShareLink(code, input);
         const later = changedSince();

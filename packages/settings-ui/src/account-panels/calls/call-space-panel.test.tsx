@@ -23,7 +23,7 @@ const space = (id: string, over: Partial<Item> = {}): Item => ({
   trashedAt: null,
   trashReason: null,
   archivedAt: null,
-  summary: {} as Item['summary'],
+  summary: {},
   access: 'edit',
   lastOpenedAt: null,
   sharedVia: null,
@@ -165,7 +165,7 @@ describe('CallSpacePanel', () => {
   it('draws each Space’s preview, asked with the bearer, and lets them go with the panel', async () => {
     const { container, unmount } = render(
       <CallSpacePanel
-        spaces={host([space('a'), space('empty', { summary: { empty: true } as Item['summary'] })])}
+        spaces={host([space('a'), space('empty', { summary: { empty: true } })])}
         value={null}
         onChange={() => {}}
       />,

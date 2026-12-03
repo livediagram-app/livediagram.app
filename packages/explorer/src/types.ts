@@ -15,7 +15,6 @@ export type LinkProps = {
   onClick?: MouseEventHandler<HTMLAnchorElement>;
   'aria-label'?: string;
   'aria-describedby'?: string;
-  title?: string;
 };
 
 /** A link component, such as Next.js's `Link`. It must render an `<a>` and pass these props through. */

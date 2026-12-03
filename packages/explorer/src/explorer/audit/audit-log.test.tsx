@@ -13,6 +13,7 @@ import { createFakeIndex } from '../../test/fakeClient';
 import { Explorer } from '../Explorer';
 import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
 import { AUDIT_EXPORT_FILES_MAX, exportAuditCsv, streamAuditCsv } from './useAuditLog';
+import { hintOf } from '../../test/hint';
 
 const saved = vi.hoisted(() => ({ files: [] as { blob: Blob; name: string }[] }));
 vi.mock('@liveworkspace/ui/download-blob', () => ({
@@ -203,9 +204,7 @@ describe('the Audit Log', () => {
     const [first, second, third] = [...rows()] as HTMLElement[];
     expect(first!.textContent).toContain('Ann Lee made a share link on Plan 1');
     expect(first!.querySelector('[data-audit-pill]')!.textContent).toBe('Sharing');
-    expect(first!.querySelector('[data-audit-pill]')!.getAttribute('title')).toBe(
-      'Share Link Made',
-    );
+    expect(await hintOf(first!.querySelector('[data-audit-pill]')!)).toBe('Share Link Made');
     expect(second!.querySelector('[data-audit-pill]')!.textContent).toBe('Members');
     expect(third!.querySelector('[data-audit-pill]')!.textContent).toBe('Connections');
     expect(first!.textContent).toContain('Anyone with the link can edit');
@@ -216,7 +215,7 @@ describe('the Audit Log', () => {
     expect(third!.textContent).toContain('Slack');
     // Two days, two bands; the UTC time is the row's tooltip.
     expect(document.querySelectorAll('[data-audit-day]').length).toBe(2);
-    expect(first!.querySelector('time')!.getAttribute('title')).toBe('2026-11-30 11:59 UTC');
+    expect(await hintOf(first!.querySelector('time')!)).toBe('2026-11-30 11:59 UTC');
     expect(screen.getByText('3 events')).toBeTruthy();
   });
 
@@ -230,7 +229,7 @@ describe('the Audit Log', () => {
     });
     await open(index);
     await waitFor(() => expect(rows().length).toBe(3));
-    const person = screen.getByLabelText('Person') as HTMLSelectElement;
+    const person = screen.getByLabelText<HTMLSelectElement>('Person');
     // Joined members by name, then someone the rows name who is no longer in the team.
     expect([...person.options].map((o) => o.textContent)).toEqual([
       'Everyone',
@@ -252,7 +251,7 @@ describe('the Audit Log', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'Clear Filters' })[0]!);
     await waitFor(() => expect(rows().length).toBe(3));
 
-    const kind = screen.getByLabelText('Event') as HTMLSelectElement;
+    const kind = screen.getByLabelText<HTMLSelectElement>('Event');
     const groups = [...kind.querySelectorAll('optgroup')].map((g) => g.label);
     // liveplanner's word for its items names the middle group.
     expect(groups).toEqual(['People', 'Plans', 'Connections']);
@@ -292,7 +291,7 @@ describe('the Audit Log', () => {
     await open(createFakeIndex());
     expect(await screen.findByText('No audit events yet')).toBeTruthy();
     expect(screen.getByText('No events')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Export CSV' }) as HTMLButtonElement).disabled).toBe(
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Export CSV' }).disabled).toBe(
       true,
     );
   });
@@ -302,7 +301,7 @@ describe('the Audit Log', () => {
     await open(index);
     await waitFor(() => expect(rows().length).toBe(1));
     const exportButton = () =>
-      screen.getByRole('button', { name: 'Export CSV' }) as HTMLButtonElement;
+      screen.getByRole<HTMLButtonElement>('button', { name: 'Export CSV' });
     expect(exportButton().disabled).toBe(false);
     fireEvent.change(screen.getByLabelText('Event'), { target: { value: 'deleted' } });
     expect(await screen.findByText('No events match')).toBeTruthy();
@@ -336,7 +335,7 @@ describe('the Audit Log', () => {
     index.fail.set('teamAudit', new IndexError(403, 'not_team_admin'));
     await open(index);
     expect(await screen.findByText('Only the team’s admins can see its audit log.')).toBeTruthy();
-    expect((screen.getByRole('button', { name: /Export CSV/ }) as HTMLButtonElement).disabled).toBe(
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: /Export CSV/ }).disabled).toBe(
       true,
     );
   });
@@ -434,9 +433,9 @@ describe('the Audit Log', () => {
     await waitFor(() => expect(rows().length).toBe(1));
     fireEvent.click(screen.getByRole('button', { name: 'Export CSV' }));
     await waitFor(() =>
-      expect(
-        (screen.getByRole('button', { name: 'Export CSV' }) as HTMLButtonElement).disabled,
-      ).toBe(false),
+      expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Export CSV' }).disabled).toBe(
+        false,
+      ),
     );
     expect(index.count('teamAuditCsv')).toBe(0);
     expect(file.chunks).toEqual([]);

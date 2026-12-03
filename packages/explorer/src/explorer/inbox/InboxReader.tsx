@@ -23,7 +23,7 @@ import {
   useState,
 } from 'react';
 import { APP_KINDS, levelAtLeast } from '@liveworkspace/index-client';
-import { BackBar, Button, isComposingKey } from '@liveworkspace/ui';
+import { BackBar, Button, Tooltip, isComposingKey } from '@liveworkspace/ui';
 import { HeaderIconButton } from '../../ui/HeaderIconButton';
 import type { InboxComment, InboxVerb } from '../../types';
 import {
@@ -282,10 +282,12 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
       >
         <AppMark app={entry.row.app} size={15} />
         {teamId ? (
-          <span title={team ?? 'Team'} className="inline-flex shrink-0 text-slate-400">
-            <TeamIcon size={13} />
-            <span className="sr-only">{team ? `In ${team}` : 'A team’s'}</span>
-          </span>
+          <Tooltip label={team ? `In ${team}` : 'A team’s'}>
+            <span className="inline-flex shrink-0 text-slate-400">
+              <TeamIcon size={13} />
+              <span className="sr-only">{team ? `In ${team}` : 'A team’s'}</span>
+            </span>
+          </Tooltip>
         ) : null}
         <span className="min-w-0 truncate font-medium text-slate-700 dark:text-slate-200">
           {f.item}

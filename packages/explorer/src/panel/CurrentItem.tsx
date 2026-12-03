@@ -10,12 +10,13 @@ import type { ThisBrowserItem } from '../this-browser';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { ItemIcon, PencilIcon } from '../ui/icons';
-import { relativeSince, useNow } from '../time';
+import { relativeSince, useClock } from '../time';
 import { PANE_CARD_PICTURE, PANE_CARD_SURFACE } from './pane-parts';
 import { RailPicture } from './useRailFit';
 import { SIDEBAR_LABELS } from '../views';
 import { useLatest } from '../ui/useLatest';
 import { endMoveCurrent, useMoveCurrentRequest } from './move-current-request';
+import { Tooltip } from '@liveworkspace/ui';
 
 // ---- The current item's card ----------------------------------------------------------------------------
 
@@ -228,7 +229,7 @@ function CurrentCard({
   children?: ReactNode;
 }) {
   const { kind } = useExplorer();
-  const now = useNow();
+  const now = useClock();
   // On a short window the rail shrinks the picture, then drops it, before it would scroll (useRailFit); dropped, the
   // pill moves to the start of the "Updated" line.
   // Its height when only a smaller picture fits, 0 when none does (useRailFit).
@@ -282,16 +283,17 @@ function CurrentCard({
                 className="w-full min-w-0 rounded border border-brand-300 bg-white px-1.5 py-0.5 text-[13px] font-semibold text-slate-900 dark:border-brand-400 dark:bg-slate-800 dark:text-slate-50"
               />
             ) : (
-              <button
-                type="button"
-                aria-label={canRename ? `Rename ${name}` : undefined}
-                aria-current={canRename ? undefined : 'true'}
-                onClick={canRename ? () => setEditing(true) : onOpen}
-                title={name}
-                className="min-w-0 flex-1 cursor-pointer truncate rounded text-left text-[13px] font-semibold text-slate-900 decoration-slate-400 decoration-dotted underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:text-slate-50 dark:decoration-slate-500"
-              >
-                {name}
-              </button>
+              <Tooltip label={name}>
+                <button
+                  type="button"
+                  aria-label={canRename ? `Rename ${name}` : undefined}
+                  aria-current={canRename ? undefined : 'true'}
+                  onClick={canRename ? () => setEditing(true) : onOpen}
+                  className="min-w-0 flex-1 cursor-pointer truncate rounded text-left text-[13px] font-semibold text-slate-900 decoration-slate-400 decoration-dotted underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:text-slate-50 dark:decoration-slate-500"
+                >
+                  {name}
+                </button>
+              </Tooltip>
             )}
             {!editing ? (
               <EllipsisTriggerButton
@@ -305,7 +307,7 @@ function CurrentCard({
           <span className="flex min-w-0 items-center gap-1.5">
             {tight ? <span className="flex shrink-0">{badge}</span> : null}
             <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-              Updated {relativeSince(updatedAt, now || Date.now())}
+              Updated {relativeSince(updatedAt, now)}
             </span>
           </span>
         </span>
@@ -370,7 +372,7 @@ function CurrentCard({
         )}
         <span className="flex min-h-5 items-center justify-between gap-2">
           <span className="truncate text-[11px] text-slate-500 dark:text-slate-400">
-            Updated {relativeSince(updatedAt, now || Date.now())}
+            Updated {relativeSince(updatedAt, now)}
           </span>
           {!editing ? (
             <EllipsisTriggerButton

@@ -5,7 +5,7 @@
 // Drive folder liveworkspace can't see (that mark instead of the cloud). Only items the service mirrors carry
 // either: it answers marks for the person's own work alone. And, while Google refuses the stored grant, a quiet
 // banner with Reconnect.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Tooltip } from '@liveworkspace/ui';
 import { ToastCard, ToastNotice } from '@liveworkspace/ui/toast';
 import { driveConnectUrl, withCloudSyncOpen } from '@liveworkspace/drive/client';
@@ -13,6 +13,7 @@ import type { DriveMarkState } from '@liveworkspace/drive';
 import type { RenderItemMark } from '../types';
 import { Glyph } from '../ui/icons';
 import type { DriveMarks } from './useDriveMarks';
+import { useBrowserValue } from '../ui/useChanged';
 
 const DRIVE_MARK_LABEL: Record<DriveMarkState, string> = {
   synced: 'Synced to Google Drive',
@@ -152,9 +153,9 @@ export function DriveReconnectBanner({
   settingsParam?: string;
 }) {
   // Read after the first paint, so a prerendered page and the browser agree.
-  const [dismissed, setDismissed] = useState(true);
-  useEffect(() => setDismissed(readDismissed()), []);
-  if (dismissed) return null;
+  const stored = useBrowserValue(readDismissed, true);
+  const [closed, setDismissed] = useState(false);
+  if (stored || closed) return null;
   const dismiss = () => {
     try {
       sessionStorage.setItem(DISMISS_KEY, '1');

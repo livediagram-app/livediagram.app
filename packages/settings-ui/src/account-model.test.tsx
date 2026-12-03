@@ -67,7 +67,7 @@ describe('accountCategories, Calls', () => {
     ]);
     const row = categories.find((c) => c.id === 'calls')?.rows[0];
     expect(row).toMatchObject({ kind: 'custom', key: 'callSpace', label: 'Calls Open In' });
-    if (row?.kind === 'custom') row.render();
+    if (row?.kind === 'custom') void row.render();
     const choice = renderCalls.mock.calls[0]![0];
     expect(choice.value).toBe('lh_room');
     choice.onChange(null);
@@ -81,7 +81,7 @@ describe('accountCategories, Calls', () => {
     const row = accountCategories({ all: { callSpace: true }, set: () => {}, renderCalls }).find(
       (c) => c.id === 'calls',
     )?.rows[0];
-    if (row?.kind === 'custom') row.render();
+    if (row?.kind === 'custom') void row.render();
     expect(renderCalls.mock.calls[0]![0]).toMatchObject({ value: null });
     expect(accountCategories(base).map((c) => c.id)).not.toContain('calls');
   });

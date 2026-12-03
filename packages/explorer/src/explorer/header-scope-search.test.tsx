@@ -60,7 +60,7 @@ function page(view: ExplorerView, over: Partial<ExplorerProps> = {}) {
   return { onOpenSearch, onPrepareSearch, onFilterChange, parts };
 }
 
-const box = () => screen.getByRole('textbox', { name: 'Search your work' }) as HTMLInputElement;
+const box = () => screen.getByRole<HTMLInputElement>('textbox', { name: 'Search your work' });
 
 describe('the search box', () => {
   it('opens the Search panel on a click, holding the focus for it, and searches nothing inline', async () => {

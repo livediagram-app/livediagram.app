@@ -37,7 +37,7 @@ describe('pinHistory', () => {
       [2, 1],
       [0, 1],
     ]);
-    expect(out[0]!.entries.map((e) => (e.pin ? e.pin.key : e.run!.key))).toEqual([
+    expect(out[0]!.entries.map((e) => (e.pin ? e.pin.key : e.run.key))).toEqual([
       days[0]!.runs[0]!.key,
       'mid',
       days[0]!.runs[1]!.key,

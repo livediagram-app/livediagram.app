@@ -234,7 +234,7 @@ describe('ShareDialog', () => {
     fireEvent.click(screen.getByRole('switch', { name: 'Password Protection' }));
     const field = screen.getByRole('textbox', { name: 'Share password' });
     fireEvent.change(field, { target: { value: '   ' } });
-    expect((screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Save' }).disabled).toBe(true);
     fireEvent.change(field, { target: { value: '  hunter2 ' } });
     fireEvent.click(screen.getByRole('button', { name: 'Save' }));
     await waitFor(() =>
@@ -250,7 +250,7 @@ describe('ShareDialog', () => {
     const { calls } = renderDialog({}, { links: [link('a1')] });
     fireEvent.click(await screen.findByRole('switch', { name: 'Password Protection' }));
     const field = screen.getByRole('textbox', { name: 'Share password' });
-    const save = () => screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
+    const save = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
     // Spaces around it don't count.
     fireEvent.change(field, { target: { value: '  abc12  ' } });
     expect(save().disabled).toBe(true);
@@ -270,9 +270,9 @@ describe('ShareDialog', () => {
       passwordLockedReason: 'Remove the canvas from the Community first.',
       appSection: <section aria-label="Community">Published</section>,
     });
-    const toggle = (await screen.findByRole('switch', {
+    const toggle = await screen.findByRole<HTMLButtonElement>('switch', {
       name: 'Password Protection',
-    })) as HTMLButtonElement;
+    });
     expect(toggle.disabled).toBe(true);
     expect(screen.getByText('Remove the canvas from the Community first.')).toBeTruthy();
     expect(screen.getByRole('region', { name: 'Community' }).textContent).toBe('Published');
@@ -372,7 +372,7 @@ describe('ShareDialog', () => {
       identity: { name: 'Quiet Otter', onSave, randomName: () => 'Bold Heron' },
     });
     fireEvent.click(await screen.findByRole('button', { name: 'Pick a different name' }));
-    expect((screen.getByRole('textbox', { name: 'Your name' }) as HTMLInputElement).value).toBe(
+    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Your name' }).value).toBe(
       'Bold Heron',
     );
     fireEvent.click(screen.getByRole('button', { name: 'Done' }));

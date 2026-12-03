@@ -28,6 +28,8 @@ import {
 } from '../ui/icons';
 
 export type PickerFolder = { id: string; name: string; parentId: string | null };
+
+const NO_FOLDERS: PickerFolder[] = [];
 export type PickerTeam = {
   id: string;
   name: string;
@@ -128,8 +130,11 @@ export function PlacementBrowser({
       ? null
       : (chosen.teamId ?? (showPersonal ? PERSONAL : hasOverview ? null : (teams[0]?.id ?? null))),
   );
-  const spaceFolders =
-    space === PERSONAL ? folders : (teams.find((t) => t.id === space)?.folders ?? []);
+  const spaceFolders = useMemo(
+    () =>
+      space === PERSONAL ? folders : (teams.find((t) => t.id === space)?.folders ?? NO_FOLDERS),
+    [space, folders, teams],
+  );
   const byId = useMemo(() => new Map(spaceFolders.map((f) => [f.id, f])), [spaceFolders]);
   const [openId, setOpenId] = useState<string | null>(() => {
     const parent = chosen.folderId ? byId.get(chosen.folderId)?.parentId : null;

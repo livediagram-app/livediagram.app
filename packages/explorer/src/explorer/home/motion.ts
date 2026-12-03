@@ -6,7 +6,14 @@
 // drop place changes. Under reduced motion nothing slides; the drag still works.
 
 import { prefersReducedMotion } from '@liveworkspace/ui';
-import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useInsertionEffect,
+  useLayoutEffect,
+  useRef,
+  type RefObject,
+} from 'react';
 
 const SLIDE_MS = 220;
 const SLIDE_EASE = 'cubic-bezier(0.2, 0, 0, 1)';
@@ -64,7 +71,7 @@ export function useFlip(root: RefObject<HTMLElement | null>, deps: readonly unkn
       });
     }
     last.current = next;
-    // The pieces are read from the DOM; `deps` say when to look again.
+    // oxlint-disable-next-line react/exhaustive-deps -- the pieces are read from the DOM; the caller's `deps` say when to look again
   }, deps);
 }
 
@@ -86,7 +93,9 @@ export function usePointerDrag<T>({
 }) {
   const live = useRef<{ stop: (drop: boolean) => void } | null>(null);
   const latest = useRef({ over, onOver, onDrop });
-  latest.current = { over, onOver, onDrop };
+  useInsertionEffect(() => {
+    latest.current = { over, onOver, onDrop };
+  });
 
   useEffect(() => () => live.current?.stop(false), []);
 

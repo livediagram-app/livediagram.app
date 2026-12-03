@@ -4,7 +4,7 @@
 // with the lists: it must be in the page before the lens changes for the change to be spoken. The chips and the
 // filtered list's empty card load from their own chunk (lazy-lens.tsx).
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useInsertionEffect, useRef, useState } from 'react';
 import { announceResults, LENS_SETTLE_MS } from '../lens';
 import type { Words } from '../words';
 
@@ -29,7 +29,9 @@ export function LensAnnouncer({
   // The lens the view arrived with; null once it has changed, so changing back speaks too.
   const arrived = useRef<string | null>(lens);
   const counts = useRef({ shown, more, words });
-  counts.current = { shown, more, words };
+  useInsertionEffect(() => {
+    counts.current = { shown, more, words };
+  });
   useEffect(() => {
     if (lens === arrived.current || loading) return;
     arrived.current = null;
