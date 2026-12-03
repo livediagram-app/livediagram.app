@@ -157,7 +157,7 @@ Room frames (`packages/api-schema/src/room-messages.ts`, presence: never ordered
 
 ## Security and trust
 
-- **The room never sends the draft to a session that cannot edit.** `frameFor` (document-room-sockets.ts) answers, for
+- **The room never sends the draft to a session that cannot edit.** `frameRules` (document-room-sockets.ts) answers, for
   a socket whose role is not `edit`: no `article` frame of `DRAFT_FLOW`; a `tab-meta` patch without `draft` (none at
   all when nothing else is left), with `clear` keeping `draft` (clearing a field nobody has costs nothing); a whole
   `tab` without either half (`withoutDraft`). The catch-up replay filters the same way. A Viewer and a link visitor

@@ -410,7 +410,7 @@ documentId)` answers null for a Participant and an Editor, else a function from 
   `documentSeen` and `opSeen` (`tab` and `tab-meta` only, O(1) on every other op) apply it. Doors: `routes/documents.ts`
   (the knowledgebase read), `document-subresource-routes.ts` (tab read), `versions.ts`, `knowledge-page-routes.ts`
   (Page Health: knowledge, stamps, `names` and `colors` keys; the approval's people join the one profiles read),
-  `knowledge-agent-routes.ts` (the page list's owners and `names`), and `document-room-sockets.ts` (`frameFor`,
+  `knowledge-agent-routes.ts` (the page list's owners and `names`), and `document-room-sockets.ts` (`frameRules`,
   `replayForSocket`, with `room.documentId`). Restore: `restoreKnowledgePeople(incoming, stored)` in
   `withServerRules` puts each stand-in back from the stored page's field, or drops it (and an approval left without
   its asker); `keepStoredKnowledge` already keeps the stored fields on every whole-tab save. Tests:

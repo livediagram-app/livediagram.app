@@ -29,5 +29,5 @@ export function noteMultiplayer(room: DesignRoom): void {
 // A tab-scoped session sees its own tab only (docs/specs/013-workspace/tab-scoped-share-links.md).
 export const FRAME_RULES: FrameRules = { opForScope };
 
-// A design's own trashed op and close (sockets.ts DOCUMENT_TRASHED is every other room's).
+// A design's own trashed op and close (every other room takes sockets.ts's default).
 export const DESIGN_TRASHED: TrashedClose = { kind: 'design-trashed', code: DESIGN_TRASHED_CLOSE };
