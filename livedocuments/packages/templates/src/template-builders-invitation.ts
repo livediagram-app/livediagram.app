@@ -223,7 +223,7 @@ function words(k: Kit): Element[] {
       textColor: GOLD,
     },
     caps(k, u * 72, 'Birthday dinner', { textScale: 1.05, textColor: LIGHT, letterSpacing: 0.3 }),
-    k.text(W * 0.15, u * 79, W * 0.7, u * 5, HOST, {
+    k.text(W * 0.08, u * 79, W * 0.84, u * 5, HOST, {
       ...centred,
       textItalic: true,
       textScale: 0.86,

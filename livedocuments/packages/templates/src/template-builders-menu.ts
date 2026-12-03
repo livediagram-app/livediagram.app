@@ -39,7 +39,7 @@ const LEFT: readonly Section[] = [
         name: 'Roast squash soup',
         marks: 'V',
         price: '£8',
-        about: 'Sage brown butter, toasted seeds, sourdough',
+        about: 'Sage butter, toasted seeds, sourdough',
       },
       {
         name: 'Smoked mackerel pâté',
@@ -77,7 +77,7 @@ const LEFT: readonly Section[] = [
       },
       {
         name: 'Wild mushroom risotto',
-        marks: 'V · GF',
+        marks: 'GF',
         price: '£18',
         about: 'Aged parmesan, crispy sage, lemon',
       },
@@ -85,7 +85,7 @@ const LEFT: readonly Section[] = [
         name: 'Squash tagine',
         marks: 'VG',
         price: '£17',
-        about: 'Chickpeas, apricot, preserved lemon, couscous',
+        about: 'Chickpeas, apricot, preserved lemon',
       },
       {
         name: 'Juniper burger',
@@ -158,7 +158,7 @@ const KEY: readonly [string, string][] = [
   ['GF', 'gluten free'],
 ];
 const ALLERGIES =
-  'Please tell us about any allergies before you order. A 12.5% service charge is added to tables of six or more.';
+  'Please tell us about any allergies before you order. Tables of six or more add 12.5% service.';
 const ADDRESS = '14 Harbour Street, Whitstable · 01632 960418';
 const HOURS = 'Open Tuesday to Saturday, 12 to 3 and 6 to 10 · Sunday, 12 to 4';
 
@@ -184,7 +184,7 @@ const SECTION_GAP = 2.5;
 // column, and the description under them.
 function dish(k: Kit, x: number, y: number, w: number, d: Dish): { els: Element[]; h: number } {
   const { u } = k;
-  const priceW = u * 8;
+  const priceW = u * 7.5;
   const nameW = w - priceW - u;
   const label = d.marks ? `${d.name}  ${d.marks}` : d.name;
   const els: Element[] = [
@@ -328,7 +328,7 @@ export function buildRestaurantMenu(): Element[] {
   const { width: W, height: H } = k!.box;
   const { u } = k!;
   const b = pageMargin(MENU_PAGE);
-  const gap = u * 7;
+  const gap = u * 5;
   const colW = (W - gap) / 2;
   const top = u * 34;
   return [

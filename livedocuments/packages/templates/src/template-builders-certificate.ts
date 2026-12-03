@@ -138,7 +138,7 @@ function body(k: Kit): Element[] {
       label: '',
       ...lockedFill(GOLD),
     }),
-    k.text(W * 0.18, u * 62.5, W * 0.64, u * 9, REASON, {
+    k.text(W * 0.12, u * 62.5, W * 0.76, u * 9, REASON, {
       ...centred,
       textScale: 0.86,
       textColor: INK,
