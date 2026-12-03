@@ -5,7 +5,7 @@ import type { Comment, Element } from '@liveknowledge/document';
 import { ANONYMISED_PERSON, type ExportThread } from '@liveworkspace/index-app';
 import { upsertTab } from '../db/tabs';
 import { liveDoc } from '../db/test-image-fixtures';
-import { exportThreadsOfTab } from '../document-room/document-comments';
+import { exportThreadsOfElements } from '@liveworkspace/index-app/room/storage/comments';
 import { sqliteD1 } from '../test-sqlite-d1';
 import { handleInternalItems } from './internal-items';
 
@@ -152,7 +152,7 @@ describe('GET /api/internal/items/:id/export?format=comments', () => {
   });
 });
 
-describe('exportThreadsOfTab', () => {
+describe('exportThreadsOfElements', () => {
   it('skips an emptied thread, and answers no author for one never recorded or taken off', () => {
     const tab = {
       id: 't',
@@ -162,7 +162,7 @@ describe('exportThreadsOfTab', () => {
         box('x', [comment('c0', undefined, 5), comment('gone', ANONYMISED_PERSON, 6)]),
       ],
     };
-    expect(exportThreadsOfTab(tab)).toEqual([
+    expect(exportThreadsOfElements(tab, tab.elements)).toEqual([
       {
         id: 't:x',
         tabId: 't',

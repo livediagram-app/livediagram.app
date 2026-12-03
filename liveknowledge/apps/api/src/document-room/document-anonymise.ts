@@ -10,94 +10,52 @@
 // The person is every id they had: the account's and the guests merged into it (the door's `guests`, Work Tracker
 // 1241), so what they left as a guest reads Deleted account as theirs does. Their comment reactions are found by the
 // reaction person the room stamps on each (`reactionPersonFor`, docs/specs/012-collaboration/comment-reactions.md).
+//
+// The room's side is every room's (@liveworkspace/index-app room/storage/anonymise.ts); this names the document's tables
+// and the rows only it keeps.
 
 import {
   ANONYMISED_NAME,
   ANONYMISED_PERSON,
-  anonymiseJsonText,
-  anonymiseReactionsText,
-  closedPersonIds,
   isAnySql,
   mentionsAnySql,
 } from '@liveworkspace/index-app';
-import { reactionPersonFor } from '@liveworkspace/api-kit/collab-key';
 import { clearSnapshotAuthors } from '@liveworkspace/snapshots/server';
+import {
+  anonymiseRoom,
+  type AnonymiseContext,
+} from '@liveworkspace/index-app/room/storage/anonymise';
 import { anonymiseNamedVersions } from '../db/named-versions';
 import type { DocumentEnv } from '../types';
 
-export async function anonymiseDocument(
-  env: DocumentEnv,
-  documentId: string,
-  personId: string,
-  guestIds: readonly string[] = [],
-): Promise<number> {
-  const db = env.DOCUMENT_DB;
-  const now = Date.now();
-  // Every id they had and its reaction person, each list bound as one JSON parameter (`instr` over it, never a bound
-  // LIKE: Durable Object SQLite refuses a LIKE pattern over 50 bytes).
-  const ids = closedPersonIds(personId, guestIds);
-  const persons = await Promise.all(ids.map((id) => reactionPersonFor(id)));
-  const idList = JSON.stringify(ids);
-  const needles = JSON.stringify([...ids, ...persons]);
-  const tabs = await db
-    .prepare(
-      `SELECT t.id, t.data, t.rev FROM tabs t JOIN document_tabs dt ON dt.tab_id = t.id
-        WHERE dt.document_id = ?1 AND ${mentionsAnySql('t.data', '?2')}`,
-    )
-    .bind(documentId, needles)
-    .all<{ id: string; data: string; rev: number }>();
-  // The page threads at each page's foot (docs/specs/030-knowledgebase/page-comments.md), stored beside the tabs and
-  // not in them: their comments, and who started each thread. Every row is this knowledgebase's.
+// The page threads at each page's foot (docs/specs/030-knowledgebase/page-comments.md), stored beside the tabs and not
+// in them: their comments, and who started each thread. Every row is this knowledgebase's.
+async function pageThreadWrites(
+  db: D1Database,
+  ctx: AnonymiseContext,
+): Promise<D1PreparedStatement[]> {
   const pageThreads = await db
     .prepare(
       `SELECT tab, id, comments, created_by FROM page_threads
         WHERE ${mentionsAnySql('comments', '?1')} OR ${isAnySql('created_by', '?2')}`,
     )
-    .bind(needles, idList)
+    .bind(ctx.needles, ctx.idList)
     .all<{ tab: string; id: string; comments: string; created_by: string }>();
-  const writes: D1PreparedStatement[] = [];
-  for (const thread of pageThreads.results ?? []) {
-    const named = anonymiseJsonText(thread.comments, ids);
-    const reacted = anonymiseReactionsText(named.value, persons);
-    const startedBy = ids.includes(thread.created_by) ? ANONYMISED_PERSON : thread.created_by;
-    if (named.changed || reacted.changed || startedBy !== thread.created_by) {
-      writes.push(
-        db
-          .prepare('UPDATE page_threads SET comments = ?, created_by = ? WHERE tab = ? AND id = ?')
-          .bind(reacted.value, startedBy, thread.tab, thread.id),
-      );
-    }
-  }
-  for (const tab of tabs.results ?? []) {
-    // Their ids where the tab names them, then the reactions they left on its comments.
-    const named = anonymiseJsonText(tab.data, ids);
-    const reacted = anonymiseReactionsText(named.value, persons);
-    const { value } = reacted;
-    if (named.changed || reacted.changed) {
-      writes.push(
-        db
-          .prepare('UPDATE tabs SET data = ?, rev = ?, updated_at = ? WHERE id = ? AND rev = ?')
-          .bind(value, tab.rev + 1, now, tab.id, tab.rev),
-      );
-    }
-  }
-  writes.push(
-    db
-      .prepare(
-        `UPDATE tab_versions SET author_id = ?1, author_name = ?2 WHERE ${isAnySql('author_id', '?3')}`,
-      )
-      .bind(ANONYMISED_PERSON, ANONYMISED_NAME, idList),
-    db
-      .prepare(
-        `UPDATE agent_changesets SET author_id = ?1, author_name = ?2
-          WHERE document_id = ?3 AND ${isAnySql('author_id', '?4')}`,
-      )
-      .bind(ANONYMISED_PERSON, ANONYMISED_NAME, documentId, idList),
-    db
-      .prepare(`UPDATE document SET owner_id = ?1 WHERE id = ?2 AND ${isAnySql('owner_id', '?3')}`)
-      .bind(ANONYMISED_PERSON, documentId, idList),
-    // Their once-only email claims (notify-claims.ts) name them as the sender: the app drops what it keeps for them.
-    db.prepare(`DELETE FROM notify_claims WHERE ${isAnySql('sender')}`).bind(idList),
+  return (pageThreads.results ?? []).flatMap((thread) => {
+    const comments = ctx.rewrite(thread.comments);
+    const startedBy = ctx.ids.includes(thread.created_by) ? ANONYMISED_PERSON : thread.created_by;
+    if (comments === null && startedBy === thread.created_by) return [];
+    return [
+      db
+        .prepare('UPDATE page_threads SET comments = ?, created_by = ? WHERE tab = ? AND id = ?')
+        .bind(comments ?? thread.comments, startedBy, thread.tab, thread.id),
+    ];
+  });
+}
+
+// The knowledgebase's own rows about its pages, beside the page threads.
+function knowledgeWrites(db: D1Database, { idList }: AnonymiseContext): D1PreparedStatement[] {
+  return [
     // Their reactions on pages (docs/specs/030-knowledgebase/page-reactions.md): a tap, not content, so they go.
     db.prepare(`DELETE FROM page_reactions WHERE ${isAnySql('person')}`).bind(idList),
     // Their watches (docs/specs/030-knowledgebase/watching.md): nobody is left to tell.
@@ -107,20 +65,20 @@ export async function anonymiseDocument(
     db
       .prepare(
         `UPDATE page_required_reading SET
-           people = (SELECT json_group_array(value) FROM json_each(page_required_reading.people)
-                      WHERE value NOT IN (SELECT value FROM json_each(?1)))
-         WHERE EXISTS (SELECT 1 FROM json_each(page_required_reading.people) WHERE value IN (SELECT value FROM json_each(?1)))`,
+               people = (SELECT json_group_array(value) FROM json_each(page_required_reading.people)
+                          WHERE value NOT IN (SELECT value FROM json_each(?1)))
+             WHERE EXISTS (SELECT 1 FROM json_each(page_required_reading.people) WHERE value IN (SELECT value FROM json_each(?1)))`,
       )
       .bind(idList),
     // And who they were in what changed on watched pages: their ids and their names leave the updates.
     db
       .prepare(
         `UPDATE watch_updates SET
-           actor_ids = (SELECT json_group_array(value) FROM json_each(watch_updates.actor_ids)
-                         WHERE value NOT IN (SELECT value FROM json_each(?1))),
-           actors = (SELECT json_group_array(json(value)) FROM json_each(watch_updates.actors)
-                      WHERE json_extract(value, '$.id') NOT IN (SELECT value FROM json_each(?1)))
-         WHERE EXISTS (SELECT 1 FROM json_each(watch_updates.actor_ids) WHERE value IN (SELECT value FROM json_each(?1)))`,
+               actor_ids = (SELECT json_group_array(value) FROM json_each(watch_updates.actor_ids)
+                             WHERE value NOT IN (SELECT value FROM json_each(?1))),
+               actors = (SELECT json_group_array(json(value)) FROM json_each(watch_updates.actors)
+                          WHERE json_extract(value, '$.id') NOT IN (SELECT value FROM json_each(?1)))
+             WHERE EXISTS (SELECT 1 FROM json_each(watch_updates.actor_ids) WHERE value IN (SELECT value FROM json_each(?1)))`,
       )
       .bind(idList),
     // Who made and last changed each page (page-authors.ts) and everyone who wrote it (page-editors.ts): the stamp
@@ -130,22 +88,22 @@ export async function anonymiseDocument(
     db
       .prepare(
         `INSERT OR IGNORE INTO published_dirty (tab)
-           SELECT DISTINCT e.tab FROM page_editors e JOIN published_pages p ON p.tab = e.tab
-            WHERE ${isAnySql('e.by', '?1')}`,
+               SELECT DISTINCT e.tab FROM page_editors e JOIN published_pages p ON p.tab = e.tab
+                WHERE ${isAnySql('e.by', '?1')}`,
       )
       .bind(idList),
     db
       .prepare(
         `UPDATE OR REPLACE page_editors SET who = CASE WHEN kind = 'ai' THEN who ELSE ?1 END, by = ?1
-          WHERE ${isAnySql('by', '?2')}`,
+              WHERE ${isAnySql('by', '?2')}`,
       )
       .bind(ANONYMISED_PERSON, idList),
     db
       .prepare(
         `UPDATE page_authors SET
-           created_by = CASE WHEN ${isAnySql('created_by', '?2')} THEN ?1 ELSE created_by END,
-           updated_by = CASE WHEN ${isAnySql('updated_by', '?2')} THEN ?1 ELSE updated_by END
-         WHERE ${isAnySql('created_by', '?2')} OR ${isAnySql('updated_by', '?2')}`,
+               created_by = CASE WHEN ${isAnySql('created_by', '?2')} THEN ?1 ELSE created_by END,
+               updated_by = CASE WHEN ${isAnySql('updated_by', '?2')} THEN ?1 ELSE updated_by END
+             WHERE ${isAnySql('created_by', '?2')} OR ${isAnySql('updated_by', '?2')}`,
       )
       .bind(ANONYMISED_PERSON, idList),
     // A page's approval as Home's Waiting for Your Approval reads it (page-approvals.ts), which mirrors the field in
@@ -153,9 +111,9 @@ export async function anonymiseDocument(
     db
       .prepare(
         `UPDATE page_approvals SET
-           requested_by = CASE WHEN ${isAnySql('requested_by', '?2')} THEN ?1 ELSE requested_by END,
-           decided_by = CASE WHEN ${isAnySql('decided_by', '?2')} THEN ?1 ELSE decided_by END
-         WHERE ${isAnySql('requested_by', '?2')} OR ${isAnySql('decided_by', '?2')}`,
+               requested_by = CASE WHEN ${isAnySql('requested_by', '?2')} THEN ?1 ELSE requested_by END,
+               decided_by = CASE WHEN ${isAnySql('decided_by', '?2')} THEN ?1 ELSE decided_by END
+             WHERE ${isAnySql('requested_by', '?2')} OR ${isAnySql('decided_by', '?2')}`,
       )
       .bind(ANONYMISED_PERSON, idList),
     // Who put a page in the Trash, by id and by name (page-trash.ts).
@@ -179,55 +137,36 @@ export async function anonymiseDocument(
     db
       .prepare(
         `DELETE FROM knowledge_email_marks
-          WHERE (kind IN ('review-owner', 'watch-digest', 'watch-reach') AND ${isAnySql('key', '?1')})
-             OR (kind = 'reading-remind'
-                 AND EXISTS (SELECT 1 FROM json_each(?1) j
-                              WHERE substr(knowledge_email_marks.key, -length(j.value) - 1) = ' ' || j.value))`,
+              WHERE (kind IN ('review-owner', 'watch-digest', 'watch-reach') AND ${isAnySql('key', '?1')})
+                 OR (kind = 'reading-remind'
+                     AND EXISTS (SELECT 1 FROM json_each(?1) j
+                                  WHERE substr(knowledge_email_marks.key, -length(j.value) - 1) = ' ' || j.value))`,
       )
       .bind(idList),
-  );
-  const results = await db.batch(writes);
-  const versionWrites: D1PreparedStatement[] = [];
-  // The versions each tab keeps (docs/specs/006-document/version-history.md) hold the same comments and assignments.
-  // Read after the tabs are rewritten: a tab rewrite after a pause keeps the tab as it stood (the idle trigger), so
-  // that copy is anonymised here too.
-  const versions = await db
-    .prepare(`SELECT id, data FROM tab_versions WHERE ${mentionsAnySql('data')}`)
-    .bind(needles)
-    .all<{ id: string; data: string }>();
-  for (const version of versions.results ?? []) {
-    const named = anonymiseJsonText(version.data, ids);
-    const reacted = anonymiseReactionsText(named.value, persons);
-    const { value } = reacted;
-    if (named.changed || reacted.changed) {
-      versionWrites.push(
-        db
-          .prepare('UPDATE tab_versions SET data = ?, bytes = ? WHERE id = ?')
-          .bind(value, new TextEncoder().encode(value).length, version.id),
-      );
-    }
-  }
-  const versionResults = versionWrites.length > 0 ? await db.batch(versionWrites) : [];
-  // The snapshots they took here, the document's own and its named versions alike (liveworkspace/docs/specs/
-  // 014-snapshots "When an account closes", Work Tracker 1310): the author only.
-  const authors = await clearSnapshotAuthors(db, ids, {
-    id: ANONYMISED_PERSON,
-    name: ANONYMISED_NAME,
+  ];
+}
+
+export function anonymiseDocument(
+  env: DocumentEnv,
+  documentId: string,
+  personId: string,
+  guestIds: readonly string[] = [],
+): Promise<number> {
+  const db = env.DOCUMENT_DB;
+  return anonymiseRoom({
+    db,
+    clearSnapshotAuthors,
+    itemId: documentId,
+    personId,
+    guestIds,
+    writes: async (ctx) => [...(await pageThreadWrites(db, ctx)), ...knowledgeWrites(db, ctx)],
+    // The versions they wrote and hold (docs/specs/006-document/version-history.md), then the named versions' (VH24).
+    // A document snapshot's body is the owner's file, and stays.
+    versions: (ctx) =>
+      anonymiseNamedVersions(env, {
+        needles: ctx.needles,
+        mentionsSql: mentionsAnySql('c.data'),
+        rewrite: ctx.rewrite,
+      }),
   });
-  // The named versions' bodies (VH24), last: `tab_versions` is done whatever happens here. A document snapshot's
-  // body is the owner's file, and stays.
-  const named = await anonymiseNamedVersions(env, {
-    needles,
-    mentionsSql: mentionsAnySql('c.data'),
-    rewrite: (text) => {
-      const named = anonymiseJsonText(text, ids);
-      const reacted = anonymiseReactionsText(named.value, persons);
-      return named.changed || reacted.changed ? reacted.value : null;
-    },
-  });
-  return (
-    [...results, ...versionResults].reduce((sum, r) => sum + (r.meta.changes ?? 0), 0) +
-    authors +
-    named
-  );
 }

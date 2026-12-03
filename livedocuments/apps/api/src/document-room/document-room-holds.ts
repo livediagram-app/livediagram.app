@@ -19,7 +19,7 @@ import {
 import type { ParticipantPresence } from '../types';
 import { type SessionAttachment } from '../room-session';
 import type { DocumentRoom } from './document-room';
-import { sendTo } from './document-room-sockets';
+import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
 
 /** Every hello'd session with a live socket, and the hold on its attachment. */
 function holdingSessions(room: DocumentRoom): HoldingSession[] {

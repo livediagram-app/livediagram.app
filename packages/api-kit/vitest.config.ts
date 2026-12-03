@@ -61,6 +61,20 @@ export default defineProject({
         'src/room-roster.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/sealed.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
         'src/typed-text.ts': { statements: 100, branches: 100, functions: 100, lines: 100 },
+        // And the rooms' Automations kit reads: a gap there names someone a rule may not mail, or overruns the
+        // model's window.
+        'src/room/automations/kit-outline.ts': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100,
+        },
+        'src/room/automations/kit-text.ts': {
+          statements: 100,
+          branches: 100,
+          functions: 100,
+          lines: 100,
+        },
       },
     },
   },

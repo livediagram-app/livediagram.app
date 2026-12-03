@@ -6,7 +6,7 @@ import {
   ROOM_MAX_CONNECTIONS,
   ROOM_MAX_VIEW_ONLY,
 } from '@livediagram/api-schema';
-import { VIEW_ONLY_TAG } from './document-room/room-sockets';
+import { VIEW_ONLY_TAG } from '@liveworkspace/index-app/room/sessions/sockets';
 import type { ParticipantPresence, RoomIncoming } from '@livediagram/api-schema';
 import {
   MUTATION_OP_KINDS,

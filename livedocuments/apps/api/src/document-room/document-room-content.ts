@@ -28,9 +28,9 @@ import {
   type CommunityPost,
 } from './community-post';
 import { drainOutbox } from './document-outbox';
-import { forgetAutomations, restoreAutomations } from './automations/document-automations';
+import { forgetRoomAutomations, restoreRoomAutomations } from '@liveworkspace/automations/room';
 import type { DocumentRoom } from './document-room';
-import { closeSockets } from './document-room-sockets';
+import { closeSockets } from '@liveworkspace/index-app/room/sessions/sockets';
 
 // The document's own daily upkeep: old changesets go.
 export const MAINTENANCE_EVERY_MS = 24 * 60 * 60 * 1000;
@@ -56,7 +56,7 @@ export function restoreContentState(room: DocumentRoom, maintenanceAt: number | 
     .toArray()[0];
   room.communityAt = post ? post.checked_at + COMMUNITY_CHECK_MS : null;
   // The document's rules: what they hear, and what waits to run (automations/document-automations.ts).
-  restoreAutomations(room, Date.now());
+  restoreRoomAutomations(room, Date.now());
 }
 
 // The schema on first use (document-schema.ts), and the document's row once its id is known, so the content's
@@ -252,6 +252,6 @@ export async function purge(room: DocumentRoom, documentId?: string): Promise<vo
   room.maintenanceAt = null;
   room.communityAt = null;
   // Its rules went with its SQLite: nothing is heard and nothing of theirs wakes it.
-  forgetAutomations(room);
+  forgetRoomAutomations(room);
   console.info('[room] purged');
 }

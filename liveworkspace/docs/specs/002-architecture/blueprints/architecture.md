@@ -92,6 +92,148 @@ A handler that catches broadly and would turn an outage into another answer reth
   logged `[ledger] upkeep` when it changed anything, `[ledger] upkeep failed` on a throw, never stopping the rest.
 - `settled()`: the queue; `purge` awaits it before `deleteAll`.
 
+### One room, five products (`packages/index-app/src/room/`, `packages/api-kit/src/room/`, `packages/automations/src/room/`)
+
+The rooms: livediagram, livehuddle, livedocuments, liveknowledge `apps/api/src/document-room/`, livedesign
+`apps/api/src/design-room/`. A shared module imports no product package; it takes `RoomHost` (structural: the room's
+`state`, `readSession(ws)`, `opRates`, and its send and close) and per-product hooks. A product calls a shared
+function straight from where it is used; a product file stays only to hold what is its own (its hooks, its frame
+rules, its session attachment).
+
+#### Sessions
+
+`packages/index-app/src/room/sessions/`, imported as `@liveworkspace/index-app/room/sessions/<module>`: in index-app,
+not api-kit, because it runs on index-app's grant rules (room-ticket.ts) and index-app already imports api-kit, so
+api-kit importing it back would make a package cycle. All five rooms run it. A room calls these functions itself (its
+`broadcast` is `broadcastFramed(this, FRAME_RULES, ...)`); the product files keep only `FRAME_RULES` (liveknowledge's
+`frameRules(room)`), `renewGrant`'s and `roomFetch`'s hooks, the positional `acceptSession`, `liveSessions`' holds,
+`dropSession`'s leave work and `noteMultiplayer`'s report.
+
+- `room-host.ts`: `RoomHost<S, M>`, the room as the session code sees it: `state` (its `getWebSockets(tag?)` and
+  `acceptWebSocket`), `readSession(ws)`, `opRates` (only its `delete`) and the product's own `broadcast`. A module
+  that needs more asks for it in its own type (`FramingHost` adds the `scopes` and `viewers` caches, `PresenceHost`
+  the agents and the roster fan-out, `OrderedRoom` the epoch, seq, log and ledger).
+- `sockets.ts`: `sendTo`, `closeSockets`, `closeSocket`; the closes a change makes (`closeSessionsOfChangedLink`,
+  4003; `closeSessionsForAccessChange`; `closeAllIfTrashed` with the trashed op and code (`DOCUMENT_TRASHED` by
+  default, livedesign's own `design-trashed`);
+  `closeAllReverted`); `turnAwayIfFull` (people and `VIEW_ONLY_TAG` views counted apart; `viewOnly` null for a room
+  that has no views) and `admitSocket`; and the framing: `scopeOf`, `viewerOf`, `frameFor`, `replayFor`,
+  `broadcastFramed`, `sendToPresenceFramed`. Hooks (`FrameRules`): `opForScope` (every product's own), `opForSocket`
+  and `opForViewer` (liveknowledge's draft filter and a page's people as a Viewer reads them).
+- `order.ts`: the ordered stream. `sequenceMutation`, `broadcastSystemOp`, `restoreOrder` (documents, knowledge and
+  design; diagram and huddle read the same `ORDER_STATE_KEY` inline, since their tests time the wake to the reads it
+  awaits), and `sendCatchup`, which frames a resolved catch-up as the live relay does (each product keeps its own
+  `resolveCatchup`).
+- `grants.ts`: `nextGrantDue`, `checkGrants` (a lapsed socket closed directly, one pass for the room) and
+  `renewGrant`. Hooks: the index service and env, `itemOf(session)`, `takeHead`, `armAlarm`, and `trashed` (`DOCUMENT_TRASHED` by default): a fresh
+  grant on an item in the Trash ends the session with that close, in every room.
+- `presence.ts`: `socketByPresence`, `sendFollowers`, `noteFollow`, `releaseSelectionLock`, `handleAgentPresence`,
+  `clearAgentsFor` (the trashed op, `document-trashed` by default), `dropSession` (hooks `leaving` and `left` for a product's own leave
+  work: diagram's relay, baton and service status; huddle's calls, knocks, bells, games, call meter, attendance and
+  item call), `liveSessions` (a `more` hook adds documents', knowledge's and design's `holds`), `roomPeople`,
+  `noteMultiplayer` (the product's `report`) and `broadcastPresence` (an early agent sweep that fails is logged in
+  every room).
+- `door.ts`: `openRoomDoor`, the room's `fetch`: internal endpoints, the upgrade, a full room (`turnAway`, diagram
+  and huddle; the other three turn a full room away inside their `acceptSession`), a join its link change left
+  behind, then the product's `accept` and `join`. `revokeLinkSessions` ends a revoked or rescoped link's sessions
+  (every product's `revokeCodes`).
+- `head.ts`: `sqlItemHeadSync`, the item's owner and team in its own row (`table`, `stored`, `before`, `taken`
+  hooks); `namespace.ts`: `localNamespace`, the room's own binding answering its own id with itself.
+- `testing.ts`: a fake room and sockets for these modules' tests (held at 100% coverage in index-app's
+  `vitest.config.ts`).
+
+What stays each product's own: its session attachment and the positional `acceptSession` that builds it, its
+inbound frame switch (`room-message.ts`, `*-room-frames.ts`), the paragraph holds (documents and knowledge, all
+article-hold rules of their own), the alarm's duty list, purge, drains and upkeep (`room-lifecycle.ts`,
+`room-content-state.ts`, `*-room-content.ts`), what the constructor wires (`room-wiring.ts`: the facilitator, the call
+meter, the internal surface) and the item doors in `room-rpc.ts` and `*-room-doors.ts` beyond `revokeCodes`.
+
+#### Storage glue
+
+`packages/index-app/src/room/storage/`, imported as `@liveworkspace/index-app/room/storage/<module>`, beside the
+sessions and the outbox kit it runs on: index-app's own outbox, anonymise and connection functions are imported
+directly, never passed in. The modules take the product's database and hooks, never the room. Only
+`@liveworkspace/snapshots` sits above index-app, so its `clearSnapshotAuthors` is the one function a product passes.
+
+The defaults every room shares: `roomTables(item)` names the item's table, its `<item>_tabs` link and the
+`<item>_id` column, and `roomOutbox(item)` the `outbox` table (`item` is `document` unless the room is livedesign's
+`design`); the Community listing is community's `COMMUNITY_LISTED_QUERY`; the owner's newest save goes to the
+accounts Worker with the env's own credentials; parked keys are always tended; the tab cap is api-schema's
+`MAX_TAB_BYTES`, logged as `drive-import`; a tab's connection is index-app's `storedTabConnection` and
+`tabConnectionOf`; the fields a tab read adds are `<item>Id`, `orderIndex`, `updatedAt`, `rev`, `folder`,
+`folderColor` (where tabs keep a hue) and `connection`; and the anonymised person is `ANONYMISED_PERSON`.
+
+| Module         | What it holds                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Product hooks                                                                                                                                                                                                                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `outbox.ts`    | `drainRoomOutbox`: the due keys pushed through `drainIndexOutbox` and the images to the media service at once, the sole editor named on what turned resolved or done, the keys settled, parked keys tended. `collabPushOf`, `readRoomContentSummary` (a count not yet known reads -1 and counts as content; a body is parsed only for a tab counted 0), `roomItemSummary`, `pushRoomImageRefs`, `syncRoomImageRefs`, `forgetRoomImageRefs`, `soleEditorPerson`, `elementsOfTabData`, `roomTables`, `roomOutbox`. | `item`, `collab` (the tab's Inbox rows and suggestions, the tab name on rows, the CollabWatch, a person's name; null: no Inbox, tab keys settled unpushed), `summary` (`statsSql`, `contentWhen`, `readStats`, and `of`, the summary under the product's mode), `images` (placed, grant, kept), `imagesKind`. |
+| `comments.ts`  | `exportRoomComments`, `exportThreadsOfTabRow`, `exportThreadsOfElements`, `exportedComment`: the export door's threads, oldest comment first, an anonymised author dropped.                                                                                                                                                                                                                                                                                                                                      | `started`, `rows`, `more` (threads kept beside the tabs).                                                                                                                                                                                                                                                     |
+| `file.ts`      | `envelopeTabOfRow`, `exportRoomFile` (`not_found`, `unchanged`, or the file), `readFileTabs` (a malformed tab `invalid_file`, one past the cap `too_large`), `copiedRulesOf`.                                                                                                                                                                                                                                                                                                                                    | The tab body's migrations and check, `elements` (freeze sheet sources, cap actions), `folderColour` (off in liveknowledge), `item`, the name, the drawn count, the envelope's `body`.                                                                                                                         |
+| `snapshots.ts` | `snapshotRouteOf`, `snapshotCallerOf` (an Editor of the whole item, never a workbench session; a token is refused), `isSnapshotTaken`, `snapshotTextOf`, `revertedTabsOf`.                                                                                                                                                                                                                                                                                                                                       | `workbench`, `mayEdit`, `person`. The product wires them to `serveSnapshots` and its own revert writes.                                                                                                                                                                                                       |
+| `anonymise.ts` | `anonymiseRoom`: every id they had off the tabs, changesets, owner, email claims and snapshots' authors in one batch; with `versions`, Version History's authors in the batch and its bodies after it (`tabVersionAuthorsWrite`, `anonymiseTabVersions`).                                                                                                                                                                                                                                                        | `clearSnapshotAuthors` (snapshots'), `item`, `writes` (rows only the product keeps, in the batch), `versions` (livedocuments' and liveknowledge's named versions, last).                                                                                                                                      |
+| `route.ts`     | `roomRouteIdentity` (the caller as plain data across the RPC), `roomRouteContext` (rebuilt in the room), `isItemCreate`.                                                                                                                                                                                                                                                                                                                                                                                         | None: the product's own context type receives it.                                                                                                                                                                                                                                                             |
+
+Every room uses each module (livediagram, livehuddle, livedocuments, liveknowledge, livedesign). What each product
+keeps on its own:
+
+- livediagram and livehuddle count an article's writing and a former Form tab's form as content; livedocuments and
+  liveknowledge an article's writing; livedesign only its elements. Each names its own Details mode.
+- livehuddle has no Inbox (`collab: null`); livedesign names the tab on its Inbox rows and keys its images push
+  `media`; liveknowledge titles a note by its words, pushes its pages' suggestions and its sources folder, and exports
+  its page threads.
+- liveknowledge's tabs carry no folder hue; livehuddle's snapshots know no workbench sessions; liveknowledge asks no
+  snapshot retention of the owner's tier.
+- The migration door (`document-migration.ts`, `design-migration.ts`), the Community post (`community-post.ts`),
+  the connected tab (`connected-tab.ts`) and tab shares (`tab-shares.ts`) were already thin over index-app's and
+  community's kits and stay each product's binding; `room-community.ts` acts on the room itself and stays with it.
+
+#### Automations kit steps
+
+The steps themselves (add a tab, mail, snapshots, sends, the cross-app door) were already
+`@liveworkspace/automations/room`'s; what each room still repeated was the glue round them. It is shared in two
+places, because `@liveworkspace/automations` reaches `@liveworkspace/index-app`, which depends on api-kit: api-kit
+can't import the engine, so what needs the engine's classes lives beside them.
+
+- **`@liveworkspace/api-kit/room/automations/kit-outline`**: `roomItemOutline(stored, url, reads)` builds the outline
+  a run reads (the name, or Untitled; the link; the owner; the tabs; the people; `editedAt` once saved) from the
+  room's stored outline. `outlinePeople` names the team's joined accounts (`Someone` for no name, at most
+  `OUTLINE_PEOPLE_MAX`, 200) and then the owner (`The owner` with no profile) once. `itemTabUrl(itemUrl, tabId)` is
+  the editor's `#t=` pin. Hooks (`OutlineReads`): `team(teamId)` and `ownerName(ownerId)`.
+- **`@liveworkspace/api-kit/room/automations/kit-text`**: `itemText({ tabs, tab, render, max }, tabId?)` is Summarise
+  with AI's text: one tab's render, or every tab under `# <name>` in order, a tab at a time, stopped once `max`
+  (`AI_SUMMARISE_TEXT_MAX`) is held. `pagesWords(rendered)` keeps only the words of a `pages` view (no header, no
+  layouts line, no coordinates note), for livedocuments, liveknowledge and livedesign; livediagram and livehuddle
+  render their `outline` view whole.
+- **`@liveworkspace/automations/room` `room-wiring.ts`** (`src/room/app/`): the room through one structural shape,
+  `AutomationsRoom` (`state` with its SQL, `put` and `waitUntil`; `schemaReady`; `armAlarm`; `tier`; `standing`;
+  `automations`; `collab?`). `newRoomEngine(room, { kinds, kit })`, `newRoomCollabWatch(room, { item?, rows })`
+  (it follows every rule write; the links are `<item>_tabs`, `document_tabs` by default),
+  `newRoomStanding(room, { item?, itemWord, collab? })` (kept under `standingKey(item)`, `documentStanding` by default;
+  `collab` defaults to true, livehuddle alone has no comment watch),
+  `roomDoors(room, { started, ensure })`, `restoreRoomAutomations`, `runRoomAutomations` and
+  `forgetRoomAutomations` (each touches the watch only where the room has one; a room calls them directly). `roomKitShared(room, input)`
+  (`itemId`, `app`, `baseUrl`, `index`, `env`, `telemetry`) is the half of the kit every room binds alike: `sends`,
+  `crossApp`, `ai` with its gateway, `telemetry`, `hookUrl`, `putAway` and `defer`. `crossAppAuthor(id, profile)` names a step's author from
+  another app, `Someone` where the profile can't be read.
+- **`@liveworkspace/automations/room` `version-steps.ts`**, for the rooms whose tabs keep named versions
+  (livedocuments and liveknowledge): `queueVersionEvent(host, kinds, kind, input)` for Version Named and Version
+  Restored, `personWho` and `ruleWho` for who did it, `versionStepRunners(input)` for Name This Version and Restore a
+  Version, and `namedVersionsOf(db, ids)` for the kit's `owns`, 40 ids a query. Hooks: the app's kind names
+  (`VersionKinds`), `namedMax`, `truncateName`, and its version routes (`nameCurrent`, `readDocument`, `readVersion`,
+  `versionName`, `restore`). Agent Made Changes is the platform's `queueAgentChanged` (`host.ts`), which each room's
+  `version-events` re-exports.
+
+Each room's `automations/` keeps its file names and exports, each now a few lines over these: `document-automations`
+(livehuddle `space-automations`, livedesign `design-automations`), `document-kit` (`space-kit`, `design-kit`),
+`kit-outline`, `kit-text`, `cross-app-door`, and in livedocuments and liveknowledge `kit-versions` and
+`version-events`. What stays the product's: its kinds, its stored outline and link,
+its agent view, the template compiler and tab write behind `kit-add-tab`, its accounts and email reads behind
+`kit-mail`, its snapshot door behind `kit-snapshots` (each already one call into the platform's step), the steps and
+events of its own (livehuddle's Suggestion Box and visits, liveknowledge's knowledge, questions and reviews,
+livedesign's components, livediagram's polls), and the schema calls (`hasSchema` and `ensureSchema` in livediagram and livehuddle, `storedSchema` and the content module's
+`ensureSchema` in the rest). Two differences between the copies are kept as each product had them: the kit's
+`itemWord` (livediagram says `canvas` and livedocuments `document`; the rest their kinds' word) and livehuddle's
+standing, which has no comment watch.
+
 ## Behaviour and state
 
 ### How a request reaches a service

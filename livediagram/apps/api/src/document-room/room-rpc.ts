@@ -1,6 +1,6 @@
+import { revokeLinkSessions } from '@liveworkspace/index-app/room/sessions/door';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import {
-  openRoomSockets,
   recordItemEditor,
   type ConnectedTabOutcome,
   type DisconnectedTabOutcome,
@@ -40,7 +40,7 @@ import { writePlanTab, type PlanTabOutcome, type PlanTabWrite } from './plan-dia
 import { documentShares, type ShareAnswer, type ShareMessage } from './tab-shares';
 import { answerDocumentRequest, isDocumentCreate, type RouteIdentity } from './document-route';
 import { communityOf } from './room-community';
-import { closeAllIfTrashed } from './room-sockets';
+import { closeAllIfTrashed } from '@liveworkspace/index-app/room/sessions/sockets';
 import type { AccessLevel } from '@livediagram/api-schema';
 import { getParticipant } from '../liveworkspace/profiles';
 import { SOMEONE, hearsEvent, queueEvent, roleOfLevel } from '@liveworkspace/automations/room';
@@ -275,25 +275,18 @@ export async function exportCopy(
 
 // Share links the index revoked or rescoped: each one's sessions hear it and end now. `rescoped`: they reload
 // into what the link opens now.
-export async function revokeCodes(
+export function revokeCodes(
   room: DocumentRoom,
   documentId: string,
   codes: string[],
   reason: 'revoked' | 'rescoped',
 ): Promise<number> {
   room.bindDocument(documentId);
-  let closed = 0;
-  for (const code of codes) {
-    // Noted first, so a socket whose join is still on its way is turned away as it lands.
-    room.linkChanges.note(code);
-    const op = { kind: reason === 'rescoped' ? 'share-rescoped' : 'share-revoked', code };
-    const before = openRoomSockets(room.state.getWebSockets()).length;
-    room.broadcastSystemOp(op);
-    room.closeSessionsOfChangedLink(op);
-    await room.clearAgentsFor(op);
-    closed += before - openRoomSockets(room.state.getWebSockets()).length;
-  }
-  return closed;
+  return revokeLinkSessions(room, codes, reason, {
+    broadcastSystemOp: (op) => room.broadcastSystemOp(op),
+    closeSessionsOfChangedLink: (op) => room.closeSessionsOfChangedLink(op),
+    clearAgentsFor: (op) => room.clearAgentsFor(op),
+  });
 }
 
 // The canvas went to the Trash at the index (its standing door, internal-items.ts), wherever it was trashed: the

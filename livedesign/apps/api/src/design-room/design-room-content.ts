@@ -28,9 +28,9 @@ import {
   type CommunityPost,
 } from './community-post';
 import { drainOutbox } from './design-outbox';
-import { forgetAutomations, restoreAutomations } from './automations/design-automations';
+import { forgetRoomAutomations, restoreRoomAutomations } from '@liveworkspace/automations/room';
 import type { DesignRoom } from './design-room';
-import { closeSockets } from './design-room-sockets';
+import { closeSockets } from '@liveworkspace/index-app/room/sessions/sockets';
 
 // The design's own daily upkeep: unnamed photo blobs go, old changesets go.
 export const MAINTENANCE_EVERY_MS = 24 * 60 * 60 * 1000;
@@ -56,7 +56,7 @@ export function restoreContentState(room: DesignRoom, maintenanceAt: number | un
     .toArray()[0];
   room.communityAt = post ? post.checked_at + COMMUNITY_CHECK_MS : null;
   // The design's rules: what they hear, and what waits to run (automations/design-automations.ts).
-  restoreAutomations(room, Date.now());
+  restoreRoomAutomations(room, Date.now());
 }
 
 // The schema on first use (design-schema.ts), and the design's row once its id is known, so the content's
@@ -262,6 +262,6 @@ export async function purge(room: DesignRoom, designId?: string): Promise<void> 
   room.maintenanceAt = null;
   room.communityAt = null;
   // Its rules went with its SQLite: nothing is heard and nothing of theirs wakes it.
-  forgetAutomations(room);
+  forgetRoomAutomations(room);
   console.info('[room] purged');
 }

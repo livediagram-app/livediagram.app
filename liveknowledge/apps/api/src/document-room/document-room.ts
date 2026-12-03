@@ -80,14 +80,15 @@ import {
   anonymise,
   receiveShares,
 } from './document-room-doors';
-import { nextGrantDue, checkGrants, renewGrant, acceptSession } from './document-room-grants';
+import { renewGrant, acceptSession } from './document-room-grants';
+import { broadcastSystemOp, restoreOrder } from '@liveworkspace/index-app/room/sessions/order';
+import { checkGrants, nextGrantDue } from '@liveworkspace/index-app/room/sessions/grants';
 import {
-  ORDER_STATE_KEY,
-  sendToPresence,
-  broadcast,
-  broadcastSystemOp,
+  broadcastFramed,
   closeAllReverted,
-} from './document-room-sockets';
+  sendToPresenceFramed,
+} from '@liveworkspace/index-app/room/sessions/sockets';
+import { frameRules } from './document-room-sockets';
 import { webSocketMessage } from './document-room-frames';
 import type { KnowledgeSourceChange, SourceChange } from '@liveworkspace/index-client';
 import {
@@ -96,7 +97,11 @@ import {
   roomParticipantWrites,
   roomInternal,
 } from './document-room-wiring';
-import { dropSession, roomPeople, broadcastPresence } from './document-room-presence';
+import {
+  broadcastPresence,
+  dropSession,
+  roomPeople,
+} from '@liveworkspace/index-app/room/sessions/presence';
 import type { ItemStanding } from '@liveworkspace/index-client';
 import {
   incomingItemHook,
@@ -108,13 +113,13 @@ import {
   type ItemStandingKeeper,
   type StandingGrant,
 } from '@liveworkspace/automations/room';
+import { runRoomAutomations } from '@liveworkspace/automations/room';
 import {
   automationDoors,
   newCollabWatch,
   newDocumentAutomations,
   watchReviewRules,
   newStanding,
-  runDocumentAutomations,
 } from './automations/document-automations';
 import { RoomKnowledge } from '../knowledge/room-knowledge';
 import { CONFLICT_CHECK_DELAY_MS, oweConflictChecks } from '../knowledge/conflict-check';
@@ -369,7 +374,7 @@ export class DocumentRoom extends DurableObject<Env> {
           KNOWLEDGE_DB: quiet,
           DOCUMENT_ROOM: localNamespace(this, env.DOCUMENT_ROOM),
           ROOM_PEOPLE: () => roomPeople(this),
-          SNAPSHOT_REVERTED: () => closeAllReverted(this),
+          SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
           REVIEW_PERIOD_CHANGED: oweReviewCheck,
           WATCH_OWED: oweWatch,
           SOURCES_OWED: (key: string, dueAt: number) => oweSources(this, key, dueAt),
@@ -404,14 +409,7 @@ export class DocumentRoom extends DurableObject<Env> {
     // the constructor, so without this gate a socket could be handed the
     // freshly-minted field values above and defeat the whole point.
     void state.blockConcurrencyWhile(async () => {
-      const saved = await state.storage.get<{ epoch: string; seq: number }>(ORDER_STATE_KEY);
-      if (saved) {
-        this.epoch = saved.epoch;
-        this.seq = saved.seq;
-      } else {
-        // First instantiation for this document: adopt the random epoch above.
-        await state.storage.put(ORDER_STATE_KEY, { epoch: this.epoch, seq: this.seq });
-      }
+      await restoreOrder(this);
       for (const r of await this.agents.restore()) agentPresenceLog('expired', r);
       this.standing.restore(await state.storage.get(this.standing.key));
       restoreContentState(this, await state.storage.get<number>(MAINTENANCE_KEY));
@@ -713,11 +711,11 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   sendToPresence(presenceId: string, payload: ServerMessage, except?: WebSocket): void {
-    sendToPresence(this, presenceId, payload, except);
+    sendToPresenceFramed(this, frameRules(this), presenceId, payload, except);
   }
 
   broadcast(payload: ServerMessage, except?: WebSocket): void {
-    broadcast(this, payload, except);
+    broadcastFramed(this, frameRules(this), payload, except);
   }
 
   purge(documentId?: string): Promise<void> {
@@ -779,7 +777,7 @@ export class DocumentRoom extends DurableObject<Env> {
       await this.knowledge.turn(now);
     // The knowledgebase's rules, after the drain and the knowledge turn that may have queued their triggers. Never
     // throws.
-    await runDocumentAutomations(this, Date.now());
+    await runRoomAutomations(this, Date.now());
     this.armAlarm();
   }
 

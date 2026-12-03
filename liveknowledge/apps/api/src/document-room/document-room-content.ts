@@ -29,9 +29,9 @@ import {
   type CommunityPost,
 } from './community-post';
 import { drainOutbox } from './document-outbox';
-import { forgetAutomations, restoreAutomations } from './automations/document-automations';
+import { forgetRoomAutomations, restoreRoomAutomations } from '@liveworkspace/automations/room';
 import type { DocumentRoom } from './document-room';
-import { closeSockets } from './document-room-sockets';
+import { closeSockets } from '@liveworkspace/index-app/room/sessions/sockets';
 import { pruneKnowledge } from '../knowledge/room-knowledge';
 import { dropStaleDrafts } from './draft-upkeep';
 import { settleItemCounts } from './item-counts';
@@ -62,7 +62,7 @@ export function restoreContentState(room: DocumentRoom, maintenanceAt: number | 
     .toArray()[0];
   room.communityAt = post ? post.checked_at + COMMUNITY_CHECK_MS : null;
   // The knowledgebase's rules: what they hear, and what waits to run (automations/document-automations.ts).
-  restoreAutomations(room, Date.now());
+  restoreRoomAutomations(room, Date.now());
   // Pages still queued for the index, and work the alarm owes (knowledge/room-knowledge.ts).
   room.knowledge.restore(Date.now(), knowledgeWorkDueAt(sql));
 }
@@ -283,6 +283,6 @@ export async function purge(room: DocumentRoom, documentId?: string): Promise<vo
   room.maintenanceAt = null;
   room.communityAt = null;
   // Its rules went with its SQLite: nothing is heard and nothing of theirs wakes it.
-  forgetAutomations(room);
+  forgetRoomAutomations(room);
   console.info('[room] purged');
 }

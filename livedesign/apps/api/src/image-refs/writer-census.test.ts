@@ -13,7 +13,11 @@ import { describe, expect, it } from 'vitest';
 const APPS = fileURLToPath(new URL('../../../', import.meta.url).href);
 // The shared tab store's reads and writes (@liveworkspace/index-app), which db/tabs.ts binds.
 const SHARED = fileURLToPath(new URL('../../../../../packages/', import.meta.url).href);
-const SHARED_TAB_STORE = ['index-app/src/item-tab-reads.ts', 'index-app/src/item-tab-writes.ts'];
+const SHARED_TAB_STORE = [
+  'index-app/src/item-tab-reads.ts',
+  'index-app/src/item-tab-writes.ts',
+  'index-app/src/room/storage/anonymise.ts',
+];
 
 const WRITES_TABS =
   /\b(?:INSERT(?:\s+OR\s+\w+)?\s+INTO|UPDATE|DELETE\s+FROM|REPLACE\s+INTO|DROP\s+TABLE)\s+tabs\b/gi;
@@ -29,8 +33,9 @@ const KNOWN_WRITERS: Record<string, number> = {
   'index-app/src/item-tab-reads.ts': 1,
   // importDesignCopy: the copy's tabs, with their references from the copied bodies.
   'api/src/design-room/design-content.ts': 1,
-  // anonymiseDesign: rewrites a closed account's name in comments, never an image.
-  'api/src/design-room/design-anonymise.ts': 1,
+  // The rooms' shared anonymise (index-app room/storage/anonymise.ts): a closed account's name off the comments in a
+  // body; it changes no image id, so the body's references stay as they were.
+  'index-app/src/room/storage/anonymise.ts': 1,
   // A shared tab's copies (docs/specs/006-design/tab-design-many-to-many.md): @liveworkspace/index-app takes one in
   // through tabWriteStatements (the app's insertTab), and a later body from another holder replaces the data in the
   // same batch as this file's bodyTaken, which stamps the element count and replaces its references.

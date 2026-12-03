@@ -99,28 +99,31 @@ import {
 import { community, communityListing, communityPostTitle } from './room-community';
 import { renewGrant, roomFetch } from './room-grants';
 import {
-  broadcast,
+  broadcastFramed,
   closeAllReverted,
   closeSessionsOfChangedLink,
   closeSockets,
   frameFor,
+  sendToPresenceFramed,
+} from '@liveworkspace/index-app/room/sessions/sockets';
+import {
+  FRAME_RULES,
   relaySessionOf,
-  sendToPresence,
   acceptSession as acceptRoomSession,
   turnAwayIfFull,
   type SessionArgs,
 } from './room-sockets';
 import { alarm, armAlarm, purge } from './room-lifecycle';
 import { roomMessage } from './room-message';
-import { sequenceMutation } from './room-order';
+import { broadcastSystemOp, sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
+import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
 import { callSessions, storedTabRev } from './room-call-sessions';
 import {
   broadcastPresence,
   clearAgentsFor,
-  dropSession,
-  noteMultiplayer,
   roomPeople,
-} from './room-roster';
+} from '@liveworkspace/index-app/room/sessions/presence';
+import { dropSession, noteMultiplayer } from './room-roster';
 import { LinkChanges } from '@liveworkspace/api-kit/room-link-changes';
 import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 
@@ -342,7 +345,7 @@ export class DocumentRoom extends DurableObject<Env> {
   readonly presenceRelay = new PresenceRelay<WebSocket, AvatarRelaySession>({
     sockets: () => this.state.getWebSockets(),
     sessionOf: (ws) => relaySessionOf(this.readSession(ws)),
-    frameFor: (ws, payload, serialized) => frameFor(this, ws, payload, serialized),
+    frameFor: (ws, payload, serialized) => frameFor(this, FRAME_RULES, ws, payload, serialized),
     send: (ws, frame) => {
       try {
         ws.send(frame);
@@ -375,7 +378,7 @@ export class DocumentRoom extends DurableObject<Env> {
           AUTOMATIONS: this.automations,
           DOCUMENT_ROOM: localNamespace(this, env.DOCUMENT_ROOM),
           ROOM_PEOPLE: () => roomPeople(this),
-          SNAPSHOT_REVERTED: () => closeAllReverted(this),
+          SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
         }
       : undefined;
     this.tier = newRoomTier(this);
@@ -667,11 +670,11 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   sendToPresence(presenceId: string, payload: ServerMessage, except?: WebSocket): void {
-    sendToPresence(this, presenceId, payload, except);
+    sendToPresenceFramed(this, FRAME_RULES, presenceId, payload, except);
   }
 
   broadcast(payload: ServerMessage, except?: WebSocket): void {
-    broadcast(this, payload, except);
+    broadcastFramed(this, FRAME_RULES, payload, except);
   }
 
   closeSessionsOfChangedLink(op: unknown): void {
@@ -692,9 +695,7 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   broadcastSystemOp(op: unknown): void {
-    // System ops broadcast to ALL peers: the originator is the worker itself,
-    // not any connected session, so nobody is excluded.
-    this.broadcast({ kind: 'op', from: 'system', op });
+    broadcastSystemOp(this, op);
   }
 
   // One step on the tab write queue (blueprint SR2), after every step before it. A failed step must not wedge
@@ -713,11 +714,7 @@ export class DocumentRoom extends DurableObject<Env> {
 
   /** Deliver one frame to one socket. */
   sendTo(ws: WebSocket, payload: ServerMessage): void {
-    try {
-      ws.send(JSON.stringify(payload));
-    } catch {
-      this.opRates.delete(ws);
-    }
+    sendTo(this, ws, payload);
   }
 
   armAlarm(): void {

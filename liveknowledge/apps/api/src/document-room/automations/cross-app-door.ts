@@ -11,7 +11,7 @@ import type {
   AutomationTargetDescription,
   KbPageStep,
 } from '@liveworkspace/index-client';
-import { SOMEONE, takeCrossAppStep } from '@liveworkspace/automations/room';
+import { crossAppAuthor, takeCrossAppStep } from '@liveworkspace/automations/room';
 import { getParticipant } from '../../person/profiles';
 import type { DocumentEnv } from '../../types';
 import { readDocumentOutline } from '../document-content';
@@ -108,12 +108,7 @@ export async function itemAutomationStep(
   room.bindDocument(documentId);
   if (!room.storedSchema()) return { ok: false, code: 'no_access', reason: '' };
   const env = room.requireEnv();
-  const person = await getParticipant(env, call.author).catch(() => null);
-  const author = {
-    id: call.author,
-    name: person?.name || SOMEONE.name,
-    color: person?.color || SOMEONE.color,
-  };
+  const author = await crossAppAuthor(call.author, (id) => getParticipant(env, id));
   const identity = automationIdentity(call.author, grant, {
     rule: call.rule.name,
     from: call.from.title,

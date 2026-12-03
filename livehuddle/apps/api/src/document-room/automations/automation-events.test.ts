@@ -8,7 +8,7 @@ import {
   roomWorld,
   type RoomWorld,
 } from './test-automation-world';
-import { STANDING_KEY } from './space-automations';
+import { standingKey } from '@liveworkspace/automations/room';
 
 // Each moment a Space's rules hear, queued where it happens (docs/specs/013-workspace/automations.md; blueprint
 // automations.md "Event call sites"), in the Space's real room: who made it, what it carries, and that nothing at all
@@ -358,7 +358,7 @@ describe('a Space put away', () => {
     const w = await started();
     await w.room.takeGrantStanding({ iat: 1, trashed: true });
     expect(w.room.standing.putAway).toBe(false);
-    expect(await w.room.state.storage.get(STANDING_KEY)).toBeUndefined();
+    expect(await w.room.state.storage.get(standingKey())).toBeUndefined();
   });
 });
 

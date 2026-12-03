@@ -69,7 +69,8 @@
     "./unfurl": "./src/unfurl.ts",
     "./unfurl-fetch": "./src/unfurl-fetch.ts",
     "./snapshot-image-refs": "./src/snapshot-image-refs.ts",
-    "./version-image-refs": "./src/version-image-refs.ts"
+    "./version-image-refs": "./src/version-image-refs.ts",
+    "./room/automations/*": "./src/room/automations/*.ts"
   },
   "scripts": {
     "lint": "oxlint",

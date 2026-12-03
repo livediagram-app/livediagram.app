@@ -1,66 +1,38 @@
 // What the room's constructor (design-room.ts) wires up: the env's DESIGN_ROOM answering this object's own id,
 // the design's owner and team kept from its grants, a Participant's writes, and the surface the internal endpoints act
 // on. Each takes the room.
-import { createItemHeadSync, type ItemHeadSync } from '@liveworkspace/index-app';
+import type { ItemHeadSync } from '@liveworkspace/index-app';
+import { sqlItemHeadSync } from '@liveworkspace/index-app/room/sessions/head';
 import { RoomParticipantWrites } from '../room-participant';
 import { type InternalRoom } from '../room-internal';
 import type { DesignRoom } from './design-room';
 import { ensureSchema, noteWrite } from './design-room-content';
+import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
 import {
-  closeSessionsOfChangedLink,
-  closeSessionsForAccessChange,
+  clearAgentsFor,
+  handleAgentPresence,
+} from '@liveworkspace/index-app/room/sessions/presence';
+import {
   closeAllIfTrashed,
-  sequenceMutation,
+  closeSessionsForAccessChange,
+  closeSessionsOfChangedLink,
   sendTo,
-} from './design-room-sockets';
-import { handleAgentPresence, clearAgentsFor, liveSessions } from './design-room-presence';
+} from '@liveworkspace/index-app/room/sessions/sockets';
+import { DESIGN_TRASHED, liveSessions } from './design-room-presence';
 
-// This env's DESIGN_ROOM, answering this design's own id with this object: the code shared with the worker (a
-// design read's outline, the room relays) then calls straight in rather than through a stub.
-export function localNamespace(
-  room: DesignRoom,
-  real: DurableObjectNamespace<DesignRoom> | undefined,
-): DurableObjectNamespace<DesignRoom> {
-  const ns = (real ?? {}) as DurableObjectNamespace<DesignRoom>;
-  return new Proxy(ns, {
-    get: (target, prop, receiver) => {
-      if (prop === 'get') {
-        return (id: DurableObjectId, opts?: DurableObjectNamespaceGetDurableObjectOptions) =>
-          id.equals(room.state.id) ? room : target.get(id, opts);
-      }
-      const value: unknown = Reflect.get(target, prop, receiver);
-      return typeof value === 'function'
-        ? (value as (...a: unknown[]) => unknown).bind(target)
-        : value;
-    },
-  });
-}
+// This env's DESIGN_ROOM, answering this design's own id with this object (api-kit room/sessions/namespace.ts).
+export { localNamespace } from '@liveworkspace/index-app/room/sessions/namespace';
 
-// The design's owner and team as its own row keeps them (@liveworkspace/index-app item-head.ts).
+// The design's owner and team as its own row keeps them (api-kit room/sessions/head.ts). A new owner or team can
+// open or close a Community post: it asks where it stands now.
 export function roomHead(room: DesignRoom): ItemHeadSync {
-  const state = room.state;
-  return createItemHeadSync({
-    read: async () => {
-      if (room.designId === null) return null;
-      ensureSchema(room);
-      const row = state.storage.sql
-        .exec<{ owner_id: string | null; team_id: string | null }>(
-          'SELECT owner_id, team_id FROM design WHERE id = ? AND created_at > 0',
-          room.designId,
-        )
-        .toArray()[0];
-      return row ? { ownerId: row.owner_id ?? '', teamId: row.team_id ?? null } : null;
-    },
-    write: async (h) => {
-      state.storage.sql.exec(
-        'UPDATE design SET owner_id = ?, team_id = ? WHERE id = ?',
-        h.ownerId,
-        h.teamId,
-        room.designId,
-      );
-      console.info('[room] owner or team taken from the grant', { team: h.teamId !== null });
+  return sqlItemHeadSync({
+    sql: () => room.state.storage.sql,
+    table: 'design',
+    itemId: () => room.designId,
+    ensureSchema: () => ensureSchema(room),
+    taken: () => {
       noteWrite(room);
-      // A new owner or team can open or close a Community post: it asks where it stands now.
       if (room.communityAt !== null) room.communityAt = Date.now();
     },
   });
@@ -82,8 +54,8 @@ export function roomInternal(room: DesignRoom): InternalRoom {
   return {
     broadcastSystemOp: (op) => room.broadcastSystemOp(op),
     closeSessionsOfChangedLink: (op) => closeSessionsOfChangedLink(room, op),
-    closeAllIfTrashed: (op) => closeAllIfTrashed(room, op),
-    clearAgentsFor: (op) => clearAgentsFor(room, op),
+    closeAllIfTrashed: (op) => closeAllIfTrashed(room, op, DESIGN_TRASHED),
+    clearAgentsFor: (op) => clearAgentsFor(room, op, DESIGN_TRASHED.kind),
     closeSessionsForAccessChange: (close) => closeSessionsForAccessChange(room, close),
     purge: () => room.purge(),
     handleAgentPresence: (req, u) => handleAgentPresence(room, req, u),
