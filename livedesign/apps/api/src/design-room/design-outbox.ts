@@ -118,7 +118,7 @@ export function drainOutbox(
       },
     },
     imagesKind: 'media',
-    // Its schema keeps no `parked_at`: a parked key stays parked.
-    tendParked: false,
+    // Parked keys bounded and let back in (`parked_at`, schema V23).
+    tendParked: true,
   });
 }

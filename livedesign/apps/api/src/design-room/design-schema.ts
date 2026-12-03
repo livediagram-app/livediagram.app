@@ -14,6 +14,7 @@ import { COMMUNITY_POST_TABLE } from '@liveworkspace/community/app';
 import {
   TAB_CONNECTION_SCHEMA,
   migrationSchema,
+  outboxParkingStep,
   outboxRetrySchema,
   tabFolderColourStep,
   tabSharesSchema,
@@ -367,6 +368,11 @@ const V21 =
 // snapshot.
 const V22 = snapshotRecordSchema(SNAPSHOT_PHOTO_BLOBS_TABLE);
 
+// The outbox's parked keys bounded and let back in (@liveworkspace/index-app outbox-parked.ts;
+// liveworkspace/docs/specs/004-index/one-explorer-contracts.md "When a push fails"), as every other room has them:
+// `parked_at` and the `(attempts, retry_at)` index. Asks before its ALTER, so it is safe on any room.
+const V23 = (exec: Exec) => outboxParkingStep(exec);
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -382,6 +388,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V20,
   V21,
   V22,
+  V23,
 ];
 
 export const DESIGN_SCHEMA_VERSION = STEPS.length;
