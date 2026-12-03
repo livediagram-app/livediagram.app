@@ -3,8 +3,14 @@
 // index's grant on the canvas (routes/document-grant.ts), runs the cross-cutting gates (rate limits, read-only
 // tokens, workbench confinement, body caps), then hands the request and that identity to the canvas's room
 // (`route` RPC). The room rebuilds the RouteContext and runs the handlers against its own SQLite; every access
-// check (gateRead / gateEdit / gateParticipate) reads the grant.
+// check (gateRead / gateEdit / gateParticipate) reads the grant. The route's
+// plumbing is every room's (@liveworkspace/api-kit room/storage/route.ts).
 
+import {
+  isItemCreate,
+  roomRouteContext,
+  roomRouteIdentity,
+} from '@liveworkspace/api-kit/room/storage/route';
 import type { TeamClaim } from '@liveworkspace/auth-client';
 import type { DocumentRouteContext, RouteContext, WorkbenchContext } from '../routes/context';
 import { handleDocumentRequest } from '../routes/documents';
@@ -27,26 +33,13 @@ export type RouteIdentity = {
   grant: ItemGrant | null;
 };
 
-export function identityOf(ctx: RouteContext): RouteIdentity {
-  return {
-    accountUserId: ctx.accountUserId,
-    verifiedUserId: ctx.verifiedUserId,
-    accountEmail: ctx.accountEmail,
-    owner: ctx.resolveOwner(),
-    token: ctx.token ?? null,
-    workbench: ctx.workbench ?? null,
-    bearer: ctx.bearer ?? null,
-    teams: ctx.teams ?? null,
-    grant: ctx.grant ?? null,
-  };
-}
+export const identityOf = (ctx: RouteContext): RouteIdentity => roomRouteIdentity(ctx);
 
 // A canvas's create (`POST /api/documents`, a re-commit of its own id too) is its making, not an edit: whether making
 // it is a use is the create's `markUsed` (docs/specs/015-api/api.md "Marking a document used"), so the room records no
 // editor for it, which would count a use day for every document of a bulk import.
-export function isDocumentCreate(request: Request): boolean {
-  return request.method === 'POST' && new URL(request.url).pathname === '/api/documents';
-}
+export const isDocumentCreate = (request: Request): boolean =>
+  isItemCreate(request, '/api/documents');
 
 // The room's side: the request answered as the worker would have answered it. `community` is the canvas's
 // Community post's link, as the room holds it (routes/context.ts grantOn).
@@ -57,24 +50,7 @@ export async function answerDocumentRequest(
   waitUntil: (promise: Promise<unknown>) => void,
   community: { code: string; open: boolean } | null = null,
 ): Promise<Response> {
-  const url = new URL(request.url);
-  const ctx: DocumentRouteContext = {
-    request,
-    env,
-    url,
-    segments: url.pathname.replace(/^\//, '').split('/'),
-    accountUserId: identity.accountUserId,
-    verifiedUserId: identity.verifiedUserId,
-    accountEmail: identity.accountEmail,
-    resolveOwner: () => identity.owner,
-    token: identity.token,
-    workbench: identity.workbench,
-    bearer: identity.bearer,
-    teams: identity.teams,
-    grant: identity.grant,
-    community,
-    waitUntil,
-  };
+  const ctx: DocumentRouteContext = roomRouteContext(env, request, identity, waitUntil, community);
   // A throw crosses back to the worker, which logs it and answers 500 as for any route (index.ts). Snapshots answer
   // their own routes and fence a write from before a revert (document-snapshots.ts).
   return serveDocumentSnapshots(ctx, () => handleDocumentRequest(ctx));
