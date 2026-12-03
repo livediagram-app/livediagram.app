@@ -9,7 +9,7 @@ import type {
   AutomationStepDoorCall,
   AutomationTargetDescription,
 } from '@liveworkspace/index-client';
-import { SOMEONE, takeCrossAppStep, takeDocTab } from '@liveworkspace/automations/room';
+import { crossAppAuthor, takeCrossAppStep, takeDocTab } from '@liveworkspace/automations/room';
 import { getParticipant } from '../../person/profiles';
 import type { DocumentRoom } from '../document-room';
 import { addTemplateTab } from './kit-add-tab';
@@ -23,12 +23,7 @@ export async function itemAutomationStep(
   room.bindDocument(documentId);
   if (!room.storedSchema()) return { ok: false, code: 'no_access', reason: '' };
   const env = room.requireEnv();
-  const person = await getParticipant(env, call.author).catch(() => null);
-  const author = {
-    id: call.author,
-    name: person?.name || SOMEONE.name,
-    color: person?.color || SOMEONE.color,
-  };
+  const author = await crossAppAuthor(call.author, (id) => getParticipant(env, id));
   return takeCrossAppStep(
     env,
     call,

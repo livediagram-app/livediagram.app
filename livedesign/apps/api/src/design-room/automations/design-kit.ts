@@ -1,19 +1,14 @@
 // What the design's room hands the item engine (blueprint automations.md "The kit";
 // liveworkspace/docs/specs/018-automations/blueprints/item-engine.md "The kit"): livedesign's kinds, how a run reads
-// the design, and how the shared steps reach its snapshots, tabs, email, connections and AI. Each binding is its own
+// the design, and how the shared steps reach its snapshots, tabs, email and text;
+// the index, AI and the room's own parts are the platform's (roomKitShared). Each binding is its own
 // module beside this one. Null while the room holds no design (no env, no id), so the engine has nothing to run with.
 import {
   AUTOMATIONS_TELEMETRY_CATEGORY,
   COMPONENT_REF,
   KINDS,
 } from '@livedesign/design/automations';
-import {
-  aiClient,
-  itemHookUrl,
-  kitCrossApp,
-  kitSends,
-  type ItemRoomKit,
-} from '@liveworkspace/automations/room';
+import { roomKitShared, type ItemRoomKit } from '@liveworkspace/automations/room';
 import { readComponentsById } from '../../db/components';
 import { appBaseUrl } from '../../email/client';
 import { indexAppClient } from '../../index-service';
@@ -47,17 +42,17 @@ export function designKit(room: DesignRoom): ItemRoomKit | null {
     text: (tabId) => designText(env, designId, tabId),
     addTab: (template, name) => addTemplateTab(room, env, designId, template, name),
     mail: kitMail(env, designId),
-    sends: kitSends(indexAppClient(env)),
-    // Steps in other apps (liveworkspace automations.md "Steps in other apps"): through the index, as the author.
-    crossApp: { client: kitCrossApp(indexAppClient(env)), app: 'livedesign' },
-    ai: { client: aiClient(env), ...(env.AI_GATEWAY ? { gateway: env.AI_GATEWAY } : {}) },
     // livedesign has no step of its own: Add a Tab from a Template is the shared step (`addTab` above).
     run: {},
     owns: async (field, ids) =>
       field === COMPONENT_REF.field ? heldComponents(env, ids) : new Set(ids),
-    telemetry: (events) => reportServerEvents(env, events),
-    hookUrl: (ruleId) => itemHookUrl(appBaseUrl(env), designId, ruleId),
-    putAway: () => room.standing.putAway,
-    defer: (promise) => room.state.waitUntil(promise),
+    ...roomKitShared(room, {
+      itemId: designId,
+      app: 'livedesign',
+      baseUrl: appBaseUrl(env),
+      index: indexAppClient(env),
+      env,
+      telemetry: (events) => reportServerEvents(env, events),
+    }),
   };
 }

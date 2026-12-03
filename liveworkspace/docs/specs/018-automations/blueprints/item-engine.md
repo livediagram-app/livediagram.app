@@ -462,9 +462,14 @@ actions, values })` in the app's model package, which the editor and the api sha
    `schedule.wakeAt` and `collab.at` to the alarm's due list, `collab.baseline(now)` before the outbox drain and
    `runItemAutomations` after; forget them on purge. RPCs `incomingHook`, `emailOptOut`, `takeStanding`,
    `accessRequested`, and `joined` with the level, each a line over `room/app` (`incomingItemHook`, `itemEmailOptOut`).
+   A product room builds and drives them through `room-wiring.ts` (`newRoomEngine`, `newRoomCollabWatch`,
+   `newRoomStanding`, `roomDoors`, `restoreRoomAutomations`, `runRoomAutomations`, `forgetRoomAutomations`), which
+   reads the room as the structural `AutomationsRoom`.
 4. **The kit.** `outline`, `text` and `run` (its own steps) are the app's; `snapshots` (`kitSnapshots`), `mail`
    (`kitMail` over its email look), `sends` (`kitSends`), `addTab` (`addTemplateTab` over its template compiler) and
-   `hookUrl` (`itemHookUrl`) are one call each. `owns` only with own references.
+   `hookUrl` (`itemHookUrl`) are one call each, and `roomKitShared` binds `sends`, `crossApp`, `ai`, `telemetry`,
+   `hookUrl`, `putAway` and `defer` in one. A room's `outline` and `text` sit on api-kit's `room/automations`
+   (`roomItemOutline`, `itemText`). `owns` only with own references.
 5. **Call sites.** `hearsEvent` / `queueEvent` for Snapshot Taken (the snapshots route's 201), Someone Joined,
    Access Requested and its own triggers; `asTabWriter` round a save that makes a tab and a tab delete;
    `silently` round a person's revert; `kept: () => keptSnapshots(env)` on the snapshots door; in the outbox,

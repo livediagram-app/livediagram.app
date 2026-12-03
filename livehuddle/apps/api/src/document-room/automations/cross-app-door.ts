@@ -21,7 +21,7 @@ import type {
   SpacePostStep,
 } from '@liveworkspace/index-client';
 import type { AutomationPerson } from '@liveworkspace/automations';
-import { SOMEONE, takeCrossAppStep } from '@liveworkspace/automations/room';
+import { crossAppAuthor, takeCrossAppStep } from '@liveworkspace/automations/room';
 import { readStoredTab } from '../../changesets/stored-tab';
 import { writeChangeset } from '../../changesets/write';
 import { getParticipant } from '../../liveworkspace/profiles';
@@ -120,12 +120,7 @@ export async function itemAutomationStep(
   room.bindDocument(documentId);
   if (!room.hasSchema()) return { ok: false, code: 'no_access', reason: '' };
   const env = room.requireEnv();
-  const person = await getParticipant(env, call.author).catch(() => null);
-  const author = {
-    id: call.author,
-    name: person?.name || SOMEONE.name,
-    color: person?.color || SOMEONE.color,
-  };
+  const author = await crossAppAuthor(call.author, (id) => getParticipant(env, id));
   return takeCrossAppStep(
     env,
     call,
