@@ -16,3 +16,4 @@ export * from './app-routes';
 export * from './openapi';
 export * from './email';
 export * from './room-tier';
+export * from './room-wiring';
