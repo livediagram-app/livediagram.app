@@ -4,13 +4,13 @@
 // tokens, body caps), then hands the request and that identity to the canvas's room
 // (`route` RPC). The room rebuilds the RouteContext and runs the handlers against its own SQLite; every access
 // check (gateRead / gateEdit / gateParticipate) reads the grant. The route's
-// plumbing is every room's (@liveworkspace/api-kit room/storage/route.ts).
+// plumbing is every room's (@liveworkspace/index-app room/storage/route.ts).
 
 import {
   isItemCreate,
   roomRouteContext,
   roomRouteIdentity,
-} from '@liveworkspace/api-kit/room/storage/route';
+} from '@liveworkspace/index-app/room/storage/route';
 import type { TeamClaim } from '@liveworkspace/auth-client';
 import type { DocumentRouteContext, RouteContext } from '../routes/context';
 import { handleDocumentRequest } from '../routes/documents';

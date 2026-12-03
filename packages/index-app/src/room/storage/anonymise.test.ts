@@ -1,28 +1,30 @@
 import { describe, expect, it, vi } from 'vitest';
-import {
-  anonymiseRoom,
-  anonymiseTabVersions,
-  tabVersionAuthorsWrite,
-  type AnonymiseKit,
-} from './anonymise';
+import { anonymiseRoom, anonymiseTabVersions } from './anonymise';
 import { ROOM_TABLES, roomTestDb } from './test-db';
 
-// The kit as @liveworkspace/index-app's rules shape it, cut down: an id in a text is replaced wherever it appears.
-const replaceAll = (text: string, needles: readonly string[], to: string) => {
-  let value = text;
-  for (const n of needles) value = value.split(n).join(to);
-  return { value, changed: value !== text };
-};
-const kit = (clear = vi.fn(async () => 2)): AnonymiseKit => ({
-  ANONYMISED_PERSON: 'anon',
-  ANONYMISED_NAME: 'Deleted account',
-  closedPersonIds: (personId, guestIds = []) => [personId, ...guestIds],
-  anonymiseJsonText: (text, ids) => replaceAll(text, typeof ids === 'string' ? [ids] : ids, 'anon'),
-  anonymiseReactionsText: (text, persons) => replaceAll(text, persons, 'gone'),
-  isAnySql: (column, param = '?') => `${column} IN (SELECT value FROM json_each(${param}))`,
-  mentionsAnySql: (column, param = '?') =>
-    `EXISTS (SELECT 1 FROM json_each(${param}) WHERE instr(${column}, value) > 0)`,
-  clearSnapshotAuthors: clear,
+// @liveworkspace/index-app's rules, cut down: an id in a text is replaced wherever it appears.
+vi.mock('../../anonymise', () => {
+  const replaceAll = (text: string, needles: readonly string[], to: string) => {
+    let value = text;
+    for (const n of needles) value = value.split(n).join(to);
+    return { value, changed: value !== text };
+  };
+  return {
+    ANONYMISED_PERSON: 'anon',
+    ANONYMISED_NAME: 'Deleted account',
+    closedPersonIds: (personId: string, guestIds: readonly string[] = []) => [
+      personId,
+      ...guestIds,
+    ],
+    anonymiseJsonText: (text: string, ids: string | readonly string[]) =>
+      replaceAll(text, typeof ids === 'string' ? [ids] : ids, 'anon'),
+    anonymiseReactionsText: (text: string, persons: readonly string[]) =>
+      replaceAll(text, persons, 'gone'),
+    isAnySql: (column: string, param = '?') =>
+      `${column} IN (SELECT value FROM json_each(${param}))`,
+    mentionsAnySql: (column: string, param = '?') =>
+      `EXISTS (SELECT 1 FROM json_each(${param}) WHERE instr(${column}, value) > 0)`,
+  };
 });
 
 const SCHEMA = `${ROOM_TABLES}
@@ -47,7 +49,6 @@ function open() {
   );
   return { db, raw };
 }
-const shape = { itemTable: 'document', linkTable: 'document_tabs', itemColumn: 'document_id' };
 
 describe('anonymiseRoom', () => {
   it('takes every id they had off the tabs, changesets, owner, email claims and snapshots, once', async () => {
@@ -55,8 +56,7 @@ describe('anonymiseRoom', () => {
     const clear = vi.fn(async () => 2);
     const changed = await anonymiseRoom({
       db,
-      kit: kit(clear),
-      shape,
+      clearSnapshotAuthors: clear,
       itemId: 'doc',
       personId: 'user_a',
       guestIds: ['guest_g'],
@@ -83,15 +83,14 @@ describe('anonymiseRoom', () => {
     expect(
       await anonymiseRoom({
         db,
-        kit: kit(vi.fn(async () => 0)),
-        shape,
+        clearSnapshotAuthors: vi.fn(async () => 0),
         itemId: 'doc',
         personId: 'user_a',
       }),
     ).toBe(0);
   });
 
-  it("adds the product's own rows to the batch and runs its after step last", async () => {
+  it("adds the product's own rows to the batch, and the versions' authors and bodies, then its own versions last", async () => {
     const { db, raw } = open();
     const order: string[] = [];
     const clear = vi.fn(async () => {
@@ -100,35 +99,33 @@ describe('anonymiseRoom', () => {
     });
     const changed = await anonymiseRoom({
       db,
-      kit: kit(clear),
-      shape,
+      clearSnapshotAuthors: clear,
       itemId: 'doc',
       personId: 'user_a',
       writes: async (ctx) => {
         expect(JSON.parse(ctx.needles)).toEqual(['user_a', ctx.persons[0]]);
         expect(ctx.rewrite('{"x":1}')).toBeNull();
-        return [tabVersionAuthorsWrite(db, ctx)];
+        return [];
       },
-      after: async (ctx) => {
-        order.push('after');
-        return anonymiseTabVersions(db, ctx);
+      versions: async () => {
+        order.push('versions');
+        return 1;
       },
     });
-    expect(order).toEqual(['snapshots', 'after']);
+    expect(order).toEqual(['snapshots', 'versions']);
     expect(
       raw.prepare('SELECT id, data, bytes, author_id FROM tab_versions ORDER BY id').all(),
     ).toEqual([
       { id: 'v1', data: '{"by":"anon"}', bytes: 13, author_id: 'anon' },
       { id: 'v2', data: '{"by":"x"}', bytes: 10, author_id: 'user_b' },
     ]);
-    // A tab, the owner, a claim, a version's author, and a version's body.
-    expect(changed).toBe(5);
+    // A tab, the owner, a claim, a version's author, a version's body, and the product's own one.
+    expect(changed).toBe(6);
   });
 
   it('answers no version rows when no version names them', async () => {
     const { db } = open();
     const ctx = {
-      kit: kit(),
       ids: ['nobody'],
       persons: [],
       idList: '["nobody"]',

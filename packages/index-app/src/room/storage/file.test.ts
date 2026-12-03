@@ -1,5 +1,8 @@
+import { MAX_TAB_BYTES } from '@liveworkspace/api-schema/tab-size';
 import { describe, expect, it, vi } from 'vitest';
 import { copiedRulesOf, envelopeTabOfRow, exportRoomFile, readFileTabs } from './file';
+
+const CONNECTION = { id: 'cn_abcdefghijklmnop', app: 'liveplanner', itemId: 'p1' };
 
 const row = (over: Record<string, unknown> = {}) => ({
   id: 't1',
@@ -12,7 +15,7 @@ const row = (over: Record<string, unknown> = {}) => ({
 });
 
 describe('envelopeTabOfRow', () => {
-  const opts = { migrate: (body: object) => body, folderColour: true, connection: () => null };
+  const opts = { migrate: (body: object) => body };
 
   it('carries the body with its id and name, the stale folder fields left behind', () => {
     expect(envelopeTabOfRow(row(), opts)).toEqual({
@@ -23,10 +26,10 @@ describe('envelopeTabOfRow', () => {
   });
 
   it("carries the folder and its hue, the elements as the file freezes them, and the tab's connection", () => {
-    const tab = envelopeTabOfRow(row({ folder: 'F', folder_color: 'blue', connection: 'c' }), {
+    const connection = JSON.stringify(CONNECTION);
+    const tab = envelopeTabOfRow(row({ folder: 'F', folder_color: 'blue', connection }), {
       ...opts,
       elements: (elements) => elements.map(() => ({ id: 'frozen' })),
-      connection: (stored) => (stored ? { id: stored } : null),
     });
     expect(tab).toEqual({
       elements: [{ id: 'frozen' }],
@@ -34,7 +37,7 @@ describe('envelopeTabOfRow', () => {
       name: 'One',
       folder: 'F',
       folderColor: 'blue',
-      connection: { id: 'c' },
+      connection: CONNECTION,
     });
   });
 
@@ -87,17 +90,11 @@ describe('exportRoomFile', () => {
 type T = { id: string; name: string; elements: { id: string }[]; rev?: number };
 const isTab = (t: unknown): t is T => typeof t === 'object' && t !== null && 'elements' in t;
 const read = (tabs: object[], over: Record<string, unknown> = {}) =>
-  readFileTabs<{ folder?: unknown; folderColor?: unknown }, T, { id: string }>(tabs, {
+  readFileTabs<{ folder?: unknown; folderColor?: unknown }, T>(tabs, {
     migrate: (incoming) => incoming,
     isValid: isTab,
-    rowFields: ['rev', 'folder', 'folderColor', 'connection'],
-    folderColour: true,
-    maxTabBytes: 200,
-    byteLength: (text) => text.length,
-    refused: vi.fn(),
     name: (name) => name.trim(),
     elementCount: (tab) => tab.elements.length,
-    connection: (incoming) => (incoming as { connection?: { id: string } }).connection,
     ...over,
   });
 
@@ -109,9 +106,10 @@ describe('readFileTabs', () => {
         name: ' A ',
         elements: [{ id: 'e' }],
         rev: 3,
+        documentId: 'd',
         folder: ' F ',
         folderColor: 'blue',
-        connection: { id: 'c' },
+        connection: CONNECTION,
       },
       { id: 'b', name: '', elements: [], folder: '  ', folderColor: 'blue' },
     ]);
@@ -126,7 +124,7 @@ describe('readFileTabs', () => {
           folderColor: 'blue',
           data: '{"elements":[{"id":"e"}]}',
           elementCount: 1,
-          connection: { id: 'c' },
+          connection: CONNECTION,
         },
         {
           id: 'b',
@@ -144,22 +142,37 @@ describe('readFileTabs', () => {
 
   it("stores the elements as the product does, and no hue where the product's tabs have none", () => {
     const answer = read(
-      [{ id: 'a', name: 'A', elements: [{ id: 'e' }], folder: 'F', folderColor: 'pink' }],
-      {
-        elements: () => [],
-        folderColour: false,
-      },
+      [
+        {
+          id: 'a',
+          name: 'A',
+          elements: [{ id: 'e' }],
+          designId: 'd',
+          folder: 'F',
+          folderColor: 'pink',
+        },
+      ],
+      { elements: () => [], folderColour: false, item: 'design' },
     );
-    expect(answer.ok && answer.tabs[0]).toMatchObject({ data: '{"elements":[]}' });
+    // The body keeps the hue it carries there, and leaves the item's id behind.
+    expect(answer.ok && answer.tabs[0]).toMatchObject({
+      data: '{"elements":[],"folderColor":"pink"}',
+    });
     expect(answer.ok && answer.tabs[0]).not.toHaveProperty('folderColor');
   });
 
   it('refuses a malformed tab, and one past the tab cap with its log line', () => {
     expect(read([{ id: 'a' }])).toEqual({ ok: false, failure: 'invalid_file' });
-    const refused = vi.fn();
-    const big = { id: 'a', name: 'A', elements: [{ id: 'x'.repeat(300) }] };
-    expect(read([big], { refused })).toEqual({ ok: false, failure: 'too_large' });
-    expect(refused).toHaveBeenCalledWith('a', expect.any(Number));
+    const refused = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const big = { id: 'a', name: 'A', elements: [{ id: 'x'.repeat(MAX_TAB_BYTES) }] };
+    expect(read([big])).toEqual({ ok: false, failure: 'too_large' });
+    expect(refused).toHaveBeenCalledWith('[tab-size] refused', {
+      write: 'drive-import',
+      tabId: 'a',
+      bytes: expect.any(Number),
+      cap: MAX_TAB_BYTES,
+    });
+    refused.mockRestore();
   });
 });
 

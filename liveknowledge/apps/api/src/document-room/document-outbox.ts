@@ -12,30 +12,21 @@
 // a new id and stays for the next drain. A key whose push fails stays and waits a minute, doubling to an hour; one
 // refused for good, or failed 12 times, is parked (@liveworkspace/index-app outbox.ts), and a drain the index answers
 // in full lets it back in for one more try, at most once a day (outbox-parked.ts). The drain is every room's
-// (@liveworkspace/api-kit room/storage/outbox.ts); this names the document's tables, its Inbox rows and its numbers.
+// (@liveworkspace/index-app room/storage/outbox.ts); this names the document's tables, its Inbox rows and its numbers.
 
 import { collabIndexRowsFromElements, type Element } from '@liveknowledge/document';
 import { isAccountIdShape } from '@liveknowledge/api-schema';
-import {
-  capCollabPush,
-  drainIndexOutbox,
-  dueOutboxRows,
-  editedOf,
-  isEmptyCount,
-  readOutbox,
-  settleOutbox,
-  tendParkedOutbox,
-  type ContentSummary,
-} from '@liveworkspace/index-app';
+import type { ContentSummary } from '@liveworkspace/index-app';
 import type { IndexAppClient, ItemSummary } from '@liveworkspace/index-client';
-import { COMMUNITY_LISTED_QUERY } from '@liveworkspace/community/app';
 import {
   drainRoomOutbox,
   forgetRoomImageRefs,
   readRoomContentSummary,
   roomItemSummary,
+  roomOutbox,
   type RoomDrainResult,
-} from '@liveworkspace/api-kit/room/storage/outbox';
+  type RoomSummaryShape,
+} from '@liveworkspace/index-app/room/storage/outbox';
 import { grantPlacedImages } from '../db/image-grants';
 import {
   documentImageIds,
@@ -47,7 +38,6 @@ import {
 import { documentStatsSql } from '../db/tab-stats';
 import { indexAppClient } from '../index-service';
 import { mediaClient } from '../media';
-import { reportOwnerActivity } from '../person/account-app';
 import type { DocumentEnv } from '../types';
 import { getParticipant } from '../person/profiles';
 import { withNoteQuotes } from './note-row-labels';
@@ -73,35 +63,21 @@ function parseTabBody(data: string): {
   }
 }
 
-// The document's listing summary (@liveworkspace/index-app content-summary.ts), its last save and its owner. An
-// article's writing counts as content beside the elements.
-export async function readContentSummary(
-  env: DocumentEnv,
-  documentId: string,
-): Promise<{ summary: ContentSummary; savedAt: number; ownerId: string | null }> {
-  return readRoomContentSummary(
-    env.DOCUMENT_DB,
-    {
-      itemTable: 'document',
-      linkTable: 'document_tabs',
-      itemColumn: 'document_id',
-      statsSql: documentStatsSql('?1'),
-      communityListedSql: COMMUNITY_LISTED_QUERY,
-      contentWhen: ["EXISTS (SELECT 1 FROM json_each(t.data, '$.articles'))"],
-    },
-    documentId,
-  );
-}
+// The document's Details numbers. An article's writing counts as content beside the elements.
+const SUMMARY: RoomSummaryShape = {
+  statsSql: documentStatsSql('?1'),
+  contentWhen: ["EXISTS (SELECT 1 FROM json_each(t.data, '$.articles'))"],
+};
+
+export const readContentSummary = (env: DocumentEnv, documentId: string) =>
+  readRoomContentSummary(env.DOCUMENT_DB, SUMMARY, documentId);
 
 // The summary as the index keeps it: a document has one mode, Pages.
 export const itemSummaryOf = (summary: ContentSummary): ItemSummary =>
-  roomItemSummary(summary, 'pages', isEmptyCount);
+  roomItemSummary(summary, 'pages');
 
-// Where a person's write to the document is recorded, for History and their Most Used: the room calls
-// @liveworkspace/index-app's recordItemEditor with this after a request that wrote (document-room.ts route()), so the
-// edit is the person's who asked, never a guess from the content. Two plain statements on the room's storage, outside
-// the save's transaction.
-export const DOCUMENT_OUTBOX = { table: 'outbox', itemColumn: 'document_id' } as const;
+// Where a person's write to the document is recorded, for History and their Most Used (recordItemEditor).
+export const DOCUMENT_OUTBOX = roomOutbox();
 
 // A purged document places nothing: the media service is told so, and the images only it placed can be swept.
 export const forgetImageRefs = (
@@ -120,20 +96,10 @@ export function drainOutbox(
   client: IndexAppClient | null = indexAppClient(env),
 ): Promise<RoomDrainResult> {
   return drainRoomOutbox({
+    env,
     db: env.DOCUMENT_DB,
-    outbox: DOCUMENT_OUTBOX,
-    linkTable: 'document_tabs',
     itemId: documentId,
     client,
-    kit: {
-      readOutbox,
-      dueOutboxRows,
-      editedOf,
-      drainIndexOutbox,
-      settleOutbox,
-      tendParkedOutbox,
-      capCollabPush,
-    },
     collab: {
       rows: async (tab, now) => {
         const body = tab ? parseTabBody(tab.data) : { elements: [], owner: null };
@@ -151,19 +117,16 @@ export function drainOutbox(
       watch: env.COLLAB,
       participant: (personId) => getParticipant(env, personId),
     },
-    summary: async () => {
-      const { summary, savedAt, ownerId } = await readContentSummary(env, documentId);
-      // The team folder this knowledgebase reads (search-and-ask.md "Sources"), so the index tells it when an item
-      // in that folder changes (liveworkspace/docs/specs/004-index/knowledge-sources.md "Keeping in step").
-      const { folderId } = await readSourceSettings(env);
-      const item = itemSummaryOf(summary);
-      return {
-        summary: folderId ? { ...item, knowledgeFolder: folderId } : item,
-        updatedAt: savedAt,
-        ownerId,
-      };
+    summary: {
+      ...SUMMARY,
+      // The team folder this knowledgebase reads (search-and-ask.md "Sources"), so the index tells it when an item in
+      // that folder changes (liveworkspace/docs/specs/004-index/knowledge-sources.md "Keeping in step").
+      of: async (summary) => {
+        const { folderId } = await readSourceSettings(env);
+        const item = itemSummaryOf(summary);
+        return folderId ? { ...item, knowledgeFolder: folderId } : item;
+      },
     },
-    onSummary: (ownerId, at) => reportOwnerActivity(env, ownerId, at),
     images: {
       media: mediaClient(env),
       placed: () => documentImageIds(env, documentId),
@@ -182,6 +145,5 @@ export function drainOutbox(
         ];
       },
     },
-    tendParked: true,
   });
 }

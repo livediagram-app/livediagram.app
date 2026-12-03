@@ -3,29 +3,16 @@
 // tabs' order and each tab's element order, with its comments oldest first and each comment's real author id, never
 // redacted: the data export picks out the comments a person wrote by it. Read inside the document's Durable Object,
 // from the same tab read the Drive file makes (document-content.ts readContentTabRows); nothing is written. Every
-// room's export (@liveworkspace/api-kit room/storage/comments.ts).
+// room's export (@liveworkspace/index-app room/storage/comments.ts).
 
-import type { Element } from '@liveknowledge/document';
-import {
-  ANONYMISED_PERSON,
-  type ExportCommentsResult,
-  type ExportThread,
-} from '@liveworkspace/index-app';
+import type { ExportCommentsResult } from '@liveworkspace/index-app';
 import {
   exportRoomComments,
-  exportThreadsOfElements,
   exportedComment,
-} from '@liveworkspace/api-kit/room/storage/comments';
+} from '@liveworkspace/index-app/room/storage/comments';
 import type { DocumentEnv } from '../types';
 import { readContentTabRows, readDocumentHead } from './document-content';
 import { readAllPageThreads } from '../knowledge/page-threads';
-
-// One tab's threads in the shared shape.
-export const exportThreadsOfTab = (tab: {
-  id: string;
-  name: string;
-  elements: readonly Element[];
-}): ExportThread[] => exportThreadsOfElements(tab, tab.elements, ANONYMISED_PERSON);
 
 // Every thread in the document, or `not_found` for a document not started.
 export function exportDocumentComments(
@@ -35,7 +22,6 @@ export function exportDocumentComments(
   return exportRoomComments({
     started: async () => (await readDocumentHead(env, documentId)).meta !== null,
     rows: () => readContentTabRows(env, documentId, null),
-    anonymised: ANONYMISED_PERSON,
     // The threads at the foot of each page (docs/specs/030-knowledgebase/page-comments.md "Data export"), after the
     // page's own: on the page as a whole, so `on` is null.
     more: async (rows) => {
@@ -49,7 +35,7 @@ export function exportDocumentComments(
                 tabName: names.get(t.tab) ?? null,
                 on: null,
                 resolved: t.resolved,
-                comments: t.comments.map((c) => exportedComment(c, ANONYMISED_PERSON)),
+                comments: t.comments.map((c) => exportedComment(c)),
               },
             ]
           : [],

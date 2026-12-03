@@ -2,10 +2,13 @@
 // apps"; liveworkspace/docs/specs/002-architecture/architecture.md "One room, five products"): the envelope the CLI
 // exports, every tab with its folder. The export runs inside the room, from the same tab read a copy makes, stamped
 // with the item's last save so unchanged content is byte-identical. The import's file is read in the worker (parsed,
-// limits) into the tabs a copy lands. The product brings its envelope, its tab body's migrations and checks, and its
-// caps.
+// the tab cap) into the tabs a copy lands. The product brings its envelope and its tab body's migrations and checks.
+// A connected tab's connection travels as exactly `{ id, app, itemId }` (connected-tabs.md "Copies carry nothing").
 
 import { tabFolderColourOf } from '@liveworkspace/api-schema/tab-folder-colour';
+import { MAX_TAB_BYTES } from '@liveworkspace/api-schema/tab-size';
+import type { TabConnection } from '@liveworkspace/index-client';
+import { storedTabConnection, tabConnectionOf } from '../../connected-tabs';
 
 /** A stored tab as the file read finds it (each product's readContentTabRows). */
 export type FileTabRow = {
@@ -24,10 +27,8 @@ export type FileTabOptions = {
   // The body's elements as the file carries them (a chart linked to a liveplanner sheet freezes its values and names
   // no plan, @liveworkspace/element-model withoutSheetSources); unchanged when absent.
   elements?: (elements: unknown[]) => unknown[];
-  // Whether a tab in a folder carries its folder's hue (`folderColor`).
-  folderColour: boolean;
-  // A connected tab's stored connection, exactly `{ id, app, itemId }` (@liveworkspace/index-app storedTabConnection).
-  connection: (stored: string | null) => object | null;
+  // Whether a tab in a folder carries its folder's hue (`folderColor`): yes, but in liveknowledge.
+  folderColour?: boolean;
 };
 
 /** One stored tab as the envelope carries it: its body, its id and name, its folder when it is in one, and its
@@ -35,10 +36,11 @@ export type FileTabOptions = {
 export function envelopeTabOfRow<T>(row: FileTabRow, opts: FileTabOptions): T {
   const body = opts.migrate(JSON.parse(row.data) as object) as Record<string, unknown>;
   const { folder: _stale, ...rest } = body;
-  if (opts.folderColour) delete rest.folderColor;
+  const folderColour = opts.folderColour ?? true;
+  if (folderColour) delete rest.folderColor;
   if (opts.elements && Array.isArray(rest.elements)) rest.elements = opts.elements(rest.elements);
-  const connection = opts.connection(row.connection);
-  const colour = opts.folderColour && row.folder ? tabFolderColourOf(row.folder_color) : undefined;
+  const connection = storedTabConnection(row.connection);
+  const colour = folderColour && row.folder ? tabFolderColourOf(row.folder_color) : undefined;
   return {
     ...rest,
     id: row.id,
@@ -82,7 +84,7 @@ export async function exportRoomFile<
 }
 
 /** A tab as a copy lands it. */
-export type FileCopiedTab<Conn> = {
+export type FileCopiedTab = {
   id: string;
   name: string;
   orderIndex: number;
@@ -90,48 +92,51 @@ export type FileCopiedTab<Conn> = {
   folderColor?: string | null;
   data: string;
   elementCount: number;
-  connection: Conn | null;
+  connection: TabConnection | null;
 };
 
 /** How a product reads a file's tabs. */
-export type FileReadOptions<
-  In,
-  Tab extends { id: string; name: string; elements: unknown[] },
-  Conn,
-> = {
+export type FileReadOptions<In, Tab extends { id: string; name: string; elements: unknown[] }> = {
   // The incoming tab as every import migrates it, and whether it is then a tab at all.
   migrate(incoming: In): unknown;
   isValid(tab: unknown): tab is Tab;
   // The elements as stored (each element's actions capped, say); unchanged when absent.
   elements?(elements: Tab['elements']): unknown[];
-  // The fields a tab read adds beside the body (tab-row.ts rowToTab), which a file the CLI wrote carries; the body is
-  // stored without them.
-  rowFields: readonly string[];
-  // Whether a tab in a folder keeps a hue name for it (anything else in a file is dropped: Automatic).
-  folderColour: boolean;
-  // The tab cap (docs/specs/015-api/api.md "Tab size"), its measure and its log line.
-  maxTabBytes: number;
-  byteLength(text: string): number;
-  refused(tabId: string, bytes: number): void;
+  // The item's word (`document` by default): a tab read names its item as `<item>Id`.
+  item?: string;
+  // Whether a tab in a folder keeps a hue name for it (anything else in a file is dropped: Automatic): yes, but in
+  // liveknowledge, whose body keeps a `folderColor` it carries.
+  folderColour?: boolean;
   // The stored name ('' for none).
   name(name: string): string;
   // The tab's drawn count.
   elementCount(tab: Tab): number;
-  // A connected tab's connection, as an incoming tab names it (@liveworkspace/index-app tabConnectionOf).
-  connection(incoming: In): Conn | undefined;
 };
 
+const byteLength = (text: string): number => new TextEncoder().encode(text).length;
+
 /** A file's tabs as a copy lands them: a malformed tab is `invalid_file`, one past the tab cap `too_large`. */
+/** The body is stored without the fields a tab read adds beside it (tab-row.ts rowToTab), which a file the CLI wrote
+ *  carries; a connected tab's `connection` is its own column, never stored in the body. A tab past the tab cap
+ *  (docs/specs/015-api/api.md "Tab size") is logged. */
 export function readFileTabs<
   In extends { folder?: unknown; folderColor?: unknown },
   Tab extends { id: string; name: string; elements: unknown[] },
-  Conn,
 >(
   tabs: readonly In[],
-  opts: FileReadOptions<In, Tab, Conn>,
-):
-  { ok: true; tabs: FileCopiedTab<Conn>[] } | { ok: false; failure: 'invalid_file' | 'too_large' } {
-  const copied: FileCopiedTab<Conn>[] = [];
+  opts: FileReadOptions<In, Tab>,
+): { ok: true; tabs: FileCopiedTab[] } | { ok: false; failure: 'invalid_file' | 'too_large' } {
+  const folderColour = opts.folderColour ?? true;
+  const rowFields = [
+    `${opts.item ?? 'document'}Id`,
+    'orderIndex',
+    'updatedAt',
+    'rev',
+    'folder',
+    ...(folderColour ? ['folderColor'] : []),
+    'connection',
+  ];
+  const copied: FileCopiedTab[] = [];
   for (const [index, incoming] of tabs.entries()) {
     const tab = opts.migrate(incoming);
     if (!opts.isValid(tab)) return { ok: false, failure: 'invalid_file' };
@@ -142,11 +147,16 @@ export function readFileTabs<
     };
     delete body.id;
     delete body.name;
-    for (const field of opts.rowFields) delete body[field];
+    for (const field of rowFields) delete body[field];
     const data = JSON.stringify(body);
-    const bytes = opts.byteLength(data);
-    if (bytes > opts.maxTabBytes) {
-      opts.refused(tab.id, bytes);
+    const bytes = byteLength(data);
+    if (bytes > MAX_TAB_BYTES) {
+      console.warn('[tab-size] refused', {
+        write: 'drive-import',
+        tabId: tab.id,
+        bytes,
+        cap: MAX_TAB_BYTES,
+      });
       return { ok: false, failure: 'too_large' };
     }
     copied.push({
@@ -154,12 +164,12 @@ export function readFileTabs<
       name: opts.name(tab.name) || 'Untitled',
       orderIndex: index,
       folder,
-      ...(opts.folderColour
+      ...(folderColour
         ? { folderColor: folder ? (tabFolderColourOf(incoming.folderColor) ?? null) : null }
         : {}),
       data,
       elementCount: opts.elementCount(tab),
-      connection: opts.connection(incoming) ?? null,
+      connection: tabConnectionOf(incoming) ?? null,
     });
   }
   return { ok: true, tabs: copied };

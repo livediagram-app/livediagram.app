@@ -16,7 +16,7 @@ const SHARED = fileURLToPath(new URL('../../../../../packages/', import.meta.url
 const SHARED_TAB_STORE = [
   'index-app/src/item-tab-reads.ts',
   'index-app/src/item-tab-writes.ts',
-  'api-kit/src/room/storage/anonymise.ts',
+  'index-app/src/room/storage/anonymise.ts',
 ];
 
 const WRITES_TABS =
@@ -33,9 +33,9 @@ const KNOWN_WRITERS: Record<string, number> = {
   'index-app/src/item-tab-reads.ts': 1,
   // importDesignCopy: the copy's tabs, with their references from the copied bodies.
   'api/src/design-room/design-content.ts': 1,
-  // The rooms' shared anonymise (api-kit room/storage/anonymise.ts): a closed account's name off the comments in a
+  // The rooms' shared anonymise (index-app room/storage/anonymise.ts): a closed account's name off the comments in a
   // body; it changes no image id, so the body's references stay as they were.
-  'api-kit/src/room/storage/anonymise.ts': 1,
+  'index-app/src/room/storage/anonymise.ts': 1,
   // A shared tab's copies (docs/specs/006-design/tab-design-many-to-many.md): @liveworkspace/index-app takes one in
   // through tabWriteStatements (the app's insertTab), and a later body from another holder replaces the data in the
   // same batch as this file's bodyTaken, which stamps the element count and replaces its references.

@@ -5,7 +5,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { DatabaseSync } from 'node:sqlite';
-import { sqliteD1 } from '../../testing/sqlite-d1';
+import { sqliteD1 } from '@liveworkspace/api-kit/testing/sqlite-d1';
 
 export function roomTestDb(schema: string): { db: D1Database; raw: DatabaseSync } {
   const made = sqliteD1(mkdtempSync(join(tmpdir(), 'room-storage-')));

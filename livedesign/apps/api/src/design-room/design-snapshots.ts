@@ -21,7 +21,7 @@ import {
   snapshotCallerOf,
   snapshotRouteOf,
   snapshotTextOf,
-} from '@liveworkspace/api-kit/room/storage/snapshots';
+} from '@liveworkspace/index-app/room/storage/snapshots';
 import type { TabConnection } from '@liveworkspace/index-client';
 import { hearsEvent, keptSnapshots, queueEvent, silently } from '@liveworkspace/automations/room';
 import type { DesignEnv } from '../types';

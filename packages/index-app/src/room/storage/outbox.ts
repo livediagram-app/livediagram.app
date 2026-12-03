@@ -1,30 +1,44 @@
 // The outbox a room drains to tell the index what changed (liveworkspace/docs/specs/002-architecture/architecture.md
 // "One room, five products"; liveworkspace/docs/specs/004-index/one-explorer-contracts.md "What an item pushes"): the
 // item's summary, each changed tab's comment threads and actions for the Inbox, who edited it, and the images it
-// places to the media service. The same in every room; a product brings its tables, its tab body's Inbox rows and its
-// Details numbers.
-//
-// The index's outbox kit (@liveworkspace/index-app outbox.ts: read, settle, park, push) comes in as `kit`, since
-// api-kit is beneath index-app: each product passes the kit's own functions, so the rules stay the kit's.
+// places to the media service. The same in every room, on @liveworkspace/index-app's outbox kit (outbox.ts: read,
+// settle, park, push); a product brings its tab body's Inbox rows, its Details numbers and its images.
 
+import { accountCredentials, type AccountsEnv } from '@liveworkspace/auth-client/api-tokens';
+import { COMMUNITY_LISTED_QUERY } from '@liveworkspace/community/app';
+import type { CollabPush, IndexAppClient, ItemSummary } from '@liveworkspace/index-client';
 import { MEDIA_REFS_PER_DOCUMENT_MAX, type MediaClient } from '@liveworkspace/media';
-
-/** The room's outbox table and its item column, as @liveworkspace/index-app names it. */
-export type RoomOutboxTable = { table: string; itemColumn: string };
-
-/** One outbox key, as @liveworkspace/index-app reads it. */
-export type RoomOutboxRow = {
-  id: number;
-  kind: string;
-  key: string;
-  attempts?: number | null;
-  retry_at?: number | null;
-};
-
-/** A push that failed: the row ids it carried, and why. */
-export type RoomOutboxFailure = { ids: number[]; error: unknown };
+import { reportOwnerActivity } from '../../activity';
+import { isEmptyCount, type ContentSummary } from '../../content-summary';
+import {
+  capCollabPush,
+  drainIndexOutbox,
+  dueOutboxRows,
+  editedOf,
+  readOutbox,
+  settleOutbox,
+  type OutboxFailure,
+  type OutboxTable,
+} from '../../outbox';
+import { tendParkedOutbox } from '../../outbox-parked';
 
 type OutboxDb = Pick<D1Database, 'prepare' | 'batch'>;
+
+/** Where a room keeps its item and tabs: the item's table (`document`, livedesign's `design`), its tab link table
+ *  (`<item>_tabs`) and the link's item column (`<item>_id`). */
+export type RoomTables = { itemTable: string; linkTable: string; itemColumn: string };
+
+export const roomTables = (item = 'document'): RoomTables => ({
+  itemTable: item,
+  linkTable: `${item}_tabs`,
+  itemColumn: `${item}_id`,
+});
+
+/** The room's outbox table and its item column. */
+export const roomOutbox = (item = 'document'): OutboxTable => ({
+  table: 'outbox',
+  itemColumn: `${item}_id`,
+});
 
 // ---------- The collab push -----------------------------------------------------------------------------------
 
@@ -153,37 +167,23 @@ export async function soleEditorPerson(
 
 // ---------- Summary ------------------------------------------------------------------------------------------
 
-/** The listing summary as @liveworkspace/index-app content-summary.ts keeps it. */
-export type RoomContentSummary = {
-  firstTabCount: number | null;
-  tabCounts: Record<string, number>;
-  stats: { mode?: string; elements: number; comments: number; bytes: number } | null;
-  hasContent: boolean;
-  communityListed?: boolean;
-};
-
-/** Where a room keeps its item and tabs, and what counts as content beside its counted elements. */
+/** What counts in a room's summary beside its tables (`item`, `document` by default). */
 export type RoomSummaryShape = {
-  // The item's table (`document`, `design`), its tab link table and the link's item column.
-  itemTable: string;
-  linkTable: string;
-  itemColumn: string;
+  item?: string;
   // The Details numbers' SQL expression over the item id `?1`, answering a `doc_stats` JSON column
   // (each product's db/tab-stats.ts).
   statsSql: string;
-  // @liveworkspace/community/app COMMUNITY_LISTED_QUERY: one row when the item's post is listed.
-  communityListedSql: string;
   // SQL conditions over the tab's `t.data` that hold content its element count does not (an article's writing, a
   // former Form tab's form). Read only for a tab whose count is 0.
   contentWhen?: readonly string[];
   // The stored `doc_stats` read (a retired mode dropped, say); by default its JSON, or null when it does not parse.
-  readStats?: (raw: string | null | undefined) => RoomContentSummary['stats'];
+  readStats?: (raw: string | null | undefined) => ContentSummary['stats'];
 };
 
-function parsedStats(raw: string | null | undefined): RoomContentSummary['stats'] {
+function parsedStats(raw: string | null | undefined): ContentSummary['stats'] {
   if (!raw) return null;
   try {
-    return JSON.parse(raw) as RoomContentSummary['stats'];
+    return JSON.parse(raw) as ContentSummary['stats'];
   } catch {
     return null;
   }
@@ -191,12 +191,14 @@ function parsedStats(raw: string | null | undefined): RoomContentSummary['stats'
 
 /** The item's listing summary, its last save and its owner, read from its own tables in one batch. A tab whose count
  *  is not yet known reads -1 and counts as content; a body is parsed only for a tab whose stored count is 0, and one
- *  that is not JSON fails safe as content. */
+ *  that is not JSON fails safe as content. Listed in the Community: a post not hidden after reports, whose item the
+ *  listing last heard was public (@liveworkspace/community/app COMMUNITY_LISTED_QUERY). */
 export async function readRoomContentSummary(
   db: OutboxDb,
   shape: RoomSummaryShape,
   itemId: string,
-): Promise<{ summary: RoomContentSummary; savedAt: number; ownerId: string | null }> {
+): Promise<{ summary: ContentSummary; savedAt: number; ownerId: string | null }> {
+  const { itemTable, linkTable, itemColumn } = roomTables(shape.item);
   const when = (shape.contentWhen ?? [])
     .map((c) => `\n                   WHEN ${c} THEN 1`)
     .join('');
@@ -209,14 +211,13 @@ export async function readRoomContentSummary(
                    WHEN COALESCE(json_array_length(t.data, '$.elements'), 0) > 0 THEN 1${when}
                    ELSE 0
               END AS has_content
-         FROM ${shape.linkTable} lt JOIN tabs t ON t.id = lt.tab_id
-        WHERE lt.${shape.itemColumn} = ? ORDER BY lt.order_index ASC`,
+         FROM ${linkTable} lt JOIN tabs t ON t.id = lt.tab_id
+        WHERE lt.${itemColumn} = ? ORDER BY lt.order_index ASC`,
       )
       .bind(itemId),
     db.prepare(`SELECT ${shape.statsSql}`).bind(itemId),
-    db.prepare(`SELECT saved_at, owner_id FROM ${shape.itemTable} WHERE id = ?`).bind(itemId),
-    // Listed in the Community: a post not hidden after reports, whose item the listing last heard was public.
-    db.prepare(shape.communityListedSql),
+    db.prepare(`SELECT saved_at, owner_id FROM ${itemTable} WHERE id = ?`).bind(itemId),
+    db.prepare(COMMUNITY_LISTED_QUERY),
   ]);
   const tabRows = (tabs?.results ?? []) as {
     tab_id: string;
@@ -246,12 +247,11 @@ export async function readRoomContentSummary(
 }
 
 /** The summary as the index keeps it (at most 2 KB): the Explorer's Details numbers under `mode`, whether there is
- *  anything to draw (`isEmptyCount`, the kit's: no tab, or an empty first tab, asks for no thumbnail), whether
- *  anything is on any tab (false lets the empty clean-up take it after 30 days), and the Public badge. */
+ *  anything to draw (no tab, or an empty first tab, asks for no thumbnail), whether anything is on any tab (false
+ *  lets the empty clean-up take it after 30 days), and the Public badge. */
 export function roomItemSummary(
-  summary: RoomContentSummary,
+  summary: ContentSummary,
   mode: string,
-  isEmptyCount: (firstTabCount: number | null) => boolean,
 ): {
   mode: string;
   elements: number;
@@ -336,42 +336,6 @@ export async function pushRoomImageRefs(
 
 // ---------- The drain ----------------------------------------------------------------------------------------
 
-/** The pushes @liveworkspace/index-app's drainIndexOutbox asks a room for. */
-export type RoomOutboxSource<Push, Summary> = {
-  collab(tabId: string): Promise<Push>;
-  summary(): Promise<{ summary: Summary; updatedAt: number; ownerId?: string | null }>;
-  onSummary?(ownerId: string, at: number): Promise<void>;
-};
-
-/** The index's outbox kit, @liveworkspace/index-app's own functions. */
-export type RoomOutboxKit<Client, Push, Summary> = {
-  readOutbox(db: OutboxDb, outbox: RoomOutboxTable, itemId: string): Promise<RoomOutboxRow[]>;
-  dueOutboxRows(rows: readonly RoomOutboxRow[], now: number): RoomOutboxRow[];
-  editedOf(key: string): { actorId?: string | null } | null;
-  drainIndexOutbox(
-    itemId: string,
-    rows: readonly RoomOutboxRow[],
-    client: Client | null,
-    source: RoomOutboxSource<Push, Summary>,
-  ): Promise<{ done: number[]; failed: RoomOutboxFailure[]; pushes: number; more: boolean }>;
-  settleOutbox(
-    db: OutboxDb,
-    outbox: RoomOutboxTable,
-    itemId: string,
-    rows: readonly RoomOutboxRow[],
-    outcome: { done: readonly number[]; failed: readonly RoomOutboxFailure[] },
-    now: number,
-  ): Promise<{ parked: number }>;
-  tendParkedOutbox(
-    db: OutboxDb,
-    outbox: RoomOutboxTable,
-    itemId: string,
-    drain: { done: readonly number[]; failed: readonly RoomOutboxFailure[]; parked: number },
-    now: number,
-  ): Promise<unknown>;
-  capCollabPush(push: RoomCollabPush): Push;
-};
-
 /** The comment triggers' watch (@liveworkspace/automations/room CollabWatch), handed each changed tab's rows. */
 export type RoomCollabWatch<Rows> = {
   watching(): boolean;
@@ -386,10 +350,13 @@ export type RoomCollabWatch<Rows> = {
 /** A tab as the collab push reads it, one body at a time. */
 export type RoomCollabTab = { id: string; name: string; data: string };
 
+type CollabRows = {
+  threads: readonly RoomCollabThreadRow[];
+  actions: readonly RoomCollabActionRow[];
+};
+
 /** How a room reads a tab's Inbox rows. */
-export type RoomCollab<
-  Rows extends { threads: readonly RoomCollabThreadRow[]; actions: readonly RoomCollabActionRow[] },
-> = {
+export type RoomCollab<Rows extends CollabRows> = {
   // The tab's threads and actions (none for a tab that is gone), and its pending suggestions where it has any.
   rows(
     tab: RoomCollabTab | null,
@@ -402,71 +369,64 @@ export type RoomCollab<
   participant(personId: string): Promise<{ name?: string; color?: string } | null | undefined>;
 };
 
-export type RoomDrainOptions<
-  Client,
-  Push,
-  Summary,
-  Rows extends { threads: readonly RoomCollabThreadRow[]; actions: readonly RoomCollabActionRow[] },
-> = {
+export type RoomDrainOptions<Rows extends CollabRows> = {
+  // The room's env: the owner's newest save goes to liveworkspace's accounts Worker with its credentials, for the
+  // onboarding emails (a guest's is not sent).
+  env: AccountsEnv;
   db: OutboxDb;
-  outbox: RoomOutboxTable;
-  // The tab link table and its item column, for the one tab a collab push reads.
-  linkTable: string;
+  // The item's word, naming its tables (roomTables): `document` by default.
+  item?: string;
   itemId: string;
-  client: Client | null;
-  kit: RoomOutboxKit<Client, Push, Summary>;
+  client: IndexAppClient | null;
   // The Inbox rows; null for a room with no Inbox, whose tab keys are settled unpushed (an empty push would retract
   // the index's History of them).
   collab: RoomCollab<Rows> | null;
-  summary: RoomOutboxSource<Push, Summary>['summary'];
-  // The owner's newest save, for liveworkspace's onboarding emails.
-  onSummary: (ownerId: string, at: number) => Promise<void>;
+  // The summary's numbers, and the summary as the index keeps it (roomItemSummary, under the product's mode).
+  summary: Omit<RoomSummaryShape, 'item'> & {
+    of(summary: ContentSummary): ItemSummary | Promise<ItemSummary>;
+  };
   images: RoomImages;
   // The images key's kind: `images`, or livedesign's `media`.
   imagesKind?: string;
-  // Whether parked keys are tended (bounded, and let back in after a healthy drain): only where the room's schema has
-  // the outbox's `parked_at` (@liveworkspace/index-app outboxParkingStep).
-  tendParked: boolean;
 };
 
 /** `more`: keys were left for the next drain. */
 export type RoomDrainResult = { keys: number; pushes: number; more: boolean };
 
-/** One drain: the outbox's due keys, pushed to the index by the kit's drainIndexOutbox and the images to the media
- *  service at the same time. A push that fails keeps its keys, each counting the attempt and waiting longer
- *  (settleOutbox); one refused for good, or failed too often, is parked. */
-export async function drainRoomOutbox<
-  Client,
-  Push,
-  Summary,
-  Rows extends { threads: readonly RoomCollabThreadRow[]; actions: readonly RoomCollabActionRow[] },
->(opts: RoomDrainOptions<Client, Push, Summary, Rows>): Promise<RoomDrainResult> {
-  const { db, outbox, itemId, kit, collab } = opts;
+/** One drain: the outbox's due keys, pushed to the index by drainIndexOutbox and the images to the media service at
+ *  the same time. A push that fails keeps its keys, each counting the attempt and waiting longer (settleOutbox); one
+ *  refused for good, or failed too often, is parked, and parked keys are bounded and let back in for one more try
+ *  after a drain the index answered in full (tendParkedOutbox). */
+export async function drainRoomOutbox<Rows extends CollabRows>(
+  opts: RoomDrainOptions<Rows>,
+): Promise<RoomDrainResult> {
+  const { db, itemId, collab } = opts;
+  const outbox = roomOutbox(opts.item);
   const now = Date.now();
   const imagesKind = opts.imagesKind ?? 'images';
-  const live = await kit.readOutbox(db, outbox, itemId);
-  const rows = kit.dueOutboxRows(live, now);
+  const live = await readOutbox(db, outbox, itemId);
+  const rows = dueOutboxRows(live, now);
   const imageRows = rows.filter((r) => r.kind === imagesKind).map((r) => r.id);
   // Who saved since the last drain: one person is who resolved or closed what this push shows turned so.
   const editors = new Set(
-    rows.filter((r) => r.kind === 'edit').map((r) => kit.editedOf(r.key)?.actorId ?? null),
+    rows.filter((r) => r.kind === 'edit').map((r) => editedOf(r.key)?.actorId ?? null),
   );
   const soleEditor = editors.size === 1 ? ([...editors][0] ?? null) : null;
   // Without an Inbox, a tab's key is done unpushed.
   const unpushed = collab ? [] : rows.filter((r) => r.kind === 'tab').map((r) => r.id);
   const indexRows = rows.filter((r) => r.kind !== imagesKind && (collab || r.kind !== 'tab'));
-  const failed: RoomOutboxFailure[] = [];
+  const failed: OutboxFailure[] = [];
   const done: number[] = [...unpushed];
   let imagesPushed = false;
 
   const [outcome] = await Promise.all([
-    kit.drainIndexOutbox(itemId, indexRows, opts.client, {
+    drainIndexOutbox(itemId, indexRows, opts.client, {
       collab: async (tabId) => {
-        if (!collab) return kit.capCollabPush({ threads: [], actions: [] });
+        if (!collab) return capCollabPush({ threads: [], actions: [] });
         // One body at a time: a drain after a 200-tab import holds one tab in memory, never the item.
         const tab = await db
           .prepare(
-            `SELECT t.id, t.name, t.data FROM tabs t JOIN ${opts.linkTable} lt ON lt.tab_id = t.id
+            `SELECT t.id, t.name, t.data FROM tabs t JOIN ${roomTables(opts.item).linkTable} lt ON lt.tab_id = t.id
               WHERE lt.${outbox.itemColumn} = ? AND t.id = ?`,
           )
           .bind(itemId, tabId)
@@ -478,17 +438,23 @@ export async function drainRoomOutbox<
           await collab.watch.note(tabId, tab ? found : null, now, () =>
             soleEditorPerson(soleEditor, (id) => collab.participant(id)),
           );
-        return kit.capCollabPush(
+        return capCollabPush(
           collabPushOf(found.threads, found.actions, {
             by: soleEditor,
             ...(collab.tabName && tab ? { tabName: tab.name } : {}),
             ...(suggestions ? { suggestions } : {}),
-          }),
+          }) as CollabPush,
         );
       },
-      summary: opts.summary,
-      // The owner's newest activity, for liveworkspace's onboarding emails; a guest's is not sent.
-      onSummary: opts.onSummary,
+      summary: async () => {
+        const { summary, savedAt, ownerId } = await readRoomContentSummary(
+          db,
+          { ...opts.summary, item: opts.item },
+          itemId,
+        );
+        return { summary: await opts.summary.of(summary), updatedAt: savedAt, ownerId };
+      },
+      onSummary: (ownerId, at) => reportOwnerActivity(accountCredentials(opts.env), ownerId, at),
     }),
     imageRows.length > 0
       ? pushRoomImageRefs(
@@ -507,10 +473,8 @@ export async function drainRoomOutbox<
   ]);
   done.push(...outcome.done);
   failed.push(...outcome.failed);
-  const { parked } = await kit.settleOutbox(db, outbox, itemId, rows, { done, failed }, now);
-  // Parked keys bounded, and let back in for one more try after a drain the index answered in full.
-  if (opts.tendParked)
-    await kit.tendParkedOutbox(db, outbox, itemId, { done, failed, parked }, now);
+  const { parked } = await settleOutbox(db, outbox, itemId, rows, { done, failed }, now);
+  await tendParkedOutbox(db, outbox, itemId, { done, failed, parked }, now);
   return {
     keys: done.length,
     pushes: outcome.pushes + (imagesPushed ? 1 : 0),

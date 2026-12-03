@@ -197,10 +197,10 @@ in it is its own (each product's `collab-race-hardening.md` "A save is merged wi
 Five products keep each item's live state in a Durable Object of their own: livediagram's, livehuddle's,
 livedocuments' and liveknowledge's `document-room`, and livedesign's `design-room` (liveplanner's `plan-room` is
 shaped differently and stays its own). They grew as copies of each other, so a fix to one had to be made four more
-times, and the copies drifted. What is the same in every room is written once, beside the shared room code each package already holds: the storage glue in `@liveworkspace/api-kit`
-(`room/storage`, beside the alarm and the ledger store above), the session code in `@liveworkspace/index-app`
-(`room/sessions`, beside the grant rules it runs on), and the Automations steps in `@liveworkspace/automations`
-(`room`, beside the engine they bind); a product's room keeps only what is its own:
+times, and the copies drifted. What is the same in every room is written once, beside the shared room code each
+package already holds: the session code and the storage glue in `@liveworkspace/index-app` (`room/sessions` and
+`room/storage`, beside the grant rules and the outbox kit they run on), and the Automations steps in
+`@liveworkspace/automations` (`room`, beside the engine they bind); a product's room keeps only what is its own:
 
 - **Shared, once**: a session's life in the room (its grant asked for, renewed or lapsed; holds; who is present;
   sending to one socket, to everyone, or closing them; the room's wiring of those), and the storage glue every room
@@ -214,9 +214,12 @@ times, and the copies drifted. What is the same in every room is written once, b
 
 A shared module never imports a product. It takes the product's room through one small structural interface
 (`RoomHost`: its storage, its sockets and their sessions, how it sends) and the product's differences as named
-hooks, so the same code runs in every room and a product's types stay its own. Where two copies had drifted, the
-shared module keeps the behaviour that is right for every room, and the products' existing tests run against it
-unchanged.
+hooks, so the same code runs in every room and a product's types stay its own. What every room does alike is the
+shared module's default rather than a hook each product passes: the tables an item keeps (`document`, or livedesign's
+`design`), the outbox table, the tab cap, the connection a tab carries, the anonymised person, the trashed close and
+the index's own outbox, anonymise and connection rules. A product passes only what is really its own. Where two copies
+had drifted, the shared module keeps the behaviour that is right for every room, and the products' existing tests run
+against it unchanged.
 
 ## Environments and the account
 

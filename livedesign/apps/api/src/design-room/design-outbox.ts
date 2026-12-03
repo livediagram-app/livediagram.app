@@ -10,64 +10,40 @@
 // at most once a minute per design (design-room.ts FLUSH_MIN_GAP_MS), then deletes the keys it pushed. A key written
 // again meanwhile has a new id and stays for the next drain. A key whose push fails stays and waits a minute,
 // doubling to an hour; one refused for good, or failed 12 times, is parked (@liveworkspace/index-app outbox.ts). The drain is every room's
-// (@liveworkspace/api-kit room/storage/outbox.ts); this names the design's tables, its Inbox rows and its numbers.
+// (@liveworkspace/index-app room/storage/outbox.ts); this names the design's tables, its Inbox rows and its numbers.
 
 import { collabIndexRowsFromElements, type Element } from '@livedesign/design';
-import {
-  capCollabPush,
-  drainIndexOutbox,
-  dueOutboxRows,
-  editedOf,
-  isEmptyCount,
-  readOutbox,
-  reportOwnerActivity,
-  settleOutbox,
-  tendParkedOutbox,
-  type ContentSummary,
-} from '@liveworkspace/index-app';
+import type { ContentSummary } from '@liveworkspace/index-app';
 import type { IndexAppClient, ItemSummary } from '@liveworkspace/index-client';
-import { COMMUNITY_LISTED_QUERY } from '@liveworkspace/community/app';
 import {
   drainRoomOutbox,
   elementsOfTabData,
   readRoomContentSummary,
   roomItemSummary,
+  roomOutbox,
   type RoomDrainResult,
-} from '@liveworkspace/api-kit/room/storage/outbox';
+  type RoomSummaryShape,
+} from '@liveworkspace/index-app/room/storage/outbox';
+import { grantPlacedImages } from '../db/image-grants';
+import { keptSnapshotImageIds, scanSnapshotImages } from '../db/image-refs';
 import { designStatsSql } from '../db/tab-stats';
 import { indexAppClient } from '../index-service';
-import { accountsClient } from '../accounts/client';
-import { getParticipant } from '../accounts/profiles';
-import { grantPlacedImages } from '../db/image-grants';
 import { designImageIds, mediaClient } from '../media';
-import { keptSnapshotImageIds, scanSnapshotImages } from '../db/image-refs';
 import type { DesignEnv } from '../types';
+import { getParticipant } from '../accounts/profiles';
 
-// The design's listing summary (@liveworkspace/index-app content-summary.ts), its last save and its owner.
-export async function readContentSummary(
-  env: DesignEnv,
-  designId: string,
-): Promise<{ summary: ContentSummary; savedAt: number; ownerId: string | null }> {
-  return readRoomContentSummary(
-    env.DESIGN_DB,
-    {
-      itemTable: 'design',
-      linkTable: 'design_tabs',
-      itemColumn: 'design_id',
-      statsSql: designStatsSql('?1'),
-      communityListedSql: COMMUNITY_LISTED_QUERY,
-    },
-    designId,
-  );
-}
+// The design's Details numbers, over its `design` tables.
+const SUMMARY: RoomSummaryShape = { item: 'design', statsSql: designStatsSql('?1') };
+
+export const readContentSummary = (env: DesignEnv, designId: string) =>
+  readRoomContentSummary(env.DESIGN_DB, SUMMARY, designId);
 
 // The summary as the index keeps it, under the mode of the tab written last.
 export const itemSummaryOf = (summary: ContentSummary): ItemSummary =>
-  roomItemSummary(summary, summary.stats?.mode ?? 'pages', isEmptyCount);
+  roomItemSummary(summary, summary.stats?.mode ?? 'pages');
 
-// Where a person's write to the design is recorded, for History and their Most Used (@liveworkspace/index-app
-// recordItemEditor, after a request that wrote).
-export const DESIGN_OUTBOX = { table: 'outbox', itemColumn: 'design_id' } as const;
+// Where a person's write to the design is recorded, for History and their Most Used (recordItemEditor).
+export const DESIGN_OUTBOX = roomOutbox('design');
 
 export { DRAIN_TABS } from '@liveworkspace/index-app';
 
@@ -78,20 +54,11 @@ export function drainOutbox(
   client: IndexAppClient | null = indexAppClient(env),
 ): Promise<RoomDrainResult> {
   return drainRoomOutbox({
+    env,
     db: env.DESIGN_DB,
-    outbox: DESIGN_OUTBOX,
-    linkTable: 'design_tabs',
+    item: 'design',
     itemId: designId,
     client,
-    kit: {
-      readOutbox,
-      dueOutboxRows,
-      editedOf,
-      drainIndexOutbox,
-      settleOutbox,
-      tendParkedOutbox,
-      capCollabPush,
-    },
     collab: {
       rows: async (tab) => ({
         rows: collabIndexRowsFromElements(tab ? elementsOfTabData<Element>(tab.data) : []),
@@ -101,11 +68,7 @@ export function drainOutbox(
       watch: env.COLLAB,
       participant: (personId) => getParticipant(env, personId),
     },
-    summary: async () => {
-      const { summary, savedAt, ownerId } = await readContentSummary(env, designId);
-      return { summary: itemSummaryOf(summary), updatedAt: savedAt, ownerId };
-    },
-    onSummary: (ownerId, at) => reportOwnerActivity(accountsClient(env), ownerId, at),
+    summary: { ...SUMMARY, of: itemSummaryOf },
     images: {
       media: mediaClient(env),
       placed: () => designImageIds(env, designId),
@@ -118,7 +81,5 @@ export function drainOutbox(
       },
     },
     imagesKind: 'media',
-    // Parked keys bounded and let back in (`parked_at`, schema V23).
-    tendParked: true,
   });
 }

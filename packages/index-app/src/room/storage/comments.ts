@@ -4,6 +4,8 @@
 // oldest first and each comment's real author id, never redacted: the data export picks out the comments a person
 // wrote by it. Read inside the room, from the same tab read the Drive file makes; nothing is written.
 
+import { ANONYMISED_PERSON } from '@liveworkspace/index-client';
+
 /** A comment as an element's thread stores it. */
 export type StoredComment = {
   id: string;
@@ -33,8 +35,11 @@ export type ExportedThread = {
 };
 
 /** A comment in the export's shape. An author id is the account or guest that wrote it, null when none was recorded
- *  or a closed account's name was taken off it (`anonymised`, @liveworkspace/index-app ANONYMISED_PERSON). */
-export const exportedComment = (c: StoredComment, anonymised: string): ExportedComment => ({
+ *  or a closed account's name was taken off it (`anonymised`, ANONYMISED_PERSON by default). */
+export const exportedComment = (
+  c: StoredComment,
+  anonymised: string = ANONYMISED_PERSON,
+): ExportedComment => ({
   id: c.id,
   authorId: c.authorId && c.authorId !== anonymised ? c.authorId : null,
   authorName: c.authorName || null,
@@ -53,7 +58,7 @@ type ThreadedElement = {
 export function exportThreadsOfElements(
   tab: { id: string; name: string },
   elements: readonly unknown[],
-  anonymised: string,
+  anonymised: string = ANONYMISED_PERSON,
 ): ExportedThread[] {
   return (elements as readonly ThreadedElement[]).flatMap((el) => {
     const thread = el.commentThread;
@@ -78,7 +83,7 @@ export function exportThreadsOfElements(
  *  not parse is left out, as the comment listing leaves it out. */
 export function exportThreadsOfTabRow(
   row: { id: string; name: string; data: string },
-  anonymised: string,
+  anonymised: string = ANONYMISED_PERSON,
 ): ExportedThread[] {
   if (!row.data.includes('"commentThread"')) return [];
   try {
@@ -98,7 +103,7 @@ export async function exportRoomComments<
 >(opts: {
   started: () => Promise<boolean>;
   rows: () => Promise<Row[]>;
-  anonymised: string;
+  anonymised?: string;
   more?: (rows: readonly Row[]) => Promise<ExportedThread[]>;
 }): Promise<{ status: 'not_found' } | { status: 'ok'; threads: ExportedThread[] }> {
   if (!(await opts.started())) return { status: 'not_found' };

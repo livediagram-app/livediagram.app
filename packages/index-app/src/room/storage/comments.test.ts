@@ -1,3 +1,4 @@
+import { ANONYMISED_PERSON } from '@liveworkspace/index-client';
 import { describe, expect, it, vi } from 'vitest';
 import {
   exportRoomComments,
@@ -25,6 +26,8 @@ describe('exportedComment', () => {
       createdAt: 1,
     });
     expect(exportedComment(comment('c', 1, GONE), GONE).authorId).toBeNull();
+    // The anonymised person is the index's own by default.
+    expect(exportedComment(comment('c', 1, ANONYMISED_PERSON)).authorId).toBeNull();
     expect(exportedComment(comment('c', 1, null), GONE)).toMatchObject({
       authorId: null,
       authorName: null,

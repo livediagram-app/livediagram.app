@@ -9282,9 +9282,15 @@ importers:
       '@liveworkspace/auth-client':
         specifier: workspace:*
         version: link:../auth-client
+      '@liveworkspace/community':
+        specifier: workspace:*
+        version: link:../community
       '@liveworkspace/index-client':
         specifier: workspace:*
         version: link:../index-client
+      '@liveworkspace/media':
+        specifier: workspace:*
+        version: link:../media
       '@liveworkspace/migration':
         specifier: workspace:*
         version: link:../migration
@@ -9298,12 +9304,12 @@ importers:
       '@liveworkspace/vitest-config':
         specifier: workspace:^
         version: link:../vitest-config
-      '@vitest/coverage-v8':
-        specifier: ^5.1.2
-        version: 5.1.2(vitest@5.1.2)
       '@types/node':
         specifier: ^26.6.10
         version: 26.6.10
+      '@vitest/coverage-v8':
+        specifier: ^5.1.2
+        version: 5.1.2(vitest@5.1.2)
       oxlint:
         specifier: ^1.94.0
         version: 1.94.0(oxlint-tsgolint@7.0.2009)

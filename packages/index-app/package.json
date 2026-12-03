@@ -9,7 +9,8 @@
     "./testing": "./src/testing.ts",
     "./timing-safe": "./src/timing-safe.ts",
     "./worker-http": "./src/worker-http.ts",
-    "./room/sessions/*": "./src/room/sessions/*.ts"
+    "./room/sessions/*": "./src/room/sessions/*.ts",
+    "./room/storage/*": "./src/room/storage/*.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -21,7 +22,9 @@
     "@liveworkspace/api-kit": "workspace:^",
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/auth-client": "workspace:*",
+    "@liveworkspace/community": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",
+    "@liveworkspace/media": "workspace:*",
     "@liveworkspace/migration": "workspace:*",
     "@liveworkspace/model-core": "workspace:*"
   },

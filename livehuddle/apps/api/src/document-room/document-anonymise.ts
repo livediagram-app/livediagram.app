@@ -9,35 +9,16 @@
 // 1241), so what they left as a guest reads Deleted account as theirs does. Their comment reactions are found by the
 // reaction person the room stamps on each (`reactionPersonFor`, docs/specs/012-collaboration/comment-reactions.md).
 //
-// The room's side is every room's (@liveworkspace/api-kit room/storage/anonymise.ts); this names the document's tables
+// The room's side is every room's (@liveworkspace/index-app room/storage/anonymise.ts); this names the document's tables
 // and the rows only it keeps.
 
-import {
-  ANONYMISED_NAME,
-  ANONYMISED_PERSON,
-  anonymiseJsonText,
-  anonymiseReactionsText,
-  closedPersonIds,
-  isAnySql,
-  mentionsAnySql,
-} from '@liveworkspace/index-app';
+import { ANONYMISED_NAME, ANONYMISED_PERSON, isAnySql } from '@liveworkspace/index-app';
 import { clearSnapshotAuthors } from '@liveworkspace/snapshots/server';
 import { collabKeyFor } from '@liveworkspace/api-kit/collab-key';
-import { anonymiseRoom, type AnonymiseKit } from '@liveworkspace/api-kit/room/storage/anonymise';
+import { anonymiseRoom } from '@liveworkspace/index-app/room/storage/anonymise';
 import { isCollabKey } from '@liveworkspace/api-schema/collab-key';
 import { MERGED_GUESTS_MAX } from '../person-store/merged-guests';
 import type { DocumentEnv } from '../types';
-
-const KIT: AnonymiseKit = {
-  ANONYMISED_PERSON,
-  ANONYMISED_NAME,
-  closedPersonIds,
-  anonymiseJsonText,
-  anonymiseReactionsText,
-  isAnySql,
-  mentionsAnySql,
-  clearSnapshotAuthors,
-};
 
 export function anonymiseDocument(
   env: DocumentEnv,
@@ -53,8 +34,7 @@ export function anonymiseDocument(
   const db = env.DOCUMENT_DB;
   return anonymiseRoom({
     db,
-    kit: KIT,
-    shape: { itemTable: 'document', linkTable: 'document_tabs', itemColumn: 'document_id' },
+    clearSnapshotAuthors,
     itemId: documentId,
     personId,
     guestIds,

@@ -21,8 +21,7 @@ import {
   withoutSheetSources,
 } from '@livedesign/design';
 import { APP_FILE_FORMATS } from '@liveworkspace/drive/formats';
-import { storedTabConnection, tabConnectionOf, type ExportResult } from '@liveworkspace/index-app';
-import { MAX_TAB_BYTES, byteLength, logTabRefused } from '../limits';
+import type { ExportResult } from '@liveworkspace/index-app';
 import { capStoredName } from '../names';
 import { readComponents } from '../db/components';
 import type { DesignEnv } from '../types';
@@ -40,7 +39,7 @@ import {
   envelopeTabOfRow,
   exportRoomFile,
   readFileTabs,
-} from '@liveworkspace/api-kit/room/storage/file';
+} from '@liveworkspace/index-app/room/storage/file';
 
 const DESIGN_FILE_FORMAT = APP_FILE_FORMATS.livedesign;
 
@@ -54,9 +53,6 @@ const envelopeTabOf = (row: ContentTabRow): EnvelopeTab =>
     // A chart linked to a liveplanner sheet travels with its last values and no link (docs/specs/009-elements/
     // pie-chart.md "Charts linked to a liveplanner sheet"): the file freezes them, and names no plan.
     elements: (elements) => withoutSheetSources(elements as Tab['elements']),
-    folderColour: true,
-    // A connected tab's connection travels as exactly `{ id, app, itemId }` (connected-tabs.md "Copies carry nothing").
-    connection: storedTabConnection,
   });
 
 // The file, or `unchanged` when the caller already holds this last save, or `not_found` for a design not started.
@@ -93,19 +89,6 @@ export type DesignFileContent = { copy: DesignCopy };
 type DesignFileRead =
   { ok: true; content: DesignFileContent } | { ok: false; failure: 'invalid_file' | 'too_large' };
 
-// The fields a tab read adds beside the body (tab-row.ts rowToTab), which a file the CLI wrote carries; the body is
-// stored without them.
-// A connected tab's `connection` is its own column, read with tabConnectionOf, never stored in the body.
-const ROW_FIELDS = [
-  'designId',
-  'orderIndex',
-  'updatedAt',
-  'rev',
-  'folder',
-  'folderColor',
-  'connection',
-] as const;
-
 // Read a file's text as a new design's content: another kind, an unreadable envelope or a malformed tab is
 // `invalid_file`; a tab past the tab cap `too_large` (docs/specs/015-api/api.md "Tab size").
 // `keepIds` reads it back into the design it came from, as a snapshot's revert does (design-snapshots.ts): its tabs
@@ -126,14 +109,9 @@ export function readDesignFile(text: string, opts: { keepIds?: boolean } = {}): 
     migrate: migrateIncomingTab,
     isValid: isValidTab,
     elements: capElementActions,
-    rowFields: ROW_FIELDS,
-    folderColour: true,
-    maxTabBytes: MAX_TAB_BYTES,
-    byteLength,
-    refused: (id, bytes) => logTabRefused('drive-import', id, bytes),
+    item: 'design',
     name: (name) => capStoredName(name, null, 'tab'),
     elementCount: drawnCount,
-    connection: tabConnectionOf,
   });
   if (!read.ok) return read;
   const copied: DesignCopy['tabs'] = read.tabs;

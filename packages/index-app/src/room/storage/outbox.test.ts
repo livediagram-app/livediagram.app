@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
+import { reportOwnerActivity } from '../../activity';
+import type { OutboxRow } from '../../outbox';
 import {
   collabPushOf,
   drainRoomOutbox,
@@ -7,11 +9,11 @@ import {
   pushRoomImageRefs,
   readRoomContentSummary,
   roomItemSummary,
+  roomOutbox,
+  roomTables,
   soleEditorPerson,
   syncRoomImageRefs,
   type RoomCollabPush,
-  type RoomOutboxKit,
-  type RoomOutboxRow,
   type RoomImages,
 } from './outbox';
 import { ROOM_TABLES, roomTestDb } from './test-db';
@@ -47,6 +49,23 @@ const action = (over: Record<string, unknown> = {}) => ({
   createdAt: 1,
   updatedAt: 2,
   ...over,
+});
+
+describe('roomTables', () => {
+  it("names a room's tables and outbox by its item, `document` by default", () => {
+    expect(roomTables()).toEqual({
+      itemTable: 'document',
+      linkTable: 'document_tabs',
+      itemColumn: 'document_id',
+    });
+    expect(roomTables('design')).toEqual({
+      itemTable: 'design',
+      linkTable: 'design_tabs',
+      itemColumn: 'design_id',
+    });
+    expect(roomOutbox()).toEqual({ table: 'outbox', itemColumn: 'document_id' });
+    expect(roomOutbox('design')).toEqual({ table: 'outbox', itemColumn: 'design_id' });
+  });
 });
 
 describe('collabPushOf', () => {
@@ -121,11 +140,7 @@ describe('soleEditorPerson', () => {
 });
 
 const SHAPE = {
-  itemTable: 'document',
-  linkTable: 'document_tabs',
-  itemColumn: 'document_id',
   statsSql: `(SELECT '{"mode":"diagram","elements":3,"comments":1,"bytes":9}' WHERE ?1 IS NOT NULL) AS doc_stats`,
-  communityListedSql: `SELECT 1 AS listed FROM community_post WHERE hidden_at IS NULL LIMIT 1`,
 };
 
 function summaryDb() {
@@ -216,7 +231,7 @@ describe('roomItemSummary', () => {
       hasContent: false,
       communityListed: true,
     };
-    expect(roomItemSummary(summary, 'pages', (n) => n === 0)).toEqual({
+    expect(roomItemSummary(summary, 'pages')).toEqual({
       mode: 'pages',
       elements: 0,
       comments: 0,
@@ -227,9 +242,13 @@ describe('roomItemSummary', () => {
     });
     expect(
       roomItemSummary(
-        { ...summary, communityListed: false, stats: { elements: 2, comments: 1, bytes: 5 } },
+        {
+          ...summary,
+          firstTabCount: 2,
+          communityListed: false,
+          stats: { elements: 2, comments: 1, bytes: 5 },
+        },
         'pages',
-        () => false,
       ),
     ).toEqual({
       mode: 'pages',
@@ -289,39 +308,65 @@ describe('the images', () => {
   });
 });
 
-// The kit as the drain uses it: an in-memory outbox, a drain that pushes every collab key it is given.
-function fakeKit(rows: RoomOutboxRow[], fail = false) {
-  const settled: { done: readonly number[]; failed: readonly unknown[] }[] = [];
-  const tended: unknown[] = [];
-  const pushes: unknown[] = [];
-  const kit: RoomOutboxKit<object, RoomCollabPush, object> = {
-    readOutbox: async () => rows,
-    dueOutboxRows: (r) => r.filter((row) => (row.retry_at ?? 0) <= Date.now()),
-    editedOf: (key) => ({ actorId: key.split(':')[1] ?? null }),
-    drainIndexOutbox: async (_id, due, _client, source) => {
-      for (const row of due.filter((r) => r.kind === 'tab'))
-        pushes.push(await source.collab(row.key));
-      if (due.some((r) => r.kind === 'summary')) {
-        const { ownerId, updatedAt } = await source.summary();
-        if (ownerId) await source.onSummary?.(ownerId, updatedAt);
-      }
-      return fail
-        ? {
-            done: [],
-            failed: [{ ids: due.map((r) => r.id), error: new Error('down') }],
-            pushes: 0,
-            more: false,
-          }
-        : { done: due.map((r) => r.id), failed: [], pushes: due.length, more: false };
+// The index's outbox kit as the drain uses it: an in-memory outbox, a drain that pushes every collab key it is given.
+const kit = vi.hoisted(() => ({
+  rows: [] as { id: number; kind: string; key: string; retry_at?: number }[],
+  fail: false,
+  settled: [] as { done: readonly number[]; failed: readonly unknown[] }[],
+  tended: [] as unknown[],
+  pushes: [] as unknown[],
+}));
+vi.mock('../../outbox', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../../outbox')>()),
+  readOutbox: async () => kit.rows,
+  dueOutboxRows: (r: OutboxRow[]) => r.filter((row) => (row.retry_at ?? 0) <= Date.now()),
+  editedOf: (key: string) => ({ actorId: key.split(':')[1] ?? null }),
+  drainIndexOutbox: async (
+    _id: string,
+    due: OutboxRow[],
+    _client: unknown,
+    source: {
+      collab(tabId: string): Promise<unknown>;
+      summary(): Promise<{ ownerId?: string | null; updatedAt: number }>;
+      onSummary?(ownerId: string, at: number): Promise<void>;
     },
-    settleOutbox: async (_db, _outbox, _id, _rows, outcome) => {
-      settled.push(outcome);
-      return { parked: 0 };
-    },
-    tendParkedOutbox: async (_db, _outbox, _id, drain) => void tended.push(drain),
-    capCollabPush: (push) => push,
-  };
-  return { kit, settled, tended, pushes };
+  ) => {
+    for (const row of due.filter((r) => r.kind === 'tab'))
+      kit.pushes.push(await source.collab(row.key));
+    if (due.some((r) => r.kind === 'summary')) {
+      const { ownerId, updatedAt } = await source.summary();
+      if (ownerId) await source.onSummary?.(ownerId, updatedAt);
+    }
+    return kit.fail
+      ? {
+          done: [],
+          failed: [{ ids: due.map((r) => r.id), error: new Error('down') }],
+          pushes: 0,
+          more: false,
+        }
+      : { done: due.map((r) => r.id), failed: [], pushes: due.length, more: false };
+  },
+  settleOutbox: async (
+    _db: unknown,
+    _outbox: unknown,
+    _id: string,
+    _rows: unknown,
+    outcome: { done: readonly number[]; failed: readonly unknown[] },
+  ) => {
+    kit.settled.push(outcome);
+    return { parked: 0 };
+  },
+  capCollabPush: (push: unknown) => push,
+}));
+vi.mock('../../outbox-parked', () => ({
+  tendParkedOutbox: async (_db: unknown, _outbox: unknown, _id: string, drain: unknown) =>
+    void kit.tended.push(drain),
+}));
+vi.mock('../../activity', () => ({ reportOwnerActivity: vi.fn(async () => {}) }));
+
+function fakeKit(rows: OutboxRow[], fail = false) {
+  Object.assign(kit, { rows, fail, settled: [], tended: [], pushes: [] });
+  return kit;
 }
 
 function drainDb() {
@@ -333,24 +378,24 @@ function drainDb() {
   raw.exec(`INSERT INTO document_tabs VALUES ('doc', 't1', 0)`);
   return db;
 }
-const row = (id: number, kind: string, key: string): RoomOutboxRow => ({ id, kind, key });
+const row = (id: number, kind: string, key: string): OutboxRow => ({ id, kind, key });
 
 describe('drainRoomOutbox', () => {
-  const base = (db: D1Database, kit: RoomOutboxKit<object, RoomCollabPush, object>) => ({
+  const base = (db: D1Database) => ({
+    env: {},
     db,
-    outbox: { table: 'outbox', itemColumn: 'document_id' },
-    linkTable: 'document_tabs',
     itemId: 'doc',
-    client: {},
-    kit,
-    summary: async () => ({ summary: {}, updatedAt: 5, ownerId: 'u1' }),
-    onSummary: vi.fn(async () => {}),
+    client: null,
+    summary: {
+      statsSql: `(SELECT NULL WHERE ?1 IS NOT NULL) AS doc_stats`,
+      of: (summary: { hasContent: boolean }) => ({ hasContent: summary.hasContent }),
+    },
     images: { media: null, placed: async () => [], grant: async () => {}, kept: async () => [] },
   });
 
   it("pushes each tab's rows naming the sole editor, its name where shown, and tends parked keys", async () => {
     const db = drainDb();
-    const { kit, settled, tended, pushes } = fakeKit([
+    const { settled, tended, pushes } = fakeKit([
       row(1, 'tab', 't1'),
       row(2, 'edit', 'edit:u7'),
       row(3, 'summary', ''),
@@ -359,7 +404,7 @@ describe('drainRoomOutbox', () => {
     const note = vi.fn(
       async (_tab: string, _rows: unknown, _now: number, sole: () => Promise<unknown>) => sole(),
     );
-    const opts = base(db, kit);
+    const opts = base(db);
     const result = await drainRoomOutbox({
       ...opts,
       collab: {
@@ -374,7 +419,6 @@ describe('drainRoomOutbox', () => {
         watch: { watching: () => true, note },
         participant: async () => ({ name: 'Ada' }),
       },
-      tendParked: true,
     });
     expect(pushes[0]).toMatchObject({ tabName: 'Board', suggestions: [{ id: 's1' }] });
     expect((pushes[0] as RoomCollabPush).threads[0]).toMatchObject({ resolvedById: 'u7' });
@@ -383,29 +427,31 @@ describe('drainRoomOutbox', () => {
     expect(note).toHaveBeenCalledTimes(2);
     expect(note.mock.calls[1]![1]).toBeNull();
     expect(await note.mock.results[0]!.value).toEqual({ id: 'u7', name: 'Ada', color: '#94a3b8' });
-    expect(opts.onSummary).toHaveBeenCalledWith('u1', 5);
+    // The owner's newest save goes to the accounts Worker, with no credentials where it has none.
+    expect(reportOwnerActivity).toHaveBeenCalledWith(null, 'u1', 5);
     expect(settled[0]!.done).toEqual([1, 2, 3, 4]);
     expect(tended).toHaveLength(1);
     expect(result).toEqual({ keys: 4, pushes: 4, more: false });
   });
 
-  it('settles tab keys unpushed without an Inbox, and leaves parked keys alone where it is not tended', async () => {
+  it('settles tab keys unpushed without an Inbox, and tends parked keys still', async () => {
     const db = drainDb();
-    const { kit, settled, tended, pushes } = fakeKit([
+    const { settled, tended, pushes } = fakeKit([
       row(1, 'tab', 't1'),
       row(2, 'edit', 'edit:a'),
       row(3, 'edit', 'edit:b'),
     ]);
-    const result = await drainRoomOutbox({ ...base(db, kit), collab: null, tendParked: false });
+    const result = await drainRoomOutbox({ ...base(db), collab: null });
     expect(pushes).toEqual([]);
     expect(settled[0]!.done).toEqual([1, 2, 3]);
-    expect(tended).toEqual([]);
+    expect(tended).toHaveLength(1);
     expect(result.keys).toBe(3);
   });
 
   it('pushes the images beside the index under its own kind, and keeps their key when the service fails', async () => {
     const db = drainDb();
     const ok = fakeKit([row(1, 'media', ''), row(2, 'edit', 'edit:a')]);
+    const okSettled = ok.settled;
     const m = media();
     const images = {
       media: m,
@@ -414,36 +460,34 @@ describe('drainRoomOutbox', () => {
       kept: async () => [],
     };
     const pushed = await drainRoomOutbox({
-      ...base(db, ok.kit),
+      ...base(db),
       collab: null,
       images,
       imagesKind: 'media',
-      tendParked: false,
     });
     expect(m.syncRefs).toHaveBeenCalledOnce();
-    expect(ok.settled[0]!.done).toEqual(expect.arrayContaining([1, 2]));
+    expect(okSettled[0]!.done).toEqual(expect.arrayContaining([1, 2]));
     expect(pushed.pushes).toBe(2);
 
-    const down = fakeKit([row(1, 'images', '')]);
+    const down = fakeKit([row(1, 'images', '')]).settled;
     await drainRoomOutbox({
-      ...base(db, down.kit),
+      ...base(db),
       collab: null,
       images: { ...images, media: media(false) },
-      tendParked: false,
     });
-    expect(down.settled[0]!.failed).toEqual([{ ids: [1], error: expect.any(Error) }]);
+    expect(down[0]!.failed).toEqual([{ ids: [1], error: expect.any(Error) }]);
 
     // Without the service the key is done, and nothing counts as pushed.
-    const none = fakeKit([row(1, 'images', '')]);
-    const quiet = await drainRoomOutbox({ ...base(db, none.kit), collab: null, tendParked: false });
-    expect(none.settled[0]!.done).toEqual([1]);
+    const none = fakeKit([row(1, 'images', '')]).settled;
+    const quiet = await drainRoomOutbox({ ...base(db), collab: null });
+    expect(none[0]!.done).toEqual([1]);
     expect(quiet.pushes).toBe(0);
   });
 
   it('keeps a failed index push for settleOutbox to count', async () => {
     const db = drainDb();
-    const { kit, settled } = fakeKit([row(1, 'summary', '')], true);
-    await drainRoomOutbox({ ...base(db, kit), collab: null, tendParked: true });
+    const { settled } = fakeKit([row(1, 'summary', '')], true);
+    await drainRoomOutbox({ ...base(db), collab: null });
     expect(settled[0]!.failed).toHaveLength(1);
   });
 });

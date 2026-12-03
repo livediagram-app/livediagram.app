@@ -10,38 +10,14 @@
 // 1241), so what they left as a guest reads Deleted account as theirs does. Their comment reactions are found by the
 // reaction person the room stamps on each (`reactionPersonFor`, docs/specs/012-collaboration/comment-reactions.md).
 //
-// The room's side is every room's (@liveworkspace/api-kit room/storage/anonymise.ts); this names the document's tables
+// The room's side is every room's (@liveworkspace/index-app room/storage/anonymise.ts); this names the document's tables
 // and the rows only it keeps.
 
-import {
-  ANONYMISED_NAME,
-  ANONYMISED_PERSON,
-  anonymiseJsonText,
-  anonymiseReactionsText,
-  closedPersonIds,
-  isAnySql,
-  mentionsAnySql,
-} from '@liveworkspace/index-app';
+import { mentionsAnySql } from '@liveworkspace/index-app';
 import { clearSnapshotAuthors } from '@liveworkspace/snapshots/server';
-import {
-  anonymiseRoom,
-  anonymiseTabVersions,
-  tabVersionAuthorsWrite,
-  type AnonymiseKit,
-} from '@liveworkspace/api-kit/room/storage/anonymise';
+import { anonymiseRoom } from '@liveworkspace/index-app/room/storage/anonymise';
 import { anonymiseNamedVersions } from '../db/named-versions';
 import type { DocumentEnv } from '../types';
-
-const KIT: AnonymiseKit = {
-  ANONYMISED_PERSON,
-  ANONYMISED_NAME,
-  closedPersonIds,
-  anonymiseJsonText,
-  anonymiseReactionsText,
-  isAnySql,
-  mentionsAnySql,
-  clearSnapshotAuthors,
-};
 
 export function anonymiseDocument(
   env: DocumentEnv,
@@ -52,21 +28,17 @@ export function anonymiseDocument(
   const db = env.DOCUMENT_DB;
   return anonymiseRoom({
     db,
-    kit: KIT,
-    shape: { itemTable: 'document', linkTable: 'document_tabs', itemColumn: 'document_id' },
+    clearSnapshotAuthors,
     itemId: documentId,
     personId,
     guestIds,
-    // The versions they wrote (docs/specs/006-document/version-history.md).
-    writes: (ctx) => [tabVersionAuthorsWrite(db, ctx)],
-    // The versions' bodies, then the named versions' (VH24), last: `tab_versions` is done whatever happens there. A
-    // document snapshot's body is the owner's file, and stays.
-    after: async (ctx) =>
-      (await anonymiseTabVersions(db, ctx)) +
-      (await anonymiseNamedVersions(env, {
+    // The versions they wrote and hold (docs/specs/006-document/version-history.md), then the named versions' (VH24).
+    // A document snapshot's body is the owner's file, and stays.
+    versions: (ctx) =>
+      anonymiseNamedVersions(env, {
         needles: ctx.needles,
         mentionsSql: mentionsAnySql('c.data'),
         rewrite: ctx.rewrite,
-      })),
+      }),
   });
 }

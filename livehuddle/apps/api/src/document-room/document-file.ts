@@ -18,8 +18,8 @@ import {
   type Tab,
 } from '@livehuddle/document';
 import { APP_FILE_FORMATS } from '@liveworkspace/drive/formats';
-import { storedTabConnection, tabConnectionOf, type ExportResult } from '@liveworkspace/index-app';
-import { MAX_DECK_LEN, MAX_TAB_BYTES, byteLength, logTabRefused } from '../limits';
+import type { ExportResult } from '@liveworkspace/index-app';
+import { MAX_DECK_LEN } from '../limits';
 import { capStoredName } from '../names';
 import type { DocumentEnv } from '../types';
 import { hostRulesForFile, type CopiedRules } from '@liveworkspace/automations/room';
@@ -36,7 +36,7 @@ import {
   envelopeTabOfRow,
   exportRoomFile,
   readFileTabs,
-} from '@liveworkspace/api-kit/room/storage/file';
+} from '@liveworkspace/index-app/room/storage/file';
 
 // A Space's Drive file: `.livehuddle`, `application/vnd.livehuddle+json`, the `livehuddle.document` envelope.
 export const DOCUMENT_FILE_FORMAT = APP_FILE_FORMATS.livehuddle;
@@ -48,9 +48,6 @@ export const DOCUMENT_FILE_FORMAT = APP_FILE_FORMATS.livehuddle;
 const envelopeTabOf = (row: ContentTabRow): EnvelopeTab =>
   envelopeTabOfRow<EnvelopeTab>(row, {
     migrate: (body) => migrateStoredTab(body as Omit<Tab, 'id' | 'name'>),
-    folderColour: true,
-    // A connected tab's connection travels as exactly `{ id, app, itemId }` (connected-tabs.md "Copies carry nothing").
-    connection: storedTabConnection,
   });
 
 // The file, or `unchanged` when the caller already holds this last save, or `not_found` for a canvas not started.
@@ -84,19 +81,6 @@ export type DocumentFileContent = { presentation: string | null; copy: DocumentC
 type DocumentFileRead =
   { ok: true; content: DocumentFileContent } | { ok: false; failure: 'invalid_file' | 'too_large' };
 
-// The fields a tab read adds beside the body (tab-row.ts rowToTab), which an exported file carries; the body
-// is stored without them.
-// A connected tab's `connection` is its own column, read with tabConnectionOf, never stored in the body.
-const ROW_FIELDS = [
-  'documentId',
-  'orderIndex',
-  'updatedAt',
-  'rev',
-  'folder',
-  'folderColor',
-  'connection',
-] as const;
-
 // Read a file's text as a new canvas's content: another kind, an unreadable envelope or a malformed tab is
 // `invalid_file`; a tab past the tab cap, or a deck past its cap, `too_large` (docs/specs/015-api/api.md "Tab size").
 // `keepIds` reads it back into the Space it came from, as a snapshot's revert does (document-snapshots.ts): its tabs
@@ -123,14 +107,8 @@ export function readDocumentFile(text: string, opts: { keepIds?: boolean } = {})
     migrate: migrateIncomingTab,
     isValid: isValidTab,
     elements: capElementActions,
-    rowFields: ROW_FIELDS,
-    folderColour: true,
-    maxTabBytes: MAX_TAB_BYTES,
-    byteLength,
-    refused: (id, bytes) => logTabRefused('drive-import', id, bytes),
     name: (name) => capStoredName(name, null, 'tab'),
     elementCount: drawnCount,
-    connection: tabConnectionOf,
   });
   if (!read.ok) return read;
   const copied: DocumentCopy['tabs'] = read.tabs;

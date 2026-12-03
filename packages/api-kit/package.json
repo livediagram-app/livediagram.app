@@ -70,7 +70,6 @@
     "./unfurl-fetch": "./src/unfurl-fetch.ts",
     "./snapshot-image-refs": "./src/snapshot-image-refs.ts",
     "./version-image-refs": "./src/version-image-refs.ts",
-    "./room/storage/*": "./src/room/storage/*.ts",
     "./room/automations/*": "./src/room/automations/*.ts"
   },
   "scripts": {
