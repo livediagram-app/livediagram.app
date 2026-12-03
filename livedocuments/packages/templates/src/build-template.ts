@@ -22,6 +22,9 @@ import { buildOnDesignPage } from './template-design-pages';
 import { buildFloorPlan } from './template-builders-floorplan';
 import { buildLiveCard } from './template-builders-livecard';
 import { articleTemplateElements } from './article-templates';
+import { buildCertificateTemplate } from './template-builders-certificate';
+import { buildInvitation } from './template-builders-invitation';
+import { buildRestaurantMenu } from './template-builders-menu';
 
 // Build the elements for a given template, centred on the supplied canvas
 // point. Each template is intentionally small and editable; users grow them.
@@ -98,6 +101,12 @@ function buildUnsettled(kind: TemplateKind, cx: number, cy: number): Element[] {
     case 'class-lesson':
     case 'board-update':
       return buildLayoutDeck(kind);
+    case 'certificate':
+      return buildCertificateTemplate();
+    case 'invitation':
+      return buildInvitation();
+    case 'restaurant-menu':
+      return buildRestaurantMenu();
   }
 }
 

@@ -62,7 +62,12 @@ export type TemplateKind =
   | 'case-study'
   | 'onboarding-handbook'
   // A board update deck built from the slide layouts (template-board-update.ts).
-  | 'board-update';
+  | 'board-update'
+  // Print templates (docs/specs/008-canvas/canvas-and-palette.md "Print templates"): one designed page each, on paper
+  // of its own, to print or send as they are.
+  | 'certificate'
+  | 'invitation'
+  | 'restaurant-menu';
 
 export type TemplateDescriptor = {
   kind: TemplateKind;
@@ -358,6 +363,27 @@ export const TEMPLATES: TemplateDescriptor[] = [
     title: 'Board Update',
     description:
       'A seven-slide quarterly update to a board: the quarter in three numbers, revenue against plan on a chart, goals as rings, the one risk and the decision.',
+    extra: true,
+  },
+  {
+    kind: 'certificate',
+    title: 'Certificate',
+    description:
+      'A landscape certificate of achievement: a navy and gold frame, the name set large, what it is for, two signatures and a seal.',
+    extra: true,
+  },
+  {
+    kind: 'invitation',
+    title: 'Invitation',
+    description:
+      'A 30th birthday dinner invitation: a green arch with gold confetti, the date, time and place, the dress code and an RSVP line.',
+    extra: true,
+  },
+  {
+    kind: 'restaurant-menu',
+    title: 'Restaurant Menu',
+    description:
+      "A bistro's one-page dinner menu: starters to drinks in two columns, prices in a column of their own, dietary marks with a key.",
     extra: true,
   },
 ];

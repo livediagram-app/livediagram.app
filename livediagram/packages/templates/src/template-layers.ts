@@ -88,7 +88,10 @@ export function templateLayers(kind: TemplateKind): Layer[] | undefined {
     case 'swot':
       return layered('Quadrants', 'Notes');
     case 'business-model-canvas':
+    case 'lean-canvas':
       return layered('Canvas', 'Notes');
+    case 'five-forces':
+      return layered('Forces', 'Findings');
     case 'empathy-map':
       return layered('Quadrants', 'Notes');
     case 'sequence-diagram':

@@ -97,7 +97,8 @@ unchanged; only the mode they open in moved from Diagram.
   postmortem** (`incident-postmortem`), **User Persona** (`user-persona`), **Empathy Map** (`empathy-map`), **User
   Journey** (`journey`), **Objectives Planner** (`objectives-planner`), **Roadmap** (`roadmap`), **RACI Matrix**
   (`raci-matrix`), **User Story Map** (`user-story-map`), **SWOT** (`swot`), **PESTLE Analysis**
-  (`pestle-analysis`), **Business Model Canvas** (`business-model-canvas`), **Value Proposition Canvas**
+  (`pestle-analysis`), **Porter's Five Forces** (`five-forces`), **Business Model Canvas** (`business-model-canvas`), **Lean
+  Canvas** (`lean-canvas`), **Value Proposition Canvas**
   (`value-proposition-canvas`), **Stakeholder map** (`stakeholder-map`), **Opportunity Solution Tree**
   (`opportunity-solution-tree`), **KWL Chart** (`kwl-chart`, a class's board), **Sprint Planning** (`sprint-planning`) and
   **Interview Synthesis** (`interview-synthesis`). **A board built from sticky notes

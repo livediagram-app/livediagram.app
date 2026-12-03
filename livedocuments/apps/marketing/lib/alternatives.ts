@@ -84,7 +84,7 @@ const LIST: Alternative[] = [
       'Real-time editing with live cursors, comments and assigned actions, for anyone with the link, no account needed.',
       'An AI assistant connected over MCP can build the deck for you from slide layouts, and Ask AI in Tools answers questions about the document from its own words.',
       'Send a follow-up from a slide or the write-up to a liveplanner plan as a card, start a livehuddle call about the deck, and keep the plan or the canvas behind it one tab away.',
-      '41 templates to start from, from a launch keynote and a class lesson to a board update.',
+      '44 templates to start from, from a launch keynote and a class lesson to a board update.',
       'Free and MIT-licensed, with no feature behind a paywall.',
     ],
     sections: [

@@ -56,10 +56,10 @@ describe('template categories', () => {
     const counts = ids.map((id) => TEMPLATES.filter((t) => templateCategory(t.kind) === id).length);
     expect(Object.fromEntries(ids.map((id, i) => [id, counts[i]]))).toEqual({
       careers: 2,
-      events: 2,
+      events: 3,
       home: 2,
-      learning: 3,
-      marketing: 6,
+      learning: 4,
+      marketing: 7,
       pitches: 3,
       plans: 5,
       reports: 6,

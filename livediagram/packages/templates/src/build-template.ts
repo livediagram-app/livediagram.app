@@ -95,6 +95,9 @@ import { buildC4Component } from './template-builders-c4-component';
 import { buildArchitectureDecisionRecord } from './template-builders-adr';
 import { buildSprintPlanning } from './template-builders-sprint-planning';
 import { buildInterviewSynthesis } from './template-builders-interview-synthesis';
+import { buildLeanCanvas } from './template-builders-lean-canvas';
+import { buildFiveForces } from './template-builders-five-forces';
+import { buildUseCaseDiagram } from './template-builders-use-case';
 
 // Build the elements for a given template, centred on the supplied canvas
 // point. Each template is intentionally small and editable; users grow them.
@@ -293,6 +296,12 @@ function buildUnsettled(kind: TemplateKind, cx: number, cy: number): Element[] {
       return buildSprintPlanning(cx, cy);
     case 'interview-synthesis':
       return buildInterviewSynthesis(cx, cy);
+    case 'lean-canvas':
+      return buildLeanCanvas(cx, cy);
+    case 'five-forces':
+      return buildFiveForces(cx, cy);
+    case 'use-case-diagram':
+      return buildUseCaseDiagram(cx, cy);
   }
 }
 

@@ -286,6 +286,9 @@ const NOTES: Readonly<Record<TemplateKind, TemplateNote | null>> = {
   'uml-class': {
     note: 'How to read it: a hollow triangle is inheritance, a filled diamond composition (the part dies with the whole), a hollow diamond aggregation, and a plain line an association. + is public, - private, # protected.',
   },
+  'use-case-diagram': {
+    note: 'How to read it: the box is the system and every oval inside it is something it does for someone. Stick figures are the people (and the box below the system) that take part, joined by plain lines. A dashed «include» is always done as part of the use case it leaves; a dashed «extend» only sometimes, when its condition holds.',
+  },
   'state-machine': {
     note: 'How to read it: start at the filled dot and follow the transitions, each labelled event [guard] / action. The rounded box around the kitchen states is a composite state; the ringed dots are the ways an order can end.',
   },
@@ -340,6 +343,24 @@ const NOTES: Readonly<Record<TemplateKind, TemplateNote | null>> = {
       timer: 'Fill the blocks in their numbered order.',
       dots: 3,
       vote: 'Which assumption is riskiest?',
+    },
+  },
+  'lean-canvas': {
+    note: 'Run sheet (30 min)\n1. Start the timer and fill the canvas in its numbered order, problem and customers first (20 min). Leave a box blank rather than invent an answer.\n2. Vote on the riskiest assumption (5 min).\n3. Agree the cheapest test for it this week (5 min).',
+    kit: {
+      minutes: 20,
+      timer: 'Fill the canvas in one sitting, in the numbered order.',
+      dots: 3,
+      vote: 'Which assumption is riskiest?',
+    },
+  },
+  'five-forces': {
+    note: 'Run sheet (45 min)\n1. Agree the market you are judging (5 min).\n2. Start the timer: everyone adds evidence to all five forces (10 min).\n3. Read each force out and set its rating: High, Medium or Low (15 min).\n4. Vote on the force that squeezes you most, then write the moves below (15 min).',
+    kit: {
+      minutes: 10,
+      timer: 'Everyone adds evidence to all five forces.',
+      dots: 3,
+      vote: 'Which force squeezes us most?',
     },
   },
   'value-proposition-canvas': {
