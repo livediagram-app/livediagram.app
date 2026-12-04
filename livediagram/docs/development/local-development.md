@@ -117,7 +117,7 @@ run from `livediagram/`:
 | `pnpm --filter @livediagram/editor test:e2e`                              | Playwright end-to-end suite ([End-to-end tests](../specs/003-system-architecture/e2e-smoke.md)); reuses a running `pnpm dev:diagram` or boots its own stack. Set `E2E_WEBKIT=1` (after `npx playwright install webkit`) to also run the image import spec in WebKit.                                                                                                                              |
 | `pnpm --filter @livediagram/editor test:e2e:signed-in`                    | The signed-in specs (`apps/editor/e2e/signed-in/`) against `.next/out-signed-in/`; run `pnpm --filter @livediagram/editor build:signed-in` first. Boots its own stack on `:3115` / `:8115` / `:3116`.                                                                                                                                                                                             |
 | `cd apps/editor && bun scripts/ms-whiteboard-verify.mts <folder or .zip>` | Runs the [Microsoft Whiteboard import](../specs/020-import-export/whiteboard-import.md) over real board exports outside the repo and prints counts only (boards, replay stats, items per kind, report notes, timings, largest tab), never their content.                                                                                                                                          |
-| `pnpm --filter @livediagram/cli build`                                    | Bundle the CLI into `apps/cli/dist/livediagram.mjs` (see [Running the CLI from source](#running-the-cli-from-source-optional)).                                                                                                                                                                                                                                                                   |
+| `corepack pnpm --filter @liveworkspace/cli build`                         | Bundle the one CLI, every app's commands, into `../liveworkspace/apps/cli/dist` (`livediagram.mjs` among them; see [Running the CLI from source](#running-the-cli-from-source-optional)).                                                                                                                                                                                                         |
 | `pnpm format`                                                             | Prettier write across the repo.                                                                                                                                                                                                                                                                                                                                                                   |
 | `pnpm format:check`                                                       | Prettier check (this is what CI runs).                                                                                                                                                                                                                                                                                                                                                            |
 | `pnpm staging:check`                                                      | Dry-run the `[env.staging]` wrangler configs and print the resolved bindings (CI runs it).                                                                                                                                                                                                                                                                                                        |
@@ -148,17 +148,18 @@ The Explorer, sharing, access, the Trash and the Timeline are liveworkspace's in
 ## Running the CLI from source (optional)
 
 The [CLI](../specs/015-api/cli.md) acts only with an API token, so it needs a host with sign-in: enable sign-in as
-above, sign in, and create a token on your local liveworkspace site (Settings › API Tokens links there). Then build the bundle and point it at the local api:
+above, sign in, and create a token on your local liveworkspace site (Settings › API Tokens links there). Then build the bundle (the one
+`liveworkspace` package, [One CLI](../../../liveworkspace/docs/specs/023-cli/cli.md)) and point it at the local api:
 
 ```bash
-pnpm --filter @livediagram/cli build
+corepack pnpm --filter @liveworkspace/cli build
 export LIVEDIAGRAM_HOST=http://localhost:8687 LIVEDIAGRAM_TOKEN=lwt_...
-apps/cli/dist/livediagram.mjs document ls
+node ../liveworkspace/apps/cli/dist/livediagram.mjs document ls
 ```
 
-`LIVEDIAGRAM_DEBUG=1` prints each decision and request as a `[cli]` line on stderr. The CLI keeps its files under
-`$XDG_CONFIG_HOME/livediagram` and `$XDG_CACHE_HOME/livediagram` (`~/.config` and `~/.cache` by default); point
-both at a scratch directory to keep a test run apart from your own sign-in.
+`LIVEWORKSPACE_DEBUG=1` (or `LIVEDIAGRAM_DEBUG=1`) prints each decision and request as a `[cli]` line on stderr. The
+CLI keeps its files under `$XDG_CONFIG_HOME/liveworkspace`, shared by every app, and
+`$XDG_CACHE_HOME/liveworkspace/livediagram` (`~/.config` and `~/.cache` by default); point both at a scratch directory to keep a test run apart from your own sign-in.
 
 ## Enabling the photo reader locally (optional)
 

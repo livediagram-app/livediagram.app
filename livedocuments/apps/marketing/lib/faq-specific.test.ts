@@ -13,6 +13,8 @@ const INTEGRATION_ANSWERS = new Map<string, RegExp>([
   ['Can I set up a team with shared documents?', /liveworkspace account/],
   ['Is there an API?', /liveworkspace account/],
   ['Can I connect my own AI assistant, like Claude?', /liveworkspace's MCP server/],
+  // Every app's command line ships in one npm package, liveworkspace.
+  ['Is there a command-line tool?', /npm as liveworkspace/],
   ['Is livedocuments up right now?', /liveworkspace status page/],
   // The other apps' files a document connects, embeds, sends cards to and starts calls in.
   [

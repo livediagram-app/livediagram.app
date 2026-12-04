@@ -19,20 +19,22 @@ The `liveknowledge` command reads and writes a Knowledgebase from a terminal, a 
 
 ## Install and Sign In
 
-The CLI is the npm package `@liveknowledge/cli` and needs **Node 22 or later**. Run it without installing:
+The CLI is the npm package `liveworkspace`, one command line for every liveworkspace app, and needs **Node 22 or later**. Run it without installing:
 
 ```bash
-npx @liveknowledge/cli@latest --help
+npx liveworkspace knowledge --help
 ```
 
-or install it, which gives you the `liveknowledge` command:
+or install it, which gives you the `liveknowledge` command (and `liveworkspace`, plus each other app's own):
 
 ```bash
-npm install -g @liveknowledge/cli
+npm install -g liveworkspace
 liveknowledge auth login
 ```
 
-`auth login` signs you in in your browser, once. A script can send an [API token](/help/account-and-data/api-tokens/) instead.
+`liveknowledge …` is the same as `liveworkspace knowledge …`. If you have the older `@livediagram/cli` installed, run `npm uninstall -g @livediagram/cli` first, because both install a `livediagram` command.
+
+`auth login` signs you in in your browser, once, for every app; add `--device` on a machine without a browser. A script can send an [API token](/help/account-and-data/api-tokens/) instead, in `LIVEWORKSPACE_TOKEN` (or `LIVEKNOWLEDGE_TOKEN`). The sign-in is kept in your system's secret store (or `~/.config/liveworkspace/credentials.json`, readable only by you), and `liveknowledge auth status` shows it.
 
 ## The Commands
 

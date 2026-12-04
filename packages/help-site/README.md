@@ -19,7 +19,7 @@ What every help centre draws alike lives once in `src/art/`:
   app's `components/category-art/<slug>.tsx` binds it. Policies takes nothing.
 - `art/illustrations/<area>`: in-article figures that are the same in every product that shows them. Where a figure
   names the product or its work, it takes them as props (`product`, `noun`: `design`, `plan`, …; `art/noun` spells
-  the plural and capitals), and the article passes them: `<CliConsent product="livedesign" noun="design" />`.
+  the plural and capitals), and the article passes them: `<CliDeviceSignIn product="livedesign" />`.
 - `art/work`: every product's work in miniature (`MiniBoard`, `MiniSheet`, `MiniArticle`, `MiniSlide`, `MiniLogo`,
   `MiniWireframe` and the rest), each scaled to the box it is handed, for the scenes that draw a product's work on a
   screen or a thumbnail. They live once in `@liveworkspace/ui/work-art`, because the Explorer's Home draws the same

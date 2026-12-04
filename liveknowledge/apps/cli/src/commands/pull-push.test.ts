@@ -250,9 +250,7 @@ describe('pull', () => {
     const { code, err } = await cli(['pull', DOC], host({ format: 99 }).route);
     expect(code).toBe(1);
     expect(err).toContain('stores documents in format 99; this liveknowledge reads format 2');
-    expect(err).toContain(
-      'npm install -g @liveknowledge/cli@latest, or npx @liveknowledge/cli@latest',
-    );
+    expect(err).toContain('npm install -g liveworkspace@latest, or npx liveworkspace@latest');
   });
 });
 

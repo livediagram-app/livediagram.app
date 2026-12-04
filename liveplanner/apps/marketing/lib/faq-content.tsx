@@ -534,14 +534,14 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         q: 'Is there a command-line tool?',
         a: (
           <>
-            Yes. Install it from npm as @liveplanner/cli (or run it with npx). It signs in through
-            your browser and can read, edit, create and share plans from your terminal, which makes
-            it handy for scripts and coding agents. See the{' '}
+            Yes. Install it from npm as liveworkspace, which gives you the liveplanner command (or
+            run it with npx). It signs in through your browser and can read, edit, create and share
+            plans from your terminal, which makes it handy for scripts and coding agents. See the{' '}
             <a href="/help/developers/cli/">CLI guide</a>.
           </>
         ),
         aText:
-          'Yes. Install it from npm as @liveplanner/cli (or run it with npx). It signs in through your browser and can read, edit, create and share plans from your terminal, which makes it handy for scripts and coding agents. See the CLI guide.',
+          'Yes. Install it from npm as liveworkspace, which gives you the liveplanner command (or run it with npx). It signs in through your browser and can read, edit, create and share plans from your terminal, which makes it handy for scripts and coding agents. See the CLI guide.',
       },
     ],
   },

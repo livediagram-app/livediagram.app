@@ -140,7 +140,7 @@ describe('failureOf', () => {
       exit: EXIT.failure,
       code: 'internal',
       message: 'internal error (RangeError)',
-      hint: `run again with LIVEDOCUMENTS_DEBUG=1 and report it at ${ISSUES_URL}`,
+      hint: `run again with LIVEWORKSPACE_DEBUG=1 and report it at ${ISSUES_URL}`,
     });
     expect(failureOf('boom', HOST).message).toBe('internal error (string)');
   });

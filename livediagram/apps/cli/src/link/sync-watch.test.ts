@@ -278,7 +278,7 @@ describe('sync --watch, stopping', () => {
     expect(await done).toBe(0);
     expect(lines(early.io)).toHaveLength(1);
     expect(early.io.sockets).toEqual([]);
-    expect(early.io.fileMap.has('/home/agent/.cache/livediagram/links')).toBe(false);
+    expect(early.io.fileMap.has('/home/agent/.cache/liveworkspace/livediagram/links')).toBe(false);
 
     const { io } = setup([hostDoc('d-home', 'Home', { folderId: 'games' })]);
     const watching = run(['sync', '--watch'], io);

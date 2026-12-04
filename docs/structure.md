@@ -20,7 +20,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ automations-ui           the Automations screen and builder every app mounts (liveworkspace/docs/specs/018-automations): Rules, Templates, Audit Trail and Connections, the pickers, Insert a Value, Describe a Rule and Test Rule, drawn from an app's kit (its kinds, panels, pictures and words)
 │  ├─ brand                    every app's logo drawn once: the Living Prism and wordmark, as React and as SVG strings
 │  ├─ capture                  a browser's microphone and camera: the constraints, the device list and picker, the level meter, for livehuddle's calls and the walkthroughs
-│  ├─ cli-kit                  a product CLI's shared modules: the io shape, exit codes and errors, config.toml, XDG paths, debug lines, credentials and the keychain, OAuth sign-in, the api transport, PNG pictures, the npm update check; each product binds its names
+│  ├─ cli-kit                  a product CLI's shared modules, and the one CLI's identity (suite.ts): the io shape, exit codes and errors, config.toml, XDG paths, debug lines, credentials and the keychain, OAuth sign-in, the api transport, PNG pictures, the npm update check; each product binds its names
 │  ├─ help-registry            the one help centre's catalogue (every app's articles, with the apps each applies to), its scopes, links, search and telemetry ids; each product's @<product>/help-registry is its app's slice
 │  ├─ help-site                the one help centre's pages, components, styles, SEO and catalogue checks (liveworkspace/apps/help binds it per scope)
 │  ├─ explorer                 the One Explorer UI over the index, rendered at every app's /explorer
@@ -83,6 +83,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ apps/index               liveworkspace.app/api/index: every app's items for the One Explorer, own D1
 │  ├─ apps/telemetry           liveworkspace.app/api/telemetry: every product's events, own D1
 │  ├─ apps/status              liveworkspace.app/api/status: hourly checks of every service, 90 days kept, own D1
+│  ├─ apps/cli                 the one CLI, `liveworkspace` on npm: every app's commands (each app's `apps/cli`) in one package, `liveworkspace <app> …` and each app's own command
 │  ├─ apps/mcp                 mcp.liveworkspace.app: the one MCP server: it runs every app's `apps/mcp` package in process, serves the old `mcp.<app>.app` hosts and holds the one consent
 │  ├─ apps/drive               liveworkspace.app/api/drive: the Google Drive mirror for every app, one Durable Object per person
 │  ├─ apps/export              Download Your Data's service, behind accounts only: one Durable Object per export, the zip in R2
@@ -91,7 +92,7 @@ liveworkspace/                 git root, one pnpm workspace, one lockfile, one t
 │  ├─ docs/specs               the platform's specs and blueprints, one category per service
 │  └─ packages/status          @liveworkspace/status, which only the site and the status Worker use: the one list of services, how an answer is judged, the history's wire shapes
 ├─ livediagram/                imported with full history; Diagram, Draw, Workshop
-│  ├─ apps/                    editor, api, mcp (a package, not a Worker), cli, marketing, router (its help is liveworkspace/apps/help's livediagram scope)
+│  ├─ apps/                    editor, api, mcp and cli (packages the one MCP and the one CLI run, not Workers or published packages), marketing, router (its help is liveworkspace/apps/help's livediagram scope)
 │  └─ packages/                @livediagram/*
 ├─ liveplanner/                imported with full history; Plan
 │  ├─ apps/                    the same set
@@ -181,11 +182,12 @@ liveworkspace/
 │  ├─ drive                        the Google Drive mirror, for every product
 │  ├─ export                       Download Your Data: every product's items, comments and images as one zip
 │  ├─ site                         liveworkspace.app: the front door, the Explorer, the Community, Settings, the telemetry dashboard
-│  └─ help                         the one help centre: every app's /help and All Apps' on liveworkspace.app
+│  ├─ help                         the one help centre: every app's /help and All Apps' on liveworkspace.app
+│  └─ cli                          the one CLI: every app's commands in one npm package, `liveworkspace`
 ├─ livediagram/
 │  ├─ apps/editor                  thin: workbench + mode-draw (Diagram, Draw and Workshop)
 │  ├─ apps/api                     api-core + the diagram-only routes
-│  ├─ apps/…                       marketing, mcp (a package the one MCP runs), cli: product-specific
+│  ├─ apps/…                       marketing, mcp (a package the one MCP runs), cli (a package the one CLI runs): product-specific
 │  └─ packages/                    mode-draw (canvas tabs), diagram, diagram-lint, sticky-*
 └─ liveplanner/
    ├─ apps/editor                  thin: workbench + mode-plan

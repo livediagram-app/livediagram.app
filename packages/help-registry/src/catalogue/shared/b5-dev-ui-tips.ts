@@ -283,7 +283,7 @@ export const articles: Article[] = [
     description:
       'Read, build, edit and discuss your work from a terminal: install, sign in, the commands, and profiles.',
     keywords:
-      'cli command line terminal shell npm npx install agent coding script automation device code login sign in token keychain export pull push profile host document project component image gallery share rename',
+      'cli command line terminal shell npm npx liveworkspace install agent coding script automation device code login sign in token keychain export pull push profile host document project component image gallery share rename',
     category: 'Developers',
     categorySlug: 'developers',
     apps: ['livediagram', 'liveplanner', 'livedocuments', 'livedesign'],

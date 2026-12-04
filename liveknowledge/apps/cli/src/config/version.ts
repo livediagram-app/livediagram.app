@@ -1,12 +1,14 @@
 // The CLI's own version, and the host's floor for writes (blueprint CLI13).
 
+import { SUITE } from '@liveworkspace/cli-kit/suite';
 import { upgradeHint } from '@liveworkspace/cli-kit/version';
 
 export { isBelow } from '@liveworkspace/cli-kit/version';
 
-export const CLI_VERSION = '0.3.0';
+// The one CLI's version (liveworkspace/docs/specs/023-cli/cli.md "Updates").
+export const CLI_VERSION: string = SUITE.version;
 
-// The name npm publishes the CLI under (blueprint CLI1); its command is `liveknowledge`.
-export const NPM_PACKAGE = '@liveknowledge/cli';
+// The package npm publishes every app's CLI in; `liveknowledge` is one of the commands it installs.
+export const NPM_PACKAGE: string = SUITE.npmPackage;
 
 export const UPGRADE_HINT = upgradeHint(NPM_PACKAGE);

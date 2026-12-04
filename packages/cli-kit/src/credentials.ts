@@ -1,6 +1,6 @@
-// Credentials (each product's docs/specs/015-api/cli.md "Authentication"): <PREFIX>_TOKEN first, else the profile's stored
-// token. credentials.json (0600 in a 0700 directory, by temporary file and rename) keeps each profile's account,
-// role and expiry, and where its token is: the platform's keychain, a DPAPI blob, or, where neither works, the token
+// Credentials (each product's docs/specs/015-api/cli.md "Authentication", liveworkspace/docs/specs/023-cli/cli.md
+// "Sign-in"): LIVEWORKSPACE_TOKEN, else the app's <PREFIX>_TOKEN, else the profile's stored token, one for every app.
+// credentials.json (0600 in a 0700 directory, by temporary file and rename) keeps each profile's account, role and expiry, and where its token is: the platform's keychain, a DPAPI blob, or, where neither works, the token
 // itself (keychain.ts). A file others can read is tightened with a warning (E14).
 
 import { isApiTokenFormat } from '@liveworkspace/api-kit/api-token';
@@ -13,7 +13,7 @@ import type { CliProduct } from './product';
 import { eraseToken, loadToken, saveToken, type SavedToken } from './keychain';
 
 // What the credentials need of a product: its command and its environment variables' prefix.
-type Product = Pick<CliProduct, 'name' | 'envPrefix'>;
+type Product = Pick<CliProduct, 'name' | 'envPrefix' | 'home'>;
 
 export type CredentialDetails = {
   host: string;
@@ -61,7 +61,7 @@ async function readFile(io: CliIo, product: Product): Promise<CredentialsFile> {
   throw new CliError({
     exit: EXIT.usage,
     code: 'usage',
-    message: `${path} does not read as ${product.name} credentials`,
+    message: `${path} does not read as ${product.home.name} credentials`,
     hint: `remove it, then ${product.name} auth login`,
   });
 }
@@ -81,7 +81,7 @@ export async function storeCredential(
 ): Promise<void> {
   const saved = await saveToken(
     io,
-    product.name,
+    product.home.name,
     profile,
     token,
     credentialsPath(io, product),
@@ -100,7 +100,7 @@ export async function forgetCredential(
 ): Promise<void> {
   const file = await readFile(io, product);
   const stored = file.profiles[profile];
-  if (stored) await eraseToken(io, product.name, profile, stored);
+  if (stored) await eraseToken(io, product.home.name, profile, stored);
   delete file.profiles[profile];
   await writeFile(io, product, file);
 }
@@ -121,7 +121,7 @@ export async function tokenOf(
   profile: string,
   stored: StoredCredential,
 ): Promise<Credential> {
-  const token = await loadToken(io, product.name, profile, stored);
+  const token = await loadToken(io, product.home.name, profile, stored);
   if (!token)
     throw new CliError({
       exit: EXIT.auth,
@@ -137,8 +137,10 @@ export async function resolveCredential(
   product: Product,
   profile: string,
 ): Promise<Credential | null> {
-  const variable = `${product.envPrefix}_TOKEN`;
-  const env = io.env[variable]?.trim();
+  const variable = [product.home.envPrefix, product.envPrefix]
+    .map((prefix) => `${prefix}_TOKEN`)
+    .find((name) => io.env[name]?.trim());
+  const env = variable ? io.env[variable]!.trim() : undefined;
   if (env) {
     if (!isApiTokenFormat(env))
       throw new CliError({

@@ -18,6 +18,8 @@ const PRODUCT = {
   envPrefix: 'EXAMPLE',
   npmPackage: '@example/cli',
   version: '1.2.1',
+  // The suite's name and variables, which the check and its notice go by.
+  home: { name: 'example', envPrefix: 'EXAMPLE' },
 };
 const FILE = '/home/agent/.config/example/update.json';
 const DAY = UPDATE_CHECK_INTERVAL_MS;

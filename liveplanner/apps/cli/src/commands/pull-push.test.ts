@@ -250,7 +250,7 @@ describe('pull', () => {
     expect(err).toContain(
       `stores plans in format 99; this liveplanner reads format ${PROJECT_FORMAT}`,
     );
-    expect(err).toContain('npm install -g @liveplanner/cli@latest, or npx @liveplanner/cli@latest');
+    expect(err).toContain('npm install -g liveworkspace@latest, or npx liveworkspace@latest');
   });
 });
 
