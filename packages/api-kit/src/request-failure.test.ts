@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   UNAVAILABLE_RETRY_AFTER_SECONDS,
   failedRequestResponse,
+  failureReference,
   guardRequest,
   storageOutageOf,
 } from './request-failure';
@@ -133,6 +134,54 @@ describe('failedRequestResponse', () => {
     });
 
     expect(await res.text()).not.toContain('secret_table');
+  });
+});
+
+describe('a page load’s failure', () => {
+  const page = vi.fn(
+    ({ status, reference }: { status: number; reference: string }) =>
+      new Response(`page ${reference}`, { status, headers: { 'Content-Type': 'text/html' } }),
+  );
+
+  it('answers a bug with the page, its reference in the log line', async () => {
+    const bug = new Error('boom');
+    const reportCrash = vi.fn();
+
+    const res = failedRequestResponse(bug, { route: 'Get.Auth', json, reportCrash, page });
+
+    expect(res.status).toBe(500);
+    const reference = (await res.text()).slice('page '.length);
+    expect(reference).toMatch(/^[0-9A-HJKMNP-TV-Z]{4}-[0-9A-HJKMNP-TV-Z]{4}$/);
+    expect(errors).toEqual([[`api error route=Get.Auth ref=${reference}`, bug]]);
+    expect(reportCrash).toHaveBeenCalledOnce();
+  });
+
+  it('answers an outage with the page too, 503', async () => {
+    const res = failedRequestResponse(D1_INTERNAL, { route: 'Get.Auth', json, page });
+
+    expect(res.status).toBe(503);
+    expect(errors[0]![0]).toMatch(/^\[d1\] unavailable route=Get\.Auth ref=\S+$/);
+  });
+
+  it('falls back to the JSON when drawing the page throws', async () => {
+    const pageErr = new Error('page broke');
+
+    const res = failedRequestResponse(new Error('boom'), {
+      route: 'Get.Auth',
+      json,
+      page: () => {
+        throw pageErr;
+      },
+    });
+
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: 'internal_error' });
+    expect(errors).toContainEqual(['[request-failure] error page failed', pageErr]);
+  });
+
+  it('gives each failure its own reference', () => {
+    const references = new Set(Array.from({ length: 50 }, failureReference));
+    expect(references.size).toBe(50);
   });
 });
 
