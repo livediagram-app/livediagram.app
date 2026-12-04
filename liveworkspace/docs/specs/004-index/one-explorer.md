@@ -699,8 +699,9 @@ between them, the same on every space and in every app's Explorer:
   every member sees, uploads and places the team's pictures; only its admins delete one; Shape Libraries' team items
   are tidied by admins alone; anyone may play a walkthrough, and deleting one stays with its recorder or an Editor of
   its item.
-- **The Trash tab** is the space's Trash ([The Trash](#the-trash)), unchanged inside. It is also the space's drop
-  target: while something of its space drags on the page it wakes (dashed, "Drop to Trash"), fills with the brand
+- **The Trash tab** is the space's Trash ([The Trash](#the-trash)), unchanged inside. At rest it is text alone, as
+  every other tab is (owner 2026-12-04, Work Tracker 1581). It is also the space's drop target: while something of
+  its space drags on the page it wakes (dashed, its bin icon, "Drop to Trash"), fills with the brand
   colour while the drag is over it ("Let go to trash it") and swallows the item, as the sidebar's Trash row did.
   **Each Trash takes only its own space's things**: My Work's an item of the person's own (no team) or one of their
   folders, a team's an item of that team, Offline's an item kept in this browser; a drop does what it did (an item
