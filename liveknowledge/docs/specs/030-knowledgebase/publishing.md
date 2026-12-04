@@ -184,15 +184,26 @@ a public, read-only route to just the media a published page uses."
   is `release-process`), made unique in the site with `-2`, `-3`. **Renaming a page keeps it stable**: the old
   address answers a permanent redirect to the new one, and so does a site address an Editor changed, until the site
   is unpublished.
-- **A page** shows the knowledgebase's name at the head with the search field, the page tree in a sidebar (the
-  current page marked, its ancestors open), the breadcrumb, the icon and title, the writing, when it was updated,
-  the writers when chosen, and **Previous** and **Next** in the tree's order. A small "Published with
-  liveknowledge" line closes it. There is no editor chrome: no toolbar, no Edit, no comments, no sign-in.
+- **A page** is laid out like the editor: a sidebar down the left holds the knowledgebase's name (beside a square
+  mark of its first letter in the accent), the search field and the page tree, and the page reads in the column to
+  its right: the breadcrumb, the cover, the icon and title, when it was updated and the writers when chosen, the
+  writing, then **Previous** and **Next** in the tree's order. A "Published with liveknowledge" badge, carrying the
+  liveknowledge mark, closes it. There is no editor chrome: no toolbar, no Edit, no comments, no sign-in.
+- **The page tree** looks the same as the editor's: rows of the same height, indent and spacing, each page's emoji
+  icon, the current page in the accent's tint, a page with subpages folding under a chevron that sits **inside** its
+  row (in the row's hover and current highlight, left of the icon, turned down while open). The current page's
+  ancestors are open, every other fold closed. Folding is the browser's own (`<details>`), with no script.
+- **Previous and Next** are two cards side by side under the writing, each with its direction and an arrow
+  ("Previous", "Next"), and the page's icon and title; Next stands on the right even when it is alone.
+- **The writing** keeps the editor's type: the heading and body fonts, size and spacing of the Style, headings in
+  the accent, quotes as a tinted card with the accent at their edge, code in a framed block, tables with a header
+  row and rounded edges, and a table of contents as a card.
 - **The Style** is the knowledgebase's ([Knowledgebase Style](page-surface.md#knowledgebase-style)): the accent
   (held to 4.5:1 on the page in both appearances), the heading and body fonts, size, spacing and heading rule. The
   page follows the reader's light or dark appearance.
-- **On a phone** the tree folds into a **Pages** button at the head; the column is the full width with a 16 px
-  gutter.
+- **On a phone** (under 960 px) the sidebar's name and search become a bar at the top with a **Pages** button that
+  slides the page tree in from the left as a drawer over a dimmed page (a tap outside closes it), with no script; the
+  column is the full width with a 16 px gutter, and the Previous and Next cards stack.
 - **Search** finds words in the published pages only (their titles first), from the field at the head; with no
   JavaScript it is a plain form. No result says so and offers the front page.
 - **SEO:** each page has its title ("Release Process · Acme Help"), a meta description from its first words (160

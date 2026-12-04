@@ -27,6 +27,7 @@ an identifier of this feature.
 | Which pages go public                      | `packages/knowledge/src/publish/publish-scope.ts`                                             |
 | Writing to safe HTML                       | `packages/knowledge/src/publish/publish-writing.ts`                                           |
 | The site's pages (HTML, CSS, sitemap)      | `packages/knowledge/src/publish/publish-site.ts`, `publish-site-css.ts`, `publish-sitemap.ts` |
+| The site's tree rows and glyphs (P39, P40) | `packages/knowledge/src/publish/publish-site-tree.ts`, `publish-site-icons.ts`                |
 | The theme's accent (moved from the editor) | `packages/document/src/knowledge-accent.ts`                                                   |
 | Wire types                                 | `packages/api-schema/src/publishing.ts`                                                       |
 | The snapshot's tables                      | `apps/api/src/publishing/published-schema.ts`                                                 |
@@ -107,7 +108,20 @@ an identifier of this feature.
   read is left out.
 - **P15 The front page.** `/kb/<site>` serves the first page in the snapshot's order; its own address redirects there
   (`301`). The canonical of the front page is `/kb/<site>`.
-- **P16 Previous and Next** follow the snapshot's order (depth first), across levels.
+- **P16 Previous and Next** follow the snapshot's order (depth first), across levels. Each is a card
+  (`<a class="pager-card previous" rel="prev">`, `next` with `rel="next"`): a direction line (an inline arrow SVG and
+  "Previous" or "Next") over the page's emoji icon and title. Next takes the grid's second column, so it stands on
+  the right alone.
+- **P39 The tree's rows** (`tree`): a page is one row, `.row` with `style="--level:N"` (1 at the top, at most 8
+  levels drawn), indented `8 + (N - 1) * 20` px inside the row, so its hover and current tint span the sidebar's
+  width as the editor's do. A page with subpages is `<details>` (open when on the current page's path) whose
+  `<summary class="row">` holds the fold (`<span class="fold">` with the chevron SVG, inside the row) then the
+  link (`<a class="label">`); a page without is the link itself (`<a class="row">`) after an empty fold of the same
+  20 px. The icon is a 16 px `.glyph` box; when a sibling has an icon, an iconless page keeps an empty box so their
+  titles line up. The current page's row carries `current` and its link `aria-current="page"`.
+- **P40 The badge** (`footer .badge`): the liveknowledge mark (`brandMarkSvg` from `@liveworkspace/brand/svg`,
+  compact, its colours following the reader's appearance, ids prefixed `lk-`) and "Published with liveknowledge",
+  linking to `https://www.liveknowledge.app`. Drawn once per module and reused.
 - **P31 A zone's figure** (`zoneFigure`, Work Tracker 1346): the zone's rect where it last stood
   (`zoneCanvasRect` over the tab's laid out pages) and its elements (`zoneMemberIds`), drawn by the shared renderer
   (`renderElementsToSvg`) in the knowledgebase's style (`tabInKnowledgeStyle`), framed to the rect with no
@@ -268,15 +282,22 @@ nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
   the spec words it. The section picker is the shared `Select`, options in tree order indented by two spaces a
   level. The address is a text field with the fixed prefix beside it and its refusal under it. The options are the
   shared `Switch`. What Goes Public lists at most 8 pages and "and N more". Unpublish asks through `ConfirmDialog`.
-- The public page: a 64 px head (the knowledgebase's name, the search form), a 260 px sidebar from 960 px wide, the
-  column 720 px at most, a 16 px gutter on a phone where the tree is a `<details>` "Pages" disclosure. Light and dark
-  follow `prefers-color-scheme`.
+- The public page, from 960 px wide: a fixed 272 px sidebar on the editor's sidebar surface (slate-50, slate-900 in
+  dark) holding the head (a 28 px accent square with the name's first letter, the name, then the search field with
+  its magnifier) and the tree under it; the column 720 px at most in the rest, 40 px from the top and 56 px from its
+  sides. Tree rows 32 px tall, 13 px text, the fold a 20 px box with a 14 px chevron, rounded 6 px; hover
+  slate-200/70 (slate-800); the current row the accent at 16% with medium weight. Under 960 px: a 56 px sticky bar
+  (the Pages button, the name, the search field) and the tree a drawer `min(300px, 86vw)` wide that slides in over a
+  scrim (a `<label>` for the toggle) in 200 ms, none under reduced motion; rows 44 px there. Light and dark follow
+  `prefers-color-scheme`.
 
 ## Accessibility
 
 - The public page: one `h1` (the title), landmarks (`header`, `nav aria-label="Pages"`, `main`, `footer`), a skip
   link, the current page `aria-current="page"`, visible focus rings in the accent, AA contrast in both appearances,
-  search labelled. No motion.
+  search labelled. The chevron, the arrows, the mark and the letter square are `aria-hidden`; the drawer's scrim is
+  hidden from the accessibility tree and the closed drawer is `visibility: hidden`, so its links take no Tab. The
+  only motion (the drawer, the cards' arrows) stops under `prefers-reduced-motion`.
 - The dialog: every control labelled, the refusal tied by `aria-describedby`, the state announced (`role="status"`).
 
 ## Web Experience
@@ -303,6 +324,7 @@ nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
 | P5, P6                    | `publish-address.test.ts`                                                                                                                                                                                                                                                                                                       |
 | P7                        | `site-addresses.test.ts`                                                                                                                                                                                                                                                                                                        |
 | P10, P17, P19             | `published-snapshot.test.ts`                                                                                                                                                                                                                                                                                                    |
+| P16, P39, P40             | `publish-pages.test.ts` "a page" (rows, nesting, the fold inside the row, the cards, the badge, no script)                                                                                                                                                                                                                      |
 | P11, P12, P13, P22        | `publish-writing.test.ts`                                                                                                                                                                                                                                                                                                       |
 | P14                       | `published-snapshot.test.ts` "writers"                                                                                                                                                                                                                                                                                          |
 | P15, P16, P20, P21, P23   | `public-site.test.ts`                                                                                                                                                                                                                                                                                                           |
