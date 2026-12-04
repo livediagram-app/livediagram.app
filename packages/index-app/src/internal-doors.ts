@@ -78,7 +78,7 @@ export async function personMerged(
 }
 
 // The most guests a closed account's notice names: the index's PERSON_ALIASES_MAX.
-export const PERSON_GUESTS_MAX = 32;
+const PERSON_GUESTS_MAX = 32;
 
 export async function personClosed(
   request: Request,
@@ -115,7 +115,7 @@ export async function personClosed(
 }
 
 // A token's name, as accounts bounds it.
-export const ASSISTANT_CLIENT_TEXT_MAX = 80;
+const ASSISTANT_CLIENT_TEXT_MAX = 80;
 
 // POST /api/internal/people/:id/assistant-revoked {client, items}: an AI tool's last token was revoked, so each item
 // forgets it and hands back what it held. A 503 names the items not reached, which the index asks about again.

@@ -153,7 +153,7 @@ Written once for the one centre (`@liveworkspace/help-site` owns the code, `apps
   `Panel`, `Dialog`, `Button`, `Tabs`, `Menu`, `Tile`, `Label`, `TextBar`, `BarTab`) and `src/art/parts.tsx` hold the
   house style once. A figure the same in every app that shows it lives in `src/art/illustrations/<area>.tsx` (imported
   as `@liveworkspace/help-site/art/illustrations/<area>`, product words as props such as `product` and `noun`: `<StuckCanvas noun="canvas" />`,
-  `<CliConsent product="livediagram" noun="canvas" />`); one that shows an app's own work, words or palette stays under
+  `<CliDeviceSignIn product="livediagram" />`); one that shows an app's own work, words or palette stays under
   `components/illustrations/<area>.tsx` as named scene components, with `<area>-parts.tsx` only when an area has
   enough private building blocks to interleave with its scenes, and `<surface>.tsx` for an editor surface several
   areas show (the Settings dialog with the shared `Switch`). Files are named after their subject, never after a batch

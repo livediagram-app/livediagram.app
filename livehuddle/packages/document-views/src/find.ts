@@ -22,7 +22,7 @@ import { outlineLine } from './outline';
 import { plural } from '@liveworkspace/document-views/text';
 import { nodesOf, type ViewNode } from './tree';
 
-export type FindOptions = { budget?: number; door?: ViewDoor };
+type FindOptions = { budget?: number; door?: ViewDoor };
 
 const LINE = { one: 'line', many: 'lines' };
 

@@ -21,7 +21,7 @@ import {
 } from './tool-context';
 import type { ToolHandler } from './tool-handler';
 
-export type ShapeKind = 'rectangle' | 'ellipse' | 'line';
+type ShapeKind = 'rectangle' | 'ellipse' | 'line';
 
 const SHAPE_NAMES: Record<ShapeKind, string> = {
   rectangle: 'Rectangle',

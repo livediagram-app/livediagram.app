@@ -17,7 +17,7 @@ import type { CallZoning } from './zones';
 
 const NOBODY: ReadonlySet<string> = new Set();
 
-export type SubscriptionInput = {
+type SubscriptionInput = {
   prevHeard: ReadonlySet<string>;
   scene: CallScene;
   zoning: CallZoning;
@@ -32,13 +32,20 @@ export type SubscriptionInput = {
   miniView?: boolean;
 };
 
-export type Subscriptions = { heard: ReadonlySet<string>; wants: SfuWant[] };
+// `seen`: whose camera and whose screen show a bubble, a starting one included (it asks nothing until its locator).
+type Subscriptions = {
+  heard: ReadonlySet<string>;
+  wants: SfuWant[];
+  seen: { video: readonly string[]; screen: readonly string[] };
+};
+
+const SEEN_NONE: Subscriptions['seen'] = { video: [], screen: [] };
 
 /**
  * Whose bubbles may be received: everyone heard but a speaker on a stage that does not show its cameras, unless you
  * speak from a stage too (speakers see each other as one room).
  */
-export function seeable(heard: ReadonlySet<string>, zoning: CallZoning): ReadonlySet<string> {
+function seeable(heard: ReadonlySet<string>, zoning: CallZoning): ReadonlySet<string> {
   const stage = zoning.stage;
   if (!stage || stage.self || stage.unseen.size === 0) return heard;
   return new Set([...heard].filter((id) => !stage.unseen.has(id)));
@@ -48,11 +55,12 @@ export function seeable(heard: ReadonlySet<string>, zoning: CallZoning): Readonl
 export function chooseSubscriptions(input: SubscriptionInput): Subscriptions {
   const { scene, peers, zoning } = input;
   // Do Not Disturb hears nobody: every subscription closes, bubbles too.
-  if (input.dnd) return { heard: NOBODY, wants: [] };
+  if (input.dnd) return { heard: NOBODY, wants: [], seen: SEEN_NONE };
   const candidates = new Map<string, Point>();
   for (const [id, at] of scene.walkers) {
     const peer = peers.get(id);
-    if (peer && (peer.track || peer.video || peer.screen) && peer.tabId === scene.tabId) {
+    if (!peer || peer.tabId !== scene.tabId) continue;
+    if (peer.track || peer.video || peer.screen || peer.videoStarting || peer.screenStarting) {
       candidates.set(id, at);
     }
   }
@@ -84,7 +92,7 @@ export function chooseSubscriptions(input: SubscriptionInput): Subscriptions {
     const screen = peers.get(id)?.screen;
     if (screen) wants.push(screen);
   }
-  return { heard, wants };
+  return { heard, wants, seen: { video: seen.video, screen: seen.screen } };
 }
 
 /** The presence whose `trackName` a publishing session sends, from the locators the peers shared; null for none. */

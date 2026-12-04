@@ -6,13 +6,13 @@
 // own grouped page, neither with the layout toggle; New Folder only where folders live.
 
 import { MoreFailed } from './MoreFailed';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { App, Folder } from '@liveworkspace/index-client';
 import { folderPath, type FolderStore } from '../data/useFolders';
 import { useItemList } from '../data/useItemList';
 import { useOtherApps } from '../data/useOtherApps';
 import { makeListLens, viewList, type ListLens, type SharedMeta } from '../data/viewLists';
-import { isLensSet, itemSubject, parseLens, type ParsedLens } from '../lens';
+import { isLensSet, parseLens, type ParsedLens } from '../lens';
 import {
   explorerPath,
   lensViewOf,
@@ -35,7 +35,8 @@ import { ThisBrowserArchivedGroup, useThisBrowserArchived } from './ArchivedThis
 import { useArchivedAsk } from './useArchivedAsk';
 import { ListView } from './ListView';
 import { SharedList } from './SharedList';
-import { TeamNotFound, TeamPage } from './TeamPane';
+import { TeamNotFound } from './TeamPane';
+import { SpacePage } from './space-tabs/SpacePage';
 import { NotFoundCard } from './NotFoundCard';
 import { PaneHeader, type Crumb } from './PaneHeader';
 import { viewTitle } from './view-title';
@@ -60,7 +61,8 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   useEffect(() => {
     if (mode === 'details') void DetailsView.preload();
   }, [mode]);
-  const sharedMeta = useRef(new Map<string, SharedMeta>());
+  // What the shared list learns of each item as it loads: one map for the pane's life.
+  const [sharedMeta] = useState(() => new Map<string, SharedMeta>());
   // The lens the address carries (the field writes it at most every 250 ms): parsed once per change.
   const lensKind = lensViewOf(view.kind);
   const lensContext = useLensContext();
@@ -72,8 +74,9 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   // render keeps the same list.
   const viewKey = explorerPath(withLens(view, ''));
   const list = useMemo(
-    () => viewList(client, view, app, filter, sharedMeta.current, listLens),
-    [client, viewKey, app, filter, listLens],
+    () => viewList(client, view, app, filter, sharedMeta, listLens),
+    // oxlint-disable-next-line react/exhaustive-deps -- `view` is read through `viewKey`: a host may build a new view object each render
+    [client, viewKey, app, filter, listLens, sharedMeta],
   );
   const state = useItemList({
     key: list?.key ?? 'none',
@@ -84,15 +87,6 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     epoch,
     enabled: Boolean(list?.enabled),
   });
-
-  // The rows the lens reads, for the field's "No matches" marks: only a list loaded whole can say.
-  const { lensSubjects } = ctx;
-  useEffect(() => {
-    lensSubjects.current = state.hasMore
-      ? null
-      : state.items.map((item) => itemSubject(item, viewerId));
-  }, [lensSubjects, state.items, state.hasMore, viewerId]);
-  useEffect(() => () => void (lensSubjects.current = null), [lensSubjects]);
 
   // The folder rows: a scope's folders under the open folder (or its root). They step aside while a lens is
   // set: the list is then the whole scope, flat.
@@ -107,6 +101,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     }
     if (view.kind === 'team') return folders.childrenOf(view.folderId ?? null, view.id);
     return NO_FOLDERS;
+    // oxlint-disable-next-line react/exhaustive-deps -- `view` is read through `viewKey`, as above
   }, [viewKey, folders, lensOn]);
 
   const { title, crumbs } = heading(view, ctx);
@@ -123,7 +118,8 @@ export function ItemsPane({ view }: { view: ItemsView }) {
 
   // A team the person is not in (gone, left, never joined): its not-found card stands alone, with no filters, layout
   // toggle or Create, since nothing can be made or found there.
-  const teamGone = view.kind === 'team' && !ctx.teams.some((t) => t.id === view.id);
+  const viewTeam = view.kind === 'team' ? view.id : view.kind === 'trash' ? view.team : undefined;
+  const teamGone = viewTeam !== undefined && !ctx.teams.some((t) => t.id === viewTeam);
   const createFolder =
     place && FOLDER_VIEWS.has(view.kind) && !teamGone
       ? () => {
@@ -173,8 +169,11 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     () => (teamRoot && librarySort === 'name' ? sortLibrary(state.items, 'name') : state.items),
     [teamRoot, librarySort, state.items],
   );
-  const whole = teamRoot && !lensOn && !state.loading && !state.error && !state.hasMore;
-  const counted = useRef<{
+  // A space's root (a team's, My Work's) counts for its Files tab.
+  const spaceRoot = teamRoot || view.kind === 'all';
+  const whole = spaceRoot && !lensOn && !state.loading && !state.error && !state.hasMore;
+  // The counts of the last whole listing of this place, kept while a later read loads.
+  const [counted, setCounted] = useState<{
     key: string;
     kinds: ReturnType<typeof kindCounts>;
     total: number;
@@ -182,18 +181,18 @@ export function ItemsPane({ view }: { view: ItemsView }) {
   } | null>(null);
   if (
     whole &&
-    (counted.current?.key !== viewKey ||
-      counted.current.total !== state.items.length ||
-      counted.current.folders !== folderRows.length)
+    (counted?.key !== viewKey ||
+      counted.total !== state.items.length ||
+      counted.folders !== folderRows.length)
   ) {
-    counted.current = {
+    setCounted({
       key: viewKey,
       kinds: kindCounts(state.items),
       total: state.items.length,
       folders: folderRows.length,
-    };
+    });
   }
-  const libraryCounts = counted.current?.key === viewKey ? counted.current : null;
+  const libraryCounts = counted?.key === viewKey ? counted : null;
   // The Library tab counts what its root lists: the items and the folders beside them (Work Tracker 1504), so a
   // library of folders alone never reads 0. The kind chips count items only, as they filter items.
   const libraryTabCount = libraryCounts ? libraryCounts.total + libraryCounts.folders : null;
@@ -225,6 +224,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
     <SkeletonRows />
   ) : archivedView && state.items.length === 0 && !empty ? null : view.kind === 'trash' ? (
     <TrashPane
+      team={view.team ?? null}
       items={state.items}
       hasMore={state.hasMore && !state.moreFailed}
       loadingMore={state.loadingMore}
@@ -277,7 +277,7 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       );
     return (
       <div data-explorer-view={view.kind}>
-        <TeamPage teamId={view.id} tab={view.tab} libraryCount={libraryTabCount}>
+        <SpacePage space={{ team: view.id }} tab={view.tab ?? 'files'} filesCount={libraryTabCount}>
           <PaneHeader
             leading={
               <KindChips
@@ -296,7 +296,6 @@ export function ItemsPane({ view }: { view: ItemsView }) {
             viewMode={teamMode}
             onSetViewMode={setMode}
             viewModes={TEAM_VIEW_MODES}
-            showFilter
             phoneRow
             actions={
               teamMode === 'card' ? (
@@ -328,22 +327,29 @@ export function ItemsPane({ view }: { view: ItemsView }) {
           {state.moreFailed && !state.error ? (
             <MoreFailed onRetry={state.retryMore} loading={state.loadingMore} />
           ) : null}
-        </TeamPage>
+        </SpacePage>
       </div>
     );
   }
 
-  return (
-    <div data-explorer-view={view.kind}>
+  // My Work's root and a space's Trash are tabs of the space's page (one-explorer.md "A space's tabs"): the page's
+  // header names the space, so the pane's own title and back bar step aside. Offline's Trash is drawn elsewhere.
+  const spaceTab =
+    view.kind === 'all'
+      ? ({ space: { team: null }, tab: 'files' } as const)
+      : view.kind === 'trash' && !view.offline && !teamGone
+        ? ({ space: { team: view.team ?? null }, tab: 'trash' } as const)
+        : null;
+  const pane = (
+    <>
       <PaneHeader
-        title={title}
-        crumbs={crumbs}
+        title={spaceTab ? undefined : title}
+        crumbs={spaceTab ? [] : crumbs}
         onCreateItem={createItem}
         onCreateFolder={createFolder}
         folderLabel={folderLabel}
         viewMode={layouts && !teamGone ? mode : undefined}
         onSetViewMode={layouts && !teamGone ? setMode : undefined}
-        showFilter={!teamGone}
       />
       {lensKind !== null && !teamGone ? (
         <LensBar parsed={parsed} showIssues={!(empty && lensOn)} />
@@ -372,6 +378,21 @@ export function ItemsPane({ view }: { view: ItemsView }) {
       {state.moreFailed && !state.error ? (
         <MoreFailed onRetry={state.retryMore} loading={state.loadingMore} />
       ) : null}
+    </>
+  );
+  return (
+    <div data-explorer-view={view.kind}>
+      {spaceTab ? (
+        <SpacePage
+          space={spaceTab.space}
+          tab={spaceTab.tab}
+          filesCount={view.kind === 'all' ? libraryTabCount : undefined}
+        >
+          {pane}
+        </SpacePage>
+      ) : (
+        pane
+      )}
     </div>
   );
 }
@@ -396,6 +417,7 @@ function useListLens(
   return useMemo(() => {
     if (!parsed || lensKind === null) return null;
     const subtree = folderId ? subtreeOf(folders, folderId) : undefined;
+    // oxlint-disable-next-line react/purity -- the lens takes the clock as it is built, when its inputs change; a ticking clock would rebuild it on every tick
     return makeListLens(parsed.lens, lensKind, viewerId, Date.now(), subtree);
   }, [parsed, lensKind, folderId, folders, viewerId]);
 }
@@ -488,6 +510,20 @@ function heading(
         }),
       };
     }
+    case 'trash':
+      // A space's Trash, under its space as the space's other Library pages are ("My Work" over "Trash").
+      return {
+        title,
+        crumbs: [
+          view.team
+            ? {
+                name: teamName(view.team) ?? 'Team',
+                onClick: () => navigate({ kind: 'team', id: view.team! }),
+              }
+            : { name: SIDEBAR_LABELS.myWork, onClick: () => navigate({ kind: 'all' }) },
+          { name: SIDEBAR_LABELS.trash },
+        ],
+      };
     case 'recent':
       // Reached from Home (Recent's See More), and leads back to it.
       return {

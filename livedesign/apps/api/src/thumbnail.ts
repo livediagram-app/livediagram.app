@@ -13,6 +13,7 @@ import {
   libraryLookup,
   libraryOf,
   laidOutPagesOf,
+  modelOfPage,
   migrateStoredTab,
   pagesOf,
   renderElementsToSvg,
@@ -48,12 +49,12 @@ import type { DesignEnv } from './types';
 const IMAGE_EMBED_BUDGET_BYTES = 3 * 1024 * 1024;
 
 // The design fields a drawing needs.
-export type DrawSubject = { id: string; name: string };
+type DrawSubject = { id: string; name: string };
 
 // `defer` hands the count stamp (below) to a waitUntil, so the drawing goes out as soon as it is drawn.
 // `community`: a Community visitor's drawing (docs/specs/025-community/community.md "Viewing a post's design"), from
 // the redacted tab, so comment threads, their authors and action assignees never reach the public card image.
-export type DrawOptions = { defer?: (write: Promise<unknown>) => void; community?: boolean };
+type DrawOptions = { defer?: (write: Promise<unknown>) => void; community?: boolean };
 
 // The first tab (or `tabId`) drawn, or null when there is nothing to draw: no tab, an empty or unparseable one.
 export async function drawDesign(
@@ -94,6 +95,8 @@ export async function firstPageHasSomethingToShow(
   if (firstPage.kind === 'photo' && (photosOf(tab)[firstPage.id]?.layers.length ?? 0) > 0) {
     return true;
   }
+  // A model page shows its parts' sketch (docs/specs/032-model/model-pages.md "Exports and other views").
+  if (firstPage.kind === 'model' && modelOfPage(tab, firstPage.id).parts.length > 0) return true;
   return elementsOnPage(tab.elements, pages, firstPage.id).length > 0;
 }
 
@@ -128,7 +131,7 @@ export async function renderTabSvg(
 // A tab with every instance drawn as its main (docs/specs/009-elements/components.md "Exports, thumbnails and
 // agents"): the mains it uses read from the design's library, then expanded as every export expands them. A tab
 // without an instance is returned as it is, with no read.
-export async function withInstancesExpanded(env: DesignEnv, tab: Tab): Promise<Tab> {
+async function withInstancesExpanded(env: DesignEnv, tab: Tab): Promise<Tab> {
   const ids = componentRefIds(tab.elements);
   if (ids.length === 0) return tab;
   const library = libraryOf(await readComponentsById(env, ids));

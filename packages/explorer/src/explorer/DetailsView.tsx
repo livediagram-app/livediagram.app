@@ -19,7 +19,7 @@ import { elsewhereLabel } from './FolderMosaic';
 import { FolderAppBadges, FolderGlyph, useFolderInside } from './FolderInside';
 import { DefaultFolderMarker } from '../defaults/DefaultFolderMarker';
 import { DROP_ROW, useDropTarget, useFolderDrag, useItemDrag } from '../drag/drag';
-import { LIST_CARD, RENAME_INPUT } from '../ui/classes';
+import { LIST_CARD, RENAME_INPUT, WIDE_LIST } from '../ui/classes';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { ItemIcon } from '../ui/icons';
@@ -58,9 +58,11 @@ import { revealAt, useRevealArrived } from './arrived-item';
 
 // Name, Type, Comments, Access, Size, Created, Updated, the menu: each column shows from the list's width up (a
 // container query: the pane, not the window, is what they share), the name taking what is left. Type is wide enough
-// for its chip (the app's mark and a word like "Document") without cutting the word.
+// for its chip (the app's mark and a word like "Document") without cutting the word. From 72rem (a 1680 px window
+// and up) every data column widens, so the longest words ("Knowledgebase", a full date) show whole while the name
+// still has the most room (Work Tracker 1568).
 const GRID =
-  'grid items-center gap-3 grid-cols-[minmax(0,1fr)_6rem_2rem] @xl:grid-cols-[minmax(0,1fr)_6.5rem_5.5rem_6rem_2rem] @3xl:grid-cols-[minmax(0,1fr)_6.5rem_6rem_6.5rem_5.5rem_6rem_2rem] @5xl:grid-cols-[minmax(0,1fr)_6.5rem_6rem_6.5rem_5.5rem_6.5rem_6rem_2rem]';
+  'grid items-center gap-3 grid-cols-[minmax(0,1fr)_6rem_2rem] @xl:grid-cols-[minmax(0,1fr)_6.5rem_5.5rem_6rem_2rem] @3xl:grid-cols-[minmax(0,1fr)_6.5rem_6rem_6.5rem_5.5rem_6rem_2rem] @5xl:grid-cols-[minmax(0,1fr)_6.5rem_6rem_6.5rem_5.5rem_6.5rem_6rem_2rem] @6xl:grid-cols-[minmax(0,1fr)_8.5rem_7rem_8rem_7rem_8.5rem_8rem_2rem]';
 
 const CELL = 'min-w-0 items-center';
 const cellClass = (id: DetailsColumnId) => {
@@ -204,7 +206,7 @@ export function DetailsView({
       role="table"
       aria-label={`Folders and ${words.lowerMany}`}
       aria-rowcount={hasMore ? -1 : count + 1}
-      className={`@container ${LIST_CARD}`}
+      className={`@container ${LIST_CARD} ${WIDE_LIST}`}
     >
       <div
         role="row"
@@ -223,7 +225,6 @@ export function DetailsView({
               <button
                 type="button"
                 data-sort-column={c.id}
-                title={`Sort by ${c.label}`}
                 onClick={() => sortBy(c.id)}
                 className={`group/sort -mx-1.5 inline-flex min-w-0 items-center gap-1 rounded-md px-1.5 py-0.5 transition hover:bg-slate-200/60 hover:text-slate-900 dark:hover:bg-slate-700/60 dark:hover:text-white ${
                   c.align === 'end' ? 'flex-row-reverse' : ''
@@ -380,8 +381,8 @@ const DetailsRow = memo(function DetailsRow({
     if (prefetched.current || !prefetchThumbnail) return;
     prefetched.current = true;
     prefetchThumbnail(item);
-    // Once per row.
-  }, [prefetchThumbnail]);
+    // Once per row: `prefetched` holds it to the first item seen.
+  }, [prefetchThumbnail, item]);
   const card = preview.spot ? renderThumbnail?.(item, 'card') : null;
   const kind = typeLabel(item, kindWords(item.app).one);
   const onContextMenu = useCallback(

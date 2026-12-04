@@ -22,7 +22,7 @@ const NARROW = '(max-width: 639.98px)';
 const TAIL =
   'inline-flex h-8 min-w-8 shrink-0 cursor-pointer items-center justify-center rounded-[9px] px-1.5 text-[13px] font-semibold text-slate-600 transition-colors duration-micro hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand-600 phone:h-11 phone:min-w-11 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white';
 
-export type PageReactionsCapsuleProps = {
+type PageReactionsCapsuleProps = {
   groups: readonly PageReactionGroup[];
   canReact: boolean;
   selfName: string;

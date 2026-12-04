@@ -3,7 +3,7 @@
 import { ctaHref } from '@livedesign/api-schema';
 import { TemplatePreview } from '@livedesign/template-previews';
 import { templateCreateHref, type TemplateKind } from '@livedesign/templates';
-import { Glyph, START_BLANK_HREF } from '@livedesign/ui';
+import { Glyph, START_BLANK_HREF, isComposingKey } from '@livedesign/ui';
 import { useDeferredValue, useEffect, useId, useRef, useState, type KeyboardEvent } from 'react';
 import { heroSearch } from '@/lib/hero-starts';
 
@@ -46,6 +46,7 @@ export function HeroSearch() {
     // Only the box and the results: Start Blank in the bar keeps its own keys.
     const target = e.target as HTMLElement;
     if (target !== inputRef.current && !target.hasAttribute('data-hero-result')) return;
+    if (isComposingKey(e)) return;
     if (e.key === 'Escape') {
       setQuery('');
       inputRef.current?.focus();

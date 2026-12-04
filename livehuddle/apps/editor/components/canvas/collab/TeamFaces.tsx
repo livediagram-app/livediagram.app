@@ -7,6 +7,7 @@ import {
   CALENDAR_HEADER,
   CALENDAR_WEEKDAYS,
   DEFAULT_NOTE_COLOR,
+  isAppBoardShape,
   localDay,
   NOTE_PAPER,
   OFFICE_ART,
@@ -20,11 +21,13 @@ import { notesByDay } from './calendar-notes';
 import { Overlay, PILL, ReaderHit } from './SocialFaces';
 import { useFreshMoment } from './moment-kit';
 import { PageLift } from './WalkUpMoments';
+import { FocusLightFace } from './FocusLightFace';
+import { AppBoardFace } from './AppBoardFace';
 
 // The live faces of the Calendar Wall and the Suggestion Box (docs/specs/009-elements/team-pieces.md) laid over their
 // art: the calendar's month on the viewer's clock with its notes' tabs and its Calendar button, and the box's Suggest
 // button. Each opens its popover by the button, or large in the reader while walking. The month turns over on the
-// one minute clock the World Clock reads (lib/minute-clock), so no calendar keeps a timer of its own.
+// one minute clock the Clock reads (lib/minute-clock), so no calendar keeps a timer of its own.
 //
 // The popovers and readers load the first time one is opened (docs/specs/016-platform/web-performance.md "A piece's
 // panel"): the face fetches their code as a pointer comes over its button, the button takes focus, or someone walks.
@@ -61,7 +64,13 @@ function usePanelPrefetch(preload: () => Promise<unknown>, walking: boolean) {
 
 /** Whether a kind has a team piece's live face over its art. */
 export function hasTeamFace(kind: string): boolean {
-  return kind === 'calendar-wall' || kind === 'suggestion-box';
+  return (
+    kind === 'calendar-wall' ||
+    kind === 'suggestion-box' ||
+    // The team utility pieces (team-pieces.md "Focus Light") and the app boards (app-boards.md).
+    kind === 'focus-light' ||
+    isAppBoardShape(kind)
+  );
 }
 
 export function TeamFace({
@@ -75,6 +84,8 @@ export function TeamFace({
     return <CalendarWallFace element={element} walking={walking} />;
   if (element.shape === 'suggestion-box')
     return <SuggestionBoxFace element={element} walking={walking} />;
+  if (element.shape === 'focus-light') return <FocusLightFace element={element} />;
+  if (isAppBoardShape(element.shape)) return <AppBoardFace element={element} />;
   return null;
 }
 

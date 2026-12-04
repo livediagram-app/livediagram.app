@@ -1,4 +1,4 @@
-// Text as Slack reads it (liveworkspace/docs/specs/023-chat-apps/chat-apps.md "Escaping"): its three control
+// Text as Slack reads it (liveworkspace/docs/specs/024-chat-apps/chat-apps.md "Escaping"): its three control
 // characters escaped in everything Slack reads as markup, so a name like `<!channel>` pings no one and can't hide a
 // link, and text cut at a whole character, never inside an escape. The index's connections use them too.
 import { SLACK_SECTION_MAX } from './limits';

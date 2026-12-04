@@ -19,20 +19,22 @@ The `liveknowledge` command reads and writes a Knowledgebase from a terminal, a 
 
 ## Install and Sign In
 
-The CLI is the npm package `@liveknowledge/cli` and needs **Node 22 or later**. Run it without installing:
+The CLI is the npm package `liveworkspace`, one command line for every liveworkspace app, and needs **Node 22 or later**. Run it without installing:
 
 ```bash
-npx @liveknowledge/cli@latest --help
+npx liveworkspace knowledge --help
 ```
 
-or install it, which gives you the `liveknowledge` command:
+or install it, which gives you the `liveknowledge` command (and `liveworkspace`, plus each other app's own):
 
 ```bash
-npm install -g @liveknowledge/cli
+npm install -g liveworkspace
 liveknowledge auth login
 ```
 
-`auth login` signs you in in your browser, once. A script can send an [API token](/help/account-and-data/api-tokens/) instead.
+`liveknowledge …` is the same as `liveworkspace knowledge …`. If you have the older `@livediagram/cli` installed, run `npm uninstall -g @livediagram/cli` first, because both install a `livediagram` command.
+
+`auth login` signs you in in your browser, once, for every app; add `--device` on a machine without a browser. A script can send an [API token](/help/account-and-data/api-tokens/) instead, in `LIVEWORKSPACE_TOKEN` (or `LIVEKNOWLEDGE_TOKEN`). The sign-in is kept in your system's secret store (or `~/.config/liveworkspace/credentials.json`, readable only by you), and `liveknowledge auth status` shows it.
 
 ## The Commands
 
@@ -46,7 +48,7 @@ Every command takes the Knowledgebase first: its name, the start of its id, or i
 | `read <kb> <page> [--heading <h>]`          | A page as Markdown, then its trust, backlinks and subpages                    |
 | `new <kb> <title> [<file>] [--parent <page>]` | A new page from a Markdown file, or `-` for what is piped in               |
 | `suggest <kb> <page> --reason <r> [--old <text>] --new <text>` | A suggested edit for a person to accept. Leave out `--old` to append. `--new-file` reads the Markdown from a file |
-| `write <kb> <page> <file> [--append]`       | Replaces a page's writing, or adds after it. Needs the write scope            |
+| `write <kb> <page> <file> [--append]`       | Replaces a page's writing, or adds after it. An Editor's credential only      |
 | `move <kb> <page> [--parent <page> \| --top] [--before <page>]` | Moves a page and its subpages. A verified subtree needs the write scope |
 | `gap <kb> <question…>`                      | Records a question the Knowledgebase could not answer                         |
 | `import <path> [--name <n> \| --to <kb> [--into <page>]] [--source markdown\|notion] [--dry-run]` | A Markdown folder, a `.zip` or a Notion export into a new or existing Knowledgebase |
@@ -82,7 +84,7 @@ liveknowledge import ./docs --name Handbook --dry-run
 
 ## Good to Know
 
-- `write` needs the write scope, which an Editor allows in Insights, and so does `move` for a page that is Verified or Review Due or has such a page under it. Without it the command is refused and says why. `write` also goes only as far as the Knowledgebase's AI Editing allows: refused everywhere under Suggest Edits Only (the default), and on a Verified or Review Due page under Edit Unverified Pages. `context` prints the level. See [An Agent Cannot Write](/help/troubleshooting/an-agent-cannot-write/).
+- `write` is for an Editor's credential, and so is `move` for a page that is Verified or Review Due or has such a page under it. Without it the command is refused and says why. `write` also goes only as far as the Knowledgebase's AI Editing allows: refused everywhere under Suggest Edits Only (the default), and on a Verified or Review Due page under Edit Unverified Pages. `context` prints the level. See [An Agent Cannot Write](/help/troubleshooting/an-agent-cannot-write/).
 - The CLI's reads are counted under "CLI" in [Connected Agents](/help/knowledgebase/connecting-an-agent/).
 - `liveknowledge --help` lists every command, and `liveknowledge <command> --help` its flags.
 

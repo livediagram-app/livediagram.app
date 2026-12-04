@@ -59,6 +59,9 @@ export type GalleryHost = {
   /** With Pro on: what the last `list` said the gallery uses of its owner's Image Storage, for the meter. Null with
    *  Pro off, or before a list. */
   storage?: () => ImageStorage | null;
+  /** Whether the person may delete its pictures, as the last `list` said: a team's gallery's admins alone (media.md
+   *  "Team galleries"). Absent: they may (their own gallery). */
+  canDelete?: () => boolean;
   /** The gallery's help article. */
   helpHref?: string;
 };
@@ -128,6 +131,8 @@ export type WalkthroughEntry = {
   screen?: boolean;
   shareCode?: string | null;
   createdAt: number;
+  // False where the person may not delete it (a space's page: another person's recording). Absent: they may.
+  canDelete?: boolean;
 };
 
 /** The person's walkthroughs in the app (liveworkspace/docs/specs/006-media/walkthroughs.md "The Explorer's
@@ -158,13 +163,47 @@ export type WalkthroughUsage = {
   owner: OwnerScope | null;
 };
 
+// ---------- A space's Library pages ------------------------------------------------------------------------------
+
+/** One Library item as a space's Shape Libraries page shows it (liveworkspace/docs/specs/006-media/libraries.md "In
+ *  the Explorer"). */
+export type SpaceLibraryItem = {
+  id: string;
+  title: string;
+  folder: string;
+  // Its tile's drawing, an SVG, or null for none.
+  preview: string | null;
+  updatedAt: number;
+};
+
+/** A space's Library items over the app's Library door (`GET /api/library`, `PUT`/`DELETE <id>`). */
+export type SpaceLibraryHost = {
+  /** The space's items, and whether the person may tidy them (Personal's are theirs; a team's, its admins'). Null
+   *  for a team the person is not in. */
+  list: (signal?: AbortSignal) => Promise<{ items: SpaceLibraryItem[]; canTidy: boolean } | null>;
+  rename: (item: SpaceLibraryItem, title: string) => Promise<void>;
+  remove: (item: SpaceLibraryItem) => Promise<void>;
+};
+
+/** One space's Library pages: My Work's (`team` null) or a team's. Each only where the host keeps that page. */
+export type SpaceLibraryHosts = {
+  gallery?: GalleryHost;
+  walkthroughs?: WalkthroughsHost;
+  library?: SpaceLibraryHost;
+  // My Work's alone: the shape libraries imported from draw.io, below its Library items.
+  shapeLibraries?: ShapeLibrariesHost;
+};
+
 /** Everything above, as the Explorer and the panel take it. */
 export type LibraryHostProps = {
-  /** The Image Gallery: a Library row and its view, `/explorer/images`. */
+  /** Each space's Assets kinds (one-explorer.md "A space's tabs"), by team id (null: My Work's). Without it,
+   *  My Work's are the hosts below and teams have none. Building one reads nothing. */
+  spaces?: (team: string | null) => SpaceLibraryHosts;
+  /** Images: a kind on a space's Assets tab, `/explorer/images`. */
   gallery?: GalleryHost;
-  /** Shape Libraries: a Library row and its view, `/explorer/shape-libraries`. */
+  /** Shapes: a kind on a space's Assets tab, `/explorer/shape-libraries`. */
   shapeLibraries?: ShapeLibrariesHost;
-  /** Walkthroughs: a Library row and its view, `/explorer/walkthroughs`. */
+  /** Walkthroughs: a kind on a space's Assets tab, `/explorer/walkthroughs`. */
   walkthroughs?: WalkthroughsHost;
   /** Import from: a toolbar wherever New files an item, and on Shape Libraries for the sources that bring libraries. */
   imports?: ImportHost;

@@ -1,0 +1,43 @@
+{
+  "title": "Real-Time Multiplayer Game Backend",
+  "subtitle": "Players connect through a gateway; matchmaking assigns them to game servers in two regions.",
+  "direction": "right",
+  "style": "flow",
+  "key": true,
+  "nodes": [
+    { "id": "client", "label": "Game Clients", "shape": "actor" },
+    { "id": "gw", "label": "API Gateway" },
+    { "id": "lobby", "label": "Lobby Service" },
+    { "id": "mm", "label": "Matchmaking Service", "tone": "strong" },
+    { "id": "gs_us", "label": "Game Servers US-East" },
+    { "id": "gs_eu", "label": "Game Servers EU-West" },
+    { "id": "ac", "label": "Anti-Cheat Service" },
+    {
+      "id": "profiles",
+      "label": "Player Profiles (Postgres)",
+      "shape": "cylinder",
+      "icon": "postgres"
+    },
+    { "id": "lb", "label": "Leaderboard (Redis)", "shape": "cylinder", "icon": "redis" },
+    { "id": "bus", "label": "Event Stream (Kafka)", "shape": "parallelogram" },
+    { "id": "analytics", "label": "Analytics Pipeline" }
+  ],
+  "edges": [
+    { "from": "client", "to": "gw", "label": "HTTPS / WebSocket" },
+    { "from": "gw", "to": "lobby" },
+    { "from": "lobby", "to": "mm", "label": "queue request" },
+    { "from": "lobby", "to": "profiles", "label": "read profile" },
+    { "from": "mm", "to": "gs_us", "label": "allocate" },
+    { "from": "mm", "to": "gs_eu", "label": "allocate" },
+    { "from": "gs_us", "to": "ac", "label": "telemetry" },
+    { "from": "gs_eu", "to": "ac", "label": "telemetry" },
+    { "from": "gs_us", "to": "lb", "label": "results" },
+    { "from": "gs_eu", "to": "lb", "label": "results" },
+    { "from": "gs_us", "to": "profiles", "label": "stats" },
+    { "from": "gs_eu", "to": "profiles", "label": "stats" },
+    { "from": "gs_us", "to": "bus", "line": "dashed" },
+    { "from": "gs_eu", "to": "bus", "line": "dashed" },
+    { "from": "ac", "to": "bus", "label": "flags", "line": "dashed" },
+    { "from": "bus", "to": "analytics" }
+  ]
+}

@@ -19,10 +19,8 @@ export const WEBHOOK_SECRET = 'whsec-test-0123456789';
 export const CLIENT_SECRET = 'client-secret-test';
 
 // One App key for the whole run, as GitHub gives it (PKCS#1).
-const { privateKey, publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
-export const APP_PRIVATE_KEY = privateKey.export({ type: 'pkcs1', format: 'pem' }).toString();
-export const APP_PUBLIC_KEY = publicKey;
-
+const { privateKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
+const APP_PRIVATE_KEY = privateKey.export({ type: 'pkcs1', format: 'pem' }).toString();
 /** A GITHUB_LINKS namespace in memory: put, delete and list by prefix, as KV answers them. */
 export function fakeKv() {
   const store = new Map<string, string>();

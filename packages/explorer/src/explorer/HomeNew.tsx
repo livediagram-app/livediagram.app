@@ -1,11 +1,11 @@
 'use client';
 
-// Home's New (liveworkspace/docs/specs/004-index/one-explorer.md "New, on Home"): the four items made most recently in the
+// Home's New (liveworkspace/docs/specs/004-index/one-explorer.md "Continue"): the four items made most recently in the
 // person's own space and their teams' (in this app, or every app under All Apps), newest first, so something just made
-// and never opened (an AI tool's batch over MCP, which leaves Recent alone) is one look away. They lead Home's timeline
-// (HomeTimeline), each marked as made. This browser's own items are merged in by the same rule. Its read rides on Home's
-// one items read (`newest`, data/homeReads.ts), so it costs no request; with nothing made yet, or a failed read, the
-// timeline holds Recent's alone.
+// and never opened (an AI tool's batch over MCP, which leaves Recent alone) is one look away. They join Continue's and
+// Recent's candidates by when each was made (home/dashboard.ts). This browser's own items are merged in by the same
+// rule. Its read rides on Home's one items read (`newest`, data/homeReads.ts), so it costs no request; with nothing made
+// yet, or a failed read, the candidates are Recent's alone.
 
 import { useMemo } from 'react';
 import type { ShownItem } from '../data/overlay';
@@ -29,7 +29,7 @@ export function mergeMade<T extends { createdAt: number }>(
 }
 
 /** What New shows: the index's newest and this browser's, merged. HomePane reads it so Most Used and Recent leave it out. */
-export type HomeNewState = {
+type HomeNewState = {
   loading: boolean;
   error: unknown;
   shown: (ShownItem | ThisBrowserItem)[];

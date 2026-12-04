@@ -51,6 +51,7 @@ import {
   readDocumentOutline,
   type DocumentCopy,
   type DocumentOutline,
+  takeDocumentTitle,
 } from './document-content';
 import { PresenceRelay, RELAYED_SAMPLE_KINDS } from '@liveworkspace/api-kit/room-presence-relay';
 import { createAvatarTrack, type AvatarRelaySession } from '../room-avatar-track';
@@ -98,28 +99,31 @@ import {
 import { community, communityListing, communityPostTitle } from './room-community';
 import { renewGrant, roomFetch } from './room-grants';
 import {
-  broadcast,
+  broadcastFramed,
   closeAllReverted,
   closeSessionsOfChangedLink,
   closeSockets,
   frameFor,
+  sendToPresenceFramed,
+} from '@liveworkspace/index-app/room/sessions/sockets';
+import {
+  FRAME_RULES,
   relaySessionOf,
-  sendToPresence,
   acceptSession as acceptRoomSession,
   turnAwayIfFull,
   type SessionArgs,
 } from './room-sockets';
 import { alarm, armAlarm, purge } from './room-lifecycle';
 import { roomMessage } from './room-message';
-import { sequenceMutation } from './room-order';
+import { broadcastSystemOp, sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
+import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
 import { callSessions, storedTabRev } from './room-call-sessions';
 import {
   broadcastPresence,
   clearAgentsFor,
-  dropSession,
-  noteMultiplayer,
   roomPeople,
-} from './room-roster';
+} from '@liveworkspace/index-app/room/sessions/presence';
+import { dropSession, noteMultiplayer } from './room-roster';
 import { LinkChanges } from '@liveworkspace/api-kit/room-link-changes';
 import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 
@@ -171,7 +175,6 @@ import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 
 // How long the outbox waits after a write before it pushes, the least gap between two pushes, and the retry after a
 // failed one: @liveworkspace/index-app's (outbox.ts), the same for every app's items.
-export { FLUSH_IDLE_MS, FLUSH_MIN_GAP_MS } from '@liveworkspace/index-app';
 // The document's own daily upkeep (room-content-state.ts).
 export { MAINTENANCE_EVERY_MS } from './room-content-state';
 
@@ -342,7 +345,7 @@ export class DocumentRoom extends DurableObject<Env> {
   readonly presenceRelay = new PresenceRelay<WebSocket, AvatarRelaySession>({
     sockets: () => this.state.getWebSockets(),
     sessionOf: (ws) => relaySessionOf(this.readSession(ws)),
-    frameFor: (ws, payload, serialized) => frameFor(this, ws, payload, serialized),
+    frameFor: (ws, payload, serialized) => frameFor(this, FRAME_RULES, ws, payload, serialized),
     send: (ws, frame) => {
       try {
         ws.send(frame);
@@ -375,7 +378,7 @@ export class DocumentRoom extends DurableObject<Env> {
           AUTOMATIONS: this.automations,
           DOCUMENT_ROOM: localNamespace(this, env.DOCUMENT_ROOM),
           ROOM_PEOPLE: () => roomPeople(this),
-          SNAPSHOT_REVERTED: () => closeAllReverted(this),
+          SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
         }
       : undefined;
     this.tier = newRoomTier(this);
@@ -503,6 +506,10 @@ export class DocumentRoom extends DurableObject<Env> {
     return rpc.servesImage(this, documentId, imageId, onlyTabId);
   }
 
+  retainedImages(documentId: string, ids: string[]): Promise<string[]> {
+    return rpc.retainedImagesOf(this, documentId, ids);
+  }
+
   exportCopy(
     documentId: string,
     onlyTabId: string | null,
@@ -514,6 +521,12 @@ export class DocumentRoom extends DurableObject<Env> {
   async importCopy(documentId: string, copy: DocumentCopy): Promise<void> {
     this.bindDocument(documentId);
     await importDocumentCopy(this.requireEnv(), documentId, copy);
+  }
+
+  // The index's new name for the Space (the title door): taken when it holds another; the name written, or null.
+  async takeTitle(documentId: string, title: string): Promise<string | null> {
+    this.bindDocument(documentId);
+    return takeDocumentTitle(this.requireEnv(), documentId, title);
   }
 
   // An old livehuddle.app document's part (the migration door, document-migration.ts): one transaction, with its
@@ -623,7 +636,7 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   // This Space is a call about an item (docs/specs/012-collaboration/calls-from-items.md): room-item-call.ts.
-  async markItemCall(documentId: string, callId: string): Promise<void> {
+  async markItemCall(documentId: string, callId: string | null): Promise<void> {
     await markItemCall(this, documentId, callId);
   }
 
@@ -657,11 +670,11 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   sendToPresence(presenceId: string, payload: ServerMessage, except?: WebSocket): void {
-    sendToPresence(this, presenceId, payload, except);
+    sendToPresenceFramed(this, FRAME_RULES, presenceId, payload, except);
   }
 
   broadcast(payload: ServerMessage, except?: WebSocket): void {
-    broadcast(this, payload, except);
+    broadcastFramed(this, FRAME_RULES, payload, except);
   }
 
   closeSessionsOfChangedLink(op: unknown): void {
@@ -682,9 +695,7 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   broadcastSystemOp(op: unknown): void {
-    // System ops broadcast to ALL peers: the originator is the worker itself,
-    // not any connected session, so nobody is excluded.
-    this.broadcast({ kind: 'op', from: 'system', op });
+    broadcastSystemOp(this, op);
   }
 
   // One step on the tab write queue (blueprint SR2), after every step before it. A failed step must not wedge
@@ -703,11 +714,7 @@ export class DocumentRoom extends DurableObject<Env> {
 
   /** Deliver one frame to one socket. */
   sendTo(ws: WebSocket, payload: ServerMessage): void {
-    try {
-      ws.send(JSON.stringify(payload));
-    } catch {
-      this.opRates.delete(ws);
-    }
+    sendTo(this, ws, payload);
   }
 
   armAlarm(): void {

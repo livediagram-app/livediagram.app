@@ -7,12 +7,14 @@ import { clamp } from '@livehuddle/document';
 import { ZOOM_MIN, ZOOM_MAX } from '@/lib/canvas';
 import { WHEEL_SETTLE_MS, beginCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { isMouseWheel, wheelZoomFactor } from '@/lib/canvas-wheel';
 
 // Wheel + touch viewport gestures on the canvas:
 //   - Pinch-to-zoom on touch screens + trackpad pinch / Ctrl- or
 //     Cmd-scroll on desktop.
 //   - Two-finger trackpad drag (a plain, modifier-free wheel event) pans
-//     the canvas, matching Figma / Excalidraw. Pointer-driven panning
+//     the canvas, matching Figma / Excalidraw; walking, a mouse's wheel
+//     zooms about the character instead. Pointer-driven panning
 //     (hold-space drag) lives in useCanvasPanAndMarquee; this is the
 //     wheel half of the same behaviour.
 //
@@ -120,16 +122,21 @@ export function useCanvasPinchZoom(deps: Deps): Api {
 
     // ── Touch (mobile pinch) ──────────────────────────────────────────
     const onTouchStart = (e: TouchEvent) => {
-      if (e.touches.length !== 2) return;
+      // A thumb on the walk stick is the stick's (docs/specs/008-canvas/avatar-mode.md "Walking"): the pinch is two
+      // fingers besides it.
+      const fingers = pinchTouches(e.touches);
+      if (fingers.length !== 2) return;
       const canvasEl = depsRef.current.canvasMainRef.current;
       if (!canvasEl || !canvasEl.contains(e.target as Node)) return;
+      // A finger landing on the stick never starts a pinch with the ones already down.
+      if (onWalkStick(e.target)) return;
       // Prevent the pointer events that would otherwise fire for these
       // touches and trigger a pan / select gesture simultaneously.
       e.preventDefault();
       isPinchingRef.current = true;
       endPinchGesture ??= beginCanvasGesture('zoom');
-      const t0 = e.touches[0]!;
-      const t1 = e.touches[1]!;
+      const t0 = fingers[0]!;
+      const t1 = fingers[1]!;
       const anchor = depsRef.current.zoomAnchor?.() ?? null;
       pinch = {
         startDist: touchDist(t0, t1),
@@ -158,10 +165,12 @@ export function useCanvasPinchZoom(deps: Deps): Api {
     };
 
     const onTouchMove = (e: TouchEvent) => {
-      if (!pinch || e.touches.length !== 2) return;
+      if (!pinch) return;
+      const fingers = pinchTouches(e.touches);
+      if (fingers.length !== 2) return;
       e.preventDefault();
-      const t0 = e.touches[0]!;
-      const t1 = e.touches[1]!;
+      const t0 = fingers[0]!;
+      const t1 = fingers[1]!;
       pendingPinch = {
         dist: touchDist(t0, t1),
         midX: pinch.anchored ? pinch.midX : (t0.clientX + t1.clientX) / 2,
@@ -170,7 +179,10 @@ export function useCanvasPinchZoom(deps: Deps): Api {
       pinchRaf ??= requestAnimationFrame(flushPinch);
     };
 
-    const onTouchEnd = () => {
+    const onTouchEnd = (e: TouchEvent) => {
+      // The stick's thumb lifting leaves a pinch beside it going.
+      const lifted = e.changedTouches;
+      if (pinch && lifted && lifted.length > 0 && pinchTouches(lifted).length === 0) return;
       // Land on the last finger positions, even when they arrived inside the frame now ending.
       if (pinchRaf !== null) {
         cancelAnimationFrame(pinchRaf);
@@ -227,12 +239,33 @@ export function useCanvasPinchZoom(deps: Deps): Api {
       if (e.ctrlKey || e.metaKey) {
         e.preventDefault();
         noteWheel('zoom');
+        // A pan still waiting for its frame lands first: flushed after the zoom, it would write back an offset
+        // worked out before the zoom, dropping the zoom's focal shift and jumping the board.
+        if (panRaf !== null) {
+          cancelAnimationFrame(panRaf);
+          flushPan();
+        }
         const { zoom: viewportZoom, offset: viewportOffset } = depsRef.current.viewport.get();
         // deltaY > 0 = pinch-close / scroll-down = zoom out; < 0 = zoom in.
         const factor = Math.exp(-e.deltaY / 200);
         const newZoom = clamp(viewportZoom * factor, ZOOM_MIN, ZOOM_MAX);
         const anchor = depsRef.current.zoomAnchor?.() ?? { x: e.clientX, y: e.clientY };
         zoomAtFocal(newZoom, anchor.x, anchor.y, viewportZoom, viewportOffset);
+        return;
+      }
+      // Walking, a mouse's wheel zooms about the character, as in a game (avatar-mode.md "The camera"); a trackpad's
+      // two-finger scroll still pans, so you can look round. Outside the mode the anchor is null and the wheel pans.
+      const walkAnchor = depsRef.current.zoomAnchor?.() ?? null;
+      if (walkAnchor && isMouseWheel(e)) {
+        e.preventDefault();
+        noteWheel('zoom');
+        const { zoom: viewportZoom, offset: viewportOffset } = depsRef.current.viewport.get();
+        const newZoom = clamp(
+          viewportZoom * wheelZoomFactor(e.deltaY, e.deltaMode),
+          ZOOM_MIN,
+          ZOOM_MAX,
+        );
+        zoomAtFocal(newZoom, walkAnchor.x, walkAnchor.y, viewportZoom, viewportOffset);
         return;
       }
       // Belt-and-braces: also bail if the cursor is over ANY element that
@@ -311,4 +344,19 @@ function scrollsItself(target: Element | null, canvasEl: Element): boolean {
     }
   }
   return false;
+}
+
+/** Whether a touch's target is the walk stick (docs/specs/008-canvas/avatar-mode.md "Walking"). */
+function onWalkStick(target: EventTarget | null): boolean {
+  return !!(target as Element | null)?.closest?.('[data-walk-stick]');
+}
+
+/** The touches a pinch counts: every one but a thumb on the walk stick, in order. */
+function pinchTouches(touches: TouchList | readonly Touch[]): Touch[] {
+  const out: Touch[] = [];
+  for (let i = 0; i < touches.length; i++) {
+    const t = (touches as TouchList)[i]!;
+    if (!onWalkStick(t.target)) out.push(t);
+  }
+  return out;
 }

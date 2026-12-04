@@ -4,6 +4,7 @@
 // and Card Types and the allowlisted Fields as chips that flip, Voting, and the Suggest an Idea form. The dialog
 // decides what a change does: the settings to publish with, or a save that keeps the link. The title is handed up
 // when the field is left (or Enter), so typing does not save on every key.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useId, useState } from 'react';
 import {
   ROADMAP_FIELDS,
@@ -32,7 +33,7 @@ const DoneIcon = lucideGlyph(lucideCircleCheck, 14);
 
 // No suggestion form, and the option that makes one when the roadmap is published.
 const NO_FORM = '';
-export const CREATE_FORM = '__create__';
+const CREATE_FORM = '__create__';
 
 // Each field's glyph on a soft tile, in the brand's tint.
 const FIELD_ICONS: Readonly<Record<RoadmapField, ReturnType<typeof lucideGlyph>>> = {
@@ -135,6 +136,7 @@ export function RoadmapSettingsForm({
           onChange={(e) => setTitle(e.target.value)}
           onBlur={commitTitle}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') commitTitle();
           }}
         />

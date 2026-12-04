@@ -7,10 +7,12 @@
 // scene's board, never all of them.
 
 import type { TabDef } from './hero-editor-window';
+import { MODEL_BAR } from './hero-model-bar';
+import type { BarCategory } from './hero-pages-bar';
 
-export type HeroSceneKey = 'logo' | 'photo' | 'together';
+export type HeroSceneKey = 'logo' | 'photo' | 'model' | 'together';
 
-export type HeroSceneData = {
+type HeroSceneData = {
   key: HeroSceneKey;
   // The design's name in the window's header.
   title: string;
@@ -19,9 +21,11 @@ export type HeroSceneData = {
   // The landscape viewBox, when the scene reaches past the shared 600 by 400 one (LANDSCAPE_VIEWBOX):
   // as tall, so the canvas draws it at the same scale, only wider.
   landscapeViewBox?: string;
+  // The palette strip's categories, where the page is not Pages' (the Model scene's 3D tools).
+  bar?: readonly (readonly BarCategory[])[];
 };
 
-export const HERO_SCENE_DATA: HeroSceneData[] = [
+const HERO_SCENE_DATA: HeroSceneData[] = [
   {
     key: 'logo',
     title: 'Bloom brand',
@@ -39,6 +43,16 @@ export const HERO_SCENE_DATA: HeroSceneData[] = [
       { name: 'Logo', color: '#0ea5e9' },
     ],
     shared: true,
+  },
+  {
+    key: 'model',
+    title: 'Bloom brand',
+    tabs: [
+      { name: '3D prints', color: '#8b5cf6', active: true },
+      { name: 'Logo', color: '#0ea5e9' },
+    ],
+    shared: true,
+    bar: MODEL_BAR,
   },
   {
     key: 'together',

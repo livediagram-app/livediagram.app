@@ -1,0 +1,151 @@
+{
+  "graph": {
+    "title": "Real-time Multiplayer Game Backend",
+    "subtitle": "Clients connect via gateway; matchmaking allocates servers in two regions",
+    "direction": "right",
+    "key": true,
+    "nodes": [
+      {
+        "id": "client",
+        "label": "Game Clients",
+        "shape": "actor"
+      },
+      {
+        "id": "gw",
+        "label": "API Gateway"
+      },
+      {
+        "id": "lobby",
+        "label": "Lobby Service"
+      },
+      {
+        "id": "mm",
+        "label": "Matchmaking Service",
+        "tone": "strong"
+      },
+      {
+        "id": "profiles",
+        "label": "Player Profiles (Postgres)",
+        "shape": "cylinder"
+      },
+      {
+        "id": "lb",
+        "label": "Leaderboard (Redis)",
+        "shape": "cylinder"
+      },
+      {
+        "id": "gs1",
+        "label": "Game Servers - US East"
+      },
+      {
+        "id": "gs2",
+        "label": "Game Servers - EU West"
+      },
+      {
+        "id": "ac",
+        "label": "Anti-Cheat Service"
+      },
+      {
+        "id": "an",
+        "label": "Analytics Pipeline"
+      },
+      {
+        "id": "wh",
+        "label": "Data Warehouse",
+        "shape": "cylinder"
+      }
+    ],
+    "edges": [
+      {
+        "from": "client",
+        "to": "gw",
+        "label": "HTTPS / WebSocket"
+      },
+      {
+        "from": "gw",
+        "to": "lobby"
+      },
+      {
+        "from": "gw",
+        "to": "profiles",
+        "label": "auth, profile"
+      },
+      {
+        "from": "lobby",
+        "to": "mm",
+        "label": "queue request"
+      },
+      {
+        "from": "mm",
+        "to": "gs1",
+        "label": "allocate"
+      },
+      {
+        "from": "mm",
+        "to": "gs2",
+        "label": "allocate"
+      },
+      {
+        "from": "client",
+        "to": "gs1",
+        "label": "UDP gameplay",
+        "line": "dashed"
+      },
+      {
+        "from": "client",
+        "to": "gs2",
+        "label": "UDP gameplay",
+        "line": "dashed"
+      },
+      {
+        "from": "gs1",
+        "to": "ac",
+        "label": "telemetry"
+      },
+      {
+        "from": "gs2",
+        "to": "ac",
+        "label": "telemetry"
+      },
+      {
+        "from": "gs1",
+        "to": "lb",
+        "label": "match results"
+      },
+      {
+        "from": "gs2",
+        "to": "lb",
+        "label": "match results"
+      },
+      {
+        "from": "gs1",
+        "to": "profiles",
+        "label": "stats"
+      },
+      {
+        "from": "mm",
+        "to": "profiles",
+        "label": "skill rating"
+      },
+      {
+        "from": "ac",
+        "to": "an",
+        "label": "flags"
+      },
+      {
+        "from": "gs1",
+        "to": "an",
+        "label": "events"
+      },
+      {
+        "from": "gs2",
+        "to": "an",
+        "label": "events"
+      },
+      {
+        "from": "an",
+        "to": "wh"
+      }
+    ]
+  }
+}

@@ -10,7 +10,7 @@ import { authHrefWithReturn } from '@/components/chrome/auth-shared';
 import { SyncGateDialog } from '@/components/dialogs/SyncGateDialog';
 import { toolGateCopy } from '@liveworkspace/workbench/lib/tool-gate-copy';
 
-export type ToolGateKind = 'sync' | 'sign_in';
+type ToolGateKind = 'sync' | 'sign_in';
 // `badges`: everything it still needs, in order (Sign In, Sync Plan), the gate opening on the first.
 export type ToolGate = { badges?: readonly string[] } & (
   { kind: 'sync'; ready: boolean; sync: () => Promise<void> } | { kind: 'sign_in' }
@@ -45,7 +45,7 @@ export function useToolGate(
 }
 
 /** Where a guest signs in: back to this very page (its share code and tab kept), the tool asked open. */
-export function toolSignInHref(
+function toolSignInHref(
   param: string,
   location: Pick<Location, 'pathname' | 'search' | 'hash'>,
 ): string {

@@ -28,8 +28,6 @@ import type { FacilitatorState } from '../facilitator';
 import type { RoomFacilitator } from '../room-facilitator';
 import { readSessionAttachment, type SessionAttachment } from '../room-session';
 import type { CommunityAuthor } from '@livediagram/api-schema';
-import { documentHasTab } from '../db/tabs';
-import { grantOwnImages } from '../db/image-grants';
 import type { ActionNotice, MentionNotice } from '../document-client';
 import {
   ItemDb,
@@ -46,10 +44,9 @@ import {
   type DocumentOutline,
 } from './document-content';
 import { PresenceRelay } from '@liveworkspace/api-kit/room-presence-relay';
-import { exportDocumentFile, importDocumentFile, type DocumentFileImport } from './document-file';
+import type { DocumentFileImport } from './document-file';
 import type { ConnectedTabOutcome, DisconnectedTabOutcome } from '@liveworkspace/index-app';
 import type { ConnectedTabWrite } from '@liveworkspace/index-client';
-import { exportDocumentComments } from './document-comments';
 import { importMigratedDocument } from './document-migration';
 import type { MigrationDoorAnswer, MigrationRoomPayload } from '@liveworkspace/migration';
 import {
@@ -82,7 +79,9 @@ import {
   noteWrite,
   roomHeadSync,
 } from './room-content-state';
-import { ORDER_STATE_KEY, restoreRoom } from './room-restore';
+import { restoreRoom } from './room-restore';
+import { broadcastSystemOp, sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
+import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
 import { newFacilitator, newInternalRoom, newRoomTier } from './room-wiring';
 import * as rpc from './room-rpc';
 import type { PlanTabOutcome, PlanTabWrite } from './plan-diagram-tab';
@@ -91,13 +90,16 @@ import { community, communityListing, communityPostTitle } from './room-communit
 import { renewGrant, roomFetch } from './room-grants';
 import { roomServiceStatus, type RoomServiceStatus } from './room-service-status';
 import {
-  broadcast,
+  broadcastFramed,
   closeAllReverted,
   closeSessionsOfChangedLink,
   closeSockets,
   frameFor,
+  sendToPresenceFramed,
+} from '@liveworkspace/index-app/room/sessions/sockets';
+import {
+  FRAME_RULES,
   relaySessionOf,
-  sendToPresence,
   acceptSession as acceptRoomSession,
   turnAwayIfFull,
   type SessionArgs,
@@ -108,10 +110,9 @@ import { handleQaWrite } from './room-qa-poll';
 import {
   broadcastPresence,
   clearAgentsFor,
-  dropSession,
-  noteMultiplayer,
   roomPeople,
-} from './room-roster';
+} from '@liveworkspace/index-app/room/sessions/presence';
+import { dropSession, noteMultiplayer } from './room-roster';
 import { LinkChanges } from '@liveworkspace/api-kit/room-link-changes';
 import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 
@@ -162,17 +163,8 @@ import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 //     died silently, a laptop asleep or a NAT that dropped the connection)
 //     without costing the room a wake per ping.
 
-// How many recent mutation ops the room keeps for reconnect catch-up
-// (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 1). A reconnecting client within this many ops of the
-// live tail replays the delta; further behind, it re-hydrates from the document's stored tabs.
-// Bounded so an idle-but-connected room can't grow the buffer without end;
-// the log lives in memory (like opRates) and resets on hibernation, which
-// only ever forces the safe path (a resync), never data loss.
-const OP_LOG_LIMIT = 256;
-
 // How long the outbox waits after a write before it pushes, the least gap between two pushes, and the retry after a
 // failed one: @liveworkspace/index-app's (outbox.ts), the same for every app's items.
-export { FLUSH_IDLE_MS, FLUSH_MIN_GAP_MS } from '@liveworkspace/index-app';
 // The document's own daily upkeep (room-content-state.ts).
 export { MAINTENANCE_EVERY_MS } from './room-content-state';
 
@@ -313,7 +305,7 @@ export class DocumentRoom extends DurableObject<Env> {
   readonly presenceRelay = new PresenceRelay<WebSocket>({
     sockets: () => this.state.getWebSockets(),
     sessionOf: (ws) => relaySessionOf(this.readSession(ws)),
-    frameFor: (ws, payload, serialized) => frameFor(this, ws, payload, serialized),
+    frameFor: (ws, payload, serialized) => frameFor(this, FRAME_RULES, ws, payload, serialized),
     send: (ws, frame) => {
       try {
         ws.send(frame);
@@ -349,7 +341,7 @@ export class DocumentRoom extends DurableObject<Env> {
           COLLAB: this.collab,
           DOCUMENT_ROOM: localNamespace(this, env.DOCUMENT_ROOM),
           ROOM_PEOPLE: () => roomPeople(this),
-          SNAPSHOT_REVERTED: () => closeAllReverted(this),
+          SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
         }
       : undefined;
     this.tier = newRoomTier(this);
@@ -448,26 +440,21 @@ export class DocumentRoom extends DurableObject<Env> {
 
   // The export door's `file` format (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The apps", document-file.ts): the
   // canvas's whole envelope, its last save as the version, unread when the caller holds that save.
-  async exportFile(documentId: string, query: ExportQuery): Promise<ExportResult> {
-    this.bindDocument(documentId);
-    if (!this.hasSchema()) return { status: 'not_found' };
-    return exportDocumentFile(this.requireEnv(), documentId, query.ifVersion);
+  exportFile(documentId: string, query: ExportQuery): Promise<ExportResult> {
+    return rpc.exportFile(this, documentId, query);
   }
 
   // The export door's `comments` format (liveworkspace/docs/specs/003-accounts/data-export.md "The apps' doors",
   // document-comments.ts): every thread in the canvas with its real authors, for the data export. A canvas never
   // started is not found, and asking does not start it.
-  async exportComments(documentId: string): Promise<ExportCommentsResult> {
-    this.bindDocument(documentId);
-    if (!this.hasSchema()) return { status: 'not_found' };
-    return exportDocumentComments(this.requireEnv(), documentId);
+  exportComments(documentId: string): Promise<ExportCommentsResult> {
+    return rpc.exportComments(this, documentId);
   }
 
   // A new canvas from a Drive file (routes/internal-file.ts read it): its tabs land as a copy's do, and it starts as
   // its owner's.
-  async importFile(documentId: string, file: DocumentFileImport): Promise<void> {
-    this.bindDocument(documentId);
-    await importDocumentFile(this.requireEnv(), documentId, file);
+  importFile(documentId: string, file: DocumentFileImport): Promise<void> {
+    return rpc.importFile(this, documentId, file);
   }
 
   addConnectedTab(documentId: string, write: ConnectedTabWrite): Promise<ConnectedTabOutcome> {
@@ -488,20 +475,22 @@ export class DocumentRoom extends DurableObject<Env> {
     return rpc.drawGraphTab(this, documentId, write);
   }
 
-  async hasTab(documentId: string, tabId: string): Promise<boolean> {
-    this.bindDocument(documentId);
-    return documentHasTab(this.requireEnv(), documentId, tabId);
+  hasTab(documentId: string, tabId: string): Promise<boolean> {
+    return rpc.hasTab(this, documentId, tabId);
   }
 
   servesImage(documentId: string, imageId: string, onlyTabId: string | null): Promise<boolean> {
     return rpc.servesImage(this, documentId, imageId, onlyTabId);
   }
 
+  retainedImages(documentId: string, ids: string[]): Promise<string[]> {
+    return rpc.retainedImagesOf(this, documentId, ids);
+  }
+
   // A Participant's placement claim (routes/images.ts checked the caller may add to the canvas): the images of `ids`
   // that `personId` uploaded are granted here (db/image-grants.ts grantOwnImages). Answers how many.
-  async grantOwnImages(documentId: string, ids: string[], personId: string): Promise<number> {
-    this.bindDocument(documentId);
-    return grantOwnImages(this.requireEnv(), ids, personId, Date.now());
+  grantOwnImages(documentId: string, ids: string[], personId: string): Promise<number> {
+    return rpc.grantOwnImages(this, documentId, ids, personId);
   }
 
   exportCopy(
@@ -515,6 +504,11 @@ export class DocumentRoom extends DurableObject<Env> {
   async importCopy(documentId: string, copy: DocumentCopy): Promise<void> {
     this.bindDocument(documentId);
     await importDocumentCopy(this.requireEnv(), documentId, copy);
+  }
+
+  // The index's new name for the canvas (the title door): taken when it holds another; the name written, or null.
+  takeTitle(documentId: string, title: string): Promise<string | null> {
+    return rpc.takeTitle(this, documentId, title);
   }
 
   // An old livediagram.app document's part (the migration door, document-migration.ts): one transaction, with its
@@ -641,13 +635,6 @@ export class DocumentRoom extends DurableObject<Env> {
     return this.roomEnv;
   }
 
-  // Record the seq we just handed out. Not awaited: the DO output gate holds
-  // outbound messages until pending writes land, so a peer can never see an
-  // op whose seq failed to persist.
-  private persistOrder(): void {
-    void this.state.storage.put(ORDER_STATE_KEY, { epoch: this.epoch, seq: this.seq });
-  }
-
   // ---------- Sessions: the upgrade, grants and fan-out (room-grants.ts, room-sockets.ts) --------------------------
 
   override fetch(input: Request | string, init?: RequestInit): Promise<Response> {
@@ -673,11 +660,11 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   sendToPresence(presenceId: string, payload: ServerMessage, except?: WebSocket): void {
-    sendToPresence(this, presenceId, payload, except);
+    sendToPresenceFramed(this, FRAME_RULES, presenceId, payload, except);
   }
 
   broadcast(payload: ServerMessage, except?: WebSocket): void {
-    broadcast(this, payload, except);
+    broadcastFramed(this, FRAME_RULES, payload, except);
   }
 
   closeSessionsOfChangedLink(op: unknown): void {
@@ -709,19 +696,11 @@ export class DocumentRoom extends DurableObject<Env> {
   // socket but the sender's, and the ledger. One path for a peer's op and for
   // one the worker made (docs/specs/012-collaboration/collab-race-hardening.md), so the two can't drift. Returns the seq.
   sequenceMutation(from: string, op: unknown, except?: WebSocket): number {
-    const seq = ++this.seq;
-    this.persistOrder();
-    this.opLog.push({ seq, from, op });
-    if (this.opLog.length > OP_LOG_LIMIT) this.opLog.shift();
-    this.broadcast({ kind: 'op', from, op, seq, epoch: this.epoch }, except);
-    this.ledger.record(op, seq);
-    return seq;
+    return sequenceMutation(this, from, op, except);
   }
 
   broadcastSystemOp(op: unknown): void {
-    // System ops broadcast to ALL peers: the originator is the worker itself,
-    // not any connected session, so nobody is excluded.
-    this.broadcast({ kind: 'op', from: 'system', op });
+    broadcastSystemOp(this, op);
   }
 
   // One step on the tab write queue (blueprint SR2), after every step before it. A failed step must not wedge
@@ -752,11 +731,7 @@ export class DocumentRoom extends DurableObject<Env> {
 
   /** Deliver one frame to one socket. */
   sendTo(ws: WebSocket, payload: ServerMessage): void {
-    try {
-      ws.send(JSON.stringify(payload));
-    } catch {
-      this.opRates.delete(ws);
-    }
+    sendTo(this, ws, payload);
   }
 
   armAlarm(): void {

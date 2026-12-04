@@ -2985,6 +2985,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "pitches",
       "planning",
       "plans",
+      "printing",
       "processes",
       "product",
       "recreation",
@@ -4895,6 +4896,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
         ],
         "type": "string"
       },
+      "team": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
       "width": {
         "type": "number"
       }
@@ -5603,6 +5620,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "required": [
       "app",
       "itemId"
+    ],
+    "type": "object"
+  },
+  "LiveTab": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "name"
     ],
     "type": "object"
   },
@@ -10241,6 +10274,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "livePoster": {
         "type": "string"
+      },
+      "liveTab": {
+        "$ref": "#/components/schemas/LiveTab"
+      },
+      "liveTabFixed": {
+        "const": true,
+        "type": "boolean"
       },
       "locked": {
         "type": "boolean"

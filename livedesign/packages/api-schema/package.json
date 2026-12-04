@@ -17,12 +17,13 @@
   },
   "dependencies": {
     "@livedesign/design": "workspace:*",
+    "@livedesign/model-engine": "workspace:^",
     "@livedesign/photo-engine": "workspace:*",
     "@liveworkspace/api-kit": "workspace:*",
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/automations": "workspace:^",
-    "@liveworkspace/edit-operations": "workspace:*",
     "@liveworkspace/community": "workspace:^",
+    "@liveworkspace/edit-operations": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/telemetry": "workspace:*"
   },

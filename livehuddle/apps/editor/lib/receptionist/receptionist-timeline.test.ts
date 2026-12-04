@@ -139,18 +139,18 @@ describe('detours', () => {
   it('comes over to talk beside you on his side, and stays until released', () => {
     const you = { x: 600, y: 40 };
     const detour = talkDetour(world, t0, null, you);
-    expect(detour.route[detour.route.length - 1]).toEqual({ x: 556, y: 40 });
+    expect(detour.route[detour.route.length - 1]).toEqual({ x: 544, y: 40 });
     expect(detour.face).toBe('right');
     expect(detour.until).toBeNull();
     const later = t0 + 60_000;
     expect(receptionistPose(world, later, detour)).toMatchObject({
-      at: { x: 556, y: 40 },
+      at: { x: 544, y: 40 },
       activity: 'talk',
       walking: false,
     });
     const fromRight = talkDetour(world, t0, null, { x: -600, y: 40 });
     expect(fromRight.face).toBe('left');
-    expect(fromRight.route[fromRight.route.length - 1]).toEqual({ x: -556, y: 40 });
+    expect(fromRight.route[fromRight.route.length - 1]).toEqual({ x: -544, y: 40 });
 
     const released = releaseDetour(detour, later)!;
     expect(released.until).toBe(later);
@@ -184,9 +184,9 @@ describe('the reception bell', () => {
   });
 
   it('stands beside its front when behind is walled off, and gives up on a desk he cannot reach', () => {
-    const behind = { x: 330, y: 260 };
     const front = { x: 448, y: 368 };
-    const blocked = (to: { x: number; y: number }) => to.x === behind.x && to.y === behind.y;
+    // Every spot behind it, past its back edge or inside its box behind the counter, walled off.
+    const blocked = (to: { x: number; y: number }) => to.y < desk.y + desk.height / 2;
     const walled = { ...world, grid: null };
     const route = (to: { x: number; y: number }) => (blocked(to) ? null : [to]);
     const beside = bellDetour(walled, 1_000, null, desk, route)!;

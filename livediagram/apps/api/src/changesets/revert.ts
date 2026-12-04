@@ -26,6 +26,8 @@ type RevertArgs = {
   author: Author;
   tokenId: string | null;
   tokenName?: string | null;
+  // The agent's name for the record (CS49); null for a person.
+  agentName?: string | null;
   frontDoor: FrontDoor;
   waitUntil?: (promise: Promise<unknown>) => void;
 };
@@ -72,6 +74,7 @@ export async function revertChangeset(args: RevertArgs): Promise<SubmitResult> {
       author: args.author,
       tokenId: args.tokenId,
       tokenName: args.tokenName ?? null,
+      agentName: args.agentName ?? null,
       summary: null,
       baseRev: stored.rev,
       rebasedOver: 0,

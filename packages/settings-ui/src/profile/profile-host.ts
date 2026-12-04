@@ -40,16 +40,16 @@ export type ProfileResult<T> =
   { ok: true; data: T } | { ok: false; status?: number; error: string };
 
 export interface ProfileHost {
-  load(): Promise<ProfileResult<Profile | null>>;
-  save(patch: ProfilePatch): Promise<ProfileResult<Profile | null>>;
+  load: () => Promise<ProfileResult<Profile | null>>;
+  save: (patch: ProfilePatch) => Promise<ProfileResult<Profile | null>>;
   // A name still waiting as the page goes, sent so it outlives the page (fetch's keepalive). Absent: dropped.
-  saveOnLeave?(patch: ProfilePatch): void;
+  saveOnLeave?: (patch: ProfilePatch) => void;
   // The name the account signed up with, shown when the display name is left empty.
   accountName: string;
   // A colour just picked, at once, and put back when its write fails (the host's own avatar).
-  onColour?(colour: string | null): void;
+  onColour?: (colour: string | null) => void;
   // What to say when a read or write is refused. Absent: the panel's own wording.
-  errorMessage?(error: string): string;
+  errorMessage?: (error: string) => string;
 }
 
 /** A host over one of the panel's requests (`/profile` under `/api/account`): the site's `accountApi`, or an editor's

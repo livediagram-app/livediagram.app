@@ -22,7 +22,7 @@ import {
   type PageReactionGroup,
 } from '@/lib/page-reactions/reaction-groups';
 
-export type PageReactionsView = {
+type PageReactionsView = {
   entry: PageReactionsEntry;
   groups: readonly PageReactionGroup[];
   /** Add or take back one's own: any signed-in reader's (the api's rule, page-reactions.md "Share roles"). */

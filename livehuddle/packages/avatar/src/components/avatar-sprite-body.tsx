@@ -13,7 +13,8 @@ import {
   type OutfitLook,
   type SleeveLook,
 } from './avatar-sprite-outfit';
-import { SHOE, SKIN, SKIN_DARK, type OutfitTones } from './avatar-sprite-palette';
+import { SHOE, type OutfitTones } from './avatar-sprite-palette';
+import { useSkin } from './avatar-sprite-skin';
 
 // --- Legs -------------------------------------------------------------------
 
@@ -58,18 +59,19 @@ function Leg({
 
 // A bare leg, worn under the dress and the skirt (each hem covers its top).
 function BareLeg({ x, lift = 0, seated = false }: { x: number; lift?: number; seated?: boolean }) {
+  const skin = useSkin();
   if (seated) {
     return (
       <g transform={`translate(0 ${-lift})`}>
-        <rect x={x - 1} y={17} width={4} height={2} fill={SKIN} />
-        <rect x={x} y={19} width={2} height={2} fill={SKIN} />
+        <rect x={x - 1} y={17} width={4} height={2} fill={skin.base} />
+        <rect x={x} y={19} width={2} height={2} fill={skin.base} />
         <rect x={x} y={21} width={2} height={2} fill={SHOE} />
       </g>
     );
   }
   return (
     <g transform={`translate(0 ${-lift})`}>
-      <rect x={x} y={16} width={2} height={5} fill={SKIN} />
+      <rect x={x} y={16} width={2} height={5} fill={skin.base} />
       <rect x={x} y={21} width={2} height={2} fill={SHOE} />
     </g>
   );
@@ -191,8 +193,9 @@ function Arm({
   // Override for the hand (the raised waving hand is always lit).
   handFill?: string;
 }) {
+  const tones = useSkin();
   const cloth = shaded ? sleeve.cloth.dark : sleeve.cloth.base;
-  const skin = shaded ? SKIN_DARK : SKIN;
+  const skin = shaded ? tones.dark : tones.base;
   const fills = cells.map((_, at) => {
     const band = sleeve.bands.find((b) => b.at === at);
     if (band) return band.fill;
@@ -271,6 +274,7 @@ function Arms({
   // out rather than just sitting there.
   waveOut: boolean;
 }) {
+  const skin = useSkin();
   const left = 2 + inset;
   const right = 12 - inset;
   if (armsOut) {
@@ -329,7 +333,7 @@ function Arms({
           hand={{ x: waveOut ? right + 2 : right, y: 3, w: 2, h: 2 }}
           sleeve={sleeve}
           shaded
-          handFill={SKIN}
+          handFill={skin.base}
         />
       </g>
     );

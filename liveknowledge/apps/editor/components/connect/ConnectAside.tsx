@@ -3,7 +3,7 @@
 // Beside Connect's steps (docs/specs/030-knowledgebase/mcp-connect.md "The view"): Already Connected, the
 // connections Insights counts, and Other Ways In, the command line and API tokens.
 import type { ReactNode } from 'react';
-import type { KnowledgeAgent } from '@liveknowledge/api-schema';
+import type { KnowledgeAgent, KnowledgeAiEditing } from '@liveknowledge/api-schema';
 import { CodeSnippet } from '@liveworkspace/marketing-site/components/ai/CodeSnippet';
 import { Button, CompactEmptyState } from '@liveknowledge/ui';
 import {
@@ -13,11 +13,11 @@ import {
 } from '@/components/insights/InsightsSection';
 import { AgentIcon, CliIcon, McpIcon, TokenIcon } from '@/components/insights/insights-icons';
 import { ConnectViewIcon } from '@/components/ask/ask-icons';
-import { agentDoor, agentScopeChips, type AgentDoor } from '@/lib/knowledge-ask/overview-words';
+import { agentAbilityChips, agentDoor, type AgentDoor } from '@/lib/knowledge-ask/overview-words';
 import { track } from '@/lib/telemetry';
 
 /** How many connections the aside lists; Insights has them all. */
-export const ASIDE_AGENTS = 5;
+const ASIDE_AGENTS = 5;
 
 const DOOR_ICON: Record<AgentDoor, ReactNode> = {
   mcp: <McpIcon />,
@@ -31,10 +31,13 @@ const CLI_COMMANDS = (name: string) =>
 
 export function AlreadyConnected({
   agents,
+  level,
   onManage,
 }: {
   // Null while the first read is out.
   agents: readonly KnowledgeAgent[] | null;
+  // The knowledgebase's AI Editing, live: the chips read the scopes through it.
+  level: KnowledgeAiEditing;
   onManage: () => void;
 }) {
   const shown = agents?.slice(0, ASIDE_AGENTS) ?? [];
@@ -77,7 +80,7 @@ export function AlreadyConnected({
                     </p>
                     <p className={`truncate text-xs ${INSIGHTS_MUTED}`}>{how}</p>
                     <ul aria-label="What it may do" className="mt-1.5 flex flex-wrap gap-1">
-                      {agentScopeChips(agent).map((chip) => (
+                      {agentAbilityChips(agent, level).map((chip) => (
                         <li key={chip} className={INSIGHTS_CHIP}>
                           {chip}
                         </li>

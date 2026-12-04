@@ -16,7 +16,7 @@ import { badRequest, forbidden, json, noContent, notFound, readObject } from './
 import type { App } from '@liveworkspace/index-client';
 
 // The most cards one read answers: the app keeps the 500 nearest today of them.
-export const CALENDAR_CARDS_MAX = 1000;
+const CALENDAR_CARDS_MAX = 1000;
 
 // A token's SHA-256, lowercase hex: the only form of it the index ever holds.
 const TOKEN_HASH = /^[0-9a-f]{64}$/;
@@ -24,7 +24,7 @@ const TOKEN_HASH = /^[0-9a-f]{64}$/;
 /** The open card actions assigned to the person in `app` with a Start or Due day, on live items they own or reach
  *  through one of their scopes: the Inbox's reach without its link clause, so a plan reached only through a share link
  *  never lists. One range of `collab_actions_assignee`. */
-export function calendarCardsQuery(personId: string, scopes: readonly string[], app: App) {
+function calendarCardsQuery(personId: string, scopes: readonly string[], app: App) {
   return {
     sql: `SELECT a.item_id, i.title AS item_title, a.element_id, a.card, a.updated_at
       FROM collab_actions a JOIN items i ON i.id = a.item_id

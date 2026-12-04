@@ -13,8 +13,8 @@ export const START_GROUP_ID = 'start';
 export const BLANK_KNOWLEDGEBASE = 'blank';
 export const DESCRIBE_TO_SET_UP = 'describe';
 
-export type StartGroup = { id: string; name: string; line: string; ids: readonly string[] };
-export type KnowledgebaseStart = {
+type StartGroup = { id: string; name: string; line: string; ids: readonly string[] };
+type KnowledgebaseStart = {
   groups: readonly StartGroup[];
   // Every match, each once, under its group, in rail order.
   search: (query: string) => { group: string; ids: string[] }[];

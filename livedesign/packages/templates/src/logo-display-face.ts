@@ -3,7 +3,7 @@
 import { displayFontById, type Element } from '@livedesign/design';
 
 /** True when a display face ships one weight (its Google spec names no weights). */
-export function isOneWeightFace(id: string): boolean {
+function isOneWeightFace(id: string): boolean {
   const face = displayFontById(id);
   return !!face && !face.google.includes(':wght@');
 }

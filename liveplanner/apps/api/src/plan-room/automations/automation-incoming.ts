@@ -58,7 +58,7 @@ export {
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** The rule's address, on the app's own origin. */
-export const hookUrl = (env: PlanEnv, planId: string, ruleId: string): string =>
+const hookUrl = (env: PlanEnv, planId: string, ruleId: string): string =>
   `${appBaseUrl(env)}/api/hooks/automations/${encodeURIComponent(planId)}/${encodeURIComponent(ruleId)}`;
 
 /** Every Incoming Webhook rule's address and secret as an Editor sees them, by rule. Never the hash. */

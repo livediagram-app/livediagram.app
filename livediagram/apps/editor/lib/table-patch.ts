@@ -1,8 +1,6 @@
 import type { TableElement } from '@livediagram/document';
 
-export type TablePatch = Partial<
-  Pick<TableElement, 'cells' | 'colWidths' | 'rowHeights' | 'cellStyles'>
->;
+type TablePatch = Partial<Pick<TableElement, 'cells' | 'colWidths' | 'rowHeights' | 'cellStyles'>>;
 
 // Values in a table patch: text, numbers, null, flat style objects, and arrays (one or two deep) of them.
 function sameValue(a: unknown, b: unknown): boolean {

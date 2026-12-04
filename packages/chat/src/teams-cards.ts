@@ -1,5 +1,5 @@
 // An answer, a preview, a notice and the prompt to connect an account, as Teams Adaptive Cards
-// (liveworkspace/docs/specs/023-chat-apps/chat-apps.md "The builders", "Escaping"). Each text is a plain `TextRun`
+// (liveworkspace/docs/specs/024-chat-apps/chat-apps.md "The builders", "Escaping"). Each text is a plain `TextRun`
 // in a `RichTextBlock`, which Teams never reads as Markdown, so a title like `[Reset](https://…)` is those
 // characters; the only links are the runs and buttons built here from the app's own addresses.
 import { sourceLine, trustWords, type ChatAnswer, type ChatPreview } from './answer';

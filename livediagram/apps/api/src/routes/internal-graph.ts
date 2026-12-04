@@ -79,7 +79,7 @@ export function graphDocumentFile(
   );
 }
 
-export type GraphDoorResult =
+type GraphDoorResult =
   | ImportResult
   | { status: 'ok'; id: string; tabId: string }
   | { status: 'invalid_graph' }

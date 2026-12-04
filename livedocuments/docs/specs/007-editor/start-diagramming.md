@@ -135,6 +135,9 @@ lands one empty page of its kind, already chosen.
 
 - To someone who can edit (an **Editor**), after hydration, outside zen and an embed, with no draw tool armed.
 - While the tab is empty: no elements, and its one page still has no kind.
+- A pick lands only on a tab still empty by that same rule once its template has loaded (`landTemplateOnTab`,
+  `app/document/[id]/template-tab-set.ts`): a collaborator who adds an element or chooses the page's kind meanwhile
+  keeps the tab as they left it, writing included, and the pick lands nothing: it names nothing and selects nothing.
 
 While one of the palette's popovers is open (a category's flyout or Search), the start **steps aside**: it
 stays mounted, so its search, its group and its scroll are kept, but is hidden, and the tiles hang over a clear
@@ -176,7 +179,8 @@ its page as it lands, as any template's first page is framed ([Pages mode](pages
 left framed on the A4 page it replaced, a slide on a phone opened wider than the screen (Work Tracker #666).
 
 **The last page can be deleted.** Deleting it (or the last article) clears the tab, its pages, its writing and its
-elements, as one edit that Undo puts back, and brings Start Making Pages back, even on an explicit blank. The agents'
+elements, as one edit that Undo puts back, and brings Start Making Pages back, even on an explicit blank. The tab is read again as the delete lands: a page a peer added
+since takes only this page away, and a lock or delete a peer made since takes nothing. The agents'
 page edits keep their own rule (`pageRemoved` refuses the last page, `last_page`).
 
 ## Default folders

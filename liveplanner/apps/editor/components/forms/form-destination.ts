@@ -18,7 +18,7 @@ import {
 import { boardsOf, sheetsOf } from '@liveplanner/templates';
 
 /** A board of the plan with the tab it is on. */
-export type PlacedBoard = { tab: Tab; element: Element; setup: PlanBoardSetup };
+type PlacedBoard = { tab: Tab; element: Element; setup: PlanBoardSetup };
 
 // Each tab's boards, kept by its elements array: the tab bar and the builder ask on every render, and a change
 // rewrites only the tabs it touches.

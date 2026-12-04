@@ -10,7 +10,7 @@ import { usePageErrorTitle } from './page-error-title';
 const WarningIcon = lucideGlyph(lucideTriangleAlert, 16);
 
 /** The words under a failed page's actions, before the status link (LazyPageError's plain card says the same). */
-export const PAGE_ERROR_STATUS_LEAD = 'Still not working?';
+const PAGE_ERROR_STATUS_LEAD = 'Still not working?';
 
 // What a page that failed to render shows (liveworkspace/docs/specs/010-site/site.md "Behaviour"): the site's error
 // card (ErrorCard) with Try Again, the way home and the status page. Drawn by app/error.tsx inside the root layout and

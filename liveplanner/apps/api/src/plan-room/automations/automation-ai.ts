@@ -69,7 +69,7 @@ function called(env: PlanEnv, task: AutomationAiTask): Promise<void> {
   }
 }
 
-export interface AiStepsInput {
+interface AiStepsInput {
   client: AutomationsAi | null;
   sql: Sql;
   // The day's count of calls as last known, right while the room's `aiAsks` stays at `aiAsks`.
@@ -89,7 +89,7 @@ export interface AiStepsInput {
   spend?: () => Promise<SpendResult | null>;
 }
 
-export type AiStepsOutcome = {
+type AiStepsOutcome = {
   // The first step that failed, for the run's reason, its index in the rule (later messages are not sent) and its
   // line among the run's planned lines (later card steps are not written).
   failed?: string;

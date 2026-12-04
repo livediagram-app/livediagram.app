@@ -21,9 +21,9 @@ import type { FaqCategory } from '@liveworkspace/marketing-site/lib/faq';
 const ICON = 18;
 // Written out rather than read from @livedesign/templates: this module ships in the FAQ's client bundle, and the
 // catalogue is ~15 KB for one number. faq-content.test.tsx pins it to TEMPLATES.length.
-export const TEMPLATE_COUNT = 36;
+export const TEMPLATE_COUNT = 45;
 // The template categories, pinned to TEMPLATE_CATEGORIES.length by faq-content.test.tsx the same way.
-export const TEMPLATE_CATEGORY_COUNT = 10;
+export const TEMPLATE_CATEGORY_COUNT = 11;
 // The logo layouts, pinned the same way.
 export const LOGO_LAYOUT_COUNT = 25;
 
@@ -36,7 +36,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'What is livedesign?',
-        a: 'A free, real-time editor for designing on pages: logos on a square artboard, wireframes framed by their device and photos edited in layers, exported as PDF, PNG or SVG. Every design is a stack of tabs, each holding its pages, and your team can work on any of them with you live.',
+        a: 'A free, real-time editor for designing on pages: logos on a square artboard, wireframes framed by their device, photos edited in layers and 3D models to print, exported as PDF, PNG, SVG or, for a model, a 3MF. Every design is a stack of tabs, each holding its pages, and your team can work on any of them with you live.',
       },
       {
         q: 'Do I need an account to use livedesign?',
@@ -54,7 +54,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'How do I start my first design?',
-        a: `Press Start and choose what you are making: a logo, a wireframe or a photo. Begin from a blank page or one of ${TEMPLATE_COUNT} templates, and a short tour offers to show you round.`,
+        a: `Press Start and choose what you are making: a logo, a wireframe, a photo or a 3D model. Begin from a blank page or one of ${TEMPLATE_COUNT} templates, and a short tour offers to show you round.`,
       },
       {
         q: 'Does it work on my phone or tablet?',
@@ -137,16 +137,16 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   {
     id: 'creating',
     title: 'Creating',
-    blurb: 'Logos, wireframes, photos and showing them off.',
+    blurb: 'Logos, wireframes, photos, 3D models and showing them off.',
     icon: lucideGlyph(lucideShapes, ICON),
     items: [
       {
         q: 'What can I make with it?',
-        a: 'Logos, wordmarks and brand marks, and wireframes for phone, tablet, watch and web apps and websites, each framed by its device, and photos edited in layers. Pages hold shapes, text, pictures, icons, tables and charts, and every page exports as a PDF, PNG or SVG.',
+        a: 'Logos, wordmarks and brand marks, and wireframes for phone, tablet, watch and web apps and websites, each framed by its device, photos edited in layers, and 3D models to print, from name tags to boxes and wall hooks. Pages hold shapes, text, pictures, icons, tables and charts, and every page exports as a PDF, PNG or SVG.',
       },
       {
         q: 'How many templates and themes are there?',
-        a: `${TEMPLATE_COUNT} starter templates across ${TEMPLATE_CATEGORY_COUNT} categories, grouped by what you are making (branding, shopping, social, travel, work, websites and more), and twenty-four themes that recolour every page in one click, including dark and multi-colour schemes. On top of the templates, a logo page starts from one of ${LOGO_LAYOUT_COUNT} logo layouts. You can also build and save a colour scheme of your own.`,
+        a: `${TEMPLATE_COUNT} starter templates across ${TEMPLATE_CATEGORY_COUNT} categories, grouped by what you are making (branding, shopping, social, travel, work, websites, 3D printing and more), and twenty-four themes that recolour every page in one click, including dark and multi-colour schemes. On top of the templates, a logo page starts from one of ${LOGO_LAYOUT_COUNT} logo layouts. You can also build and save a colour scheme of your own.`,
       },
       {
         q: 'Can I walk people through a design?',
@@ -201,6 +201,20 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         ),
         aText:
           'Yes. A photo page edits a picture in layers, with masks, blend modes, adjustments, 44 filters and tools to select, paint and retouch. Open a PSD with its layers, and export PNG, JPEG, WebP or a layered PSD. See photo pages.',
+      },
+      {
+        q: 'Can I design things to 3D print?',
+        a: (
+          <>
+            Yes. A 3D model page puts your printer’s build plate on the page, a Bambu Lab or a Prusa
+            MK4, and you build from shapes, text, icons, fixings and ready-made objects, with holes
+            for screws, nuts and magnets. It estimates the print time and each colour’s filament and
+            cost, and exports a 3MF in its colours for your slicer, or an STL. See{' '}
+            <a href="/help/pages/model-pages/">3D model pages</a>.
+          </>
+        ),
+        aText:
+          'Yes. A 3D model page puts your printer’s build plate on the page, a Bambu Lab or a Prusa MK4, and you build from shapes, text, icons, fixings and ready-made objects, with holes for screws, nuts and magnets. It estimates the print time and each colour’s filament and cost, and exports a 3MF in its colours for your slicer, or an STL. See 3D model pages.',
       },
       {
         q: 'Can I organise a big design?',
@@ -424,7 +438,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Is there a command-line tool?',
-        a: 'Yes. Install it from npm as @livedesign/cli (or run it with npx). It signs in through your browser and can read, edit, create, share and export designs from your terminal, which makes it handy for scripts and coding agents.',
+        a: 'Yes. Install it from npm as liveworkspace, which gives you the livedesign command (or run it with npx). It signs in through your browser and can read, edit, create, share and export designs from your terminal, which makes it handy for scripts and coding agents.',
       },
     ],
   },

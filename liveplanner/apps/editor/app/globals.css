@@ -25,8 +25,14 @@
  * is PHONE_MEDIA_QUERY (@liveworkspace/workbench/lib/responsive.ts); the two state the same query. Phone-only layout uses
  * `phone:` rather than `max-sm:`, so a phone in landscape gets it too. */
 @custom-variant phone {
-  @media (max-width: 639px), (pointer: coarse) and (max-height: 499px) {
+  @media (max-width: 639px) {
     @slot;
+  }
+  /* Not in a frame laid out by its width (FRAME_LAYOUT_ATTR; live-embeds.md "Laid out by its frame"). */
+  @media (pointer: coarse) and (max-height: 499px) {
+    &:where(:root:not([data-frame-layout]) *) {
+      @slot;
+    }
   }
 }
 
@@ -35,7 +41,9 @@
  * state the same query. */
 @custom-variant landscape-phone {
   @media (pointer: coarse) and (orientation: landscape) and (max-height: 499px) {
-    @slot;
+    &:where(:root:not([data-frame-layout]) *) {
+      @slot;
+    }
   }
 }
 
@@ -1154,6 +1162,7 @@ main:has(> [data-canvas-cover]) > [data-canvas-content] [data-selection-grips] {
 /* A live embed's frame shows the file alone (liveworkspace/docs/specs/004-index/live-embeds.md "The frame", Work
    Tracker 1386): no zoom controls either. The frame takes no pointer until Use the file, lands fitted, and pinch and
    Ctrl-scroll still zoom; with nothing in its corners, no bar of the host page can sit over them. */
-[data-live-embed-frame] [data-zoom-cluster] {
+[data-live-embed-frame] [data-zoom-cluster],
+[data-live-embed-frame] [data-session-bar-tools] {
   display: none;
 }

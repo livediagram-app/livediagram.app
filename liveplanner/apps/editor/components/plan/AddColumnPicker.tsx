@@ -6,6 +6,7 @@
 // adding the highlighted one; with none highlighted, Enter (or Add Column) adds the typed name, which uses the
 // existing status of that name rather than a near-duplicate, and says so. Without any, it is the plain field, with
 // the suggested statuses the board and the project lack under it (SuggestedStatusList).
+import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useMemo, useState } from 'react';
 import { Button, PlusIcon, TextInput } from '@liveplanner/ui';
 import { suggestedStatuses, type MissingStatus, type PlanBoardSetup } from '@liveplanner/items';
@@ -113,6 +114,7 @@ export function AddColumnPicker({
               setActive(-1);
             }}
             onKeyDown={(e) => {
+              if (isComposingKey(e)) return;
               if (combo && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
                 e.preventDefault();
                 const last = shown.length - 1;

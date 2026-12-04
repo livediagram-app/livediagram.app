@@ -18,7 +18,6 @@
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/model-core": "workspace:*",
     "js-yaml": "^5.5.0",
-    "perfect-freehand": "^1.2.3",
     "smol-toml": "^1.9.1"
   },
   "scripts": {

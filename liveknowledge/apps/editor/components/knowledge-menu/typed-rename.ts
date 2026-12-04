@@ -10,7 +10,7 @@ export type TypedName = { text: string; at: number };
 
 export const NO_TYPED_NAME: TypedName = { text: '', at: 0 };
 
-export type TypedKey = {
+type TypedKey = {
   key: string;
   ctrlKey: boolean;
   metaKey: boolean;

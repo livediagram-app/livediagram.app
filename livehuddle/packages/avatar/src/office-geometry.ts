@@ -14,7 +14,18 @@ import { outlineWalls } from './room-outline';
 // in the ground, and a lawn.
 export function isFloorShape(
   kind: string,
-): kind is 'room' | 'corridor' | 'rug' | 'avatar-pad' | 'stage' | 'garden-path' | 'grass' {
+): kind is
+  | 'room'
+  | 'corridor'
+  | 'rug'
+  | 'avatar-pad'
+  | 'stage'
+  | 'garden-path'
+  | 'road'
+  | 'grass'
+  | 'river'
+  | 'bridge'
+  | 'train-line' {
   return (
     kind === 'room' ||
     // livehuddle's Corridor (its docs/specs/009-elements/corridor.md): a passage of floor between rooms.
@@ -23,7 +34,14 @@ export function isFloorShape(
     kind === 'avatar-pad' ||
     kind === 'stage' ||
     kind === 'garden-path' ||
-    kind === 'grass'
+    // livehuddle's Road (its docs/specs/009-elements/road.md): a street people cross; its cars are scenery.
+    kind === 'road' ||
+    kind === 'grass' ||
+    // livehuddle's River, Bridge and Train Line (its water-and-transport.md): the river's water blocks by its own
+    // rule (collision.ts), its banks, a bridge and the tracks are walked on.
+    kind === 'river' ||
+    kind === 'bridge' ||
+    kind === 'train-line'
   );
 }
 
@@ -43,6 +61,8 @@ export type FixedSeatKind =
   | 'bar-stool'
   | 'ping-pong-table'
   | 'bench'
+  // livehuddle's Lounge Sofa (its docs/specs/009-elements/chair.md "Lounge Sofa"): three cushions side by side.
+  | 'lounge-sofa'
   | 'picnic-table'
   | 'hammock'
   | 'bean-bag'
@@ -57,13 +77,19 @@ export type FixedSeatKind =
   | 'hot-desk'
   // livehuddle's Podium (its docs/specs/009-elements/venue-pieces.md "Speaking from the Podium"): one speaker spot,
   // stood at.
-  | 'podium';
+  | 'podium'
+  // livehuddle's gathering pieces (its gathering-pieces.md): a Chess Table's two ends, the Karaoke Mic's singer.
+  | 'chess-table'
+  | 'karaoke-mic'
+  // livehuddle's Bed (its docs/specs/009-elements/bed.md): lain on, one on a Single, two on a Double.
+  | 'bed';
 
 const FIXED_SEAT_KINDS: readonly string[] = [
   'office-pod',
   'bar-stool',
   'ping-pong-table',
   'bench',
+  'lounge-sofa',
   'picnic-table',
   'hammock',
   'bean-bag',
@@ -75,6 +101,9 @@ const FIXED_SEAT_KINDS: readonly string[] = [
   'standing-desk',
   'hot-desk',
   'podium',
+  'chess-table',
+  'karaoke-mic',
+  'bed',
 ];
 
 export function isFixedSeatShape(kind: string): kind is FixedSeatKind {
@@ -83,7 +112,13 @@ export function isFixedSeatShape(kind: string): kind is FixedSeatKind {
 
 // Seats you stand at rather than sit in (livehuddle's workday-pieces.md "How each one walks"): held like any seat, the
 // character there drawn standing. The Podium's speaker stands too (venue-pieces.md "Speaking from the Podium").
-const STANDING_SEAT_KINDS: readonly string[] = ['treadmill', 'standing-desk', 'podium'];
+const STANDING_SEAT_KINDS: readonly string[] = [
+  'treadmill',
+  'standing-desk',
+  'podium',
+  // livehuddle's Karaoke Mic (its gathering-pieces.md "Karaoke Mic"): its singer stands, as at the Podium.
+  'karaoke-mic',
+];
 export function isStandingSeatShape(kind: string): boolean {
   return STANDING_SEAT_KINDS.includes(kind);
 }
@@ -98,9 +133,23 @@ const WALL_PIECE_KINDS: readonly string[] = [
   'hand-dryer',
   'microwave',
   'kettle',
+  // livehuddle's lamps (its office-amenities.md "Lamps"): the Table Lamp and the Desk Lamp stand on a desk, as the
+  // microwave on a counter.
+  'table-lamp',
+  'desk-lamp',
   // livehuddle's team pieces (its team-pieces.md "How each one walks"): the Calendar Wall and the Team Photo Wall.
   'calendar-wall',
   'photo-wall',
+  // And its team utility pieces: the Focus Light stands on a desk, the app boards (its app-boards.md) hang on a wall.
+  'focus-light',
+  'diagram-board',
+  'plan-board',
+  'docs-board',
+  'design-board',
+  'knowledge-board',
+  // livehuddle's wall Whiteboard (its whiteboard.md); the easel stands and blocks at its feet, below.
+  'whiteboard',
+  'poster',
 ];
 export function isWallPieceShape(kind: string): boolean {
   return WALL_PIECE_KINDS.includes(kind);
@@ -123,9 +172,26 @@ const DRINK_OF: Partial<Record<string, DrinkKind>> = {
   // livehuddle's bar (its docs/specs/009-elements/office.md "Drinks Cabinet, Drinks Fridge").
   'drinks-cabinet': 'juice',
   'drinks-fridge': 'soda',
+  // livehuddle's Food Truck (its water-and-transport.md "Food Truck"): a cold drink, while it is open.
+  'food-truck': 'soda',
 };
 export function drinkFrom(kind: string): DrinkKind | null {
   return DRINK_OF[kind] ?? null;
+}
+
+/** The Food Truck's opening hours (water-and-transport.md "Food Truck"): 11:30 to 14:00, minutes of the local day. */
+export const FOOD_TRUCK_HOURS = { open: 11 * 60 + 30, close: 14 * 60 } as const;
+
+/** Whether a Food Truck is open at this moment by the viewer's own local clock. */
+export function foodTruckOpen(now: Date): boolean {
+  const m = now.getHours() * 60 + now.getMinutes();
+  return m >= FOOD_TRUCK_HOURS.open && m < FOOD_TRUCK_HOURS.close;
+}
+
+/** The drink walking up to a piece gives now: its drink, but none from a Food Truck outside its hours. */
+export function drinkFromNow(kind: string, now: Date): DrinkKind | null {
+  if (kind === 'food-truck' && !foodTruckOpen(now)) return null;
+  return drinkFrom(kind);
 }
 /** Whether a value is a drink a character may hold: what a receiver accepts of a peer's `holding`. */
 export function isDrinkKind(value: unknown): value is DrinkKind {
@@ -151,11 +217,17 @@ const OFFICE_FOOTPRINT: Partial<Record<string, GridFraction>> = {
   'coffee-machine': { x0: 0.06, x1: 0.94, y0: 0.3, y1: 0.66 },
   'drinks-cabinet': { x0: 0.04, x1: 0.96, y0: 0.2, y1: 0.73 },
   'drinks-fridge': { x0: 0.05, x1: 0.95, y0: 0.2, y1: 0.75 },
+  // livehuddle's Bus Stop and Food Truck (its water-and-transport.md): the shelter's back and bench, the truck's body,
+  // each with a strip in front to stand on.
+  'bus-stop': { x0: 4 / 160, x1: 152 / 160, y0: 52 / 96, y1: 72 / 96 },
+  'food-truck': { x0: 4 / 192, x1: 188 / 192, y0: 36 / 112, y1: 84 / 112 },
   'outdoor-plant': { x0: 14 / 72, x1: 58 / 72, y0: 56 / 80, y1: 76 / 80 },
   tree: { x0: 48 / 120, x1: 72 / 120, y0: 136 / 160, y1: 152 / 160 },
   // livehuddle's social pieces (its docs/specs/009-elements/social-pieces.md): a base, a hearth, a basin, the water.
   jukebox: { x0: 6 / 72, x1: 66 / 72, y0: 84 / 112, y1: 108 / 112 },
-  'arcade-machine': { x0: 6 / 64, x1: 58 / 64, y0: 88 / 112, y1: 108 / 112 },
+  // A cabinet as deep as it is wide and a little more, as a real one stands (the owner, 2026-11-27: "arcade machines
+  // need more depth to be realistic"): its 3D model stands on this.
+  'arcade-machine': { x0: 6 / 64, x1: 58 / 64, y0: 52 / 112, y1: 108 / 112 },
   fireplace: { x0: 4 / 128, x1: 124 / 128, y0: 96 / 120, y1: 116 / 120 },
   'garden-umbrella': { x0: 50 / 120, x1: 70 / 120, y0: 138 / 152, y1: 148 / 152 },
   fountain: { x0: 8 / 136, x1: 128 / 136, y0: 72 / 120, y1: 112 / 120 },
@@ -172,6 +244,17 @@ const OFFICE_FOOTPRINT: Partial<Record<string, GridFraction>> = {
   lockers: { x0: 0.03, x1: 0.97, y0: 0.8, y1: 0.96 },
   'coat-rack': { x0: 14 / 56, x1: 42 / 56, y0: 114 / 128, y1: 126 / 128 },
   'umbrella-stand': { x0: 6 / 40, x1: 34 / 40, y0: 50 / 64, y1: 62 / 64 },
+  // The Fish Tank's stand (fish-tank.md): the tank above never blocks.
+  'fish-tank': { x0: 6 / 112, x1: 106 / 112, y0: 62 / 104, y1: 98 / 104 },
+  // The Floor Lamp's round base (its office-amenities.md "Lamps"); the pole and shade above never block.
+  'floor-lamp': { x0: 14 / 48, x1: 34 / 48, y0: 124 / 136, y1: 134 / 136 },
+  'street-lamp': { x0: 13 / 44, x1: 31 / 44, y0: 164 / 176, y1: 174 / 176 },
+  // livehuddle's outdoor lights (its outdoor-lights.md): a lamppost's base, a bollard, a lantern's and a torch's foot.
+  // Festoon Lights never block: it is walked under.
+  lamppost: { x0: 25 / 72, x1: 47 / 72, y0: 168 / 184, y1: 180 / 184 },
+  'bollard-light': { x0: 5 / 24, x1: 19 / 24, y0: 38 / 48, y1: 46 / 48 },
+  lantern: { x0: 6 / 32, x1: 26 / 32, y0: 43 / 52, y1: 49 / 52 },
+  'garden-torch': { x0: 8 / 24, x1: 16 / 24, y0: 112 / 120, y1: 118 / 120 },
   'kitchen-counter': { x0: 0, x1: 1, y0: 44 / 88, y1: 84 / 88 },
   'kitchen-sink': { x0: 0, x1: 1, y0: 44 / 88, y1: 84 / 88 },
   fridge: { x0: 4 / 72, x1: 68 / 72, y0: 108 / 136, y1: 132 / 136 },
@@ -183,12 +266,25 @@ const OFFICE_FOOTPRINT: Partial<Record<string, GridFraction>> = {
   column: { x0: 4 / 64, x1: 60 / 64, y0: 148 / 168, y1: 164 / 168 },
   'bike-rack': { x0: 4 / 136, x1: 132 / 136, y0: 52 / 80, y1: 76 / 80 },
   podium: { x0: 8 / 56, x1: 48 / 56, y0: 74 / 88, y1: 86 / 88 },
+  // livehuddle's gathering pieces (its gathering-pieces.md): the mic's round base, the balloons' weight, the garden's
+  // raised bed.
+  'karaoke-mic': { x0: 10 / 40, x1: 30 / 40, y0: 80 / 88, y1: 86 / 88 },
+  balloons: { x0: 18 / 56, x1: 38 / 56, y0: 88 / 104, y1: 102 / 104 },
+  'garden-bed': { x0: 4 / 176, x1: 172 / 176, y0: 30 / 80, y1: 76 / 80 },
   // livehuddle's workday pieces (its workday-pieces.md): the reception desk's counter, from the middle of its top down to
   // its foot, full width.
   'reception-desk': { x0: 0.02, x1: 0.98, y0: 52 / 112, y1: 106 / 112 },
   // livehuddle's team pieces (its team-pieces.md): the Suggestion Box's foot and the Signpost's post at the ground.
   'suggestion-box': { x0: 14 / 64, x1: 50 / 64, y0: 98 / 112, y1: 108 / 112 },
   signpost: { x0: 50 / 120, x1: 70 / 120, y0: 126 / 144, y1: 138 / 144 },
+  // livehuddle's Easel Whiteboard (its whiteboard.md): the A-frame's feet.
+  'whiteboard-easel': { x0: 6 / 128, x1: 122 / 128, y0: 140 / 156, y1: 154 / 156 },
+  // livehuddle's care pieces (its care-pieces.md "Walking"): the cabinet, the curtain's run along the floor, the drip
+  // stand's wheeled base (the pole and bag above never block) and the wheelchair's wheels and seat.
+  'bedside-cabinet': { x0: 3 / 48, x1: 45 / 48, y0: 34 / 64, y1: 62 / 64 },
+  'privacy-curtain': { x0: 0, x1: 1, y0: 112 / 128, y1: 124 / 128 },
+  'drip-stand': { x0: 6 / 40, x1: 34 / 40, y0: 122 / 136, y1: 134 / 136 },
+  wheelchair: { x0: 4 / 64, x1: 60 / 64, y0: 20 / 72, y1: 70 / 72 },
 };
 
 /**
@@ -231,9 +327,17 @@ export const OFFICE_FOOTPRINT_TURNED: Partial<
   fridge: { side: { x0: 4 / 64, x1: 58 / 64, y0: 104 / 156, y1: 150 / 156 } },
   'toilet-cubicle': { side: { x0: 0, x1: 1, y0: 0, y1: 1 } },
   washbasin: { side: { x0: 28 / 64, x1: 44 / 64, y0: 98 / 116, y1: 112 / 116 } },
+  // The Fish Tank (fish-tank.md): on its side, its stand from the doors' edge to its back. From behind it stands on
+  // the front's stand.
+  'fish-tank': { side: { x0: 8 / 72, x1: 64 / 72, y0: 70 / 116, y1: 108 / 116 } },
   // The workday pieces (workday-pieces.md). The reception desk on its side: its counter and the work top behind it,
   // from the foot of its far end to the foot of its near one; from behind it stands on the same ground as from the front.
   'reception-desk': { side: { x0: 4 / 112, x1: 84 / 112, y0: 44 / 200, y1: 194 / 200 } },
+  // The care pieces (care-pieces.md): on its side the cabinet's depth across, the curtain's run down the canvas and the
+  // wheelchair's length from its push handles to its footplates.
+  'bedside-cabinet': { side: { x0: 6 / 64, x1: 58 / 64, y0: 30 / 48, y1: 46 / 48 } },
+  'privacy-curtain': { side: { x0: 52 / 128, x1: 76 / 128, y0: 8 / 176, y1: 170 / 176 } },
+  wheelchair: { side: { x0: 6 / 72, x1: 66 / 72, y0: 34 / 64, y1: 62 / 64 } },
 };
 
 /** A piece's footprint as fractions of the drawing its facing shows, or undefined for a piece that does not block. */
@@ -262,18 +366,19 @@ type FootprintBoxes = {
 // one walks", Work Tracker #609), as fractions of each drawing's grid. The car park: the kerb along its back and the two
 // parked cars, each car's box out to the piece's edge (so car parks side by side still join at their cars), the empty
 // middle bay open from the side away from the kerb. The stage curtains: each drape's hem, where it meets the floor;
-// one drawing at every facing.
+// one drawing at every facing. Each car's box is a life-size car long (CAR_LENGTH, 92 px: the road's car, Work Tracker
+// 1547), from its kerb.
 export const OFFICE_FOOTPRINT_BOXES: Partial<Record<string, FootprintBoxes>> = {
   'car-park': {
     front: [
       { x0: 0, x1: 1, y0: 18 / 128, y1: 31 / 128 },
-      { x0: 0, x1: 76 / 240, y0: 36 / 128, y1: 120 / 128 },
-      { x0: 164 / 240, x1: 1, y0: 36 / 128, y1: 120 / 128 },
+      { x0: 0, x1: 76 / 240, y0: 33 / 128, y1: 125 / 128 },
+      { x0: 164 / 240, x1: 1, y0: 33 / 128, y1: 125 / 128 },
     ],
     back: [
       { x0: 0, x1: 1, y0: 104 / 128, y1: 122 / 128 },
-      { x0: 0, x1: 76 / 240, y0: 28 / 128, y1: 104 / 128 },
-      { x0: 164 / 240, x1: 1, y0: 28 / 128, y1: 104 / 128 },
+      { x0: 0, x1: 76 / 240, y0: 12 / 128, y1: 104 / 128 },
+      { x0: 164 / 240, x1: 1, y0: 12 / 128, y1: 104 / 128 },
     ],
     side: [
       { x0: 106 / 128, x1: 126 / 128, y0: 0, y1: 1 },
@@ -289,11 +394,73 @@ export const OFFICE_FOOTPRINT_BOXES: Partial<Record<string, FootprintBoxes>> = {
   },
 };
 
+/**
+ * Where a piece's 3D model frame stands in its box (livehuddle's document model-frame.ts modelFrameSpot): its facing,
+ * and the box its turned frame covers, as fractions of the piece's box.
+ */
+export type ModelSpot = { facing: SeatFacing; x0: number; y0: number; x1: number; y1: number };
+
+let modelSpot: ((el: FootprintPiece) => ModelSpot) | null = null;
+/**
+ * Whether a turned piece blocks where its 3D model stands (livehuddle's 3d-engine.md "Block models"): the front
+ * drawing's footprint turned with the piece, on its model's frame, rather than the 2D side or back drawing's own (the
+ * owner, 2026-11-27: "I seem to be able to walk into a bookcase": on its side the drawing's footprint was a third of
+ * the model's length). On while the 3D view draws, given where its models stand (@livehuddle/document's
+ * modelFrameSpot); null turns it off.
+ */
+export function setModelFootprints(spotOf: ((el: FootprintPiece) => ModelSpot) | null): void {
+  modelSpot = spotOf;
+  if (modelListeners.size > 0 && !modelNotifyQueued) {
+    modelNotifyQueued = true;
+    queueMicrotask(notifyModelFootprints);
+  }
+}
+
+/** Whether turned pieces block where their 3D models stand (see setModelFootprints). */
+export function modelFootprintsOn(): boolean {
+  return modelSpot !== null;
+}
+
+// Who to tell when the footprints switch (the walk's and the Receptionist's worlds, built once per change, are rebuilt
+// the moment 3D starts or stops drawing, not on whatever render comes next). Told once a turn, and only when the
+// switch stuck: a template's fit turns them on and off again within one call (template-3d-fit.ts) and wakes no one.
+const modelListeners = new Set<() => void>();
+let modelNotifyQueued = false;
+let modelNotified = false;
+
+function notifyModelFootprints(): void {
+  modelNotifyQueued = false;
+  const on = modelSpot !== null;
+  if (on === modelNotified) return;
+  modelNotified = on;
+  for (const listener of [...modelListeners]) listener();
+}
+
+/** Calls `listener` whenever the footprints switch on or off; returns the unsubscribe (useSyncExternalStore's shape). */
+export function subscribeModelFootprints(listener: () => void): () => void {
+  if (modelListeners.size === 0) modelNotified = modelSpot !== null;
+  modelListeners.add(listener);
+  return () => {
+    modelListeners.delete(listener);
+  };
+}
+
+/** A front-drawing fraction turned a quarter turn at a time to `facing`, as the 3D model is (piece-frame.ts). */
+function turnFraction(f: GridFraction, facing: Exclude<SeatFacing, 'n'>): GridFraction {
+  if (facing === 'e') return { x0: 1 - f.y1, x1: 1 - f.y0, y0: f.x0, y1: f.x1 };
+  if (facing === 's') return { x0: 1 - f.x1, x1: 1 - f.x0, y0: 1 - f.y1, y1: 1 - f.y0 };
+  return { x0: f.y0, x1: f.y1, y0: 1 - f.x1, y1: 1 - f.x0 };
+}
+
 /** Every box of a piece's footprint, as fractions of the drawing its facing shows: none for a piece that does not block. */
 export function footprintFractions(
   shape: string,
   facing: SeatFacing = 'n',
 ): readonly GridFraction[] {
+  if (modelSpot && facing !== 'n') {
+    const front = footprintFractions(shape, 'n');
+    return front.map((f) => turnFraction(f, facing));
+  }
   const boxes = OFFICE_FOOTPRINT_BOXES[shape];
   if (!boxes) {
     const one = footprintFraction(shape, facing);
@@ -327,7 +494,7 @@ export function isSceneryShape(kind: string): boolean {
   );
 }
 
-type FootprintPiece = Rect & { shape: string; chairFacing?: SeatFacing };
+type FootprintPiece = Rect & { shape: string; chairFacing?: SeatFacing; variant?: unknown };
 
 /** Every box of a piece's footprint, in canvas coordinates, at its facing: none for a piece that does not block. */
 export function officeFootprints(el: FootprintPiece): Rect[] {
@@ -341,6 +508,20 @@ export function officeFootprints(el: FootprintPiece): Rect[] {
         height: Math.max(0, el.height - 2 * d),
       },
     ];
+  }
+  const spot = modelSpot ? modelSpot(el) : null;
+  if (spot) {
+    // Fractions of the model's frame, placed on the part of the box the frame covers.
+    const x = el.x + el.width * spot.x0;
+    const y = el.y + el.height * spot.y0;
+    const w = el.width * (spot.x1 - spot.x0);
+    const h = el.height * (spot.y1 - spot.y0);
+    return footprintFractions(el.shape, spot.facing).map((f) => ({
+      x: x + w * f.x0,
+      y: y + h * f.y0,
+      width: w * (f.x1 - f.x0),
+      height: h * (f.y1 - f.y0),
+    }));
   }
   return footprintFractions(el.shape, el.chairFacing).map((f) => ({
     x: el.x + el.width * f.x0,

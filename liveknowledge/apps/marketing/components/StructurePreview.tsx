@@ -6,7 +6,8 @@ import { galleryStructure, type GalleryStructure } from '@/lib/template-gallery'
 // fanned card, with no words: its page tree as bars, the first page with subpages chosen and opened, and that page
 // with a cover in its group's colour and its emblem for its icon. A folded group's tile fans three of these (the
 // shared band's DeferredPreviewFan), so a group shows its colour and what its structures are about. Light canvas
-// art, re-lit in dark by the plate it sits on (preview-art-tile), which keeps its hues. Blank Knowledgebase (any id
+// art, re-lit in dark by the plate it sits on (preview-art-tile), which keeps its hues. Its colours are literal, not
+// classes, so it also renders as a file of its own and on a template page's social card ("Template pages"). Blank Knowledgebase (any id
 // no structure has) is its one page, Start Here, with no cover and a plus for its icon.
 
 const W = 80;
@@ -44,8 +45,8 @@ export function StructurePreview({ kind }: { kind: string }) {
   return (
     <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} aria-hidden focusable="false">
       {/* The tree, its chosen row tinted. */}
-      <rect width={SIDE} height={H} className="fill-slate-50" />
-      <path d={`M${SIDE} 0V${H}`} className="stroke-slate-200" strokeWidth={0.5} />
+      <rect width={SIDE} height={H} fill="#f8fafc" />
+      <path d={`M${SIDE} 0V${H}`} stroke="#e2e8f0" strokeWidth={0.5} />
       {rows.map((row, i) => {
         const y = 4 + i * ROW;
         const x = 3 + row.depth * 4;
@@ -83,12 +84,7 @@ export function StructurePreview({ kind }: { kind: string }) {
           <rect x={SIDE + 0.25} width={W - SIDE} height={14} fill={`url(#${grad})`} />
         </>
       ) : (
-        <path
-          d={`M${SIDE} 14H${W}`}
-          className="stroke-slate-300"
-          strokeWidth={0.5}
-          strokeDasharray="1.5 1.5"
-        />
+        <path d={`M${SIDE} 14H${W}`} stroke="#cbd5e1" strokeWidth={0.5} strokeDasharray="1.5 1.5" />
       )}
       <rect
         x={SIDE + 4}
@@ -96,7 +92,8 @@ export function StructurePreview({ kind }: { kind: string }) {
         width={11}
         height={11}
         rx={3}
-        className="fill-white stroke-slate-200"
+        fill="#fff"
+        stroke="#e2e8f0"
         strokeWidth={0.5}
       />
       <g
@@ -109,26 +106,12 @@ export function StructurePreview({ kind }: { kind: string }) {
       >
         <Prims prims={(structure && STRUCTURE_EMBLEMS[kind]) || BLANK_EMBLEM} />
       </g>
-      <rect x={SIDE + 4} y={24} width={26} height={3.5} rx={1.75} className="fill-slate-700" />
+      <rect x={SIDE + 4} y={24} width={26} height={3.5} rx={1.75} fill="#334155" />
       {structure ? (
         <>
           <rect x={SIDE + 4} y={31} width={18} height={2.5} rx={1.25} fill={ink} />
-          <rect
-            x={SIDE + 4}
-            y={37}
-            width={W - SIDE - 9}
-            height={2.5}
-            rx={1.25}
-            className="fill-slate-200"
-          />
-          <rect
-            x={SIDE + 4}
-            y={42}
-            width={W - SIDE - 16}
-            height={2.5}
-            rx={1.25}
-            className="fill-slate-200"
-          />
+          <rect x={SIDE + 4} y={37} width={W - SIDE - 9} height={2.5} rx={1.25} fill="#e2e8f0" />
+          <rect x={SIDE + 4} y={42} width={W - SIDE - 16} height={2.5} rx={1.25} fill="#e2e8f0" />
         </>
       ) : null}
     </svg>

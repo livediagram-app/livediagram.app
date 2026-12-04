@@ -9,8 +9,6 @@ export function connectedAgents(input: {
   seen: readonly SeenAgent[];
   reads: readonly AgentReads[];
   titleOf: (tab: string) => string;
-  /** Whether the caller may call the scopes route: an Editor in person. Only then is a token's id sent. */
-  canGrant: boolean;
 }): KnowledgeAgent[] {
   const readsOf = new Map(input.reads.map((r) => [r.agent, r]));
   const counted = (name: string) => {
@@ -28,8 +26,6 @@ export function connectedAgents(input: {
       door: s.door,
       scopes: s.scopes,
       lastSeenAt: s.lastSeenAt,
-      canHoldWrite: s.canHoldWrite,
-      ...(input.canGrant ? { tokenId: s.tokenId } : {}),
       ...counted(s.name),
     })),
     ...input.reads

@@ -68,6 +68,22 @@ describe('a connected file in the tree, for agents', () => {
     expect((await found.json<{ results: unknown[] }>()).results).toEqual([]);
   });
 
+  it('is never the page a written [[Title]] links to', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const kit = await withConnectedRow();
+    const res = await kit.call('agent', 'PUT', '/api/documents/kb/pages/rollbacks', {
+      markdown: 'See [[Launch Plan]] and [[Deploys]].',
+    });
+    expect(res.status).toBe(200);
+    const { data } = kit.db.sql.prepare("SELECT data FROM tabs WHERE id = 'rollbacks'").get() as {
+      data: string;
+    };
+    // The page links; the connected file's title stays text, as a title no page has does.
+    expect(data).toContain('"page":"deploys"');
+    expect(data).not.toContain('"page":"plan"');
+    expect(data).toContain('[[Launch Plan]]');
+  });
+
   it('is no page to place under, and not counted among the pages', async () => {
     const kit = await withConnectedRow();
     const under = await kit.call('agent', 'POST', '/api/documents/kb/pages', {

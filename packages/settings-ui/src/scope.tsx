@@ -1,6 +1,7 @@
 'use client';
 
 import { possessive } from '@liveworkspace/sites';
+import { HoverCard } from '@liveworkspace/ui';
 import { useState, type ReactNode } from 'react';
 
 // The Settings panel's header switch, as the Explorer's (each app's name with its logo, beside All with
@@ -55,26 +56,32 @@ export function SettingsScopeSwitch({
 }) {
   return (
     <div role="group" aria-label="Show settings for" className={`${SEGMENTS} ${className}`}>
-      <button
-        type="button"
-        aria-pressed={value === 'app'}
-        onClick={() => onChange('app')}
-        title={`Only ${possessive(appName)} settings`}
-        className={segment(value === 'app')}
+      <HoverCard
+        title={appName}
+        description={`Only ${possessive(appName)} settings`}
+        className="min-w-0"
       >
-        <Logo>{appLogo}</Logo>
-        <span className="truncate">{appName}</span>
-      </button>
-      <button
-        type="button"
-        aria-pressed={value === 'all'}
-        onClick={() => onChange('all')}
-        title="Every setting: your account’s and every app’s"
-        className={segment(value === 'all')}
-      >
-        <Logo>{allLogo}</Logo>
-        {allLabel}
-      </button>
+        <button
+          type="button"
+          aria-pressed={value === 'app'}
+          onClick={() => onChange('app')}
+          className={segment(value === 'app')}
+        >
+          <Logo>{appLogo}</Logo>
+          <span className="truncate">{appName}</span>
+        </button>
+      </HoverCard>
+      <HoverCard title={allLabel} description="Every setting: your account’s and every app’s">
+        <button
+          type="button"
+          aria-pressed={value === 'all'}
+          onClick={() => onChange('all')}
+          className={segment(value === 'all')}
+        >
+          <Logo>{allLogo}</Logo>
+          {allLabel}
+        </button>
+      </HoverCard>
     </div>
   );
 }

@@ -25,7 +25,7 @@ const EFFECT_LABEL: Record<BuildEffect, string> = { appear: 'Appear', fade: 'Fad
 const FRAME: Record<BuildEffect, number> = { appear: 0.7, fade: 0.32, rise: 0.32 };
 
 /** A tiny slide: a title bar and two lines already there, and a third that builds in by `effect` (None: no build). */
-export function BuildPreview({ effect }: { effect: BuildEffect | null }) {
+function BuildPreview({ effect }: { effect: BuildEffect | null }) {
   const line = 'block h-[3px] rounded-full bg-current';
   return (
     <span className="flex h-[28px] w-[40px] flex-col gap-[4px] rounded-[4px] p-[5px] ring-1 ring-current/30">

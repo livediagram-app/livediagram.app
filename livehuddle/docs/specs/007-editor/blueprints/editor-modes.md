@@ -45,7 +45,7 @@ neither holds nor passes one. This records where the stored value lives in the c
 
 - `parseEditorMode(v: unknown): EditorMode | undefined` and `opensInOf(tab?: unknown): EditorMode` are the only ways
   code reads a mode. What writes one writes `'workshop'`: a template landing (`templateOpensIn`, falling back to
-  `'workshop'`), a board scene landing (`../livediagram/apps/editor/lib/board-scene/land.ts`); a file import keeps the stored value
+  `'workshop'`), a board scene landing (`../livediagram/packages/board-scene/src/land.ts`); a file import keeps the stored value
   it brought (`apps/editor/lib/import-merge.ts`), which reads as Workshop.
 - `isEditorMode(v)` is true for `'workshop'` alone; a capitalised `'Workshop'` is not a mode id.
 - `EDITOR_MODES` stays an array so its readers (the `/new` wizard's early-click script in

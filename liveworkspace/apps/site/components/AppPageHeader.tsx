@@ -3,7 +3,7 @@
 // The header of a liveworkspace page shown for an app (liveworkspace/docs/specs/010-site/site.md "The Explorer", The
 // header; "The Community", The header): the liveworkspace logo with the site switcher, then, for a page shown for an
 // app, a slanted hairline and that app's logo, which leads back to it (on a phone, the app's logo alone). A middle slot
-// (the Explorer's search field) and the account control on the right, as the site's own header has them: the same
+// (the Explorer's search box), and on the right an end slot (the Explorer's scope toggle) and the account control, as the site's own header has them: the same
 // height, border and frosted bar. The Explorer and the Community page both wear it, so `liveworkspace | app` reads the
 // same on each.
 //
@@ -27,21 +27,28 @@ const noChange = () => () => {};
 export function AppPageHeader({
   app,
   center = null,
+  end = null,
   hrefFor = null,
   settings = null,
   subscribed = false,
+  wide = false,
   marker,
 }: {
   // The app the page is shown for, whose logo follows the hairline; null for none.
   app: AppName | null;
-  // What sits in the middle (the Explorer's search field), if anything.
+  // What sits in the middle (the Explorer's search box), if anything.
   center?: ReactNode;
+  // What stands just before the account control (the Explorer's scope toggle), if anything.
+  end?: ReactNode;
   // Each site's row in the switcher: this page on that site. Null leads each to its home.
   hrefFor?: ((site: Site) => string) | null;
   // The page's own Settings panel, for whoever has settings here (null: the control's own, or none).
   settings?: SettingsControl | null;
   // Whether the page has SiteSubscription around this header (the Explorer): the account control then adds none.
   subscribed?: boolean;
+  // Edge to edge, for a page that fills the window (the Explorer, Work Tracker 1568): the logo stands over its sidebar.
+  // Otherwise the bar's row is the site's centred 80rem column.
+  wide?: boolean;
   // Names the header for its page's styles and tests (`data-explorer-header`, `data-community-header`).
   marker: 'explorer' | 'community';
 }) {
@@ -53,7 +60,9 @@ export function AppPageHeader({
       {...{ [`data-${marker}-header`]: '' }}
       className="sticky top-0 z-40 h-16 shrink-0 border-b border-slate-200/70 bg-white/80 backdrop-blur dark:border-slate-800/70 dark:bg-slate-950/80"
     >
-      <div className="mx-auto flex h-full max-w-7xl items-center gap-4 px-4 sm:px-6">
+      <div
+        className={`flex h-full items-center gap-3 px-4 sm:gap-4 sm:px-6 ${wide ? 'w-full' : 'mx-auto max-w-7xl'}`}
+      >
         <div className="flex min-w-0 shrink-0 items-center">
           {/* On a phone, with an app's logo beside it, only the app's shows: there is little room. */}
           <SiteSwitcher
@@ -93,7 +102,8 @@ export function AppPageHeader({
         <div className="flex min-w-0 flex-1 justify-center">
           {center ? <div className="w-full max-w-md">{center}</div> : null}
         </div>
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex min-w-0 shrink-0 items-center gap-2 sm:gap-3">
+          {end}
           {host ? (
             <AppAccountControl settings={settings} />
           ) : (

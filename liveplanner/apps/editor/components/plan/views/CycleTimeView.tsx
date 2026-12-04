@@ -24,7 +24,7 @@ import type { PlanViewProps } from './PlanViewView';
 
 const NO_PHASES = new Map();
 // A pointer within this many px of a dot hovers it (a target larger than the 4 px mark).
-export const CYCLE_HIT_PX = 12;
+const CYCLE_HIT_PX = 12;
 const DOT_R = 4;
 
 export function CycleTimeView(props: PlanViewProps) {
@@ -303,12 +303,7 @@ function PercentileLine({
 }
 
 // The dot nearest (x, y) within `reach` px, or null. Linear in the dots: a 2,000-card plan's finishes in a pass.
-export function nearestDot(
-  dots: readonly Dot[],
-  x: number,
-  y: number,
-  reach: number,
-): number | null {
+function nearestDot(dots: readonly Dot[], x: number, y: number, reach: number): number | null {
   let best: number | null = null;
   let bestD = reach * reach;
   for (let i = 0; i < dots.length; i++) {

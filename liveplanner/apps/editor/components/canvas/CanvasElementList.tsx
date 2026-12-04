@@ -102,7 +102,7 @@ type BoxedViewProp<K extends string> = K extends keyof Parameters<typeof Selecta
 // What a row draws from beyond its element: its arrow's geometry and label render, the free arrow's board (its frame
 // reads the elements) and its layer's opacity. Each the same object while it is unchanged, so a commit re-renders the
 // rows it changed (docs/specs/008-canvas/canvas-performance.md "A drop redraws what it reached").
-export type ElementRow = {
+type ElementRow = {
   geometry: ReturnType<typeof arrowViewGeometry> | undefined;
   label: ArrowLabelRender | undefined;
   elements: Element[] | undefined;

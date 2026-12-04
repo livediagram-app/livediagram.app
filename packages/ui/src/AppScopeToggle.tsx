@@ -17,23 +17,26 @@ export type AppScopeOption = {
 
 // The "this app or All Apps" switch (liveworkspace/docs/specs/010-site/site.md "The Explorer", Which app; "The Community",
 // Which posts): two segments, the app's own name and All Apps, each with its logo and a hover card naming what it
-// shows. The Explorer's pane header and the Community page both draw it, so the two scopes look and read the same.
+// shows. The Explorer's header and the Community page both draw it, so the two scopes look and read the same.
 export function AppScopeToggle({
   value,
   onChange,
   app,
   all,
+  label = 'Show',
   className = '',
 }: {
   value: AppScope;
   onChange: (next: AppScope) => void;
   app: AppScopeOption;
   all: AppScopeOption;
+  // The group's name for a screen reader ("Show" by default).
+  label?: string;
   className?: string;
 }) {
   return (
     <SegmentedToggle
-      label="Show"
+      label={label}
       value={value}
       onChange={onChange}
       options={[

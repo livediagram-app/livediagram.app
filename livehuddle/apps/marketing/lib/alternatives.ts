@@ -64,12 +64,12 @@ const LIST: Alternative[] = [
       },
       {
         label: 'Seeing the office',
-        us: 'A 3D View with standing walls, framed doorways and upright characters, or the flat plan',
+        us: 'A real 3D office drawn in the browser: standing walls, daylight that follows your clock, weather and wildlife',
         them: 'A customisable pixel-art office',
       },
       {
         label: 'On the floor',
-        us: 'Stickies, stickers, a Timer and a Stopwatch, and playable pieces like the Arcade Machine and the Ping-Pong Table',
+        us: 'Notice Boards, stickers, a Timer and a Stopwatch, and playable pieces like the Arcade Machine and the Ping-Pong Table',
         them: 'A customisable office with smart objects',
       },
       {
@@ -89,22 +89,22 @@ const LIST: Alternative[] = [
       'Free for everyone and MIT-licensed, with every feature on the free plan, no trial that runs out and no card.',
       'Open a link and you are in, with no sign-up, even to create a Space or to talk, and nothing to install.',
       'Walk up to someone and you hear them: voices fade as you walk away, a camera or a shared screen shows as a bubble above your character, and a room’s walls keep its call private.',
-      'Walk the office in 3D: walls stand up with framed doorways and windows, characters stand upright, and the walls in front of you fade as you near a room.',
+      'Walk the office in real 3D, drawn in your browser: walls stand up with framed doorways and windows, the light follows your clock with lamps after dark and now and then rain or snow, and birds, butterflies and ducks go about the place.',
       'In Chrome or Edge, Pop Out a small window that stays on top while you work in another tab: who is near you, who is talking, raised hands and knocks, your microphone and camera, and up to four camera tiles.',
-      '34 templates: a blank Space, and offices, halls, bars, gardens, galleries, games rooms, houses and whole campuses to walk round, each ready to walk into.',
-      'Your own character with outfits, a status (Available, Focusing, Out to Lunch, Angry and nine more, each worn on the character), speech bubbles and five moves, and Follow to go wherever a teammate goes.',
+      '42 templates: a blank Space, and offices, halls, bars, gardens, galleries, games rooms, houses, a town, a hospital and whole campuses to walk round, each ready to walk into.',
+      'Your own character with outfits, a status (Available, Focusing, Out to Lunch, Angry and nine more, each worn on the character), speech bubbles and nine moves, and Follow to go wherever a teammate goes.',
       'A Receptionist by the Avatar Pad who welcomes newcomers and answers how-do-I questions by pointing at the real control.',
-      'A Space is also a board: sticky notes, text and stickers on the walls, and a Timer or a Stopwatch in any room.',
+      'The walls hold the meeting: Notice Boards for the notes it leaves behind, stickers, and a Timer or a Stopwatch in any room.',
       'Share links for each role: an Editor reshapes the office, and a Participant, the default, walks, talks and reacts without moving a thing. Add a password or an expiry, or revoke a link at any time.',
       'A free REST API, so your own scripts can set up your Spaces, and Automations: rules a Space runs on its own, so a room tidies itself once everyone leaves and Slack or Teams hears when the office opens.',
-      'Calls start from the work: press Call on your work in livediagram, liveplanner, livedocuments, livedesign or liveknowledge and a call about it opens, and Wrap Up sends the summary to a knowledgebase and the actions to a plan.',
+      'Calls start from the work: press Call on your work in livediagram, liveplanner, livedocuments, livedesign or liveknowledge and a call about it opens, and Wrap Up sends the summary to a knowledgebase.',
       'Your Spaces can sync to your own Google Drive, or stay Offline and never reach our servers.',
     ],
     sections: [
       {
         heading: 'A virtual office, open from a link',
         paragraphs: [
-          'Gather and livehuddle share the idea that a remote team should meet in a place, not a grid of faces: everyone is a little character, the office has rooms, desks and a coffee corner, and you can see who is around before you say hello. In livehuddle you walk in as your own pixel character in your own colour, sit at a desk or round the meeting table, show a status above your head, and talk in speech bubbles. Portals take everyone from one room or tab to the next.',
+          'Gather and livehuddle share the idea that a remote team should meet in a place, not a grid of faces: everyone has a character, the office has rooms, desks and a coffee corner, and you can see who is around before you say hello. In livehuddle the office is real 3D, and you walk in as your own character in your own colour, sit at a desk or round the meeting table, show a status above your head, and talk in speech bubbles. Portals take everyone from one room or tab to the next.',
           'Start from the Virtual Office, the Team Pod, the Coworking Space or the All-Hands Hall, or build your own from rooms, walls, desks, chairs, sofas, meeting tables, rugs, plants, bookshelves, a water cooler and a coffee machine.',
         ],
       },
@@ -119,8 +119,8 @@ const LIST: Alternative[] = [
       {
         heading: 'More than a floor plan',
         paragraphs: [
-          'Every livehuddle Space is also a board, so the walls of a room hold the meeting: sticky notes, text and stickers, with a Timer or a Stopwatch on the wall that anyone in the room can run. Bring Focus offers everyone a jump to what you mean.',
-          'Walk the office in 3D, with its walls standing and its doorways framed, or flat as a plan. The office has a life of its own: a Receptionist welcomes newcomers, the Arcade Machine keeps a High Scores table for the whole Space, two people can play on the Ping-Pong Table while everyone watches, and a Nap Pod or a Treadmill sets your status as you sit down.',
+          'The walls of a room hold the meeting: a Notice Board for the notes it leaves behind, stickers, and a Timer or a Stopwatch on the wall that anyone in the room can run.',
+          'Walk the office in real 3D, with its walls standing, its doorways framed and the light following your own clock. The office has a life of its own: a Receptionist welcomes newcomers, the Arcade Machine keeps a High Scores table for the whole Space, two people can play on the Ping-Pong Table while everyone watches, and a Nap Pod or a Treadmill sets your status as you sit down.',
         ],
       },
       {
@@ -187,7 +187,7 @@ const LIST: Alternative[] = [
       },
       {
         label: 'Seeing the office',
-        us: 'A 3D View with standing walls, framed doorways and upright characters, or the flat plan',
+        us: 'A real 3D office drawn in the browser: standing walls, daylight that follows your clock, weather and wildlife',
         them: 'A customisable office with furniture and decor',
       },
       {
@@ -207,15 +207,15 @@ const LIST: Alternative[] = [
       'Free for everyone and MIT-licensed: no limits on people, guests, floors or rooms, on any plan.',
       'Open a link and walk in, with no sign-up, even to create a Space or to talk, and nothing to install.',
       'Voices fade as you walk away, cameras and shared screens show as bubbles above the characters, and a meeting room’s walls keep its call private.',
-      'Walk the office in 3D: walls stand up with framed doorways and windows, characters stand upright, and the walls in front of you fade as you near a room.',
+      'Walk the office in real 3D, drawn in your browser: walls stand up with framed doorways and windows, the light follows your clock with lamps after dark and now and then rain or snow, and birds, butterflies and ducks go about the place.',
       'Floors are tabs, joined by Stairs and Elevators, on every Space for free.',
-      '34 templates: a blank Space, and offices, halls, bars, gardens, galleries, games rooms, houses and whole campuses to walk round.',
-      'Everyone is a character with outfits, a status (Available, Focusing, Out to Lunch, Angry and nine more, each worn on the character), speech bubbles and five moves, and Follow takes you wherever a teammate goes.',
+      '42 templates: a blank Space, and offices, halls, bars, gardens, galleries, games rooms, houses, a town, a hospital and whole campuses to walk round.',
+      'Everyone is a character with outfits, a status (Available, Focusing, Out to Lunch, Angry and nine more, each worn on the character), speech bubbles and nine moves, and Follow takes you wherever a teammate goes.',
       'Knock before walking in on a meeting, Nudge a teammate from Collaborators, and see who came and went in a tab’s Attendance.',
-      'The walls hold the meeting: sticky notes, text and stickers, with a Timer or a Stopwatch in any room.',
+      'The walls hold the meeting: Notice Boards for the notes it leaves behind, stickers, and a Timer or a Stopwatch in any room.',
       'Participant links let people walk, talk and react without moving the furniture, and a Space can take a password and any link an expiry.',
       'A free REST API, so a script can set up a Space, and Automations, so a meeting room puts itself back once everyone leaves and Slack or Teams hears when the first person arrives.',
-      'Calls start from the work: press Call on your work in livediagram, liveplanner, livedocuments, livedesign or liveknowledge and a call about it opens, and Wrap Up sends the summary to a knowledgebase and the actions to a plan.',
+      'Calls start from the work: press Call on your work in livediagram, liveplanner, livedocuments, livedesign or liveknowledge and a call about it opens, and Wrap Up sends the summary to a knowledgebase.',
       'Your Spaces can sync to your own Google Drive, or stay Offline and never reach our servers.',
     ],
     sections: [
@@ -235,7 +235,7 @@ const LIST: Alternative[] = [
       {
         heading: 'A meeting you can write on',
         paragraphs: [
-          'Every Space is also a board. Put a sticky note per person on the wall for the stand-up, and start the Timer on the wall. Bring Focus offers everyone a jump to what you mean, and a Snapshot keeps the wall as it was before you start again.',
+          'Every Space holds its meeting on its walls. Pin a note per person on the Notice Board for the stand-up, and start the Timer on the wall. A Snapshot keeps the room as it was before you start again.',
         ],
       },
       {

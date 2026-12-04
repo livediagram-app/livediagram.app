@@ -14,13 +14,14 @@ import { isNetworkFailure } from './output/failure-of';
 const TELEMETRY_FLUSH_TIMEOUT_MS = 300;
 
 export const telemetryNotice = (host: string) =>
-  `livedocuments counts which commands succeed (the command's name only: never arguments, documents or hosts) and sends the count to ${host}. Turn it off: livedocuments telemetry off, or LIVEDOCUMENTS_TELEMETRY=0.`;
+  `livedocuments counts which commands succeed (the command's name only: never arguments, documents or hosts) and sends the count to ${host}. Turn it off: livedocuments telemetry off, or LIVEWORKSPACE_TELEMETRY=0.`;
 
 export type TelemetrySink = { io: CliIo; apiBase: string; log: DebugLog };
 
 // Why the count is off, or null when it is on.
 export function telemetryOffReason(io: CliIo, config: ConfigFile): string | null {
-  if (io.env.LIVEDOCUMENTS_TELEMETRY === '0') return 'env';
+  if (io.env.LIVEWORKSPACE_TELEMETRY === '0' || io.env.LIVEDOCUMENTS_TELEMETRY === '0')
+    return 'env';
   const dnt = io.env.DO_NOT_TRACK;
   if (dnt !== undefined && dnt !== '' && dnt !== '0') return 'do-not-track';
   if (config.telemetry === false) return 'config';

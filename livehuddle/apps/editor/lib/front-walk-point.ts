@@ -5,6 +5,7 @@
 
 import { pieceFacing, type Element } from '@livehuddle/document';
 import type { FenceSegment } from '@livehuddle/avatar/collision';
+import type { AvatarFacing } from '@livehuddle/avatar/walk';
 import { freeFrontSpot } from '@livehuddle/avatar/front-spot';
 import { arcadeAt } from '@/components/canvas/collab/useSocialPieces';
 import { isFrontPiece, walkPointFor } from './avatar-click-intent';
@@ -34,4 +35,20 @@ export function frontWalkPoint(
     inReach: (p) => at(p, same) === el.id,
     fences,
   });
+}
+
+// Where a piece's back is (its facing: 'n' puts its front down the canvas) against the way you face standing at that
+// front: toward its back.
+const FACING_IT: Record<'n' | 's' | 'e' | 'w', AvatarFacing> = {
+  n: 'up',
+  s: 'down',
+  e: 'right',
+  w: 'left',
+};
+
+/** Which way you face on arriving at a Reception Desk's or an Arcade Machine's front: toward it (avatar-mode.md
+ *  "Walking up to a piece"). Undefined for any other piece, whose walk ends facing the way it went. */
+export function frontFacing(el: Element | null): AvatarFacing | undefined {
+  if (!el || el.type !== 'shape' || !isFrontPiece(el)) return undefined;
+  return FACING_IT[pieceFacing(el)];
 }

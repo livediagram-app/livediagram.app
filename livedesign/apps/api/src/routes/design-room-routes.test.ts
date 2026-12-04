@@ -54,7 +54,8 @@ afterEach(() => setGrantVerifierForTests(null));
 
 // Answers 204, not the 101 the real room sends: node refuses a 1xx Response. REACHING the room is the signal.
 const REACHED_ROOM = 204;
-function roomEnv() {
+// `post`: the item's Community post's link, as its room answers it.
+function roomEnv(post: { code: string; open: boolean } | null = null) {
   const seen: Request[] = [];
   const env = {
     INDEX_KEY: 'test-index-key',
@@ -65,8 +66,8 @@ function roomEnv() {
           seen.push(req);
           return new Response(null, { status: REACHED_ROOM });
         },
-        // No Community post: a link visitor joins as any link's does.
-        community: async () => null,
+        // No Community post unless one is given: a link visitor joins as any link's does.
+        community: async () => post,
       }),
     },
   } as unknown as Env;
@@ -211,6 +212,26 @@ describe('WebSocket upgrade', () => {
       const res = await upgrade(env, `/api/designs/p1/ws?t=${encodeURIComponent(part)}`);
       expect(res?.status).toBe(403);
     }
+    expect(seen).toHaveLength(0);
+  });
+});
+
+// A Community post's link is a content-only pass: it never joins the author's room (community.md).
+describe('a Community post link', () => {
+  it("never reaches the room through the post's link", async () => {
+    const { env, seen } = roomEnv({ code: 'POSTLINK', open: true });
+    const t = grantFor({ item: 'p1', sub: 'link:POSTLINK', level: 'view' });
+    const res = await upgrade(env, `/api/designs/p1/ws?t=${encodeURIComponent(t)}`);
+    expect(res?.status).toBe(403);
+    expect(seen).toHaveLength(0);
+  });
+
+  it('never reaches the room for a signed-in person who opened the post link', async () => {
+    const { env, seen } = roomEnv({ code: 'POSTLINK', open: true });
+    // Signed in, the grant names the person and carries the link as its `link` claim.
+    const t = grantFor({ item: 'p1', sub: 'user_bob', level: 'view', link: 'POSTLINK' });
+    const res = await upgrade(env, `/api/designs/p1/ws?t=${encodeURIComponent(t)}`);
+    expect(res?.status).toBe(403);
     expect(seen).toHaveLength(0);
   });
 });

@@ -8,6 +8,7 @@
 // Element[], floors first.
 
 import type { Element } from '@livehuddle/document';
+import { standAt } from './template-3d-place';
 import { arrival } from './template-arrival';
 import type { TemplateNote } from './template-notes';
 import {
@@ -23,14 +24,14 @@ const ROOM_H = 1040;
 
 // The wall screen: 800 x 500 (the Screen's 8:5), centred on the back wall. It keeps its size as the room opens out
 // (template-roomy.ts), so it fills most of the wall between the Notice Board and the Timer.
-export const DOCUMENT_ROOM_SCREEN = { width: 800, height: 500 } as const;
+const DOCUMENT_ROOM_SCREEN = { width: 800, height: 500 } as const;
 const SCREEN_X = (ROOM_W - DOCUMENT_ROOM_SCREEN.width) / 2;
 
 // Two rows of six chairs, three either side of a 160 px aisle up from the door, every sitter facing the screen. Drawn
 // here before the room opens out; built, the front row stands 76 px from the screen with a 120 px aisle between the
 // rows, so the room sits close to the wall and sitting can frame the Screen with you (avatar-mode.md "The camera").
 const SEAT_XS = [194, 279, 364, 600, 685, 770];
-const ROW_YS = [456, 620] as const;
+const ROW_YS = [456, 624] as const;
 
 // The board by the screen: how the room works.
 const ROOM_NOTES: readonly TemplateNote[] = [
@@ -54,10 +55,18 @@ const ROOM_PIECES: OfficePiece[] = [
   ...ROW_YS.flatMap((y) =>
     SEAT_XS.map((x) => ({ kind: 'chair' as const, x, y, facing: 's' as const })),
   ),
-  { kind: 'coffee-machine', x: 40, y: 520 },
-  { kind: 'water-cooler', x: 952, y: 500 },
+  { kind: 'coffee-machine', x: 12, y: 520, facing: 'w' },
+  { kind: 'water-cooler', x: ROOM_W - 70, y: 500, facing: 'e' },
   { kind: 'plant', x: 40, y: 920 },
   { kind: 'plant', x: 944, y: 920 },
+  // A light touch round the hero Screen (docs/specs/012-collaboration/immersive-templates.md "Document Room"): a
+  // Bordered Rug under the front rows, a Diagram Board on the left wall for notes, a Clock on the right wall near the
+  // front, and a Floor Lamp in each back corner.
+  { kind: 'rug', x: 170, y: 430, w: 700, h: 130, variant: 'bordered' },
+  { kind: 'diagram-board', x: 15, y: 260, w: 140, variant: 'small' },
+  { kind: 'world-clock', x: ROOM_W - 15 - 64, y: 300 },
+  standAt('floor-lamp', 140, ROOM_H - 40),
+  standAt('floor-lamp', ROOM_W - 140, ROOM_H - 40),
 ];
 
 export function buildDocumentRoom(cx: number, cy: number): Element[] {
@@ -83,21 +92,11 @@ export function buildDocumentRoom(cx: number, cy: number): Element[] {
   return spacePlan(
     x0,
     y0,
-    width,
     rooms,
-    {
-      text: 'Document Room',
-      width: 320,
-      sticker: 'emoji-desktop',
-      subtitle:
-        'Meet round one file: it is live on the big screen for everyone with access, and the chairs face it.',
-    },
     // In the aisle just behind the last row, the screen ahead.
     arrival({
       x: cx,
       y: y0 + SPACE_HEAD + 780,
-      hintW: 200,
-      hint: 'You arrive on the Avatar Pad: take a seat, and press the screen to open the file large.',
     }),
   );
 }

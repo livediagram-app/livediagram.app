@@ -99,6 +99,9 @@ const TEMPLATE_FAMILY: Record<TemplateKind, TemplateFamily | null> = {
   'architecture-decision-record': null,
   'sprint-planning': null,
   'interview-synthesis': null,
+  'lean-canvas': null,
+  'five-forces': null,
+  'use-case-diagram': null,
 };
 
 /** The family a document made from this template belongs to; null for no template or no family. */

@@ -64,15 +64,31 @@ describe('useAvatarWalk sitting on arrival', () => {
     expect(onWalkIntoChair).toHaveBeenCalledTimes(1);
   });
 
-  it('gives no aim to feet that arrive with no click to aim at', () => {
+  // Work Tracker 1562 (chair.md "Only the seat you pressed"): only a press on the seat sits you.
+  it('never asks to sit feet that arrive with no click to aim at (a jump, the keys)', () => {
     const { result, onWalkIntoChair } = setup();
     act(() => result.current.teleportTo(onChair));
     run(100);
-    expect(onWalkIntoChair).toHaveBeenCalledWith(
-      expect.objectContaining({ id: 'chair' }),
-      expect.objectContaining({ x: onChair.x, y: onChair.y }),
-      undefined,
-    );
+    expect(onWalkIntoChair).not.toHaveBeenCalled();
+    act(() => result.current.teleportTo({ x: 150, y: 236 }));
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' }));
+    });
+    run(1_000);
+    act(() => {
+      window.dispatchEvent(new KeyboardEvent('keyup', { key: 'ArrowRight' }));
+    });
+    // Steered into the chair: it is solid (chair.md "Seats are solid"), so the feet stop at it, standing.
+    expect(result.current.readPos()!.x).toBeLessThan(chair.x);
+    expect(onWalkIntoChair).not.toHaveBeenCalled();
+  });
+
+  it('never asks to sit feet a click walked across a chair on the way somewhere else', () => {
+    const { result, onWalkIntoChair } = setup();
+    act(() => result.current.teleportTo({ x: 150, y: 236 }));
+    act(() => result.current.walkTo({ x: 400, y: 236 }));
+    run(4_000);
+    expect(onWalkIntoChair).not.toHaveBeenCalled();
   });
 
   it('asks again only after stepping off and walking back on', () => {

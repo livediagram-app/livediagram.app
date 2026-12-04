@@ -4,12 +4,12 @@ import { Callout } from '@liveworkspace/ui/callout';
 import type { RunImportResult } from '@/lib/knowledge-import/run-import';
 
 /** Failed pages and pictures listed by name before the rest are counted. */
-export const DONE_LIST_ROWS = 20;
+const DONE_LIST_ROWS = 20;
 // The Open button's page name is cut here; the tooltip says it whole.
 const OPEN_NAME_MAX = 28;
 
 /** "320 Pages Imported", or "140 of 320 Pages Imported" when some were not. */
-export function doneTitle(result: Pick<RunImportResult, 'imported' | 'total'>): string {
+function doneTitle(result: Pick<RunImportResult, 'imported' | 'total'>): string {
   const n = (v: number) => v.toLocaleString('en-GB');
   if (result.imported === result.total) {
     return `${n(result.total)} ${result.total === 1 ? 'Page' : 'Pages'} Imported`;

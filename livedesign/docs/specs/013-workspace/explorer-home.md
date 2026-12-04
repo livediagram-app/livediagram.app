@@ -18,19 +18,18 @@ backdrop, a heavy display heading, pills with a coloured dot, the glowing search
 
 - **The hero** opens the page ([The hero](#the-hero)): a full-width band under the Explorer header, above the
   sidebar and the sections. It is Home's page header; Home has no other.
-- **One column** under it, beside the sidebar, at every width: **New**, then **Most Used** and **Recent**, then
-  **Spaces** and **Shared With You Recently** ([Spaces and Shared With You Recently](#spaces-and-shared-with-you-recently)).
-  It scrolls with the page.
-- **Display headings** set the sections apart. Each section opens with its heading row: the title (about 24 px,
-  extra bold, tight tracking) and the section's quiet link at the right end (Recent's **See More**, Shared With You Recently's **See All**). No rule
-  runs under the row. Generous space (about 40 px) separates one section from the next.
-- New, Most Used, Recent and Shared With You Recently's designs are the same large **cards**
-  ([Most Used and Recent](#most-used-and-recent)).
+- **The dashboard** under it, beside the sidebar, at every width ([One Explorer "Home's dashboard"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard)): **Continue**
+  (the design last opened or made) and **Pinned** (up to six pinned designs) side by side, then four movable widgets,
+  **Recent**, **Inbox**, **Live Now** and **Most Used**, in a main and a side column the person arranges with **Edit
+  Layout** (where **Add Widget** also adds **My Cards**, a **Folder** or **Ask Knowledge**, none shown until added), saved to their account (a guest's, to this browser). It scrolls with the page.
+- **Display headings** set the panels apart. Each opens with its heading row: the title (about 24 px, extra bold,
+  tight tracking) and its quiet link at the right end (Recent's **See All**). No rule runs under the row. Generous
+  space (about 40 px) separates one panel from the next.
+- Recent's designs are large **cards**, Continue's one a larger one ([The dashboard](#the-dashboard)).
 - Home has no import, no folder and no view switch.
-- The person's own history (what they created, updated or opened) is not on Home: New holds the four designs made
-  most recently in livedesign (theirs and their teams', made by AI ones included, wearing Made by AI; hidden while there
-  are none: [One Explorer "New, on Home"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#new-on-home)), Most
-  Used and Recent what they reach for, and a design's own record is its History.
+- The person's own history (what they created, updated or opened) is not on Home as a timeline: what they made
+  feeds Continue and Recent, what they reach for Most Used, and a design's own record is its History. Home has no New
+  section, no Spaces panel and no Shared With You Recently.
 
 ## The hero
 
@@ -56,11 +55,11 @@ Top to bottom, left column:
   hour (5 to 11 morning, 12 to 17 afternoon, else evening), then "What are we picking up?". Large display type
   (about 56 px on a desktop, 36 px on a phone), extra bold, tight tracking. The tab's title stays **Home**.
 - **The lead**: "Jump back into what you use most, or start something new."
-- **The search field**: the Explorer's lens field ([Explorer filters](explorer-filters.md#the-field)) drawn large
+- **The search field**: the Explorer's search box drawn large
   (60 px high, a 2 px rose edge and a soft rose glow), with **New Design** as a solid button inside its right end.
-  On Home it is the only lens field: the header's is not drawn, so the page never shows two. Typing in it opens
-  Search results, as the header's field does from Home, and the header's field there takes the focus with the caret
-  after what was typed, so the typing carries on uninterrupted.
+  On Home it is the only search box: the header's is not drawn, so the page never shows two. It is a launcher: a
+  click, a tap, Enter or typing opens the Search panel with what was typed in its field, the caret after it (Work
+  Tracker 1574).
 
 Beside the field (from `lg` up) or under it, the hero shows **what livedesign makes**: a **Logo**, an **App
 Wireframe**, a **Web Wireframe** and a **Photo**, each a small picture in livedesign's rose with its name, laid out
@@ -91,7 +90,7 @@ With the banner hidden, Home is drawn like every other Explorer page:
 - the **header's search field** is drawn on Home too ([Explorer filters](explorer-filters.md#the-field)), so the page
   still has exactly one lens field;
 - Home takes the ordinary **page header** (the title "Home", its Help link and New Design), so it keeps its `h1`;
-- Most Used and Recent, or a first run's sections, follow as before.
+- The dashboard, or a first run's sections, follows as before.
 
 One reading, the `homeBanner` preference, which the editor's Explorer host hands the shared Explorer as
 `heroHidden` (`apps/live/app/embed/workbench/ExplorerHost.tsx`), decides all three, so Home never shows two fields or
@@ -123,7 +122,7 @@ The hero speaks to a beginning:
   **Start Blank** makes a blank Pages design with its start closed (`/new?start=blank`).
 - **What it makes**: the same four pictures as the ordinary hero, so a first run shows what can be made.
 
-Under it, beside the sidebar, Home holds three sections in place of Most Used and Recent:
+Under it, beside the sidebar, Home holds three sections in place of the dashboard:
 
 - **Start Blank**: the Pages blanks (Blank Logo, the blank wireframes, Photo Edit and the rest), each a card with its preview,
   title and one-line description. Activating one makes
@@ -140,35 +139,28 @@ Under it, beside the sidebar, Home holds three sections in place of Most Used an
 The welcome's previews are loaded only for a person with nothing yet, so everyone else's Home pays nothing for
 them. It follows the share-role rule trivially: it is the person's own Home, with no shared design in reach.
 
-## Most Used and Recent
+## The dashboard
 
-Most Used and Recent are a **[Within reach](../004-interface-design/within-reach.md)** set of the person's designs,
-drawn as two sections of Home, each under its own heading as New is, with no title over the pair: the **8 most used**
-and the **8 most recent**, no design twice, and none New above them already shows
-([one-explorer.md](../../../../liveworkspace/docs/specs/004-index/one-explorer.md) "Each item shows once" and "Most
-Used and Recent, on Home"): a design is in the first of New, Most Used and Recent it qualifies for.
+What each panel holds, and the rule that each design shows once (in the top-most panel that wants it: Continue, Pinned,
+then the widgets in the person's order), is [One Explorer "Home's dashboard"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard). What livedesign adds is what a
+design is on it.
 
-- **Most Used**: the designs the person opened in the **last 14 days** and not in New, the most opened first. Every open counts
-  ([Opens](#opens); at most one a minute), so a design used a lot over a few days ranks by how much it was used,
-  not by how many days. A day on which they only edited the design or made it
-  ([Making a design](#making-a-design)) counts as one open. A design not opened in 14 days drops off the list.
-  Equal counts go to the one opened most recently.
-- **Recent**: the designs the person opened most recently that are in neither New nor Most Used, newest first by their last
-  open (a design made and never opened by when it last changed). A design that is both shows under **Most Used**,
-  and Recent takes the next most recent instead. This browser's designs are merged in by their last open.
-- **Making a design is a use** ([Making a design](#making-a-design)): what the person just made counts towards
-  Most Used and Recent, opened or not, and shows in New while it is among the four made most recently; once newer
-  designs push it out of New, it is in Most Used (or Recent).
+- **Continue** is the design the person last opened or made. **Pinned** holds up to six designs they chose (Pin to Home
+  in every design's ⋯ menu). **Recent**, **Live Now** and **Most Used** list the rest by the platform's rules: Most Used
+  is the designs opened in the **last 14 days**, the most opened first (every open counts, at most one a minute,
+  so a design used a lot over a few days ranks by how much it was used; a day on which they only edited or made it
+  counts as one open; equal counts go to the one opened most recently).
+- **Making a design is a use** ([Making a design](#making-a-design)): what the person just made counts towards Most
+  Used and Recent, opened or not, and is Continue's design until something is opened or made after it.
 - Only designs the person can open now: never one in the Trash, nor one whose share link has lapsed or whose
   team they have left.
 - A design stored only in this browser ([Offline Mode](../006-design/offline-mode.md)) takes part with this
   browser's own record of its opens and edits ([Opens](#opens)), and carries the **Offline** pill on its
-  thumbnail, as every other row and card of one does.
-- Each design is a **card**: its snapshot thumbnail, its name, and one quiet line that says why it is there. A design an
-  AI tool made carries the **Made by AI** badge on its thumbnail's corner.
-  The full name is its accessible name, and no tooltip repeats the name written under the picture; the quiet line is
-  its description. Activating a card opens the
-  design.
+  thumbnail, as every other row and card of one does. It cannot be pinned.
+- Each design is a **card** (a row in a narrow widget): its snapshot thumbnail, its name, and one quiet line that says
+  why it is there. A design an AI tool made carries the **Made by AI** badge on its thumbnail's corner. The full name
+  is its accessible name, and no tooltip repeats the name written under the picture; the quiet line is its
+  description. Activating a card opens the design.
   - A most used design's line counts its opens in the window: "Opened once", "Opened N times" ("Used on N days"
     from an index that counts only days).
   - A recent design's line says when the person last opened it: "Opened 2 hours ago", "Opened yesterday" (the
@@ -192,31 +184,13 @@ Used and Recent, on Home"): a design is in the first of New, Most Used and Recen
     shared with you gets the shared-with-you menu.
   - A design the Explorer has not loaded (a team library the sidebar has not read yet) has no ⋯: a menu that
     guesses is worse than none, and the card still opens on click.
-- **Two sections**, **Most Used** then **Recent** directly after it, each headed as New and Spaces are. Each
-  section's designs are one list of links. A section with nothing in it is left out, heading and all.
-- **See More** opens the **Recent** page: a quiet link at the end of Recent's heading row on a desktop or tablet, the
-  last tile of Recent's strip on a phone. It shows only once Recent has a design: not while it loads, not when it is
-  empty, and not when Recent is left out. The Recent page is `/explorer/recent`: every design the person can
-  open, most recently saved first (a save by anyone), not by the person's own use as Home's Recent
-  is, with the shared filter chips ([Explorer filters](explorer-filters.md)). Its breadcrumb leads
-  back to Home (**Home › Recent**).
-
-### Desktop and tablet
-
-- **Most Used** first: up to 8 large cards (a white, rounded, hairline-bordered card; the thumbnail 128 px high
-  inside it, the name in semibold and the quiet line under it), most used first from the left.
-- **Recent** under it: up to 8 cards the size of Most Used's (the thumbnail above the name and the quiet line), newest first, so every card in either section reads, opens and drags alike.
-- From `md`, four across from the `lg` breakpoint, so each full section is two rows of four; two across below it.
-  Nothing scrolls sideways.
-- A card lifts a little on hover (a rose edge and a soft rose shadow), within the motion budget.
-
-### Phone
-
-- Below `md`, each section is its own **sideways-scrolling strip** of at most **8** thumbnails (New's of four) under its own heading (Offline's
-  among Recent's), with no quiet lines: each tile is its thumbnail and name.
-- Recent's strip ends in a **See More** tile, the same size as a thumbnail, that opens the Recent page.
-- The strip scrolls sideways (touch, trackpad, Shift+wheel, and keyboard focus moving through it). Its trailing
-  edge fades to say there is more, and only while there is more.
+- **See All** opens the **Recent** page: a quiet link at the end of Recent's heading row. It shows only once Recent has
+  a design. The Recent page is `/explorer/recent`: every design the person can open, most recently saved first (a
+  save by anyone), not by the person's own use as Home's Recent is, with the shared filter chips
+  ([Explorer filters](explorer-filters.md)). Its breadcrumb leads back to Home (**Home › Recent**).
+- A panel with nothing in it is left out of the layout, heading and all. Wide and narrow looks, Edit Layout and the
+  phone's single column are the platform's ([One Explorer "The movable widgets"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard)). A card lifts a little on hover
+  (a rose edge and a soft rose shadow), within the motion budget.
 
 ### Fewer designs
 
@@ -246,18 +220,6 @@ Used and Recent, on Home"): a design is in the first of New, Most Used and Recen
   or edit, as before.
 - A design stored only in this browser counts its making in this browser's record ([Opens](#opens)), by the same
   rule.
-
-## Spaces and Shared With You Recently
-
-Under Recent, Home ends with two more sections, drawn by the shared Explorer as on every app's Home
-([One Explorer "Spaces, on Home"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#spaces-on-home)):
-
-- **Spaces**: My Work, then each team the person is in, then Offline while it holds anything, each a tile with
-  a mosaic of its newest designs that goes straight to that space's list. Up to eight show, with **Show All N
-  Spaces** past that. A person with no team gets a **Create a Team** tile (a guest, **Sign In to Use Teams**).
-- **Shared With You Recently**: up to four designs most recently shared with the person through a link, as large
-  cards, with **See All** at the heading's right opening Shared With Me. Left out, heading and all, when there are
-  none.
 
 ## Opens
 
@@ -296,12 +258,12 @@ Every state keeps the layout it lands in: headings are in place from the first p
 has the size of what replaces it, so nothing shifts (CLS 0). The one exception is a person with no design at all:
 Home's one empty state is shorter than the skeletons, on a page with nothing else on it.
 
-| State          | What shows                                                                                            |
-| -------------- | ----------------------------------------------------------------------------------------------------- |
-| Loading        | Each section's heading over its skeleton: New's, Most Used's and Recent's cards (the phone's strips)  |
-| Partial        | What exists, no empty boxes; a section with none left out ([Fewer designs](#fewer-designs))           |
-| Nothing at all | No sections; one empty state, "No designs yet", with **New Design** ([Fewer designs](#fewer-designs)) |
-| Read failed    | Recent's heading over one "Couldn’t load Home." with **Try again**; no Most Used                      |
+| State          | What shows                                                                                                 |
+| -------------- | ---------------------------------------------------------------------------------------------------------- |
+| Loading        | Each panel's heading over its skeleton (Continue, Pinned's six places, the widgets)                        |
+| Partial        | What exists, no empty boxes; a section with none left out ([Fewer designs](#fewer-designs))                |
+| Nothing at all | No sections; one empty state, "No designs yet", with **New Design** ([Fewer designs](#fewer-designs))      |
+| Read failed    | Recent's heading over one "Couldn’t load Home." with **Try again**; Pinned says "Couldn’t load your pins." |
 
 Under reduced motion nothing animates: no skeleton pulse, no smooth scrolling.
 
@@ -310,7 +272,7 @@ Under reduced motion nothing animates: no skeleton pulse, no smooth scrolling.
 One-liners on the closed vocabulary ([Telemetry](../017-telemetry/telemetry.md)), never a name or an id:
 
 - `Home·Selected·MostUsed` / `Recent`: a design opened from Most Used or Recent, by the section it belongs to.
-- `Home·Selected·SeeMore`: See More followed to the Recent page (the link or the phone's tile).
+- `Home·Selected·SeeMore`: See All followed to the Recent page.
 - These are sent from the Explorer that was clicked: the one on liveworkspace.app, or the one in the editor's workbench
   frame (`app/embed/workbench/ExplorerHost.tsx`, through `onHome`), never both for one pick.
 - Before November 2026 these were `Home·Selected·JumpBackIn.MostUsed` / `.Recent` / `.SeeMore`; the dashboard's
@@ -326,16 +288,14 @@ One-liners on the closed vocabulary ([Telemetry](../017-telemetry/telemetry.md))
 
 ## Help
 
-The help centre's Home article (Home's Help link) describes Home: New, Most Used and Recent, Spaces and Shared With You
-Recently.
+The help centre's Home article (Home's Help link) describes Home: Continue, Pinned and the four widgets.
 
 ## Accessibility
 
-- Each section is a landmark (`section`) named by its heading (**New**, **Most Used**, **Recent**, **Spaces**,
-  **Shared With You Recently**).
-- Each section's designs are one list; each design is one link named by its design's
-  name (plus **Offline** for a design stored only here). No row or group carries a label of its own.
-- Keyboard order follows the reading order: New's designs, Most Used's designs, Recent's See More (desktop and
-  tablet), then Recent's designs in their order (then the See More tile on a phone), then the Spaces tiles and
-  Shared With You Recently.
+- Each panel is a landmark (`section`) named by its heading (**Continue**, **Pinned**, **Recent**, **Inbox**, **Live
+  Now**, **Most Used**); pin buttons, Edit Layout's moves and their announcements are the platform's ([One Explorer
+  "Screen readers and keys"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#homes-dashboard)).
+- Each design is one link named by its design's name (plus **Offline** for a design stored only here). No row or group
+  carries a label of its own.
+- Keyboard order follows the reading order: Continue, Pinned, then the widgets in the person's order.
 - WCAG 2.2 AA: contrast, visible focus, and targets of at least 24 by 24 px.

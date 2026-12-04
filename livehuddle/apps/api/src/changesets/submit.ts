@@ -1,4 +1,5 @@
 import { nextOrderIndex } from '@liveworkspace/api-kit/tab-order';
+import type { AgentCommentStamp } from '@liveworkspace/index-app';
 import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
 import type { ChangesetResponse, ChangesetWritten, EditRejection } from '@livehuddle/api-schema';
 import { migrateIncomingTab, type Tab } from '@livehuddle/document';
@@ -40,6 +41,8 @@ type SubmitArgs = {
   dryRun: boolean;
   author: Author;
   tokenId: string | null;
+  // What an agent's new comments are stamped with (inbox-reading.md "AI comments"); null for a person.
+  agentComments?: AgentCommentStamp | null;
   frontDoor: FrontDoor;
   waitUntil?: (promise: Promise<unknown>) => void;
 };
@@ -95,7 +98,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
         lint: null,
       });
     }
-    const next = withServerRules(compiled.tab, stored, args.author);
+    const next = withServerRules(compiled.tab, stored, args.author, args.agentComments);
     const outcome = await writeChangeset(env, {
       documentId: document.id,
       tabId,
@@ -233,7 +236,12 @@ function rejected(
 
 // The rules every tab write meets (CS30): migrated elements, a created tab's name capped, new comments credited to
 // the author whatever the body claimed.
-export function withServerRules(tab: Tab, stored: StoredTab | null, author: Author): Tab {
+function withServerRules(
+  tab: Tab,
+  stored: StoredTab | null,
+  author: Author,
+  agent: AgentCommentStamp | null = null,
+): Tab {
   // Every id a Viewer's copy had hidden, put back from the stored tab (share-roles.md "Ids a Viewer sees").
   const migrated = restoreHiddenPeople(migrateIncomingTab(tab) as Tab, stored?.tab ?? null);
   const previous = stored?.tab.elements ?? [];
@@ -241,6 +249,7 @@ export function withServerRules(tab: Tab, stored: StoredTab | null, author: Auth
     id: author.id,
     name: author.name,
     color: author.color,
+    agent,
   });
   const name = stored ? stored.tab.name : capStoredName(migrated.name, null, 'tab');
   return { ...migrated, name, elements };

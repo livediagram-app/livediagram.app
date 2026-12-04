@@ -8,7 +8,7 @@ import { memo, useCallback, useMemo } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import type { ShownFolderPreview } from '../data/useFolderPreviews';
 import type { ShownItem } from '../data/overlay';
-import { Chip, CountBadge } from '@liveworkspace/ui';
+import { Chip, CountBadge, Tooltip } from '@liveworkspace/ui';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { RelativeTimeChip } from '../ui/RelativeTimeChip';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
@@ -35,10 +35,9 @@ import { SIDEBAR_LABELS } from '../views';
 // Every list row is this tall, so a long list can be windowed by arithmetic.
 export const ROW_HEIGHT = 48;
 
-export const ROW_GRID = 'grid grid-cols-[1fr_140px_40px] sm:grid-cols-[1fr_90px_140px_40px]';
+const ROW_GRID = 'grid grid-cols-[1fr_140px_40px] sm:grid-cols-[1fr_90px_140px_40px]';
 // With the Owner column (Recent and Search, as livediagram's list).
-export const ROW_GRID_OWNER =
-  'grid grid-cols-[1fr_140px_40px] sm:grid-cols-[1fr_110px_90px_140px_40px]';
+const ROW_GRID_OWNER = 'grid grid-cols-[1fr_140px_40px] sm:grid-cols-[1fr_110px_90px_140px_40px]';
 export const rowGrid = (showOwner: boolean) => (showOwner ? ROW_GRID_OWNER : ROW_GRID);
 
 const ROW = 'group items-center gap-2 px-4 transition hover:bg-slate-50 dark:hover:bg-slate-700';
@@ -52,7 +51,7 @@ export type RowOptions = {
   showOwner?: boolean;
 };
 
-export type ItemPlace = { label: string; open: () => void };
+type ItemPlace = { label: string; open: () => void };
 
 /** Who a row's Owner cell names: the team for a team item, "Shared with you" for one reached through a link or
  * owned by someone else, otherwise "You". The index keeps no names, so a sharer is not named. */
@@ -258,12 +257,14 @@ export function FolderCount({
   if (count === 0) return null;
   const label = folderCountLabel(subfolders, items, words);
   return (
-    <span title={label} data-folder-count className={`inline-flex shrink-0 ${className ?? ''}`}>
-      <span aria-hidden className="inline-flex">
-        <CountBadge count={count} />
+    <Tooltip label={label}>
+      <span data-folder-count className={`inline-flex shrink-0 ${className ?? ''}`}>
+        <span aria-hidden className="inline-flex">
+          <CountBadge count={count} />
+        </span>
+        <span className="sr-only">{label}</span>
       </span>
-      <span className="sr-only">{label}</span>
-    </span>
+    </Tooltip>
   );
 }
 

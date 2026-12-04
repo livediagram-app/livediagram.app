@@ -28,6 +28,9 @@ export type EditorCapabilities = {
   // Editor's; a Participant may look closer (the read-only Layers tab, the Eyedropper, the info line).
   photoEdit: boolean;
   photoInspect: boolean;
+  // Model pages (docs/specs/032-model/model-pages.md "Share roles"): every 3D tool and part change is an Editor's;
+  // everyone turns the camera, selects to read and exports.
+  modelEdit: boolean;
   // Inspect a wireframe (docs/specs/007-editor/wireframe-pages.md "Inspect"): select any element to read, copy
   // and export it. Every role's: it writes nothing.
   inspect: boolean;
@@ -64,6 +67,7 @@ export function resolveEditorCapabilities(input: {
       sheetCells: true,
       photoEdit: true,
       photoInspect: true,
+      modelEdit: true,
       inspect: true,
       linkScreens: always,
       playPrototype: true,
@@ -83,6 +87,7 @@ export function resolveEditorCapabilities(input: {
       sheetCells: false,
       photoEdit: false,
       photoInspect: false,
+      modelEdit: false,
       inspect: true,
       linkScreens: never,
       playPrototype: true,
@@ -104,6 +109,7 @@ export function resolveEditorCapabilities(input: {
     sheetCells: true,
     photoEdit: false,
     photoInspect: true,
+    modelEdit: false,
     inspect: true,
     linkScreens: (el) => !isLocked(el) && own(el),
     playPrototype: true,

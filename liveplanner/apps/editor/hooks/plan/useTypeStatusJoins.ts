@@ -30,7 +30,7 @@ type Remake = (stored: ItemTypeCatalogue | null) => ItemTypeCatalogue | null;
 // the project held when it started (a tab made later counts from empty, so its boards' statuses join).
 // `scanned` holds each tab's elements as last read, for the type ids `scannedFor`, so an edit re-reads only the
 // tab it changed; `legacyTried` the legacy types already written (or tried), once each.
-export type JoinMemory = {
+type JoinMemory = {
   seen: Map<string, Set<string>>;
   readTabs: Set<string>;
   startTabs: Set<string> | null;

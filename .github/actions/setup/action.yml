@@ -17,7 +17,13 @@ runs:
 
     - name: Install dependencies
       shell: bash
-      run: pnpm install --frozen-lockfile
+      # A download that stalls has no timeout of its own (one held jobs at 633 of 634 packages for 9 minutes,
+      # 2026-12-02), and an install takes ~16 s, so a 3-minute cap and one retry (docs/ci.md "Only what changed").
+      run: |
+        timeout 180 pnpm install --frozen-lockfile || {
+          echo "::warning::pnpm install stalled or failed; retrying once"
+          pnpm install --frozen-lockfile
+        }
       # onnxruntime-node's postinstall fetches CUDA binaries on Linux x64 from GitHub. Nothing in CI runs on a GPU,
       # and a 504 from that fetch failed whole runs on main (2026-11-08).
       env:

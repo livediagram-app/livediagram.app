@@ -57,6 +57,8 @@ export type ShapeKind =
   | 'outdoor-plant'
   | 'tree'
   | 'garden-path'
+  // The Road (docs/specs/009-elements/road.md).
+  | 'road'
   | 'grass'
   | 'garden-fence'
   // The social pieces (docs/specs/009-elements/social-pieces.md).
@@ -73,12 +75,20 @@ export type ShapeKind =
   | 'garden-umbrella'
   | 'fountain'
   | 'pond'
+  // Water and transport (docs/specs/009-elements/water-and-transport.md).
+  | 'river'
+  | 'bridge'
+  | 'train-line'
+  | 'bus-stop'
+  | 'food-truck'
   // The social pieces' second set (docs/specs/009-elements/social-pieces.md).
   | 'pool-table'
   | 'foosball-table'
   | 'dartboard'
   | 'vending-machine'
   | 'bean-bag'
+  // The Lounge Sofa (docs/specs/009-elements/chair.md "Lounge Sofa"): Home's comfier three-seater.
+  | 'lounge-sofa'
   | 'reading-nook'
   // The office amenities (docs/specs/009-elements/office-amenities.md).
   | 'printer'
@@ -86,6 +96,7 @@ export type ShapeKind =
   | 'lockers'
   | 'coat-rack'
   | 'umbrella-stand'
+  | 'fish-tank'
   | 'kitchen-counter'
   | 'kitchen-sink'
   | 'fridge'
@@ -94,6 +105,19 @@ export type ShapeKind =
   | 'toilet-cubicle'
   | 'washbasin'
   | 'hand-dryer'
+  // The lamps (docs/specs/009-elements/office-amenities.md "Lamps").
+  | 'floor-lamp'
+  | 'table-lamp'
+  | 'desk-lamp'
+  | 'street-lamp'
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  | 'lamppost'
+  | 'festoon-lights'
+  | 'bollard-light'
+  | 'lantern'
+  | 'garden-torch'
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  | 'cubicle-divider'
   // The venue pieces (docs/specs/009-elements/venue-pieces.md).
   | 'pillar'
   | 'column'
@@ -111,15 +135,42 @@ export type ShapeKind =
   | 'hot-desk'
   | 'pet-bed'
   | 'reception-desk'
+  // The Bed (docs/specs/009-elements/bed.md).
+  | 'bed'
+  // The care pieces (docs/specs/009-elements/care-pieces.md), CareKind's members.
+  | 'bedside-cabinet'
+  | 'privacy-curtain'
+  | 'drip-stand'
+  | 'wheelchair'
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   | 'calendar-wall'
   | 'suggestion-box'
   | 'signpost'
   | 'photo-wall'
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md), GatheringKind's members.
+  | 'chess-table'
+  | 'balloons'
+  | 'karaoke-mic'
+  | 'garden-bed'
+  // The team utility pieces (docs/specs/009-elements/team-pieces.md "Focus Light", "Plan Board") and the other app
+  // boards (docs/specs/009-elements/app-boards.md).
+  | 'focus-light'
+  | 'diagram-board'
+  | 'plan-board'
+  | 'docs-board'
+  | 'design-board'
+  | 'knowledge-board'
+  // The Whiteboard and Easel Whiteboard (docs/specs/009-elements/whiteboard.md).
+  | 'whiteboard'
+  | 'whiteboard-easel'
+  | 'poster'
   // A Door (docs/specs/009-elements/room-builder.md "Door"): a doorway that snaps onto any room wall and cuts it.
   | 'door'
   // A Window (docs/specs/009-elements/room-builder.md "Window"): snaps onto a wall like a Door, never cuts it.
   | 'window'
+  // A Wall (docs/specs/009-elements/room-builder.md "Wall"): one straight interior wall drawn from an existing wall,
+  // its two ends in `wallEnds`.
+  | 'wall'
   // Wayfinding (docs/specs/009-elements/directory.md, elevator.md): a stand listing the space's rooms and who is in
   // each, and a lift between the space's tabs (its floors); and Stairs (docs/specs/009-elements/stairs.md), a flight
   // to the floor above or below.

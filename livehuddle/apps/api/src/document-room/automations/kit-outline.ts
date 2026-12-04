@@ -1,8 +1,13 @@
-// The Space as a rule's run reads it (blueprint automations.md "The kit": outline, tabUrl): its name, link, owner,
-// tabs and people. The people are the owner and, for a team's Space, the team's joined accounts: who Send Email
-// may name and Who Did It may check. No address is read here; Send Email resolves one when it sends (kit-mail.ts).
+// The Space as a rule's run reads it (blueprint automations.md "The kit": outline, tabUrl): the platform's room
+// outline (@liveworkspace/api-kit/room/automations/kit-outline: name, link, owner, tabs, the owner and the team's
+// joined accounts) over livehuddle's stored outline, its link and its accounts reads.
 import { documentPath } from '@livehuddle/api-schema';
 import type { ItemOutline } from '@liveworkspace/automations/item';
+import {
+  itemTabUrl,
+  roomItemOutline,
+  type OutlineReads,
+} from '@liveworkspace/api-kit/room/automations/kit-outline';
 import { appBaseUrl } from '../../email/client';
 import { getParticipants } from '../../liveworkspace/profiles';
 import { teamPeople } from '../../liveworkspace/team-people';
@@ -15,26 +20,12 @@ export const documentUrl = (env: DocumentEnv, documentId: string): string =>
 
 /** A link that opens one of its tabs: the editor's own tab pin (apps/editor lib/collab-deep-link.ts). */
 export const documentTabUrl = (env: DocumentEnv, documentId: string, tabId: string): string =>
-  `${documentUrl(env, documentId)}#t=${encodeURIComponent(tabId)}`;
+  itemTabUrl(documentUrl(env, documentId), tabId);
 
-// The most people an outline names: a team past it keeps its first (the picker and Who Did It read no more).
-export const OUTLINE_PEOPLE_MAX = 200;
-
-async function peopleOf(
-  env: DocumentEnv,
-  ownerId: string,
-  teamId: string | null,
-): Promise<ItemOutline['people']> {
-  const team = teamId ? ((await teamPeople(env, teamId)) ?? []) : [];
-  const joined = team.filter((p) => p.status === 'joined' && p.userId);
-  const named = new Map<string, string>();
-  for (const p of joined.slice(0, OUTLINE_PEOPLE_MAX)) named.set(p.userId!, p.name ?? 'Someone');
-  if (ownerId && !named.has(ownerId)) {
-    const owner = (await getParticipants(env, [ownerId])).get(ownerId);
-    named.set(ownerId, owner?.name ?? 'The owner');
-  }
-  return [...named].map(([id, name]) => ({ id, name }));
-}
+const reads = (env: DocumentEnv): OutlineReads => ({
+  team: (teamId) => teamPeople(env, teamId),
+  ownerName: async (ownerId) => (await getParticipants(env, [ownerId])).get(ownerId)?.name,
+});
 
 /** The outline, or one for a Space not started (no name, no tabs, nobody). */
 export async function documentItemOutline(
@@ -42,13 +33,5 @@ export async function documentItemOutline(
   documentId: string,
 ): Promise<ItemOutline> {
   const outline = await readDocumentOutline(env, documentId);
-  const ownerId = outline.meta?.ownerId ?? '';
-  return {
-    name: outline.meta?.name || 'Untitled',
-    url: documentUrl(env, documentId),
-    ownerId,
-    tabs: outline.tabs.map((t) => ({ id: t.id, name: t.name })),
-    people: await peopleOf(env, ownerId, outline.meta?.teamId ?? null),
-    ...(outline.savedAt > 0 ? { editedAt: outline.savedAt } : {}),
-  };
+  return roomItemOutline(outline, documentUrl(env, documentId), reads(env));
 }

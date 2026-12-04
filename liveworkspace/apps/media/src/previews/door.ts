@@ -7,7 +7,7 @@ import type { App } from '@liveworkspace/index-client';
 import type { PreviewAppearance } from '@liveworkspace/media';
 import { appDoor, type Env } from '../env';
 
-export type DoorQuery = {
+type DoorQuery = {
   itemId: string;
   tabId: string | null;
   // The public link the reader came by, so the app draws what it may show.
@@ -18,7 +18,7 @@ export type DoorQuery = {
   ifVersion: number | null;
 };
 
-export type DoorAnswer =
+type DoorAnswer =
   | { status: 'ok'; svg: string; version: number }
   | { status: 'empty'; version: number }
   | { status: 'unchanged'; version: number }
@@ -27,7 +27,7 @@ export type DoorAnswer =
 
 // A render can take a while (a tab of photos inlined from the media service); past this the preview gives up and
 // serves what it has.
-export const DOOR_TIMEOUT_MS = 15_000;
+const DOOR_TIMEOUT_MS = 15_000;
 
 export async function callDoor(env: Env, app: App, query: DoorQuery): Promise<DoorAnswer> {
   const door = appDoor(env, app);

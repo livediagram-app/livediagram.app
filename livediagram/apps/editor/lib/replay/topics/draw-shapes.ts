@@ -52,11 +52,11 @@ export const STICKY = {
   write: [4800, 7000],
   rest: 8000,
 } as const;
-export const RECT_QUERY = 'rectangle';
-export const STICKY_QUERY = 'sticky';
+const RECT_QUERY = 'rectangle';
+const STICKY_QUERY = 'sticky';
 export const STICKY_TEXT = 'Ideas!';
 
-export type ShapesLayout = {
+type ShapesLayout = {
   readonly rectangle: ShapeElement;
   readonly sticky: StickyElement;
 };

@@ -9,7 +9,9 @@ import {
   SEARCH_MAX_QUERY_CHARS,
   SEARCH_MAX_RESULTS,
   pagePassages,
+  markTerms,
   searchTerms,
+  snippetAround,
   type ReviewEvery,
 } from '@liveknowledge/knowledge';
 import type { KnowledgeSearchResult } from '@liveknowledge/api-schema';
@@ -19,7 +21,7 @@ import { pageTrust } from './page-trust';
 /** How long the typing rests before a search is sent (ms). */
 export const SEARCH_DEBOUNCE_MS = 150;
 
-export type MarkedPart = { text: string; marked: boolean };
+type MarkedPart = { text: string; marked: boolean };
 
 /** A snippet as the pieces to draw: the words between U+0002 and U+0003 are the matched ones. Whatever else the
  *  text holds is text: nothing in it is read as markup. */
@@ -118,31 +120,6 @@ type SearchPage = {
   articles?: Record<string, { blocks: readonly ArticleBlock[] }>;
 };
 
-const escapeRe = (word: string) => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-/** How much of a passage a result shows round its first match. */
-const SNIPPET_CHARS = 160;
-
-// The text with every word that starts with a term marked, as the server marks its own.
-function marked(text: string, terms: readonly string[]): string {
-  if (terms.length === 0) return text;
-  const pattern = new RegExp(
-    `(?<![\\p{L}\\p{N}])(?:${terms.map(escapeRe).join('|')})[\\p{L}\\p{N}]*`,
-    'giu',
-  );
-  return text.replace(pattern, (word) => `${MATCH_START}${word}${MATCH_END}`);
-}
-
-function snippetOf(text: string, terms: readonly string[]): string {
-  const lower = text.toLowerCase();
-  const first = Math.min(...terms.map((t) => lower.indexOf(t)).filter((i) => i >= 0));
-  const from = Number.isFinite(first) ? Math.max(0, first - 40) : 0;
-  const cut = text.slice(from, from + SNIPPET_CHARS);
-  return marked(
-    `${from > 0 ? '…' : ''}${cut}${from + SNIPPET_CHARS < text.length ? '…' : ''}`,
-    terms,
-  );
-}
-
 /**
  * Search the pages this editor holds, for a knowledgebase kept Offline: every word must be in the title or in one
  * passage (the last word may be the start of one, as you type), titles first, then passages, 20 at most. The same
@@ -177,7 +154,7 @@ export function searchLoadedPages(
         ...base,
         id: `title:${page.id}`,
         isTitle: true,
-        titleMarked: marked(page.name, terms),
+        titleMarked: markTerms(page.name, terms),
         headings: [],
         snippet: '',
         firstBlock: '',
@@ -195,7 +172,7 @@ export function searchLoadedPages(
         isTitle: false,
         titleMarked: page.name,
         headings: passage.headings,
-        snippet: snippetOf(passage.text, terms),
+        snippet: snippetAround(passage.text, terms),
         firstBlock: passage.firstBlock,
         lastBlock: passage.lastBlock,
       });

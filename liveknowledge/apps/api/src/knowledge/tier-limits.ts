@@ -30,13 +30,13 @@ import { json } from '../responses';
 import { READS_KEPT_DAYS } from '@liveknowledge/knowledge';
 
 /** What the figures here read of a tier. */
-export type KnowledgeTier = Pick<ItemTier, 'on' | 'guest' | 'limit'> & {
+type KnowledgeTier = Pick<ItemTier, 'on' | 'guest' | 'limit'> & {
   // The payer, for an offer: null for a guest's knowledgebase and for one that is nobody's.
   readonly owner: OwnerScope | null;
 };
 
 /** What tells the subscription service a knowledgebase's page count: the room's ItemTier or the Worker's tier. */
-export type PagesCounter = KnowledgeTier & {
+type PagesCounter = KnowledgeTier & {
   count(
     meter: ItemMeter,
     item: string,

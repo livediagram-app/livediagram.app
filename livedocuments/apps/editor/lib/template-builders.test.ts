@@ -65,6 +65,9 @@ const ALL_KINDS = [
   'case-study',
   'onboarding-handbook',
   'board-update',
+  'certificate',
+  'invitation',
+  'restaurant-menu',
 ] as const satisfies readonly TemplateKind[];
 
 // Real exhaustiveness check: any TemplateKind missing from
@@ -113,6 +116,9 @@ const PAGED_KINDS = [
   'storyboard',
   'class-lesson',
   'board-update',
+  'certificate',
+  'invitation',
+  'restaurant-menu',
 ] as const;
 
 // An element's centre, from its box or, for an arrow, its free endpoints' midpoint.

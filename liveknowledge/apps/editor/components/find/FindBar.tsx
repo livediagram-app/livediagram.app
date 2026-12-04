@@ -4,6 +4,7 @@
 // the canvas, the toolbar strip's surface. The Find row (the Replace chevron, the field with its count, Match Case and
 // Whole Word, Previous and Next, the help `?`, Close) and, for someone who may replace, the Replace row. It renders the find state
 // (useFindReplace) and owns nothing but focus.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { Button, lucideGlyph, Tooltip } from '@liveknowledge/ui';
 import {
@@ -135,6 +136,7 @@ export function FindBar({ find }: { find: FindView }) {
       ? 'Replace All: None of these matches can be replaced'
       : `Replace All (${keyLabel('Mod-Enter')})`;
   const onBarKey = (e: KeyboardEvent) => {
+    if (isComposingKey(e)) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       e.stopPropagation();
@@ -187,7 +189,7 @@ export function FindBar({ find }: { find: FindView }) {
             value={find.query}
             onChange={(e) => find.setQuery(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+              if (e.key !== 'Enter' || isComposingKey(e)) return;
               e.preventDefault();
               if (e.shiftKey) find.previous();
               else find.next();
@@ -261,7 +263,7 @@ export function FindBar({ find }: { find: FindView }) {
               value={find.by}
               onChange={(e) => find.setBy(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+                if (e.key !== 'Enter' || isComposingKey(e)) return;
                 e.preventDefault();
                 if (e.metaKey || e.ctrlKey) find.replaceAll();
                 else find.replace();

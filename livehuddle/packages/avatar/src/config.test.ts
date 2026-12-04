@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import {
+  AVATAR_BUILDS,
+  avatarBuildScale,
   AVATAR_CLOTHING,
   AVATAR_HAIR,
   AVATAR_HAIR_COLOURS,
+  AVATAR_SKIN_TONES,
+  DEFAULT_AVATAR_SKIN,
+  skinToneHex,
   avatarScale,
   hairColourHex,
   BARE_LEG_CLOTHING,
@@ -21,6 +26,7 @@ describe('parseAvatarConfig', () => {
     hair: 'ponytail',
     size: 'tall',
     hairColour: 'auburn',
+    build: 'broad',
   };
 
   it('round-trips a complete config, from an object or its JSON', () => {
@@ -52,6 +58,34 @@ describe('parseAvatarConfig', () => {
     expect(hairColourHex('brown')).toBe(AVATAR_PALETTE.hair);
   });
 
+  it('draws Regular, the build every character had before, for a config or packet without one', () => {
+    expect(DEFAULT_AVATAR_CONFIG.build).toBe('regular');
+    const { build: _, ...older } = full;
+    expect(parseAvatarConfig(older).build).toBe('regular');
+    expect(parseAvatarConfig({ ...full, build: 'huge' }).build).toBe('regular');
+    expect(parseAvatarConfig({ ...full, build: 7 }).build).toBe('regular');
+    for (const b of AVATAR_BUILDS)
+      expect(parseAvatarConfig({ ...full, build: b.id }).build).toBe(b.id);
+    expect(randomAvatarConfig().build).toBe('regular');
+  });
+
+  it('lists five builds, Skinny to Large, narrowest first, Regular at 1', () => {
+    expect(AVATAR_BUILDS.map((b) => b.label)).toEqual([
+      'Skinny',
+      'Slim',
+      'Regular',
+      'Broad',
+      'Large',
+    ]);
+    const scales = AVATAR_BUILDS.map((b) => b.scale);
+    expect(scales).toEqual([...scales].sort((x, y) => x - y));
+    expect(avatarBuildScale('regular')).toBe(1);
+    expect(avatarBuildScale(undefined)).toBe(1);
+    expect(avatarBuildScale('tartan')).toBe(1);
+    expect(avatarBuildScale('large')).toBe(1.22);
+    expect(avatarBuildScale('skinny')).toBe(0.82);
+  });
+
   it('defaults missing fields, so a config written by an older build still loads', () => {
     expect(parseAvatarConfig({ gender: 'female' })).toEqual({
       ...DEFAULT_AVATAR_CONFIG,
@@ -74,6 +108,9 @@ describe('peerAvatarConfig', () => {
     const a = peerAvatarConfig({ gender: 'male', hair: 'bun', hairColour: 'black' });
     expect(peerAvatarConfig({ gender: 'male', hair: 'bun', hairColour: 'black' })).toBe(a);
     expect(peerAvatarConfig({ gender: 'male', hair: 'bun', hairColour: 'ginger' })).not.toBe(a);
+    expect(
+      peerAvatarConfig({ gender: 'male', hair: 'bun', hairColour: 'black', build: 'large' }),
+    ).not.toBe(a);
     // A costume sent as stored JSON parses each time, and still lands on the shared config.
     expect(
       peerAvatarConfig(JSON.stringify({ gender: 'male', hair: 'bun', hairColour: 'black' })),
@@ -196,5 +233,57 @@ describe('the option catalogues', () => {
 
   it('marks the outfits that change the silhouette', () => {
     expect([...BARE_LEG_CLOTHING].sort()).toEqual(['dress', 'skirt']);
+  });
+});
+
+// Skin (docs/specs/008-canvas/avatar-mode.md "Skin"): ten plain-numbered tones; a character without one (every
+// character made before the choice) keeps today's skin, so nobody's look changes.
+describe('skin', () => {
+  const lightness = (hex: string) => {
+    const n = Number.parseInt(hex.slice(1), 16);
+    return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255);
+  };
+
+  it('offers ten tones, named by number, lightest first, each a distinct hex', () => {
+    expect(AVATAR_SKIN_TONES.map((t) => t.label)).toEqual(
+      Array.from({ length: 10 }, (_, i) => `Tone ${i + 1}`),
+    );
+    expect(AVATAR_SKIN_TONES.map((t) => t.id)).toEqual(
+      Array.from({ length: 10 }, (_, i) => `tone-${i + 1}`),
+    );
+    expect(new Set(AVATAR_SKIN_TONES.map((t) => t.hex)).size).toBe(10);
+    for (let i = 1; i < AVATAR_SKIN_TONES.length; i++)
+      expect(lightness(AVATAR_SKIN_TONES[i]!.hex)).toBeLessThan(
+        lightness(AVATAR_SKIN_TONES[i - 1]!.hex),
+      );
+  });
+
+  it("makes Tone 3 today's skin, and draws none, Tone 3 or an unknown tone exactly as before", () => {
+    expect(DEFAULT_AVATAR_SKIN).toBe('tone-3');
+    expect(AVATAR_SKIN_TONES.find((t) => t.id === 'tone-3')!.hex).toBe(AVATAR_PALETTE.skin);
+    expect(skinToneHex(undefined)).toBeNull();
+    expect(skinToneHex('tone-3')).toBeNull();
+    expect(skinToneHex('beige')).toBeNull();
+    expect(skinToneHex('tone-8')).toBe('#7f4e31');
+  });
+
+  it('keeps a known tone, and leaves the field out for none or an unknown one', () => {
+    const base = parseAvatarConfig(DEFAULT_AVATAR_CONFIG);
+    expect('skin' in base).toBe(false);
+    expect(parseAvatarConfig({ ...DEFAULT_AVATAR_CONFIG, skin: 'tone-9' }).skin).toBe('tone-9');
+    const unknown = parseAvatarConfig({ ...DEFAULT_AVATAR_CONFIG, skin: 'tone-11' });
+    expect('skin' in unknown).toBe(false);
+    expect(unknown).toEqual(base);
+  });
+
+  it("is never rolled: a first-time character wears today's skin", () => {
+    for (let i = 0; i < 30; i += 1) expect(randomAvatarConfig().skin).toBeUndefined();
+  });
+
+  it('tells a peer costume apart by its skin', () => {
+    const a = peerAvatarConfig({ gender: 'male', hair: 'bun', skin: 'tone-2' });
+    expect(peerAvatarConfig({ gender: 'male', hair: 'bun', skin: 'tone-2' })).toBe(a);
+    expect(peerAvatarConfig({ gender: 'male', hair: 'bun', skin: 'tone-6' }).skin).toBe('tone-6');
+    expect(peerAvatarConfig({ gender: 'male', hair: 'bun' }).skin).toBeUndefined();
   });
 });

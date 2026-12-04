@@ -8,6 +8,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from
 import { createPortal } from 'react-dom';
 import { layOutPages, pagesOf, screenName, type Tab } from '@livedesign/design';
 import { safeInset } from '@livedesign/ui';
+import { trapTab } from '@liveworkspace/ui';
 import { useIsMobileViewport } from '@liveworkspace/workbench/hooks/ui/useIsMobileViewport';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import {
@@ -141,6 +142,7 @@ export function PrototypePlayer({
 
   // Keys: the player's own, and the editor's shortcuts held off while it is open.
   const latest = useLatest({ close, step, follow, hotspots });
+  const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       e.stopPropagation();
@@ -158,6 +160,10 @@ export function PrototypePlayer({
           e.preventDefault();
           now.follow(h);
         }
+      } else if (e.key === 'Tab') {
+        // The player covers the window: Tab wraps at its ends rather than walking on into the editor hidden behind
+        // it. A trap's listener on the dialog would never hear the key, stopped here first.
+        if (dialogRef.current) trapTab(e, dialogRef.current);
       } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'a') {
         // With the editor's select-all held off, the browser's would select the page's text behind the player.
         e.preventDefault();
@@ -168,7 +174,6 @@ export function PrototypePlayer({
   }, [latest]);
 
   // Focus moves into the player as it opens and back to what had it as it closes.
-  const dialogRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const before = document.activeElement as HTMLElement | null;
     dialogRef.current?.focus();

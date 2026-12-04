@@ -36,19 +36,11 @@ import { TOOLBAR_CONTROL_REST } from '@/components/chrome/toolbar-surface';
 // Data-shape rows (rail / rating / pie / progress editors + AnimTiles)
 // live in context-menu-data-rows.tsx; re-exported so importers keep
 // resolving.
-export {
-  ChecklistRowsEditor,
-  LegendDataEditor,
-  LineDataSummary,
-  PieDataEditor,
-  PieDataSummary,
-} from './context-menu-data-editors';
+export { LineDataSummary, PieDataSummary } from './context-menu-data-editors';
 export {
   ChartMenuGlyph,
   PieAnimTiles,
-  ProgressAnimTiles,
   ProgressRow,
-  RatingAnimTiles,
   RatingMenuGlyph,
   RatingPickerRow,
 } from './context-menu-data-rows';

@@ -1,0 +1,56 @@
+{
+  "graph": {
+    "title": "Kubernetes Deployment",
+    "subtitle": "Ingress routes to frontend and api; api scales via HPA; workers consume jobs; Postgres on a persistent volume",
+    "direction": "down",
+    "style": "flow",
+    "nodes": [
+      { "id": "user", "label": "Users", "shape": "actor" },
+      { "id": "ing", "label": "Ingress Controller (NGINX)", "shape": "hexagon" },
+      { "id": "fe_svc", "label": "Service: web (ClusterIP)" },
+      { "id": "fe_dep", "label": "Deployment: web (3 replicas)", "tone": "strong" },
+      { "id": "fe_cm", "label": "ConfigMap: web-config", "tone": "muted" },
+      { "id": "api_svc", "label": "Service: api (ClusterIP)" },
+      { "id": "api_dep", "label": "Deployment: api (3 replicas)", "tone": "strong" },
+      { "id": "hpa", "label": "HPA: api (min 3, max 10, CPU 70%)", "shape": "diamond" },
+      { "id": "api_cm", "label": "ConfigMap: api-config", "tone": "muted" },
+      { "id": "api_sec", "label": "Secret: api-credentials", "tone": "muted" },
+      { "id": "pg_svc", "label": "Service: postgres (headless)" },
+      { "id": "pg_dep", "label": "StatefulSet: postgres (1 replica)", "tone": "strong" },
+      { "id": "pv", "label": "PersistentVolume: postgres-data (50Gi)", "shape": "cylinder" },
+      { "id": "w_dep", "label": "Deployment: worker (2 replicas)", "tone": "strong" },
+      { "id": "w_cm", "label": "ConfigMap: worker-config", "tone": "muted" },
+      { "id": "w_sec", "label": "Secret: worker-secrets", "tone": "muted" },
+      { "id": "redis", "label": "Managed Redis (external)", "shape": "cloud" }
+    ],
+    "groups": [
+      { "id": "ns_fe", "label": "Namespace: frontend", "members": ["fe_svc", "fe_dep", "fe_cm"] },
+      {
+        "id": "ns_api",
+        "label": "Namespace: api",
+        "members": ["api_svc", "api_dep", "hpa", "api_cm", "api_sec", "pg_svc", "pg_dep", "pv"]
+      },
+      { "id": "ns_w", "label": "Namespace: workers", "members": ["w_dep", "w_cm", "w_sec"] }
+    ],
+    "edges": [
+      { "from": "user", "to": "ing", "label": "HTTPS" },
+      { "from": "ing", "to": "fe_svc", "label": "/" },
+      { "from": "ing", "to": "api_svc", "label": "/api" },
+      { "from": "fe_svc", "to": "fe_dep" },
+      { "from": "fe_cm", "to": "fe_dep", "line": "dashed" },
+      { "from": "api_svc", "to": "api_dep" },
+      { "from": "hpa", "to": "api_dep", "label": "scales" },
+      { "from": "api_cm", "to": "api_dep", "line": "dashed" },
+      { "from": "api_sec", "to": "api_dep", "line": "dashed" },
+      { "from": "api_dep", "to": "pg_svc" },
+      { "from": "pg_svc", "to": "pg_dep" },
+      { "from": "pg_dep", "to": "pv", "label": "mounts" },
+      { "from": "api_dep", "to": "redis", "label": "cache" },
+      { "from": "w_dep", "to": "redis", "label": "jobs" },
+      { "from": "w_dep", "to": "pg_svc" },
+      { "from": "w_cm", "to": "w_dep", "line": "dashed" },
+      { "from": "w_sec", "to": "w_dep", "line": "dashed" }
+    ],
+    "key": true
+  }
+}

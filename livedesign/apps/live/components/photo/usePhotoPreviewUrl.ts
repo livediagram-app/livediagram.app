@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { fetchBlob, type PhotoBlobScope } from '@/lib/photo-editor/blob-client';
 
 // Previews kept as object URLs (each up to 2048 px a side, encoded): the pages of a tab or two.
-export const PREVIEW_URL_CACHE = 12;
+const PREVIEW_URL_CACHE = 12;
 
 const urls = new Map<string, string>();
 const loading = new Map<string, Promise<string | null>>();

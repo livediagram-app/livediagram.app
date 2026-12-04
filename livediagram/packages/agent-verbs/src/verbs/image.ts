@@ -3,6 +3,4 @@
 import { createImageVerbs } from '@liveworkspace/agent-verbs/verbs/image';
 import { AGENT_PRODUCT } from '../agent-product';
 
-export { sizeText } from '@liveworkspace/agent-verbs/verbs/image';
-
 export const { imageLs, imageAdd, imageRm } = createImageVerbs(AGENT_PRODUCT);

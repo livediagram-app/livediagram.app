@@ -61,7 +61,7 @@ const arrowShape = (a: Extract<Element, { type: 'arrow' }>) =>
  * The verdict on replacing `before` with `after` (the same elements, tidied). `lanes` false skips the
  * lane check: Auto-align nudges each lane onto the grid by a few px, which tidies it.
  */
-export function cleanupVerdict(
+function cleanupVerdict(
   before: Element[],
   after: Element[],
   opts: { lanes?: boolean } = {},

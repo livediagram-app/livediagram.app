@@ -175,7 +175,7 @@ export async function renderTabToCanvas(
   const labels = arrowLabelPass(tab.elements, {
     fontFamilyOf: (a) => arrowLabelFontStack(a, tab.font, tab.finish),
   });
-  const bounds = contentBounds(els, labels);
+  const bounds = contentBounds(els, labels, tab.elements);
   const pad = EXPORT_PADDING;
   const draw = bounds;
   // 2x for crisp output, lowered so no side passes the largest canvas every browser draws.
@@ -301,7 +301,11 @@ export async function renderTabToCanvas(
       `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(aw * scale)}" height="${r2(ah * scale)}"` +
       ` viewBox="${r2(ax)} ${r2(ay)} ${r2(aw)} ${r2(ah)}">${fontDefs}${arrowRun.join('')}</svg>`;
     arrowRun = [];
-    ctx.drawImage(await svgToImage(svg), ax, ay, aw, ah);
+    try {
+      ctx.drawImage(await svgToImage(svg), ax, ay, aw, ah);
+    } catch {
+      // As every other raster here: an arrow run the browser will not draw never aborts the export.
+    }
   };
   for (const { el, alpha } of ordered) {
     if (el.type === 'arrow') {
@@ -365,7 +369,7 @@ export function renderTabToSvg(tab: Tab, opts: ImageExportOpts = {}): string {
     layerOpacity < 1
       ? `<g opacity="${r2(layerOpacity)}">${inner.join('\n')}</g>`
       : inner.join('\n');
-  const bounds = contentBounds(els, labels);
+  const bounds = contentBounds(els, labels, tab.elements);
   const pad = EXPORT_PADDING;
   const draw = bounds;
   const vbX = draw.x - pad;

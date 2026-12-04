@@ -13,8 +13,8 @@ export const SETTINGS_MAX_BYTES = 16_384;
 const KEY = /^[A-Za-z0-9_.-]{1,64}$/;
 
 export type SettingsApp = Exclude<SiteId, 'liveworkspace.app'>;
-export type SettingsScope = 'all' | SettingsApp;
-export type Prefs = Record<string, unknown>;
+type SettingsScope = 'all' | SettingsApp;
+type Prefs = Record<string, unknown>;
 
 // Every registered app, a held one too (integrating-an-app.md "Registered before launch"): its settings scope, its
 // OAuth client and its sightings are accepted before it is listed anywhere.
@@ -36,8 +36,7 @@ export interface Settings {
   updatedAt: number | null;
 }
 
-export type SettingsResult<T> =
-  { ok: true; value: T } | { ok: false; status: number; error: string };
+type SettingsResult<T> = { ok: true; value: T } | { ok: false; status: number; error: string };
 const fail = (status: number, error: string): SettingsResult<never> => ({
   ok: false,
   status,
@@ -55,7 +54,7 @@ function isPlainObject(value: unknown): value is Prefs {
 
 // A patch, checked: a plain object of named keys, small enough that it could fit in a row. A null
 // value deletes that key. Null when there is no patch for this scope.
-export function checkPatch(
+function checkPatch(
   value: unknown,
 ): { ok: true; patch: Prefs | null } | { ok: false; error: string } {
   if (value === undefined) return { ok: true, patch: null };

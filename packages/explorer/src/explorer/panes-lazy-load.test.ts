@@ -31,6 +31,30 @@ describe('the Explorer’s sections', () => {
     expect(read('lazy-panes.ts')).toContain("import('./SectionsDrawer')");
   });
 
+  // A space's head and tab bar, with its Trash target, load from their own chunk (liveworkspace/docs/specs/010-site/
+  // blueprints/site.md "Performance and limits"): /explorer sat at its budget, and every space's page draws them.
+  it('the space head and tab bar are not static imports of a first-load module', () => {
+    for (const file of [
+      'space-tabs/SpaceShell.tsx',
+      'space-tabs/SpacePage.tsx',
+      'TeamPane.tsx',
+      'ItemsPane.tsx',
+      'Sidebar.tsx',
+    ]) {
+      const imports = staticImports(read(file));
+      for (const module of [
+        './SpaceTabs',
+        './SpaceHead',
+        './hooks',
+        './space-tabs/SpaceTabs',
+        './space-tabs/hooks',
+      ])
+        expect(imports, `${file} ${module}`).not.toContain(module);
+    }
+    expect(read('space-tabs/lazy.ts')).toContain("import('./SpaceHead')");
+    expect(read('lazy-panes.ts')).toContain('SpaceHead,');
+  });
+
   // History loads when it is first opened (livediagram/docs/specs/013-workspace/history.md "Speed").
   it('History is not a static import of the dialogs', () => {
     const src = read('OpenDialog.tsx');
@@ -41,7 +65,7 @@ describe('the Explorer’s sections', () => {
   // The team card loads with the team view (liveworkspace/docs/specs/010-site/blueprints/site.md "Performance and
   // limits"): no module the Explorer loads up front imports it statically.
   it('the team page and card are not static imports of the team view or the Home tiles', () => {
-    for (const file of ['TeamPane.tsx', 'HomeSpaces.tsx', 'InvitesPane.tsx']) {
+    for (const file of ['TeamPane.tsx', 'InvitesPane.tsx']) {
       expect(staticImports(read(file)), file).not.toContain('../teams/TeamCard');
       expect(staticImports(read(file)), file).not.toContain('../teams/page/TeamView');
     }

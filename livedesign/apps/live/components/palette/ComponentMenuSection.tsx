@@ -4,6 +4,7 @@
 // main's name (an Editor renames it), Edit Component, Detach, Reset Overrides, Remove from Library, and Overrides, one
 // row per element of the main that takes one (text, colours, icon). On anything else: Make Component, greyed with
 // its reason when the selection cannot be made into one. Read from the editor itself.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState } from 'react';
 import {
   componentOverrideTargets,
@@ -190,9 +191,10 @@ function ComponentNameRow({
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => {
+            e.stopPropagation();
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') commit();
             if (e.key === 'Escape') setDraft(null);
-            e.stopPropagation();
           }}
           className={`${MENU_CELL_INPUT} w-full`}
         />
@@ -209,7 +211,7 @@ const FIELD_LABEL: Record<Exclude<keyof ComponentOverride, 'label' | 'iconId'>, 
 
 /** One row per element of the main that takes an override: its text, its colours, its icon. A changed field is
  *  marked and clears back to the main's with its reset. */
-export function ComponentOverrides({
+function ComponentOverrides({
   instance,
   main,
   onSet,
@@ -333,9 +335,10 @@ function OverrideText({
       onChange={(e) => setDraft(e.target.value)}
       onBlur={commit}
       onKeyDown={(e) => {
+        e.stopPropagation();
+        if (isComposingKey(e)) return;
         if (e.key === 'Enter') commit();
         if (e.key === 'Escape') setDraft(null);
-        e.stopPropagation();
       }}
       className={`${MENU_CELL_INPUT} w-full`}
     />

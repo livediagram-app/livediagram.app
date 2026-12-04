@@ -167,3 +167,58 @@ describe('duplicateSelected: a Room', () => {
     expect(setSelectedId).toHaveBeenCalledExactlyOnceWith(copies[0]!.id);
   });
 });
+
+// docs/specs/009-elements/office.md "A copy brings them too".
+describe('duplicating a room brings what it carries', () => {
+  const room = shape('room', { shape: 'room', width: 480, height: 360, roomDoor: 'none' });
+  const plant = shape('plant', { shape: 'plant', x: 100, y: 100, width: 40, height: 40 });
+  const lawn = shape('lawn', { shape: 'grass', x: 200, y: 100, width: 40, height: 40 });
+  const other = shape('other', { shape: 'plant', x: 900, y: 100, width: 40, height: 40 });
+
+  it('in a multi-selection, copying its contents and selecting only the copies of the selection', () => {
+    let committed: Element[] = [room, plant, lawn, other];
+    const setMultiSelectedIds = vi.fn();
+    const { result } = renderHook(() =>
+      useElementDuplication({
+        readSelection: () => ({ selectedId: null, multiSelectedIds: new Set(['room', 'other']) }),
+        activeTab: { id: 't', name: 'T', elements: committed },
+        commit: (m) => {
+          committed = m(committed);
+        },
+        setSelectedId: vi.fn(),
+        setMultiSelectedIds,
+      }),
+    );
+    result.current.duplicateMultiSelected();
+    const copies = committed.slice(4) as ShapeElement[];
+    expect(copies.map((c) => c.shape).sort()).toEqual(['plant', 'plant', 'room']);
+    const r = copies.find((c) => c.shape === 'room')!;
+    const p = copies.find((c) => c.shape === 'plant' && c.x - r.x === 100)!;
+    expect(p.y - r.y).toBe(100);
+    const picked = setMultiSelectedIds.mock.calls.at(-1)![0] as Set<string>;
+    expect(picked.size).toBe(2);
+    expect(picked.has(p.id)).toBe(false);
+  });
+
+  it('on its own, in one commit, with only the room selected', () => {
+    let committed: Element[] = [room, plant, lawn];
+    const commit = vi.fn((m: (els: Element[]) => Element[]) => {
+      committed = m(committed);
+    });
+    const setSelectedId = vi.fn();
+    const { result } = renderHook(() =>
+      useElementDuplication({
+        readSelection: () => ({ selectedId: 'room', multiSelectedIds: new Set() }),
+        activeTab: { id: 't', name: 'T', elements: committed },
+        commit,
+        setSelectedId,
+        setMultiSelectedIds: vi.fn(),
+      }),
+    );
+    result.current.duplicateSelected();
+    expect(commit).toHaveBeenCalledTimes(1);
+    const copies = committed.slice(3) as ShapeElement[];
+    expect(copies.map((c) => c.shape)).toEqual(['room', 'plant']);
+    expect(setSelectedId).toHaveBeenCalledWith(copies[0]!.id);
+  });
+});

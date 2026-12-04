@@ -1,8 +1,8 @@
 // The bodies of the room's RPC doors (document-room.ts) that do more than one read: what the worker asks of a document
 // (its routes, the Community post, the export door, copies, share links, a closed account). Each takes the room.
+import { revokeLinkSessions } from '@liveworkspace/index-app/room/sessions/door';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import {
-  openRoomSockets,
   recordItemEditor,
   type ExportCommentsResult,
   type ExportQuery,
@@ -12,7 +12,7 @@ import {
 } from '@liveworkspace/index-app';
 import { documentHasTab } from '../db/tabs';
 import { documentMayServeImage } from '../db/image-grants';
-import { documentPlacesImage } from '../db/image-refs';
+import { documentPlacesImage, retainedImages } from '../db/image-refs';
 import { drawDocument } from '../thumbnail';
 import { documentShares, type ShareAnswer, type ShareMessage } from './tab-shares';
 import { hasDocumentSchema } from './document-schema';
@@ -44,8 +44,9 @@ import { ensureSchema, noteWrite } from './document-room-content';
 import type { AccessLevel } from '@livedocuments/api-schema';
 import { getParticipant } from '../person/profiles';
 import { SOMEONE, hearsEvent, queueEvent, roleOfLevel } from '@liveworkspace/automations/room';
-import { closeSessionsOfChangedLink, sequenceMutation } from './document-room-sockets';
-import { clearAgentsFor } from './document-room-presence';
+import { clearAgentsFor } from '@liveworkspace/index-app/room/sessions/presence';
+import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
+import { closeSessionsOfChangedLink } from '@liveworkspace/index-app/room/sessions/sockets';
 import { PUT_AWAY_ANSWERS } from '../responses';
 
 // What the export door answers (exportImage).
@@ -118,7 +119,7 @@ export async function communityOf(
 }
 
 // The post when `code` is its link and it opens the document now; null otherwise.
-export async function openPost(
+async function openPost(
   room: DocumentRoom,
   documentId: string,
   code: string,
@@ -271,6 +272,19 @@ export async function servesImage(
   return documentMayServeImage(env, documentId, imageId);
 }
 
+// Of `ids`, those a kept version or snapshot of the document still names (db/image-refs.ts retainedImages): the
+// unused offer's check of what only the room knows. An id nothing has written holds none.
+export async function retainedImagesOf(
+  room: DocumentRoom,
+  documentId: string,
+  ids: string[],
+): Promise<string[]> {
+  room.bindDocument(documentId);
+  if (ids.length === 0 || !room.storedSchema()) return [];
+  // The scan is bookkeeping, as the push's is: it goes through the drain's env, which notes no write.
+  return retainedImages(room.drainEnv ?? room.requireEnv(), documentId, ids);
+}
+
 // The source side of a copy, for whoever copies (document-content.ts exportDocumentCopyFor): anyone but the owner
 // takes the comments as the tab read serves them to them; a copy through the document's open Community post's link
 // takes it without its comments or the people on its actions (docs/specs/025-community/community.md). `community`
@@ -301,25 +315,18 @@ export async function exportCopy(
 }
 
 // Share links the index revoked: each one's sessions hear it and end now, as the worker's own revoke does.
-export async function revokeCodes(
+export function revokeCodes(
   room: DocumentRoom,
   documentId: string,
   codes: string[],
   reason: 'revoked' | 'rescoped' = 'revoked',
 ): Promise<number> {
   room.bindDocument(documentId);
-  let closed = 0;
-  for (const code of codes) {
-    // Noted first, so a socket whose join is still on its way is turned away as it lands.
-    room.linkChanges.note(code);
-    const op = { kind: reason === 'rescoped' ? 'share-rescoped' : 'share-revoked', code };
-    const before = openRoomSockets(room.state.getWebSockets()).length;
-    room.broadcastSystemOp(op);
-    closeSessionsOfChangedLink(room, op);
-    await clearAgentsFor(room, op);
-    closed += before - openRoomSockets(room.state.getWebSockets()).length;
-  }
-  return closed;
+  return revokeLinkSessions(room, codes, reason, {
+    broadcastSystemOp: (op) => room.broadcastSystemOp(op),
+    closeSessionsOfChangedLink: (op) => closeSessionsOfChangedLink(room, op),
+    clearAgentsFor: (op) => clearAgentsFor(room, op),
+  });
 }
 
 // Someone opened the document through a share link for the first time: the owner hears of it (email/notifications.ts

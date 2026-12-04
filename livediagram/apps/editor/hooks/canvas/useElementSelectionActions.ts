@@ -30,6 +30,7 @@ import { track, titleCaseType } from '@/lib/telemetry';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import { announce } from '@liveworkspace/workbench/lib/announcer';
 import { describeMany, describeOne } from '@/lib/element-names';
+import { offShutLayers } from '@/lib/shut-layers';
 
 type EditorSelectionActionsDeps = {
   // The active selection resolved to ids (the single selection, or the
@@ -260,7 +261,8 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
       // Clone only, no connector arrow. Most duplicates don't need an arrow,
       // so adding one was usually noise to delete; draw one with the + menu's
       // Arrow action on the occasions you do want it.
-      const { newElements, idMap } = duplicateElements(activeTab.elements, ids, dx, dy);
+      const { newElements: made, idMap } = duplicateElements(activeTab.elements, ids, dx, dy);
+      const newElements = offShutLayers(made, activeTab.layers, 'with-copies');
       const sourceCopyId = idMap.get(source.id);
       if (!sourceCopyId) return;
       commit((els) => [...els, ...newElements]);

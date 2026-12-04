@@ -34,8 +34,6 @@ import {
 } from './HistoryParts';
 import { ToolFooter } from '@liveworkspace/ui';
 
-export { HISTORY_PAGE };
-
 type State = { events: ItemEvent[]; cursor: string | null; loading: boolean; failed: boolean };
 
 const BUTTON = `inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition duration-micro hover:border-brand-300 hover:text-brand-700 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-brand-500/50 dark:hover:text-brand-300 ${FOCUS_RING}`;
@@ -69,7 +67,6 @@ export function HistoryDialog({
   });
   const read = useCallback(
     (cursor: string | null, signal?: AbortSignal) => {
-      setState((s) => ({ ...s, loading: true, failed: false }));
       client
         .itemHistory(item.id, { limit: HISTORY_PAGE, ...(cursor ? { cursor } : {}) }, { signal })
         .then(
@@ -87,6 +84,11 @@ export function HistoryDialog({
     },
     [client, item.id],
   );
+  // Try Again and Load More show loading as they ask; the first read opens on it.
+  const again = (cursor: string | null) => {
+    setState((s) => ({ ...s, loading: true, failed: false }));
+    read(cursor);
+  };
   useEffect(() => {
     const controller = new AbortController();
     read(null, controller.signal);
@@ -120,7 +122,7 @@ export function HistoryDialog({
           Couldn’t load its history
         </p>
         <p className={`-mt-2 text-xs ${MUTED}`}>Check your connection, then try again.</p>
-        <button type="button" onClick={() => read(null)} className={BUTTON}>
+        <button type="button" onClick={() => again(null)} className={BUTTON}>
           Try again
         </button>
       </div>
@@ -172,7 +174,7 @@ export function HistoryDialog({
             <Button
               variant="none"
               busy={state.loading}
-              onClick={() => read(state.cursor)}
+              onClick={() => again(state.cursor)}
               className={BUTTON}
             >
               {state.loading ? 'Loading…' : state.failed ? 'Try again' : 'Show older events'}

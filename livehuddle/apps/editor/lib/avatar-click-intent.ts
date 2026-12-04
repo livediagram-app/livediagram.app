@@ -10,16 +10,16 @@ import { isLecternShape, lecternSpot } from '@livehuddle/avatar/lectern';
 // One entry per element type and shape kind, typed exhaustively so a new kind fails to compile until it is
 // classified (and the test enumerates the runtime lists too). A constant-time lookup: it runs once per click.
 
-export type AvatarClickIntent = 'walk' | 'use' | 'read';
+type AvatarClickIntent = 'walk' | 'use' | 'read';
 
 /** The kind a press reads off an element: a shape's kind, else the element's type. */
-export type AvatarClickKind = ShapeKind | Exclude<CanvasElement['type'], 'shape'>;
+type AvatarClickKind = ShapeKind | Exclude<CanvasElement['type'], 'shape'>;
 
 /** What a box marks itself with, so a press can read its kind without a lookup. */
 export const ELEMENT_KIND_ATTR = 'data-element-kind';
 
 /** The face control that is a `use` piece's main action, pressed from anywhere on the piece while walking. */
-export const PIECE_MAIN_ATTR = 'data-piece-main';
+const PIECE_MAIN_ATTR = 'data-piece-main';
 
 const W = 'walk';
 const U = 'use';
@@ -35,7 +35,9 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   'mode-button': U,
   'focus-button': U,
   'notice-board': U,
-  'world-clock': U,
+  // The Whiteboards (docs/specs/009-elements/whiteboard.md): a press opens the drawing view.
+  whiteboard: U,
+  'whiteboard-easel': U,
   screen: U,
   'room-sign': U,
   // The Timer and Stopwatch (docs/specs/009-elements/timer-and-stopwatch.md): Start or Pause from anywhere on them.
@@ -57,10 +59,21 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   rug: W,
   grass: W,
   'garden-path': W,
-  // Walk: a Door, swung instead when the character is next to it (the gesture adds that: lib/avatar-door-press).
+  // A Road is crossed where you click (docs/specs/009-elements/road.md).
+  road: W,
+  // The River's banks, a Bridge and the tracks are walked to (water-and-transport.md).
+  river: W,
+  bridge: W,
+  'train-line': W,
+  // A Bus Stop is walked up to; a Food Truck gives a drink while it is open.
+  'bus-stop': W,
+  'food-truck': W,
+  // Walk: a Door, walked up to like the floor; it opens on its own (room-builder.md "Opening on their own").
   door: W,
   // Walk: a Window is walked up to like the floor; it never swings.
   window: W,
+  // Walk: a drawn Wall (room-builder.md "Wall") is walked up to like the floor.
+  wall: W,
   // Walk: seats; arriving sits you.
   chair: W,
   desk: W,
@@ -72,6 +85,7 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   hammock: W,
   'ping-pong-table': W,
   'bean-bag': W,
+  'lounge-sofa': W,
   'reading-nook': W,
   // Walk: the office amenities (docs/specs/009-elements/office-amenities.md): scenery you stand by, and the hand dryer,
   // microwave and kettle, walked past as wall pieces (the counter under the last two is what you walk to).
@@ -80,6 +94,7 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   lockers: W,
   'coat-rack': W,
   'umbrella-stand': W,
+  'fish-tank': W,
   'kitchen-counter': W,
   'kitchen-sink': W,
   fridge: W,
@@ -88,6 +103,17 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   'toilet-cubicle': W,
   washbasin: W,
   'hand-dryer': W,
+  // The lamps (office-amenities.md "Lamps"): the floor lamp is scenery, the table and desk lamps stand on a desk.
+  'floor-lamp': W,
+  'table-lamp': W,
+  'desk-lamp': W,
+  'street-lamp': W,
+  // The outdoor lights (outdoor-lights.md): scenery walked round; Festoon Lights walked under, to the clicked point.
+  lamppost: W,
+  'festoon-lights': W,
+  'bollard-light': W,
+  lantern: W,
+  'garden-torch': W,
   // Walk: the venue pieces (docs/specs/009-elements/venue-pieces.md): scenery you stand by, the pool's deck, and the
   // stage curtains, walked between as a wall piece (the stage under them is what you walk to).
   pillar: W,
@@ -105,6 +131,13 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   'phone-booth': W,
   'standing-desk': W,
   'hot-desk': W,
+  // Walk: a Bed (bed.md "Lying on it"): arriving lays you down.
+  bed: W,
+  // Walk: the care pieces (docs/specs/009-elements/care-pieces.md): scenery you stand by.
+  'bedside-cabinet': W,
+  'privacy-curtain': W,
+  'drip-stand': W,
+  wheelchair: W,
   'pet-bed': W,
   'reception-desk': W,
   // The team pieces (docs/specs/009-elements/team-pieces.md): the calendar and the box open, the signpost walks to its
@@ -113,6 +146,21 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   'suggestion-box': U,
   signpost: U,
   'photo-wall': W,
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md): the table seats you, the mic stands you at it
+  // (walkPointFor's lectern rule), and the balloons and garden are walked up to; their pills do the rest.
+  'chess-table': W,
+  balloons: W,
+  'karaoke-mic': W,
+  'garden-bed': W,
+  // The team utility pieces (team-pieces.md): a Focus Light is walked to; an app board (app-boards.md) opens large.
+  'focus-light': W,
+  'diagram-board': U,
+  'plan-board': U,
+  'docs-board': U,
+  'design-board': U,
+  'knowledge-board': U,
+  // The Poster (docs/specs/009-elements/poster.md) is walked to, like a picture.
+  poster: W,
   // Walk: arriving gives you a drink.
   'water-cooler': W,
   'coffee-machine': W,
@@ -127,6 +175,8 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   tree: W,
   fence: W,
   'garden-fence': W,
+  // The Cubicle Divider (cubicle-divider.md "How it walks"): walked beside, as a Fence.
+  'cubicle-divider': W,
   bar: W,
   fireplace: W,
   campfire: W,
@@ -136,8 +186,10 @@ export const AVATAR_CLICK_INTENTS: Readonly<Record<AvatarClickKind, AvatarClickI
   'pool-table': W,
   'foosball-table': W,
   'vending-machine': W,
-  // Walk: a wall piece, walked past, never rung: a click is a click on the floor in front of it.
+  // Walk: a wall piece, walked past, never rung: a click is a click on the floor in front of it. The Clock too
+  // (social-pieces.md "Clock"): it has nothing to open.
   dartboard: W,
+  'world-clock': W,
   // Walk: areas drawn round other things, and lines and marks with nothing to read.
   arrow: W,
   freehand: W,
@@ -178,7 +230,7 @@ export const NO_READER_KINDS: ReadonlySet<AvatarClickKind> = new Set<AvatarClick
 ]);
 
 /** What a walking click on a piece does, once its intent and whether it has a main action right now are known. */
-export type AvatarPressOutcome = 'walk' | 'press' | 'read' | 'nothing';
+type AvatarPressOutcome = 'walk' | 'press' | 'read' | 'nothing';
 
 export function avatarPressOutcome(
   kind: string | null | undefined,
@@ -206,7 +258,7 @@ export function isFrontPiece(el: CanvasElement | null): boolean {
   return !!el && el.type === 'shape' && FRONT_KINDS.has(el.shape) && (el.rotation ?? 0) % 360 === 0;
 }
 /** How far below a front piece's box its walk ends, in canvas px: clear of its footprint and inside its front strip. */
-export const FRONT_STAND = 16;
+const FRONT_STAND = 16;
 /** How far in from a front piece's ends its walk ends, as a share of its width: on its front, never round its side. */
 const FRONT_END = 0.12;
 
@@ -248,6 +300,21 @@ export function isInPlacePress(target: EventTarget | null): boolean {
   if (typeof Element === 'undefined' || !(target instanceof Element)) return false;
   const box = target.closest(`[${ELEMENT_KIND_ATTR}]`);
   return box !== null && avatarClickIntent(box.getAttribute(ELEMENT_KIND_ATTR)) !== 'walk';
+}
+
+/**
+ * Presses a Signpost's arm `index` (its `data-signpost-arm` board, docs/specs/009-elements/team-pieces.md "Pressing an
+ * arm in Real 3D"), else its top board; false when it has no board to press (no places yet).
+ */
+export function pressSignpostArm(elementId: string, index: number): boolean {
+  if (typeof document === 'undefined') return false;
+  const host = document.querySelector(`[data-element-id="${CSS.escape(elementId)}"]`);
+  const arm =
+    host?.querySelector<HTMLElement>(`[data-signpost-arm="${index}"]`) ??
+    host?.querySelector<HTMLElement>(`[${PIECE_MAIN_ATTR}]`);
+  if (!arm) return false;
+  arm.click();
+  return true;
 }
 
 /** Presses a piece's main action (its `data-piece-main` control); false when it has none right now. */

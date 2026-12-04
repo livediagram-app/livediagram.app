@@ -5,6 +5,7 @@
 // dialog's own (a card with the label and its control, the explanation as a footnote under it), so a setting looks
 // the same wherever it lives. Everything but the totals is the sheet's, seen by everyone and undoable; the totals
 // pick is the viewer's own.
+import { isComposingKey } from '@liveworkspace/ui';
 import { Fragment, useState, type ReactNode } from 'react';
 import { TextInput, lucideGlyph } from '@liveplanner/ui';
 import {
@@ -146,6 +147,7 @@ export function SheetSettingsPanel({
                 onBlur={saveTitle}
                 onKeyDown={(e) => {
                   e.stopPropagation();
+                  if (isComposingKey(e)) return;
                   if (e.key === 'Enter') saveTitle();
                 }}
               />

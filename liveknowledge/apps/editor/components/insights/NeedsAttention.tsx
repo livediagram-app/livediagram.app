@@ -30,7 +30,7 @@ import { SuggestionRow } from './SuggestionRow';
 import { useShowAll } from './useShowAll';
 import { useOpenKnowledgeTier } from '@/lib/use-knowledge-tier';
 
-export const NEEDS_ATTENTION_CAP = 4;
+const NEEDS_ATTENTION_CAP = 4;
 /** Needs Attention on its own page, where the rows are worked through (insights.md "A topic's page"). */
 export const ATTENTION_PAGE_CAP = 10;
 

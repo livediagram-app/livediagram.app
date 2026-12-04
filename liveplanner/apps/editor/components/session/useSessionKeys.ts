@@ -6,7 +6,7 @@
 import { useEffect } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 
-export type SessionKeyActions = {
+type SessionKeyActions = {
   // A lower-case key -> what it decides.
   outcomes: Readonly<Record<string, () => void>>;
   next: () => void;

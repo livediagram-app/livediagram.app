@@ -82,8 +82,14 @@ image on the canvas:
 - **Ending**: **Done** or Enter applies; **Cancel** or Escape leaves the image as it was; a press anywhere off the
   picture applies, as clicking away does in a slide app. Selecting another element, an undo (Ctrl or Cmd+Z, which
   then undoes as usual), the image leaving the tab or losing its picture ends cropping without a change.
+- **The bar keeps its keys.** With focus on one of its controls, Enter presses that control (Enter on Cancel cancels)
+  and the arrows step the Zoom slider; Escape still cancels. A text field or a dialog elsewhere (Search, opened by its
+  chord while cropping) keeps every key.
 - **What Done stores**, one edit and one undo step: the box becomes the frame (it can move and change size) and
   `crop` the part of the picture under it. Nothing is stored when the frame and the picture are where they began.
+- **A new picture starts whole.** Change Image and Remove Image drop the crop, in the same edit: it named a part
+  of the old picture, and a locked image (which cannot be cropped) would otherwise be stuck showing that part of
+  the new one. The box keeps its place and size, and the mask and greyscale stay, as they shape any picture.
 - **Rotation**: a rotated image is cropped in its own frame: the veil, the frame and the handles turn with it, and a
   drag moves along its edges.
 

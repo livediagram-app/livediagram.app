@@ -4,6 +4,7 @@
 // box and Add Feedback, saving the text as a Review Feedback comment on the real card, with how many the card holds
 // beside it. Enter adds, Shift+Enter a new line. For whoever may comment; a Viewer sees the count alone. Stand-up's
 // comment strip is the same strip in its own words, with no count (a Viewer then sees nothing).
+import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState } from 'react';
 import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
 import { THREAD_COMMENT_TEXT_MAX } from '@liveplanner/project';
@@ -63,7 +64,7 @@ export function FeedbackStrip({
     <div
       data-feedback-strip=""
       data-strip-words={words.heading}
-      className="flex shrink-0 items-start gap-3 border-t border-slate-200 bg-white px-4 py-2.5 sm:px-6 xl:pr-[20rem] dark:border-slate-800 dark:bg-slate-900"
+      className="flex shrink-0 items-start gap-3 border-t border-slate-200 bg-white px-4 py-2.5 sm:px-6 xl:pr-[13rem] dark:border-slate-800 dark:bg-slate-900"
     >
       {canAdd ? (
         <>
@@ -77,7 +78,7 @@ export function FeedbackStrip({
             placeholder={words.placeholder.replace('{ref}', cardRef)}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+              if (e.key === 'Enter' && !e.shiftKey && !isComposingKey(e)) {
                 e.preventDefault();
                 void add();
               }

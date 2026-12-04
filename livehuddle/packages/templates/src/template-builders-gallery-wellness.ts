@@ -1,8 +1,9 @@
 // Two Spaces unlike the rest of the set (docs/specs/012-collaboration/virtual-office-template.md "Art Gallery and
 // Wellness Studio", the owner 2026-11-18: "add any missing templates that would be valuable"): an Art Gallery for a
 // show, a launch or a portfolio review, and a Wellness Studio for a team's yoga, meditation and quiet time. Each is a
-// building of closed rooms off an open floor, as the Interview Suite is (`campusPlan` with indoor rooms): every room
-// has a Door and a Room Sign, and a Directory stands by the entrance.
+// building of closed rooms off a foyer or lobby, a room of its own sharing their walls (`campusPlan` with indoor
+// rooms): every room has a Door and a Room Sign inside it, and a Directory stands by the entrance. Drawn at their
+// final size for the 3D view (virtual-office-template.md "Laid out for the 3D view").
 //
 // Each builder is pure apart from the Notice Board's pin time (template-notes.ts): it takes a centre (cx, cy) and
 // returns a fresh Element[], floors first.
@@ -11,17 +12,21 @@ import type { Element } from '@livehuddle/document';
 import { campusPlan, type IndoorRoom } from './template-campus-parts';
 import type { TemplateNote } from './template-notes';
 import type { OfficePiece } from './template-office-parts';
+import { against, besideX, belowY, standAt, withSigns, BAR_STOOL_Y } from './template-3d-place';
+import { floorLamp } from './template-events-parts';
+import { padAt, postersOn } from './template-place-parts';
 
-const bench = (x: number, y: number): OfficePiece => ({ kind: 'bench', x, y });
+// A row of chairs facing up the room, models centred on `y`.
 const chairRow = (xs: readonly number[], y: number): OfficePiece[] =>
-  xs.map((x) => ({ kind: 'chair' as const, x, y, facing: 's' as const }));
-const stools = (xs: readonly number[], y: number): OfficePiece[] =>
-  xs.map((x) => ({ kind: 'bar-stool' as const, x, y }));
+  xs.map((x) => standAt('chair', x, y, 's'));
+
+// Three Bean Bags side by side along the bottom of a round rug, its top left at (x, y), facing up across it.
+const beanBags = (x: number, y: number): OfficePiece[] => [
+  { kind: 'rug', x, y, variant: 'round' },
+  ...[10, 80, 150].map((dx) => standAt('bean-bag', x + dx, y + 140, 's')),
+];
 
 // --- Art Gallery -------------------------------------------------------------------
-
-const GALLERY_W = 2200;
-const GALLERY_H = 1320;
 
 const GALLERY_NOTES: readonly TemplateNote[] = [
   {
@@ -41,118 +46,184 @@ const GALLERY_NOTES: readonly TemplateNote[] = [
   },
 ];
 
-const GALLERY_ROOMS: IndoorRoom[] = [
+const MAIN = { x: 75, y: 75, w: 1075, h: 800 };
+const SCULPTURE = { x: besideX(MAIN), y: 75, w: 875, h: 800 };
+// The Talk Room 160 px wider than before the immersive pass, for its twelve chairs and their aisle.
+const TALK = { x: besideX(SCULPTURE), y: 75, w: 660, h: 800 };
+const FOYER = { x: 75, y: belowY(MAIN), w: TALK.x + TALK.w - 75, h: 640 };
+const GALLERY_W = FOYER.x + FOYER.w + 75;
+// The Sculpture Garden off the Foyer's front Door (docs/specs/012-collaboration/immersive-templates-more.md "Art
+// Gallery"): its lawn from the building's front to the site's foot, the walk down to a plaza round a Fountain.
+const GARDEN_Y = FOYER.y + FOYER.h;
+const GARDEN_H = 620;
+const GALLERY_H = GARDEN_Y + GARDEN_H + 75;
+
+const galleryRooms = (): IndoorRoom[] => [
   {
-    // Photo Walls along the back wall, benches to sit and look, pillars framing the room.
+    // Photo Walls along the back wall with large Posters between them, benches to sit and look at them, pillars
+    // framing the room, more Posters round its walls and a Floor Lamp in each corner.
     name: 'Main Gallery',
-    x: 60,
-    y: 60,
-    w: 860,
-    h: 640,
+    ...MAIN,
     indoor: true,
-    door: { side: 's', at: 430, sign: 1 },
-    windows: [{ side: 'w', at: 320 }],
+    door: { side: 's', at: 537, sign: 1 },
+    windows: [{ side: 'w', at: 400 }],
     pieces: [
-      { kind: 'photo-wall', x: 60, y: 4 },
-      { kind: 'photo-wall', x: 342, y: 4 },
-      { kind: 'photo-wall', x: 624, y: 4 },
-      bench(240, 330),
-      bench(484, 330),
-      { kind: 'pillar', x: 40, y: 260 },
-      { kind: 'pillar', x: 772, y: 260 },
-      { kind: 'plant', x: 24, y: 560 },
-      { kind: 'plant', x: 772, y: 560 },
+      // A runner along the wall of pictures, the benches looking over it at them.
+      { kind: 'rug', x: 150, y: 200, variant: 'runner', w: 775, h: 120 },
+      against('photo-wall', 'n', 200, MAIN),
+      against('photo-wall', 'n', 537, MAIN),
+      against('photo-wall', 'n', 875, MAIN),
+      ...postersOn('n', [368], MAIN, 'large-portrait'),
+      ...postersOn('w', [230, 560], MAIN, 'large-landscape'),
+      ...postersOn('e', [250, 400, 550], MAIN, 'large-landscape'),
+      ...postersOn('s', [300, 775], MAIN, 'large-landscape'),
+      standAt('bench', 330, 430, 's'),
+      standAt('bench', 745, 430, 's'),
+      standAt('pillar', 170, 330),
+      standAt('pillar', 905, 330),
+      floorLamp('n', 50, MAIN),
+      floorLamp('n', MAIN.w - 50, MAIN),
+      floorLamp('s', 140, MAIN),
+      floorLamp('s', MAIN.w - 140, MAIN),
+      against('plant', 's', 60, MAIN),
+      against('plant', 's', 1015, MAIN),
     ],
   },
   {
-    // Columns as plinths down the middle, a long runner to walk between them, Photo Walls on the back wall.
+    // Columns as plinths down the middle, a long runner to walk between them, Photo Walls and Posters on the walls.
     name: 'Sculpture Hall',
-    x: 980,
-    y: 60,
-    w: 700,
-    h: 640,
+    ...SCULPTURE,
     indoor: true,
-    door: { side: 's', at: 350, sign: 1 },
-    windows: [{ side: 'n', at: 350 }],
+    door: { side: 's', at: 437, sign: 1 },
+    windows: [{ side: 'n', at: 437 }],
     pieces: [
-      { kind: 'photo-wall', x: 80, y: 4 },
-      { kind: 'photo-wall', x: 444, y: 4 },
-      { kind: 'rug', x: 290, y: 220, variant: 'runner', w: 120, h: 300 },
-      { kind: 'column', x: 180, y: 180 },
-      { kind: 'column', x: 456, y: 180 },
-      { kind: 'column', x: 180, y: 370 },
-      { kind: 'column', x: 456, y: 370 },
-      bench(40, 540),
-      bench(524, 540),
+      against('photo-wall', 'n', 180, SCULPTURE),
+      against('photo-wall', 'n', 695, SCULPTURE),
+      ...postersOn('n', [328], SCULPTURE, 'large-portrait'),
+      ...postersOn('w', [400], SCULPTURE, 'large-landscape'),
+      ...postersOn('e', [250, 550], SCULPTURE, 'large-landscape'),
+      { kind: 'rug', x: 377, y: 240, variant: 'runner', w: 120, h: 400 },
+      standAt('column', 230, 320),
+      standAt('column', 645, 320),
+      standAt('column', 230, 560),
+      standAt('column', 645, 560),
+      // Benches by the front wall looking up the hall, a Floor Lamp beside each.
+      against('bench', 's', 150, SCULPTURE),
+      against('bench', 's', 725, SCULPTURE),
+      floorLamp('s', 300, SCULPTURE),
+      floorLamp('s', 575, SCULPTURE),
     ],
   },
   {
-    // The artist talk: a Podium under a Screen, two rows of seats facing it.
+    // The artist talk: a Podium under a Screen, three rows of four seats facing it either side of an aisle.
     name: 'Talk Room',
-    x: 1740,
-    y: 60,
-    w: 400,
-    h: 640,
+    ...TALK,
     indoor: true,
-    door: { side: 's', at: 200, sign: -1 },
-    windows: [{ side: 'e', at: 320 }],
+    door: { side: 's', at: TALK.w / 2, sign: -1 },
+    windows: [{ side: 'e', at: 400 }],
     pieces: [
-      { kind: 'screen', x: 140, y: 4, w: 120 },
-      { kind: 'podium', x: 168, y: 120 },
-      ...chairRow([74, 162, 250], 260),
-      ...chairRow([74, 162, 250], 480),
+      against('screen', 'n', TALK.w / 2, TALK),
+      standAt('podium', TALK.w / 2, 190),
+      ...[296, 500, 704].flatMap((y) => chairRow([150, 230, 430, 510], y)),
+      floorLamp('n', 60, TALK),
+      floorLamp('n', TALK.w - 60, TALK),
+    ],
+  },
+  {
+    // The foyer: the front desk, the visitors' board, a Fish Tank, and a café corner to talk the show over.
+    name: 'Foyer',
+    ...FOYER,
+    indoor: true,
+    door: { side: 's', at: FOYER.w / 2, sign: 1, variant: 'double' },
+    pieces: [
+      standAt('reception-desk', 350, 300),
+      against('notice-board', 'w', 300, FOYER, { notes: GALLERY_NOTES }),
+      floorLamp('w', 450, FOYER),
+      against('fish-tank', 'n', 900, FOYER),
+      ...postersOn('n', [1100, 1240], FOYER, 'large-portrait'),
+      against('coat-rack', 's', 1000, FOYER),
+      against('umbrella-stand', 's', 1070, FOYER),
+      // The café: a bar along the right wall with its stools, coffee beside it, the drinks fridge on the front wall,
+      // and Bean Bags to sit on by a Floor Lamp.
+      against('bar', 'e', 300, FOYER),
+      ...[204, 268, 332, 396].map((y) => standAt('bar-stool', FOYER.w - 146, y, 'w')),
+      against('coffee-machine', 'e', 520, FOYER),
+      against('drinks-fridge', 's', FOYER.w - 150, FOYER),
+      ...beanBags(FOYER.w - 570, 300),
+      standAt('floor-lamp', FOYER.w - 620, 400),
+      standAt('directory', FOYER.w / 2 + 200, 540),
+      against('plant', 'n', 60, FOYER),
+      against('plant', 's', 60, FOYER),
     ],
   },
 ];
 
-const GALLERY_FLOOR: OfficePiece[] = [
-  // The foyer: the front desk, the visitors' board, and a café corner to talk the show over.
-  { kind: 'reception-desk', x: 160, y: 860 },
-  { kind: 'notice-board', x: 60, y: 1080, notes: GALLERY_NOTES },
-  { kind: 'coat-rack', x: 480, y: 1080 },
-  { kind: 'umbrella-stand', x: 560, y: 1120 },
-  { kind: 'bar', x: 1500, y: 860 },
-  ...stools([1520, 1580, 1640, 1700], 990),
-  { kind: 'coffee-machine', x: 1780, y: 860 },
-  { kind: 'drinks-fridge', x: 1880, y: 840 },
-  { kind: 'rug', x: 1600, y: 1110, variant: 'round' },
-  { kind: 'bean-bag', x: 1640, y: 1140 },
-  { kind: 'bean-bag', x: 1706, y: 1140 },
-  { kind: 'directory', x: GALLERY_W / 2 + 80, y: 1180 },
-  { kind: 'plant', x: 40, y: 1220 },
-  { kind: 'plant', x: 2100, y: 1220 },
+// The Sculpture Garden (site-relative): the walk from the Foyer's Door to a plaza round a Fountain, Benches facing
+// it, columns as plinths, birches, a Signpost, Lampposts round the plaza and Bollard Lights along the walk, a Lantern
+// either side of the Door (immersive-templates.md "Light outdoors").
+const GATE_X = FOYER.x + FOYER.w / 2;
+const WALK = 112;
+const PLAZA_D = 320;
+const PLAZA_Y = GARDEN_Y + 330;
+const sculptureGarden = (): OfficePiece[] => [
+  { kind: 'grass', x: 0, y: GARDEN_Y - 20, w: GALLERY_W, h: GARDEN_H + 95 },
+  {
+    kind: 'garden-path',
+    x: GATE_X - WALK / 2,
+    y: GARDEN_Y,
+    w: WALK,
+    h: PLAZA_Y - PLAZA_D / 2 - GARDEN_Y + 28,
+  },
+  {
+    kind: 'garden-path',
+    x: GATE_X - PLAZA_D / 2,
+    y: PLAZA_Y - PLAZA_D / 2,
+    w: PLAZA_D,
+    h: PLAZA_D,
+  },
+  standAt('fountain', GATE_X, PLAZA_Y),
+  standAt('bench', GATE_X - 280, PLAZA_Y, 'w'),
+  standAt('bench', GATE_X + 280, PLAZA_Y, 'e'),
+  standAt('bench', GATE_X, PLAZA_Y + 250, 's'),
+  standAt('lamppost', GATE_X - 210, PLAZA_Y + 170),
+  standAt('lamppost', GATE_X + 210, PLAZA_Y + 170),
+  // Columns as plinths for the sculptures out on the lawn, either side of the plaza.
+  ...[-560, 560].flatMap((dx) => [
+    standAt('column', GATE_X + dx, PLAZA_Y - 90),
+    standAt('column', GATE_X + dx, PLAZA_Y + 150),
+  ]),
+  ...[GARDEN_Y + 50, GARDEN_Y + 130].flatMap((y) => [
+    standAt('bollard-light', GATE_X - WALK / 2 - 24, y),
+    standAt('bollard-light', GATE_X + WALK / 2 + 24, y),
+  ]),
+  standAt('lantern', GATE_X - 130, GARDEN_Y + 40),
+  standAt('lantern', GATE_X + 130, GARDEN_Y + 40),
+  standAt('signpost', GATE_X + 180, GARDEN_Y + 110, 'n', { label: 'Sculpture Garden' }),
+  { kind: 'tree', x: 300, y: GARDEN_Y + 120, variant: 'birch' },
+  { kind: 'tree', x: GALLERY_W - 420, y: GARDEN_Y + 120, variant: 'birch' },
+  { kind: 'tree', x: GATE_X - 700, y: GARDEN_Y + 360, variant: 'birch' },
+  standAt('outdoor-plant', GATE_X - 330, GARDEN_Y + 60),
+  standAt('outdoor-plant', GATE_X + 330, GARDEN_Y + 60),
 ];
 
 export function buildArtGallery(cx: number, cy: number): Element[] {
   return campusPlan(cx, cy, {
     width: GALLERY_W,
     height: GALLERY_H,
-    rooms: GALLERY_ROOMS,
-    open: GALLERY_FLOOR,
-    title: {
-      text: 'Art Gallery',
-      width: 280,
-      sticker: 'emoji-gem',
-      subtitle:
-        'Walk the show together: pictures in the galleries, sculpture in the hall, a talk from the artist, coffee in the foyer.',
-    },
-    arrival: {
-      dx: -260,
-      dy: 360,
-      hint: 'You arrive on the Avatar Pad in the foyer. Walk into the Main Gallery, or find a seat for the talk.',
-    },
+    rooms: withSigns(galleryRooms()),
+    // Each room's sign hangs inside it by its Door, as every Door opens onto the Foyer.
+    signs: false,
+    open: sculptureGarden(),
+    arrival: padAt(GALLERY_W, GALLERY_H, FOYER.x + FOYER.w / 2 - 120, FOYER.y + 320),
   });
 }
 
 // --- Wellness Studio ---------------------------------------------------------------
 
-const WELL_W = 2100;
-const WELL_H = 1340;
-
 const WELL_NOTES: readonly TemplateNote[] = [
   {
     title: 'Class times',
-    text: 'Yoga at the top of every hour in the Yoga Studio. The teacher starts the Timer and presses Bring Focus.',
+    text: 'Yoga at the top of every hour in the Yoga Studio. The teacher starts the Timer.',
     color: 'green',
   },
   {
@@ -177,121 +248,190 @@ const mat = (x: number, y: number): OfficePiece => ({
   h: 200,
 });
 
-const WELL_ROOMS: IndoorRoom[] = [
+const YOGA = { x: 75, y: 75, w: 1125, h: 800 };
+const MEDITATION = { x: besideX(YOGA), y: 75, w: 700, h: 800 };
+const GYM = { x: besideX(MEDITATION), y: 75, w: 500, h: 800 };
+const NAP = { x: 75, y: belowY(YOGA), w: 515, h: 600 };
+const LOBBY = { x: besideX(NAP), y: NAP.y, w: GYM.x + GYM.w - besideX(NAP), h: 600 };
+const WELL_W = LOBBY.x + LOBBY.w + 75;
+// The garden terrace off the Lobby's front Door (docs/specs/012-collaboration/immersive-templates-more.md "Wellness
+// Studio"), the site growing about 560 px for it.
+const TERRACE_Y = LOBBY.y + LOBBY.h;
+const TERRACE_H = 560;
+const WELL_H = TERRACE_Y + TERRACE_H + 75;
+
+const wellRooms = (): IndoorRoom[] => [
   {
-    // Six mats facing the teacher's, a Screen to follow, a Timer for the class and Bring Focus to gather everyone.
+    // Seven mats facing the teacher's, a Screen to follow, a Jukebox for calm music, and a Timer and a Stopwatch
+    // for the class.
     name: 'Yoga Studio',
-    x: 60,
-    y: 60,
-    w: 900,
-    h: 640,
+    ...YOGA,
     indoor: true,
-    door: { side: 's', at: 450, sign: 1 },
+    door: { side: 's', at: 680, sign: 1 },
     windows: [
-      { side: 'w', at: 320 },
-      { side: 'n', at: 200 },
+      { side: 'w', at: 400 },
+      { side: 'n', at: 250 },
     ],
     pieces: [
-      { kind: 'screen', x: 390, y: 4, w: 120 },
-      mat(406, 100),
-      ...[140, 300, 460, 620].map((x) => mat(x, 360)),
-      { kind: 'timer', x: 700, y: 60 },
-      { kind: 'focus-button', x: 120, y: 60 },
-      { kind: 'plant', x: 24, y: 560 },
-      { kind: 'plant', x: 812, y: 560 },
+      against('screen', 'n', 562, YOGA),
+      mat(518, 130),
+      ...[230, 430, 650, 850].map((x) => mat(x, 360)),
+      ...[330, 540, 750].map((x) => mat(x, 570)),
+      { kind: 'timer', x: 880, y: 60 },
+      standAt('stopwatch', 740, 200),
+      against('jukebox', 'w', 640, YOGA),
+      against('plant', 'n', 60, YOGA),
+      against('plant', 'n', 1065, YOGA),
+      against('plant', 's', 60, YOGA),
+      against('plant', 's', 1065, YOGA),
+      floorLamp('s', 140, YOGA),
+      floorLamp('s', 985, YOGA),
     ],
   },
   {
-    // A fountain to listen to, bean bags round it, plants all round.
+    // A fountain to listen to, bean bags round it facing in, two zen beds, a Fish Tank, a Reading Nook and plants in
+    // the corners.
     name: 'Meditation Room',
-    x: 1020,
-    y: 60,
-    w: 560,
-    h: 640,
+    ...MEDITATION,
     indoor: true,
-    door: { side: 's', at: 280, sign: 1 },
-    windows: [{ side: 'n', at: 280 }],
+    door: { side: 's', at: 350, sign: 1 },
+    windows: [{ side: 'n', at: 350 }],
     pieces: [
-      { kind: 'rug', x: 140, y: 220, variant: 'round', w: 280, h: 280 },
-      { kind: 'fountain', x: 212, y: 300 },
-      { kind: 'bean-bag', x: 130, y: 230 },
-      { kind: 'bean-bag', x: 366, y: 230 },
-      { kind: 'bean-bag', x: 130, y: 440 },
-      { kind: 'bean-bag', x: 366, y: 440 },
-      { kind: 'plant', x: 24, y: 52 },
-      { kind: 'plant', x: 476, y: 52 },
-      { kind: 'plant', x: 24, y: 560 },
-      { kind: 'plant', x: 476, y: 560 },
+      { kind: 'rug', x: 190, y: 260, variant: 'round', w: 320, h: 320 },
+      standAt('fountain', 350, 420),
+      standAt('bean-bag', 230, 330, 'w'),
+      standAt('bean-bag', 470, 330, 'e'),
+      standAt('bean-bag', 230, 510, 'w'),
+      standAt('bean-bag', 470, 510, 'e'),
+      // Two Team Gardens as zen beds under the window (docs/specs/009-elements/gathering-pieces.md).
+      standAt('garden-bed', 170, 190),
+      standAt('garden-bed', 530, 190),
+      against('fish-tank', 's', 545, MEDITATION),
+      against('reading-nook', 's', 190, MEDITATION),
+      floorLamp('w', 620, MEDITATION),
+      floorLamp('e', 600, MEDITATION),
+      against('plant', 'n', 60, MEDITATION),
+      against('plant', 'n', 640, MEDITATION),
+      against('plant', 's', 60, MEDITATION),
+      against('plant', 's', 640, MEDITATION),
     ],
   },
   {
-    // Treadmills along the back wall, lockers by the door, water on the side.
+    // Treadmills facing a Screen of workout videos, two Weight Benches, lockers on the side wall, water by the door.
     name: 'Gym',
-    x: 1640,
-    y: 60,
-    w: 400,
-    h: 640,
+    ...GYM,
     indoor: true,
-    door: { side: 's', at: 200, sign: -1 },
-    windows: [{ side: 'e', at: 320 }],
+    door: { side: 's', at: 250, sign: -1 },
+    windows: [{ side: 'e', at: 400 }],
     pieces: [
-      { kind: 'treadmill', x: 80, y: 40 },
-      { kind: 'treadmill', x: 164, y: 40 },
-      { kind: 'treadmill', x: 248, y: 40 },
-      { kind: 'lockers', x: 300, y: 380 },
-      { kind: 'water-cooler', x: 24, y: 400 },
+      against('screen', 'n', 250, GYM),
+      // Three treadmills side by side below it.
+      ...[170, 250, 330].map((x) => standAt('treadmill', x, 190, 's')),
+      // Two Weight Benches end on to the room, an aisle between them.
+      standAt('weight-bench', 140, 440, 'e'),
+      standAt('weight-bench', 360, 440, 'e'),
+      against('world-clock', 'w', 300, GYM),
+      ...postersOn('w', [430], GYM),
+      ...postersOn('n', [420], GYM),
+      against('vending-machine', 'e', 250, GYM),
+      against('lockers', 'e', 640, GYM),
+      against('water-cooler', 'w', 560, GYM),
+      floorLamp('s', 440, GYM),
     ],
   },
   {
-    // Two Nap Pods and a reading nook, each a quiet place of its own.
+    // Two Nap Pods and a reading nook by a Floor Lamp, each a quiet place of its own.
     name: 'Nap Room',
-    x: 1460,
-    y: 880,
-    w: 580,
-    h: 400,
+    ...NAP,
     indoor: true,
-    door: { side: 'w', at: 220, sign: 1 },
-    windows: [{ side: 'e', at: 220 }],
+    door: { side: 'e', at: 300, sign: 1 },
+    windows: [{ side: 'w', at: 300 }],
     pieces: [
-      { kind: 'nap-pod', x: 120, y: 60 },
-      { kind: 'nap-pod', x: 360, y: 60 },
-      { kind: 'reading-nook', x: 300, y: 250 },
-      { kind: 'plant', x: 40, y: 300 },
+      standAt('nap-pod', 130, 140),
+      standAt('nap-pod', 380, 140),
+      { kind: 'rug', x: 120, y: 380, variant: 'kilim' },
+      against('reading-nook', 's', 220, NAP),
+      floorLamp('s', 360, NAP),
+      against('plant', 's', 440, NAP),
+    ],
+  },
+  {
+    // The lobby: the front desk, the class board, a juice bar, a Fish Tank and a hammock by a Floor Lamp.
+    name: 'Lobby',
+    ...LOBBY,
+    indoor: true,
+    door: { side: 's', at: 900, sign: 1, variant: 'double' },
+    pieces: [
+      standAt('reception-desk', 400, 320),
+      against('notice-board', 'w', 470, LOBBY, { notes: WELL_NOTES }),
+      // Clear of the corner where the Yoga Studio's and the Meditation Room's walls meet the lobby's.
+      against('bar', 'n', 460, LOBBY),
+      ...[380, 440, 500, 560].map((x) => standAt('bar-stool', x, BAR_STOOL_Y, 's')),
+      against('drinks-fridge', 'n', 780, LOBBY),
+      against('fish-tank', 'n', 1250, LOBBY),
+      against('water-cooler', 'e', 200, LOBBY),
+      standAt('hammock', 1300, 420),
+      standAt('floor-lamp', 1420, 420),
+      standAt('directory', 760, 520),
+      against('plant', 's', 60, LOBBY),
+      against('plant', 's', LOBBY.w - 60, LOBBY),
     ],
   },
 ];
 
-const WELL_FLOOR: OfficePiece[] = [
-  // The lobby: the front desk, the class board, and a juice bar.
-  { kind: 'reception-desk', x: 120, y: 860 },
-  { kind: 'notice-board', x: 60, y: 1100, notes: WELL_NOTES },
-  { kind: 'bar', x: 760, y: 860 },
-  ...stools([780, 840, 900, 960], 990),
-  { kind: 'drinks-fridge', x: 1040, y: 840 },
-  { kind: 'water-cooler', x: 1136, y: 856 },
-  { kind: 'hammock', x: 1180, y: 1060 },
-  { kind: 'directory', x: WELL_W / 2 - 200, y: 1200 },
-  { kind: 'plant', x: 40, y: 1240 },
-  { kind: 'plant', x: 1360, y: 1240 },
+// The garden terrace (site-relative): a lawn, a walk from the Lobby's Door to a round plaza, a Pond with a willow by it
+// and Lanterns round it, two cherries, two Hammocks, two Benches, two Team Gardens, and Bollard Lights along the walk.
+const DOOR_X = LOBBY.x + 900;
+const TERRACE_WALK = 112;
+const TERRACE_D = 260;
+const TERRACE_MID = TERRACE_Y + 300;
+const POND = { x: DOOR_X - 560, y: TERRACE_Y + 130, w: 300, h: 180 };
+const terrace = (): OfficePiece[] => [
+  { kind: 'grass', x: 0, y: TERRACE_Y - 20, w: WELL_W, h: TERRACE_H + 95 },
+  {
+    kind: 'garden-path',
+    x: DOOR_X - TERRACE_WALK / 2,
+    y: TERRACE_Y,
+    w: TERRACE_WALK,
+    h: TERRACE_MID - TERRACE_D / 2 - TERRACE_Y + 28,
+  },
+  {
+    kind: 'garden-path',
+    x: DOOR_X - TERRACE_D / 2,
+    y: TERRACE_MID - TERRACE_D / 2,
+    w: TERRACE_D,
+    h: TERRACE_D,
+  },
+  ...[TERRACE_Y + 50, TERRACE_Y + 120].flatMap((y) => [
+    standAt('bollard-light', DOOR_X - TERRACE_WALK / 2 - 24, y),
+    standAt('bollard-light', DOOR_X + TERRACE_WALK / 2 + 24, y),
+  ]),
+  { kind: 'pond', ...POND },
+  standAt('lantern', POND.x - 30, POND.y + 20),
+  standAt('lantern', POND.x + POND.w + 30, POND.y + 20),
+  standAt('lantern', POND.x - 30, POND.y + POND.h - 20),
+  standAt('lantern', POND.x + POND.w + 30, POND.y + POND.h - 20),
+  { kind: 'tree', x: POND.x - 240, y: POND.y - 10, variant: 'willow' },
+  // A Bench below the Pond looking over it, another by the plaza facing it.
+  standAt('bench', POND.x + POND.w / 2, POND.y + POND.h + 90, 's'),
+  standAt('bench', DOOR_X + 260, TERRACE_MID, 'e'),
+  // Two Team Gardens to tend, two Hammocks under the cherries.
+  standAt('garden-bed', DOOR_X + 520, TERRACE_Y + 130),
+  standAt('garden-bed', DOOR_X + 520, TERRACE_Y + 430),
+  standAt('hammock', DOOR_X + 820, TERRACE_Y + 200),
+  standAt('hammock', DOOR_X + 820, TERRACE_Y + 400),
+  { kind: 'tree', x: DOOR_X + 980, y: TERRACE_Y + 90, variant: 'cherry' },
+  { kind: 'tree', x: 200, y: TERRACE_Y + 300, variant: 'cherry' },
 ];
 
 export function buildWellnessStudio(cx: number, cy: number): Element[] {
   return campusPlan(cx, cy, {
     width: WELL_W,
     height: WELL_H,
-    rooms: WELL_ROOMS,
-    open: WELL_FLOOR,
-    title: {
-      text: 'Wellness Studio',
-      width: 320,
-      sticker: 'emoji-herb',
-      subtitle:
-        'Time out together: a yoga class, a quiet room to meditate, a gym, a nap room and a juice bar in the lobby.',
-    },
-    arrival: {
-      dx: -340,
-      dy: 380,
-      hint: 'You arrive on the Avatar Pad in the lobby. Join a class in the Yoga Studio, or find somewhere quiet.',
-    },
+    rooms: withSigns(wellRooms()),
+    // Each room's sign hangs inside it by its Door, as every Door opens onto the Lobby.
+    signs: false,
+    open: terrace(),
+    arrival: padAt(WELL_W, WELL_H, LOBBY.x + 900, LOBBY.y + 300),
   });
 }

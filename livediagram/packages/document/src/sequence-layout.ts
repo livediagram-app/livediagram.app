@@ -81,11 +81,13 @@ export function layoutSequence(
   // A message label wraps to its gap, and sits clear above (or below) its line however many lines it takes.
   const labelWidth = pitch - MESSAGE_LABEL_MARGIN;
   const measure = labelMeasure(arrowLabelFontSize(undefined), false, false);
-  const lift = (label: string) => {
-    const lines = wrapBalanced(label, labelWidth, measure).lines.length;
-    const fontPx = arrowLabelFontSize(undefined);
-    return (lines * fontPx * LABEL_LINE_HEIGHT + 4) / 2 + MESSAGE_LABEL_GAP;
-  };
+  const labelLines = (label: string) => wrapBalanced(label, labelWidth, measure).lines.length;
+  const lineH = arrowLabelFontSize(undefined) * LABEL_LINE_HEIGHT;
+  const lift = (label: string) => (labelLines(label) * lineH + 4) / 2 + MESSAGE_LABEL_GAP;
+  // The room a label wrapped past one line takes above its row: a row is one line tall, so a two-line label climbed
+  // onto the note or message above it ("Generate code_verifier…" over the authorise request's words).
+  const climb = (label: string) =>
+    label ? Math.ceil(Math.max(0, labelLines(label) - MESSAGE_LABEL_LINES) * lineH) : 0;
   const px = (id: string) => index.get(id)! * pitch + headW / 2;
   // A note's left edge: centred over its participants, or beside the first. Over one participant with a bar open
   // (`depth` deep), it sits beside the bars as a right-of note does (left of the last participant, the side with room):
@@ -195,6 +197,7 @@ export function layoutSequence(
     if (it.kind === 'message') {
       const label = diagram.autonumber ? `${++number}: ${it.label}` : it.label;
       const self = it.from === it.to;
+      if (!self) y += climb(label);
       // A plain call to another participant that is answered activates it until the answer.
       const auto =
         !explicit &&

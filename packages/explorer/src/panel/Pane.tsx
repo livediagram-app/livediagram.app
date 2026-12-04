@@ -8,15 +8,25 @@ import { ThisBrowserArchivedGroup } from '../explorer/ArchivedThisBrowser';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { NewFolderIcon, TeamIcon } from '../ui/icons';
 import { HeaderIconButton } from '../ui/HeaderIconButton';
-import type { ExplorerView } from '../views';
+import { BackBar } from '@liveworkspace/ui';
+import { SIDEBAR_LABELS, type ExplorerView } from '../views';
+import type { TrashSpace } from '../drag/drag';
 import { useTeams } from '../teams/context';
 import { siteOf, type AppFilter } from '../words';
-import { PanelLibrary } from './PanelLibrary';
+import { libraryTabs, PanelLibrary } from './PanelLibrary';
+import { useSpaceHosts } from '../library/context';
 import { PanelThisBrowser } from './PanelThisBrowser';
-import { sectionKey, sectionLabel, type LibraryTab, type PanelSection } from './sections';
+import {
+  isSpaceSection,
+  sectionKey,
+  sectionLabel,
+  type LibraryTab,
+  type PanelSection,
+  type SpaceSection,
+} from './sections';
 import { HomeSection } from './HomeSection';
 import { PlaceSection } from './PlaceSection';
-import { TrashSection } from './TrashSection';
+import { LibraryButton } from './LibraryButton';
 import { TeamMembersDialog } from './TeamMembersDialog';
 
 // ---- The pane -------------------------------------------------------------------------------------------
@@ -27,16 +37,17 @@ export function Pane({
   onOpenFolder,
   currentId,
   onOpenExplorer,
-  libraryTab,
-  setLibraryTab,
+  library,
+  onLibrary,
 }: {
   section: PanelSection;
   folderId: string | null;
   onOpenFolder: (id: string | null) => void;
   currentId: string | null;
   onOpenExplorer?: (view: ExplorerView) => void;
-  libraryTab: LibraryTab;
-  setLibraryTab: (tab: LibraryTab) => void;
+  // The space's Library open in the pane, on this tab; null for the space's own place.
+  library: LibraryTab | null;
+  onLibrary: (tab: LibraryTab | null) => void;
 }) {
   const { teamName, folders, inboxHost } = useExplorer();
   const canRunTeams = useTeams().canRun;
@@ -51,25 +62,37 @@ export function Pane({
   const pendingRename = useRef<((id: string) => void) | null>(null);
   // The Inbox's filter dropdown is drawn into the header row, beside the app filter.
   const [inboxSlot, setInboxSlot] = useState<HTMLElement | null>(null);
-  const newFolder = space
-    ? () =>
-        void folders
-          .create({
-            name: 'New Folder',
-            parentId: here,
-            teamId: section.kind === 'team' ? section.id : null,
-          })
-          .then((f) => f && pendingRename.current?.(f.id))
-    : undefined;
+  const inLibrary = library !== null && isSpaceSection(section);
+  // The space's Library's tabs, and the one shown: the one asked for while the space has it, else its first.
+  const tabs = libraryTabs(
+    useSpaceHosts(section.kind === 'team' ? section.id : null),
+    section.kind === 'offline',
+  );
+  const tab = library && tabs.includes(library) ? library : tabs[0]!;
+  const canNewFolder = space && !inLibrary;
+  const newFolder = () =>
+    void folders
+      .create({
+        name: 'New Folder',
+        parentId: here,
+        teamId: section.kind === 'team' ? section.id : null,
+      })
+      .then((f) => f && pendingRename.current?.(f.id));
   const body =
     section.kind === 'home' ? (
       <HomeSection currentId={currentId} onOpenExplorer={onOpenExplorer} />
     ) : section.kind === 'inbox' ? (
       <InboxPane compact filterSlot={inboxSlot} />
-    ) : section.kind === 'library' ? (
-      <PanelLibrary tab={libraryTab} setTab={setLibraryTab} />
-    ) : section.kind === 'trash' ? (
-      <TrashSection />
+    ) : inLibrary ? (
+      <div className="flex flex-col gap-1">
+        <BackBar
+          gap="tight"
+          label={title}
+          current={SIDEBAR_LABELS.library}
+          onClick={() => onLibrary(null)}
+        />
+        <PanelLibrary space={section} tab={tab} setTab={onLibrary} />
+      </div>
     ) : section.kind === 'offline' ? (
       <PanelThisBrowser />
     ) : (
@@ -95,10 +118,13 @@ export function Pane({
         <h3 className="mr-1 min-w-[5rem] flex-1 text-[15px] font-semibold leading-5 text-balance break-words text-slate-900 dark:text-slate-50">
           {title}
         </h3>
-        {newFolder ? (
+        {canNewFolder ? (
           <HeaderIconButton label={here ? 'New Subfolder' : 'New Folder'} onClick={newFolder}>
             <NewFolderIcon />
           </HeaderIconButton>
+        ) : null}
+        {isSpaceSection(section) && !inLibrary ? (
+          <LibraryButton space={trashSpaceOf(section)} onOpen={() => onLibrary(tabs[0]!)} />
         ) : null}
         {section.kind === 'mine' ? (
           <MyWorkHeaderMenu onOpenRoot={() => onOpenFolder(null)} />
@@ -124,11 +150,11 @@ export function Pane({
             className="flex min-w-0 max-w-[12rem] max-sm:max-w-[13rem]"
           />
         ) : null}
-        {/* Offline holds only this app's items, the Library is the app's own, and the Inbox lists every app's rows
-            (one-explorer-contracts.md "Inbox"): none has an app filter. */}
-        {section.kind === 'library' ||
-        section.kind === 'offline' ||
-        section.kind === 'inbox' ? null : (
+        {/* Offline holds only this app's items, a space's Library pages are the app's own (its Trash aside), and the
+            Inbox lists every app's rows (one-explorer-contracts.md "Inbox"): none has an app filter. */}
+        {section.kind === 'offline' ||
+        section.kind === 'inbox' ||
+        (inLibrary && tab !== 'trash') ? null : (
           <span className="ml-1 shrink-0">
             <FilterToggle />
           </span>
@@ -139,7 +165,10 @@ export function Pane({
         className="scrollbar-slim @container min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-3 pb-5 pt-1 @[38rem]:px-4"
       >
         {/* Keyed by section: a pick slides the new section in (a fade alone under reduced motion). */}
-        <div key={sectionKey(section)} className="animate-view-forward">
+        <div
+          key={`${sectionKey(section)}${inLibrary ? ':library' : ''}`}
+          className="animate-view-forward"
+        >
           {body}
         </div>
       </div>
@@ -148,6 +177,12 @@ export function Pane({
       ) : null}
     </div>
   );
+}
+
+/** Whose Trash a space section's Library holds. */
+function trashSpaceOf(section: SpaceSection): TrashSpace {
+  if (section.kind === 'offline') return { offline: true };
+  return { team: section.kind === 'team' ? section.id : null };
 }
 
 // My Work's menu in its pane's header: the sidebar's own (Open, New Folder, Use as Default for…), with Open and a new

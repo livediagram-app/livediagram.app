@@ -71,7 +71,7 @@ export async function handleTabPut(
 type StoredTab = Awaited<ReturnType<typeof getTab>>;
 
 // What a whole-tab save wrote: the echo the PUT answers, the elements now stored and the revision written.
-export type SavedTab = {
+type SavedTab = {
   tab: Tab & Record<string, unknown>;
   elements: Tab['elements'];
   rev: number;
@@ -164,19 +164,17 @@ export async function writeTabSave(
     // An element's own thread takes no new comment (docs/specs/026-plan/plan-mode.md "No comment thread on any canvas
     // element"): stripped before the authors are set, whoever saves.
     const sent = withoutNewElementComments(body.elements, existingTab?.elements ?? []);
-    const sanitised: Tab = writerParticipant
-      ? {
-          ...body,
-          elements: rewriteCommentAuthors(
-            sent,
-            existingTab?.elements ?? [],
-            writerParticipant,
-            commentAuthors,
-          ),
-        }
-      : sent === body.elements
-        ? body
-        : { ...body, elements: sent };
+    // A writer with no profile (a guest who never set a name) is held to the same author lock: only their own new
+    // comments keep the name they claim.
+    const sanitised: Tab = {
+      ...body,
+      elements: rewriteCommentAuthors(
+        sent,
+        existingTab?.elements ?? [],
+        writerParticipant ?? { id: owner, name: null, color: null },
+        commentAuthors,
+      ),
+    };
     const connection = connectionToKeep(sentConnection, {
       exists: existingTab !== null,
       connection: existingTab?.connection ?? null,

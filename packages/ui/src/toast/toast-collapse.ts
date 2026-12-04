@@ -9,7 +9,7 @@ import { prefersReducedMotion } from '../motion-preference';
 /** The `long` motion token (motion.md), the chrome ceiling. */
 export const TOAST_COLLAPSE_MS = 250;
 /** The bell's pulse on arrival, at `short`. */
-export const TOAST_BELL_PULSE_MS = 200;
+const TOAST_BELL_PULSE_MS = 200;
 /** What the footer's bell carries, so a toast finds where to go without sharing a React tree with it. */
 export const TOAST_BELL_ATTR = 'data-toast-bell';
 

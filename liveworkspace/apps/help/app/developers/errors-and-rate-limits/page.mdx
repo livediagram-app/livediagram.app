@@ -41,7 +41,7 @@ Branch on the status code and the `error` token, not on `message`.
 | `403`         | Authenticated, but not allowed to touch this resource. A write with a read-only token answers `read_only_token`.                                                                                                                                                              |
 | `404`         | No such resource (or it is hidden from you, which reads the same).                                                                                                                                                                                                            |
 | `405`         | `use_changesets`: tokens change tabs with changesets, not a whole-tab `PUT`.                                                                                                                                                                                                  |
-| `409`         | A conflict, such as deleting a <Noun />'s only tab with a token (`last_tab`). For a changeset: `changeset_conflict` (an element changed since your `base`), `elements_held` (somebody has it selected) or `tab_busy` (the tab kept changing; read it again).                  |
+| `409`         | A conflict, such as deleting a <Noun />'s only tab with a token (`last_tab`), or restoring or deleting for good through `/trash/{id}` a <Noun /> that is not in the Trash (`not_trashed`). For a changeset: `changeset_conflict` (an element changed since your `base`), `elements_held` (somebody has it selected) or `tab_busy` (the tab kept changing; read it again).                  |
 | `410`         | The <Noun /> is in the Trash. Restore it (`POST /trash/{id}/restore`) to use it again.                                                                                                                                                                                        |
 | `412`         | `stale_tab`: a changeset sent with `"strict": true` on a tab that moved since its `base`.                                                                                                                                                                                     |
 | `413`         | The request body is over the size cap.                                                                                                                                                                                                                                        |
@@ -72,7 +72,7 @@ Where an app's answer differs, it is listed here:
   (see [An Agent Cannot Write](/help/troubleshooting/an-agent-cannot-write/)), and `context_budget`
   when a page would take Always in Context past 8,000 tokens. For a page write, `paragraphs_held`
   (someone is typing in a paragraph it would change). **`403`**: `scope_needed` when a
-  connection lacks the scope the call needs.
+  read-only token, or an agent of a Participant moving a verified page, asks for more than it may do.
 </AppNote>
 
 <AppNote app="livediagram,livedocuments,livedesign,liveknowledge">

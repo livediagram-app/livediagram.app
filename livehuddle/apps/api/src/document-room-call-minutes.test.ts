@@ -9,6 +9,11 @@ import { CALL_METER_KEY, CALL_MINUTE_MS, CALL_ORPHAN_GRACE_MS } from './calls/ca
 import { sealSessionToken } from './calls/call-tokens';
 import { DocumentRoom } from './document-room/document-room';
 import { fakeSubscription, type FakeSubscription } from './test-subscription-service';
+import { callProofsSettled } from './test-call-proofs';
+
+vi.mock('./document-room/room-call-sessions', async (actual) =>
+  (await import('./test-call-proofs')).withTrackedProofs(await actual()),
+);
 
 type Socket = { sent: string[]; attachment: Record<string, unknown> };
 type Frame = { kind: string; from?: string; op?: Record<string, unknown> };
@@ -68,7 +73,12 @@ function newSpace(pro: boolean, calls: Record<string, string> = REALTIME) {
         return Promise.resolve();
       },
     },
-    blockConcurrencyWhile: (fn: () => Promise<void>) => fn(),
+    // The room's load on waking is waited for as background work is, so `settled` covers it.
+    blockConcurrencyWhile: (fn: () => Promise<void>) => {
+      const load = fn();
+      work.push(load);
+      return load;
+    },
     waitUntil: (p: Promise<unknown>) => void work.push(p),
   };
   const env = {
@@ -107,8 +117,8 @@ function newSpace(pro: boolean, calls: Record<string, string> = REALTIME) {
     return s;
   };
   const settled = async () => {
-    // The proof's token check (two calls into the platform's crypto), then the room's background work.
-    await new Promise((resolve) => setTimeout(resolve, 20));
+    // The proof's token check (two calls into the platform's crypto), then the room's background work, each awaited.
+    await callProofsSettled();
     while (work.length > 0) await work.shift();
   };
   const say = (s: Socket, op: unknown) =>

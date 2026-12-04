@@ -59,22 +59,23 @@ describe('PALETTE_TILES catalogue', () => {
 const TILES_PER_CATEGORY: Record<string, number> = {
   // Popular has no tiles of its own: each mode's layout fills it (palette-layouts).
   popular: 0,
-  write: 2,
   stickers: 0,
   media: 3,
   // The meeting elements, one category per group (docs/specs/010-palette/palette-top-level-categories.md
-  // "The Space categories"): 89 tiles between them.
+  // "The Space categories"): 100 tiles between them.
   // Travel holds the Avatar Selection Mode button too (docs/specs/009-elements/mode-button.md "Only Avatar").
   'collab-travel': 8,
-  'collab-seating': 9,
-  'collab-rooms': 16,
-  // Office, Kitchen and Restroom (docs/specs/009-elements/office-amenities.md "Where they live").
-  'collab-amenities': 19,
-  // Play holds the bar and the social pieces, the Garden the outdoor ones (docs/specs/009-elements/social-pieces.md,
-  // docs/specs/010-palette/palette-top-level-categories.md "Play holds the Bar").
-  'collab-recreation': 14,
-  'collab-garden': 15,
-  'collab-meeting': 9,
+  // The owner's order (2026-11-30): Rooms, Office, Home, Gym, Bar, Garden, Venues | Fun, Meet, Travel.
+  'collab-rooms': 8,
+  'collab-office': 24,
+  // Lounge, Kitchen, Bathroom, Gym and Care (docs/specs/009-elements/care-pieces.md).
+  'collab-home': 25,
+  'collab-bar': 6,
+  'collab-garden': 22,
+  'collab-street': 7,
+  'collab-venues': 5,
+  'collab-fun': 7,
+  'collab-meeting': 15,
 };
 
 describe('PALETTE_CATEGORIES', () => {

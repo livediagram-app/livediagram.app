@@ -14,7 +14,7 @@ import { watchFailureText } from '@/lib/knowledge/page-feedback-words';
 import { pageWatchStore, type PageWatchEntry } from '@/lib/page-watch/page-watch-store';
 import { track } from '@/lib/telemetry';
 
-export type PageWatchView = {
+type PageWatchView = {
   entry: PageWatchEntry;
   /** Watch or unwatch: any signed-in reader's (the api's rule, watching.md "Share roles"). */
   canWatch: boolean;

@@ -197,10 +197,7 @@ export function calculationPatch(calculation: Calculation): Partial<CustomFieldD
 // it works out from under it.
 // A Calculated field's own counts: Formula, Rollup and Lookup are field types of their own (Add Field's variants), so
 // the menu never turns a field into one, nor one into a count.
-export const COUNT_CALCULATIONS = [
-  'childCount',
-  'childrenDone',
-] as const satisfies readonly Calculation[];
+const COUNT_CALCULATIONS = ['childCount', 'childrenDone'] as const satisfies readonly Calculation[];
 
 export function CalculationSelect({
   value,
@@ -261,7 +258,7 @@ function FieldSettingRow({
 // reads unticked as empty, a Calculated field, which nobody fills in, or a Time Spent field, whose entries are
 // recorded, never typed in.
 export const REQUIRED_LINE = 'Every card of this type needs a value for it.';
-export function RequiredSwitch({
+function RequiredSwitch({
   field,
   onChange,
 }: {
@@ -281,8 +278,8 @@ export function RequiredSwitch({
 
 // Show as Percent Bar (docs/specs/026-plan/item-types.md "Percent"): on a worked-out share (a Children Done); none for
 // a field whose result is no share. Off is stored as absent.
-export const SHOW_AS_PERCENT_LINE = 'Draw the share as a bar, like a Percent field.';
-export function ShowAsPercentSwitch({
+const SHOW_AS_PERCENT_LINE = 'Draw the share as a bar, like a Percent field.';
+function ShowAsPercentSwitch({
   field,
   onChange,
 }: {

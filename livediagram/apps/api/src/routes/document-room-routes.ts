@@ -155,7 +155,8 @@ export async function handleDocumentRoomRoutes(ctx: RouteContext): Promise<Respo
     // opened a link as for a link visitor), never from the upgrade URL, which is the client's to change. Revoking
     // the link closes exactly its sockets.
     const shareCode = claims.link?.slice(0, 64) || linkCode;
-    if (linkCode && (await isCommunityCode(env, id, linkCode))) return forbidden('community_link');
+    // The grant's own `link` claim names the post's code for a signed-in person who opened it too.
+    if (await isCommunityCode(env, id, shareCode)) return forbidden('community_link');
     const forwarded = new Request(request);
     // Every trust header is stamped UNCONDITIONALLY: `new Request` copies the client's own headers, and the room
     // believes whatever arrives under these names (room-session.ts).

@@ -104,19 +104,19 @@ A marker stroke stays as drawn unless someone asks for a shape while drawing it.
 
 ## The Quick Style bar
 
-The Quick Style bar ([Quick Style bar](../008-canvas/quick-style-panel.md)) styles marker strokes
-with two buttons of their own, first on the bar:
+The Quick Style bar ([Quick Style bar](../008-canvas/quick-style-panel.md), a sidebar on a desktop)
+styles marker strokes with two rows of their own, first in it:
 
-- **Marker** opens **Marker colour** (Ink and the eight hued stock colours, adaptive like the
-  flyout's, then **More colours**, the full colour picker); its button draws the colour in force as
-  a dot. **Size** opens **Marker width** (the six widths, in one row, a colour row's width); its
-  button draws the width in force (`PenWidthIcon`). Custom colours live only in that picker: the
+- **Marker colour** (Ink and the eight hued stock colours, adaptive like the flyout's, then **More
+  colours**, the full colour picker) and **Marker width** (the six widths, in one row, a colour row's
+  width). On a phone their Appearance rows are **Marker**, its icon a dot of the colour in force, and
+  **Size**, its icon the width in force (`PenWidthIcon`). Custom colours live only in that picker: the
   bar never shows a second row of them.
 - With nothing selected and a marker in hand, the bar styles **that marker**: the same settings its
-  flyout holds, on the page you are on (the current page, else the first). Every marker shows both
-  buttons, so the bar never changes shape between markers; Marker 1's colour row holds its one
+  flyout holds (on a phone, in the Appearance of the page you are on: the current page, else the
+  first). Every marker shows both rows, so the bar never changes shape between markers; Marker 1's colour row holds its one
   colour, the Ink.
-- While they style the marker in hand, each popover names it under its heading ("In hand: Marker
+- While they style the marker in hand, each row names it under its heading ("In hand: Marker
   2"), so its next stroke is never mistaken for the selection.
 
 ## The Fill tool

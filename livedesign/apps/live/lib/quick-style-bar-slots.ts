@@ -1,17 +1,14 @@
-// Where the Quick Style bar goes (docs/specs/008-canvas/quick-style-panel.md "Where it sits"). Each page's title-bar
-// row registers its slot (the element just left of its title bar, and whether the title bar names its buttons); the
-// bar portals into the slot of its page and publishes the room it takes there, so that page's label truncates to what
-// is left. A small store, so a selection change re-renders the bar and the pages' row, never the editor.
+// Where the Quick Style bar goes (docs/specs/008-canvas/quick-style-panel.md "Where it sits"). On a desktop, the
+// sidebar's place down the canvas's left (QuickStyleSidebarSlot, in the canvas chrome); on a phone, each page's place in
+// its title-bar row (QuickStyleBarSlot), where the row sheets portal, and the rows its Appearance lists. A small store,
+// so a selection change re-renders the bar and the pages' row, never the editor.
 import { useSyncExternalStore } from 'react';
 import type { AppearanceRowItem } from '@liveworkspace/workbench/components/canvas/AppearanceRowList';
 
-export type QuickStyleBarSlot = { el: HTMLElement; named: boolean };
-// Screen px the bar takes beside a page's title bar (its width and the gap), and what it would take with its buttons
-// named (quickStyleBarNamedRoom), which decides whether the title bar names its own. One bar, so one page at a time.
-export type QuickStyleBarRoom = { pageId: string; px: number; namedPx: number };
+type QuickStyleBarSlot = { el: HTMLElement };
 
 const slots = new Map<string, QuickStyleBarSlot>();
-let room: QuickStyleBarRoom | null = null;
+let sidebar: HTMLElement | null = null;
 const listeners = new Set<() => void>();
 const emit = () => {
   for (const listener of listeners) listener();
@@ -23,10 +20,9 @@ const subscribe = (listener: () => void) => {
   };
 };
 
-/** A page's slot appearing, or changing whether its title bar is named. */
+/** A page's slot appearing. */
 export function setQuickStyleBarSlot(pageId: string, slot: QuickStyleBarSlot): void {
-  const was = slots.get(pageId);
-  if (was && was.el === slot.el && was.named === slot.named) return;
+  if (slots.get(pageId)?.el === slot.el) return;
   slots.set(pageId, slot);
   emit();
 }
@@ -39,21 +35,52 @@ export function clearQuickStyleBarSlot(pageId: string, el: HTMLElement): void {
   emit();
 }
 
-/** The bar's room beside a page's title bar; 0 or less when it leaves (only that page's room is given back). */
-export function setQuickStyleBarRoom(pageId: string, px: number, namedPx = px): void {
-  const next = Math.max(0, Math.round(px));
-  const named = Math.max(0, Math.round(namedPx));
-  if (next === 0) {
-    if (room?.pageId !== pageId) return;
-    room = null;
-  } else {
-    if (room?.pageId === pageId && room.px === next && room.namedPx === named) return;
-    room = { pageId, px: next, namedPx: named };
-  }
+let lane = false;
+
+/** Whether this person's Quick Style can show on a desktop (on in Settings, not in zen, split view or an embed, the tab
+ *  theirs to style): while it can, every frame of the view leaves the sidebar's lane clear, whether or not it shows,
+ *  so it comes and goes without covering the page or moving it (docs/specs/008-canvas/quick-style-panel.md "It never
+ *  moves the canvas"). */
+export function setQuickStyleLane(on: boolean): void {
+  if (lane === on) return;
+  lane = on;
   emit();
 }
 
-/** The slot of the page the bar sits on; null with no page or before its row has drawn. */
+/** The lane's state, for the sidebar's place to mark itself as the lane. */
+export function useQuickStyleLane(): boolean {
+  return useSyncExternalStore(
+    subscribe,
+    () => lane,
+    () => false,
+  );
+}
+
+/** The desktop sidebar's place appearing. */
+export function setQuickStyleSidebarSlot(el: HTMLElement): void {
+  if (sidebar === el) return;
+  sidebar = el;
+  emit();
+}
+
+/** The desktop sidebar's place going; only its own element, so a remounted chrome's new place is never dropped by the
+ *  old one's cleanup. */
+export function clearQuickStyleSidebarSlot(el: HTMLElement): void {
+  if (sidebar !== el) return;
+  sidebar = null;
+  emit();
+}
+
+/** The desktop sidebar's place; null where the canvas chrome draws none (a phone, zen, an embed). */
+export function useQuickStyleSidebarSlot(): HTMLElement | null {
+  return useSyncExternalStore(
+    subscribe,
+    () => sidebar,
+    () => null,
+  );
+}
+
+/** On a phone, the slot of the page the bar sits on; null with no page or before its row has drawn. */
 export function useQuickStyleBarSlot(pageId: string | null): QuickStyleBarSlot | null {
   return useSyncExternalStore(
     subscribe,
@@ -86,15 +113,6 @@ export function useQuickStylePhoneRows(): QuickStylePhoneRows | null {
   return useSyncExternalStore(
     subscribe,
     () => phone,
-    () => null,
-  );
-}
-
-/** The room the bar takes, and beside which page's title bar; null while it shows nowhere. */
-export function useQuickStyleBarRoom(): QuickStyleBarRoom | null {
-  return useSyncExternalStore(
-    subscribe,
-    () => room,
     () => null,
   );
 }

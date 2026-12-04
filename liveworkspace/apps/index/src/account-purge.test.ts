@@ -103,6 +103,24 @@ function arrange() {
     `INSERT INTO placement_defaults (person_id, default_key, folder_id, updated_at) VALUES (?, 'k', 'f-bea', 1)`,
     BEA,
   );
+  // Home's pins (Ada's on Bea's item, Bea's on Ada's and her own) and layouts.
+  for (const [person, item] of [
+    [ADA, 'bea-1'],
+    [BEA, 'ada-1'],
+    [BEA, 'bea-1'],
+  ]) {
+    run(
+      'INSERT INTO pins (person_id, item_id, position, pinned_at) VALUES (?, ?, 0, 1)',
+      person!,
+      item!,
+    );
+  }
+  for (const person of [ADA, BEA]) {
+    run(
+      `INSERT INTO home_layouts (person_id, layout, updated_at) VALUES (?, '{"main":[],"side":[]}', 1)`,
+      person,
+    );
+  }
   // The guests each signed in from (Work Tracker 678).
   run(
     `INSERT INTO person_aliases (guest_id, person_id, merged_at) VALUES ('guest_ada', ?, 1)`,
@@ -159,6 +177,8 @@ function mentionsOfAda(): number {
     count('SELECT COUNT(*) AS n FROM opens WHERE person_id = ?', ADA) +
     count('SELECT COUNT(*) AS n FROM shared_with WHERE person_id = ?', ADA) +
     count('SELECT COUNT(*) AS n FROM placement_defaults WHERE person_id = ?', ADA) +
+    count('SELECT COUNT(*) AS n FROM pins WHERE person_id = ?', ADA) +
+    count('SELECT COUNT(*) AS n FROM home_layouts WHERE person_id = ?', ADA) +
     count('SELECT COUNT(*) AS n FROM collab_thread_people WHERE person_id = ?', ADA) +
     count('SELECT COUNT(*) AS n FROM person_aliases WHERE person_id = ?', ADA) +
     count(
@@ -280,6 +300,11 @@ describe('POST /internal/purge-person', () => {
     // Bea's own things are untouched.
     expect(count('SELECT COUNT(*) AS n FROM opens WHERE person_id = ?', BEA)).toBe(1);
     expect(count('SELECT COUNT(*) AS n FROM placement_defaults WHERE person_id = ?', BEA)).toBe(1);
+    // Bea's pin on Ada's item went with the item; her own stays, with her layout.
+    expect(rows('SELECT item_id FROM pins WHERE person_id = ?', BEA)).toEqual([
+      { item_id: 'bea-1' },
+    ]);
+    expect(count('SELECT COUNT(*) AS n FROM home_layouts WHERE person_id = ?', BEA)).toBe(1);
     expect(count('SELECT COUNT(*) AS n FROM person_aliases WHERE person_id = ?', BEA)).toBe(1);
     expect(count('SELECT COUNT(*) AS n FROM collab_thread_people WHERE person_id = ?', BEA)).toBe(
       1,
@@ -300,6 +325,24 @@ describe('POST /internal/purge-person', () => {
     expect(count('SELECT COUNT(*) AS n FROM use_days WHERE person_id = ?', ADA)).toBe(0);
     expect(rows('SELECT person_id, item_id FROM use_days')).toEqual([
       { person_id: BEA, item_id: 'bea-used' },
+    ]);
+  });
+
+  it("drops the Notify notices in the person's Inbox, on others' items too, and leaves everyone else's", async () => {
+    addItem('bea-plan', BEA);
+    const notice = (id: string, person: string) =>
+      run(
+        `INSERT INTO automation_notices (id, person_id, app, item_id, rule, text, at)
+         VALUES (?, ?, 'liveplanner', 'bea-plan', 'Rule', 'Card moved', 1)`,
+        id,
+        person,
+      );
+    notice('n1', ADA);
+    notice('n2', BEA);
+    expect((await purge({ personId: ADA, teamIds: [] })).status).toBe(200);
+    await settle();
+    expect(rows('SELECT id, person_id FROM automation_notices')).toEqual([
+      { id: 'n2', person_id: BEA },
     ]);
   });
 

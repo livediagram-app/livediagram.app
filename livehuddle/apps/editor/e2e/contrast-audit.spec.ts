@@ -7,7 +7,14 @@ import {
   seedDocument,
   shareLink,
 } from './audit-screens';
-import { dismissQuickTour, expect, expectNoPageErrors, test, mintGuest } from './fixtures';
+import {
+  dismissQuickTour,
+  expect,
+  expectNoPageErrors,
+  test,
+  mintGuest,
+  pressPiece,
+} from './fixtures';
 
 // Contrast audit, dark mode (docs/specs/003-system-architecture/e2e-smoke.md; the palette it guards is
 // docs/specs/004-interface-design/color-scheme.md, Dark palette (Steel)). Every visible text node on each
@@ -53,10 +60,8 @@ test.describe('Contrast audit, dark mode', () => {
     await expect(page.getByRole('img', { name: /Spinner/ }).first()).toBeVisible();
     expectAA(await auditContrast(page), 'editor with its default panels');
 
-    await page
-      .getByRole('img', { name: /Spinner/ })
-      .first()
-      .click();
+    // At the middle of its box on the floor, where the scene hands the press to its model (fixtures pressPiece).
+    await pressPiece(page.getByRole('img', { name: /Spinner/ }).first());
     expectAA(await auditContrast(page), 'editor, a shape selected');
     await page.keyboard.press('Escape');
 

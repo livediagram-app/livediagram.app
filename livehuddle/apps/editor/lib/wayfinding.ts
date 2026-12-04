@@ -238,7 +238,7 @@ export function spacePlaces(tabs: readonly WayTab[]): { tab: WayTab; places: Spa
 }
 
 /** The place whose call a point is in (docs/specs/009-elements/directory.md "The list"): a stage's top first. */
-export function placeAt(
+function placeAt(
   at: WayPoint,
   zones: ReturnType<typeof roomZones>,
   stages: ReturnType<typeof callStages>,
@@ -256,7 +256,7 @@ export function placeFinder(elements: readonly Element[]): (at: WayPoint) => str
 
 // --- The Elevator --------------------------------------------------------------------------------------------
 
-export type SpaceFloor = {
+type SpaceFloor = {
   tabId: string;
   name: string;
   /** The floor's Elevators in reading order, each with where you step out of it. */
@@ -320,7 +320,7 @@ function middleOf(elements: readonly Element[]): WayPoint {
  * A floor's Elevators in reading order, each named (elevator.md "Names"): its label, else "Elevator n" by position
  * among the unnamed on that floor.
  */
-export function floorElevators(
+function floorElevators(
   elements: readonly Element[],
 ): { id: string; name: string; exit: WayPoint }[] {
   let unnamed = 0;
@@ -365,6 +365,16 @@ function spaceFloor(tab: WayTab): SpaceFloor {
 
 /** One board of a Signpost: the place it names and the way its arrow points. */
 export type SignpostBoard = { place: SpacePlace; dir: 'left' | 'right' };
+
+/** A board's name fits about this many characters at its size (flat and in Real 3D); a longer one is cut. */
+const SIGNPOST_NAME_MAX = 13;
+
+/** A place's name as a Signpost's board shows it (team-pieces.md "Signpost"): a long one cut with an ellipsis. */
+export function signpostBoardName(name: string): string {
+  return name.length > SIGNPOST_NAME_MAX
+    ? `${name.slice(0, SIGNPOST_NAME_MAX - 1).trimEnd()}…`
+    : name;
+}
 
 /** Where a Signpost stands: the foot of its post, the middle of its blocking footprint (office-geometry). */
 export function signpostFoot(el: WayBox): WayPoint {
@@ -449,7 +459,7 @@ export type StairsFlight = {
   loading: boolean;
 };
 
-export type StairsFloors = {
+type StairsFloors = {
   /** This floor's number and name; null when the active tab is not among the tabs. */
   here: { number: number; name: string } | null;
   count: number;

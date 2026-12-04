@@ -45,7 +45,9 @@ describe('SettingsRowShell', () => {
 });
 
 const PARTS = ['Centre Lines', 'Diagonals', 'Safe Area'];
-const group = (onChange = vi.fn()): SettingsToggleGroupRow => ({
+const group = (
+  onChange = vi.fn<(label: string, next: boolean) => void>(),
+): SettingsToggleGroupRow => ({
   kind: 'toggleGroup',
   key: 'guideParts',
   label: 'Guides Shown',

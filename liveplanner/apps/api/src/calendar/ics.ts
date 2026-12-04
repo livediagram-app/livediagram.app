@@ -20,7 +20,7 @@ export type FeedEvent = {
 export type FeedCalendar = { name: string; events: readonly FeedEvent[] };
 
 // The most octets a content line holds before it folds (RFC 5545 3.1).
-export const ICS_LINE_OCTETS = 75;
+const ICS_LINE_OCTETS = 75;
 
 const CRLF = '\r\n';
 

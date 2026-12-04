@@ -20,6 +20,8 @@ import { isSafeFollowUrl } from '@liveworkspace/workbench/lib/url-safety';
 import { track } from '@/lib/telemetry';
 import {
   withLiveEmbedChoice,
+  withLiveTab,
+  type LiveTab,
   type LiveEmbedChoice,
 } from '@liveworkspace/workbench/components/live-embed/choose-live-embed';
 
@@ -145,6 +147,17 @@ export function useElementLinks(deps: ElementLinksDeps) {
     );
   };
 
+  // A live embed's kept tab, from its tab chip (liveworkspace/docs/specs/004-index/live-embeds.md "Choosing a tab"): one
+  // element by id, history-committed; null is the whole file.
+  const applyLiveTab = (elementId: string, tab: LiveTab | null, fixed: boolean) => {
+    commit((els) =>
+      els.map((el) =>
+        el.id === elementId && el.type === 'video' ? withLiveTab(el, tab, fixed) : el,
+      ),
+    );
+    track('Element', 'Changed', 'LiveEmbedTab');
+  };
+
   const followLink = (link: ElementLink) => {
     // A screen link is followed in Prototype mode, never in the editor
     // (docs/specs/007-editor/wireframe-pages.md "Clickable prototypes").
@@ -184,6 +197,7 @@ export function useElementLinks(deps: ElementLinksDeps) {
     openLinkPicker,
     applyElementLink,
     applyLiveEmbed,
+    applyLiveTab,
     linkElementToScreen,
     followLink,
   };

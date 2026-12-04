@@ -253,7 +253,7 @@ const bumpTopic = (env: Env, topicId: string, now: number) =>
     'UPDATE forum_posts SET activity_at = ?2 WHERE id = ?1 AND activity_at < ?2',
   ).bind(topicId, now);
 
-export type NewForumPost = {
+type NewForumPost = {
   topicId: string | null;
   category: string;
   app: string | null;

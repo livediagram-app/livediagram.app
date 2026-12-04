@@ -35,12 +35,12 @@ const MODE_EVENT: Record<EditorMode, string> = {
 
 /** Reports a switch into `next`, before it applies (docs/specs/007-editor/editor-modes.md
  *  "Telemetry"): the switch, Shift+D and the tab menu's Mode all send it. */
-export function trackModeSwitch(next: EditorMode): void {
+function trackModeSwitch(next: EditorMode): void {
   track('Editor', 'Changed', MODE_EVENT[next]);
 }
 
 /** The tab switched as one edit: `alsoChange` first, then the mode and what it brings. */
-export function switchedTab(tab: Tab, next: EditorMode, alsoChange?: (tab: Tab) => Tab): Tab {
+function switchedTab(tab: Tab, next: EditorMode, alsoChange?: (tab: Tab) => Tab): Tab {
   return withEditorModeSwitched(alsoChange ? alsoChange(tab) : tab, next).tab;
 }
 

@@ -49,6 +49,8 @@ type ChangesetWrite = {
   tokenId: string | null;
   // The token's name, for a rule's Who Did It (docs/specs/013-workspace/automations.md "Agent Made Changes").
   tokenName?: string | null;
+  // The agent's name, kept on the record so a list credits "Claude for Ana" (CS49); null for a person.
+  agentName?: string | null;
   summary: string | null;
   baseRev: number | null;
   rebasedOver: number;
@@ -122,6 +124,7 @@ export async function writeChangeset(env: DocumentEnv, w: ChangesetWrite): Promi
     createdTab: creates,
     revertOf: w.revertOf,
     createdAt: now,
+    agentName: w.tokenId ? (w.agentName ?? null) : null,
   };
   let parts = partsFor(record.id);
   if (Object.values(parts).some((p) => byteLength(p) > CHANGESET_PART_MAX_BYTES)) {
@@ -193,7 +196,7 @@ export async function writeChangeset(env: DocumentEnv, w: ChangesetWrite): Promi
 
 // The Tab Style fields of a tab (docs/specs/011-theme/canvas-and-theme-dialog.md): what a `style` changeset changes
 // besides elements, and what the editors must hear of it. Only a style changes them on an existing tab.
-export const TAB_STYLE_FIELDS = [
+const TAB_STYLE_FIELDS = [
   'theme',
   'backgroundColor',
   'backgroundPattern',

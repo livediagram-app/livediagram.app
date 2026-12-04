@@ -56,7 +56,7 @@ export function descriptionOf(text: string, dropped: readonly DroppedAttachment[
 }
 
 // The teal a sender's person is drawn in.
-export const EMAIL_PERSON_COLOR = '#0f766e';
+const EMAIL_PERSON_COLOR = '#0f766e';
 const PERSON_NAME_MAX = 80;
 
 /** The person an email card names as its maker: the sender's address, by a short hash of it. */
@@ -66,7 +66,7 @@ export const emailPerson = (sender: string, hash: string): ItemPerson => ({
   color: EMAIL_PERSON_COLOR,
 });
 
-export type EmailCardInput = {
+type EmailCardInput = {
   subject: string;
   text: string;
   sender: string;

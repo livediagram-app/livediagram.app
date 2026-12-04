@@ -20,7 +20,7 @@ export const HERO_VERB_HOLD_MS = 2600;
 const DELETE_MS = 55;
 const TYPE_MS = 95;
 
-export type HeroFlagPlace = 'above' | 'below' | 'none';
+type HeroFlagPlace = 'above' | 'below' | 'none';
 
 // Where the co-author's name flag can ride without covering another word of the headline: below the caret while
 // the verb is on the last line (nothing of the headline under it), above it while the verb is on the first, and

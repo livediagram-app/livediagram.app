@@ -6,7 +6,7 @@
 import { posix } from 'node:path';
 import { fileSlug, idSlug, PULL_FILE_SUFFIX } from '../sync/pull-file';
 
-export type FolderNode = { id: string; name: string; parentId: string | null };
+type FolderNode = { id: string; name: string; parentId: string | null };
 
 // The slugged names of the folders from the covered folder (exclusive) down to `folderId` (inclusive); empty in the
 // covered folder itself, or when `folderId` is not below it.

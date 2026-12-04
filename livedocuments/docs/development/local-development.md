@@ -93,7 +93,7 @@ every product's):
 | `corepack pnpm --filter @livedocuments/editor perf:canvas`                 | The canvas performance probe ([Canvas performance](../specs/008-canvas/canvas-performance.md)): builds the 1,000-element reference board, traces every gesture at 4x CPU and writes the budget table to `apps/editor/test-results/perf/`. Needs a fresh `next build`; set `E2E_EDITOR_PORT` / `E2E_API_PORT` / `E2E_BASE_URL` to run beside a `corepack pnpm dev`. Reports, never fails on a miss. |
 | `corepack pnpm --filter @livedocuments/editor test:e2e`                    | Playwright end-to-end suite ([End-to-end tests](../specs/003-system-architecture/e2e-smoke.md)); reuses a running `corepack pnpm dev` or boots its own stack.                                                                                                                                                                                                                                      |
 | `corepack pnpm --filter @livedocuments/editor test:e2e:signed-in`          | The signed-in specs (`apps/editor/e2e/signed-in/`) against `.next/out-signed-in/`; run `corepack pnpm --filter @livedocuments/editor build:signed-in` first. Boots its own stack on `:3315` / `:8315` / `:3316`.                                                                                                                                                                                   |
-| `corepack pnpm --filter @livedocuments/cli build`                          | Bundle the CLI into `apps/cli/dist/livedocuments.mjs` (see [Running the CLI from source](#running-the-cli-from-source-optional)).                                                                                                                                                                                                                                                                  |
+| `corepack pnpm --filter @liveworkspace/cli build`                          | Bundle the one CLI, every app's commands, into `../liveworkspace/apps/cli/dist` (`livedocuments.mjs` among them; see [Running the CLI from source](#running-the-cli-from-source-optional)).                                                                                                                                                                                                        |
 | `corepack pnpm format`                                                     | Prettier write across livedocuments.                                                                                                                                                                                                                                                                                                                                                               |
 | `corepack pnpm format:check`                                               | Prettier check (this is what CI runs).                                                                                                                                                                                                                                                                                                                                                             |
 | `corepack pnpm staging:check`                                              | Dry-run the `[env.staging]` wrangler configs and print the resolved bindings (CI runs it).                                                                                                                                                                                                                                                                                                         |
@@ -122,17 +122,18 @@ The Explorer, sharing and access are liveworkspace's index ([One Explorer](../..
 ## Running the CLI from source (optional)
 
 The [CLI](../specs/015-api/cli.md) acts only with an API token, so it needs a host with sign-in: enable sign-in as
-above, sign in, and create a token on your local liveworkspace site (Settings › API Tokens links there). Then build the bundle and point it at the local api:
+above, sign in, and create a token on your local liveworkspace site (Settings › API Tokens links there). Then build the bundle (the one
+`liveworkspace` package, [One CLI](../../../liveworkspace/docs/specs/023-cli/cli.md)) and point it at the local api:
 
 ```bash
-corepack pnpm --filter @livedocuments/cli build
+corepack pnpm --filter @liveworkspace/cli build
 export LIVEDOCUMENTS_HOST=http://localhost:8987 LIVEDOCUMENTS_TOKEN=lwt_...
-apps/cli/dist/livedocuments.mjs document ls
+node ../liveworkspace/apps/cli/dist/livedocuments.mjs document ls
 ```
 
-`LIVEDOCUMENTS_DEBUG=1` prints each decision and request as a `[cli]` line on stderr. The CLI keeps its files under
-`$XDG_CONFIG_HOME/livedocuments` and `$XDG_CACHE_HOME/livedocuments` (`~/.config` and `~/.cache` by default); point
-both at a scratch directory to keep a test run apart from your own sign-in.
+`LIVEWORKSPACE_DEBUG=1` (or `LIVEDOCUMENTS_DEBUG=1`) prints each decision and request as a `[cli]` line on stderr. The
+CLI keeps its files under `$XDG_CONFIG_HOME/liveworkspace`, shared by every app, and
+`$XDG_CACHE_HOME/liveworkspace/livedocuments` (`~/.config` and `~/.cache` by default); point both at a scratch directory to keep a test run apart from your own sign-in.
 
 ## Running tests
 

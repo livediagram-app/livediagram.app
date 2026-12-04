@@ -1,5 +1,12 @@
 import type { Locator, Page } from '@playwright/test';
-import { expect, test, expectNoPageErrors, openStartBlank, paletteTile } from './fixtures';
+import {
+  expect,
+  expectNoPageErrors,
+  openStartBlank,
+  paletteTile,
+  pressPiece,
+  test,
+} from './fixtures';
 
 // The runtime motion guard (docs/specs/004-interface-design/motion.md "Enforcement").
 //
@@ -88,9 +95,9 @@ async function toggle(page: Page, name: string): Promise<void> {
 }
 
 async function tourTheChrome(page: Page): Promise<void> {
-  await (await paletteTile(page, 'Add Sticky Note')).click();
+  await (await paletteTile(page, 'Add Chair')).click();
   await page.locator('[data-canvas-a11y-root]').click({ position: { x: 520, y: 360 } });
-  const square = page.getByRole('img', { name: 'Sticky note', exact: true });
+  const square = page.getByRole('img', { name: 'Chair', exact: true });
   await expect(square).toHaveCount(1);
   await page.waitForTimeout(400);
 
@@ -108,7 +115,7 @@ async function tourTheChrome(page: Page): Promise<void> {
   await page.keyboard.press('Escape');
   await page.waitForTimeout(300);
   await openAndClose(page, () => page.getByRole('button', { name: 'Tab menu' }).click());
-  await openAndClose(page, () => square.click({ button: 'right' }));
+  await openAndClose(page, () => pressPiece(square, { button: 'right' }));
   await openAndClose(
     page,
     () => page.getByRole('button', { name: 'Application settings' }).click(),
@@ -157,14 +164,6 @@ test.describe('Motion budget', () => {
     pageErrors,
   }) => {
     await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'no-preference' });
-    // The flat walk this morph is measured on: the 3D view off (docs/specs/008-canvas/3d-view.md, DEFAULTS D141).
-    await page.addInitScript(() => {
-      try {
-        localStorage.setItem('livehuddle:v2:space-3d', '0');
-      } catch {
-        // No storage on this document: nothing to set.
-      }
-    });
     await startBlank(page);
     const start = page.getByRole('region', { name: /^Start a Space$/ });
     if (await start.isVisible()) {
@@ -173,7 +172,7 @@ test.describe('Motion budget', () => {
     }
     const toggle = page.getByRole('group', { name: 'Edit or Walk' });
     for (const side of ['Walk', 'Edit'] as const) {
-      const frames = await page.evaluate(async (name) => {
+      const { ran, frames } = await page.evaluate(async (name) => {
         const shown = () =>
           [...document.querySelectorAll<HTMLElement>('[data-toolbar-palette]')].find(
             (r) => r.getClientRects().length > 0,
@@ -181,6 +180,18 @@ test.describe('Motion budget', () => {
         const button = [...shown().querySelectorAll<HTMLElement>('[data-edit-walk]')].find(
           (b) => b.getAttribute('aria-label') === name,
         )!;
+        // Whether the bar came and went, heard as it happens: a loaded runner can hold every timer back behind its
+        // rendering for the whole morph, so a sample alone may never see it.
+        const bars = { added: false, removed: false };
+        const heard = new MutationObserver((records) => {
+          for (const r of records) {
+            const is = (n: Node) =>
+              n instanceof HTMLElement && n.hasAttribute('data-strip-morph-surface');
+            if ([...r.addedNodes].some(is)) bars.added = true;
+            if ([...r.removedNodes].some(is)) bars.removed = true;
+          }
+        });
+        heard.observe(document.body, { childList: true, subtree: true });
         button.click();
         const out: {
           budget: number[];
@@ -191,47 +202,55 @@ test.describe('Motion budget', () => {
         }[] = [];
         const t0 = performance.now();
         await new Promise<void>((done) => {
-          const step = () =>
-            setTimeout(() => {
-              const root = shown();
-              const card = root.querySelector<HTMLElement>('[data-tour-id="palette"]')!;
-              const bar = root.querySelector<HTMLElement>('[data-strip-morph-surface]');
-              const tog = card.querySelector<HTMLElement>(':scope > [data-edit-walk-toggle]')!;
-              const box = (bar ?? card).getBoundingClientRect();
-              out.push({
-                // Ambient loops (a talking bar) are not chrome motion: finite ones only.
-                budget: root
-                  .getAnimations({ subtree: true })
-                  .map((a) => {
-                    const t = a.effect!.getComputedTiming();
-                    return Number(t.delay ?? 0) + Number(t.activeDuration ?? 0);
-                  })
-                  .filter(Number.isFinite),
-                edge: tog.getBoundingClientRect().left - box.left,
-                width: box.width,
-                surface: bar !== null,
-                // Held unseen, behind a still copy of the outgoing strip, while its place settles
-                // (strip-morph-dom.ts playStripMorph): not yet on screen.
-                held: card.style.opacity === '0',
-              });
-              // Sample until the bar has come and gone. The morph starts only once the incoming strip has
-              // rendered, which a loaded CI runner can hold back 200 ms, so a fixed window from the click caught
-              // its end too early (#1392). The 2 s cap still fails a morph that never ends.
-              const seen = out.some((f) => f.surface);
-              if (performance.now() - t0 < 2000 && (!seen || bar !== null))
-                requestAnimationFrame(step);
-              else done();
-            }, 0);
+          // Each sample runs in a frame callback, after that frame's animations have stepped. A timer after each
+          // frame (as this was) starves on a loaded runner, where Chromium runs frame after frame before any timer:
+          // the whole morph could come and go before the first sample (seen locally under CPU throttling, on main).
+          const step = () => {
+            const root = shown();
+            const card = root.querySelector<HTMLElement>('[data-tour-id="palette"]')!;
+            const bar = root.querySelector<HTMLElement>('[data-strip-morph-surface]');
+            const tog = card.querySelector<HTMLElement>(':scope > [data-edit-walk-toggle]')!;
+            const box = (bar ?? card).getBoundingClientRect();
+            out.push({
+              // Ambient loops (a talking bar) are not chrome motion: finite ones only.
+              budget: root
+                .getAnimations({ subtree: true })
+                .map((a) => {
+                  const t = a.effect!.getComputedTiming();
+                  return Number(t.delay ?? 0) + Number(t.activeDuration ?? 0);
+                })
+                .filter(Number.isFinite),
+              edge: tog.getBoundingClientRect().left - box.left,
+              width: box.width,
+              surface: bar !== null,
+              // Held unseen, behind a still copy of the outgoing strip, while its place settles
+              // (strip-morph-dom.ts playStripMorph): not yet on screen.
+              held: card.style.opacity === '0',
+            });
+            // Sample until the bar has come and gone. The morph starts only once the incoming strip has
+            // rendered, which a loaded CI runner can hold back, so a fixed window from the click caught
+            // its end too early (#1392). The 4 s cap still fails a morph that never ends.
+            const gone = (bars.added || out.some((f) => f.surface)) && bar === null;
+            if (performance.now() - t0 < 4000 && !gone) requestAnimationFrame(step);
+            else done();
+          };
           requestAnimationFrame(step);
         });
-        return out.filter((f) => !f.held);
+        heard.disconnect();
+        // A frame callback can run before the incoming strip is held (its ResizeObserver comes after the frame's
+        // callbacks): the frames that count start at the hold, or at the bar.
+        const first = out.findIndex((f) => f.held || f.surface);
+        return {
+          ran: bars.added,
+          frames: first < 0 ? out.slice(-1) : out.slice(first).filter((f) => !f.held),
+        };
       }, side);
       await expect(toggle.getByRole('button', { name: side, exact: true })).toHaveAttribute(
         'aria-pressed',
         'true',
       );
       // The morph ran, and ended.
-      expect(frames.some((f) => f.surface)).toBe(true);
+      expect(ran).toBe(true);
       expect(frames.at(-1)!.surface).toBe(false);
       const slow = frames.flatMap((f) => f.budget).filter((ms) => ms > CEILING_MS);
       expect(slow, `strip motion past ${CEILING_MS}ms`).toEqual([]);

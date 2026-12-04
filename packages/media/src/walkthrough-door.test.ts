@@ -53,6 +53,15 @@ beforeEach(() => {
       ok: true,
       value: { walkthroughs: [{ walkthrough: { ...W, item: 'other' }, owner: 'me' }] },
     })),
+    listOnItems: vi.fn(async (items: readonly string[]) => ({
+      ok: true,
+      value: {
+        walkthroughs: items.map((item, i) => ({
+          walkthrough: { ...W, id: `w-${item}`, item, createdAt: i },
+          owner: i % 2 ? 'them' : 'me',
+        })),
+      },
+    })),
     start: vi.fn(async () => ({ ok: true, value: { walkthrough: { ...W, ready: false } } })),
     upload: vi.fn(async () => ({ ok: true, value: { walkthrough: W } })),
     read: vi.fn(async () => ({
@@ -104,6 +113,64 @@ const door = (
 const body = async (res: Response) => (await res.json()) as Record<string, unknown>;
 
 describe('listing', () => {
+  describe("a space's page", () => {
+    const space = (q: string, over: Partial<WalkthroughDoorInput> = {}) =>
+      door({
+        itemId: null,
+        request: new Request(`https://app.test/api/walkthroughs?space=${q}`),
+        spaceItems: async () => [
+          { id: 'a', name: 'Alpha' },
+          { id: 'b', name: 'Beta' },
+        ],
+        ...over,
+      });
+
+    it('lists the walkthroughs on its items, newest first, each with its item and name', async () => {
+      const res = await space('team_1');
+      expect(res.status).toBe(200);
+      const { walkthroughs } = (await res.json()) as {
+        walkthroughs: {
+          id: string;
+          item: string;
+          itemName: string;
+          mine: boolean;
+          canDelete: boolean;
+        }[];
+      };
+      expect(walkthroughs.map((w) => [w.id, w.itemName, w.mine, w.canDelete])).toEqual([
+        ['w-b', 'Beta', false, false],
+        ['w-a', 'Alpha', true, true],
+      ]);
+    });
+
+    it('asks the service 500 ids at a time and keeps the newest 200', async () => {
+      const many = Array.from({ length: 1000 }, (_, i) => ({ id: `i${i}`, name: `N${i}` }));
+      const res = await space('personal', { spaceItems: async () => many });
+      expect(calls.listOnItems).toHaveBeenCalledTimes(2);
+      expect(calls.listOnItems.mock.calls.map(([ids]) => (ids as string[]).length)).toEqual([
+        500, 500,
+      ]);
+      const { walkthroughs } = (await res.json()) as { walkthroughs: unknown[] };
+      expect(walkthroughs).toHaveLength(200);
+    });
+
+    it("answers the app's refusal for a team the caller is not in, and refuses anyone but a person", async () => {
+      const outsider = await space('team_2', {
+        spaceItems: async () => json({ error: 'not_found' }, { status: 404 }),
+      });
+      expect(outsider.status).toBe(404);
+      expect((await space('team_1', { person: false })).status).toBe(403);
+      expect((await space('team_1', { owner: null })).status).toBe(403);
+      expect((await space('bad space!')).status).toBe(403);
+      expect(calls.listOnItems).not.toHaveBeenCalled();
+    });
+
+    it("passes on the service's refusal", async () => {
+      calls.listOnItems.mockResolvedValueOnce({ ok: false, status: 500, body: {} });
+      expect((await space('team_1')).status).toBe(503);
+    });
+  });
+
   it("lists a person's own across the app, with each one's item, reading no grant", async () => {
     const access = vi.fn();
     const mine = (over: Partial<WalkthroughDoorInput> = {}) =>

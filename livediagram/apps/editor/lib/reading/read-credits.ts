@@ -9,7 +9,7 @@ import type { ItemHead } from '@liveworkspace/subscription';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
 /** The diagram open now, and the share code it was opened through. */
-export type ReadTarget = { documentId: string | null; shareCode: string | null };
+type ReadTarget = { documentId: string | null; shareCode: string | null };
 
 export type ReadCreditsState = {
   /** Who pays (`p:<accountId>` or `t:<teamId>`); null until the api has said the read is counted. */
@@ -25,7 +25,7 @@ export type ReadCreditsState = {
 /** The read under way: its id, the photo's notes (0 before a photo is found), whether it is expected to spend AI
  *  credits (read-charged.ts), whether the person chose to read it on this device, and its pass once the api gave
  *  one. */
-export type ReadRun = {
+type ReadRun = {
   id: string;
   notes: number;
   charged: boolean;

@@ -60,7 +60,7 @@ export class Clock {
   }
 }
 
-export class FakeAlarm implements Scheduler {
+class FakeAlarm implements Scheduler {
   at: number | null = null;
   async getAlarm() {
     return this.at;
@@ -76,7 +76,7 @@ export class FakeAlarm implements Scheduler {
 type IndexItem = MirrorItem & { trashedAt: number | null };
 
 /** The index as one person's own work: items, folders and the Trash, with the index's rules for each write. */
-export class FakeIndex implements IndexApi {
+class FakeIndex implements IndexApi {
   items = new Map<string, IndexItem>();
   folders = new Map<string, MirrorFolder>();
   mirrored = new Set<string>();
@@ -286,7 +286,7 @@ export const envelopeOf = (item: { app: AppName; name: string }, version: number
   });
 
 /** Each app's doors over the fake index: the file is the item's envelope at its updatedAt. */
-export class FakeDoors implements AppDoors {
+class FakeDoors implements AppDoors {
   exports: string[] = [];
   imports: { app: AppName; owner: string; name: string; file: string }[] = [];
   missing = new Set<string>();

@@ -5,11 +5,12 @@
 // first), Escape clears the text before it closes the dialog. Matches come from the loaded geometry
 // only, so nothing is fetched as you type.
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useState, type KeyboardEvent } from 'react';
 import { TextInput } from '@livedocuments/ui';
 import type { MapGeometry } from '@livedocuments/document';
 
-export type MapSearchRow = {
+type MapSearchRow = {
   id: string;
   label: string;
   detail?: string;
@@ -79,6 +80,7 @@ export function MapSearchField({
     setWalk(0);
   };
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (isComposingKey(e)) return;
     if (e.key === 'ArrowDown' && rows.length) {
       e.preventDefault();
       setWalk((w) => (w + 1) % rows.length);

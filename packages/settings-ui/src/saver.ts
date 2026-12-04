@@ -35,7 +35,7 @@ export interface ScopesSaver {
   changeShared: (key: string, value: StoredValue) => void;
 }
 
-export interface ScopesSaverOptions {
+interface ScopesSaverOptions {
   store: SettingsStore;
   initial: PanelScopes;
   // Counts an app's row as that app's own Settings counts it, before the write as there.

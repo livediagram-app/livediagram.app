@@ -9,10 +9,10 @@
 // Durable Object expects per docs/specs/015-api/api.md; faster sends would just be
 // dropped on the wire.
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useEffectEvent, useRef } from 'react';
 import type { RoomOutgoing } from '@liveplanner/api-schema';
 
-export const BROADCAST_THROTTLE_MS = 33;
+const BROADCAST_THROTTLE_MS = 33;
 
 // Minimal shape of the room-handle the realtime effect stashes in a
 // ref. We only need `send` here; the rest of the connectRoom API
@@ -116,6 +116,18 @@ export function useEditorBroadcast(deps: EditorBroadcastDeps): EditorBroadcastAp
     }
     send(pos);
   };
+
+  // Put away (another browser tab, the window minimised), the page retracts our cursor once: no pointer event says
+  // the pointer left, so peers kept it parked where it last was for as long as we were gone. Our next move on the
+  // canvas brings it back.
+  const retractCursor = useEffectEvent(() => broadcastCursor(null));
+  useEffect(() => {
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') retractCursor();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => document.removeEventListener('visibilitychange', onVisibility);
+  }, []);
 
   return { broadcastCursor };
 }

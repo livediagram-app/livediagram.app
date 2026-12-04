@@ -9,7 +9,7 @@ export type Point = { x: number; y: number };
 export type Box = { left: number; top: number; right: number; bottom: number };
 
 /** At this many other people on the tab, or more, no arrows show ("fewer than 10"). */
-export const PEOPLE_ARROWS_MAX_OTHERS = 10;
+const PEOPLE_ARROWS_MAX_OTHERS = 10;
 /** The arrow's square, screen px. */
 export const ARROW_SIZE = 38;
 /** Between the canvas's edge and the arrow. */
@@ -19,7 +19,7 @@ export const OBSTACLE_GAP = 6;
 /** How far inside the clear canvas a person has to be to count as in view, so the arrow never flickers. */
 export const SEEN_INSET = 24;
 /** Beyond this many screen px past the edge, an arrow is at its lightest. */
-export const FAR_PX = 1600;
+const FAR_PX = 1600;
 
 /** Whether arrows show at all for this many other humans on the tab: 1 to 9. */
 export function peopleArrowsOn(othersOnTab: number): boolean {
@@ -234,7 +234,7 @@ export function nearestClear(t: number, spans: readonly Interval[], total: numbe
   return best;
 }
 
-export type ArrowSlot = { x: number; y: number; angle: number };
+type ArrowSlot = { x: number; y: number; angle: number };
 
 /**
  * Where a person's arrow sits and which way it points: on the rail where the line from the centre to them crosses it,
@@ -295,7 +295,7 @@ export function arrowSlots(
 }
 
 /** How far a point lies beyond the area's edge, screen px (0 inside). */
-export function distanceOutside(p: Point, area: Box): number {
+function distanceOutside(p: Point, area: Box): number {
   const dx = Math.max(area.left - p.x, 0, p.x - area.right);
   const dy = Math.max(area.top - p.y, 0, p.y - area.bottom);
   return Math.hypot(dx, dy);

@@ -6,7 +6,7 @@
 import type { CallsMode } from '@livehuddle/api-schema';
 import { CALLS_MODE_CACHE_MS } from './calls-mode';
 
-export type CallsModeWatchDeps = {
+type CallsModeWatchDeps = {
   // The switch (callsMode), which never throws.
   read: () => Promise<CallsMode>;
   // Every socket in the room hears the new mode.

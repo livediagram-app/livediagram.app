@@ -69,7 +69,7 @@ const BY_PREFIX: readonly (readonly [prefix: string, icon: string])[] = [
   ['docker_', 'docker'],
 ];
 
-export const TERRAFORM_DEFAULT_ICON = 'terraform';
+const TERRAFORM_DEFAULT_ICON = 'terraform';
 
 export function terraformIcon(type: string): string {
   let best: string | undefined;

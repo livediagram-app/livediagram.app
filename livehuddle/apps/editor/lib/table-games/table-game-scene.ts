@@ -6,20 +6,22 @@
 // Held outside React, like the reception bell's store: a piece's session reads it at event time.
 
 import { useCallback, useRef, useSyncExternalStore } from 'react';
-import type { GameEventOp, GameInputOp } from '@livehuddle/api-schema';
+import type { BoardInkOp, GameEventOp, GameInputOp } from '@livehuddle/api-schema';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 import { gameSeats, sameGameSeats, type GameSeatSource, type GameSeats } from './game-seats';
 
 /** A game op as a piece sends it: the editor stamps the tab. */
 export type GameSignal = Omit<GameInputOp, 'tabId'> | Omit<GameEventOp, 'tabId'>;
+/** What the scene's door to the room takes: a game op, or a Whiteboard's live ink (docs/specs/009-elements/whiteboard.md). */
+export type SceneSignal = GameSignal | Omit<BoardInkOp, 'tabId'>;
 
-export type TableGameScene = {
+type TableGameScene = {
   tabId: string;
   selfId: string;
   /** This screen's own person first, then every peer on the tab. */
   sources: readonly GameSeatSource[];
   /** The room, or null with none (a Space kept Offline, or not yet connected). */
-  send: ((op: GameSignal) => void) | null;
+  send: ((op: SceneSignal) => void) | null;
 };
 
 const EMPTY: TableGameScene = { tabId: '', selfId: '', sources: [], send: null };
@@ -39,7 +41,7 @@ export function tableGameScene(): TableGameScene {
 }
 
 /** Send a game op to the room; false with no room to send it to. */
-export function sendGameOp(op: GameSignal): boolean {
+export function sendGameOp(op: SceneSignal): boolean {
   if (!scene.send) return false;
   scene.send(op);
   return true;

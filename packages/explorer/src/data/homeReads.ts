@@ -5,10 +5,11 @@
 //   - New: the items made most recently in the person's spaces (HomeNew);
 //   - the hero's pill: how many items are in every space the person is in, My Work and each team (HomeHero);
 //   - the first run: whether the person can open anything at all (WelcomeProvider);
-//   - Shared With You Recently (HomePane) and the sidebar's Shared With Me count (one page of the same list).
+//   - Home's dashboard: the pins, Live Now, the saved layout and the live calls (`dash`, home/useHomeDash);
+//   - the sidebar's Shared With Me count (one page of Shared With Me).
 //
 // Asked in the same tick (the effects of one commit), the items' questions go to the index as one request
-// (`view=recent&used=…&newest=…&mine=…&any=1`), and the two Shared reads as one page of the larger size, each asker taking
+// (`view=recent&used=…&newest=…&mine=…&any=1&dash=1`), and the two Shared reads as one page of the larger size, each asker taking
 // its own part. Asked alone, each is the one request it always was. A request is cancelled only once every asker
 // has let go of it.
 
@@ -16,18 +17,31 @@ import {
   LIST_LIMIT_MAX,
   NEWEST_MAX,
   type App,
+  type HomeDash,
   type IndexClient,
   type Item,
 } from '@liveworkspace/index-client';
 import type { AppFilter } from '../words';
 
 /** Recent's first page and its Most Used. */
-export type RecentAsk = { limit: number; used: number };
-export type RecentAnswer = { items: Item[]; nextCursor: string | null; mostUsed: Item[] };
-export type MineAnswer = { count: number; more: boolean };
+type RecentAsk = { limit: number; used: number };
+type RecentAnswer = { items: Item[]; nextCursor: string | null; mostUsed: Item[] };
+type MineAnswer = { count: number; more: boolean };
 
-type HomeAsk = { recent?: RecentAsk; mine?: number; any?: true; newest?: number };
-type HomeAnswer = { recent?: RecentAnswer; mine?: MineAnswer; any?: boolean; newest?: Item[] };
+type HomeAsk = {
+  recent?: RecentAsk;
+  mine?: number;
+  any?: true;
+  newest?: number;
+  dash?: boolean;
+};
+type HomeAnswer = {
+  recent?: RecentAnswer;
+  mine?: MineAnswer;
+  any?: boolean;
+  newest?: Item[];
+  dash?: HomeDash;
+};
 
 type SharedPage = Awaited<ReturnType<IndexClient['listShared']>>;
 
@@ -54,7 +68,7 @@ function batcher<A, R>(run: (client: IndexClient, asks: A[], signal: AbortSignal
       const waiter: Waiter<A, R> = { ask, resolve, reject, signal };
       signal?.addEventListener('abort', () => reject(abortError()), { once: true });
       let byKey = open.get(client);
-      if (!byKey) open.set(client, (byKey = new Map()));
+      if (!byKey) open.set(client, (byKey = new Map<string, Batch<A, R>>()));
       const batch = byKey.get(key);
       if (batch) {
         batch.waiters.push(waiter);
@@ -113,6 +127,8 @@ const homeBatch = batcher<HomeAsk & { scope: { app: App; filter: AppFilter } }, 
     const any = asks.some((a) => a.any);
     const newests = asks.flatMap((a) => (a.newest ? [a.newest] : []));
     const newest = newests.length > 0 ? Math.min(Math.max(...newests), NEWEST_MAX) : undefined;
+    // The dashboard rides along when any asker of the tick wants it.
+    const dash = asks.some((a) => a.dash) ? true : undefined;
     // Recent's page carries the others; without it, the smallest page of everything that opens carries them, and
     // itself says whether anything does.
     const res = await client.listItems(
@@ -124,9 +140,10 @@ const homeBatch = batcher<HomeAsk & { scope: { app: App; filter: AppFilter } }, 
             mine,
             any: any || undefined,
             newest,
+            dash,
             ...appOf(app, filter),
           }
-        : { view: 'search', limit: 1, mine, newest, ...appOf(app, filter) },
+        : { view: 'search', limit: 1, mine, newest, dash, ...appOf(app, filter) },
       { signal },
     );
     const answer: HomeAnswer = {};
@@ -139,6 +156,7 @@ const homeBatch = batcher<HomeAsk & { scope: { app: App; filter: AppFilter } }, 
     if (mine !== undefined && res.mine) answer.mine = res.mine;
     if (any) answer.any = recent ? res.any : res.items.length > 0;
     if (newest !== undefined) answer.newest = res.newest ?? [];
+    if (dash !== undefined) answer.dash = res.dash ?? NO_DASH;
     return answer;
   },
 );
@@ -179,6 +197,23 @@ export async function readNewestForHome(
 ): Promise<Item[]> {
   const answer = await askHome(c, app, filter, { newest: limit }, signal);
   return answer.newest!.slice(0, limit);
+}
+
+/** What an index that doesn't answer `dash` gives the dashboard: nothing pinned, nothing live, the default layout. */
+export const NO_DASH: HomeDash = { pins: [], live: [], calls: {}, layout: null };
+
+/**
+ * Home's dashboard (pins, Live Now over the past hour, the saved layout and the live calls), folded with Home's other
+ * reads asked with it, so the dashboard costs no request of its own.
+ */
+export async function readDashForHome(
+  c: IndexClient,
+  app: App,
+  filter: AppFilter,
+  signal?: AbortSignal,
+): Promise<HomeDash> {
+  const answer = await askHome(c, app, filter, { dash: true }, signal);
+  return answer.dash!;
 }
 
 /** The count of every space the person is in (My Work and each team) up to `cap`, for the hero's pill. */

@@ -90,6 +90,24 @@ export const LIVE_TAB_CHECK: FieldCheck = {
   rule: `{ id, name }, the name at most ${LIVE_NAME_MAX} characters`,
 };
 
+// An Embed element's tab is Fixed (live-embeds.md "Names"): only `true`, so an absent flag is the one way to say free.
+export const isLiveTabFixed = (v: unknown): v is true => v === true;
+
+export const LIVE_TAB_FIXED_CHECK: FieldCheck = {
+  field: 'liveTabFixed',
+  valid: isLiveTabFixed,
+  rule: 'true, or absent',
+};
+
+// The Embed element's tab and its Fixed flag (live-embeds.md "Choosing a tab"), for the four Embed File hosts.
+export const LIVE_EMBED_TAB_CHECKS: readonly FieldCheck[] = [LIVE_TAB_CHECK, LIVE_TAB_FIXED_CHECK];
+
+// Every live field of their Embed element: the link, the snapshot, the tab and Fixed.
+export const LIVE_EMBED_ELEMENT_CHECKS: readonly FieldCheck[] = [
+  ...LIVE_EMBED_CHECKS,
+  ...LIVE_EMBED_TAB_CHECKS,
+];
+
 // A Community copy keeps the snapshot and loses the link (live-embeds.md "Snapshots"), so a stranger is told of no
 // other item and nothing can open it.
 export function withoutLiveItem<T extends { liveItem?: unknown }>(el: T): T {

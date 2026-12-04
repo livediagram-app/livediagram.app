@@ -99,7 +99,7 @@ export function useInboxNotices({
   const on = enabled && viewerId !== null && appHasInbox(app);
   const watch = givenWatch ?? inboxWatchFor(client);
   const center = givenCenter ?? pageCenter;
-  const seen = on ? (givenSeen ?? seenStoreFor(viewerId!)) : null;
+  const seen = on ? (givenSeen ?? seenStoreFor(viewerId)) : null;
   const subscribe = useCallback(
     (listener: () => void) => watch.subscribe(listener, { readNow: true }),
     [watch],
@@ -110,7 +110,7 @@ export function useInboxNotices({
     () => null,
   );
   // The rows done from the Inbox's pane (here or in another tab) stay out while the index still lists them.
-  const settledStore = on ? (givenSettled ?? settledStoreFor(viewerId!)) : null;
+  const settledStore = on ? (givenSettled ?? settledStoreFor(viewerId)) : null;
   const settled = useSyncExternalStore(
     settledStore ? settledStore.subscribe : noSubscribe,
     () => settledStore?.current() ?? null,
@@ -165,7 +165,7 @@ export function useInboxNotices({
   const onDismiss = useCallback(() => settle('Removed'), [settle]);
   const onFollow = useCallback(() => settle('Opened'), [settle]);
   const owner = useLayerOwner(on);
-  const count = on ? inboxCount(data as InboxData | null, viewerId) : undefined;
+  const count = on ? inboxCount(data, viewerId) : undefined;
   return {
     count,
     notices:

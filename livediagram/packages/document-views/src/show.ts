@@ -120,7 +120,7 @@ function stripValue(value: unknown, path: Path): Stripped<unknown> {
 }
 
 // The element's fields with person ids and mirrors taken out, and the names of what was taken.
-export function shownFields(el: Element): { fields: Record<string, unknown>; omitted: string[] } {
+function shownFields(el: Element): { fields: Record<string, unknown>; omitted: string[] } {
   let fields = asRecord(el);
   const omitted: string[] = [];
   for (const field of PERSON_ID_FIELDS) {

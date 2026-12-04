@@ -407,3 +407,23 @@ describe('the item panel takes undo', () => {
     p.remove();
   });
 });
+
+describe('Alt with a plain key (docs/specs/008-canvas/canvas-and-palette.md "Navigate & select")', () => {
+  it('runs no plain-key shortcut and types nothing, but a character Alt composes still types', () => {
+    const onToggleZen = vi.fn();
+    const { bag } = deps({ selectedId: null, onToggleZen });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    expect(press('z', { code: 'KeyZ', altKey: true }).defaultPrevented).toBe(false);
+    expect(onToggleZen).not.toHaveBeenCalled();
+    cleanup();
+
+    const onTypeIntoSelected = vi.fn(() => true);
+    const typed = deps({ onTypeIntoSelected });
+    renderHook(() => useEditorKeyboardShortcuts(typed.bag));
+    press('r', { code: 'KeyR', altKey: true });
+    expect(onTypeIntoSelected).not.toHaveBeenCalled();
+    // A Mac's Option+3 composes £.
+    press('£', { code: 'Digit3', altKey: true });
+    expect(onTypeIntoSelected).toHaveBeenCalledWith('a', '£');
+  });
+});

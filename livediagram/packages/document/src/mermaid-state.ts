@@ -6,6 +6,7 @@
 // state-diagram semantics to serialise back).
 
 import type { GraphCluster, GraphEdge, GraphNode } from './graph-authoring';
+import { ClusterNest } from './mermaid-nesting';
 import {
   accessibilityLine,
   cleanLine,
@@ -61,10 +62,8 @@ export function parseStateDiagram(rawLines: string[]): ParseMermaidResult {
   const implicit = new Set<string>();
   const edges: GraphEdge[] = [];
   const clusters: GraphCluster[] = [];
-  let currentCluster: GraphCluster | null = null;
-  let compositeDepth = 0;
-  // Each nested composite's id, by the top-level composite it folded into: a transition naming it points at that frame.
-  const foldedInto = new Map<string, string>();
+  // The open composites, innermost last: nested ones nest as clusters up to GROUP_NEST_MAX deep, deeper ones fold.
+  const nest = new ClusterNest(clusters);
   let inNote = false;
   const accessibility = { block: false };
 
@@ -73,7 +72,7 @@ export function parseStateDiagram(rawLines: string[]): ParseMermaidResult {
       // States render as rounded boxes — the stadium.
       nodes.set(id, { id, label: id, shape: 'stadium' });
       implicit.add(id);
-      if (currentCluster) currentCluster.members.push(id);
+      nest.current?.members.push(id);
     }
     return nodes.get(id)!;
   };
@@ -81,14 +80,14 @@ export function parseStateDiagram(rawLines: string[]): ParseMermaidResult {
   // Each composite gets its own [*] pair, matching Mermaid: the start dot
   // inside `state X { … }` is X's, not the diagram's.
   const pseudoId = (kind: 'start' | 'end') =>
-    currentCluster ? `${currentCluster.id}.__${kind}__` : `__${kind}__`;
+    nest.current ? `${nest.current.id}.__${kind}__` : `__${kind}__`;
   const endpointId = (token: string, kind: 'start' | 'end') => {
     if (token !== '[*]') return token;
     const id = pseudoId(kind);
     if (!nodes.has(id)) {
       // The start a solid dot, the end a bullseye (a ring round the dot), as UML draws them.
       nodes.set(id, { id, label: '', shape: kind === 'end' ? 'final-state' : 'circle' });
-      if (currentCluster) currentCluster.members.push(id);
+      nest.current?.members.push(id);
     }
     return id;
   };
@@ -114,7 +113,7 @@ export function parseStateDiagram(rawLines: string[]): ParseMermaidResult {
     if (dir) {
       // Only the top-level direction drives the layout; a composite's
       // internal direction is finer-grained than our cluster layout goes.
-      if (compositeDepth === 0) direction = directionOf(dir[1]);
+      if (nest.depth === 0) direction = directionOf(dir[1]);
       continue;
     }
 
@@ -133,18 +132,9 @@ export function parseStateDiagram(rawLines: string[]): ParseMermaidResult {
     const stateAs = STATE_AS_RE.exec(line);
     const composite = stateAs?.[3] ? null : COMPOSITE_RE.exec(line);
     if ((stateAs && stateAs[3]) || composite) {
-      // Opening a composite block: only top-level composites become
-      // frames; nested ones fold into their ancestor.
-      compositeDepth += 1;
+      // Opening a composite block: a frame, inside its parent's when nested.
       const id = stateAs ? stateAs[2]! : composite![1]!;
-      if (compositeDepth > 1 && currentCluster && id !== currentCluster.id)
-        foldedInto.set(id, currentCluster.id);
-      if (compositeDepth === 1) {
-        const label = stateAs ? decodeLabel(stateAs[1]!) : id;
-        const cluster: GraphCluster = { id, label, members: [] };
-        clusters.push(cluster);
-        currentCluster = cluster;
-      }
+      nest.open(id, stateAs ? decodeLabel(stateAs[1]!) : id);
       continue;
     }
     if (stateAs) {
@@ -154,8 +144,7 @@ export function parseStateDiagram(rawLines: string[]): ParseMermaidResult {
       continue;
     }
     if (line === '}') {
-      compositeDepth = Math.max(0, compositeDepth - 1);
-      if (compositeDepth === 0) currentCluster = null;
+      nest.close();
       continue;
     }
 
@@ -189,9 +178,9 @@ export function parseStateDiagram(rawLines: string[]): ParseMermaidResult {
   }
 
   // A transition to a folded composite's id pins to the frame it folded into, rather than a stray box of the id.
-  pointEdgesAtFrames(edges, foldedEdgeEnds(foldedInto, implicit, nodes, clusters));
+  pointEdgesAtFrames(edges, foldedEdgeEnds(nest.foldedInto, implicit, nodes, clusters));
   // A transition to a composite's id pins to its frame.
-  const realClusters = framedClusters(clusters, implicit, nodes);
+  const realClusters = nest.nested(framedClusters(clusters, implicit, nodes));
 
   if (nodes.size === 0) {
     return { ok: false, error: 'No states found in the state diagram.' };
@@ -204,5 +193,6 @@ export function parseStateDiagram(rawLines: string[]): ParseMermaidResult {
       ...(realClusters.length ? { clusters: realClusters } : {}),
     },
     direction,
+    ...(nest.folded ? { folded: nest.folded } : {}),
   };
 }

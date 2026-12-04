@@ -122,7 +122,7 @@ and `head` (default the event's pull request shas), `branch` (default `livediagr
 
 1. Same repository, or a fork (`head.repo.full_name` differs): a fork runs the review without `--image-url`,
    uploads `<out>` as the artifact `livediagram-review` (`actions/upload-artifact`) and writes one job summary line.
-2. `npx --yes @livediagram/cli@<cli-version> --json link review <base> <head> --out <out> --image-url
+2. `npx --yes -p liveworkspace@<cli-version> livediagram --json link review <base> <head> --out <out> --image-url
 https://github.com/<repo>/blob/<branch>/pr-<n>/{file}?raw=true`; the JSON's `drawn` and `tabs` decide the rest.
 3. Pictures, when any: a worktree checked out at the previews branch's tip (fetched at depth 1, or an orphan when
    the branch does not exist), the pictures copied into `pr-<n>/`, one commit `livediagram: pictures for #<n>` as

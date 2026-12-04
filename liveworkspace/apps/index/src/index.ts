@@ -34,7 +34,9 @@ import { handleItemLookup } from './lookup';
 import { handleMerge } from './merge';
 import { drainPersonMerges } from './person-merges';
 import { handlePlacementDefaults, handleRecentHidden } from './personal';
+import { handleHomeLayout, handlePins } from './pins';
 import { sweep } from './purge';
+import { handleItemTeams } from './item-teams';
 import { handleWorkbenchClose } from './workbench-close';
 import { handleAccountEvents } from './event-push';
 import { sweepEvents } from './events';
@@ -70,8 +72,13 @@ const DRIVE_ROUTES = new Set(['items', 'trash', 'folders']);
 // The routes that need a person: anything listing or changing a person's own things.
 const PERSON_ROUTES: Record<string, (ctx: PersonContext) => Promise<Response>> = {
   folders: handleFolders,
+  // Home's old Spaces panel: no page asks any more, but a page loaded before the dashboard shipped still does, until
+  // it reloads. Goes in a later release.
   spaces: handleSpacePreviews,
   'recent-hidden': handleRecentHidden,
+  // Home's pins and layout (pins.ts).
+  pins: handlePins,
+  'home-layout': handleHomeLayout,
   'placement-defaults': handlePlacementDefaults,
   shared: handleShared,
   inbox: handleInbox,
@@ -196,6 +203,8 @@ const routeLabel = createApiRouteLabel(
     'share-sign-in',
     'folders',
     'spaces',
+    'pins',
+    'home-layout',
     'recent-hidden',
     'placement-defaults',
     'shared',
@@ -286,6 +295,10 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
   // Accounts telling the apps an AI tool's last token was revoked (assistant-notices.ts).
   if (segments[0] === 'internal' && segments[1] === 'assistant-revoked' && segments.length === 2) {
     return handleAssistantRevoked(request, env, waitUntil);
+  }
+  // The media service's one-off move of pictures from before team galleries (item-teams.ts).
+  if (segments[0] === 'internal' && segments[1] === 'item-teams' && segments.length === 2) {
+    return handleItemTeams(request, env);
   }
   // Accounts' workbench service closing the rooms a pairing's sessions joined.
   if (segments[0] === 'internal' && segments[1] === 'workbench-close' && segments.length === 2) {

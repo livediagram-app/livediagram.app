@@ -13,13 +13,13 @@ const SECTION = '[data-gallery-section]';
 // Where a section starts in the list's scrolled content. Measured on screen: the list is `relative`, so a section's
 // offsetTop is already from the list, and taking the list's own offsetTop off as well left each section the gallery's
 // header height (about 50 px) short of the top, the end of the section before it showing above.
-export function sectionTop(box: HTMLElement, el: HTMLElement): number {
+function sectionTop(box: HTMLElement, el: HTMLElement): number {
   return el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
 }
 
 // The section in view: the last whose top has reached the list's top; scrolled to the end, the last whose top shows
 // (a short last section never reaches the top, yet it is the one in view). The first section when none has.
-export function sectionInView(box: HTMLElement): string | null {
+function sectionInView(box: HTMLElement): string | null {
   const sections = box.querySelectorAll<HTMLElement>(SECTION);
   let at: string | null = sections[0]?.dataset.gallerySection ?? null;
   const atEnd = box.scrollHeight - box.clientHeight - box.scrollTop <= 1 && box.scrollTop > 0;

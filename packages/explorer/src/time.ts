@@ -77,7 +77,19 @@ function snapshot(): number {
   return now;
 }
 
-/** The shared clock's instant: one interval for every subscriber. */
+/** The shared clock's instant: one interval for every subscriber. A server render reads 0, for a part that waits for
+ *  the browser before it says a time. */
 export function useNow(): number {
   return useSyncExternalStore(subscribe, snapshot, () => 0);
+}
+
+const still = () => () => {};
+
+/**
+ * The shared clock's instant, never 0: a server render reads the clock too, for text that says a time from its first
+ * paint ("Updated 3 mins ago"). `live` false reads it without ticking: a value worked out from the time (a list's
+ * lens, a due date's words) takes the clock as of its render, a tick fresh at most, and never renders again for it.
+ */
+export function useClock(live = true): number {
+  return useSyncExternalStore(live ? subscribe : still, snapshot, snapshot);
 }

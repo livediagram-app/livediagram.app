@@ -17,10 +17,10 @@ the Workshop tour offered itself once, and element tours from a small toolbar be
 
 ## Where it lives
 
-| Surface                                                             | Where the button sits                            | Who sees it                                 |
-| ------------------------------------------------------------------- | ------------------------------------------------ | ------------------------------------------- |
-| [Share dialog](editor-app.md#share-dialog)                          | The dialog's title row (not on the offline gate) | The owner (only the owner can open it)      |
-| [Tab Style dialog](../011-theme/canvas-and-theme-dialog.md#show-me) | The dialog's title row                           | An Editor (only an Editor opens the dialog) |
+| Surface                                                             | Where the button sits                            | Who sees it                            |
+| ------------------------------------------------------------------- | ------------------------------------------------ | -------------------------------------- |
+| [Share dialog](editor-app.md#share-dialog)                          | The dialog's title row (not on the offline gate) | The owner (only the owner can open it) |
+| [Tab Style dialog](../011-theme/canvas-and-theme-dialog.md#show-me) | (not in livehuddle: no way to open the dialog)   | Nobody                                 |
 
 A new Show Me surface is added to this table, and its own spec says its steps.
 
@@ -71,7 +71,7 @@ Completed, Skipped) on the telemetry dashboard, with its explanations.
 
 ## Code
 
-`apps/editor/components/tour/ShowMe.tsx` holds the button (`ShowMeButton`) and the running tour (`ShowMeStage`);
+livehuddle has no Show Me surface yet; in livediagram the ShowMe module holds the button (`ShowMeButton`) and the running tour (`ShowMeStage`);
 each surface keeps its steps in `<surface>-tour-steps.ts` and its literal telemetry in `<Surface>Tour.tsx`, so
 the dashboard's emitter scan reads every event. The engine scrolls each step's control into view in its scrolling
 panel (`revealInScrollers`, `tour-reveal.ts`, [Mechanics](editor-tour.md#mechanics)); a step never scrolls itself. A surface whose steps depend on what is there (a second tab, an empty slot) fixes

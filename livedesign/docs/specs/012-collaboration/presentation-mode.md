@@ -2,7 +2,7 @@
 
 Status: not in livedesign
 
-livedesign is for making logos, wireframes and photos, and has no slide decks: no Slide Deck tool, no Slides button,
+livedesign is for making logos, wireframes, photos and 3D models, and has no slide decks: no Slide Deck tool, no Slides button,
 no speaker notes and no Present button. Slide decks are livedocuments'. **Laser**, **Spotlight** and **Zen mode** are
 livedesign's tools for pointing at a design and clearing the screen while sharing it, and every page exports to PNG,
 SVG and PDF.

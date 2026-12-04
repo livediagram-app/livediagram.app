@@ -1,19 +1,20 @@
 // What Connect says of access (docs/specs/030-knowledgebase/mcp-connect.md "The view" 3 and 4): the three things a
 // connection may do here and whether this person's connection gets each, by their role, and the first prompt.
 // Pure. The rule is the api's (docs/specs/024-agents/knowledgebase-for-agents.md "Share roles"): a Viewer's
-// connection never suggests, and only an Editor's can be allowed to write.
+// connection never suggests, and only an Editor's writes, as far as the knowledgebase's AI Editing allows. Nothing is
+// allowed per connection (Work Tracker 1542).
 import type { AskRights } from '@/lib/knowledge-ask/ask-rights';
 
 export type ConnectRole = 'editor' | 'participant' | 'viewer';
 
-export function connectRole(rights: Pick<AskRights, 'grantAgents' | 'makePages'>): ConnectRole {
-  if (rights.grantAgents) return 'editor';
+export function connectRole(rights: Pick<AskRights, 'manageAgents' | 'makePages'>): ConnectRole {
+  if (rights.manageAgents) return 'editor';
   return rights.makePages ? 'participant' : 'viewer';
 }
 
 export type AccessKey = 'read' | 'suggest' | 'write';
 
-export type AccessRow = {
+type AccessRow = {
   key: AccessKey;
   title: string;
   about: string;
@@ -44,17 +45,17 @@ export function accessRows(role: ConnectRole): readonly AccessRow[] {
       title: 'Writes',
       about:
         'Replaces a page’s writing and moves pages directly, as far as the knowledgebase’s AI Editing allows.',
-      yours: role === 'editor' ? 'Once You Allow It' : 'Only an Editor’s',
-      granted: false,
+      yours: role === 'editor' ? 'As AI Editing Allows' : 'Only an Editor’s',
+      granted: role === 'editor',
     },
   ];
 }
 
-/** The line under the rows on writing: how an Editor allows it, or who can. */
+/** The line under the rows on writing: what decides it (AI Editing), or who writes at all. */
 export function writingLine(role: ConnectRole): string {
   return role === 'editor'
-    ? 'To let it write, choose Allow Writing on its card in Insights once it connects. That applies to this knowledgebase only, and you can stop it there at any time.'
-    : 'Only an Editor’s connection can be allowed to write, by that Editor, from its card in Insights.';
+    ? 'How far it writes is this knowledgebase’s AI Editing, the same for every agent: Suggest Edits Only, the default, keeps every change a suggestion.'
+    : 'Only an Editor’s connection writes pages, as far as this knowledgebase’s AI Editing allows.';
 }
 
 /** The connection acts for the person, across everything they can open: so the knowledgebase is named. */

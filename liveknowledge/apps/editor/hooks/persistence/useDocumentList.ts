@@ -11,11 +11,11 @@ import type { DocumentListItem } from '@/lib/api-client';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 
 // One page: the pickers show the most recent few, and search filters what is here.
-export const PLAN_LIST_LIMIT = 100;
+const PLAN_LIST_LIMIT = 100;
 // Waits at most this long for an idle moment.
 const IDLE_TIMEOUT_MS = 4_000;
 
-export function documentListItem(item: Item): DocumentListItem {
+function documentListItem(item: Item): DocumentListItem {
   return {
     id: item.id,
     name: item.title,
@@ -28,7 +28,7 @@ export function documentListItem(item: Item): DocumentListItem {
 }
 
 // The person's live documents.
-export async function fetchDocumentList(): Promise<DocumentListItem[]> {
+async function fetchDocumentList(): Promise<DocumentListItem[]> {
   const page = await indexClient.listItems({ app: 'liveknowledge', limit: PLAN_LIST_LIMIT });
   return page.items.filter((item) => item.trashedAt === null).map(documentListItem);
 }

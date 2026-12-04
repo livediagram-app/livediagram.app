@@ -14,6 +14,12 @@ import {
   createImageRefReaders,
   createImageRefWriters,
 } from '@liveworkspace/api-kit/image-ref-index';
+import {
+  ELEMENT_IMAGE_FINDER,
+  createSnapshotImageReaders,
+  retainedImageIdsAmong,
+} from '@liveworkspace/api-kit/snapshot-image-refs';
+import { createVersionImageReaders } from '@liveworkspace/api-kit/version-image-refs';
 import type { DocumentEnv } from '../types';
 
 const db = (env: DocumentEnv) => env.DOCUMENT_DB;
@@ -22,3 +28,34 @@ export const { imageRefReplaceStatements, imageRefAddStatements } = createImageR
 
 export const { itemImageIds: documentImageIds, itemPlacesImage: documentPlacesImage } =
   createImageRefReaders(db, { table: 'document_tabs', item: 'document_id' });
+
+// The pictures the document's kept versions hold (docs/specs/006-document/version-history.md "Pictures a version
+// holds"): the push scans the versions it has not read yet, then reports these beside the tabs' own.
+export const { scanVersionImages, keptVersionImageIds } = createVersionImageReaders(db, {
+  table: 'document_tabs',
+  item: 'document_id',
+});
+
+// The pictures the document's kept snapshots name (liveworkspace/docs/specs/014-snapshots/snapshots.md "Pictures a
+// snapshot holds"): the push scans the snapshots it has not read yet, then reports these beside the tabs' own.
+export const { scanSnapshotImages, keptSnapshotImageIds } = createSnapshotImageReaders(
+  db,
+  () => ELEMENT_IMAGE_FINDER,
+);
+
+// Of `ids`, those a kept version or snapshot of the document still names, scanning what neither push has read yet:
+// the "Unused after a delete" offer keeps them, since the editor that asks reads only the live tabs
+// (docs/specs/009-elements/images.md "Deleting an unused picture").
+export async function retainedImages(
+  env: DocumentEnv,
+  documentId: string,
+  ids: readonly string[],
+): Promise<string[]> {
+  await scanVersionImages(env, documentId);
+  await scanSnapshotImages(env, documentId);
+  return retainedImageIdsAmong(
+    ids,
+    await keptVersionImageIds(env, documentId),
+    await keptSnapshotImageIds(env, documentId),
+  );
+}

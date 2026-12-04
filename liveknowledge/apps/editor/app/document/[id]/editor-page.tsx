@@ -1,5 +1,6 @@
 'use client';
 
+import { LiveEmbedTabProvider } from '@liveworkspace/workbench/components/live-embed/live-embed-tab-context';
 import { LivePageTabTitle, knowledgeTabTitle } from '@/lib/knowledge-tab-title';
 import { EditorLibraryProvider } from '@/components/primitives/EditorLibraryProvider';
 import dynamic from 'next/dynamic';
@@ -104,11 +105,13 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
     documentIdFromPath,
   );
   // The browser tab names the page first (owner, 2026-11-21): "<page> | <knowledgebase> | liveknowledge", the page
-  // left out while it has no name. Updates as either is renamed.
+  // left out while it has no name. Updates as either is renamed. "Loading | liveknowledge" until the load (or a warm
+  // open) names it, never the Untitled placeholder.
   useBrowserTabTitle(
     knowledgeTabTitle(
       state.activeTab?.name,
       state.documentName?.trim() || 'Untitled Knowledgebase',
+      { loading: state.loadingDocument },
     ),
   );
   const {
@@ -277,7 +280,22 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
           <CommentReactionsProvider value={state.commentReactions}>
             {/* The Library every app shares (liveworkspace/docs/specs/006-media/libraries.md). */}
             <EditorLibraryProvider ownerId={ownerId}>
-              <EditorView />
+              {/* A live embed's tab chip keeps its tab through the editor's history
+                  (liveworkspace/docs/specs/004-index/live-embeds.md "Choosing a tab"), only while the page is being
+                  edited: read mode changes nothing (docs/specs/030-knowledgebase/editing.md), so there the chip
+                  moves the reader's own frame, as anyone else's does. */}
+              <LiveEmbedTabProvider
+                setTab={
+                  state.isReadOnly || !state.pageEditing.editing ? undefined : state.applyLiveTab
+                }
+                setPoster={
+                  state.isReadOnly || !state.pageEditing.editing
+                    ? undefined
+                    : state.refreshLivePoster
+                }
+              >
+                <EditorView />
+              </LiveEmbedTabProvider>
             </EditorLibraryProvider>
           </CommentReactionsProvider>
         </MentionContext.Provider>

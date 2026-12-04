@@ -1,5 +1,6 @@
 'use client';
 
+import { LiveEmbedTabProvider } from '@liveworkspace/workbench/components/live-embed/live-embed-tab-context';
 import dynamic from 'next/dynamic';
 import { useEffect, useState, type ReactNode } from 'react';
 import { setSessionSharePassword } from '@/lib/api-client';
@@ -106,11 +107,13 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
   );
   // Tab title reflects the document and its open tab: "<name> | <tab> | livediagram" (falls back to
   // Untitled when the document has no name yet). Updates as the user renames.
+  // "Loading | livediagram" until the load (or a warm open) names it, never the Untitled placeholder.
   useBrowserTabTitle(
     editorTabTitle(
       state.documentName?.trim() || 'Untitled canvas',
       state.activeTab?.name,
       'livediagram',
+      { loading: state.loadingDocument },
     ),
   );
   const {
@@ -281,7 +284,14 @@ export default function LivePage({ surface = 'app' }: { surface?: EditorSurface 
             {/* The Library every app shares, with those shape libraries in Personal
                 (liveworkspace/docs/specs/006-media/libraries.md). */}
             <EditorLibraryProvider ownerId={ownerId}>
-              <EditorView />
+              {/* A live embed's tab chip keeps its tab through the editor's history
+                  (liveworkspace/docs/specs/004-index/live-embeds.md "Choosing a tab"). */}
+              <LiveEmbedTabProvider
+                setTab={state.isReadOnly ? undefined : state.applyLiveTab}
+                setPoster={state.isReadOnly ? undefined : state.refreshLivePoster}
+              >
+                <EditorView />
+              </LiveEmbedTabProvider>
             </EditorLibraryProvider>
           </ShapeLibraryProvider>
         </CommentReactionsProvider>

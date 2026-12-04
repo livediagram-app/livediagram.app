@@ -1,4 +1,4 @@
-import { sha256Hex, sniffImageType, type ImageSummary } from '@liveknowledge/api-schema';
+import { sha256Hex, type ImageSummary } from '@liveknowledge/api-schema';
 import { ApiError, apiUploadImage } from './api-client';
 import { isOfflineIdSync } from './offline/offline-store';
 import {
@@ -10,6 +10,7 @@ import {
   type AcceptedImageType,
 } from '@liveknowledge/api-schema';
 import { blobToDataUrl } from '@liveworkspace/workbench/lib/blob-data-url';
+import { withSniffedImageType } from '@liveworkspace/workbench/lib/image-file-type';
 
 // Map the api worker's upload error tokens (responses.ts / images.ts)
 // to messages safe to render inline in the picker. The client-side
@@ -70,24 +71,20 @@ function validateImageFile(file: File): void {
   }
 }
 
-// A file whose declared type is missing or generic (a Finder copy pastes as `application/octet-stream`, some
-// clipboards strip the type) is labelled by its first bytes, as the server labels what it stores
-// (docs/specs/009-elements/images.md "Server-side enforcement"): a real PNG, JPEG, GIF or WebP goes through, anything
-// else keeps its type and is refused below. Only the first 16 bytes are read.
-async function withSniffedType(file: File): Promise<File> {
-  if (ACCEPTED_IMAGE_TYPES.includes(file.type as AcceptedImageType)) return file;
-  if (file.size === 0 || file.size > MAX_IMAGE_BYTES) return file;
-  const head = new Uint8Array(await file.slice(0, 16).arrayBuffer());
-  const sniffed = sniffImageType(head);
-  return sniffed
-    ? new File([file], file.name, { type: sniffed, lastModified: file.lastModified })
-    : file;
-}
+// A file whose declared type is missing or generic (a Finder copy pastes as `application/octet-stream`) is labelled
+// by its first bytes (@liveworkspace/workbench image-file-type.ts).
+const withSniffedType = (file: File) => withSniffedImageType(file, MAX_IMAGE_BYTES);
 
 // Runs the full upload flow for one file picked by the user (via
 // drop, paste, or file input). Returns the uploaded image + the
 // dedupe flag the picker uses to flash "already in your gallery".
-export async function uploadImageFile(ownerId: string, picked: File): Promise<UploadResult> {
+// `itemId`: the item the picture is for, so the api puts it in that item's team's gallery when it is a team's
+// (liveworkspace/docs/specs/006-media/media.md "Team galleries").
+export async function uploadImageFile(
+  ownerId: string,
+  picked: File,
+  itemId: string | null = null,
+): Promise<UploadResult> {
   const file = await withSniffedType(picked);
   validateImageFile(file);
   const bytes = await file.arrayBuffer();
@@ -108,6 +105,7 @@ export async function uploadImageFile(ownerId: string, picked: File): Promise<Up
       width: dims.width,
       height: dims.height,
       originalName: file.name,
+      itemId,
     });
   } catch (e) {
     const mapped = e instanceof ApiError && e.code ? UPLOAD_ERROR_MESSAGES[e.code] : undefined;
@@ -159,7 +157,7 @@ export async function addImageFileForDocument(
   file: File,
 ): Promise<UploadResult> {
   if (documentId && isOfflineIdSync(documentId)) return embedImageFile(file);
-  return uploadImageFile(ownerId, file);
+  return uploadImageFile(ownerId, file, documentId);
 }
 
 // Decode width / height via a transient <img>. The browser parses

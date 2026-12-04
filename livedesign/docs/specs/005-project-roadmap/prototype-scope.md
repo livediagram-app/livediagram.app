@@ -27,7 +27,7 @@ The editor is real. Every tab is Pages ([Pages mode](../007-editor/pages-mode.md
 - **Multi-select**: marquee drag, plain-click, shift-click, format painter.
 - **Layers**: per-tab Photoshop-style layers (their Layers panel retired on 8 November 2026); Bring to Front / Send to Back move elements between layers, and hidden layers stay out of exports. See [Layers](../006-design/layers.md).
 - **Rotation**: any boxed element tilts about its centre to a preset 45° angle from the right-click Rotation menu or the search palette's Rotate actions; the angle round-trips through copy / paste / duplicate / save ([Canvas and palette](../008-canvas/canvas-and-palette.md)).
-- **Templates**: the Logos, Photos and Wireframes templates, the logo and wireframe layouts, and the blank pages. An empty tab opens on Start Making Pages ([Template starts](../007-editor/start-diagramming.md)), and the Pages tour ([Pages tour](../007-editor/pages-tour.md)) is offered the first time.
+- **Templates**: the Logos, Photos and Wireframes templates, the logo and wireframe layouts, and the blank pages. An empty tab opens on Start Designing ([Template starts](../007-editor/start-diagramming.md)), and the Pages tour ([Pages tour](../007-editor/pages-tour.md)) is offered the first time.
 - **Photo pages**: a page may be a photo to edit, as an image editor does ([Photo pages](../031-photo/photo-pages.md)): pixel, adjustment, fill, text and group layers with blend modes, masks and clipping; thirty tools (selections from marquees to Quick Select and Subject, brushes, Clone Stamp, Heal and Spot Heal, gradients, text and shapes); nineteen adjustments and forty-four filters; Free Transform and Crop; PSD in and out; GPU compositing, tiles that sync layer by layer, and previews for every other view.
 - **Corners that scale down**: a corner preset is drawn at most a quarter of a shape's shorter side, so a small rounded square stays a rounded square ([Corner radius](../008-canvas/corner-radius.md)).
 - **Quick Style bar on mixed selections**: one bar styles any mix of selected elements at once, each row applying to the elements it fits and passing over the rest ([Quick Style bar](../008-canvas/quick-style-panel.md)).
@@ -56,7 +56,8 @@ The editor is real. Every tab is Pages ([Pages mode](../007-editor/pages-mode.md
   edit operations based on read copies; creates, renames, shares and removes designs and tabs; comments, shows its
   presence, and waits on or watches a design's room; pulls a design to a file and pushes it back, exports every
   design, and draws tabs as SVG or PNG. It counts its commands like the MCP's tools, and the MCP's
-  tools are verbs of the same catalogue. Published on npm as `@livedesign/cli`, by hand outside CI. Once a day at most it tells a person when a newer version is out.
+  tools are verbs of the same catalogue. Ships as one command of the npm package `liveworkspace`, which Deploy Production publishes
+  ([One CLI](../../../../liveworkspace/docs/specs/023-cli/cli.md)). Once a day at most it tells a person when a newer version is out.
 - **Workbench embeds** ([Workbench embeds](../013-workspace/workbench-embeds.md)): a developer tool, once paired in the
   person's browser, opens a design signed in inside its own frame through a ticket the person's CLI mints; the
   frame is confined to that one design, and the person's selection reaches their agent as a selection reference.

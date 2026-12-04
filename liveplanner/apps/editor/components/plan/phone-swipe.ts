@@ -6,7 +6,7 @@
 // How far a touch moves before its direction is settled (blueprint DEFAULTS D61).
 export const SWIPE_AXIS_SLOP_PX = 10;
 // How many times further across than down a touch must go to count as across; a diagonal counts as down (D61).
-export const SWIPE_AXIS_RATIO = 1.2;
+const SWIPE_AXIS_RATIO = 1.2;
 // The share of a column's width a swipe goes to change column (D62).
 export const SWIPE_COMMIT_SHARE = 0.28;
 // A flick: this fast across at release, over at least SWIPE_FLICK_MIN_PX the same way (D62).
@@ -16,7 +16,7 @@ export const SWIPE_FLICK_MIN_PX = 24;
 export const SWIPE_VELOCITY_WINDOW_MS = 100;
 
 // A touch's settled direction: across ('x'), down ('y'), or not yet (null, still inside the slop).
-export type SwipeAxis = 'x' | 'y' | null;
+type SwipeAxis = 'x' | 'y' | null;
 
 export function swipeAxis(dx: number, dy: number): SwipeAxis {
   const ax = Math.abs(dx);

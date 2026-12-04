@@ -1,5 +1,6 @@
 'use client';
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import type { App, IndexClient } from '@liveworkspace/index-client';
@@ -293,6 +294,7 @@ export function SearchPanel({
   };
 
   const handleInputKey = (e: React.KeyboardEvent) => {
+    if (isComposingKey(e)) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       setActiveIndex((i) => Math.min(total - 1, i + 1));

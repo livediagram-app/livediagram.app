@@ -22,7 +22,7 @@ gave nobody a reason to tell them apart or click.
 | An unknown, revoked or expired code; a trashed design               | livedesign        | The editor's pitch | The brand card         |
 | Any other editor address (`/design/<id>`, the Explorer, ...)        | livedesign        | The editor's pitch | The brand card         |
 
-- **The share pitch** is `Open it in livedesign: logos, wireframes and photos, made together.`
+- **The share pitch** is `Open it in livedesign: logos, wireframes, photos and 3D models, designed together.`
 - **The editor's pitch** is the editor's own description, unchanged.
 - **The brand card** is the origin's shared Open Graph image (`/opengraph-image`, `/twitter-image`), the one the
   marketing site and the help centre use.

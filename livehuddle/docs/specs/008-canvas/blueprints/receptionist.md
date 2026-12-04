@@ -33,8 +33,14 @@ Derived from [the Receptionist](../receptionist.md). The spec decides; this file
 - **Detours are local.** A greeting (`greetDetour`, held `RECEPTIONIST_GREET_MS`), a talk (`talkDetour`, held until
   released) or a lead to a room (`leadDetour`) walks from wherever he is. When it ends, his day resumes from where
   the detour left him, within that leg.
-- **A rung bell** (`bellDetour`) walks him behind that desk (`BEHIND_DESK`), else beside its front, the first spot
-  with a route; held `RECEPTIONIST_GREET_MS` with a wave, as a greeting. Yours sets an `answeringYou` flag that opens
+- **A rung bell** (`bellDetour`) walks him behind that desk, else beside its front, the first spot with a route
+  (`receptionistRoute`, which is `findWalkRoute`: null when the spot is in a footprint or a wall's reach, walled off,
+  or past the search cap, never findWalkPath's straight line). `behindDeskSpots` lists the behind spots by the desk's
+  `chairFacing`: `BEHIND_DESK` then `BEHIND_DESK / 2 + 4` past its back edge, at a quarter, three quarters and half
+  along (`BEHIND_ALONG`), then halfway across the gap between that edge and the counter's footprint
+  (`officeFootprint`); a spot whose line to the counter's back crosses a wall (the grid's non-solid fences) is dropped.
+  An unreachable detour or day stop walks `findWalkPath`'s route, as near as it gets. `useReceptionistWorld` rebuilds
+  the fences and grid when `modelFootprintsOn()` changes, as useAvatarWalk does; held `RECEPTIONIST_GREET_MS` with a wave, as a greeting. Yours sets an `answeringYou` flag that opens
   his bubble (`'bell'`) when he stands there. A ring from someone else is skipped while your bubble is open.
 - **Seen behind the desk in 3D**: `deskBehind(desks, at)` (receptionist-timeline.ts) finds the desk whose
   `BEHIND_DESK` spot (or nearer) he stands on. While he stands still there with the camera unturned (`turnQuarter`
@@ -87,7 +93,10 @@ Derived from [the Receptionist](../receptionist.md). The spec decides; this file
   up. No viewport store (a test), or the tries spent: the rules below place it where it is.
 - In 3D the camera's depth scales the card too: the pass scales it back by `fit` (`r.width / offsetWidth`, kept in
   state and multiplied into the dialog's `scale(fit / zoom)`), so it reads at its flat size and its screen px are its
-  own px for the nudge, lift and caps.
+  own px for the nudge, lift and caps. Only the card over his head wears `fit`: a card still under his feet (the flat
+  view's place, as the 3D view turns on) keeps its `fit` for that pass, which puts it over his head, and the next pass
+  fits it; a fit measured there scaled itself on every pass and never settled ("Maximum update depth exceeded" on a
+  phone's load). `fit` stays within `FIT_RANGE` (0.25 to 4), and a pass that finds the same box sets no state.
 - A height cap never leaves fewer than `MIN_LIST_H` (160 px) of its scroller, beside him, over his head or trimmed
   clear of a keep-clear box.
 - The card goes under his feet (flat only) only when the room over his head is still short after the pans, there is

@@ -18,11 +18,10 @@ and like being in.
 
 ## Where they live
 
-| Category  | Tiles, in palette order                                                                          |
-| --------- | ------------------------------------------------------------------------------------------------ |
-| **Rooms** | Phone Booth, Nap Pod and Reception Desk after the Office Pod (the Floor group)                   |
-| **Seats** | Hot Desk and Standing Desk after the Reading Nook                                                |
-| **Play**  | Treadmill and Weight Bench in a **Gym** group after Games; Pet Bed after the Fireplace in Lounge |
+| Category   | Tiles, in palette order                                                                                  |
+| ---------- | -------------------------------------------------------------------------------------------------------- |
+| **Office** | Hot Desk, Standing Desk and Reception Desk (Desks); Phone Booth and Nap Pod (Pods, after the Office Pod) |
+| **Home**   | Pet Bed, after the Fireplace in the Lounge group; Treadmill and Weight Bench (Gym)                       |
 
 Shape kinds: `nap-pod`, `treadmill`, `weight-bench`, `phone-booth`, `standing-desk`, `hot-desk`, `pet-bed`,
 `reception-desk`.
@@ -160,6 +159,16 @@ a wagging tail.
   desk, a plant, a fence) or another room inside its own is passed over for the generator's next spot, up to 12 tries;
   a room with no clear spot in 12 keeps the dog napping that leg. Floors are walked over: rugs, grass, paths, stages,
   pads and the beds. The same spot is chosen on every screen, as the pieces are the same.
+- **Only where it can walk, and never through anything** (the owner, 2026-11-27: "Make sure the receptionist and dog
+  don't clash with other elements, hit detection doesn't seem to affect them"). It trots round the pieces and inside
+  its room's walls by the walk's own route finder ([Finding the way](../008-canvas/avatar-mode.md#finding-the-way)),
+  never out round the room and back in, and a clear spot it cannot walk to from its bed (a corner penned in by
+  furniture) is passed over like a blocked one. A piece's whole box holds its footprint at any facing, so in the
+  [Real 3D](../008-canvas/3d-engine.md) view, where turned pieces block where their models stand, it still never
+  walks into a model. Seats are solid to it as to people ([Chair](chair.md) "Seats are solid"): a sofa, chair or
+  table is a piece like any other, so it trots round them and never stops on one. A dog left with no way to its spot (a piece put down over it) walks as near as it
+  can, then steps there. It does not step
+  round people: they move, and its spot is the same on every screen.
 - **The same dog for everyone, with nothing sent.** Each walk's spot comes from the bed's id and the walk's number
   (the time, `floor(now / 27000)`), through a small seeded generator, so every screen with a clock right to a second
   sees the dog in the same place. Nothing is stored, nothing rides presence, and nothing runs per frame: each dog has
@@ -174,6 +183,8 @@ a wagging tail.
   without its rise.
 - The dog never blocks and is never a destination; it is drawn over the floor and under people. An export draws the
   bed with the dog asleep in it.
+- **In the 3D view** the dog is a 3D model in the scene, curled asleep in its bed or trotting round its room, patted by
+  a press on it ([Real 3D](../008-canvas/3d-engine.md) "The office dog").
 
 ### Reception Desk
 
@@ -243,6 +254,12 @@ desk is exactly who it is for. The room's throttle keeps anyone from ringing it 
 - **Startup HQ**: the back row of the Studio's second island stands, at two Standing Desks, and a Pet Bed lies in the
   aisle between the islands, where the office dog lives.
 - The Tower's Phone Booths room keeps its six Office Pods (a call for two each): the Phone Booth piece is for one.
+
+After [The immersive pass](../012-collaboration/immersive-templates.md) (planned): four **Hot Desks** and two **Standing Desks** in the Coworking Space, two Standing
+Desks in the Sprint Studio; a **Weight Bench** in the Hotel's Spa Room (grown to fit it) and two in the Wellness
+Studio's Gym; a **Reception Desk** in the Company Campus's new Reception, the Conference Venue's registration, the
+Festival Field's Info Tent and the Onboarding Centre, Networking Mixer and Career Fair ([New Space templates](../012-collaboration/new-space-templates.md)); a **Pet Bed** in the
+Sprint Studio and the Mountain Lodge.
 
 ## Export
 

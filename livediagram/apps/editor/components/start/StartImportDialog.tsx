@@ -49,7 +49,7 @@ const ROW_COPY: Readonly<Record<StartImportSourceId, { file: string; hint: strin
   },
 };
 
-export const START_IMPORT_NOTE = 'It goes into this tab, in place of its start.';
+const START_IMPORT_NOTE = 'It goes into this tab, in place of its start.';
 
 // The file type at a row's right.
 function FileChip({ file }: { file: string }) {

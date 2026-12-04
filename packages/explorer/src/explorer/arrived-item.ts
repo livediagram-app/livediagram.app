@@ -45,20 +45,23 @@ function watchSettling(settle: () => void): () => void {
   return stop;
 }
 
-/** Marks every drawn row or card of item `id` under `[data-explorer]`, for as long as the place shows, scrolling each to
- *  the middle while the arrival settles; nothing for no id. */
-export function useArrivedItem(id: string | null | undefined) {
+/** Marks every drawn row or card of item `id` under `root` (the page's `[data-explorer]`, or the editors' panel), for
+ *  as long as the place shows, scrolling each to the middle while the arrival settles; nothing for no id. When the id
+ *  goes (the place left, or Open Containing Folder's brief ring over) the rows it marked are unmarked. */
+export function useArrivedItem(id: string | null | undefined, root = '[data-explorer]') {
   useEffect(() => {
     if (!id) return;
     const selector = arrivedSelector(id);
     let settling = true;
+    const marked = new Set<HTMLElement>();
     const mark = () => {
       const row = document
-        .querySelector('[data-explorer]')
+        .querySelector(root)
         ?.querySelector<HTMLElement>(`:is(${selector}):not([data-arrived])`);
       if (!row) return;
       row.setAttribute('data-arrived', '');
       row.setAttribute('aria-current', 'true');
+      marked.add(row);
       if (settling) row.scrollIntoView?.({ block: 'center' });
     };
     mark();
@@ -71,8 +74,12 @@ export function useArrivedItem(id: string | null | undefined) {
     return () => {
       observer.disconnect();
       stopSettling();
+      for (const row of marked) {
+        row.removeAttribute('data-arrived');
+        row.removeAttribute('aria-current');
+      }
     };
-  }, [id]);
+  }, [id, root]);
 }
 
 /** Scrolls whatever holds `container` (a positioned element) so the box `top` px down it, `height` tall, is in the

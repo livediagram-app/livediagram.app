@@ -1,8 +1,11 @@
-import type {
-  CommentListStatus,
-  CommentThreadAnchor,
-  DocumentCommentThread,
+import {
+  MAX_COLOR_LEN,
+  cutParticipantName,
+  type CommentListStatus,
+  type CommentThreadAnchor,
+  type DocumentCommentThread,
 } from '@liveknowledge/api-schema';
+import type { AgentCommentStamp } from '@liveworkspace/index-app';
 import {
   articleNoteIds,
   articlesOf,
@@ -10,6 +13,7 @@ import {
   savedArticlesOf,
   cleanReactions,
   commentWithReactions,
+  isSafeColourValue,
   reactionSummary,
   sanitizeMentions,
   type Comment,
@@ -27,7 +31,7 @@ export function commentThreadOf(el: Element): CommentThread | undefined {
 }
 
 // The element with its thread set, or removed when `thread` is undefined.
-export function withCommentThread(el: Element, thread: CommentThread | undefined): Element {
+function withCommentThread(el: Element, thread: CommentThread | undefined): Element {
   const { commentThread: _drop, ...rest } = el as Element & { commentThread?: CommentThread };
   return (thread ? { ...rest, commentThread: thread } : rest) as Element;
 }
@@ -65,7 +69,7 @@ function mapCommentThread(
 export function rewriteCommentAuthors(
   nextElements: Element[],
   prevElements: Element[],
-  writer: ParticipantDTO,
+  writer: ParticipantDTO & { agent?: AgentCommentStamp | null },
   roomAuthors: ReadonlyMap<string, { authorName: string; authorColor: string }> = new Map(),
 ): Element[] {
   // Index existing comments by id so the lookup per new comment is
@@ -184,15 +188,17 @@ export function rewriteCommentAuthors(
         }
         // New comment: server-authoritative author (name, colour, and the
         // stable id that later authorises delete-own). A writer with no profile
-        // (a deployment with no accounts Worker keeps none) comes with an empty
-        // name and colour: the comment keeps the ones its own client put on it,
-        // and the id is still the server's.
+        // (a guest who never set a name; a deployment with no accounts Worker
+        // keeps none) comes with an empty name and colour: the comment keeps the
+        // ones its own client put on it, clamped and checked, and the id is still the server's.
         return {
           ...fresh,
-          authorName: writer.name || fresh.authorName,
-          authorColor: writer.color || fresh.authorColor,
+          authorName: writer.name || claimedName(fresh.authorName),
+          authorColor: writer.color || claimedColor(fresh.authorColor),
           authorId: writer.id,
           ...withMentions,
+          // An agent's changeset stamps its new comments as a comment route does (inbox-reading.md "AI comments").
+          ...(writer.agent ?? {}),
         };
       });
       // Reactions (docs/specs/012-collaboration/comment-reactions.md) are public and an Editor's save may carry
@@ -345,4 +351,21 @@ export function threadsOfTab(
       },
     ];
   });
+}
+
+// The comment author fallbacks, as the comment routes use them.
+const UNKNOWN_AUTHOR_NAME = 'Anonymous';
+const UNKNOWN_AUTHOR_COLOR = '#94a3b8';
+
+// The name a writer without a profile posted their comment under, clamped as presence clamps it.
+function claimedName(name: unknown): string {
+  const trimmed = typeof name === 'string' ? cutParticipantName(name.trim()) : '';
+  return trimmed || UNKNOWN_AUTHOR_NAME;
+}
+
+// Their colour, only when it is a safe one: it is painted into every peer's page.
+function claimedColor(color: unknown): string {
+  return typeof color === 'string' && color.length <= MAX_COLOR_LEN && isSafeColourValue(color)
+    ? color
+    : UNKNOWN_AUTHOR_COLOR;
 }

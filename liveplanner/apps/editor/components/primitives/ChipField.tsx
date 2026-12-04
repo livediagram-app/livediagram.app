@@ -1,5 +1,6 @@
 'use client';
 
+import { isComposingKey } from '@liveworkspace/ui';
 import {
   forwardRef,
   useEffect,
@@ -17,7 +18,7 @@ import { CloseIcon, FIELD_INVALID } from '@liveplanner/ui';
 // focus back in the field, or on the last chip's remove button while the field is disabled, rather
 // than letting it fall out of the dialog with the button that had it.
 
-export type ChipFieldHandle = {
+type ChipFieldHandle = {
   // Focus the field (or the last remove button) after the next render.
   refocus: () => void;
 };
@@ -163,6 +164,7 @@ export const ChipField = forwardRef<ChipFieldHandle, ChipFieldProps>(function Ch
           disabled={disabled}
           onChange={(e) => onDraftChange(e.target.value)}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             onKeyDown?.(e);
             if (e.defaultPrevented) return;
             if (e.key === 'Enter') {

@@ -5,7 +5,7 @@
 // never into itself or below it), and Delete Folder (asked first; its contents move up a level).
 
 import { ConfirmDialog } from '@liveworkspace/ui';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import {
   createThisBrowserFolder,
   deleteThisBrowserFolder,
@@ -35,7 +35,7 @@ const pickLocal = (f: ThisBrowserFolder): PickerFolder => ({
 });
 
 /** Offline as a space of the placement browser, beside My Work and the teams. */
-export function localSpace(folders: readonly ThisBrowserFolder[]): PickerTeam {
+function localSpace(folders: readonly ThisBrowserFolder[]): PickerTeam {
   return {
     id: LOCAL_SPACE_ID,
     name: SIDEBAR_LABELS.thisBrowser,
@@ -67,6 +67,13 @@ export function LocalSpaceDialog({
   const folders = useThisBrowserFolders(thisBrowser ? app : null);
   const moveLocal = useMoveLocal();
   const close = () => openDialog(null);
+  // A place in the account picked in Move: the dialog closes onto the question of syncing there.
+  const next = useRef<DialogTarget>(null);
+  const closeOntoNext = () => {
+    const to = next.current;
+    next.current = null;
+    openDialog(to);
+  };
   // New Folder inside Offline's space makes a local one; anywhere else an account folder.
   const createAny = async (name: string, parentId: string | null, teamId: string | null) => {
     if (teamId !== LOCAL_SPACE_ID) return createFolder(name, parentId, teamId);
@@ -78,8 +85,6 @@ export function LocalSpaceDialog({
     case 'move-local-item': {
       const item = dialog.item;
       const syncs = Boolean(thisBrowser?.sync || thisBrowser?.syncHref?.(item));
-      // A place in the account asks to sync next: the dialog closes onto that question.
-      let next: DialogTarget = null;
       return (
         <MoveToFolderDialog
           subjectName={item.title || 'Untitled'}
@@ -96,9 +101,9 @@ export function LocalSpaceDialog({
           onCreateFolder={createAny}
           onPick={(to) => {
             if (to.teamId === LOCAL_SPACE_ID) moveLocal(item, to.folderId);
-            else next = { kind: 'sync-local', item, to };
+            else next.current = { kind: 'sync-local', item, to };
           }}
-          onClose={() => openDialog(next)}
+          onClose={closeOntoNext}
         />
       );
     }

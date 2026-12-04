@@ -11,7 +11,7 @@ const VITAL_MOMENTS: Readonly<Record<string, string>> = {
   Cls: 'shifted its layout by a total',
 };
 
-export type TimingSentence = (timing: {
+type TimingSentence = (timing: {
   metric: string;
   bucket: TimingBucket;
   scale: TimingScaleKey;

@@ -17,7 +17,9 @@ export type ExplorerView =
   | ({ kind: 'recent' } & Lensed)
   // Shared with me: items reached through a link.
   | ({ kind: 'shared' } & Lensed)
-  | { kind: 'trash' }
+  // A space's Trash, its Trash tab (one-explorer.md "A space's tabs"): My Work's with neither, a team's with `team`,
+  // Offline's with `offline`.
+  | { kind: 'trash'; team?: string; offline?: true }
   // The person's Archived: documents put away, out of every other list and closed until moved out.
   | { kind: 'archived' }
   // Open actions and unresolved threads, across every app.
@@ -25,34 +27,36 @@ export type ExplorerView =
   // Search results: every item the person can open, narrowed by the lens (words and filters).
   | { kind: 'search'; q: string }
   | ({ kind: 'folder'; id: string } & Lensed)
-  // A team's view: at its root a tab (its Library, the default, People or, for admins, its Audit Log), or one of its
-  // folders.
+  // A team's view: at its root a tab (its Files, the default, People, Usage or, for admins, its Audit Log), or one of
+  // its folders. Its Assets and Trash tabs are the team's Assets kinds and Trash below.
   | ({ kind: 'team'; id: string; folderId?: string; tab?: TeamTab } & Lensed)
   // The team invitations waiting for the person, each answered where teams are run.
   | { kind: 'invites' }
-  // The person's images, from the host's media source (only where the host has one).
-  | { kind: 'gallery' }
-  // The person's shape libraries, from the host's store (only where the host has one).
-  | { kind: 'shape-libraries' }
-  // The person's walkthroughs in the app (only where the host records them).
-  | { kind: 'walkthroughs' }
+  // A space's Assets tab, one kind at a time (one-explorer.md "A space's tabs"): My Work's without `team`, a team's
+  // with it. Its images, from the host's media source (only where the host has one).
+  | { kind: 'gallery'; team?: string }
+  // Its shape libraries and Library items (only where the host has them).
+  | { kind: 'shape-libraries'; team?: string }
+  // The walkthroughs on its items (only where the host records them).
+  | { kind: 'walkthroughs'; team?: string }
   // What the host app keeps only in this browser (only where the host can read it: the app's own address), narrowed
   // by the lens in this browser, since the index never sees them. At its root, or in one of its own folders.
   | ({ kind: 'offline'; folder?: string } & Lensed);
 
 /** How a view takes the lens: `scoped` (its breadcrumb is the place), `aggregate` (it lists every place), or
  *  null for a view that lists no items of its own (typing there opens Search results). */
-/** A team's view's tabs at its root, in the order they are drawn; the Library is the default and rides no `tab` in the
- *  address (one-explorer.md "A team's page"). */
-export const TEAM_TABS = ['library', 'people', 'usage', 'audit'] as const;
+/** The tabs a team's view itself shows at its root, in the order they are drawn; Files is the default and rides no
+ *  `tab` in the address (one-explorer.md "A team's page"). Its Assets and Trash tabs are views of their own. An older
+ *  link's `tab=library` is Files, by being no tab named here. */
+export const TEAM_TABS = ['files', 'people', 'usage', 'audit'] as const;
 export type TeamTab = (typeof TEAM_TABS)[number];
-export const DEFAULT_TEAM_TAB: TeamTab = 'library';
+export const DEFAULT_TEAM_TAB: TeamTab = 'files';
 
-export function teamTabOf(raw: string | null | undefined): TeamTab {
+function teamTabOf(raw: string | null | undefined): TeamTab {
   return TEAM_TABS.includes(raw as TeamTab) ? (raw as TeamTab) : DEFAULT_TEAM_TAB;
 }
 
-export type LensViewKind = 'scoped' | 'aggregate';
+type LensViewKind = 'scoped' | 'aggregate';
 
 const LENS_VIEWS: Partial<Record<ExplorerView['kind'], LensViewKind>> = {
   all: 'scoped',
@@ -114,9 +118,16 @@ export function explorerPath(view: ExplorerView, base = DEFAULT_BASE_PATH): stri
       const tab = view.tab && view.tab !== DEFAULT_TEAM_TAB ? `&tab=${view.tab}` : '';
       return `${b}/team?id=${enc(view.id)}${tab}${lens('&')}`;
     }
-    // livediagram's address for its gallery, kept so its links still land.
+    // livediagram's address for its gallery, kept so its links still land. A team's adds `?team=`.
     case 'gallery':
-      return `${b}/images`;
+      return `${b}/images${view.team ? `?team=${enc(view.team)}` : ''}`;
+    case 'shape-libraries':
+    case 'walkthroughs':
+      return `${b}/${view.kind}${view.team ? `?team=${enc(view.team)}` : ''}`;
+    // My Work's Trash keeps the one Trash's old address, so an old link lands on it.
+    case 'trash':
+      if (view.offline) return `${b}/trash?space=offline`;
+      return `${b}/trash${view.team ? `?team=${enc(view.team)}` : ''}`;
     case 'offline':
       return view.folder
         ? `${b}/offline?folder=${enc(view.folder)}${lens('&')}`
@@ -145,20 +156,25 @@ export function viewFromLocation(
     case 'recent':
     case 'shared':
       return lensed({ kind: section });
-    case 'trash':
+    case 'trash': {
+      if (params.get('space') === 'offline') return { kind: 'trash', offline: true };
+      const team = params.get('team');
+      return team ? { kind: 'trash', team } : { kind: 'trash' };
+    }
     case 'archived':
     case 'inbox':
     case 'home':
     case 'invites':
+      return { kind: section };
     case 'shape-libraries':
     case 'walkthroughs':
-      return { kind: section };
+      return spaced(section, params.get('team'));
     case 'offline': {
       const folder = params.get('folder');
       return lensed(folder ? { kind: 'offline', folder } : { kind: 'offline' });
     }
     case 'images':
-      return { kind: 'gallery' };
+      return spaced('gallery', params.get('team'));
     case 'search':
       return { kind: 'search', q };
     // The old Unsorted view: My Work's root already lists what is in no folder. The old Favourites view, removed
@@ -181,6 +197,37 @@ export function viewFromLocation(
     default:
       return { kind: 'home' };
   }
+}
+
+/** A space's Assets kind: My Work's, or a team's with `team`. */
+function spaced(
+  kind: 'gallery' | 'shape-libraries' | 'walkthroughs',
+  team: string | null,
+): ExplorerView {
+  return team ? { kind, team } : { kind };
+}
+
+/** The team whose space a view is in (a team's view, or a team's Assets kind or Trash); null for My Work's and the
+ *  rest. */
+export function teamOfView(view: ExplorerView): string | null {
+  if (view.kind === 'team') return view.id;
+  if (isSpaceLibraryView(view)) return view.team ?? null;
+  return null;
+}
+
+/** A space's Assets kind or its Trash: a tab of the space's page that is a view of its own. */
+export type SpaceLibraryView = Extract<
+  ExplorerView,
+  { kind: 'gallery' | 'shape-libraries' | 'walkthroughs' | 'trash' }
+>;
+
+export function isSpaceLibraryView(view: ExplorerView): view is SpaceLibraryView {
+  return (
+    view.kind === 'gallery' ||
+    view.kind === 'shape-libraries' ||
+    view.kind === 'walkthroughs' ||
+    view.kind === 'trash'
+  );
 }
 
 /** Whether two views show the same place, whatever their lens (the sidebar's highlight). */

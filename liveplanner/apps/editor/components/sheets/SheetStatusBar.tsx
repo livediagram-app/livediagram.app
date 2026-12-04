@@ -14,7 +14,7 @@ import { AnchoredPopover } from '@liveworkspace/workbench/components/primitives/
 const STATUS_BAR_PX = 24;
 const CELLS_MAX = 100_000;
 
-export { STATS, type Stat } from './sheet-status-pick';
+export { type Stat } from './sheet-status-pick';
 type SelectionStats = {
   sum: number;
   count: number;

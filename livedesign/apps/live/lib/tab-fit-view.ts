@@ -10,7 +10,7 @@ import {
   MAP_PANEL_SELECTOR,
   type FitInsets,
 } from '@liveworkspace/workbench/lib/fit-clear-of-panel';
-import { sideChromeInsets } from './side-chrome-insets';
+import { clearOfQuickStyleLane, quickStyleLaneEdge, sideChromeInsets } from './side-chrome-insets';
 import { topStripInset } from './top-strip-inset';
 import {
   besideSideInsets,
@@ -60,13 +60,19 @@ export function tabFitView(canvas: HTMLElement | null, elements: Element[]): Vie
       ),
       ins,
     );
-  return fitClearOfPanel(
-    { width: rect.width, height: rect.height },
-    bbox,
-    mapPanelBox(box),
-    { ...sides, top: 0, bottom: 0 },
-    padding,
-    fitIn,
+  // Then clear of the Quick Style lane by the least it takes, as a framed page is (quick-style-panel.md).
+  return clearOfQuickStyleLane(
+    fitClearOfPanel(
+      { width: rect.width, height: rect.height },
+      bbox,
+      mapPanelBox(box),
+      { ...sides, top: 0, bottom: 0 },
+      padding,
+      fitIn,
+    ),
+    bbox.x,
+    rect.width,
+    quickStyleLaneEdge(canvas),
   );
 }
 

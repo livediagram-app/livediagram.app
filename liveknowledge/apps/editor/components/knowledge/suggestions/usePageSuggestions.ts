@@ -23,7 +23,7 @@ import { track } from '@/lib/telemetry';
 
 const NONE: readonly KnowledgeSuggestion[] = [];
 
-export type PageSuggestions = {
+type PageSuggestions = {
   pageId: string;
   suggestions: readonly KnowledgeSuggestion[];
   rights: SuggestionRights;
@@ -35,11 +35,11 @@ export type PageSuggestions = {
 };
 
 /** The view store, for React. */
-export function useSuggestionsView(): SuggestionsViewState {
+function useSuggestionsView(): SuggestionsViewState {
   return useSyncExternalStore(suggestionsView.subscribe, suggestionsView.get, suggestionsView.get);
 }
 
-export function useSuggestionRights(): SuggestionRights {
+function useSuggestionRights(): SuggestionRights {
   const documentId = useEditorChrome((s) => s.documentId);
   const offline = useIsOfflineDocument(documentId);
   const manage = useEditorChrome((s) => s.can.manageKnowledgebase);

@@ -6,25 +6,16 @@ import { inboxBadge } from '../explorer/inbox/sections';
 import { useExplorer } from '../explorer/context';
 import { MyWorkMenu } from '../explorer/menus';
 import { BrowserIcon } from '../explorer/host';
-import {
-  TRASH_BIN,
-  TRASH_OVER,
-  TRASH_WAITING,
-  useDropTarget,
-  useTrashTarget,
-  type DropPlace,
-} from '../drag/drag';
+import { useDropTarget, type DropPlace } from '../drag/drag';
 import { useRowMenu } from '../ui/RowMenu';
 import {
   ArchiveIcon,
   HomeIcon,
   InboxIcon,
-  LibraryIcon,
   MyWorkIcon,
   PlusIcon,
   ShareIcon,
   TeamIcon,
-  TrashIcon,
 } from '../ui/icons';
 import { SIDEBAR_LABELS } from '../views';
 import { useTeams } from '../teams/context';
@@ -59,12 +50,8 @@ function SectionIcon({ kind }: { kind: PanelSection['kind'] }) {
       return <TeamIcon />;
     case 'offline':
       return <BrowserIcon />;
-    case 'library':
-      return <LibraryIcon />;
     case 'archived':
       return <ArchiveIcon />;
-    case 'trash':
-      return <TrashIcon />;
   }
 }
 
@@ -236,8 +223,8 @@ function railDropPlace(s: PanelSection): DropPlace | null {
 }
 
 /**
- * One rail entry. My Work and each team take a dragged item (a resting drag opens the section under it), and the
- * Trash wakes while anything drags, as the Explorer page's sidebar does.
+ * One rail entry. My Work and each team take a dragged item (a resting drag opens the section under it), as the
+ * Explorer page's sidebar does; each space's Trash is its pane's Library button (LibraryButton).
  */
 function RailEntry({
   section: s,
@@ -255,19 +242,15 @@ function RailEntry({
   onPick: (s: PanelSection) => void;
 }) {
   const drop = useDropTarget(railDropPlace(s), { onLongHover: on ? undefined : () => onPick(s) });
-  const trash = useTrashTarget();
-  const isTrash = s.kind === 'trash';
-  const trashState = isTrash ? trash.state : 'rest';
-  const shown = isTrash && trash.words ? trash.words : label;
   // My Work's entry carries its menu on a right-click, as the sidebar's My Work row does.
   const { setRenamingId } = useExplorer();
   const menu = useRowMenu({ disabled: s.kind !== 'mine' });
-  const entryRef = useRef<HTMLButtonElement>(null);
+  const [entry, setEntry] = useState<HTMLButtonElement | null>(null);
   return (
     <li className={phone ? 'shrink-0' : ''}>
       {menu.open ? (
         <MyWorkMenu
-          anchor={entryRef.current}
+          anchor={entry}
           onClose={menu.close}
           onOpen={() => onPick(s)}
           onRename={(id) => {
@@ -277,7 +260,7 @@ function RailEntry({
         />
       ) : null}
       <button
-        ref={entryRef}
+        ref={setEntry}
         type="button"
         onContextMenu={menu.onContextMenu}
         data-rail-entry=""
@@ -285,36 +268,23 @@ function RailEntry({
         aria-current={on ? 'true' : undefined}
         aria-label={badge ? `${label} (${badge})` : label}
         onClick={() => onPick(s)}
-        {...(isTrash ? trash.handlers : drop.handlers)}
+        {...drop.handlers}
         className={`flex cursor-pointer items-center gap-2 border border-transparent text-left text-xs transition focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-500 ${
           phone
             ? 'relative h-9 touch-target-y whitespace-nowrap rounded-lg px-2.5 text-[13px]'
             : 'h-8 w-full rounded-md px-2'
         } ${
-          trashState === 'over'
-            ? `${TRASH_OVER} font-semibold text-white`
-            : trashState === 'waiting'
-              ? `${TRASH_WAITING} text-brand-800 dark:text-brand-200`
-              : on
-                ? 'bg-brand-100 font-semibold text-brand-800 dark:bg-brand-500/20 dark:text-brand-100'
-                : phone
-                  ? 'text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-800'
-                  : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+          on
+            ? 'bg-brand-100 font-semibold text-brand-800 dark:bg-brand-500/20 dark:text-brand-100'
+            : phone
+              ? 'text-slate-700 ring-1 ring-slate-200 hover:bg-slate-100 dark:text-slate-200 dark:ring-slate-700 dark:hover:bg-slate-800'
+              : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
         } ${drop.over ? 'ring-2 ring-brand-400' : ''}`}
       >
-        <span
-          aria-hidden
-          data-trash-bin={isTrash ? trashState : undefined}
-          className={`flex shrink-0 items-center opacity-80 transition-transform duration-short ease-out ${TRASH_BIN[trashState]}`}
-        >
+        <span aria-hidden className="flex shrink-0 items-center opacity-80">
           <SectionIcon kind={s.kind} />
         </span>
-        <span className={phone ? 'text-optical-centre' : 'min-w-0 flex-1 truncate'}>{shown}</span>
-        {isTrash ? (
-          <span role="status" aria-live="polite" className="sr-only">
-            {trash.words ?? ''}
-          </span>
-        ) : null}
+        <span className={phone ? 'text-optical-centre' : 'min-w-0 flex-1 truncate'}>{label}</span>
         {badge ? (
           <Chip
             aria-hidden

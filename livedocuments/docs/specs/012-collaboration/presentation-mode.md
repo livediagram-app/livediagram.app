@@ -89,6 +89,11 @@ This is the one part of the feature that is not free. Tab bodies live in their o
 - A new `presentation TEXT NULL` column on `documents` (the ninth such column; `source`, `share_password` and `team_id` are the pattern), holding the serialised `Deck`.
 - The api's document DTO in `@livedocuments/api-schema` carries it through, and the read / save routes round-trip it.
 - Null / absent = no deck, which is every existing document.
+- **A copy keeps the deck.** Make a Copy (and every copy the index asks for: Duplicate, a copy through a share
+  link or a Community post) carries the deck with its slides re-pointed at the copy's fresh tab ids, as Import a
+  copy of the item's file already did (`@liveworkspace/api-kit/copied-deck`). A copy that left it behind opened with
+  no slides and none of the speaker notes. A slide on a tab the copy does not take is left out, and a tab-scoped
+  visitor's copy, which never saw the deck, carries none. An unreadable deck is dropped rather than carried broken.
 
 ## Building the deck: Contents
 
@@ -208,7 +213,8 @@ can carry a **build**: the step it comes in at and how it comes in.
 - **Next** (`→`, `Space`, `Enter`, `Page Down`, a click on empty space, the HUD's next button and auto-advance) plays the
   slide's next build; once every build has played, it moves to the next slide. **Back** (`←`, `Page Up`, the HUD's
   previous button) takes the last build back off; with none left to take back it goes to the previous slide, which
-  arrives **finished**, every build showing, so stepping back retraces the talk exactly. The HUD's previous button
+  arrives **finished**, every build showing, so stepping back retraces the talk exactly. On the first slide with no
+  build showing, Back does nothing. The HUD's previous button
   is there whenever there is something to go back to: an earlier slide or a build showing.
 - **A slide arrives unbuilt** from Next, the jump list, `Home`, `End`, Present and Present From Here, and finished only
   from Back. Leaving the deck forgets every slide's step.

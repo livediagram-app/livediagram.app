@@ -16,6 +16,7 @@ import {
 import { Space3DOverlayProvider } from '@/components/canvas/space-3d/Space3DOverlay';
 import { ViewportStoreProvider } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import { createViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
+import { Profiler } from 'react';
 import { SPEECH_TOP_CLEAR } from '@livehuddle/avatar/speech';
 import { ReceptionistBubble } from './ReceptionistBubble';
 
@@ -65,10 +66,11 @@ describe('ReceptionistBubble', () => {
   });
 
   it('answers a topic, rings its control, and goes back to the list', () => {
-    const map = document.createElement('div');
-    map.setAttribute('data-tour-id', 'minimap');
-    map.getBoundingClientRect = () => ({ left: 10, top: 20, width: 100, height: 50 }) as DOMRect;
-    document.body.appendChild(map);
+    const cluster = document.createElement('div');
+    cluster.setAttribute('data-zoom-cluster', '');
+    cluster.getBoundingClientRect = () =>
+      ({ left: 10, top: 20, width: 100, height: 50 }) as DOMRect;
+    document.body.appendChild(cluster);
     openReceptionist('welcome');
     bubble();
     fireEvent.pointerDown(screen.getByRole('button', { name: 'Getting Around' }));
@@ -254,6 +256,58 @@ describe('ReceptionistBubble', () => {
     spy.mockRestore();
   });
 
+  // QA 2026-11-30: as a guest's view swung into 3D the camera's depth outgrew the fit's range, so the card stood twice its
+  // own size on screen; its lift, set in its own px and measured in screen px, flipped a pixel each pass for ever
+  // ("Maximum update depth exceeded"). Measured through the scale, it settles at once, standing where it should.
+  it('settles beside him in 3D however large the camera draws it', () => {
+    const root = document.body.appendChild(document.createElement('div'));
+    root.setAttribute('data-canvas-root', '');
+    const k = 2;
+    const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth');
+    Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+      configurable: true,
+      get: () => 150,
+    });
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this === root) return { left: 0, right: 1600, top: 0, bottom: 900 } as DOMRect;
+        const x = Number(/translateX\((-?[\d.]+)px\)/.exec(this.style.transform)?.[1] ?? 0);
+        const y = Number(/translateY\((-?[\d.]+)px\)/.exec(this.style.transform)?.[1] ?? 0);
+        // Drawn at twice its size, its foot over his head (y 300): its own px are two on screen.
+        const top = 0 + y * k;
+        return {
+          left: 200 + x * k,
+          right: 200 + 150 * k + x * k,
+          top,
+          bottom: top + 300,
+          width: 150 * k,
+          height: 300,
+        } as DOMRect;
+      });
+    const card = () => (
+      <Space3DOverlayProvider value={{ on: true, node: null }}>
+        <ReceptionistBubble head={{ x: 100, y: 100 }} feet={{ x: 100, y: 180 }} zoom={1} />
+      </Space3DOverlayProvider>
+    );
+    try {
+      openReceptionist('welcome');
+      const { rerender } = render(card(), { container: root });
+      const inner = screen.getByRole('dialog', { name: 'Receptionist' })
+        .firstElementChild as HTMLElement;
+      const y = Number(/translateY\((-?[\d.]+)px\)/.exec(inner.style.transform)?.[1] ?? 0);
+      // Its middle level with his head (its foot plus the tail), on screen: the lift is in its own px.
+      expect(Math.abs(y * k + 150 - (300 + 6))).toBeLessThanOrEqual(k * 2);
+      // Measured again where it stands, it stays put.
+      const placed = inner.style.transform;
+      rerender(card());
+      expect(inner.style.transform).toBe(placed);
+    } finally {
+      spy.mockRestore();
+      if (width) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', width);
+    }
+  });
+
   // receptionist.md "His bubble" (Work Tracker 1256): on a 390 x 844 phone his head stood near the top, so the card went
   // under his feet over the desk's Welcome, or in 3D was capped to a sliver. The view pans to make room over his head,
   // the card never covers a Welcome under his feet, and a capped card keeps 160 px of its topics.
@@ -371,6 +425,74 @@ describe('ReceptionistBubble', () => {
         if (width) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', width);
       }
     });
+
+    // A phone's load: the flat view's first pass put the card under his feet, then the 3D view turned on. Under his
+    // feet the card wears no fit, so the depth measured there scaled the fit on every pass, never settling ("Maximum
+    // update depth exceeded"). It goes over his head, fits once, and a measure of the same box sets nothing again.
+    it('settles when the 3D view turns on under his feet, and a repeated measure sets nothing', () => {
+      welcome.remove();
+      depth = 1.5;
+      const width = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'offsetWidth');
+      Object.defineProperty(HTMLElement.prototype, 'offsetWidth', {
+        configurable: true,
+        get: () => 300,
+      });
+      const renders = vi.fn();
+      const card = (on: boolean) => (
+        <Profiler id="bubble" onRender={renders}>
+          <Space3DOverlayProvider value={{ on, node: null }}>
+            <ReceptionistBubble head={{ x: 100, y: 100 }} feet={{ x: 100, y: 180 }} zoom={1} />
+          </Space3DOverlayProvider>
+        </Profiler>
+      );
+      try {
+        const { rerender } = render(card(false), { container: root });
+        expect(dialog().style.top).toBe('180px');
+        rerender(card(true));
+        expect(dialog().style.top).toBe('100px');
+        const inner = dialog().firstElementChild as HTMLElement;
+        expect(Math.round(inner.getBoundingClientRect().width)).toBe(300);
+        renders.mockClear();
+        rerender(card(true));
+        expect(renders).toHaveBeenCalledTimes(1);
+      } finally {
+        if (width) Object.defineProperty(HTMLElement.prototype, 'offsetWidth', width);
+      }
+    });
+  });
+
+  // A Community link: the Community bar takes the canvas's top, so the card's height sat right at the room over his head.
+  // Measured over his head it was a little too tall, under his feet a little short, and each pass flipped its place
+  // ("Maximum update depth exceeded"). It keeps a place, in a bounded number of renders.
+  it('keeps a place under the Community bar when each place measures the card differently', () => {
+    const root = document.body.appendChild(document.createElement('div'));
+    root.setAttribute('data-canvas-root', '');
+    const spy = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        if (this === root) return { left: 0, right: 390, top: 48, bottom: 844 } as DOMRect;
+        const under = this.closest<HTMLElement>('[role=dialog]')?.style.top === '180px';
+        // Over his head (foot at 210) too tall for the room; under his feet (top at 306) short enough to go back.
+        const h = under ? 40 : 200;
+        const top = under ? 306 : 210 - h;
+        return { left: 40, right: 340, top, bottom: top + h, width: 300, height: h } as DOMRect;
+      });
+    const renders = vi.fn();
+    openReceptionist('welcome');
+    try {
+      expect(() =>
+        render(
+          <Profiler id="bubble" onRender={renders}>
+            <ReceptionistBubble head={{ x: 100, y: 100 }} feet={{ x: 100, y: 180 }} zoom={1} />
+          </Profiler>,
+          { container: root },
+        ),
+      ).not.toThrow();
+      expect(renders.mock.calls.length).toBeLessThanOrEqual(10);
+      expect(screen.getByRole('dialog', { name: 'Receptionist' })).toBeTruthy();
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   // Work Tracker 912: on a 390 px phone the welcome ran off the screen's right edge. His head's canvas point and the

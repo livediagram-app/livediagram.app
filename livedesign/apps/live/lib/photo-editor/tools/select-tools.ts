@@ -32,7 +32,7 @@ export function selectMode(p: { shift: boolean; alt: boolean }, chosen: SelectMo
 }
 
 /** A new piece of selection combined into the session's, feathered. */
-export function applySelection(
+function applySelection(
   ctx: ToolCtx,
   piece: Mask8 | null,
   mode: SelectMode,

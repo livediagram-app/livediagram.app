@@ -1,9 +1,12 @@
 import type { Element } from '@livehuddle/document';
-import { SendToPlanButton } from '@liveworkspace/workbench/components/send-to-plan/SendToPlanButton';
 import { DuplicateIcon, EllipsisIcon, TrashIcon, HoverCard, Glyph } from '@livehuddle/ui';
 import { buildFilterGroups, SelectionFilterMenu } from '@/components/canvas/SelectionFilterMenu';
-import { TurnButtons } from '@livehuddle/avatar/components/TurnButtons';
 import { TOOLBAR_BTN } from '@liveworkspace/workbench/components/canvas/toolbar-buttons';
+import { lucideRotateCcw, lucideRotateCw } from '@liveworkspace/icons/lucide';
+import { lucideGlyph } from '@liveworkspace/ui';
+
+const TurnLeftIcon = lucideGlyph(lucideRotateCcw, 16);
+const TurnRightIcon = lucideGlyph(lucideRotateCw, 16);
 
 type MultiSelectionToolbarProps = {
   // The elements in the multi-selection — drives the Filter Selection menu's
@@ -16,13 +19,12 @@ type MultiSelectionToolbarProps = {
   onFilter?: (ids: Set<string>) => void;
   // Opens the Export dialog scoped to just the selected elements.
   onExport: () => void;
+  // A quarter turn of every piece in the selection that turns (docs/specs/009-elements/furniture-facing.md "A turn"):
+  // shown while it holds one; the rest stay as they are.
+  onTurn?: (quarters: -1 | 1) => void;
   // Opens the selection-wide context menu (anchored under the ⋯ button).
   // Omitted for view-role, where there's no context menu.
   onOpenContextMenu?: (screenX: number, screenY: number) => void;
-  // A quarter turn of each piece of furniture in the selection, about its own centre
-  // (docs/specs/009-elements/furniture-facing.md "Several pieces at once"). Passed when the selection holds a piece
-  // that turns.
-  onTurn?: (quarters: 1 | -1) => void;
 };
 
 // The marquee multi-selection action buttons. Rendered bare (no shell) so the
@@ -34,8 +36,8 @@ export function MultiSelectionToolbar({
   onDelete,
   onFilter,
   onExport,
-  onOpenContextMenu,
   onTurn,
+  onOpenContextMenu,
 }: MultiSelectionToolbarProps) {
   // SelectionFilterMenu renders nothing for a single-kind selection, so its
   // trailing divider must share the SAME predicate — gating on `onFilter`
@@ -43,25 +45,6 @@ export function MultiSelectionToolbar({
   const filterable = !!onFilter && buildFilterGroups(selectedElements).length >= 2;
   return (
     <>
-      {onOpenContextMenu ? (
-        <>
-          <HoverCard title="More" description="Open the selection menu.">
-            <button
-              type="button"
-              data-context-menu-trigger
-              onClick={(e) => {
-                const r = e.currentTarget.getBoundingClientRect();
-                onOpenContextMenu(r.left, r.bottom);
-              }}
-              aria-label="More actions"
-              className={TOOLBAR_BTN}
-            >
-              <EllipsisIcon size={14} />
-            </button>
-          </HoverCard>
-          <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
-        </>
-      ) : null}
       {filterable && onFilter ? (
         <>
           <SelectionFilterMenu selectedElements={selectedElements} onFilter={onFilter} />
@@ -72,7 +55,32 @@ export function MultiSelectionToolbar({
       ) : null}
       {onTurn ? (
         <>
-          <TurnButtons onTurn={onTurn} plural size="compact" />
+          <HoverCard
+            title="Rotate Left"
+            description="Turn every piece that turns a quarter anticlockwise. Shift+R."
+          >
+            <button
+              type="button"
+              onClick={() => onTurn(-1)}
+              aria-label="Rotate Left"
+              className={TOOLBAR_BTN}
+            >
+              <TurnLeftIcon />
+            </button>
+          </HoverCard>
+          <HoverCard
+            title="Rotate Right"
+            description="Turn every piece that turns a quarter clockwise. R."
+          >
+            <button
+              type="button"
+              onClick={() => onTurn(1)}
+              aria-label="Rotate Right"
+              className={TOOLBAR_BTN}
+            >
+              <TurnRightIcon />
+            </button>
+          </HoverCard>
           <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
         </>
       ) : null}
@@ -83,14 +91,13 @@ export function MultiSelectionToolbar({
           aria-label="Duplicate selected elements"
           className={TOOLBAR_BTN}
         >
-          <DuplicateIcon size={14} />
+          <DuplicateIcon size={16} />
         </button>
       </HoverCard>
       {/* Duplicate copies the selection; everything after acts ON it
           (export, then delete); the divider marks that boundary, same as
           the one after More above. */}
       <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
-      <SendToPlanButton elements={selectedElements} className={TOOLBAR_BTN} />
       <HoverCard title="Export" description="Export just these elements.">
         <button
           type="button"
@@ -109,16 +116,35 @@ export function MultiSelectionToolbar({
           aria-label="Delete selected elements"
           className={TOOLBAR_BTN}
         >
-          <TrashIcon size={14} />
+          <TrashIcon size={16} />
         </button>
       </HoverCard>
+      {onOpenContextMenu ? (
+        <>
+          <span aria-hidden className="h-5 w-px bg-slate-200 dark:bg-slate-700" />
+          <HoverCard title="More" description="Open the selection menu.">
+            <button
+              type="button"
+              data-context-menu-trigger
+              onClick={(e) => {
+                const r = e.currentTarget.getBoundingClientRect();
+                onOpenContextMenu(r.left, r.bottom);
+              }}
+              aria-label="More actions"
+              className={TOOLBAR_BTN}
+            >
+              <EllipsisIcon size={16} />
+            </button>
+          </HoverCard>
+        </>
+      ) : null}
     </>
   );
 }
 
 function ExportIcon() {
   return (
-    <Glyph size={14} units={16}>
+    <Glyph size={16} units={16}>
       <path d="M8 2v8" />
       <path d="M5 6.5 8 10l3-3.5" />
       <path d="M2.75 11.5v1.25a1 1 0 0 0 1 1h8.5a1 1 0 0 0 1-1V11.5" />

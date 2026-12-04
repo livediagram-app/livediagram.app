@@ -114,6 +114,9 @@ large move rides as one layer").
   a time while someone points) are held in a store, not as the editor's render state. A frame of a
   peer's trail renders the laser overlay alone; the editor root, the canvas layer and the chrome do
   not render for it. Before, each frame rendered the whole editor while anyone pointed.
+  The overlay's fade runs a frame loop only while a trail still shows: once every trail has faded,
+  it draws one last frame and stops, until a new sample arrives. A trail stays in the list after the
+  pointer stops, and a loop keyed to the list alone rendered sixty times a second until its owner left.
 - **Walking renders your character, not the canvas.** Your own character's pose from frame to frame
   (where its feet are, which way it faces, its step, hop, flag wave and reaction pose) is held in one
   pose store per canvas, not as the canvas's render state. A frame of your walk renders your

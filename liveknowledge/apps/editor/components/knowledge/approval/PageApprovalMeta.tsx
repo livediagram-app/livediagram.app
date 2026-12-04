@@ -15,7 +15,7 @@ import { approvalMark, APPROVAL_MARK_LABEL } from '@/lib/knowledge/approval-view
 import { ApprovalPanel, PENDING_PILL, REJECTED_PILL } from './ApprovalPanel';
 import { PendingIcon, RejectedIcon, RequestIcon } from './feedback-icons';
 
-export type PageApprovalMetaProps = {
+type PageApprovalMetaProps = {
   approval: PageApproval | undefined;
   actions: readonly ApprovalAction[];
   nameOf: (id: string | undefined) => string | undefined;

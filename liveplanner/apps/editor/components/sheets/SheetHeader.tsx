@@ -4,6 +4,7 @@
 // Plan mode, as a board's: up to 60 characters, unique on the tab), the Sheet Settings cog
 // (SheetSettingsPanel; in a Dashboard slot it holds the slot's Slot section too) and Maximise Sheet.
 // The header is where the element is moved from: presses on it reach the canvas, except on its controls.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState, type ReactNode } from 'react';
 import { SHEET_TITLE_MAX } from '@liveplanner/sheets';
 import { MaximisePlanButton } from '@/components/plan/MaximisedPlanLayer';
@@ -140,6 +141,7 @@ export function SheetHeader({
                 onBlur={rename}
                 onKeyDown={(e) => {
                   e.stopPropagation();
+                  if (isComposingKey(e)) return;
                   if (e.key === 'Enter') rename();
                   if (e.key === 'Escape') setRenaming(false);
                 }}

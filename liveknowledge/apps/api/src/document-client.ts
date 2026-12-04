@@ -27,6 +27,8 @@ import type {
   ShareAnswer,
   ShareMessage,
   SharedTabCopy,
+  PutAwayRefusal,
+  StandingGrant,
 } from '@liveworkspace/index-app';
 import type { ConnectedTabOutcome, DisconnectedTabOutcome } from '@liveworkspace/index-app';
 import type { ConnectedTabWrite } from '@liveworkspace/index-client';
@@ -41,9 +43,9 @@ export type CopySource = { copy: DocumentCopy; community: boolean };
 export type CommunityListing = CommunityShareInfo;
 
 // Whoever asked for access, as the index's notice names them.
-export type AccessRequester = { id: string; name: string | null; requestId?: string };
+type AccessRequester = { id: string; name: string | null; requestId?: string };
 
-export type DocumentRoomClient = {
+type DocumentRoomClient = {
   // The tabs (no bodies) and slide deck a document read carries.
   outline(): Promise<DocumentOutline>;
   // A public site's read, from the published snapshot alone (publishing/published-reads.ts).
@@ -74,6 +76,8 @@ export type DocumentRoomClient = {
   // people's comment authors redacted), and whether it went through the document's open Community post's link.
   exportCopy(onlyTabId: string | null, copier: Copier | null): Promise<CopySource | null>;
   importCopy(copy: DocumentCopy): Promise<void>;
+  // The index's new name (the title door): the name written, or null when it held that name already.
+  takeTitle(title: string): Promise<string | null>;
   // The document is gone for good: end every session and drop everything it stored.
   purge(): Promise<void>;
   // Share links revoked elsewhere (the index): their sessions end now.
@@ -105,6 +109,8 @@ export type DocumentRoomClient = {
   // Where the document stands at the index (@liveworkspace/automations/room standing.ts): put away, its rules run
   // nothing.
   takeStanding(standing: ItemStanding): Promise<void>;
+  // Whether the room refuses a grant as put away (Work Tracker 1323): the room-ticket door asks.
+  standingRefusal(grant: StandingGrant): Promise<PutAwayRefusal | null>;
   // A Sheet a linked chart reads changed (the index's source-changed door): the room tells every open session.
   sourceChanged(change: SourceChange): Promise<void>;
   // A source this knowledgebase reads changed or went (knowledge/source-work.ts takeSourceChange).
@@ -141,6 +147,7 @@ export function documentRoom(
     servesImage: (imageId, onlyTabId) => room.servesImage(documentId, imageId, onlyTabId),
     exportCopy: (onlyTabId, copier) => room.exportCopy(documentId, onlyTabId, copier),
     importCopy: (copy) => room.importCopy(documentId, copy),
+    takeTitle: (title) => room.takeTitle(documentId, title),
     purge: () => room.purge(documentId),
     revokeCodes: (codes, reason) => room.revokeCodes(documentId, codes, reason),
     community: () => room.community(documentId),
@@ -154,6 +161,7 @@ export function documentRoom(
     knowledgeSend: (call, grant) => room.knowledgeSend(documentId, call, grant),
     emailOptOut: (token) => room.emailOptOut(documentId, token),
     takeStanding: (standing) => room.takeStanding(documentId, standing),
+    standingRefusal: (grant) => room.takeGrantStanding(grant),
     sourceChanged: (change) => room.sourceChanged(documentId, change),
     knowledgeSourceChanged: (change) => room.knowledgeSourceChanged(documentId, change),
     anonymise: (personId, guestIds = []) => room.anonymise(documentId, personId, guestIds),
@@ -164,7 +172,7 @@ export function documentRoom(
 }
 
 // The DocumentRoom RPC surface, by the document id each call names (the room checks it is its own).
-export type DocumentRoomRpc = {
+type DocumentRoomRpc = {
   outline(documentId: string): Promise<DocumentOutline>;
   publishedRead(documentId: string, read: PublishedRead): Promise<PublishedAnswer>;
   route(documentId: string, request: Request, identity: RouteIdentity): Promise<Response>;
@@ -182,6 +190,7 @@ export type DocumentRoomRpc = {
     copier: Copier | null,
   ): Promise<CopySource | null>;
   importCopy(documentId: string, copy: DocumentCopy): Promise<void>;
+  takeTitle(documentId: string, title: string): Promise<string | null>;
   purge(documentId: string): Promise<void>;
   revokeCodes(
     documentId: string,
@@ -207,6 +216,7 @@ export type DocumentRoomRpc = {
   ): Promise<KnowledgeSendDoorAnswer>;
   emailOptOut(documentId: string, token: string): Promise<boolean>;
   takeStanding(documentId: string, standing: ItemStanding): Promise<void>;
+  takeGrantStanding(grant: StandingGrant): Promise<PutAwayRefusal | null>;
   sourceChanged(documentId: string, change: SourceChange): Promise<void>;
   knowledgeSourceChanged(documentId: string, change: KnowledgeSourceChange): Promise<void>;
   anonymise(documentId: string, personId: string, guestIds: readonly string[]): Promise<number>;

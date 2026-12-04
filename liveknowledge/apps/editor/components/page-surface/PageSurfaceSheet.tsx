@@ -11,8 +11,8 @@ import { PageBreadcrumb } from '@/components/page-tree/PageBreadcrumb';
 import { PAGE_FOOT_ROOM } from '@/lib/page-surface/page-lock';
 
 /** Canvas px the breadcrumb's row is tall, and the gap it keeps above the Title. */
-export const BREADCRUMB_ROW = 28;
-export const BREADCRUMB_GAP = 10;
+const BREADCRUMB_ROW = 28;
+const BREADCRUMB_GAP = 10;
 
 export const PageSurfaceSheet = memo(function PageSurfaceSheet({
   page,

@@ -60,12 +60,21 @@ function OpenMiniView({
   // landed (blueprint: space-mini-view.md "The host").
   const root = useRef<Root | null>(null);
   useEffect(() => {
-    const next = createRoot(win.document.body);
+    // Each root in a container of its own: the old root's unmount waits a microtask, and an effect run again at once
+    // (React re-running effects, a window handed back) would otherwise make a second root on the same body
+    // ("createRoot() on a container that has already been passed to createRoot()").
+    const host = win.document.createElement('div');
+    host.style.display = 'contents';
+    win.document.body.appendChild(host);
+    const next = createRoot(host);
     root.current = next;
     return () => {
       root.current = null;
       // Unmounted after this commit: a root may not be unmounted while React is still rendering.
-      queueMicrotask(() => next.unmount());
+      queueMicrotask(() => {
+        next.unmount();
+        host.remove();
+      });
     };
   }, [win]);
   // Declared after the root's effect, so a new window's root exists by the time this draws into it.

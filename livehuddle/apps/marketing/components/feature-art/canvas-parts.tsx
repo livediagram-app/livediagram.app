@@ -14,14 +14,12 @@ export { YOU } from '@/components/art-tokens';
 export const JORDAN = '#ec4899';
 export const ALEX = '#8b5cf6';
 export const SAM = '#10b981';
-export const AWAY = '#f59e0b';
-
 // A delay into the shared 6s timeline (app/feature-art/canvas.css, the canvas and collaboration block).
 export const at = (seconds: number, extra?: CSSProperties) =>
   ({ '--d': `${seconds}s`, ...extra }) as CSSProperties;
 
 // Chrome: a panel's face and edge, its text, and the soft shadow it floats on.
-export const PANEL = 'fill-white stroke-slate-200 dark:fill-slate-800 dark:stroke-slate-700';
+const PANEL = 'fill-white stroke-slate-200 dark:fill-slate-800 dark:stroke-slate-700';
 const PANEL_SUNK = 'fill-slate-50 stroke-slate-200 dark:fill-slate-900 dark:stroke-slate-700';
 export const TEXT = 'fill-slate-700 dark:fill-slate-200';
 export const MUTED = 'fill-slate-400 dark:fill-slate-500';

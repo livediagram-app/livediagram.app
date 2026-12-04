@@ -3,7 +3,7 @@
 import { formatAmount, limitRow, TIER_LIMITS, type PaidTier } from '@liveworkspace/subscription';
 
 /** One thing gained: the words that lead, in bold, and the rest of the sentence. */
-export type Gain = { key: string; lead: string; rest: string };
+type Gain = { key: string; lead: string; rest: string };
 
 const amount = (tier: PaidTier | 'free', key: Parameters<typeof limitRow>[0]): string => {
   const value = TIER_LIMITS[tier][key];
@@ -28,7 +28,7 @@ export function subscribedGains(tier: PaidTier): readonly Gain[] {
     },
     {
       key: 'room',
-      lead: `${amount(tier, 'aiCreditsPerMonth')} AI credits ${perMember ? 'a member' : 'a month'}, ${amount(tier, 'imageStorageBytes')} of images`,
+      lead: `${amount(tier, 'aiCreditsPerMonth')} AI credits ${perMember ? 'a member' : 'a month'}, ${amount(tier, 'imageStorageBytes')} of images${perMember ? ' a member' : ''}`,
       rest: ', and every version and snapshot kept.',
     },
   ];

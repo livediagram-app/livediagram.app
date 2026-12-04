@@ -24,13 +24,13 @@ const PURGE_TIMEOUT_MS = 15_000;
 // The accounts Worker's frequent cron (wrangler.toml), which sends waiting requests again.
 export const PURGE_RETRY_CRON = '*/15 * * * *';
 // Requests the cron sends per run, oldest try first.
-export const PURGES_PER_RUN = 25;
+const PURGES_PER_RUN = 25;
 // A request whose account is still open this long after its first try (a closing nobody finished) is dropped.
 export const STALE_PURGE_DAYS = 30;
 // From this many failed tries on, each failure is logged as an error, not a warning.
 const LOUD_AFTER = 3;
 
-export type PurgeResult = { ok: true } | { ok: false; error: string };
+type PurgeResult = { ok: true } | { ok: false; error: string };
 
 // The request, written while the account still exists (with the teams that closed, in the batch closing them). A
 // request already there (an earlier try at closing the account that stopped part way) keeps its teams and gains
@@ -60,7 +60,7 @@ export async function recordPendingPurge(
   await pendingPurgeStatement(db, userId, teamIds, now).run();
 }
 
-export async function sendPurge(
+async function sendPurge(
   config: IndexPurgeConfig,
   userId: string,
   teamIds: string[],

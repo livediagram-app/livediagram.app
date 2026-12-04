@@ -55,6 +55,9 @@ have cloud designs and offline designs side by side.
   writes it back; the two happen in one IndexedDB `readwrite` transaction
   (`OfflineBackend.update`), so another tab's write cannot land between them and be
   overwritten. Writes from the same tab are also queued one after another.
+- **A write is done when it is on disk.** Every write answers once its transaction commits, not when its
+  request succeeds: a browser refuses a write past its storage quota at commit, and Take Offline deletes the
+  server copy on that answer. A refused write fails the conversion and the server copy stays.
 
 <!-- legacy-names -->
 
@@ -457,6 +460,10 @@ the Explorer's Offline view, the Share dialog gate and the move prompt after sig
   tab beside the original rather than overwriting it; joining them again is an
   explicit "Add to Design". A retried create (the tab already in this design)
   keeps its ids.
+- **The library goes up with it** ([Components](../009-elements/components.md)): each main is put on the cloud copy
+  after the create. A main that fails to go up takes the cloud copy back (as below) and fails the sync with the local
+  copy kept, logged `[offline-sync] library-short, local copy kept`, so no cloud copy is left drawing its instances
+  as missing.
 - **What went up is what is removed.** The upload takes seconds and the design
   stays editable meanwhile (here or in another tab). The local copy is removed only if
   it still matches what was uploaded (its save time), checked and deleted in one transaction. If it changed, the cloud

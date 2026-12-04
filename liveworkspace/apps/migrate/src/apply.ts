@@ -50,7 +50,7 @@ export interface Http {
   send(request: HttpRequest): Promise<HttpResponse>;
 }
 
-export type ApplyOptions = {
+type ApplyOptions = {
   bundleDir: string;
   env: Env;
   ledgerPath: string;
@@ -66,7 +66,7 @@ export type ApplyOptions = {
   now?: () => number;
 };
 
-export type ApplySummary = {
+type ApplySummary = {
   ran: number;
   skipped: number;
   edited: { app: string; id: string; tabs: string[] }[];
@@ -167,7 +167,7 @@ export function r2GetCommand(o: {
   };
 }
 
-export function r2PutCommand(o: {
+function r2PutCommand(o: {
   wrangler: string[];
   env: Env;
   key: string;
@@ -196,7 +196,7 @@ export function r2PutCommand(o: {
   };
 }
 
-export function kvBulkPutCommand(o: {
+function kvBulkPutCommand(o: {
   wrangler: string[];
   env: Env;
   file: string;
@@ -221,7 +221,7 @@ export function kvBulkPutCommand(o: {
   };
 }
 
-export function roomRequest(o: {
+function roomRequest(o: {
   origin: string;
   key: string;
   app: MigrationApp;

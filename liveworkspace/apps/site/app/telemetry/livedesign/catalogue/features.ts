@@ -128,7 +128,7 @@ export const PAGES = chart(
   'Tab',
   'Changed',
   'Pages Added and Deleted',
-  'A page added to a Pages tab from the plus after its last page (an infographic page, a logo or a wireframe), or deleted from its settings.',
+  'A page added to a Pages tab from the plus after its last page (an infographic page, a logo, a wireframe, a photo or a 3D model), or deleted from its settings.',
   {
     types: [
       'PageAdded',
@@ -141,6 +141,8 @@ export const PAGES = chart(
       'PageAddedLikeLast',
       'PhotoPageAdded',
       'PageKindPhoto',
+      'ModelPageAdded',
+      'PageKindModel',
     ],
   },
 );
@@ -218,6 +220,23 @@ export const PHOTO_TOOLS = chart(
   'Photo Tools Used',
   'Each use of a tool on a photo page: a brush stroke, a selection, a fill, a crop, a press of the Eyedropper.',
   { typeIn: (type) => !!type && type.startsWith('Photo') },
+);
+
+// 3D model pages (docs/specs/032-model/model-pages.md "Telemetry"): each part added and each edit, and drawings pasted in.
+export const MODEL_EDITS = chart(
+  'Element',
+  'Used',
+  '3D Model Edits',
+  'On a 3D model page: a part added from the palette (a shape, text, a symbol, a hole or a fixing) or imported, and each edit (turned, sized, grouped, mirrored, aligned, dropped, optimised).',
+  { typeIn: (type) => !!type && type.startsWith('Model') },
+);
+
+export const MODEL_PASTED = chart(
+  'Tab',
+  'Changed',
+  'Drawings Pasted into 3D Models',
+  'An SVG drawing pasted onto a 3D model page, made into a raised part.',
+  { types: ['ModelPasted'] },
 );
 
 // Adjustments, filters and layer operations on a photo page.
@@ -377,6 +396,8 @@ export const PAGE_WORK: MetricStack = {
     WIREFRAME_SYSTEM_BARS,
     PHOTO_PAGES,
     PHOTO_TOOLS,
+    MODEL_EDITS,
+    MODEL_PASTED,
     PHOTO_EDITS,
     PHOTO_VIEW,
     EMPTY_PAGE_LAYOUTS_HIDDEN,
@@ -820,6 +841,46 @@ export const ASK_AI_SWITCHED = chart(
   { types: ['AskAiBuiltIn', 'AskAiKey'] },
 );
 
+// Model AI on a model tab (docs/specs/032-model/model-ai.md "Telemetry"): the panel opened, a turn sent, each ask
+// of the AI, and a turn's change undone. A change made counts with the 3D Model Edits. Never an instruction, a reply
+// or which AI.
+export const MODEL_AI_OPENED = opened(
+  'Model AI Opened',
+  'The Ask AI panel opened from a 3D model tab’s bottom-right corner.',
+  (t) => t === 'ModelAi',
+);
+
+// On a phone, the Part panel opened from a model page's Appearance (docs/specs/032-model/model-pages.md "The 3D tools").
+export const MODEL_PART_SHEET_OPENED = opened(
+  'Model Part Sheet Opened',
+  'The Part panel opened on a phone from a 3D model page’s Appearance.',
+  (t) => t === 'ModelPartSheet',
+);
+
+export const MODEL_AI_TURNS = chart(
+  'UI',
+  'Used',
+  'Model AI Turns',
+  'A question or instruction sent to Ask AI on a 3D model tab.',
+  { types: ['ModelAi'] },
+);
+
+export const MODEL_AI_ASKS = chart(
+  'UI',
+  'Ran',
+  'Model AI Asks',
+  'The AI asked for a turn on a 3D model tab: once, or twice when its first answer could not be read.',
+  { types: ['ModelAi'] },
+);
+
+export const MODEL_AI_UNDONE = chart(
+  'UI',
+  'Undone',
+  'Model AI Changes Undone',
+  'A change Ask AI made to a 3D model taken back with the Undo under its turn.',
+  { types: ['ModelAi'], rising: 'neutral' },
+);
+
 export const SETTINGS_CATEGORIES_VISITED = opened(
   'Settings Categories Visited',
   'A category picked inside the open Settings dialog: Appearance, Editor, Account and the rest.',
@@ -916,6 +977,11 @@ export const PANELS_OPENED: MetricStack = {
     ASK_AI_SOURCES_OPENED,
     ASK_AI_ANSWERS_COPIED,
     ASK_AI_SWITCHED,
+    MODEL_AI_OPENED,
+    MODEL_PART_SHEET_OPENED,
+    MODEL_AI_TURNS,
+    MODEL_AI_ASKS,
+    MODEL_AI_UNDONE,
     SETTINGS_CATEGORIES_VISITED,
     SHARE_OPENED,
     PICKERS_OPENED,

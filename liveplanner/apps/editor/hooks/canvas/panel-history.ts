@@ -4,7 +4,7 @@
 // open, so the plan's field edits undo with the panel up. Text fields and menus inside it keep their own keys.
 import { isInMenuSurface } from '@liveplanner/ui';
 import { openModalCount } from '@liveworkspace/workbench/lib/modal-guard';
-import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
+import { isTextEntryTarget } from '@liveworkspace/workbench/lib/typing-target';
 
 /** The marker a dialog renders (anywhere inside its panel) to take undo and redo. */
 export const TAKES_HISTORY_ATTR = 'data-takes-history';
@@ -20,8 +20,9 @@ export function modalTakesHistory(e: KeyboardEvent, mod: boolean): boolean {
   // A dialog over the panel (a confirmation, Search) takes the keyboard back.
   if (openModalCount() !== 1) return false;
   const target = e.target;
-  // A text field keeps the browser's own text undo; a menu in the panel keeps its keys.
-  if (isTypingTarget(target) || isInMenuSurface(target)) return false;
+  // A text field keeps the browser's own text undo; a menu in the panel keeps its keys. A checkbox, a select or a
+  // slider has no undo of its own: the chord passes on from it, so a field just ticked or picked can be taken back.
+  if (isTextEntryTarget(target) || isInMenuSurface(target)) return false;
   const panel = document.querySelector(`${PANEL} [${TAKES_HISTORY_ATTR}]`)?.closest(PANEL);
   if (!panel) return false;
   // Focus in the panel, or nowhere (the body): never in another surface the guard does not count.

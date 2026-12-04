@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./site": "./src/site.ts",
+    "./brand": "./src/brand-app.ts",
     "./seo": "./src/seo.ts",
     "./trusted-types": "./src/trusted-types.ts",
     "./hero-band.css": "./hero-band.css"
@@ -44,7 +45,6 @@
     "@liveworkspace/brand": "workspace:*",
     "@liveworkspace/community-ui": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",
-    "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/style-guards": "workspace:*",
     "@liveworkspace/telemetry-client": "workspace:*",

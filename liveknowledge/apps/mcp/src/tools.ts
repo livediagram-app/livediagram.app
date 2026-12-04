@@ -224,6 +224,12 @@ export function registerTools(server: McpServer, env: Env): void {
         url: deepLink(env, liveDoc?.id ?? args.documentId),
       });
     } catch (err) {
+      // Live, not in the Trash: nothing was restored, and the model hears so rather than "restored".
+      if (err instanceof ApiError && err.status === 409) {
+        return errorResult(
+          'That knowledgebase is not in the Trash, so nothing was restored: it is already live.',
+        );
+      }
       // Not in the Trash, or not the user's to restore: model-correctable.
       if (err instanceof ApiError && err.status === 404) {
         return errorResult(
@@ -275,6 +281,6 @@ function deleteWords(status: number, page: boolean): string {
     return 'No such page in this knowledgebase: list_pages lists its pages.';
   if (page && status === 409) return 'A knowledgebase keeps at least one page: this is its last.';
   if (status === 403)
-    return 'This connection may not delete here: deleting needs the write scope, for an Editor’s connection (get_context lists the scopes).';
+    return 'This connection may not delete here: deleting is for an Editor’s connection, and a read-only one deletes nothing.';
   return deleteRefusal(status, page);
 }

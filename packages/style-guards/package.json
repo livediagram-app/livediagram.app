@@ -14,6 +14,7 @@
     "./aria-label-roles": "./src/aria-label-roles.ts",
     "./clipped-descenders": "./src/clipped-descenders.ts",
     "./commit-updater-flags": "./src/commit-updater-flags.ts",
+    "./composing-keys": "./src/composing-keys.ts",
     "./dynamic-boundary": "./src/dynamic-boundary.ts",
     "./source-is-text": "./src/source-is-text.ts",
     "./tailwind-scan-safety": "./src/tailwind-scan-safety.ts"

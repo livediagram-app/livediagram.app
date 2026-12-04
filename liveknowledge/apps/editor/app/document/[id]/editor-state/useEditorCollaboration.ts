@@ -3,6 +3,7 @@ import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useCommentMentions } from '@/hooks/collab/useCommentMentions';
 import { useEditorMode } from '@/hooks/editor/useEditorMode';
 import { useAddCustomColour } from '@/hooks/editor/useAddCustomColour';
+import { useLivePosterWrite } from '@liveworkspace/workbench/components/live-embed/useLivePosterWrite';
 import { useTagColourSetter } from '@/hooks/editor/useTagColourSetter';
 import { useReleaseSelectionLock } from '@/hooks/collab/useReleaseSelectionLock';
 import { useEditorBroadcast } from '@/hooks/collab/useEditorBroadcast';
@@ -147,6 +148,8 @@ export function useEditorCollaboration({
     lastSavedTabsRef,
     setTabLoadErrors,
     noteChangesetSeen: realtime.changesetSeen.noteSeen,
+    setDocumentName,
+    lastSavedNameRef,
   });
   // The toast's Show, set with the viewport (useEditorViewport): declared here, before the feed that calls it.
   const revealChangesetRef = useRef<((tabId: string, ids: readonly string[]) => void) | null>(null);
@@ -373,6 +376,8 @@ export function useEditorCollaboration({
   const editorMode = useEditorMode(canEdit);
   // A colour picked with + joins the tab's custom colours, which every picker offers.
   const addCustomColour = useAddCustomColour({ activeId: activeTab.id, canEdit, tickTabs });
+  // A live embed's redrawn snapshot, outside undo history (live-embeds.md "Kept fresh").
+  const refreshLivePoster = useLivePosterWrite(canEdit && !participant.participating, tickTabs);
   // A card tag's colour for the tab (docs/specs/009-elements/tag-colours.md).
   const setTagColour = useTagColourSetter({ activeTab, canEdit, commitTabs });
   // The tool the editor starts with is Select, on a phone too: a knowledgebase page has no hand tool
@@ -447,6 +452,7 @@ export function useEditorCollaboration({
     commentReactions,
     editorMode,
     addCustomColour,
+    refreshLivePoster,
     setTagColour,
     broadcastCursor,
     broadcastLaser,

@@ -12,8 +12,8 @@ import { parseTimeZone } from './send-window.ts';
 export const MAX_PROFILE_IDS = 100;
 // The apps' own limits (MAX_PARTICIPANT_NAME_LEN and MAX_COLOR_LEN in each app's api-schema), and the
 // checks on the profile table.
-export const PROFILE_NAME_MAX = 120;
-export const PROFILE_COLOR_MAX = 64;
+const PROFILE_NAME_MAX = 120;
+const PROFILE_COLOR_MAX = 64;
 
 // What no colour contains: a way out of a CSS value (a quote, a semicolon, a brace, an escape), or a
 // function that loads something. Every colour CSS has (hex, a name, rgb(), hsl(), oklch(),
@@ -37,7 +37,7 @@ export interface Profile {
   updatedAt: number | null;
 }
 
-export interface ProfilePatch {
+interface ProfilePatch {
   // A string sets it; null clears it (an account then shows its account name again).
   name?: string | null;
   color?: string | null;
@@ -50,7 +50,7 @@ export interface ProfilePatch {
 
 // The person's own profile, as their own Settings reads it: beside what others see, their own picture whatever the
 // switch says (their own chrome always shows it) and the switch itself.
-export interface OwnProfile extends Profile {
+interface OwnProfile extends Profile {
   googlePicture: string | null;
   showPicture: boolean;
   // The zone the send window times them by (null: none seen yet, so the default), and whether it follows their
@@ -59,8 +59,7 @@ export interface OwnProfile extends Profile {
   timeZoneAuto: boolean;
 }
 
-export type ProfileResult<T> =
-  { ok: true; value: T } | { ok: false; status: number; error: string };
+type ProfileResult<T> = { ok: true; value: T } | { ok: false; status: number; error: string };
 const fail = (status: number, error: string): ProfileResult<never> => ({
   ok: false,
   status,

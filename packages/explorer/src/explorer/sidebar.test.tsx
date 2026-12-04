@@ -229,7 +229,7 @@ describe('expansion', () => {
     expect(JSON.parse(localStorage.getItem('test-key-two')!)).toEqual(['library']);
     // And a toggle there starts from what is kept too.
     frame.toggle('team:A');
-    expect(new Set(JSON.parse(localStorage.getItem('test-key-two')!))).toEqual(
+    expect(new Set(JSON.parse(localStorage.getItem('test-key-two')!) as string[])).toEqual(
       new Set(['library', 'team:A']),
     );
   });
@@ -373,8 +373,8 @@ describe('the keyboard tree', () => {
     key(home, 'ArrowDown');
     expect(document.activeElement).toBe(rows[1]);
     key(document.activeElement!, 'End');
-    // The Library, folded: its rows (the Trash last) are inside.
-    expect(document.activeElement).toBe(row('Library'));
+    // More's last row: Archived (each space's Trash is inside its Library).
+    expect(document.activeElement).toBe(row('Archived'));
     key(document.activeElement!, 'Home');
     expect(document.activeElement).toBe(home);
 
@@ -395,12 +395,12 @@ describe('the keyboard tree', () => {
   });
 
   it('jumps to the next row starting with a typed letter, wrapping', async () => {
-    // On a Library page, so the Library is open.
-    page(createFakeIndex(), { kind: 'recent' });
+    page(createFakeIndex({ folders: [folder('f1', 'Travel')] }), { kind: 'home' });
+    await findRow('Travel');
     const home = await findRow('Home');
     act(() => home.focus());
     key(home, 't');
-    expect(document.activeElement).toBe(row('Trash'));
+    expect(document.activeElement).toBe(row('Travel'));
     key(document.activeElement!, 'h');
     expect(document.activeElement).toBe(home);
   });

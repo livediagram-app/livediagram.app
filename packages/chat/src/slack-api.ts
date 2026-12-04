@@ -1,4 +1,4 @@
-// The calls out to Slack (liveworkspace/docs/specs/023-chat-apps/chat-apps.md "The calls out"): its Web API on
+// The calls out to Slack (liveworkspace/docs/specs/024-chat-apps/chat-apps.md "The calls out"): its Web API on
 // slack.com, the install's code exchange and a command's or interaction's `response_url` on hooks.slack.com. Each is
 // bounded, follows no redirect, and goes only to Slack's own hosts.
 import { CHAT_CALL_TIMEOUT_MS } from './limits';

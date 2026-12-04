@@ -31,6 +31,8 @@ can change it. It is the same box, the same AI pill and the same answers, so the
   as the first row, **AI**, opening its panel above that button, so the voting board's cluster stays one row at 390px
   ([Session tools](../012-collaboration/session-tools.md#the-session-strip)). A Participant or Viewer has no More Card
   Tools button there, so the AI button stays in the row.
+- On a Session tab it is in the session's action bar instead, beside Style at the bar's right end, while the page
+  shows one ([Session tabs](session-tabs.md#the-action-bar)); it opens the same panel above it.
 
 ## The panel
 

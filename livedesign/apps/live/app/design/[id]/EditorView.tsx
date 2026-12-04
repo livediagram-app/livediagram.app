@@ -418,7 +418,25 @@ export function EditorView() {
                           <EditorModeProvider value={ctx.editorMode}>
                             {/* Side by side tabs (docs/specs/007-editor/split-view.md): the editor, and another
                         tab of the design live beside it when one has been dragged to the right. */}
-                            <SplitViewFrame header={header} footer={footer}>
+                            <SplitViewFrame
+                              // The Community bar leads the header, so the whole header layer starts below it and it spans both panes
+                              // side by side (liveworkspace/docs/specs/022-interface-design/blueprints/action-parity.md "Where it sits").
+                              header={
+                                sessionCommunity && appChrome && hydrated ? (
+                                  <>
+                                    <CommunityBar
+                                      community={sessionCommunity}
+                                      onMakeCopy={() => void makeCopy()}
+                                      copying={copying}
+                                    />
+                                    {header}
+                                  </>
+                                ) : (
+                                  header
+                                )
+                              }
+                              footer={footer}
+                            >
                               {(headerInColumn, footerInColumn, splitShowing) => (
                                 <div
                                   // The open tab's editor mode, for the e2e helpers (e2e/fixtures.ts).
@@ -455,13 +473,6 @@ export function EditorView() {
                                     never over its buttons (approvals.md "Where it sits"). */}
                                   <ApprovalBanner />
                                   {headerInColumn}
-                                  {sessionCommunity && appChrome && hydrated ? (
-                                    <CommunityBar
-                                      community={sessionCommunity}
-                                      onMakeCopy={() => void makeCopy()}
-                                      copying={copying}
-                                    />
-                                  ) : null}
                                   <AreaErrorBoundary area="TabDialogs">
                                     <EditorTabDialogs />
                                   </AreaErrorBoundary>
@@ -523,16 +534,16 @@ export function EditorView() {
                                   <AreaErrorBoundary area="QuickStyle">
                                     <QuickStyleHost
                                       deps={quickStyleDeps}
-                                      hidden={
+                                      off={
                                         // Not beside another tab (docs/specs/007-editor/split-view.md): half a window has
-                                        // no room for it beside a page's title bar.
+                                        // no room for it.
                                         splitShowing ||
                                         zenMode ||
                                         embedMode ||
                                         // Off in Settings (docs/specs/007-editor/user-preferences.md); style memory stays.
-                                        !panelEnabled(userPreferences, 'quickStylePanelEnabled') ||
-                                        (contextMenu !== null && contextMenu.mode !== 'canvas')
+                                        !panelEnabled(userPreferences, 'quickStylePanelEnabled')
                                       }
+                                      hidden={contextMenu !== null && contextMenu.mode !== 'canvas'}
                                     />
                                   </AreaErrorBoundary>
                                   {ctx.searchOpen ? (

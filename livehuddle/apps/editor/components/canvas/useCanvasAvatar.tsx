@@ -47,7 +47,7 @@ import { avatarScale } from '@livehuddle/avatar/config';
 import { useAvatarActionKeys } from '@livehuddle/avatar/hooks/useAvatarActionKeys';
 import { useAvatarWalk } from '@livehuddle/avatar/hooks/useAvatarWalk';
 import { avatarSpawnFromButton, type AvatarPoint } from '@livehuddle/avatar/walk';
-import { seatsACharacter, drinkFrom, type DrinkKind } from '@livehuddle/document';
+import { seatsACharacter, drinkFromNow, type DrinkKind } from '@livehuddle/document';
 import { closePods } from '@livehuddle/avatar/pod';
 
 // Which machine a drink came from, as the telemetry names it (docs/specs/009-elements/office.md "Telemetry").
@@ -68,7 +68,7 @@ import { useAssignRef, useLatest } from '@liveworkspace/workbench/hooks/ui/useLa
 import { loadAvatarSpeechLayer } from '@/lib/editor-deferred-code';
 import { bindAvatar } from '@/lib/avatar-bindings';
 import { useWalkIn } from './useWalkIn';
-import { useSeatedScreenFrame } from './useSeatedScreenFrame';
+import { useSeatCamera } from './useSeatCamera';
 import { useWayfinding } from './wayfinding/useWayfinding';
 
 // This editor's facts for Avatar mode (lib/avatar-bindings.ts), before any of it renders: every avatar view and
@@ -187,6 +187,19 @@ export function useCanvasAvatar({
       ),
     [walkElements, seatedKey],
   );
+  // The standing peers' feet as they are now: read from a timer after landing (the hello wave), so through a ref, not
+  // the presence this render had (a guest's list of who is here comes a moment after the pad does).
+  const peersNow = useRef(peers);
+  useLayoutEffect(() => {
+    peersNow.current = peers;
+  }, [peers]);
+  const readStandingPeers = useCallback(
+    () =>
+      readPeerAvatarRows(peersNow.current)
+        .filter((peer) => !peer.avatar.seatedOn)
+        .map((peer) => ({ x: peer.avatar.x, y: peer.avatar.y })),
+    [],
+  );
   const avatar = useAvatarWalk({
     active: canvasTool === 'avatar',
     // livehuddle's camera keeps the character in the middle (docs/specs/008-canvas/avatar-mode.md "The camera").
@@ -202,8 +215,12 @@ export function useCanvasAvatar({
     setViewportOffset,
     spawnAtRef: avatarSpawnRef,
     spawnPadRef: avatarSpawnPadRef,
+    resumeKey: props.activeTabId,
     onPresence: props.onAvatarPresence,
     peers: props.avatarPeers,
+    // Arriving on a pad beside whoever stands on it (avatar-pad.md "Somebody on the pad already"); a seated peer is on
+    // a seat, not the pad.
+    readOthers: readStandingPeers,
     // Walking the character into a portal travels through it (docs/specs/009-elements/portal-element.md) — the same
     // action the portal's own click fires.
     onWalkIntoPortal: (element) => enterPortalRef.current(element),
@@ -213,9 +230,9 @@ export function useCanvasAvatar({
     // the character on the free cushion nearest where it walked in.
     onWalkIntoChair: (element, feet, aim) => {
       if (!seatsACharacter(element.shape)) return;
-      // The seat nobody holds nearest the click (or the feet, walked in by keys), facing away from the back (a meeting
-      // table's seats each face the table, docs/specs/009-elements/office.md "Meeting Table"); every seat taken stops
-      // us beside the piece (docs/specs/009-elements/chair.md "Sitting", "Which seat").
+      // The seat nearest the click, facing away from the back (a meeting table's seats each face the table,
+      // docs/specs/009-elements/office.md "Meeting Table"); that seat taken stops us beside the piece
+      // (docs/specs/009-elements/chair.md "A taken seat can't be chosen", "Which seat").
       const arrival = seatOnArrival(
         { ...element, shape: element.shape },
         feet,
@@ -228,7 +245,8 @@ export function useCanvasAvatar({
     // A water cooler or a coffee machine (docs/specs/009-elements/office.md "Using it"): a drink in the hand,
     // and the machine answers on your screen.
     onWalkIntoDrink: (element) => {
-      const drink = drinkFrom(element.shape);
+      // A Food Truck gives one only while it is open (water-and-transport.md "Food Truck").
+      const drink = drinkFromNow(element.shape, new Date());
       if (!drink) return;
       avatarRef.current?.giveDrink(drink);
       answerMachine(element.id);
@@ -248,8 +266,9 @@ export function useCanvasAvatar({
     (seatedOn: string | null | undefined) => !!seatedOn && !standingSeats.has(seatedOn),
     [standingSeats],
   );
-  // Sitting facing a Screen frames it with you (docs/specs/008-canvas/avatar-mode.md "The camera", Work Tracker 1427).
-  useSeatedScreenFrame({
+  // A second in a seat eases the view to the seat's view (a step closer, or the Screen ahead and you); standing up
+  // eases it back (docs/specs/008-canvas/avatar-mode.md "Settling into a seat brings you closer").
+  useSeatCamera({
     active: canvasTool === 'avatar',
     seatedOn: sitsDown(avatar.seatedOn) ? avatar.seatedOn : null,
     poseStore: avatar.poseStore,
@@ -259,6 +278,7 @@ export function useCanvasAvatar({
     readViewportOffset,
     setViewportOffset,
     setViewportZoom: props.setViewportZoom,
+    following: !!props.followingName,
   });
   // The editor's Fit, entry centring and zoom anchor read the character's live feet through this.
   const noAvatarAtRef = useRef<(() => AvatarPoint | null) | null>(null);
@@ -409,6 +429,8 @@ export function useCanvasAvatar({
     mainRef,
     setViewportOffset,
     teleportTo: avatar.teleportTo,
+    loadedTabIds: props.portalTabsLoaded,
+    loadTabs: props.onLoadPortalTabs,
   });
   // Portals (docs/specs/009-elements/portal-element.md): the camera centres on the paired portal and the walking
   // character steps out of it — see usePortalTravel.

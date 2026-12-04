@@ -14,6 +14,9 @@ board of the template shows some, and every plan view on its Dashboard has somet
 
 - **What they are.** Ordinary cards, made with the template's tabs: anyone may move, edit, archive or delete them like
   any other card. Nothing marks them as examples, and nothing removes them later.
+- **Only with the tabs.** A pick from a start makes its example cards and [starter rules](#starter-rules) only once
+  its tabs have landed: a tab that gained a collaborator's work while the template loaded keeps that work, and the
+  pick makes nothing, names nothing and leaves the plan's rules as they were.
 - **Who they belong to.** The cards are shared among an **example team** of five (Maya Chen, Sam Ortiz, Priya Nair,
   Leo Park, Ana Silva), each with a colour of their own: the assignees, the swimlane rows of a board laid by assignee,
   and the voters behind a card's dots. An example person's id starts `example-`, never a real person's

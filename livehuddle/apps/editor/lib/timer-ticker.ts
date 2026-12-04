@@ -76,7 +76,7 @@ function subscribe(listener: () => void, until: number): () => void {
 const noSubscribe = () => () => {};
 
 /** The time to read a face at: the last tick while ticking, else the clock now. */
-export function tickerNow(): number {
+function tickerNow(): number {
   return interval ? now : Date.now();
 }
 

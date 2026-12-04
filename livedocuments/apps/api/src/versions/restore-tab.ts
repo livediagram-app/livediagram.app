@@ -11,7 +11,7 @@ import {
 } from '@livedocuments/document';
 
 // A stored body: the tab without its id and name, which live in their own columns (tab-row.ts).
-export type VersionBody = Omit<Tab, 'id' | 'name'>;
+type VersionBody = Omit<Tab, 'id' | 'name'>;
 
 // The fields that are the tab's, not its content: a restore leaves them as they are, and a body never carries them
 // to the room. `elements` and `articles` travel as their own ops.

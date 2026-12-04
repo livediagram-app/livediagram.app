@@ -36,7 +36,6 @@ export {
   setCallLevels,
   useCallHands,
   type CallHand,
-  type CallHandsView,
 } from './calls-hands-store';
 export {
   callMaximised,
@@ -71,6 +70,9 @@ export type CallPeer = {
   // The camera's and the shared screen's, null while off.
   video: CallTrackLocator | null;
   screen: CallTrackLocator | null;
+  // Captured and publishing, with no locator yet: a starting bubble shows (video-and-screen-bubbles.md "The bubble").
+  videoStarting: boolean;
+  screenStarting: boolean;
 };
 
 export type CameraState = 'off' | 'starting' | 'on' | 'blocked';
@@ -198,7 +200,16 @@ function notifyPeers(soon = true) {
 
 function peerOf(id: string): CallPeer {
   return (
-    peers.get(id) ?? { tabId: null, level: 0, levelAt: 0, track: null, video: null, screen: null }
+    peers.get(id) ?? {
+      tabId: null,
+      level: 0,
+      levelAt: 0,
+      track: null,
+      video: null,
+      screen: null,
+      videoStarting: false,
+      screenStarting: false,
+    }
   );
 }
 
@@ -228,13 +239,16 @@ export function receiveCallOp(from: string, op: unknown): void {
   }
   const track = parseCallTrack(op);
   if (!track) return;
-  // An op from before video and screens carries neither: both read as off.
+  // An op from before video and screens carries neither: both read as off. One without the starting flags (an older
+  // browser, or the publish settled) is not starting.
   peers.set(from, {
     ...peerOf(from),
     tabId: track.tabId,
     track: track.track,
     video: track.video ?? null,
     screen: track.screen ?? null,
+    videoStarting: track.videoStarting === true,
+    screenStarting: track.screenStarting === true,
   });
   notifyPeers(false);
   trackListeners.notify();

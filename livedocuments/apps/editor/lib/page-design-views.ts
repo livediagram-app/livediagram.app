@@ -27,7 +27,7 @@ export type PageDesignView = {
   key: string;
 };
 
-export type PageDesignViewsInput = {
+type PageDesignViewsInput = {
   tabDesign: PageDesign | undefined;
   // The pages drawn, and the whole row (a strip flows over the row).
   pages: readonly LaidOutPage[];

@@ -1,7 +1,7 @@
 // Why a Visio import was refused, and what the person importing is told
 // (docs/specs/020-import-export/visio-import.md "Inputs").
 
-export type VisioRefusalReason =
+type VisioRefusalReason =
   | 'too-large'
   | 'too-large-unpacked'
   | 'vsd'

@@ -94,7 +94,7 @@ export function wobble(points: readonly Pt[], seed: number, amp = 2): Pt[] {
 export type Pen = { colour?: PenColourName; width?: number; amp?: number };
 
 // One marker stroke through `points` (already shaped), tapering at both ends.
-export function inkStroke(points: readonly Pt[], pen: Pen = {}): FreehandElement {
+function inkStroke(points: readonly Pt[], pen: Pen = {}): FreehandElement {
   const n = points.length;
   const pressures = points.map((_, i) => {
     const t = n > 1 ? i / (n - 1) : 0.5;

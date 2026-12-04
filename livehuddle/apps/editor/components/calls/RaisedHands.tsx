@@ -18,8 +18,8 @@ const HandIcon = lucideGlyph(lucideHand, 12);
 const MicIcon = lucideGlyph(lucideMic, 12);
 
 /** The badge's centre: right of the head, level with the eyes, scaled with the character. */
-export const HAND_BADGE_DX = 15;
-export const HAND_BADGE_DY = 6;
+const HAND_BADGE_DX = 15;
+const HAND_BADGE_DY = 6;
 
 export function handBadgeAt(at: Point, scale: number): Point {
   return {

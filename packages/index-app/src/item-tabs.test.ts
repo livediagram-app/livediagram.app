@@ -512,6 +512,29 @@ describe('itemTabOrder', () => {
     ]);
   });
 
+  it('brings a connected tab removed since back connected, and keeps a held tab’s connection', async () => {
+    const { raw, env } = item();
+    const writes = itemTabWrites(writesConfig());
+    const old = { id: 'cn_oldoldoldoldoldo', app: 'liveplanner', itemId: 'P' } as const;
+    const now = { id: 'cn_nownownownownown', app: 'liveplanner', itemId: 'P' } as const;
+    await writes.seedTabs(env, 'A', [tab('t1'), { ...tab('t2', 0), connection: now } as Tab]);
+    // t3 was a connected tab when the snapshot was taken, removed since; t2 was connected again since.
+    await writes.replaceTabs(env, 'A', [
+      { tab: tab('t1'), folder: null },
+      { tab: tab('t2', 0), folder: null, connection: old },
+      { tab: tab('t3', 0), folder: null, connection: old },
+    ]);
+    const connections = Object.fromEntries(
+      (
+        raw.prepare('SELECT id, connection FROM tabs ORDER BY id').all() as {
+          id: string;
+          connection: string | null;
+        }[]
+      ).map((r) => [r.id, r.connection && JSON.parse(r.connection).id]),
+    );
+    expect(connections).toEqual({ t1: null, t2: 'cn_nownownownownown', t3: 'cn_oldoldoldoldoldo' });
+  });
+
   it('keeps, adopts and clears colours through a write', async () => {
     const { raw, env } = item();
     await itemTabWrites(writesConfig()).seedTabs(env, 'A', [tab('t1'), tab('t2'), tab('t3')]);

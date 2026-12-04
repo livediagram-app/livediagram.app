@@ -135,6 +135,8 @@ export type ReplaceOptions = ApplyOptions & {
   themeId?: string;
   // The new tab's finish (docs/specs/008-canvas/finish.md); only a replace that creates the tab sets one.
   finish?: Finish;
+  // The new tab's typeface (a FONTS id), as its finish.
+  font?: string;
   // The files the tab was drawn from, as sent (replace-sources.ts); absent: the tab has no record after the replace.
   sources?: unknown;
   // When the record was read (ms since the epoch); Date.now() by default.
@@ -155,6 +157,8 @@ export type ApplySuccess = {
   warnings: EditWarning[];
   targets: ElementId[];
   createdIds: ElementId[];
+  // What a replace drew other than as asked (a graph's direction turned, graph-turn.ts): the answer's `notes`.
+  notes?: string[];
 };
 
 export type ApplyRejection = { errors: EditRejection[] };

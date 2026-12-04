@@ -80,7 +80,7 @@ Run from the repo root:
 | `pnpm --filter @liveplanner/editor perf:canvas`                | The canvas performance probe ([Canvas performance](../specs/008-canvas/canvas-performance.md)): builds the 1,000-element reference board, traces every gesture at 4x CPU and writes the budget table to `apps/editor/test-results/perf/`. Needs a fresh `next build`; set `E2E_EDITOR_PORT` / `E2E_API_PORT` / `E2E_BASE_URL` to run beside a `pnpm dev`. Reports, never fails on a miss. |
 | `pnpm --filter @liveplanner/editor test:e2e`                   | Playwright end-to-end suite ([End-to-end tests](../specs/003-system-architecture/e2e-smoke.md)); reuses a running `pnpm dev` or boots its own stack. Set `E2E_WEBKIT=1` (after `npx playwright install webkit`) to also run the image import spec in WebKit.                                                                                                                              |
 | `pnpm --filter @liveplanner/editor test:e2e:signed-in`         | The signed-in specs (`apps/editor/e2e/signed-in/`) against `.next/out-signed-in/`; run `pnpm --filter @liveplanner/editor build:signed-in` first. Boots its own stack on `:3215` / `:8225` / `:3216`.                                                                                                                                                                                     |
-| `pnpm --filter @liveplanner/cli build`                         | Bundle the CLI into `apps/cli/dist/liveplanner.mjs` (see [Running the CLI from source](#running-the-cli-from-source-optional)).                                                                                                                                                                                                                                                           |
+| `corepack pnpm --filter @liveworkspace/cli build`              | Bundle the one CLI, every app's commands, into `../liveworkspace/apps/cli/dist` (`liveplanner.mjs` among them; see [Running the CLI from source](#running-the-cli-from-source-optional)).                                                                                                                                                                                                 |
 | `pnpm format`                                                  | Prettier write across the repo.                                                                                                                                                                                                                                                                                                                                                           |
 | `pnpm format:check`                                            | Prettier check (this is what CI runs).                                                                                                                                                                                                                                                                                                                                                    |
 | `pnpm staging:check`                                           | Dry-run the `[env.staging]` wrangler configs and print the resolved bindings (CI runs it).                                                                                                                                                                                                                                                                                                |
@@ -109,17 +109,18 @@ The Explorer, sharing and access are liveworkspace's index ([One Explorer](../..
 ## Running the CLI from source (optional)
 
 The [CLI](../specs/015-api/cli.md) acts only with an API token, so it needs a host with sign-in: enable sign-in as
-above, sign in, and create a token in Settings › API Tokens. Then build the bundle and point it at the local api:
+above, sign in, and create a token in Settings › API Tokens. Then build the bundle (the one
+`liveworkspace` package, [One CLI](../../../liveworkspace/docs/specs/023-cli/cli.md)) and point it at the local api:
 
 ```bash
-pnpm --filter @liveplanner/cli build
+corepack pnpm --filter @liveworkspace/cli build
 export LIVEPLANNER_HOST=http://localhost:8887 LIVEPLANNER_TOKEN=lwt_...
-apps/cli/dist/liveplanner.mjs project ls
+node ../liveworkspace/apps/cli/dist/liveplanner.mjs project ls
 ```
 
-`LIVEPLANNER_DEBUG=1` prints each decision and request as a `[cli]` line on stderr. The CLI keeps its files under
-`$XDG_CONFIG_HOME/liveplanner` and `$XDG_CACHE_HOME/liveplanner` (`~/.config` and `~/.cache` by default); point
-both at a scratch directory to keep a test run apart from your own sign-in.
+`LIVEWORKSPACE_DEBUG=1` (or `LIVEPLANNER_DEBUG=1`) prints each decision and request as a `[cli]` line on stderr. The
+CLI keeps its files under `$XDG_CONFIG_HOME/liveworkspace`, shared by every app, and
+`$XDG_CACHE_HOME/liveworkspace/liveplanner` (`~/.config` and `~/.cache` by default); point both at a scratch directory to keep a test run apart from your own sign-in.
 
 ## Running tests
 

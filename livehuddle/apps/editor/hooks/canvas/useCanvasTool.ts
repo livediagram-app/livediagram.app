@@ -10,13 +10,12 @@ import type { CanvasTool } from '@/components/palette/palette.types';
 import { isMobileViewportSync } from '@liveworkspace/workbench/lib/responsive';
 import { track } from '@/lib/telemetry';
 
+// A change of tab keeps whatever tool is in hand, Avatar mode too: the walk arrives fresh on the new tab
+// (docs/specs/008-canvas/avatar-mode.md "Changing tab").
 export function useCanvasTool({
   defaultPan = false,
-  tabId,
 }: {
   defaultPan?: boolean;
-  /** The active tab. Avatar mode is left when it changes (docs/specs/008-canvas/avatar-mode.md "Changing tab"). */
-  tabId?: string;
 } = {}) {
   // Default to Hand (pan) on a touch / mobile viewport, Select on
   // desktop: on a small touchscreen a drag-on-empty far more often
@@ -65,7 +64,6 @@ export function useCanvasTool({
     // `AvatarMode`, not `Avatar` — the palette's Avatar photo tile already owns
     // the `Avatar` token on Element·Added (docs/specs/008-canvas/avatar-mode.md).
     if (tool === 'avatar' && canvasTool !== 'avatar') track('Canvas', 'Used', 'AvatarMode');
-    if (tool === 'format' && canvasTool !== 'format') track('Canvas', 'Used', 'FormatPainter');
     setCanvasTool(tool);
   };
   // Opening walking (docs/specs/008-canvas/avatar-mode.md "Opening walking"): a tab that offers the walk puts you in
@@ -88,35 +86,13 @@ export function useCanvasTool({
     const back = preAvatarTool;
     setCanvasTool(back === 'avatar' ? defaultTool : back);
   };
-  // Changing tab leaves Avatar mode for the tool you were in before it (docs/specs/008-canvas/avatar-mode.md
-  // "Changing tab"): the character stands at a point of the tab you left, which on the new tab can be inside a
-  // fence it was meant to be kept out of. Done while rendering, as the tab changes, so the new tab never draws
-  // (or publishes to peers) the character even once; leaving the mode is also what tells peers to drop it.
-  // Travel keeps the mode ("Changing tab"): a Portal, an Elevator or the Directory's Go names the tab it is taking
-  // you to, and places the character there in the same update, so that one change of tab is not an exit.
-  const [lastTabId, setLastTabId] = useState(tabId);
-  const [travelTabId, setTravelTabId] = useState<string | null>(null);
-  if (tabId !== lastTabId) {
-    setLastTabId(tabId);
-    const travelling = travelTabId !== null && travelTabId === tabId;
-    if (travelTabId !== null) setTravelTabId(null);
-    if (chosenTool === 'avatar' && !travelling && !alwaysWalking) {
-      const back = preAvatarTool;
-      setChosenTool(back === 'avatar' ? defaultTool : back);
-    }
-  }
   // Where "go back" leads: the tool before the current one, never the current
   // one itself (a stale ref must not trap the user in the mode they're leaving).
   const toolBeforeCurrent = (): CanvasTool =>
     priorToolRef.current === canvasTool ? defaultTool : priorToolRef.current;
-  // Marks the next change of tab, to `id`, as travel, which keeps Avatar mode. Called with the tab switch itself.
-  const keepWalkingTo = (id: string) => {
-    if (id !== tabId) setTravelTabId(id);
-  };
   return {
     canvasTool,
     setCanvasTool,
-    keepWalkingTo,
     holdWalking,
     selectCanvasTool,
     openWalking,

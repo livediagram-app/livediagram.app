@@ -40,6 +40,7 @@ export const SHAPE_KINDS = new Set<string>([
   'outdoor-plant',
   'tree',
   'garden-path',
+  'road',
   'grass',
   'garden-fence',
   // The social pieces (docs/specs/009-elements/social-pieces.md).
@@ -56,12 +57,18 @@ export const SHAPE_KINDS = new Set<string>([
   'garden-umbrella',
   'fountain',
   'pond',
+  'river',
+  'bridge',
+  'train-line',
+  'bus-stop',
+  'food-truck',
   // The social pieces' second set (docs/specs/009-elements/social-pieces.md).
   'pool-table',
   'foosball-table',
   'dartboard',
   'vending-machine',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
   // The office amenities (docs/specs/009-elements/office-amenities.md).
   'printer',
@@ -69,6 +76,7 @@ export const SHAPE_KINDS = new Set<string>([
   'lockers',
   'coat-rack',
   'umbrella-stand',
+  'fish-tank',
   'kitchen-counter',
   'kitchen-sink',
   'fridge',
@@ -77,6 +85,19 @@ export const SHAPE_KINDS = new Set<string>([
   'toilet-cubicle',
   'washbasin',
   'hand-dryer',
+  // The lamps (docs/specs/009-elements/office-amenities.md "Lamps").
+  'floor-lamp',
+  'table-lamp',
+  'desk-lamp',
+  'street-lamp',
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  'lamppost',
+  'festoon-lights',
+  'bollard-light',
+  'lantern',
+  'garden-torch',
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  'cubicle-divider',
   // The venue pieces (docs/specs/009-elements/venue-pieces.md).
   'pillar',
   'column',
@@ -94,15 +115,41 @@ export const SHAPE_KINDS = new Set<string>([
   'hot-desk',
   'pet-bed',
   'reception-desk',
+  // The Bed (docs/specs/009-elements/bed.md).
+  'bed',
+  // The care pieces (care-pieces.md): CARE_KINDS, kept here as literals (this module is a LEAF).
+  'bedside-cabinet',
+  'privacy-curtain',
+  'drip-stand',
+  'wheelchair',
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall',
   'suggestion-box',
   'signpost',
   'photo-wall',
+  // The team utility pieces (team-pieces.md): TEAM_UTILITY_KINDS, kept here as literals (this module is a LEAF).
+  'focus-light',
+  'diagram-board',
+  'plan-board',
+  'docs-board',
+  'design-board',
+  'knowledge-board',
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md): GATHERING_KINDS, kept here as literals so
+  // this LEAF module keeps no runtime imports.
+  'chess-table',
+  'balloons',
+  'karaoke-mic',
+  'garden-bed',
+  // The Whiteboards (docs/specs/009-elements/whiteboard.md): WHITEBOARD_KINDS, kept here as literals.
+  'whiteboard',
+  'whiteboard-easel',
+  'poster',
   // Door (docs/specs/009-elements/room-builder.md "Door").
   'door',
   // Window (docs/specs/009-elements/room-builder.md "Window").
   'window',
+  // Wall (docs/specs/009-elements/room-builder.md "Wall").
+  'wall',
   // Wayfinding (docs/specs/009-elements/directory.md, elevator.md).
   'directory',
   'elevator',

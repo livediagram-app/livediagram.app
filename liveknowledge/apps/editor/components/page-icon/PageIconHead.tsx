@@ -13,7 +13,7 @@ import { usePageIcon, usePageIconEditable } from './page-icon-state';
 
 /** The head icon's size in the page's px: it is in the writing, so a phone's smaller page shows it smaller, as it
  *  shows the Title. */
-export const PAGE_ICON_HEAD = 48;
+const PAGE_ICON_HEAD = 48;
 
 export function PageIconHead() {
   const icon = usePageIcon();
@@ -22,7 +22,7 @@ export function PageIconHead() {
   return <PageIconHeadView icon={icon} editable={editable} />;
 }
 
-export const PageIconHeadView = memo(function PageIconHeadView({
+const PageIconHeadView = memo(function PageIconHeadView({
   icon,
   editable,
 }: {

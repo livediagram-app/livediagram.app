@@ -23,12 +23,13 @@ import {
   useState,
 } from 'react';
 import { APP_KINDS, levelAtLeast } from '@liveworkspace/index-client';
-import { BackBar, Button } from '@liveworkspace/ui';
+import { BackBar, Button, Tooltip, isComposingKey } from '@liveworkspace/ui';
 import { HeaderIconButton } from '../../ui/HeaderIconButton';
 import type { InboxComment, InboxVerb } from '../../types';
 import {
   CheckIcon,
   EyeIcon,
+  FolderOpenIcon,
   MarkUnreadIcon,
   OpenIcon,
   ReplyIcon,
@@ -49,6 +50,7 @@ import { AccessRequestFailure, AccessRequestVerbs, useAccessAnswer } from './Acc
 import { KBD, PRIMARY, SECONDARY } from './pane-buttons';
 import { suggestionOffered } from './suggestion-answer';
 import { openInPlace } from './open-in-place';
+import { containingPlace, useOpenContainingFolder } from '../containing-folder';
 
 // A suggested edit's Accept, Dismiss and failure line load only when one is opened, off the Explorer's first load.
 const SuggestionActions = lazy(() =>
@@ -56,7 +58,7 @@ const SuggestionActions = lazy(() =>
 );
 
 // Where a row leads lives in ./inbox-entry-place; re-exported so callers' imports stay as they were.
-export { entryPlace, entryTarget, offeredVerbs } from './inbox-entry-place';
+export { entryPlace } from './inbox-entry-place';
 
 /** What the Inbox's keyboard asks of the pane. */
 export type ReaderHandle = {
@@ -95,7 +97,8 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
   { entry, onBack, onGone, announce, unread = false, onToggleRead, onActed },
   ref,
 ) {
-  const { client, Link, itemHref, inboxHost, renderThumbnail, viewerId, teamName } = useExplorer();
+  const { client, Link, itemHref, inboxHost, renderThumbnail, viewerId, teamName, teams } =
+    useExplorer();
   const actions = inboxHost?.actions;
   const f = entryFacts(entry, viewerId);
   const site = siteOf(entry.row.app);
@@ -116,6 +119,11 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
         (r) => r.item,
         () => null,
       ),
+  );
+  // Open Containing Folder, once that read is in (no read of its own): hidden for one reached only through a link.
+  const openFolder = useOpenContainingFolder(
+    entry.row.itemId,
+    item ? containingPlace(item, { id: viewerId, teamIds: teams.map((t) => t.id) }) : null,
   );
   const access = item?.access ?? null;
   const viewOnly = isThread && access !== null && !levelAtLeast(access, 'participate');
@@ -274,10 +282,12 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
       >
         <AppMark app={entry.row.app} size={15} />
         {teamId ? (
-          <span title={team ?? 'Team'} className="inline-flex shrink-0 text-slate-400">
-            <TeamIcon size={13} />
-            <span className="sr-only">{team ? `In ${team}` : 'A team’s'}</span>
-          </span>
+          <Tooltip label={team ? `In ${team}` : 'A team’s'}>
+            <span className="inline-flex shrink-0 text-slate-400">
+              <TeamIcon size={13} />
+              <span className="sr-only">{team ? `In ${team}` : 'A team’s'}</span>
+            </span>
+          </Tooltip>
         ) : null}
         <span className="min-w-0 truncate font-medium text-slate-700 dark:text-slate-200">
           {f.item}
@@ -291,15 +301,26 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
           </span>
         ))}
         {f.local ? <ThisBrowserPill /> : null}
-        {onToggleRead ? (
-          <span className="ml-auto flex shrink-0 pl-2">
-            <HeaderIconButton
-              label={unread ? 'Mark Read' : 'Mark Unread'}
-              onClick={() => onToggleRead(entry)}
-              dataId={unread ? 'inbox-mark-read' : 'inbox-mark-unread'}
-            >
-              {unread ? <CheckIcon size={15} /> : <MarkUnreadIcon size={15} />}
-            </HeaderIconButton>
+        {onToggleRead || openFolder ? (
+          <span className="ml-auto flex shrink-0 gap-0.5 pl-2">
+            {openFolder ? (
+              <HeaderIconButton
+                label="Open Containing Folder"
+                onClick={openFolder}
+                dataId="inbox-open-folder"
+              >
+                <FolderOpenIcon size={15} />
+              </HeaderIconButton>
+            ) : null}
+            {onToggleRead ? (
+              <HeaderIconButton
+                label={unread ? 'Mark Read' : 'Mark Unread'}
+                onClick={() => onToggleRead(entry)}
+                dataId={unread ? 'inbox-mark-read' : 'inbox-mark-unread'}
+              >
+                {unread ? <CheckIcon size={15} /> : <MarkUnreadIcon size={15} />}
+              </HeaderIconButton>
+            ) : null}
           </span>
         ) : null}
       </nav>
@@ -439,6 +460,10 @@ export const InboxReader = forwardRef<ReaderHandle, Props>(function InboxReader(
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
+              if (isComposingKey(e)) {
+                e.stopPropagation();
+                return;
+              }
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                 e.preventDefault();
                 void send();

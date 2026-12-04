@@ -18,7 +18,7 @@ import { apiFetchDocumentThumbnailUrl } from '@/lib/api-client';
 export type ThumbnailEntry =
   { status: 'ready'; src: string; backgroundColor: string | null } | { status: 'broken' };
 
-export type ThumbnailRequest = {
+type ThumbnailRequest = {
   ownerId: string;
   documentId: string;
   version: number;

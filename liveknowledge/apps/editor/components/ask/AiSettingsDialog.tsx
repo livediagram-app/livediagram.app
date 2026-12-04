@@ -74,13 +74,7 @@ export function AiSettingsHost() {
   return <AiSettingsDialog session={session} onClose={closeAiSettings} />;
 }
 
-export function AiSettingsDialog({
-  session,
-  onClose,
-}: {
-  session: AskSession;
-  onClose: () => void;
-}) {
+function AiSettingsDialog({ session, onClose }: { session: AskSession; onClose: () => void }) {
   const { documentId, who, rights } = session;
   const state = useAiSettingsState(documentId);
   const chrome = useEditorChromeStore();

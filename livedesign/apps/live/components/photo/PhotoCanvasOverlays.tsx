@@ -43,7 +43,7 @@ const RING_TOOLS: ReadonlySet<PhotoToolId> = new Set([
 ]);
 
 // Under this many screen px across, a tip's ring gives way to a crosshair.
-export const PRECISE_CURSOR_PX = 4;
+const PRECISE_CURSOR_PX = 4;
 
 const CURSOR: Record<string, string> = {
   brush: 'none',

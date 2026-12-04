@@ -24,6 +24,3 @@ export function menuStep(
     path,
   );
 }
-
-// "Click" or "Tap", as the screen is pressed.
-export const pressWord = (env: Pick<MenuTourEnv, 'touch'>) => (env.touch ? 'Tap' : 'Click');

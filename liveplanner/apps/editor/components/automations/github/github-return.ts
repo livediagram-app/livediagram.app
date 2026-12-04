@@ -24,4 +24,4 @@ export async function goConnectGithub(
 
 // What a return says (the GitHub view's words, and the kept rule's): github-hash.ts holds them, where the editor's
 // first load reads them without this file's routes.
-export { GITHUB_RESULT_WORDS, GITHUB_RULE_WORDS } from './github-hash';
+export { GITHUB_RESULT_WORDS } from './github-hash';

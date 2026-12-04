@@ -14,14 +14,24 @@ import {
   type ThisBrowserItem,
 } from '../this-browser';
 import { MEDIUM_DATE_TIME } from '@liveworkspace/ui/date-format';
-import { relativeSince, useNow } from '../time';
-import { ArchiveIcon, FolderOutlineIcon, OpenIcon, SyncIcon, TrashIcon } from '../ui/icons';
+import { relativeSince, useClock } from '../time';
+import {
+  ArchiveIcon,
+  FolderOpenIcon,
+  FolderOutlineIcon,
+  OpenIcon,
+  SyncIcon,
+  TrashIcon,
+} from '../ui/icons';
+import { viewOfLocalItem } from '../item-view';
+import { useOpenContainingFolder } from './containing-folder';
 import { quoted } from '../quoted';
 import { MenuActionRow, MenuGroupSeparator, MenuHeader, PortalMenu } from '../ui/Menu';
 import { useExplorer } from './context';
 import { BrowserIcon, useHostExtras } from './host';
 import { useSyncLocal } from './this-browser-space/space';
 import type { ThisBrowserHost } from './ThisBrowser';
+import { HoverCard, Tooltip } from '@liveworkspace/ui';
 
 // A host's verb that moved an item (Sync, Take Offline) without a page load: the lists load again once it settles,
 // whether it moved or not, so they show where the item is now.
@@ -70,40 +80,38 @@ export function ThisBrowserPill({ inLink = false }: { inLink?: boolean }) {
   const className = `inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${THIS_BROWSER_TONE}`;
   if (inLink || !thisBrowser?.helpHref)
     return (
-      <span
-        data-this-browser=""
-        aria-describedby={id}
-        title={BROWSER_STORAGE_COPY.sentence}
-        className={className}
-      >
-        {body}
-      </span>
+      <Tooltip label={BROWSER_STORAGE_COPY.sentence}>
+        <span data-this-browser="" aria-describedby={id} className={className}>
+          {body}
+        </span>
+      </Tooltip>
     );
   return (
-    <a
-      data-this-browser=""
-      href={thisBrowser.helpHref}
-      target="_blank"
-      rel="noreferrer"
-      aria-describedby={id}
-      title={BROWSER_STORAGE_COPY.sentence}
-      className={`${className} hover:underline ${THIS_BROWSER_HOVER} ${THIS_BROWSER_FOCUS}`}
-    >
-      {body}
-    </a>
+    <Tooltip label={BROWSER_STORAGE_COPY.sentence}>
+      <a
+        data-this-browser=""
+        href={thisBrowser.helpHref}
+        target="_blank"
+        rel="noreferrer"
+        aria-describedby={id}
+        className={`${className} hover:underline ${THIS_BROWSER_HOVER} ${THIS_BROWSER_FOCUS}`}
+      >
+        {body}
+      </a>
+    </Tooltip>
   );
 }
 
 /** "Changed 3 hours ago", its full date and time in the reader's locale on hover: Offline's rows, on the page
  *  and in the panel alike. */
 export function ChangedAgo({ at }: { at: number }) {
-  const now = useNow();
+  const now = useClock();
   // A stored date past what a Date holds has no full date to give.
   if (Number.isNaN(new Date(at).getTime())) return <span>Changed</span>;
   return (
-    <time dateTime={new Date(at).toISOString()} title={MEDIUM_DATE_TIME.format(at)}>
-      Changed {relativeSince(at, now || Date.now())}
-    </time>
+    <HoverCard title={MEDIUM_DATE_TIME.format(at)}>
+      <time dateTime={new Date(at).toISOString()}>Changed {relativeSince(at, now)}</time>
+    </HoverCard>
   );
 }
 
@@ -123,6 +131,8 @@ export function ThisBrowserItemMenu({
   const { kind, openDialog } = useExplorer();
   const archive = useArchiveLocal();
   const syncLocal = useSyncLocal();
+  // Open Containing Folder: Offline, at its local folder, unless that is on show.
+  const openFolder = useOpenContainingFolder(item.id, viewOfLocalItem(item));
   const title = item.title || 'Untitled';
   const run = (fn: () => void) => () => {
     onClose();
@@ -138,6 +148,13 @@ export function ThisBrowserItemMenu({
         icon={<OpenIcon />}
         onClick={run(() => openThisBrowserItem(host, item))}
       />
+      {openFolder ? (
+        <MenuActionRow
+          label="Open Containing Folder"
+          icon={<FolderOpenIcon />}
+          onClick={run(openFolder)}
+        />
+      ) : null}
       {sync ? (
         <MenuActionRow label={`Sync ${kind.one}`} icon={<SyncIcon />} onClick={run(sync)} />
       ) : null}

@@ -6,6 +6,7 @@
 // line, until focus leaves it or Escape. The host saves the plain text and its runs: a moment after typing stops,
 // when focus leaves, and when the panel closes. With a `maxLength`, the line beneath counts what is left from 90% of
 // it, and text past it says how far over in amber and is not saved until shortened.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { PencilIcon } from '@liveplanner/ui';
@@ -200,6 +201,7 @@ export function RichTextField({
         }, 0);
       }}
       onKeyDown={(e) => {
+        if (isComposingKey(e)) return;
         if (e.key === 'Escape') {
           e.stopPropagation();
           finish();

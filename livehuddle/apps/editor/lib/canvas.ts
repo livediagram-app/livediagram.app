@@ -6,14 +6,11 @@ import {
   type Element,
   isSelfDrawingShape,
 } from '@livehuddle/document';
+import { floorPointer } from '@/lib/space-3d/floor-pointer';
 
 // The snap thresholds, the arrow end and the icon drop side every editor shares
 // (@liveworkspace/workbench/lib/canvas-snap.ts), re-exported so importers keep resolving.
-export {
-  iconDropSide,
-  SNAP_THRESHOLD,
-  ALIGN_SNAP_THRESHOLD,
-} from '@liveworkspace/workbench/lib/canvas-snap';
+export { iconDropSide, ALIGN_SNAP_THRESHOLD } from '@liveworkspace/workbench/lib/canvas-snap';
 
 // Convert a pointer's screen coords into canvas coords: shift by the canvas
 // element's top-left, then divide by zoom (the canvas transform is
@@ -21,13 +18,34 @@ export {
 // pre-pan; callers that need fully world-space coords subtract the pan offset
 // themselves. Centralises the transform that was inlined at every pointer
 // handler in Canvas.tsx.
+//
+// In the tilted 3D view the point is where the pointer meets the floor (3d-view.md "Editing in 3D").
 export function pointerToCanvas(
   clientX: number,
   clientY: number,
   rect: DOMRect,
   zoom: number,
 ): { x: number; y: number } {
+  const floor = floorPointer(clientX, clientY);
+  if (floor) return floor;
   return { x: (clientX - rect.left) / zoom, y: (clientY - rect.top) / zoom };
+}
+
+/**
+ * How far the pointer has moved, in canvas px, from a press at (startX, startY): the screen move over the zoom, or in
+ * the tilted 3D view the move between the floor points under each (3d-view.md "Editing in 3D").
+ */
+export function pointerDelta(
+  startX: number,
+  startY: number,
+  clientX: number,
+  clientY: number,
+  zoom: number,
+): { dx: number; dy: number } {
+  const a = floorPointer(startX, startY);
+  const b = floorPointer(clientX, clientY);
+  if (a && b) return { dx: b.x - a.x, dy: b.y - a.y };
+  return { dx: (clientX - startX) / zoom, dy: (clientY - startY) / zoom };
 }
 
 // Size a newly-added boxed element. It inherits the currently-selected
@@ -125,4 +143,7 @@ export type DragState = {
   // here when it parks the originals.
   startElements: Element[];
   aspectLocked: boolean;
+  // What a moved Room, Corridor or Office Pod carries (docs/specs/009-elements/office.md "A Room carries what is in
+  // it"): in startBounds and moved with it, but never snapped onto another wall as a dragged wall piece is.
+  carriedIds?: ReadonlySet<string>;
 };

@@ -14,7 +14,7 @@ import { COMPONENT_TILES } from './tile-defs/component-tiles';
 import { DEVICE_TILES, DEVICES_ROW_TILE } from './tile-defs/device-tiles';
 
 export { TILE_GLYPH_PX, TOOL_GROUPS } from './tile-defs/types';
-export type { PaletteTileDef, PaletteTileSection, ToolGroupId } from './tile-defs/types';
+export type { PaletteTileDef } from './tile-defs/types';
 
 // The shared palette tile catalogue: every creation tile across the categories as one data
 // entry — label, glyph, tinting flags, and an action descriptor that PaletteTileGrid maps to the

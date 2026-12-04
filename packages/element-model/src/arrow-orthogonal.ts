@@ -52,9 +52,13 @@ export function orthogonalBends(
     if (Math.abs(from.x - to.x) < 1 || Math.abs(from.y - to.y) < 1) return undefined;
     return [{ dx: bend.x - mid.x, dy: bend.y - mid.y }];
   }
-  const half = axis === 'TB' ? (to.x - from.x) / 2 : (to.y - from.y) / 2;
+  // Both ends across the flow (a queue's top to a worker's bottom in a flow running right): the Z runs across the
+  // other way, out of each end square. Bent along the flow, both bends were squared onto the ends and the line drew
+  // as a diagonal (run 13's "consume").
+  const run = fromAcross ? (axis === 'TB' ? 'LR' : 'TB') : axis;
+  const half = run === 'TB' ? (to.x - from.x) / 2 : (to.y - from.y) / 2;
   if (Math.abs(half) < 1) return undefined;
-  return axis === 'TB'
+  return run === 'TB'
     ? [
         { dx: -half, dy: 0 },
         { dx: half, dy: 0 },

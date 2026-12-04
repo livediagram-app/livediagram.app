@@ -42,7 +42,7 @@ const FAILURE_TEXT = (f: Failure, item: string): string => {
   }
 };
 
-export type AccessAnswer = {
+type AccessAnswer = {
   busy: 'share' | 'decline' | null;
   failed: Failure | null;
   share: (level?: Level) => Promise<void>;
@@ -151,7 +151,7 @@ export function AccessRequestVerbs({
   const levels = APP_LINK_LEVELS[app];
   const who = firstName(entry.row.requesterName) ?? 'them';
   const [menuOpen, setMenuOpen] = useState(false);
-  const chevron = useRef<HTMLButtonElement>(null);
+  const [chevron, setChevron] = useState<HTMLButtonElement | null>(null);
   const working = answer.busy !== null;
   return (
     <>
@@ -178,7 +178,7 @@ export function AccessRequestVerbs({
         {levels.length > 1 ? (
           <Tooltip label="Share at another level">
             <button
-              ref={chevron}
+              ref={setChevron}
               type="button"
               aria-label="Choose the level to share at"
               aria-haspopup="menu"
@@ -194,12 +194,7 @@ export function AccessRequestVerbs({
         ) : null}
       </span>
       {menuOpen ? (
-        <PortalMenu
-          anchor={chevron.current}
-          onClose={() => setMenuOpen(false)}
-          label="Share at"
-          wide
-        >
+        <PortalMenu anchor={chevron} onClose={() => setMenuOpen(false)} label="Share at" wide>
           {levels.map((l) => {
             const pass = LEVEL_PASS[l];
             return (

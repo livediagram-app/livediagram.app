@@ -118,14 +118,14 @@ export const CORE_TOOLS: readonly ListedTool[] = [
         style: {
           type: 'string',
           description:
-            'A deck, article or infographic only: its whole look (theme, page design, typeface, finish) in one choice, ' +
-            '"auto" to suit its name, or a recipe such as formal-report, product-pitch, keynote, technical, workshop ' +
-            '(the resource livedocuments://guide/styles says when to use each). A theme given wins over the recipe’s.',
+            'A doc or diagram only: its whole look in one choice, "auto" to suit its name, or a recipe: for a doc ' +
+            'such as formal-report, product-pitch, keynote, technical, workshop (livedocuments://guide/styles), for a ' +
+            'diagram such as architecture, process, business, mind-map, workshop (livediagram://guide/styles). A theme ' +
+            'given wins over the recipe’s. A diagram left without one is dressed to suit its name.',
         },
         font: {
           type: 'string',
-          description:
-            'A deck, article or infographic only: its typeface, such as inter, lora, poppins.',
+          description: 'A doc or diagram only: its typeface, such as inter, lora, poppins.',
         },
       },
       required: ['kind', 'name'],
@@ -182,7 +182,7 @@ export const CORE_TOOLS: readonly ListedTool[] = [
     title: 'Restyle an item',
     description:
       'Change an item’s theme (and font, finish) at any time, on one tab or all; colours set by hand stay. ' +
-      'A doc also takes a whole style recipe.',
+      'A doc or diagram also takes a whole look.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -197,7 +197,7 @@ export const CORE_TOOLS: readonly ListedTool[] = [
         },
         style: {
           type: 'string',
-          description: 'A doc only: a style recipe, as create_item’s, or "auto".',
+          description: 'A doc or diagram only: a whole look, as create_item’s, or "auto".',
         },
       },
       required: ['ref'],
@@ -360,6 +360,23 @@ function errorText(result: ToolResult): string {
   return result.content.find((c) => c.type === 'text')?.text ?? 'failed';
 }
 
+// An app's Trash narrowed as find_items narrows a library: list_trash takes no query or limit, so the words (each in
+// the name, case aside) and a limit asked for are applied here, or the whole Trash came back whatever was asked.
+function inTrash(
+  items: Record<string, unknown>[],
+  query: unknown,
+  limit: number | undefined,
+): Record<string, unknown>[] {
+  const words = typeof query === 'string' ? query.toLowerCase().split(/\s+/).filter(Boolean) : [];
+  const found = words.length
+    ? items.filter((item) => {
+        const name = typeof item.name === 'string' ? item.name.toLowerCase() : '';
+        return words.every((word) => name.includes(word));
+      })
+    : items;
+  return limit ? found.slice(0, limit) : found;
+}
+
 async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promise<ToolResult> {
   const kind = typeof args.kind === 'string' ? args.kind : null;
   const only = kind ? allowedSpec(ctx, appOfKind(kind)) : null;
@@ -381,7 +398,8 @@ async function findItems(ctx: CoreContext, args: Record<string, unknown>): Promi
                 ...(limit ? { limit } : {}),
               });
         if (result.isError) return { spec, error: errorText(result) };
-        return { spec, items: withRefs(spec, result) };
+        const found = withRefs(spec, result);
+        return { spec, items: where === 'trash' ? inTrash(found, args.query, limit) : found };
       } catch (err) {
         if (err instanceof TokenRefused) throw err;
         return { spec, error: err instanceof Error ? err.message : 'failed' };
@@ -402,9 +420,9 @@ async function createItem(ctx: CoreContext, args: Record<string, unknown>): Prom
   const template =
     typeof args.template === 'string' && args.template ? args.template : made.template;
   const theme = typeof args.theme === 'string' && args.theme ? args.theme : undefined;
-  // A doc's look, as livedocuments' create tool takes it; no other app has one.
+  // A doc's or a diagram's look, as their create tools take it; no other app has one.
   const look =
-    spec.kind === 'doc'
+    spec.kind === 'doc' || spec.kind === 'diagram'
       ? {
           ...(typeof args.style === 'string' && args.style ? { style: args.style } : {}),
           ...(typeof args.font === 'string' && args.font ? { font: args.font } : {}),
@@ -540,7 +558,7 @@ function withAppId(
 }
 
 // What a tool does, in a line: its description's first sentence after the "For a ..." opening.
-export function firstSentence(description: string): string {
+function firstSentence(description: string): string {
   const body = description.replace(/^For [^.]*\(\w+\)\.\s*/, '');
   const end = body.search(/[.!?](\s|$)/);
   const sentence = end === -1 ? body : body.slice(0, end + 1);
@@ -566,7 +584,7 @@ export async function appOfTool(
 }
 
 /** Whether an app tool only reads, as its own annotations say. */
-export function isReadOnly(tool: ListedTool): boolean {
+function isReadOnly(tool: ListedTool): boolean {
   return tool.annotations?.readOnlyHint === true;
 }
 
@@ -671,7 +689,8 @@ export async function runCore(
 
 const STYLE_FIELDS = ['theme', 'font', 'finish', 'style'] as const;
 
-// style_item as the app's own style tool: a knowledgebase has one look and no finish, only a doc takes a recipe.
+// style_item as the app's own style tool: a knowledgebase has one look and no finish, only a doc or diagram takes a
+// whole look.
 function styleCall(
   ctx: CoreContext,
   spec: AppSpec,
@@ -685,8 +704,10 @@ function styleCall(
     Promise.resolve({ content: [{ type: 'text' as const, text }], isError: true });
   if (Object.keys(given).length === 0)
     return refuse('Give at least one of theme, font, finish and style.');
-  if (given.style !== undefined && spec.kind !== 'doc')
-    return refuse('"style" (a recipe) is a doc’s: give a theme, font or finish instead.');
+  if (given.style !== undefined && spec.kind !== 'doc' && spec.kind !== 'diagram')
+    return refuse(
+      '"style" (a whole look) is a doc’s or a diagram’s: give a theme, font or finish instead.',
+    );
   if (spec.kind === 'knowledgebase' && (given.finish !== undefined || typeof args.tab === 'string'))
     return refuse(
       'A knowledgebase has one look and no finish: give its theme or font (style_knowledgebase, by list_app_tools, takes its sizes too).',

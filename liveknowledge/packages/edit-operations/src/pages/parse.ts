@@ -44,7 +44,7 @@ const text = (v: unknown, field: string, max: number): string => {
 // Style"): a page has no look of its own. Named, so the refusal says where the setting lives now.
 const RETIRED_STYLE_FIELDS = ['look', 'accent'] as const;
 /** The refusal for a write that names a page's look: fixable, it says what to send instead. */
-export const STYLE_IS_THE_KNOWLEDGEBASES = (field: string): string =>
+const STYLE_IS_THE_KNOWLEDGEBASES = (field: string): string =>
   `"article" takes no "${field}": a page has no style of its own. The look is a knowledgebase setting, the same for every page. Leave "${field}" out, and set the style once with PUT /api/documents/<id> { "knowledgeStyle": { "theme", "headingFont", "bodyFont", "textSize", "lineSpacing", "headingStyle", "accent" } } (an Editor's token with the write scope), or in Knowledgebase Style in the editor.`;
 
 function articleWrite(v: unknown): ArticleWrite {

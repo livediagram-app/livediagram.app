@@ -5,10 +5,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 // The image picker in a workbench (docs/specs/013-workspace/blueprints/workbench-embeds.md, Surface
 // table): upload only, and the person's gallery is never read.
 
-const { apiListImages } = vi.hoisted(() => ({ apiListImages: vi.fn(async () => []) }));
+// The picker reads the open item's list (`?d=`), the item's team's pictures with it.
+const { apiListImages, apiListPickerImages } = vi.hoisted(() => ({
+  apiListImages: vi.fn(async () => []),
+  apiListPickerImages: vi.fn(async () => ({ images: [] })),
+}));
 vi.mock('@/lib/api-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/api-client')>()),
   apiListImages,
+  apiListPickerImages,
 }));
 
 const { ImagePicker } = await import('./ImagePicker');
@@ -26,14 +31,17 @@ function show(uploadOnly?: boolean) {
   );
 }
 
-afterEach(() => apiListImages.mockClear());
+afterEach(() => {
+  apiListImages.mockClear();
+  apiListPickerImages.mockClear();
+});
 
 describe('ImagePicker', () => {
   it('offers the gallery and search, and reads the gallery', () => {
     show();
     expect(screen.getByRole('button', { name: /Gallery/ })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Search' })).toBeTruthy();
-    expect(apiListImages).toHaveBeenCalledWith('user_1');
+    expect(apiListPickerImages).toHaveBeenCalledWith('user_1', expect.any(String));
   });
 
   it('shows an empty gallery as the shared empty state', async () => {
@@ -48,5 +56,6 @@ describe('ImagePicker', () => {
     expect(screen.queryByRole('button', { name: 'Search' })).toBeNull();
     expect(screen.getByText('Drop, paste, or click to choose an image')).toBeTruthy();
     expect(apiListImages).not.toHaveBeenCalled();
+    expect(apiListPickerImages).not.toHaveBeenCalled();
   });
 });

@@ -14,9 +14,7 @@ const TickIcon = lucideGlyph(lucideCheck, 18);
 // The whole press, in and out: the fill, the tick held, the drain.
 export const FILL_IN_MS = 250;
 export const FILL_HOLD_MS = 200;
-export const FILL_DRAIN_MS = 250;
-export const FILL_MS = FILL_IN_MS + FILL_HOLD_MS + FILL_DRAIN_MS;
-// Under reduced motion: how long the tick shows.
+export const FILL_DRAIN_MS = 250; // Under reduced motion: how long the tick shows.
 export const FILL_STILL_MS = 400;
 
 type Phase = 'idle' | 'fill' | 'done' | 'drain';
@@ -84,7 +82,7 @@ export function FillActionButton({
       aria-keyshortcuts={shortcut?.toUpperCase()}
       aria-label={name}
       data-fill-phase={phase}
-      className="relative inline-flex h-10 min-w-[8.5rem] cursor-pointer max-sm:min-w-0 max-sm:flex-1 items-center justify-center overflow-hidden rounded-lg bg-brand-700 px-5 text-[14px] font-semibold text-white shadow-sm transition-colors hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-900"
+      className="relative inline-flex h-10 min-w-[8.5rem] cursor-pointer max-sm:min-w-0 max-sm:flex-1 items-center justify-center overflow-hidden rounded-lg bg-brand-700 px-5 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-brand-800 dark:bg-brand-600 dark:hover:bg-brand-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus-visible:ring-offset-slate-900"
     >
       <span
         aria-hidden
@@ -95,7 +93,7 @@ export function FillActionButton({
           className={`col-start-1 row-start-1 inline-flex items-center gap-2 transition-opacity duration-150 ${ticked ? 'opacity-0' : 'opacity-100'}`}
         >
           {icon}
-          {label}
+          <span data-fill-text="">{label}</span>
           {shortcut ? (
             <kbd className="ml-1 hidden rounded bg-white/20 px-1.5 py-px font-sans text-[11px] font-medium sm:inline">
               {shortcut.toUpperCase()}

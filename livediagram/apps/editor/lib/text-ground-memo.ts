@@ -10,7 +10,7 @@ import {
 } from '@livediagram/document';
 
 export type ProbeTab = Pick<Tab, 'elements' | 'layers'> & { backgroundColor?: unknown };
-export type GroundOf = TextGroundOf<ProbeTab, BoxedElement>;
+type GroundOf = TextGroundOf<ProbeTab, BoxedElement>;
 
 /** A ground cache for one picker (the shared one), working grounds out with this model's `textGroundOf`. */
 export const textGroundMemo = (compute: GroundOf = textGroundOf) => textGroundMemoFor(compute);

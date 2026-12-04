@@ -8,6 +8,7 @@ import {
   elementRole,
   kindLabel,
   shapeKindLabel,
+  titleCase,
 } from './element-names';
 
 // Shared element naming (docs/specs/004-interface-design/canvas-accessibility.md): the canvas aria-labels /
@@ -54,6 +55,16 @@ describe('describeOne / describeMany', () => {
 
   it('groups a mixed multi-selection by kind', () => {
     expect(describeMany([room(), room(), arrow()])).toBe('2 Rooms & an Arrow');
+  });
+});
+
+describe('a kind named by a plural noun', () => {
+  // QA 2026-11-29: placing Stairs announced "Selected a Stairs".
+  it('takes no article, and counts by the same word', () => {
+    const stairs = { ...createShape('stairs', 0, 0), id: 's' } as Element;
+    const lockers = { ...createShape('lockers', 0, 0), id: 'l' } as Element;
+    expect(describeOne(stairs)).toBe('Stairs');
+    expect(describeMany([stairs, { ...stairs, id: 't' }, lockers])).toBe('2 Stairs & Lockers');
   });
 });
 
@@ -198,5 +209,20 @@ describe('elementRole', () => {
         cells: [['a']],
       } as unknown as Element),
     ).toBe('group');
+  });
+});
+
+describe('piece names', () => {
+  it('names a piece whose stored kind is not its name by its name', () => {
+    expect(shapeKindLabel('garden-bed')).toBe('Team garden');
+    expect(shapeKindLabel('photo-wall')).toBe('Team photo wall');
+    expect(shapeKindLabel('ping-pong-table')).toBe('Ping-pong table');
+    expect(shapeKindLabel('plan-board')).toBe('Plan board');
+  });
+
+  it("puts a dialog's title in Title Case, keeping a hyphen", () => {
+    expect(titleCase('Plan board')).toBe('Plan Board');
+    expect(titleCase('Ping-pong table')).toBe('Ping-Pong Table');
+    expect(titleCase('Notice Board')).toBe('Notice Board');
   });
 });

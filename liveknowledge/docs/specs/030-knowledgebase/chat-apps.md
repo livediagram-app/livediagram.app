@@ -4,7 +4,7 @@ Status: **built, not yet seen in a real Slack workspace or Teams tenant** (Work 
 from the lead's suggestions). The connect dialog and the account link page were seen locally; the messages were
 rendered from their builders. The apps' registration, review and listing are the owner's. The engineering detail is
 [blueprints/chat-apps.md](blueprints/chat-apps.md); what every app's chat app holds to is the platform's
-[chat-apps.md](../../../../liveworkspace/docs/specs/023-chat-apps/chat-apps.md).
+[chat-apps.md](../../../../liveworkspace/docs/specs/024-chat-apps/chat-apps.md).
 
 Most team questions are asked in Slack or Teams, not in the wiki. A knowledgebase can be connected to a Slack
 workspace and to a Microsoft Teams tenant, so a question asked there is answered from its pages, with its sources

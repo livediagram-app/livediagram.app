@@ -2,7 +2,7 @@
 // are named, and what is left for the label and the empty page's layout invite.
 import { offersPageKindChoice, type LaidOutPage } from '@livedesign/design';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
-import type { QuickStyleBarRoom, QuickStylePhoneRows } from '@/lib/quick-style-bar-slots';
+import type { QuickStylePhoneRows } from '@/lib/quick-style-bar-slots';
 import {
   appearanceNamed,
   LABEL_MIN,
@@ -11,8 +11,8 @@ import {
 } from './page-title-bar-room';
 
 // The empty page's layout button beside the cog: with its words, or just its icon.
-export const INVITE_WIDE = 150;
-export const INVITE_ICON = 30;
+const INVITE_WIDE = 150;
+const INVITE_ICON = 30;
 
 export function pageChromeLayout(
   page: LaidOutPage,
@@ -21,14 +21,12 @@ export function pageChromeLayout(
     zoom,
     bare,
     mobile,
-    quickStyleRoom,
     quickStylePhone,
   }: {
     view: PagesModeView;
     zoom: number;
     bare: boolean;
     mobile: boolean;
-    quickStyleRoom: QuickStyleBarRoom | null;
     quickStylePhone: QuickStylePhoneRows | null;
   },
 ) {
@@ -67,11 +65,9 @@ export function pageChromeLayout(
     selected: mobile && quickStylePhone?.pageId === page.id && quickStylePhone.rows.length > 0,
   };
   // The buttons name themselves on a desktop while the page is wide enough on screen to hold
-  // them named; zoomed out further they drop to their icons, as a phone shows them.
-  // With the Quick Style bar beside it, both must fit named, or the pair would run off the page's left edge (into the
-  // Contents panel on a narrow page): the bar follows the title bar, so both drop to their icons together.
-  const quickStyleNamed = quickStyleRoom?.pageId === page.id ? quickStyleRoom.namedPx : 0;
-  const labelled = titleBarNamed(room - quickStyleNamed, buttons, mobile);
+  // them named; zoomed out further they drop to their icons, as a phone shows them. (The Quick Style bar no longer
+  // sits beside it: on a desktop it is a sidebar down the canvas's left, docs/specs/008-canvas/quick-style-panel.md.)
+  const labelled = titleBarNamed(room, buttons, mobile);
   // A phone's Appearance is named while the page on screen holds it (appearanceNamed).
   const appearanceLabelled = mobile && appearanceNamed(room, buttons);
   const fixedRoom = titleBarFixedRoom(buttons, mobile ? appearanceLabelled : labelled, mobile);
@@ -86,10 +82,7 @@ export function pageChromeLayout(
   // A wireframe page's sheet is its device (WireframeDeviceSheet): the paint is its screen's.
   const device = page.kind === 'wireframe';
   const labelRoom =
-    room -
-    fixedRoom -
-    (invite === 'wide' ? INVITE_WIDE : invite === 'icon' ? INVITE_ICON : 0) -
-    (quickStyleRoom?.pageId === page.id ? quickStyleRoom.px : 0);
+    room - fixedRoom - (invite === 'wide' ? INVITE_WIDE : invite === 'icon' ? INVITE_ICON : 0);
   return {
     locked,
     pageButtons,

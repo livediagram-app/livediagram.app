@@ -6,6 +6,10 @@
 // engine (docs/specs/002-project-scope/not-in-livehuddle.md "The element engine"); a stored one is a retired element.
 
 import type { ShapeKind } from './index';
+import { isGatheringShape } from './gathering-kinds';
+import { isTeamUtilityShape } from './team-utility-kinds';
+import { isCareShape } from './care-kinds';
+import { isWhiteboardShape } from './whiteboard-kinds';
 
 // The "self-drawing" shape kinds: the sticker and the Space pieces. They render their own bespoke
 // content (no fill/border box) and carry no editable text label, so the editor suppresses markers, text alignment,
@@ -36,6 +40,7 @@ export function isSelfDrawingShape(kind: ShapeKind): boolean {
     kind === 'outdoor-plant' ||
     kind === 'tree' ||
     kind === 'garden-path' ||
+    kind === 'road' ||
     kind === 'grass' ||
     kind === 'garden-fence' ||
     // The social pieces (docs/specs/009-elements/social-pieces.md) have nothing to write on.
@@ -52,17 +57,24 @@ export function isSelfDrawingShape(kind: ShapeKind): boolean {
     kind === 'garden-umbrella' ||
     kind === 'fountain' ||
     kind === 'pond' ||
+    kind === 'river' ||
+    kind === 'bridge' ||
+    kind === 'train-line' ||
+    kind === 'bus-stop' ||
+    kind === 'food-truck' ||
     kind === 'pool-table' ||
     kind === 'foosball-table' ||
     kind === 'dartboard' ||
     kind === 'vending-machine' ||
     kind === 'bean-bag' ||
+    kind === 'lounge-sofa' ||
     kind === 'reading-nook' ||
     kind === 'printer' ||
     kind === 'copier' ||
     kind === 'lockers' ||
     kind === 'coat-rack' ||
     kind === 'umbrella-stand' ||
+    kind === 'fish-tank' ||
     kind === 'kitchen-counter' ||
     kind === 'kitchen-sink' ||
     kind === 'fridge' ||
@@ -71,6 +83,18 @@ export function isSelfDrawingShape(kind: ShapeKind): boolean {
     kind === 'toilet-cubicle' ||
     kind === 'washbasin' ||
     kind === 'hand-dryer' ||
+    kind === 'floor-lamp' ||
+    kind === 'table-lamp' ||
+    kind === 'desk-lamp' ||
+    kind === 'street-lamp' ||
+    // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+    kind === 'lamppost' ||
+    kind === 'festoon-lights' ||
+    kind === 'bollard-light' ||
+    kind === 'lantern' ||
+    kind === 'garden-torch' ||
+    // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+    kind === 'cubicle-divider' ||
     kind === 'pillar' ||
     kind === 'column' ||
     kind === 'car-park' ||
@@ -86,15 +110,28 @@ export function isSelfDrawingShape(kind: ShapeKind): boolean {
     kind === 'hot-desk' ||
     kind === 'pet-bed' ||
     kind === 'reception-desk' ||
+    // The Bed (docs/specs/009-elements/bed.md).
+    kind === 'bed' ||
+    // The care pieces (docs/specs/009-elements/care-pieces.md) have nothing to write on.
+    isCareShape(kind) ||
     // The team pieces (docs/specs/009-elements/team-pieces.md).
     kind === 'calendar-wall' ||
     kind === 'suggestion-box' ||
     kind === 'signpost' ||
     kind === 'photo-wall' ||
+    // The gathering pieces (docs/specs/009-elements/gathering-pieces.md) have nothing to write on.
+    isGatheringShape(kind) ||
+    // The team utility pieces (team-pieces.md) have nothing to write on either.
+    isTeamUtilityShape(kind) ||
+    // A Whiteboard's words are its marks (whiteboard.md), never a label.
+    isWhiteboardShape(kind) ||
+    kind === 'poster' ||
     // A door (docs/specs/009-elements/room-builder.md) is a doorway, with nothing to write on.
     kind === 'door' ||
     // A window (room-builder.md "Window") is glass in a wall.
     kind === 'window' ||
+    // A Wall (room-builder.md "Wall") is plaster or glass, with nothing on it.
+    kind === 'wall' ||
     // The Directory (docs/specs/009-elements/directory.md) draws its own words; an Elevator keeps its name.
     kind === 'directory' ||
     // Stairs (docs/specs/009-elements/stairs.md) carry no name.

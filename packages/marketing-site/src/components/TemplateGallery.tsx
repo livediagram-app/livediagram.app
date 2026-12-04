@@ -21,7 +21,7 @@ import { TemplateIndex, indexedTemplates } from './TemplateIndex';
 // place, the shelf it replaces folding back. Only the open shelf's cards are drawn: a folded shelf's cards are rendered
 // when it opens, so the page's HTML does not grow with the catalogue, and its templates stay in the HTML as plain
 // links under the category cards (TemplateIndex.tsx), so every template is still a link a crawler can follow. It only browses: the search is the hero's, which finds across every shelf.
-// Every card (the product's TemplateCard) is a link that creates that template straight away in the editor.
+// Every card (the product's TemplateCard) is a link to its template's page (Template pages), a blank's to create it.
 // Each product's components/TemplateGallery.tsx hands in its shelves, its pieces, its create link and its copy.
 
 export type GalleryItem = { kind: string; title: string };
@@ -48,8 +48,9 @@ export type TemplateGalleryProps<Id extends string, T extends GalleryItem> = {
   }>;
   /** The product's preview of one template (its TemplatePreview), fanned on each folded category's card. */
   Preview: ComponentType<{ kind: T['kind'] }>;
-  Card: ComponentType<{ template: T; source: 'Home.Gallery' }>;
-  /** Where a template's plain link goes: the same create link as its card. */
+  /** One template's card, linking where `href` sends it. */
+  Card: ComponentType<{ template: T; href: string }>;
+  /** Where a template's card and its plain link go: its page (/templates/<kind>), or for a blank the create link. */
   href: (template: T) => string;
   /** A tile leading the categories that creates one blank at once (CategoryTiles' StartTile). */
   start?: StartTile<T['kind']>;
@@ -110,7 +111,7 @@ export function TemplateGallery<Id extends string, T extends GalleryItem>({
               >
                 {shelf.templates.map((t, i) => (
                   <li key={t.kind} style={{ '--tg-i': i } as CSSProperties}>
-                    <Card template={t} source="Home.Gallery" />
+                    <Card template={t} href={href(t)} />
                   </li>
                 ))}
               </Carousel>

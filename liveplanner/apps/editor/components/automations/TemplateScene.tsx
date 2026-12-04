@@ -48,8 +48,6 @@ import {
 } from './template-scenes/github';
 import { ReleaseNote } from './template-scenes/cross-app';
 
-export type { SceneTone } from '@liveworkspace/automations-ui/scene-parts';
-
 const SCENES: Readonly<Record<AutomationTemplateId, (p: { tone: ToneClasses }) => ReactNode>> = {
   'stamp-finish': StampFinish,
   'assign-on-start': AssignOnStart,

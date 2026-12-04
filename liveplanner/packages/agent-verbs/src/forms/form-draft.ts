@@ -92,7 +92,7 @@ export function draftOf(
   };
 }
 
-export function saveType(d: FormDraft, type: ItemTypeDef): void {
+function saveType(d: FormDraft, type: ItemTypeDef): void {
   const at = d.types.findIndex((t) => t.id === type.id);
   d.types = at < 0 ? [...d.types, type] : d.types.map((t, i) => (i === at ? type : t));
   d.typesChanged = true;

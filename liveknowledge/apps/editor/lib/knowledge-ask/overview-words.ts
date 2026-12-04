@@ -1,8 +1,8 @@
 // What Insights says of what the room counted (docs/specs/030-knowledgebase/insights.md). Pure.
 import { HEALTH_LABEL_WORDS } from '@liveknowledge/knowledge';
 import type {
-  AgentScope,
   KnowledgeAgent,
+  KnowledgeAiEditing,
   KnowledgeHealthCounts,
   KnowledgeOverviewResponse,
   KnowledgeQuestion,
@@ -48,35 +48,33 @@ export function agentDoor(agent: Pick<KnowledgeAgent, 'name' | 'door'>): {
   return { door: 'named', how: 'Through the MCP server, the command line or a token' };
 }
 
-const SCOPE_CHIP: Record<AgentScope, string> = {
-  read: 'Reads',
-  suggest: 'Suggests Edits',
-  write: 'Writes',
-};
-
-/** What a connection may do here, as chips, from the scopes the room answers. An agent known only by its reads
- *  (no scopes in the read) is shown as what it was counted doing: it reads. */
-export function agentScopeChips(agent: Pick<KnowledgeAgent, 'scopes'>): string[] {
-  return (agent.scopes ?? ['read']).map((scope) => SCOPE_CHIP[scope]);
+/** What a connection may do here, as chips (insights.md "Connected agents"): its scopes, from its token and its
+ *  person's role, read through the knowledgebase's AI Editing, the one control of what agents may change (Work Tracker
+ *  1542). An agent known only by its reads (no scopes in the read) is shown as what it was counted doing: it reads. */
+export function agentAbilityChips(
+  agent: Pick<KnowledgeAgent, 'scopes'>,
+  level: KnowledgeAiEditing,
+): string[] {
+  const scopes = agent.scopes ?? ['read'];
+  const chips = ['Reads'];
+  if (scopes.includes('suggest')) chips.push('Suggests Edits');
+  if (scopes.includes('write') && level !== 'suggest')
+    chips.push(level === 'any' ? 'Edits Any Page' : 'Edits Unverified Pages');
+  return chips;
 }
 
-/** What an Editor may change about a connection's writing, and why not when nothing. `tokenId` is only in an
- *  Editor's read. */
-export type AgentWriteChoice =
-  { kind: 'allow' | 'stop'; tokenId: string } | { kind: 'none'; why: string | null };
-
-export function agentWriteChoice(
-  agent: Pick<KnowledgeAgent, 'scopes' | 'tokenId' | 'canHoldWrite'>,
-): AgentWriteChoice {
-  if (!agent.tokenId || !agent.scopes) return { kind: 'none', why: null };
-  if (agent.scopes.includes('write')) return { kind: 'stop', tokenId: agent.tokenId };
-  if (agent.canHoldWrite) return { kind: 'allow', tokenId: agent.tokenId };
-  return {
-    kind: 'none',
-    why: agent.scopes.includes('suggest')
-      ? 'It acts for someone who is not an Editor here, so it cannot be allowed to write.'
-      : 'Its token is read-only, or its person only views this knowledgebase, so it cannot be allowed to write.',
-  };
+/** The agents as AI Editing lets them act: under Suggest Edits Only no connection writes, so `write` is taken off each
+ *  (the Agents tile's "may write" counts the same). The rows are kept as they are otherwise. */
+export function agentsUnderAiEditing(
+  agents: KnowledgeAgent[],
+  level: KnowledgeAiEditing,
+): KnowledgeAgent[] {
+  if (level !== 'suggest') return agents;
+  return agents.map((agent) =>
+    agent.scopes?.includes('write')
+      ? { ...agent, scopes: agent.scopes.filter((scope) => scope !== 'write') }
+      : agent,
+  );
 }
 
 /** "Last seen today", "Last seen 3 days ago": the room keeps it to the hour, so a day is as fine as it reads. */

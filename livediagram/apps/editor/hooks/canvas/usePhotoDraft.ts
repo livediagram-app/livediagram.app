@@ -37,7 +37,7 @@ import {
   type PhotoReview,
 } from './photo-draft';
 
-export type { PhotoDraftStage, PhotoDraftState, PhotoReview } from './photo-draft';
+export type { PhotoDraftState, PhotoReview } from './photo-draft';
 
 // A photo import, as ONE long gesture (docs/specs/021-event-storming/event-storming.md Phase 8, Phase 9).
 //

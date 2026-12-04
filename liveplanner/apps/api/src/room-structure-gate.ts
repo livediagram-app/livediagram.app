@@ -6,7 +6,7 @@ import { elementReach } from '@liveplanner/items';
 import { formLeavesTab, reachIndex, structureChange, type StructuredTab } from './tab-structure';
 
 /** `relay` and `drop` are final; `stored` needs the stored tab (structureAgainst). */
-export type StructureVerdict = 'relay' | 'drop' | 'stored';
+type StructureVerdict = 'relay' | 'drop' | 'stored';
 
 // The element fields a patch never touches from a scoped session: they decide what the element pulls in.
 const REACH_FIELDS = ['shape', 'planBoard', 'planCard'];

@@ -112,6 +112,46 @@ describe('useEditorComments telemetry', () => {
     warn.mockRestore();
   });
 
+  // docs/specs/012-collaboration/comment-mentions.md "The email": the people named are told once the comment is kept,
+  // so a comment the server refused emails nobody.
+  it('tells the people a comment mentions only once it is kept', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const onMentioned = vi.fn();
+    const { result } = renderHook(() =>
+      useEditorComments({
+        applyElementDelta,
+        activeTabId: 't1',
+        selfParticipant: { id: 'me', name: 'Me', color: '#000' },
+        onMentioned,
+      }),
+    );
+    const mentions = [{ userId: 'u1', name: 'Ann', handle: 'ann' }];
+    let accept: (v: { id: string }) => void = () => {};
+    await act(async () => {
+      result.current.addComment('el', '@ann refused', () => Promise.reject(new Error('403')), [
+        ...mentions,
+      ]);
+      result.current.addComment(
+        'el',
+        '@ann kept',
+        () => new Promise<{ id: string }>((r) => (accept = r)),
+        mentions,
+      );
+      await flush();
+    });
+    expect(onMentioned).not.toHaveBeenCalled();
+    await act(async () => {
+      accept({ id: 'server-id' });
+      await flush();
+    });
+    expect(onMentioned).toHaveBeenCalledExactlyOnceWith('@ann kept', mentions);
+    act(() => {
+      result.current.addComment('el', '@ann by an editor', undefined, mentions);
+    });
+    expect(onMentioned).toHaveBeenLastCalledWith('@ann by an editor', mentions);
+    warn.mockRestore();
+  });
+
   // docs/specs/012-collaboration/comment-pin.md: a Participant's delete the server refused goes back where it was,
   // as a refused post or resolve does, rather than staying gone on this screen until a reload.
   it('puts back a persisted delete the server refused, in its place, the thread still resolved', async () => {

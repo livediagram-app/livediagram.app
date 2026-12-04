@@ -14,8 +14,8 @@ import { loadItem } from './access';
 import { isId } from './codec';
 import type { Env } from './env';
 
-export const AUTOMATION_NOTICES_READ_MAX = 50;
-export const AUTOMATION_NOTICE_DAYS = 30;
+const AUTOMATION_NOTICES_READ_MAX = 50;
+const AUTOMATION_NOTICE_DAYS = 30;
 const RULE_MAX = 60;
 const TEXT_MAX = 2000;
 
@@ -78,7 +78,7 @@ export async function pushAutomationNotices(
   return { ok: true, text: left ? `${said} (${left} can't open this item)` : said };
 }
 
-export type InboxNotice = {
+type InboxNotice = {
   id: string;
   app: App;
   itemId: string;
@@ -88,14 +88,20 @@ export type InboxNotice = {
   at: number;
 };
 
-/** A person's newest notices of the last 30 days, on items still there and out of the Trash. */
-export function noticesQuery(personId: string, now: number): { sql: string; args: unknown[] } {
+/** A person's newest notices of the last 30 days, on items still there, out of the Trash and that they still reach
+ *  (`reachable` over `i`, the Inbox's own clause, bound with `reachArgs`). */
+export function noticesQuery(
+  personId: string,
+  now: number,
+  reachable: string,
+  reachArgs: readonly unknown[],
+): { sql: string; args: unknown[] } {
   return {
     sql: `SELECT n.id, n.app, n.item_id, i.title AS item_title, n.rule, n.text, n.at
       FROM automation_notices n JOIN items i ON i.id = n.item_id
-      WHERE n.person_id = ? AND n.at >= ? AND i.trashed_at IS NULL
+      WHERE n.person_id = ? AND n.at >= ? AND i.trashed_at IS NULL AND ${reachable}
       ORDER BY n.at DESC LIMIT ${AUTOMATION_NOTICES_READ_MAX}`,
-    args: [personId, now - AUTOMATION_NOTICE_DAYS * 86_400_000],
+    args: [personId, now - AUTOMATION_NOTICE_DAYS * 86_400_000, ...reachArgs],
   };
 }
 

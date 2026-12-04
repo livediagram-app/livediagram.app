@@ -1,7 +1,7 @@
 'use client';
 
-// The element-menu sections for the office pieces that carry a setting: a piece's facing
-// (docs/specs/009-elements/furniture-facing.md) and the room's doorway (docs/specs/009-elements/office.md "Room"). The
+// The element-menu sections for the office pieces that carry a setting: a room's name, walls and floor
+// (docs/specs/009-elements/office.md "Room"); a piece's facing is the toolbar's (furniture-facing.md). The
 // Collaborate elements' sections (the estimate card's scale, the agenda's segments, the decision record) left with
 // those elements (docs/specs/002-project-scope/not-in-livehuddle.md "Retired elements").
 //
@@ -9,31 +9,25 @@
 // the data-shape sections beside charts and rails.
 
 import {
-  CHAIR_FACINGS,
-  CHAIR_FACING_LABELS,
-  type ChairFacing,
   type ShapeElement,
-  elementKindLabel,
-  pieceFacing,
-  seatsACharacter,
   DEFAULT_ROOM_DOOR,
   ROOM_DOOR_LABELS,
   ROOM_DOORS,
-  ROOM_WALLS,
-  ROOM_WALLS_LABELS,
   roomWallsOf,
+  roomWallPaintOf,
+  roomWallpaperOf,
   type RoomWalls,
+  type RoomWallLookPick,
   type RoomDoor,
   ROOM_FLOOR_COLOURS,
-  ROOM_FLOOR_LABELS,
-  ROOM_FLOORS,
   roomFloorOf,
   type RoomFloor,
 } from '@livehuddle/document';
-import { Glyph } from '@livehuddle/ui';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
-import { FloorTypeSwatch } from '@/components/palette/palette-style-previews';
+import { ColourSwatch } from '@liveworkspace/workbench/components/colour/ColourSwatch';
+import { RoomFloorTiles, RoomWallsTiles } from '@/components/palette/RoomLookTiles';
+import { RoomWallLookRows } from '@/components/palette/RoomWallLookRows';
 import { ToolsMenuGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import { FloorMenuGlyph, WallsMenuGlyph } from '@/components/palette/context-menu-icons';
 
@@ -41,58 +35,6 @@ import { FloorMenuGlyph, WallsMenuGlyph } from '@/components/palette/context-men
 // `MenuFlyoutSection` promotes a lone section into the host menu (docs/specs/008-canvas/canvas-and-palette.md),
 // where it is an ordinary collapsible row like every other one, so the scaffold's `sectionProps` is passed straight
 // through.
-
-// --- Facing (docs/specs/009-elements/furniture-facing.md "Turning a placed piece") ------------------------------
-
-const FACING_ARROW: Record<ChairFacing, string> = { n: '↓', e: '←', s: '↑', w: '→' };
-
-// Every piece that turns has this section, titled for the piece (Sofa, Lockers), its four facings as tiles.
-export function ChairMenuSection({
-  target,
-  sectionProps,
-  onSetFacing,
-}: {
-  target: ShapeElement | undefined;
-  sectionProps: (id: string) => { open: boolean; onToggle: () => void };
-  onSetFacing: (facing: ChairFacing) => void;
-}) {
-  const facing = target ? pieceFacing(target) : 'n';
-  const noun = target ? elementKindLabel(target) : 'Chair';
-  // A Podium is stood at, and its speaker faces its front, so it keeps the front's line (venue-pieces.md "Speaking from
-  // the Podium").
-  const seats = !!target && seatsACharacter(target.shape) && target.shape !== 'podium';
-  return (
-    <MenuAccordionSection title={noun} icon={<ToolsMenuGlyph />} {...sectionProps('chair')}>
-      {/* Tiles rather than a list: the arrow IS the answer here, which is the
-          same test the palette applies to its own categories (docs/specs/010-palette/palette-top-level-categories.md). */}
-      <MenuTileGrid cols={4}>
-        {CHAIR_FACINGS.map((f) => (
-          <MenuTile
-            key={f}
-            icon={
-              <span aria-hidden className="text-[15px] leading-none">
-                {FACING_ARROW[f]}
-              </span>
-            }
-            label={CHAIR_FACING_LABELS[f].replace('Facing ', '')}
-            active={facing === f}
-            onClick={() => onSetFacing(f)}
-          />
-        ))}
-      </MenuTileGrid>
-      <p className="px-2 pb-1.5 pt-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
-        {seats ? (
-          <>
-            Which way somebody sitting here faces. Walk an Avatar-mode character into the{' '}
-            {noun.toLowerCase()} to sit down.
-          </>
-        ) : (
-          'Which way its front faces. Rotate Left and Rotate Right on the toolbar turn it a quarter.'
-        )}
-      </p>
-    </MenuAccordionSection>
-  );
-}
 
 // --- Room (docs/specs/009-elements/office.md "Room") -------------------------------------------------
 
@@ -135,45 +77,33 @@ export function RoomMenuSection({
 
 // --- A room's walls (docs/specs/009-elements/office.md "Glass walls") ---------------------------------
 
-// Solid: a filled wall; Glass: a pane you see through.
-export function WallsGlyph({ walls }: { walls: RoomWalls }) {
-  return (
-    <Glyph size={14} units={16}>
-      {walls === 'solid' ? (
-        <rect x="2" y="3" width="12" height="10" rx="1" fill="currentColor" fillOpacity={0.35} />
-      ) : (
-        <>
-          <rect x="2" y="3" width="12" height="10" rx="1" />
-          <path d="M8 3v10M5 10l2.5-4M9.5 10.5 11 8" strokeWidth={1} />
-        </>
-      )}
-    </Glyph>
-  );
-}
-
 export function RoomWallsMenuSection({
   target,
   sectionProps,
   onSetWalls,
+  onSetWallLook,
 }: {
   target: ShapeElement | undefined;
   sectionProps: (id: string) => { open: boolean; onToggle: () => void };
   onSetWalls: (walls: RoomWalls) => void;
+  // A solid room's paint and wallpaper (office.md "Wall paint and wallpaper"); absent, no Paint or Wallpaper rows.
+  onSetWallLook?: (pick: RoomWallLookPick) => void;
 }) {
   const walls = target ? roomWallsOf(target) : 'solid';
   return (
     <MenuAccordionSection title="Walls" icon={<WallsMenuGlyph />} {...sectionProps('room-walls')}>
-      <MenuTileGrid cols={2}>
-        {ROOM_WALLS.map((w) => (
-          <MenuTile
-            key={w}
-            icon={<WallsGlyph walls={w} />}
-            label={ROOM_WALLS_LABELS[w]}
-            active={walls === w}
-            onClick={() => onSetWalls(w)}
-          />
-        ))}
-      </MenuTileGrid>
+      <div className="px-2">
+        <RoomWallsTiles walls={walls} fill={target?.fillColor} onSetWalls={onSetWalls} />
+      </div>
+      {/* Paint and Wallpaper only while Solid is chosen: glass draws neither. */}
+      {walls === 'solid' && onSetWallLook ? (
+        <RoomWallLookRows
+          paint={target ? roomWallPaintOf(target) : 'default'}
+          paper={target ? roomWallpaperOf(target) : 'none'}
+          fill={target?.fillColor}
+          onPick={onSetWallLook}
+        />
+      ) : null}
       <p className="px-2 pb-1.5 pt-1 text-[10px] leading-snug text-slate-500 dark:text-slate-400">
         Glass walls let everyone see who is inside. They still block walking, and nobody outside
         hears the room.
@@ -184,14 +114,38 @@ export function RoomWallsMenuSection({
 
 // --- Floor (docs/specs/009-elements/office.md "Floors") -------------------------------------------------------------
 
-// A floor colour's swatch on its tile.
-export function FloorColourSwatch({ hex }: { hex: string }) {
+// A heading inside the Floor section, over its types and over its colours.
+function SubHeading({ children }: { children: React.ReactNode }) {
   return (
-    <span
-      aria-hidden
-      className="block size-3.5 rounded-[4px] ring-1 ring-black/15 dark:ring-white/20"
-      style={{ background: hex }}
-    />
+    <span className="select-none text-[10px] font-medium text-slate-500 dark:text-slate-400">
+      {children}
+    </span>
+  );
+}
+
+// A room's floor colours, the swatches every colour picker draws (docs/specs/004-interface-design/colour-picker.md), in
+// a row: the element menu's Floor and the Space quick style's Floor Colour (QA 2026-11-29: tiny dots spread over a
+// three-column grid of captions).
+export function FloorColourSwatches({
+  fill,
+  onPick,
+}: {
+  fill: string | undefined;
+  onPick: (hex: string) => void;
+}) {
+  const chosen = fill?.toLowerCase();
+  return (
+    <div className="flex flex-wrap gap-1.5">
+      {ROOM_FLOOR_COLOURS.map((c) => (
+        <ColourSwatch
+          key={c.hex}
+          label={c.name}
+          colour={c.hex}
+          picked={chosen === c.hex}
+          onClick={() => onPick(c.hex)}
+        />
+      ))}
+    </div>
   );
 }
 
@@ -208,32 +162,33 @@ export function RoomFloorMenuSection({
 }) {
   const floor = target ? roomFloorOf(target) : 'boards';
   const fill = target?.fillColor?.toLowerCase();
+  const picked = ROOM_FLOOR_COLOURS.find((c) => c.hex === fill);
   return (
     <MenuAccordionSection title="Floor" icon={<FloorMenuGlyph />} {...sectionProps('room-floor')}>
-      <MenuTileGrid cols={3}>
-        {ROOM_FLOORS.map((f) => (
-          <MenuTile
-            key={f}
-            icon={
-              <FloorTypeSwatch floor={f} fill={target?.fillColor ?? ROOM_FLOOR_COLOURS[0]!.hex} />
-            }
-            label={ROOM_FLOOR_LABELS[f]}
-            active={floor === f}
-            onClick={() => onSetFloor(f)}
-          />
-        ))}
-      </MenuTileGrid>
-      <MenuTileGrid cols={3}>
-        {ROOM_FLOOR_COLOURS.map((c) => (
-          <MenuTile
-            key={c.hex}
-            icon={<FloorColourSwatch hex={c.hex} />}
-            label={c.name}
-            active={fill === c.hex}
-            onClick={() => onSetFloorColour(c.hex)}
-          />
-        ))}
-      </MenuTileGrid>
+      <div className="px-2">
+        <RoomFloorTiles
+          floor={floor}
+          fill={target?.fillColor}
+          heading={<SubHeading>Type</SubHeading>}
+          onSetFloor={onSetFloor}
+        />
+      </div>
+      {/* Lined up with the Type heading, which sits inside the carousel's own inset. The colours are the swatches
+          every colour picker draws (docs/specs/004-interface-design/colour-picker.md), in a row under the heading
+          that names the one chosen (QA 2026-11-29: tiny dots spread over a three-column grid of captions). */}
+      <div className="px-3 pb-2 pt-1" role="group" aria-label="Floor colour">
+        <SubHeading>
+          Colour
+          {picked ? (
+            <span className="ml-1.5 font-normal text-slate-500 dark:text-slate-400">
+              {picked.name}
+            </span>
+          ) : null}
+        </SubHeading>
+        <div className="mt-1.5">
+          <FloorColourSwatches fill={fill} onPick={onSetFloorColour} />
+        </div>
+      </div>
     </MenuAccordionSection>
   );
 }

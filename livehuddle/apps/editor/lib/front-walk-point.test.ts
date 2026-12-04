@@ -5,7 +5,7 @@ import { FRONT_SPOT_GAP } from '@livehuddle/avatar/front-spot';
 import { arcadeAt } from '@/components/canvas/collab/useSocialPieces';
 import { receptionAt } from './office/useWorkdayPieces';
 import { walkPointFor } from './avatar-click-intent';
-import { frontWalkPoint } from './front-walk-point';
+import { frontFacing, frontWalkPoint } from './front-walk-point';
 
 // docs/specs/009-elements/social-pieces.md "A crowded machine stays reachable" (Work Tracker 635).
 type Boxed = Element & { x: number; y: number; width: number; height: number };
@@ -67,5 +67,21 @@ describe('frontWalkPoint', () => {
     const second = frontWalkPoint(d, click(d), [first], els, fencesOf(els));
     expect(second).not.toEqual(first);
     expect(receptionAt(second, shapes(els))).toBe('d');
+  });
+});
+
+describe('frontFacing', () => {
+  it('faces a front piece from its front, at every facing', () => {
+    const at = (chairFacing?: 'n' | 'e' | 's' | 'w') =>
+      frontFacing({ ...machine('m', 0), ...(chairFacing ? { chairFacing } : {}) });
+    expect(at()).toBe('up');
+    expect(at('s')).toBe('down');
+    expect(at('e')).toBe('right');
+    expect(at('w')).toBe('left');
+  });
+
+  it('leaves any other piece alone', () => {
+    expect(frontFacing({ ...createShape('chair', 0, 0), id: 'c' })).toBeUndefined();
+    expect(frontFacing(null)).toBeUndefined();
   });
 });

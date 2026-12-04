@@ -13,7 +13,7 @@ import { hasAnyAi } from '@/lib/knowledge-ask/ai-settings-words';
 import { ConnectSignedOut } from '@/components/connect/ConnectSignedOut';
 
 // Connect's one gate shares this store and dialog (docs/specs/030-knowledgebase/mcp-connect.md "The tab").
-export type AskGate = 'no-ai' | 'signed-out' | 'connect-signed-out';
+type AskGate = 'no-ai' | 'signed-out' | 'connect-signed-out';
 
 const GATE_NAME: Record<AskGate, string> = {
   'signed-out': 'Sign In to Ask',

@@ -86,4 +86,30 @@ describe('KnowledgeViewHeader, in line with Pages', () => {
     act(() => showKnowledgeView('connect'));
     expect(await screen.findByRole('button', { name: 'Back to Insights' })).toBeTruthy();
   });
+  // Work Tracker 1543: a page within the view (an Insights topic) names itself, and the same chevron, its card's words
+  // its own, goes back to the view's first page, never out of the view.
+  it('takes a page’s own way back, with the same chevron and card', () => {
+    window.history.replaceState(null, '', '/document/d1?view=insights&topic=agents');
+    const onBack = vi.fn();
+    render(
+      <KnowledgeViewHeader
+        title="A topic with a name long enough to be cut on a phone"
+        about="The agents connected."
+        back={{
+          to: 'Insights',
+          description: 'Returns to the dashboard, where you left it.',
+          onBack,
+        }}
+      />,
+    );
+    const back = screen.getByRole('button', { name: 'Back to Insights' });
+    expect(back.hasAttribute('data-back-chevron')).toBe(true);
+    const title = screen.getByRole('heading', { level: 1 });
+    expect(back.compareDocumentPosition(title) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // A long name is cut, never wrapped under the buttons.
+    expect(title.className.split(' ')).toContain('truncate');
+    fireEvent.click(back);
+    expect(onBack).toHaveBeenCalledOnce();
+    expect(window.location.search).toBe('?view=insights&topic=agents');
+  });
 });

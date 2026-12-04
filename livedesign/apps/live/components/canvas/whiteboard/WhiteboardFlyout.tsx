@@ -1,5 +1,6 @@
 'use client';
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { Tooltip, Portal } from '@livedesign/ui';
 
@@ -30,7 +31,7 @@ function FlyoutTip({
 // Where a flyout sits below the toolbar it opens from (docs/specs/023-draw-mode/drawing-tools.md
 // "Markers"): a gap below it, centred on its opener and kept inside the viewport; its tip on the top
 // edge, over the opener. Pure, from screen rects and the flyout's layout size.
-export function belowToolbar(
+function belowToolbar(
   toolbar: { bottom: number },
   opener: { left: number; width: number },
   flyout: { offsetWidth: number },
@@ -138,6 +139,7 @@ export function WhiteboardFlyout({
         onKeyDown={(e) => {
           if (e.key !== 'Escape') return;
           e.stopPropagation();
+          if (isComposingKey(e)) return;
           onClose(true);
         }}
         onPointerDown={(e) => e.stopPropagation()}

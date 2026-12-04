@@ -14,6 +14,7 @@ import { HoverCard, Tooltip } from '@livehuddle/ui';
 import { Overlay } from '@/components/canvas/collab/SocialFaces';
 import { usePressWithoutDrag } from '@liveworkspace/workbench/hooks/ui/usePressWithoutDrag';
 import {
+  signpostBoardName,
   signpostBoards,
   signpostFoot,
   tabPlaces,
@@ -30,13 +31,8 @@ import { useWayfindingSelect, type Wayfinding, type WayfindingState } from './wa
 
 const art = OFFICE_ART.signpost.front;
 const pct = (v: number, of: number) => `${(v / of) * 100}%`;
-const EMPTY_TIP = 'No Places Yet: add a room, an office pod or a stage and it appears here.';
-// A board's name fits about this many characters at its size; a longer one is cut, the whole in its tooltip.
-const NAME_MAX = 13;
-
-function clip(text: string): string {
-  return text.length > NAME_MAX ? `${text.slice(0, NAME_MAX - 1).trimEnd()}…` : text;
-}
+const SIGNPOST_EMPTY_TIP =
+  'No Places Yet: add a room, an office pod or a stage and it appears here.';
 
 const activeElements = (s: WayfindingState) =>
   s.tabs.find((t) => t.id === s.activeTabId)?.elements ?? null;
@@ -80,9 +76,13 @@ function SignpostBoards({
           block
           className="pointer-events-auto h-full w-full"
           title="Signpost"
-          description={EMPTY_TIP}
+          description={SIGNPOST_EMPTY_TIP}
         >
-          <span className="block h-full w-full" aria-label={`Signpost. ${EMPTY_TIP}`} role="img" />
+          <span
+            className="block h-full w-full"
+            aria-label={`Signpost. ${SIGNPOST_EMPTY_TIP}`}
+            role="img"
+          />
         </HoverCard>
       </Overlay>
     );
@@ -120,7 +120,7 @@ function SignpostBoards({
                 fontWeight={700}
                 fill="#451a03"
               >
-                {clip(b.place.name)}
+                {signpostBoardName(b.place.name)}
               </text>
             </g>
           );
@@ -153,6 +153,7 @@ function BoardButton({
         type="button"
         aria-label={`Walk to ${place.name}`}
         {...press}
+        data-signpost-arm={index}
         {...(index === 0 ? { 'data-piece-main': '' } : null)}
         className="pointer-events-auto absolute cursor-pointer rounded-sm transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-brand-600"
         style={{

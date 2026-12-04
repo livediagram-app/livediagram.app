@@ -103,3 +103,24 @@ export function GardenFenceIcon({ size = 14 }: IconSizeProps = {}) {
     </Glyph>
   );
 }
+
+// The Road (docs/specs/009-elements/road.md): two kerbs and a dashed centre line, a car's front in its lane.
+/** A street lamp: a lantern with a pointed cap on a post over a round foot. */
+export function StreetLampIcon({ size = 14 }: IconSizeProps = {}) {
+  return (
+    <Glyph size={size} units={24}>
+      <path d="M9 3.5L12 1.5L15 3.5M8.5 4h7l-1 5.5h-5z" />
+      <path d="M12 9.5V20M8.5 22c0-1.2 1.5-1.9 3.5-1.9s3.5.7 3.5 1.9z" />
+    </Glyph>
+  );
+}
+
+export function RoadIcon({ size = 14 }: IconSizeProps = {}) {
+  return (
+    <Glyph size={size} units={24}>
+      <path d="M1.5 6h21M1.5 18h21" />
+      <path d="M2 12h3M8 12h3M14 12h3M20 12h2" />
+      <rect x="9" y="13.5" width="7" height="3" rx="1" />
+    </Glyph>
+  );
+}

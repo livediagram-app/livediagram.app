@@ -24,7 +24,7 @@ export type FolderRow = {
   updated_at: number;
 };
 
-export const toFolder = (row: FolderRow): Folder => ({
+const toFolder = (row: FolderRow): Folder => ({
   id: row.id,
   name: row.name,
   parentId: row.parent_id,
@@ -61,7 +61,7 @@ export async function teamFilter(
   return [teamScope(team)];
 }
 
-export function readName(value: unknown, max: number): string | null {
+function readName(value: unknown, max: number): string | null {
   if (typeof value !== 'string') return null;
   const name = value.trim();
   return name.length > 0 && name.length <= max ? name : null;

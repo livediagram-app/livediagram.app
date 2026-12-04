@@ -26,20 +26,24 @@ import { AVATAR_SIZE_SCALE } from './size-scale';
 // (see that package's avatar.ts). Re-exported here so the modules that import
 // from this file keep one path.
 export type {
+  AvatarBuild,
   AvatarClothing,
   AvatarConfig,
   AvatarGender,
   AvatarHair,
   AvatarHairColour,
   AvatarSize,
+  AvatarSkin,
 } from './wire';
 import type {
+  AvatarBuild,
   AvatarClothing,
   AvatarConfig,
   AvatarGender,
   AvatarHair,
   AvatarHairColour,
   AvatarSize,
+  AvatarSkin,
 } from './wire';
 import { AVATAR_PALETTE } from './palette';
 
@@ -56,6 +60,7 @@ export const DEFAULT_AVATAR_CONFIG: AvatarConfig = {
   hair: 'short',
   size: 'regular',
   hairColour: 'brown',
+  build: 'regular',
 };
 
 // The option catalogues, in panel order. Exported so the panel renders from
@@ -141,11 +146,54 @@ export function hairColourHex(id: AvatarHairColour | undefined): string {
   return AVATAR_HAIR_COLOURS.find((c) => c.id === id)?.hex ?? AVATAR_PALETTE.hair;
 }
 
+// Skin tones (docs/specs/008-canvas/avatar-mode.md "Skin"), lightest first, named by number only. Tone 3 is the
+// palette's own skin, the one every character had before the choice existed, so a config without the field (or with
+// Tone 3) looks exactly as it always did.
+export const AVATAR_SKIN_TONES: readonly { id: AvatarSkin; label: string; hex: string }[] = [
+  { id: 'tone-1', label: 'Tone 1', hex: '#fbe4d2' },
+  { id: 'tone-2', label: 'Tone 2', hex: '#f8d6bc' },
+  { id: 'tone-3', label: 'Tone 3', hex: AVATAR_PALETTE.skin },
+  { id: 'tone-4', label: 'Tone 4', hex: '#e3ad7f' },
+  { id: 'tone-5', label: 'Tone 5', hex: '#cf9466' },
+  { id: 'tone-6', label: 'Tone 6', hex: '#b97c52' },
+  { id: 'tone-7', label: 'Tone 7', hex: '#9c6441' },
+  { id: 'tone-8', label: 'Tone 8', hex: '#7f4e31' },
+  { id: 'tone-9', label: 'Tone 9', hex: '#633b25' },
+  { id: 'tone-10', label: 'Tone 10', hex: '#4e2f1f' },
+];
+
+/** The skin every character wears without the choice: Tone 3, the palette's own skin. */
+export const DEFAULT_AVATAR_SKIN: AvatarSkin = 'tone-3';
+
+/**
+ * A skin token's hex, or null for none, Tone 3 or one this build does not know: draw the skin exactly as before
+ * (each renderer keeps its own default colours for null).
+ */
+export function skinToneHex(id: string | undefined): string | null {
+  if (!id || id === DEFAULT_AVATAR_SKIN) return null;
+  return AVATAR_SKIN_TONES.find((t) => t.id === id)?.hex ?? null;
+}
+
 export const AVATAR_SIZES: readonly { id: AvatarSize; label: string }[] = [
   { id: 'small', label: 'Small' },
   { id: 'regular', label: 'Regular' },
   { id: 'tall', label: 'Tall' },
 ];
+
+// Builds (docs/specs/008-canvas/avatar-mode.md "Build"), narrowest first: the scale the 3D character takes across and
+// front to back. Regular is 1, the character as it was before the choice existed.
+export const AVATAR_BUILDS: readonly { id: AvatarBuild; label: string; scale: number }[] = [
+  { id: 'skinny', label: 'Skinny', scale: 0.82 },
+  { id: 'slim', label: 'Slim', scale: 0.91 },
+  { id: 'regular', label: 'Regular', scale: 1 },
+  { id: 'broad', label: 'Broad', scale: 1.1 },
+  { id: 'large', label: 'Large', scale: 1.22 },
+];
+
+/** A build token's width-and-depth scale: 1 (Regular) for none or one this build does not know. */
+export function avatarBuildScale(id: string | undefined): number {
+  return AVATAR_BUILDS.find((b) => b.id === id)?.scale ?? 1;
+}
 
 export function avatarScale(size: AvatarSize): number {
   // A product without the Size choice (AvatarBindings.sizes) draws everyone at Regular.
@@ -154,7 +202,7 @@ export function avatarScale(size: AvatarSize): number {
 
 // A random character for a first-time visitor: gender, clothing, hair and a natural hair colour are
 // rolled from their catalogues so two people walking into a document don't
-// arrive as the same figure. SIZE is deliberately not rolled — it changes how
+// arrive as the same figure. SIZE (and BUILD, and SKIN) are deliberately not rolled: it changes how
 // much of the canvas the character covers, so it starts Regular and stays a
 // deliberate choice.
 export function randomAvatarConfig(): AvatarConfig {
@@ -165,6 +213,7 @@ export function randomAvatarConfig(): AvatarConfig {
     size: DEFAULT_AVATAR_CONFIG.size,
     // Natural colours only: a bold one is a deliberate choice, like Size.
     hairColour: randomPick(NATURAL_HAIR_COLOURS)?.id ?? 'brown',
+    build: DEFAULT_AVATAR_CONFIG.build,
   };
 }
 
@@ -186,6 +235,11 @@ export function parseAvatarConfig(raw: unknown): AvatarConfig {
     size: pickOption(o.size, AVATAR_SIZES, DEFAULT_AVATAR_CONFIG.size),
     // Absent (an older build's store or packet) or unknown: Brown, the hair every character had before.
     hairColour: pickOption(o.hairColour, AVATAR_HAIR_COLOURS, 'brown'),
+    // Absent or unknown: Regular, the build every character had before.
+    build: pickOption(o.build, AVATAR_BUILDS, 'regular'),
+    // Kept only when it is a known tone: absent (an older build's store or packet, or never chosen) stays absent and
+    // draws today's skin, so no character made before the choice changes.
+    ...(AVATAR_SKIN_TONES.some((t) => t.id === o.skin) ? { skin: o.skin as AvatarSkin } : {}),
   };
 }
 
@@ -207,7 +261,7 @@ export function peerAvatarConfig(raw: unknown): AvatarConfig {
     return parsedDefault;
   }
   const parsed = parseAvatarConfig(raw);
-  const key = `${parsed.gender}|${parsed.clothing}|${parsed.hair}|${parsed.size}|${parsed.hairColour}`;
+  const key = `${parsed.gender}|${parsed.clothing}|${parsed.hair}|${parsed.size}|${parsed.hairColour}|${parsed.build}|${parsed.skin ?? ''}`;
   let config = parsedByValue.get(key);
   if (!config) {
     config = parsed;

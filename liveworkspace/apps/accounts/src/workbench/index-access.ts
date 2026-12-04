@@ -13,7 +13,7 @@ import type { Env } from '../env.ts';
 import type { WorkbenchLevel } from './store.ts';
 import type { RoomsToClose } from './store-types.ts';
 
-export type ItemAccess =
+type ItemAccess =
   { ok: true; level: WorkbenchLevel } | { ok: false; status: 404 | 410 | 503; error: string };
 
 function clientFor(

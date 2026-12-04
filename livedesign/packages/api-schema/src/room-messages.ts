@@ -6,6 +6,7 @@ import type { ParticipantPresence } from './index';
 import type { DragPreviewPatch } from './drag-preview';
 import type { ChangesetRoomOp } from './changesets';
 import type { PhotoOp } from '@livedesign/photo-engine';
+import type { ModelOp } from '@livedesign/model-engine';
 import type { OpRefusedMessage } from '@liveworkspace/api-schema/room-refusal';
 import type { CollabKeyMessage } from '@liveworkspace/api-schema/collab-key';
 import type { IdListStep } from '@liveworkspace/model-core/id-list-steps';
@@ -88,6 +89,8 @@ export const MUTATION_OP_KINDS = [
   // One photo page's layers changing, layer by layer (docs/specs/031-photo/photo-store.md "Live
   // sync"): two people changing different layers both keep their changes.
   'photo',
+  // One model page's parts changing, part by part (docs/specs/032-model/model-pages.md "Collaboration").
+  'model',
 ] as const;
 
 // Op kinds only the WORKER may originate, stamped `from: 'system'` and pushed
@@ -319,6 +322,10 @@ export type RoomOp =
   // patch, which would replace every photo wholesale.
   | { kind: 'photo'; tabId: string; pageId: string; ops: PhotoOp[] }
   | { kind: 'photo'; tabId: string; pageId: string; removed: true }
+  // A model page's parts changed (docs/specs/032-model/model-pages.md "Collaboration"): its ops, applied by part id,
+  // or the whole model gone (`removed`). `Tab.models` never rides a `tab-meta` patch, as photos never do.
+  | { kind: 'model'; tabId: string; pageId: string; ops: ModelOp[] }
+  | { kind: 'model'; tabId: string; pageId: string; removed: true }
   // Design-level metadata changed: rename, tab reorder, tab add /
   // delete. Carries the new ordered list of tab summaries (id + name
   // + order) so receivers can update the TabBar without fetching the

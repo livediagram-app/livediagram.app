@@ -24,7 +24,7 @@ import type { Metric } from './metric-series';
 export type TimingChart = Metric & { timing: string; app?: string; vital?: WebVital };
 
 /** The scale a timing metric reads on. */
-export function timingScaleOf(metric: string): TimingScaleKey {
+function timingScaleOf(metric: string): TimingScaleKey {
   const vital = metric.slice(0, metric.indexOf('.'));
   return vital in WEB_VITAL_THRESHOLDS ? (vital as WebVital) : 'Duration';
 }

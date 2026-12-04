@@ -57,7 +57,7 @@ export const TOOL_GROUPS: readonly ToolGroup[] = [
 ];
 
 /** The photo tools' categories, in the strip's order, a divider between each (photo-pages.md "The photo tools"). */
-export type ToolCategory = { id: string; name: string; groups: readonly string[] };
+type ToolCategory = { id: string; name: string; groups: readonly string[] };
 export const TOOL_CATEGORIES: readonly ToolCategory[] = [
   { id: 'select', name: 'Select', groups: ['move', 'marquee', 'lasso', 'smart'] },
   { id: 'crop-sample', name: 'Crop and Sample', groups: ['crop', 'eyedropper'] },

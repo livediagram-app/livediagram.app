@@ -36,7 +36,7 @@ import {
   wipWidget,
 } from './board-widget-measures';
 
-export { PRESSABLE, WIDGET_PILL, type WidgetContext } from './board-widget-parts';
+export { WIDGET_PILL, type WidgetContext } from './board-widget-parts';
 
 export function BoardWidgetView({
   kind,

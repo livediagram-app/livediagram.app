@@ -36,7 +36,7 @@ export type SaveRoom = {
 // (docs/specs/012-collaboration/collab-race-hardening.md "A save is merged with the stored tab"). `previous` is the
 // tab as this editor's last save of it took it, which may still be in flight: what it held and this one lacks is
 // removed too, so a page added and deleted across two quick saves does not come back.
-export type PreparedTabSave = {
+type PreparedTabSave = {
   ops: RoomOp[];
   release: (() => void) | null;
   changes: string | null;

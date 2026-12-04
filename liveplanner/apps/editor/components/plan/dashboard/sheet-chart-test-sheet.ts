@@ -3,8 +3,8 @@ import { Workbook, cellKey, type Sheet } from '@liveplanner/sheets';
 import type { SheetRead } from './useSheetReader';
 
 export const SHEET_ID = 'sheetAAAA';
-export const ROWS = ['row0a', 'row1a', 'row2a', 'row3a'];
-export const COLS = ['colAa', 'colBa'];
+const ROWS = ['row0a', 'row1a', 'row2a', 'row3a'];
+const COLS = ['colAa', 'colBa'];
 
 export function budgetSheet(): Sheet {
   const cell = (s: string | number) => ({ input: typeof s === 'number' ? { n: s } : { s } });

@@ -205,8 +205,6 @@ async function handleOverview(route: KnowledgeRoute): Promise<Response> {
       seen,
       reads: agentReads(reads),
       titleOf: (tab) => titles.get(tab) ?? '',
-      // The scopes route is an Editor's, in person (knowledge-agent-routes.ts handleScopes).
-      canGrant: grant.role === 'edit' && !ctx.token && !ctx.workbench,
     }),
     questions: questionGroups(questions, questionAgents).map((q) => ({
       key: q.key,

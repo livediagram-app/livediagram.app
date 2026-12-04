@@ -90,7 +90,7 @@ describe('the Team tab', () => {
     expect(tabs).toEqual(['Team', 'Passes']);
     expect(screen.getByRole('tab', { name: 'Team' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByText('Everyone in Acme can already open this plan')).toBeTruthy();
-    const field = screen.getByRole('textbox', { name: 'Link to this plan' }) as HTMLInputElement;
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Link to this plan' });
     expect(field.value).toBe('https://www.liveplanner.app/project/p1');
     expect(field.readOnly).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Copy Link' }));
@@ -221,7 +221,7 @@ describe('the Team tab', () => {
 
   it('builds the item’s own address on this page when the host names none', () => {
     renderDialog({ item: TEAM_ITEM });
-    const field = screen.getByRole('textbox', { name: 'Link to this plan' }) as HTMLInputElement;
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Link to this plan' });
     expect(field.value).toBe(`${window.location.origin}/project/p1`);
   });
 
@@ -301,9 +301,9 @@ describe('the Sign In card', () => {
     const { set } = renderDialog();
     await screen.findByText('Anybody With Email Address Domain');
     fireEvent.click(toggle(/Anybody With Email Address Domain/));
-    const box = (await screen.findByRole('textbox', { name: 'Email domains' })) as HTMLInputElement;
+    const box = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Email domains' });
     expect(box.value).toBe('');
-    const save = () => screen.getByRole('button', { name: 'Save' }) as HTMLButtonElement;
+    const save = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Save' });
     expect(save().disabled).toBe(true);
     fireEvent.change(box, { target: { value: '@acme.com nope' } });
     expect(screen.getByText('“nope” isn’t an email domain. Use names like acme.com.')).toBeTruthy();
@@ -330,7 +330,7 @@ describe('the Sign In card', () => {
     ).toBeTruthy();
     // Change opens the box with what is saved; Escape backs out and keeps the dialog.
     fireEvent.click(screen.getByRole('button', { name: 'Change Email Domains' }));
-    const again = screen.getByRole('textbox', { name: 'Email domains' }) as HTMLInputElement;
+    const again = screen.getByRole<HTMLInputElement>('textbox', { name: 'Email domains' });
     expect(again.value).toBe('@acme.com @liveworkspace.app');
     fireEvent.keyDown(again, { key: 'Escape' });
     expect(screen.queryByRole('textbox', { name: 'Email domains' })).toBeNull();
@@ -349,7 +349,7 @@ describe('the Sign In card', () => {
     await act(async () => {});
     fireEvent.click(toggle(/Anybody With Email Address Domain/));
     expect(
-      ((await screen.findByRole('textbox', { name: 'Email domains' })) as HTMLInputElement).value,
+      (await screen.findByRole<HTMLInputElement>('textbox', { name: 'Email domains' })).value,
     ).toBe('@acme.com');
     // Switched back off before saving: the box closes, nothing is sent.
     fireEvent.click(toggle(/Anybody With Email Address Domain/));

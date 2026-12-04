@@ -22,7 +22,7 @@ export const UNLIMITED = -1;
  * (src/subscriptions/state.ts) in SQL, and a test holds the two together. `active` is live for the renewal
  * tolerance past its period's end; `cancelling` and `past_due` until the later of the period's end and grace's.
  */
-export const LIVE_AT = `((s.state = 'active' AND s.period_end + ${RENEWAL_TOLERANCE_MS} > ?6)
+const LIVE_AT = `((s.state = 'active' AND s.period_end + ${RENEWAL_TOLERANCE_MS} > ?6)
     OR (s.state IN ('cancelling', 'past_due') AND MAX(s.period_end, COALESCE(s.grace_end, 0)) > ?6))`;
 
 /**
@@ -59,7 +59,7 @@ export function limitBinds(owner: OwnerScope, key: LimitKey, now: number): (stri
 }
 
 /** A limit SQL answered, as the contract writes it: null for unlimited. */
-export function limitFromSql(value: number): number | null {
+function limitFromSql(value: number): number | null {
   return value < 0 ? null : value;
 }
 

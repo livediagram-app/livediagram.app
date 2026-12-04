@@ -6,7 +6,7 @@
 // an item. Items using kinds this app can't draw were left out by the door, and a line says how many.
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { Button, CompactEmptyState, HoverCard, NoMatches } from '@liveworkspace/ui';
+import { Button, CompactEmptyState, HoverCard, NoMatches, isComposingKey } from '@liveworkspace/ui';
 import type { LibraryItemSummary } from '@liveworkspace/media';
 import { ConfirmDialog } from '../dialogs/ConfirmDialog';
 import { SearchInput } from '../primitives/SearchInput';
@@ -55,6 +55,10 @@ function FolderHeading({
           onChange={(e) => setDraft(e.target.value)}
           onBlur={commit}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) {
+              e.stopPropagation();
+              return;
+            }
             if (e.key === 'Enter') commit();
             if (e.key === 'Escape') {
               e.stopPropagation();
@@ -125,7 +129,7 @@ export function LibraryPaletteTab({
   useEffect(() => ensureLoaded?.(), [ensureLoaded]);
   if (!library) return null;
   const { state, notice } = library;
-  const groups = libraryGroups(state.items, state.teams, query);
+  const groups = libraryGroups(state.items, state.teams, query, library.spaceTeamId);
   const place = async (item: LibraryItemSummary) => {
     const held = await library.place(item);
     if (held) onInsert(held);

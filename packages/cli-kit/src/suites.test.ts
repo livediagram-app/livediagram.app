@@ -20,6 +20,7 @@ const PRODUCT = {
   npmPackage: '@livetest/cli',
   version: '1.2.3',
   clientId: 'livetest-cli',
+  home: { name: 'liveworkspace', envPrefix: 'LIVEWORKSPACE' },
 };
 const fakeIo = (options?: FakeIoOptions) => kitFakeIo(PRODUCT, options);
 type Io = ReturnType<typeof fakeIo>;

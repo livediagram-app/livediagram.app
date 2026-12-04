@@ -9,7 +9,7 @@ export type FindMark = 'match' | 'current' | 'held';
 
 export type FindBlockMark = { blockId: string; from: number; to: number; mark: FindMark };
 
-export type FindHighlights = {
+type FindHighlights = {
   // Each article's marked stretches, by flow.
   flows: ReadonlyMap<string, readonly FindBlockMark[]>;
   // The elements holding a match, by id: the strongest mark among their matches.

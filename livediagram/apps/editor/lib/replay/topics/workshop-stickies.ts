@@ -55,7 +55,7 @@ export const NOTES = ['Ship sooner', 'More demos', 'Pair up'] as const;
 
 // The tiles, by their buttons' labels: Write's Sticky Note (palette-tile-defs.tsx tools:sticky) and two of Stickers'
 // Reactions (sticker-catalog.ts emoji-thumbs-up, emoji-heart).
-export const TILES = { note: 'Add Sticky Note', thumbs: 'Thumbs up', heart: 'Red heart' } as const;
+const TILES = { note: 'Add Sticky Note', thumbs: 'Thumbs up', heart: 'Red heart' } as const;
 
 // Stickies: each one opens Write and carries its tile out (Write closes as the carry leaves it).
 export const ADD = [0, 1, 2].map((i) => {
@@ -82,7 +82,7 @@ const CARRIES: readonly Carry[] = [
   { tile: TILES.heart, chapter: 2, at: STICK[1].carry[0] },
 ];
 
-export type StickiesLayout = TileMemory & {
+type StickiesLayout = TileMemory & {
   readonly notes: readonly StickyElement[];
   readonly thumbs: ShapeElement;
   readonly heart: ShapeElement;

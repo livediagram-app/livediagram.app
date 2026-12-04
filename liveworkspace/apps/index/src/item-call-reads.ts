@@ -32,7 +32,11 @@ export type CallRow = {
   people: number;
   names: string;
   started_at: number;
+  // When someone was first in it; null while nobody has joined.
+  live_at: number | null;
   ended_at: number | null;
+  // 1 for a call held in the host's Calls Space.
+  chosen: number;
   summary_item_id: string | null;
   summary_link: string | null;
   summary_title: string | null;
@@ -40,8 +44,8 @@ export type CallRow = {
 };
 
 export const CALL_COLUMNS =
-  'id, item_id, space_id, host_id, share_code, people, names, started_at, ended_at, summary_item_id, ' +
-  'summary_link, summary_title, plan_id';
+  'id, item_id, space_id, host_id, share_code, people, names, started_at, live_at, ended_at, chosen, ' +
+  'summary_item_id, summary_link, summary_title, plan_id';
 
 const enc = encodeURIComponent;
 // The most invites one Inbox read carries.
@@ -53,10 +57,7 @@ export const itemLink = (env: Pick<Env, 'ENVIRONMENT'>, item: Pick<ItemRow, 'app
 
 /** The way into a call: its Space's Participant link, or the Space itself once the link is gone; none once the Space
  *  is. */
-export const spaceLink = (
-  env: Pick<Env, 'ENVIRONMENT'>,
-  row: Pick<CallRow, 'share_code' | 'space_id'>,
-) =>
+const spaceLink = (env: Pick<Env, 'ENVIRONMENT'>, row: Pick<CallRow, 'share_code' | 'space_id'>) =>
   row.space_id === null
     ? ''
     : row.share_code
@@ -197,15 +198,21 @@ export async function tellItemCalls(
   if (!res.ok) console.warn('[index] call change not told', { app: item.app, error: res.error });
 }
 
-/** The reader's call invites from the last ITEM_CALL_INVITE_DAYS, newest first, on items not in the Trash. */
-export function invitesQuery(personId: string, now: number): { sql: string; args: unknown[] } {
+/** The reader's call invites from the last ITEM_CALL_INVITE_DAYS, newest first, on items not in the Trash that they
+ *  still reach (`reachable` over `i`, the Inbox's own clause, bound with `reachArgs`). */
+export function invitesQuery(
+  personId: string,
+  now: number,
+  reachable: string,
+  reachArgs: readonly unknown[],
+): { sql: string; args: unknown[] } {
   return {
     sql: `SELECT v.id, i.app, i.id AS item_id, i.title AS item_title, i.team_id AS item_team_id, v.by_name, v.at,
         c.people, c.started_at, c.ended_at
       FROM item_call_invites v JOIN item_calls c ON c.id = v.call_id JOIN items i ON i.id = c.item_id
-      WHERE v.person_id = ? AND v.at >= ? AND i.trashed_at IS NULL
+      WHERE v.person_id = ? AND v.at >= ? AND i.trashed_at IS NULL AND ${reachable}
       ORDER BY v.at DESC LIMIT ${ITEM_CALL_INVITES_READ_MAX}`,
-    args: [personId, now - ITEM_CALL_INVITE_DAYS * 86_400_000],
+    args: [personId, now - ITEM_CALL_INVITE_DAYS * 86_400_000, ...reachArgs],
   };
 }
 

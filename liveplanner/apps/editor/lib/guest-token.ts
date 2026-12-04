@@ -13,7 +13,6 @@ export {
   GUEST_TOKEN_REFRESH_BEFORE_MS,
   guestTokenNeedsRefresh,
   parseGuestToken,
-  type GuestToken,
 } from '@liveworkspace/index-client/browser';
 
 export const {

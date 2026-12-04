@@ -258,7 +258,7 @@ describe('the Inbox list', () => {
 });
 
 const filterSelect = () =>
-  screen.getByRole('combobox', { name: 'Inbox filter' }) as HTMLSelectElement;
+  screen.getByRole<HTMLSelectElement>('combobox', { name: 'Inbox filter' });
 const choose = (value: string) => fireEvent.change(filterSelect(), { target: { value } });
 
 describe('the filter dropdown', () => {
@@ -726,7 +726,7 @@ describe('the verbs', () => {
     );
     renderInbox(index, { inbox: { actions: host(['reply'], { reply }) } });
     await screen.findByRole('listbox');
-    const field = () => screen.getByRole('textbox', { name: 'Reply' }) as HTMLTextAreaElement;
+    const field = () => screen.getByRole<HTMLTextAreaElement>('textbox', { name: 'Reply' });
     fireEvent.change(field(), { target: { value: 'Halve it.' } });
     fireEvent.keyDown(field(), { key: 'Enter', metaKey: true });
     await waitFor(() => expect(reply).toHaveBeenCalledTimes(1));

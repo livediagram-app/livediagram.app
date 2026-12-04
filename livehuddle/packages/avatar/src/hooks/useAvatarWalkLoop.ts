@@ -10,14 +10,13 @@ import type { AvatarStatus } from '../status';
 import { reactionPose } from '../reactions';
 import type { AvatarHeldKeys } from './useAvatarKeys';
 import type { SeatClaim } from '../seat-claims';
+import { steerDirection, steerPace } from '../walk-stick';
 import {
-  arrowDirection,
   steadyFacing,
   jumpStep,
   stepTowards,
   waveFrame,
-  AVATAR_RUN_FACTOR,
-  AVATAR_SPEED,
+  avatarWalkSpeed,
   AVATAR_WAVE_TAIL_MS,
   type AvatarFacing,
   type AvatarPoint,
@@ -39,8 +38,9 @@ export function useAvatarWalkLoop({
   destRef,
   legsRef,
   arriveRef,
+  turnRef,
   stopWalk,
-  fences,
+  stepFences,
   config,
   status,
   camera,
@@ -66,8 +66,11 @@ export function useAvatarWalkLoop({
   destRef: RefObject<AvatarPoint | null>;
   legsRef: RefObject<AvatarPoint[]>;
   arriveRef: RefObject<(() => void) | null>;
+  // A turn the arrival asked for (walkTo's `face`), drawn over this frame's step facing, then dropped.
+  turnRef: RefObject<AvatarFacing | null>;
   stopWalk: () => void;
-  fences: FenceSegment[];
+  // The walls and seats a step is tested against (useAvatarWalk: less the seat a click-walk is going to sit in).
+  stepFences: () => readonly FenceSegment[];
   config: AvatarConfig;
   status: AvatarStatus | null;
   camera: 'edge' | 'centred';
@@ -83,7 +86,7 @@ export function useAvatarWalkLoop({
   follow: (at: AvatarPoint, r: WalkRects) => void;
   show: (patch: Partial<AvatarPose>) => void;
   onPresence?: (snapshot: AvatarSnapshot | null) => void;
-  seatFields: () => { seatedOn: string | null; seat?: SeatClaim };
+  seatFields: () => { seatedOn: string | null; seat?: SeatClaim; handUp?: true };
   // Set to the loop's wake while the mode is on: the walk's actions (a click-walk, a new arrow, a hop, a reaction, a
   // shove) call it after setting what the loop reads, so a still character asks for no frames at all.
   wakeRef: RefObject<() => void>;
@@ -98,11 +101,13 @@ export function useAvatarWalkLoop({
   const frame = useEffectEvent((now: number, dt: number) => {
     const from = posRef.current;
     if (from) {
-      // Arrow-key steering (a direction) or a click-walk (a target); the
-      // key listeners clear the target, so only one is ever live.
-      const held = arrowDirection(heldRef.current);
-      // Shift held runs, by the arrows or to a click (avatar-mode.md "Running").
-      const speed = AVATAR_SPEED * (heldRef.current.run ? AVATAR_RUN_FACTOR : 1);
+      // Steering (a direction: the walk stick's, else the arrows') or a click-walk (a target); the key and stick
+      // listeners clear the target, so only one is ever live.
+      const held = steerDirection(heldRef.current);
+      // Shift held runs, by the arrows or to a click (avatar-mode.md "Running"); the stick's push sets its own pace,
+      // a creep to a run (blueprints/walk-stick.md). Each size walks at its own pace (avatarWalkSpeed: a person's,
+      // quicker steps for Small, longer strides for Tall).
+      const speed = avatarWalkSpeed(avatarScale(config.size)) * steerPace(heldRef.current);
       const travel = speed * dt;
       const step = held ? null : stepTowards(from, targetRef.current, dt, speed);
       const wanted = held
@@ -110,7 +115,7 @@ export function useAvatarWalkLoop({
         : step!.pos;
       // Fences (docs/specs/009-elements/fence.md "Blocking"): a step into one is refused, or slides
       // along it. A click-walk that can make no progress stops rather than pressing on forever.
-      const fenced = fenceStep(from, wanted, fences, fenceReachFor(avatarScale(config.size)));
+      const fenced = fenceStep(from, wanted, stepFences(), fenceReachFor(avatarScale(config.size)));
       const next = fenced.pos;
       if (
         fenced.blocked &&
@@ -216,6 +221,10 @@ export function useAvatarWalkLoop({
       } else {
         patch.walking = false;
       }
+      if (turnRef.current) {
+        patch.facing = turnRef.current;
+        turnRef.current = null;
+      }
       show(patch);
       // Publish to the room. The broadcaster throttles; sending only on
       // frames where the character is doing something (moving, airborne, or
@@ -249,7 +258,7 @@ export function useAvatarWalkLoop({
     if (!active) return;
     // Whether the character has anything to animate: read before and after each frame.
     const busy = () =>
-      arrowDirection(heldRef.current) !== null ||
+      steerDirection(heldRef.current) !== null ||
       targetRef.current !== null ||
       liftRef.current > 0 ||
       waveStartRef.current !== null ||

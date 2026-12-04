@@ -11,6 +11,8 @@ import {
 } from './meeting-pieces';
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
 import { text, type Face } from './svg-render-face-kit';
+import { isTvScreen, TV_ART } from './tv-screen';
+import { pieceFacing } from './furniture-facing';
 
 // The piece's design box scaled onto the element's box.
 function scaled(el: Face, w: number, h: number, body: string): string {
@@ -18,7 +20,7 @@ function scaled(el: Face, w: number, h: number, body: string): string {
 }
 
 // A file's title card in words: its name and its app (a picture of the file is never drawn).
-export function screenFileWords(el: Pick<Face, 'liveItem' | 'liveName'>): string | null {
+function screenFileWords(el: Pick<Face, 'liveItem' | 'liveName'>): string | null {
   if (!el.liveItem) return null;
   const name = (el.liveName ?? '').trim();
   return name ? `${name} · ${el.liveItem.app}` : el.liveItem.app;
@@ -36,7 +38,33 @@ export function screenSvg(el: Face): string {
     `<rect x="${p.x}" y="${p.y}" width="${p.w}" height="${p.h}" rx="${p.rx}" fill="${t.panel}"/>` +
     `<circle cx="${l.cx}" cy="${l.cy}" r="${l.r}" fill="${shows ? '#4ade80' : t.bezelEdge}"/>` +
     text(p.x + p.w / 2, p.y + p.h / 2 + 4, words, { size: 11, color: t.ink, anchor: 'middle' });
-  return scaled(el, b.w, b.h, body);
+  return isTvScreen(el) ? tvSvg(el, body) : scaled(el, b.w, b.h, body);
+}
+
+// The TV (screen-and-room-sign.md "TV") on its 120 by 80 design box, as TvView draws it: the Screen's face on its
+// panel over its cabinet while it faces Down, else its plain back (or its side, a slim panel) over the cabinet.
+function tvSvg(el: Face, screenBody: string): string {
+  const W = 120;
+  const H = 80;
+  const { panel: p, neck: n, cabinet: c, tones: t } = TV_ART;
+  const box = (q: { x: number; y: number; w: number; h: number }) =>
+    `x="${r2(q.x * W)}" y="${r2(q.y * H)}" width="${r2(q.w * W)}" height="${r2(q.h * H)}"`;
+  const facing = pieceFacing(el);
+  const side = facing === 'e' || facing === 'w';
+  const cabinet = side ? { x: 0.2, y: c.y, w: 0.6, h: c.h } : c;
+  const base =
+    `<rect ${box(cabinet)} rx="3" fill="${t.cabinet}" stroke="${t.cabinetEdge}"/>` +
+    `<rect ${box(n)} fill="${t.back}"/>`;
+  if (facing === 'n')
+    return scaled(
+      el,
+      W,
+      H,
+      base +
+        `<g transform="translate(${r2(p.x * W)} 0) scale(${r2((p.w * W) / SCREEN_ART.bezel.w)} ${r2((p.h * H) / SCREEN_ART.bezel.h)})">${screenBody}</g>`,
+    );
+  const back = side ? { x: 0.46, y: 0.08, w: 0.08, h: 0.62 } : p;
+  return scaled(el, W, H, base + `<rect ${box(back)} rx="3" fill="${t.back}" stroke="#4b5563"/>`);
 }
 
 // The Room Sign as the canvas draws it (RoomSignView), reading Free: a real sign, the same on every paper.

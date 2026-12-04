@@ -61,7 +61,7 @@ export const APP_COPY: Partial<Record<SiteId, AppCopy>> = {
   },
   'livedesign.app': {
     summary:
-      'Logos, wireframes and photo editing on artboards, designed together, clicked through and exported when they are ready.',
+      'Logos, wireframes, photo editing and 3D models to print, designed together, clicked through and exported when they are ready.',
     highlights: [
       'Logos and brand marks',
       'Wireframes you can click through',
@@ -74,11 +74,11 @@ export const APP_COPY: Partial<Record<SiteId, AppCopy>> = {
   },
   'livehuddle.app': {
     summary:
-      'A Space your team meets in: walk in as your own character, find everyone round the table, and talk with whoever is near you.',
+      'A Space your team meets in, in real 3D: walk in as your own character, find everyone round the table, and talk with whoever is near you.',
     highlights: [
-      'Rooms you walk round together',
+      'Real 3D rooms you walk round together',
       'Voice, cameras and screens nearby',
-      'Offices, homes, venues and campuses',
+      'Offices, towns, venues and campuses',
     ],
     art: 'huddle',
     deep: '#047857',

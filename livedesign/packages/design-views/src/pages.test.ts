@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PagesView } from '@livedesign/api-schema';
-import { layOutPages, type Element, type Page, type Tab } from '@livedesign/design';
+import { layOutPages, newModelPage, type Element, type Page, type Tab } from '@livedesign/design';
 import { shapeAt } from './__fixtures__/build';
 import { itemLines } from './pages';
 import { renderView } from './render-view';
@@ -182,5 +182,111 @@ describe('a photo page (docs/specs/031-photo/photo-pages.md "Agents")', () => {
       },
     } as unknown as Tab;
     expect(pagesOf(tab).text).toContain('photo 800x600 px, 1 layer ·');
+  });
+});
+
+describe('a model page (docs/specs/032-model/model-pages.md "Agents")', () => {
+  it('names its plate and parts, one line a part, and offers no layouts', () => {
+    const tab = {
+      id: 'tab-model',
+      name: 'Print',
+      opensIn: 'pages',
+      pages: [newModelPage('page-m')],
+      elements: [],
+      models: {
+        'page-m': {
+          parts: [
+            {
+              id: 'a',
+              shape: 'box',
+              size: [40, 20, 10],
+              at: [0, 0, 0],
+              colour: '#f97316',
+              name: 'Base',
+              group: 'g',
+              radius: 2,
+            },
+            {
+              id: 'b',
+              shape: 'cylinder',
+              size: [8, 8, 30],
+              at: [5, 0, -5],
+              colour: '#3b82f6',
+              hole: true,
+              group: 'g',
+            },
+            {
+              id: 'c',
+              shape: 'text',
+              size: [30, 8, 3],
+              at: [0, 0, 10],
+              turn: [0, 0, 90],
+              colour: '#8b5cf6',
+              text: 'Hi',
+            },
+          ],
+        },
+      },
+    } as unknown as Tab;
+    const out = pagesOf(tab);
+    expect(out.text).toMatch(/model on \d+x\d+ mm plate .*, 3 parts/);
+    expect(out.text.split('\n').filter((l) => l.startsWith('  part '))).toEqual([
+      '  part a · box · "Base" · 40x20x10 mm · at 0,0,0 · #f97316 · group g · radius 2',
+      '  part b · cylinder · 8x8x30 mm · at 5,0,-5 · hole · group g',
+      '  part c · text · text "Hi" · 30x8x3 mm · at 0,0,10 · turn 0,0,90 · #8b5cf6',
+    ]);
+    expect(out.text).not.toMatch(/layouts model/);
+  });
+
+  it('names every setting a part carries', () => {
+    const tab = {
+      id: 'tab-model',
+      name: 'Print',
+      opensIn: 'pages',
+      pages: [newModelPage('page-m'), newModelPage('page-n')],
+      elements: [],
+      models: {
+        'page-m': {
+          plate: 'a1mini',
+          parts: [
+            {
+              id: 'tip',
+              shape: 'cone',
+              size: [20, 20, 30],
+              at: [0, 0, 0],
+              colour: '#22c55e',
+              sides: 6,
+              top: 0.5,
+            },
+            {
+              id: 'ring',
+              shape: 'torus',
+              size: [40, 40, 6],
+              at: [40, 0, 0],
+              colour: '#22c55e',
+              thickness: 3,
+            },
+          ],
+        },
+        'page-n': {
+          parts: [
+            {
+              id: 'pot',
+              shape: 'tube',
+              size: [60, 60, 90],
+              at: [0, 0, 0],
+              colour: '#22c55e',
+              wall: 2,
+            },
+          ],
+        },
+      },
+    } as unknown as Tab;
+    const out = pagesOf(tab);
+    expect(out.text).toMatch(/model on 180x180 mm plate \(a1mini\), 2 parts/);
+    expect(out.text).toContain('· sides 6 · top 0.5');
+    expect(out.text).toContain('· thickness 3');
+    expect(out.text).toMatch(/plate \(bambu\), 1 part ·/);
+    expect(out.text).toContain('· wall 2');
   });
 });

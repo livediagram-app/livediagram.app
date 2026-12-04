@@ -590,6 +590,18 @@ describe('the Trash tools', () => {
     expect(result.isError).toBe(true);
     expect(result.content[0]!.text).toContain('list_trash');
   });
+
+  it('restore_document says nothing was restored for a document that is live, not in the Trash', async () => {
+    const { tool } = trashHarness(() => Response.json({ error: 'not_trashed' }, { status: 409 }));
+    const result = (await tool('restore_document').handler({ documentId: 'x' }, AUTHED)) as {
+      isError: boolean;
+      content: { text: string }[];
+    };
+    expect(result.isError).toBe(true);
+    expect(result.content[0]!.text).toBe(
+      'That document is not in the Trash, so nothing was restored: it is already live.',
+    );
+  });
 });
 
 describe('delete_document on a document already in the Trash', () => {

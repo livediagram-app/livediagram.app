@@ -31,9 +31,7 @@ import { laneSeamTravel } from '@/lib/lane-seam-travel';
 // Re-exported so this module stays the one import a lane view needs.
 export {
   isLaneBand,
-  laneEdgeOfElement,
   laneGutterEdge,
-  laneSizeOfElement,
   type LaneGutterEdge,
   type LaneLike,
 } from '@livediagram/document';

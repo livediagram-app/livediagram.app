@@ -16,7 +16,7 @@ import type { UploadedPart } from './upload';
 
 // ---------- An independent zip reader ---------------------------------------------------------------------------
 
-export type Unzipped = Map<string, { data: Uint8Array; method: number; utf8: boolean }>;
+type Unzipped = Map<string, { data: Uint8Array; method: number; utf8: boolean }>;
 
 /** Reads a zip from its end record, checking every size, offset and CRC; throws on anything amiss. */
 export function unzip(zip: Uint8Array): Unzipped {
@@ -61,7 +61,7 @@ export const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
 
 // ---------- R2 --------------------------------------------------------------------------------------------------
 
-export type FakeBucket = ExportBucket & {
+type FakeBucket = ExportBucket & {
   objects: Map<string, Uint8Array>;
   uploads: Map<
     string,
@@ -72,7 +72,7 @@ export type FakeBucket = ExportBucket & {
 };
 
 /** R2's multipart rules: every part but the last the same size, and the parts named at completion all present. */
-export function fakeBucket(partBytes: number): FakeBucket {
+function fakeBucket(partBytes: number): FakeBucket {
   let n = 0;
   const bucket: FakeBucket = {
     objects: new Map(),
@@ -146,7 +146,7 @@ export type FakeItem = ListedItem & {
   threads?: ExportThread[] | 'fail';
 };
 
-export type FakeSources = Sources & {
+type FakeSources = Sources & {
   items: FakeItem[];
   images: (MediaImage & { bytes: Uint8Array | null })[];
   pageSize: number;
@@ -168,7 +168,7 @@ export function envelope(app: App, name: string, tabs: { id: string; name: strin
   });
 }
 
-export function fakeSources(): FakeSources {
+function fakeSources(): FakeSources {
   const s: FakeSources = {
     items: [],
     images: [],

@@ -14,6 +14,10 @@ import { isOfficeShape } from './office';
 import { isMeetingPieceShape } from './meeting-pieces';
 import { isSeatingShape } from './seating';
 import type { ShapeKind } from './index';
+import { GATHERING_KINDS } from './gathering-kinds';
+import { TEAM_UTILITY_KINDS } from './team-utility-kinds';
+import { CARE_KINDS } from './care-kinds';
+import { WHITEBOARD_KINDS } from './whiteboard-kinds';
 
 // Every kind the palette's Behaviours category can place.
 export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
@@ -46,6 +50,7 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'outdoor-plant',
   'tree',
   'garden-path',
+  'road',
   'grass',
   'garden-fence',
   // The social pieces (docs/specs/009-elements/social-pieces.md). Walked to, round, sat at or used.
@@ -62,17 +67,24 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'garden-umbrella',
   'fountain',
   'pond',
+  'river',
+  'bridge',
+  'train-line',
+  'bus-stop',
+  'food-truck',
   'pool-table',
   'foosball-table',
   'dartboard',
   'vending-machine',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
   'printer',
   'copier',
   'lockers',
   'coat-rack',
   'umbrella-stand',
+  'fish-tank',
   'kitchen-counter',
   'kitchen-sink',
   'fridge',
@@ -81,6 +93,18 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'toilet-cubicle',
   'washbasin',
   'hand-dryer',
+  'floor-lamp',
+  'table-lamp',
+  'desk-lamp',
+  'street-lamp',
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  'lamppost',
+  'festoon-lights',
+  'bollard-light',
+  'lantern',
+  'garden-torch',
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  'cubicle-divider',
   'pillar',
   'column',
   'car-park',
@@ -97,15 +121,27 @@ export const BEHAVIOUR_SHAPES: readonly ShapeKind[] = [
   'hot-desk',
   'pet-bed',
   'reception-desk',
+  // The Bed (docs/specs/009-elements/bed.md).
+  'bed',
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  ...CARE_KINDS,
   // The team pieces (docs/specs/009-elements/team-pieces.md). Read, posted in, pressed to walk, looked at.
   'calendar-wall',
   'suggestion-box',
   'signpost',
   'photo-wall',
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md).
+  ...GATHERING_KINDS,
+  ...TEAM_UTILITY_KINDS,
+  // The Whiteboards (docs/specs/009-elements/whiteboard.md).
+  ...WHITEBOARD_KINDS,
+  'poster',
   // The Door (docs/specs/009-elements/room-builder.md): walked through.
   'door',
   // The Window (docs/specs/009-elements/room-builder.md "Window"): walked past.
   'window',
+  // The Wall (docs/specs/009-elements/room-builder.md "Wall"): walked along.
+  'wall',
   // Wayfinding (docs/specs/009-elements/directory.md, elevator.md): pressed, or walked into, to go somewhere.
   'directory',
   'elevator',
@@ -135,6 +171,8 @@ export function isBehaviourShape(kind: ShapeKind): boolean {
  *   Its colours and label are reached the ordinary way, by right-clicking the
  *   element like any other, so a `…` would only open the menu that was already
  *   one click away: one more dot on the card and one more thing to explain.
+ * - The Avatar Button (docs/specs/009-elements/mode-button.md), for the same reason: with one mode it has nothing to
+ *   set, and in the 3D view the dots were drawn on its face but took no press (QA 2026-11-30).
  * - A chair (docs/specs/009-elements/chair.md) is furniture, not a card. Its one setting, which way it
  *   faces, is set from the element menu, and an ellipsis floating over the
  *   backrest read as a control on the seat.
@@ -143,6 +181,7 @@ export function isBehaviourShape(kind: ShapeKind): boolean {
 export function carriesSharedSettingsMenu(kind: ShapeKind): boolean {
   if (
     kind === 'focus-button' ||
+    kind === 'mode-button' ||
     isSeatingShape(kind) ||
     kind === 'fence' ||
     kind === 'avatar-pad' ||

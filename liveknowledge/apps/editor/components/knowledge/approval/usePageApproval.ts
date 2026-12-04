@@ -26,7 +26,7 @@ const TELEMETRY_TYPE: Record<ApprovalAction, string> = {
   reject: 'Rejected',
 };
 
-export type ApprovalDoor = {
+type ApprovalDoor = {
   caller: ApprovalCaller;
   /** The account here, to say "you". */
   self: string | null;

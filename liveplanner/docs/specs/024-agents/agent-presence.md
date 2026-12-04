@@ -73,7 +73,9 @@ presence as that person's agent, and comments are how people and agents talk on 
   `editedAt`), so `comment ls` marks an agent's comment `[AI]`. A whole-tab save (`rewriteCommentAuthors`) keeps a
   stored comment's mark and edit time as stored, whatever the save sends, and drops either from a new comment, as it
   does the token id (Work Tracker 920). A card thread's comments carry the same mark (`thread ls`), and `thread
-edit` and `thread delete` change only an agent's.
+edit` and `thread delete` change only an agent's. Delete-own on a tab's comment (a cell's or a stored element
+  thread's) is the same for an API token: it removes only a comment marked `ai`, and a comment its person wrote by
+  hand is refused `403 not_ai_comment`, so an assistant never removes a person's words, even its own person's.
 
 ## Token levels
 

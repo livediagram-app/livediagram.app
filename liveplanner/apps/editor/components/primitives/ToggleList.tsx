@@ -13,9 +13,9 @@ const SearchIcon = lucideGlyph(lucideSearch, 14);
 const ChevronIcon = lucideGlyph(lucideChevronDown, 16);
 
 // Rows past this get a filter field and an inner scroll.
-export const TOGGLE_LIST_FILTER_AT = 8;
+const TOGGLE_LIST_FILTER_AT = 8;
 
-export type ToggleRow = {
+type ToggleRow = {
   id: string;
   label: string;
   icon?: ReactNode;

@@ -98,8 +98,7 @@ export async function teamsMembers(
 
 /** What an account is to a team at this moment, as accounts has it: a joined member (with the role and the name
  *  accounts shows for them), not one, or that accounts could not say. */
-export type MemberNow =
-  { role: 'admin' | 'member'; name: string | null } | 'not_member' | 'unknown';
+type MemberNow = { role: 'admin' | 'member'; name: string | null } | 'not_member' | 'unknown';
 
 /**
  * Whether `userId` is a joined member of the team NOW. A token's `teams` claim is up to fifteen minutes old, so
@@ -129,7 +128,7 @@ export async function teamMemberNow(
 }
 
 /** Whether an account runs a team's billing at this moment, as accounts has it, or that accounts could not say. */
-export type AdminNow = 'admin' | 'not_admin' | 'unknown';
+type AdminNow = 'admin' | 'not_admin' | 'unknown';
 
 /** Whether `userId` is a joined admin of the team NOW (`teamMemberNow`): what spends a team's money asks each time. */
 export async function teamAdminNow(

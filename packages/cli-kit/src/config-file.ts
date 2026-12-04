@@ -1,14 +1,18 @@
-// `config.toml` (blueprint CLI5): the subset it uses, read by hand: top-level `key = value` lines and
-// `[profiles.<name>]` tables of the same. Strings in double quotes, booleans bare. A line that does not
+// `config.toml` (blueprint CLI5, liveworkspace/docs/specs/023-cli/cli.md "Hosts and profiles"): the subset it uses,
+// read by hand: top-level `key = value` lines and `[profiles.<name>]` tables of the same, where `host` is any app's
+// host and `<app> = "…"` (`livediagram = "http://localhost:3101"`) one app's. Strings in double quotes, booleans bare. A line that does not
 // read is a usage error naming the file and the line.
 
 import { CliError } from './cli-error';
 import { EXIT } from './exit-codes';
 
+// A profile's hosts: `host` for every app it does not name, `apps` by app name.
+export type ConfigProfile = { host?: string; apps?: Record<string, string> };
+
 export type ConfigFile = {
   defaultProfile?: string;
   telemetry?: boolean;
-  profiles: Record<string, { host?: string }>;
+  profiles: Record<string, ConfigProfile>;
 };
 
 const VALUE = /^("(?:[^"\\]|\\.)*"|true|false)$/;
@@ -58,7 +62,11 @@ export function parseConfig(text: string, path: string): ConfigFile {
       throw fail();
     }
     if (table !== null) {
-      if (key === 'host' && typeof value === 'string') config.profiles[table]!.host = value;
+      if (typeof value !== 'string') return;
+      const profile = config.profiles[table]!;
+      if (key === 'host') profile.host = value;
+      else if (/^live[a-z]+$/.test(key!))
+        (profile.apps ??= Object.create(null) as Record<string, string>)[key!] = value;
       return;
     }
     if (key === 'default_profile' && typeof value === 'string') config.defaultProfile = value;

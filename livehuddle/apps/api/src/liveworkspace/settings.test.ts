@@ -4,7 +4,6 @@ import { handlePreferences, PREFERENCES_PATCH_MAX } from '../routes/preferences'
 import { makeTestRouteContext } from '../routes/test-route-context';
 import { accountsServiceFor, type TestAccountsService } from '../test-accounts-service';
 import type { Env } from '../types';
-import { getNotificationPrefs } from './notification-prefs';
 import { readPreferences, writePreferences } from './settings';
 
 const GUEST = 'guest_0f5ca4af-9a8a-4a60-be5e-1179e5555880';
@@ -127,23 +126,5 @@ describe('/api/preferences', () => {
   it('needs an owner, and answers 404 off its route', async () => {
     expect((await call('GET', null)).status).toBe(400);
     expect((await call('DELETE', 'user_a')).status).toBe(404);
-  });
-});
-
-describe('getNotificationPrefs', () => {
-  it('reads explicit false as off, in either scope, and defaults the rest to on', async () => {
-    accounts.settings.set('user_a all', { notifyComments: false });
-    accounts.settings.set('user_a livehuddle.app', { notifyDocumentJoin: false });
-    expect(await getNotificationPrefs(env, 'user_a')).toMatchObject({
-      notifyComments: false,
-      notifyDocumentJoin: false,
-      notifyMentions: true,
-    });
-  });
-
-  it('defaults to on when nothing is kept or liveworkspace is out of reach', async () => {
-    expect((await getNotificationPrefs(env, 'owner')).notifyComments).toBe(true);
-    accounts.failWith = 503;
-    expect((await getNotificationPrefs(env, 'user_a')).notifyComments).toBe(true);
   });
 });

@@ -53,8 +53,6 @@ import {
   vmlSize,
 } from './docx-parts';
 
-export { readFootnotes } from './docx-footnotes';
-
 /** A picture inside the file an element shows. */
 export type OfficePicture = {
   /** The picture part's path in the package, the key it is stored by. */
@@ -69,7 +67,7 @@ export type OfficePicture = {
 
 export type DocxBlock = ArticleBlock | { id: string; type: 'picture'; picture: OfficePicture };
 
-export type DocxRead = { blocks: DocxBlock[]; pictures: OfficePicture[]; tally: SkipTally };
+type DocxRead = { blocks: DocxBlock[]; pictures: OfficePicture[]; tally: SkipTally };
 
 type Field = { instr: string; result: boolean; href?: string; toc?: true };
 

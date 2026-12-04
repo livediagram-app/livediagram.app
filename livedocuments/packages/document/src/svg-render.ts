@@ -104,7 +104,7 @@ import { themeChartPalette } from '@liveworkspace/element-model/theme-presets';
 export { borderOf } from '@liveworkspace/element-model/svg-render-border';
 import { resolvedAccentEdge } from '@liveworkspace/element-model/accent-edge';
 import { isPointerNote, pointerTipOf } from '@liveworkspace/element-model/pointer-note';
-import { rotationOf } from '@liveworkspace/element-model/rotation';
+import { drawnBounds, rotationOf } from '@liveworkspace/element-model/rotation';
 import { tagColoursOf } from '@liveworkspace/element-model/tag-colours';
 import { svgBoxed } from './svg-render-boxed';
 export { svgBoxed } from './svg-render-boxed';
@@ -112,15 +112,18 @@ export { svgBoxed } from './svg-render-boxed';
 // Bounding box of the visible content. Arrows count via free endpoints; boxed
 // elements via their rectangle. Empty / degenerate tabs default to a page.
 // Arrows count by their drawn route (a bow can swing well outside the boxes
-// it joins) and, when a label pass is given, by their label plates.
+// it joins) and, when a label pass is given, by their label plates. An arrow's ends resolve over `resolveOn` (the
+// whole tab, when `elements` are only the shown ones, as livediagram): an arrow drawn to a box on a hidden layer is
+// drawn to where that box is, and resolved over the shown elements alone its end fell back to the canvas origin.
 export function contentBounds(
   elements: Element[],
   labels?: ArrowLabelPass,
+  resolveOn: Element[] = elements,
 ): { x: number; y: number; w: number; h: number } {
   const points: Point[] = [];
   for (const el of elements) {
     if (el.type === 'arrow') {
-      points.push(...arrowRoutePoints(el, elements));
+      points.push(...arrowRoutePoints(el, resolveOn));
       const l = labels?.layouts.get(el.id);
       if (l) {
         points.push(
@@ -129,7 +132,11 @@ export function contentBounds(
         );
       }
     } else {
-      points.push({ x: el.x, y: el.y }, { x: el.x + el.width, y: el.y + el.height });
+      // A turned element by its drawn corners (as livediagram, export-fidelity "The picture is sized to what is
+      // drawn"): its unturned box left a rotated one cut off at the picture's edge.
+      // drawnBounds is the plain box for an element that never turns (rotationOf is 0).
+      const box = drawnBounds(el);
+      points.push({ x: box.x, y: box.y }, { x: box.x + box.width, y: box.y + box.height });
       // A pointer note's tip can sit well outside its box (docs/specs/009-elements/pointer-note.md).
       if (isPointerNote(el)) {
         const t = pointerTipOf(el);
@@ -263,7 +270,7 @@ export function renderElementsToSvg(
   const labels = arrowLabelPass(tab.elements, {
     fontFamilyOf: (a) => arrowLabelFontStack(a, tab.font, tab.finish),
   });
-  const bounds = frame ? frame.bounds : contentBounds(visible, labels);
+  const bounds = frame ? frame.bounds : contentBounds(visible, labels, tab.elements);
   const vbX = bounds.x - padding;
   const vbY = bounds.y - padding;
   const vbW = bounds.w + padding * 2;

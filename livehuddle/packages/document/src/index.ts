@@ -9,6 +9,7 @@
 import { isSelfDrawingShape } from './data-shapes';
 import { isRetiredElement, isRetiredElementType } from './retired-kinds';
 import type { TabKind } from './tab-kind';
+import type { TabWeather } from './space-settings';
 import type { EditorMode } from './editor-mode';
 
 // Per-range label formatting runs (docs/specs/008-canvas/canvas-and-palette.md). Type-only import so the
@@ -169,6 +170,11 @@ export type Tab = {
   // The 3D view's wall colour (docs/specs/008-canvas/3d-view.md "Themes"), a `#rrggbb`; unset = the plaster. Set in
   // Tab Style's Room panel or by a look; the flat plan's rooms keep the theme's colours.
   wallColor?: string;
+  // Space Settings (docs/specs/011-theme/space-settings.md): the tab's fixed weather (absent: Automatic, the shared
+  // occasional weather) and its fixed hour of the day, 0 to under 24 in quarter hours (absent: the day and night
+  // cycle, each viewer's own clock). Read through `tabWeatherOf` / `tabTimeOfDayOf` (./space-settings).
+  weather?: TabWeather;
+  timeOfDay?: number;
   // Selected preset theme name (see apps/editor/lib/themes.ts). Setting
   // a theme via the palette repaints every existing element on the tab
   // to match (sticky notes keep their amber palette). Newly added
@@ -208,7 +214,7 @@ export type Tab = {
 
 // --- Type guards -----------------------------------------------------------
 
-export { takesTypedLabel } from './element-types';
+export { takesTypedLabel } from './typed-label';
 export { DEFAULT_TAB_KIND, stampTabKind, tabKindOf, type TabKind } from './tab-kind';
 // Retired elements (docs/specs/002-project-scope/not-in-livehuddle.md "Retired elements"): kinds livehuddle no longer
 // has, their names, and the placeholder card every surface draws them as.
@@ -223,8 +229,11 @@ export * from './corridor-retype-doors';
 export * from './door-art';
 export * from './back-wall-doors';
 export * from './window-art';
+export * from './window-view';
 export * from './glass-walls';
 export * from './room-floors';
+export * from './room-wall-look';
+export * from './space-settings';
 export * from './rug-art';
 export * from './room-preset-shapes';
 export * from '@liveworkspace/model-core/title-caption';
@@ -248,17 +257,6 @@ export function isBoxed(element: Element): element is BoxedElement {
   );
 }
 
-// True when the element carries a non-empty text label — the plain-text
-// `label` every labelable kind mirrors (shape / text / sticky / link-card).
-// Drives the selection toolbar's "Edit Text" button,
-// which only appears once an element actually has text to edit. Images (`alt`) carry no
-// single `label`, so this reads false for them — matching the inline label
-// editor, which targets `label`-bearing elements only.
-export function elementHasText(element: Element): boolean {
-  const label = (element as { label?: string }).label;
-  return typeof label === 'string' && label.trim().length > 0;
-}
-
 // True when the element KIND can carry the plain-text `label` — whether or
 // not one is set yet. Shapes qualify except the self-drawing data shapes
 // (progress / rail / rating / charts), which the inline editor refuses;
@@ -266,9 +264,9 @@ export function elementHasText(element: Element): boolean {
 // deliberately OUT: its view renders link metadata, never `label`, and its
 // double-click opens the link picker (docs/specs/009-elements/link-cards.md) — an Add-text button there
 // entered an edit state with no editor on screen.
-// Drives the selection toolbar's "Edit Text" / "Add Text" button, which
-// shows on every text-capable element (an empty one included, so the
-// affordance teaches that text can be added).
+// Drives the read-only element menu's Edit Text row (an Editor's only); the
+// selection toolbar has no text button (docs/specs/002-project-scope/
+// not-in-livehuddle.md "Edit Text on the selection toolbar").
 export function elementSupportsText(element: Element): boolean {
   // A deleted shape kind takes no typed label (docs/specs/002-project-scope/not-in-livehuddle.md "Retired elements").
   if (element.type === 'shape')
@@ -340,20 +338,38 @@ export * from './piece-material';
 export * from './furniture-facing';
 export * from './office';
 export * from './room-builder';
+export * from './wall-line';
+export * from './room-carry';
 export * from './wall-mounted';
+export * from './tv-screen';
+export * from './wall-free-spot';
+export * from './model-back';
+export * from './model-frame';
+export * from './room-sign-place';
+export * from './poster';
 export * from './room-snap';
 export * from './room-outline-field';
 export * from './office-garden';
+export * from './office-road';
+export * from './office-transport';
+export * from './tree-species';
 export * from './garden-ground';
 export * from './focus-button-art';
 export * from './office-social';
+export * from './jukebox-tunes';
 export * from './office-recreation';
 export * from './office-workplace';
 export * from './office-kitchen';
 export * from './office-restroom';
+export * from './office-lamps';
+export * from './office-outdoor-lights';
+export * from './office-cubicle';
 export * from './office-venue';
 // The workday pieces (docs/specs/009-elements/workday-pieces.md) and the office dog's legs.
 export * from './office-workday';
+export * from './office-bed';
+export * from './office-lounge-sofa';
+export * from './office-bed-hospital';
 export * from './pet-wander';
 export * from './room-presets';
 export * from './office-wayfinding';
@@ -494,9 +510,13 @@ export { dropRetiredVote } from './retired-vote';
 // The retired Session strip's tab timer, dropped on read (docs/specs/002-project-scope/not-in-livehuddle.md "The Session
 // strip's Timer").
 export { dropRetiredTimer } from './retired-timer';
-// The retired element and tab locks, dropped on read (docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab
-// Locking").
-export { dropRetiredLocks } from './retired-locks';
+// The retired tab and element locks, dropped on read (docs/specs/002-project-scope/not-in-livehuddle.md "Element and
+// Tab Locking").
+export { dropRetiredElementLocks, dropRetiredLocks } from './retired-locks';
+export { dropRetiredDoorSwing } from './retired-door-swing';
+// The retired texts and sticky notes, dropped on read (docs/specs/002-project-scope/not-in-livehuddle.md "The Write
+// category").
+export { dropRetiredNoteElements, dropRetiredNotes, isRetiredNote } from './retired-notes';
 
 // Element-level realtime ops (docs/specs/012-collaboration/realtime-conflict-resolution.md): the ElementOp type + the pure
 // diff/apply functions the realtime room uses to merge concurrent edits.
@@ -523,6 +543,18 @@ export * from '@liveworkspace/element-model/tab-folders';
 export * from './timer-pieces';
 // The Arcade Machine's High Scores (docs/specs/009-elements/social-pieces.md "High Scores").
 export * from './arcade-scores';
+export * from './whiteboard-kinds';
+export * from './whiteboard-marks';
+export * from './office-whiteboard';
+// The gathering pieces (docs/specs/009-elements/gathering-pieces.md): their kinds, shared state and acts, the board
+// games and their rules, the karaoke songs and the garden's growth.
+export * from './gathering-kinds';
+export * from './piece-play';
+export * from './board-game';
+export * from './board-rules/chess';
+export * from './board-rules/draughts';
+export * from './karaoke-songs';
+export * from './team-garden';
 // The name a pinned note or a posted score carries: the sender's, as the room stamps it.
 export * from './sender-names';
 
@@ -552,3 +584,7 @@ export { cutSlug, slugText, uniqueSlug } from '@liveworkspace/model-core/slug';
 export * from '@liveworkspace/model-core/civil-dates';
 // SHA-256 in every runtime, secure context or not.
 export { sha256, sha256Fallback } from '@liveworkspace/model-core/sha256';
+export * from './team-utility-kinds';
+export * from './office-team-utility';
+export * from './care-kinds';
+export * from './office-care';

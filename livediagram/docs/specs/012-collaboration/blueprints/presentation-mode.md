@@ -19,9 +19,12 @@ Transitions) and "Full screen" (refusals logged). The rest of presentation mode 
 
 ### A move
 
-1. `PresentationOverlay` calls `onGo(next)` (keys, clicks, the HUD's buttons, auto-advance, the jump list).
-2. `PresentationHost` resolves the target: for a step (`|next - at| === 1`) it is
-   `clamp(asked ?? at, + step, 0 … runnable.length)`; a jump keeps `next`. It writes `asked`.
+1. `PresentationOverlay` calls `onGo(next, step?)` (keys, clicks, the HUD's buttons, auto-advance, the jump list); a
+   step (Next, Back, a click, auto-advance) names its direction, `1` or `-1`, and a jump (Home, End, the list) none.
+2. `PresentationHost` resolves the target: for a step it is `max(0, (asked ?? at) + step)`, wrapping to `0` at the end
+   with Loop on, and past the end state it leaves the deck (`exitPresentation`, answering `null`) unless a move there
+   is still on its way, when it stops at the end state; a jump keeps `clamp(next, 0 … runnable.length)`. It writes
+   `asked` and answers the target.
 3. `type = slideTransitionType(config.transition, asked ?? at, target)`. With no type it calls
    `setPresentingAt(target)` and stops.
 4. Otherwise `startTypedTransition(type, () => setPresentingAt(target))` (`../packages/workbench/src/lib/view-transition.ts`), which
@@ -128,26 +131,29 @@ the elements whose centre lies in the region and that are no bigger than it; arr
 
 ## Errors and edge cases
 
-| Case                                                        | Handling                                                              |
-| ----------------------------------------------------------- | --------------------------------------------------------------------- |
-| A press while a move animates                               | Counted from `asked`; React commits the latest target after the move  |
-| A jump (the list, Home, End) while a move animates          | Taken as given; `asked` becomes it                                    |
-| A step past the last slide                                  | Clamped to `runnable.length` (the end state)                          |
-| The deck edited under the presenter                         | `at` follows the slide by id; `asked` clears when they meet           |
-| No View Transitions in the browser                          | React applies the change; the slide cuts                              |
-| The tab hidden mid-move                                     | The browser skips the animation; the state is already committed       |
-| Fullscreen refused or failing to exit                       | Logged; the deck runs in the window                                   |
-| Leaving mid-move                                            | Unchanged: the exit restores the view in the same commit              |
-| A template slide's anchor is gone from the tab              | That slide is left out; the others seed                               |
-| A template lands on a tab with work on it                   | Nothing lands, so no slides are appended                              |
-| `add_tab` cannot read or write the deck                     | The tab stays made; the result's note says the slides were not added  |
-| An appended slide the deck already holds                    | Skipped by id, on the api and in every editor; nothing added twice    |
-| `appendSlides` with `presentation`, or not slides           | 400 `invalid appendSlides`, nothing written                           |
-| The room cannot be reached after an append                  | The deck is stored; logged; open editors get the slides on reload     |
-| A whole-deck save lands between the append's read and write | The compare-and-set misses; the append reads again and merges into it |
-| Every attempt loses that race                               | 409 `deck_busy`, nothing written; the MCP's note says not added       |
-| The room cannot replay a `deck-slides` op                   | The resync reads the stored deck back and merges it                   |
-| A viewer (read only) picks nothing                          | `appendSlides` is a no-op when read only                              |
+| Case                                                        | Handling                                                                 |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------ |
+| A press while a move animates                               | Counted from `asked`; React commits the latest target after the move     |
+| A jump (the list, Home, End) while a move animates          | Taken as given; `asked` becomes it                                       |
+| A step past the last slide                                  | Clamped to `runnable.length` (the end state)                             |
+| The deck edited under the presenter                         | `at` follows the slide by id; `asked` clears when they meet              |
+| No View Transitions in the browser                          | React applies the change; the slide cuts                                 |
+| The tab hidden mid-move                                     | The browser skips the animation; the state is already committed          |
+| Fullscreen refused or failing to exit                       | Logged; the deck runs in the window                                      |
+| Leaving mid-move                                            | Unchanged: the exit restores the view in the same commit                 |
+| A template slide's anchor is gone from the tab              | That slide is left out; the others seed                                  |
+| A template lands on a tab with work on it                   | Nothing lands, so no slides are appended                                 |
+| `add_tab` cannot read or write the deck                     | The tab stays made; the result's note says the slides were not added     |
+| An appended slide the deck already holds                    | Skipped by id, on the api and in every editor; nothing added twice       |
+| `appendSlides` with `presentation`, or not slides           | 400 `invalid appendSlides`, nothing written                              |
+| The room cannot be reached after an append                  | The deck is stored; logged; open editors get the slides on reload        |
+| A whole-deck save lands between the append's read and write | The compare-and-set misses; the append reads again and merges into it    |
+| Every attempt loses that race                               | 409 `deck_busy`, nothing written; the MCP's note says not added          |
+| The room cannot replay a `deck-slides` op                   | The resync reads the stored deck back and merges it                      |
+| A viewer (read only) picks nothing                          | `appendSlides` is a no-op when read only                                 |
+| A copy of the item (Make a Copy, Duplicate)                 | Carries the deck, slides re-pointed at the copy's tab ids (`copiedDeck`) |
+| A copy's slide on a tab it does not take, or a scoped copy  | Left out; a tab-scoped copy carries no deck                              |
+| A copy of an unreadable deck                                | Dropped; the copy starts with none                                       |
 
 ## Performance and limits
 
@@ -173,18 +179,19 @@ Reduced motion (either source) cuts. The slide announcer, focus and the HUD's co
 
 ## Testing
 
-| Rule                                    | Test                                                                                     |
-| --------------------------------------- | ---------------------------------------------------------------------------------------- |
-| Types per transition and direction      | `slide-transition.test.ts`: `slideTransitionType`                                        |
-| A move runs in a typed transition       | `PresentationHost.test.tsx`: `addTransitionType` called with the move's type             |
-| Reduced motion and None start none      | `PresentationHost.test.tsx`                                                              |
-| Quick steps all land                    | `PresentationHost.test.tsx`: three steps before a commit land three slides on            |
-| The entrance waits, then reveals typed  | `PresentationHost.test.tsx` with `whenScreenSettles` driven                              |
-| Refusals are logged                     | `PresentationOverlay.test.tsx`                                                           |
-| It moves, lands and stays fast          | `e2e/presentation-mode.spec.ts`; `e2e/perf/slide-transition.perf.ts` (Chromium, Firefox) |
-| Every presented template finds its deck | `packages/templates/src/template-slides.test.ts`                                         |
-| Create seeds, add_tab appends           | `apps/mcp/src/template-deck.test.ts`; `create-in-place.test.ts`                          |
-| A pick in the editor appends            | `useTemplateFlow.deck.test.ts`; `useSlideDeck.append.test.ts`                            |
+| Rule                                    | Test                                                                                                                                                                                 |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Types per transition and direction      | `slide-transition.test.ts`: `slideTransitionType`                                                                                                                                    |
+| A move runs in a typed transition       | `PresentationHost.test.tsx`: `addTransitionType` called with the move's type                                                                                                         |
+| Reduced motion and None start none      | `PresentationHost.test.tsx`                                                                                                                                                          |
+| Quick steps all land                    | `PresentationHost.test.tsx`: three steps before a commit land three slides on                                                                                                        |
+| Quick steps at the ends                 | `PresentationHost.test.tsx`: the overlay names a step's direction (`onGo(next, ±1)`); the host wraps (Loop), stops or leaves from `asked`, and takes Home, End and the list as given |
+| The entrance waits, then reveals typed  | `PresentationHost.test.tsx` with `whenScreenSettles` driven                                                                                                                          |
+| Refusals are logged                     | `PresentationOverlay.test.tsx`                                                                                                                                                       |
+| It moves, lands and stays fast          | `e2e/presentation-mode.spec.ts`; `e2e/perf/slide-transition.perf.ts` (Chromium, Firefox)                                                                                             |
+| Every presented template finds its deck | `packages/templates/src/template-slides.test.ts`                                                                                                                                     |
+| Create seeds, add_tab appends           | `apps/mcp/src/template-deck.test.ts`; `create-in-place.test.ts`                                                                                                                      |
+| A pick in the editor appends            | `useTemplateFlow.deck.test.ts`; `useSlideDeck.append.test.ts`                                                                                                                        |
 
 ## Constants and configuration
 

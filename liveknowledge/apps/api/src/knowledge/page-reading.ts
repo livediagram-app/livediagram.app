@@ -114,7 +114,7 @@ export async function allConfirmations(env: DocumentEnv): Promise<Map<string, Se
   return out;
 }
 
-export type SetOutcome = { refusal: 'reading_pages_full' } | { ok: true };
+type SetOutcome = { refusal: 'reading_pages_full' } | { ok: true };
 
 /** Require the page for this audience, or change who it is for: a page already required keeps its round and its
  *  confirmations. A new row only while the knowledgebase holds fewer than the bound: one statement. */

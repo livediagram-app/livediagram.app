@@ -130,10 +130,10 @@ every joined team, searched and capped there, newest saved first, beside `GET /a
 Before, it read every library whole (`GET /api/teams/:id/library` for each team, at most 1,000 projects each)
 and matched here: the index's search finds what that missed past the 1,000th. The teams' names are best-effort:
 a teams failure names a team's project by its team id, never an error. Input: optional `query`, each word found
-in the name or the folder's name (ASCII case-insensitive; a project whose name holds the query as typed still
-matches, and so now does one holding its words apart or in its folder's name), `limit`. A query with a
-non-ASCII character, which the index would fold differently, or one the index refuses (over 200 characters or
-16 words), is matched as before: the whole sweep, the name containing the query in any case. Returns a compact list:
+in the name or the folder's name (case ignored as the index ignores it, accents kept; a project whose name holds the query as typed still
+matches, and so now does one holding its words apart or in its folder's name), `limit`. A query the
+index refuses (over 200 characters or 16 words) is matched over the whole sweep instead, the name holding
+every word in any case. Returns a compact list:
 `{ id, name, updatedAt, library, url }` where `library` is `personal` or the
 team's name and `url` is the `liveplanner.app` deep link to open it. **No image
 here**, kept lightweight so the model can scan many results cheaply, then
@@ -171,7 +171,7 @@ tab holds them beside its own, never silently dropped. They are checked like any
 anything is written; if the api then refuses them the answer says the project was made and why. Every template's
 first tab is a Board, Sheet or plain tab, never a Dashboard (a Dashboard is built whole from its rows and could not
 hold them), and a test keeps it so. A `dashboard` makes the whole tab, so one given with a `template` or `elements`
-is refused, naming the tab, before anything is written. `add_tab` does the same. The MCP:
+is refused, naming the tab, before anything is written. `add_tab` does the same. A `theme` (the project's or a tab's) must be one of the theme ids the description lists; an unknown one is refused by the input check rather than taken silently as the Default scheme. The MCP:
 
 1. **Validates** each tab's `elements` with `isValidTab` (reject `400`-style with
    a clear message naming the offending tab).
@@ -250,7 +250,7 @@ offered in liveplanner"), which an ops `update` (a `set`) refuses; the values a 
 ### 4.4b `style_project`
 
 Change the **theme, finish or font** of an existing tab of any kind (Board, Sheet, Canvas, Dashboard, Form), or of
-every tab when `tabId` is left out. Input: `projectId`, `tabId?` (an id, or a name one tab alone has), and at least one
+every tab the caller reaches (never one outside a tab-scoped grant) when `tabId` is left out. Input: `projectId`, `tabId?` (an id, or a name one tab alone has), and at least one
 of `theme` (a theme id, Board themes included), `finish` (`flexible`, `professional`, `sketch`, `marker`) and `font`
 (a face liveplanner offers). An unknown id is refused before any write, naming the valid ones, as `create_project`
 refuses one. Each tab is one `style` [changeset](../024-agents/agent-changesets.md#style), so the api recolours it as
@@ -420,7 +420,7 @@ and every team Trash they have joined.
 - **`restore_project`**: `{ projectId }`. Restores it to its folder, or
   the root of its space when that folder is gone, and returns `{ restored, id, name, url }`.
   A 404 (not in the Trash, or not the user's) becomes a model-correctable error
-  pointing at `list_trash`.
+  pointing at `list_trash`, and a 409 (`not_trashed`: it is live) one saying nothing was restored.
 
 ### 4.9b `archive_project` and `unarchive_project`
 
@@ -436,7 +436,8 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
   `restore_project`), and one already archived answers as it is. Each refusal is a model-correctable error.
 - **`unarchive_project`**: `{ projectId, folderId?, teamId? }`. Write. Moves it out: to the top of the personal
   library by default, or into the folder named (a team's folder with that `teamId`), or the top of the team named.
-  Returns `{ unarchived, id, name, library, url }`, `library` as `find_projects` names it.
+  Returns `{ unarchived, id, name, library, url }`, `library` as `find_projects` names it. A plan that is not archived is refused 409
+  `not_archived` and stays where it is.
 - **`find_projects` with `archived: true`** lists only the user's archived plans (`GET /api/projects?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived plan is never listed.
 - While archived, every tool that opens or changes the plan (`read_project`, `update_project` and the rest) is

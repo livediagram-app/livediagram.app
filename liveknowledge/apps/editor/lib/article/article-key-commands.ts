@@ -223,7 +223,7 @@ export const selectAll: Command = (state, dispatch) => {
 
 /** Tab in the Title (owner, 2026-11-21): the caret goes to the start of the writing under it, a body line made there
  *  when the page has none yet. */
-export const tabFromTitle: Command = (state, dispatch) => {
+const tabFromTitle: Command = (state, dispatch) => {
   const title = titleOf(state.doc);
   if (!title || state.selection.$from.pos >= title.nodeSize) return false;
   if (dispatch) {

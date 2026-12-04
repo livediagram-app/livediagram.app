@@ -27,8 +27,8 @@ import { badRequest, forbidden, json, notFound } from '../responses';
 import { gateEdit, gateRead, readBody, requireOwner, type DocumentRouteContext } from './context';
 
 // Body caps: generous against any real action, tight against abuse.
-export const ACTION_NAME_MAX = 200;
-export const ACTION_DESCRIPTION_MAX = 2000;
+const ACTION_NAME_MAX = 200;
+const ACTION_DESCRIPTION_MAX = 2000;
 const ID_MAX = 200;
 // The action's due day: a calendar day, as the action holds it.
 const DUE_DAY = /^\d{4}-\d{2}-\d{2}$/;

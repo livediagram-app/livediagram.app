@@ -14,6 +14,7 @@ import {
   HoverCard,
   Switch,
   useDialogDismiss,
+  isComposingKey,
 } from '@liveworkspace/ui';
 
 // The rule's On / Off switch's name, the same whichever way it is set (its state is the switch's own, read as on or
@@ -51,7 +52,7 @@ export function RuleNameField({
       spellCheck
       onChange={(e) => onChange(e.target.value.replace(/\n/g, ' '))}
       onKeyDown={(e) => {
-        if (e.key === 'Enter') e.preventDefault();
+        if (e.key === 'Enter' && !isComposingKey(e)) e.preventDefault();
       }}
       className={`-mx-2 block w-[calc(100%+1rem)] resize-none overflow-hidden rounded-lg bg-transparent px-2 py-1 text-[18px]! font-semibold leading-snug text-slate-900 outline-none transition hover:bg-slate-50 focus:bg-white focus:ring-2 focus:ring-brand-200 motion-reduce:transition-none dark:text-slate-50 dark:hover:bg-slate-800 dark:focus:bg-slate-900 dark:focus:ring-brand-500/30 ${invalid ? 'ring-2 ring-red-300 dark:ring-red-500/50' : ''}`}
     />

@@ -5,7 +5,7 @@
 import { arcadePlaceOf, isArcadeScore, type ArcadeScore } from '@livehuddle/document';
 
 /** The parts of a run a post reads. */
-export type FinishedRun = { score: number; ms: number };
+type FinishedRun = { score: number; ms: number };
 
 /**
  * The score a run posts and the 1-based place it takes, or null: a run that scored nothing or played no time, a

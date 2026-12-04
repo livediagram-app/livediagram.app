@@ -12,9 +12,9 @@ import { apiFetch } from '@/lib/api/core';
 import { knowledgeHeaders, knowledgeUrl, type KnowledgeCaller } from '@/lib/api/knowledge';
 
 /** How long a draft may take: one model call of at most 2,000 tokens, asked twice at most on built-in AI. */
-export const STRUCTURE_TIMEOUT_MS = 90_000;
+const STRUCTURE_TIMEOUT_MS = 90_000;
 
-export type StructureOutcome =
+type StructureOutcome =
   | { ok: true; blocks: PageStructureBlock[]; provider: KnowledgeSetupProvider }
   /** `kind`: the model call's failure, the route's refusal, or this client's own (`network`, `aborted`). */
   | { ok: false; kind: string; provider?: KnowledgeAiProvider };

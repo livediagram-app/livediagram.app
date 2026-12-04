@@ -3,7 +3,7 @@
 // no app, where it mixes every app's work and an app's articles would speak of its kind alone. Names and addresses
 // only, so the Explorer's bundle never carries the articles' text. The Help button and Search read it.
 
-export type ExplorerArticle = {
+type ExplorerArticle = {
   /** Its id in Search: the old platform page's slug under /help/explorer ('' for the overview). */
   slug: string;
   /** The article's path in the help centre, `<categorySlug>/<slug>` (or a category landing's slug). */

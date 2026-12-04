@@ -195,7 +195,7 @@ export type SettingsToggleRowSpec = RowBase & {
 
 // One switch inside a toggle group: its own preference and telemetry, like a toggle row, drawn as a
 // tile in the group's grid under the group's heading and description.
-export type SettingsToggleOptionSpec = {
+type SettingsToggleOptionSpec = {
   key: string;
   label: string;
   // Linked from the group's description by this switch's label.
@@ -789,11 +789,11 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
       },
       panelSwitch('quickStylePanelEnabled', {
         section: 'Quick Style',
-        label: 'Enable Quick Style Bar',
+        label: 'Enable Quick Style Sidebar',
         keywords:
-          'quick style bar colour color stroke fill width marker highlighter panel toolbar selection enable hide show turn off',
+          'quick style sidebar bar colour color stroke fill width marker highlighter panel toolbar selection enable hide show turn off',
         description:
-          "The most-used colours, widths and alignments beside the page of a selected shape or arrow. Off, they are all in the element's menu.",
+          "The most-used colours, widths and alignments in a sidebar down the canvas's left, for a selected shape or arrow or a marker in hand. Off, they are all in the element's menu.",
         event: { category: 'UI', on: 'QuickStylePanelOn', off: 'QuickStylePanelOff' },
       }),
       {
@@ -910,8 +910,9 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         {
           label: 'Pages Tours',
           event: { category: 'UI', on: 'PagesTourSeenOff', off: 'PagesTourSeenOn' },
-          keywords: 'tour walkthrough onboarding tutorial pages wireframe logo photo all replay',
-          description: 'Every Pages tour at once: wireframes, logos and photos.',
+          keywords:
+            'tour walkthrough onboarding tutorial pages wireframe logo photo 3d model all replay',
+          description: 'Every Pages tour at once: wireframes, logos, photos and 3D models.',
           helpArticle: 'pagesTour',
         },
       ),
@@ -934,6 +935,13 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
         event: { category: 'UI', on: 'PhotoTourSeenOff', off: 'PhotoTourSeenOn' },
         keywords: 'tour walkthrough onboarding tutorial pages photo picture layers filters replay',
         description: 'On a photo page: the tools, layers, adjustments and filters.',
+        helpArticle: 'pagesTour',
+      }),
+      pagesTourTrackSwitch('model', {
+        label: '3D Model Tour',
+        event: { category: 'UI', on: 'ModelTourSeenOff', off: 'ModelTourSeenOn' },
+        keywords: 'tour walkthrough onboarding tutorial pages 3d model print shapes holes replay',
+        description: 'On a 3D model page, Watch It Built: the basics, a keyring and icons.',
         helpArticle: 'pagesTour',
       }),
       // Element tours (docs/specs/007-editor/element-tours.md "Settings"): their own closed section, one switch for
@@ -1262,12 +1270,6 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
   },
 ];
 
-// A section's target id: "Offline" → "this-browser". Settings can open on one
-// (docs/specs/007-editor/user-preferences.md).
-export function settingsSectionId(section: string): string {
-  return section.trim().toLowerCase().replace(/\s+/g, '-');
-}
-
 // The categories actually offered right now, with each one's rows filtered to
 // those that apply. A category left with no applicable rows drops out entirely rather than
 // becoming a row that pushes a blank pane.
@@ -1317,13 +1319,4 @@ function parentSwitchOn(
 export function settingsCategoryPath(category: SettingsCategorySpec): string {
   const parent = category.parent && SETTINGS_CATEGORIES.find((c) => c.id === category.parent);
   return parent ? `${parent.label} › ${category.label}` : category.label;
-}
-
-// A choice row's telemetry type carries the option picked, as a toggle's
-// carries its new state (docs/specs/017-telemetry/telemetry.md): 'ElementIndicators' + 'top' →
-// 'ElementIndicatorsTop', so the dashboard shows which way people moved, not
-// just that they touched the setting. Option ids are catalogue constants,
-// never user content.
-export function choiceTelemetryType(changed: string, optionId: string): string {
-  return `${changed}${optionId.charAt(0).toUpperCase()}${optionId.slice(1)}`;
 }

@@ -3,8 +3,9 @@ import { isFixedSeatShape, isSeatingShape } from '@livehuddle/avatar/office-geom
 import { prefersReducedMotion } from '@liveworkspace/workbench/lib/motion-preference';
 import { avatarClickIntent } from '@/lib/avatar-click-intent';
 import {
-  hasMoment,
+  walkUpMoment,
   inMomentReach,
+  momentInSceneOnly,
   MOMENT_MS,
   momentPiece,
   momentPlaying,
@@ -18,16 +19,18 @@ import {
 // Work Tracker 867): in Avatar mode, a click on a moment piece whose click walks you to it (a tree, a kettle, a
 // Window) while you already stand beside it plays its moment again where you stand, instead of a walk that would go
 // nowhere. Seats (the Hammock, the Podium's speaker spot) keep walking you to the seat, and the pieces a click uses
-// (the Notice Board, the World Clock) keep their own press. One box test per click, never per frame.
+// (the Notice Board, the Calendar Wall) keep their own press. One box test per click, never per frame.
 
 type Point = { x: number; y: number };
 
-export type MomentPress = { id: string; kind: MomentKind; side: Side };
+type MomentPress = { id: string; kind: MomentKind; side: Side };
 
 /** Whether a click on this kind may replay its moment: a moment piece walked to that is not a seat. */
 export function replaysOnPress(kind: string): kind is MomentKind {
   return (
-    hasMoment(kind) &&
+    walkUpMoment(kind) &&
+    // A press on the Coffee Machine, the Arcade Machine and the rest stays theirs (piece-moments.md).
+    !momentInSceneOnly(kind) &&
     avatarClickIntent(kind) === 'walk' &&
     !isSeatingShape(kind) &&
     !isFixedSeatShape(kind)

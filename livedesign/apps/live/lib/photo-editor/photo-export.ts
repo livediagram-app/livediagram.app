@@ -35,7 +35,7 @@ const offsetOf = (l: PhotoLayer) =>
   l.layerKind === 'pixel' ? (l.offset ?? { x: 0, y: 0 }) : { x: 0, y: 0 };
 
 /** A file name from a name: no path or reserved characters. */
-export function fileNameOf(name: string, ext: string): string {
+function fileNameOf(name: string, ext: string): string {
   return `${sanitizeFilename(name, 'Photo')}.${ext}`;
 }
 
@@ -49,7 +49,7 @@ export function download(blob: Blob, name: string): void {
 }
 
 /** One layer's pixels over the photo, as a PNG the photo's size. */
-export function layerPng(s: PhotoSession, layerId: string): Promise<Blob> | null {
+function layerPng(s: PhotoSession, layerId: string): Promise<Blob> | null {
   const layer = s.layer(layerId);
   if (!layer || layer.layerKind !== 'pixel') return null;
   const o = offsetOf(layer);
@@ -70,7 +70,7 @@ export async function exportLayerPng(s: PhotoSession, layerId: string): Promise<
 
 export type PhotoFormat = 'png' | 'jpeg' | 'webp' | 'psd' | 'layers';
 
-export type PhotoExportOptions = {
+type PhotoExportOptions = {
   format: PhotoFormat;
   // JPEG and WebP, 0 to 1; WebP's lossless when `lossless`.
   quality: number;
@@ -208,7 +208,7 @@ export function sizeFileNames(
   });
 }
 
-export type AllSizesOptions = {
+type AllSizesOptions = {
   format: 'png' | 'jpeg';
   quality: number;
   matte: string;

@@ -24,7 +24,7 @@ vi.mock('@/components/ask/useAskSession', () => ({
   useAskSession: () => ({
     rights: {
       manageAi: offered.ai,
-      grantAgents: offered.ai,
+      manageAgents: offered.ai,
       askOff: offered.publish ? null : 'offline',
     },
   }),

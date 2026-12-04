@@ -13,9 +13,9 @@ const count = (n: number) => n.toLocaleString('en');
 const plural = (n: number, one: string, many: string) => `${count(n)} ${n === 1 ? one : many}`;
 
 /** How many agents the Connected Agents bar names before the rest become "others". */
-export const AGENTS_SHOWN = 4;
+const AGENTS_SHOWN = 4;
 /** How many open questions the Open Questions bars show. */
-export const QUESTIONS_SHOWN = 12;
+const QUESTIONS_SHOWN = 12;
 /** The Suggested Edits track's length in days, today included. */
 export const TRACK_DAYS = 14;
 /** A wait this many days or longer is amber. */

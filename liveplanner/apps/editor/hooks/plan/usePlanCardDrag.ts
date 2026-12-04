@@ -129,7 +129,7 @@ type Pressed = {
   home?: PlanCardHome;
 };
 
-export type PlanCardHome = { status: string; laneKey: string; nextId: string | null };
+type PlanCardHome = { status: string; laneKey: string; nextId: string | null };
 
 // The card's own place, read from the board's DOM as it is pressed: its cell and the card drawn after it.
 export function planCardHome(card: HTMLElement): PlanCardHome | undefined {

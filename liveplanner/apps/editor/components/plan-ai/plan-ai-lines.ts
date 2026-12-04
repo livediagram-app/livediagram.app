@@ -1,8 +1,14 @@
 // What a turn's changes did, a line each (docs/specs/026-plan/plan-ai.md "The panel"): what was made, or, last, why a
 // change could not be made.
+import {
+  AI_NONE_MADE,
+  AI_SOME_MADE,
+  replyShown,
+  type AiChangeLine,
+} from '@liveworkspace/ask/ai-turns';
 import { PLAN_AI_CHANGES_MAX, type PlanAiKind, type PlanAiRole } from '@liveplanner/items';
 
-export type PlanAiLine = { text: string; ok: boolean };
+export type PlanAiLine = AiChangeLine;
 
 /** What a turn's changes came to: their lines, and how many undo steps they took (the turn's Undo takes as many). */
 export type PlanAiApplied = { lines: PlanAiLine[]; steps: number };
@@ -32,14 +38,10 @@ export function droppedLine(kind: PlanAiKind, role: PlanAiRole, dropped: number)
   return { text, ok: false };
 }
 
-export const PLAN_AI_NONE_MADE = 'Nothing was changed.';
-export const PLAN_AI_SOME_MADE = 'Only part of that was made: the changes below are what was.';
-
-/** The words a turn shows: the AI's own, unless a change it asked for wasn't made, when they would claim it was. */
-export function replyShown(reply: string, lines: readonly PlanAiLine[]): string {
-  if (!lines.some((l) => !l.ok)) return reply;
-  return lines.some((l) => l.ok) ? PLAN_AI_SOME_MADE : PLAN_AI_NONE_MADE;
-}
+// The words a turn shows never claim a change that wasn't made: every app's AI says it alike (ai-turns).
+export const PLAN_AI_NONE_MADE = AI_NONE_MADE;
+export const PLAN_AI_SOME_MADE = AI_SOME_MADE;
+export { replyShown };
 
 // The agent verbs' refusals end by naming the tool to call next ("List them with list_items."): those sentences are
 // for an agent, so a person sees the refusal without them.

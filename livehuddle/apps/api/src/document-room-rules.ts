@@ -12,7 +12,12 @@
 // or storage. The room stays the owner of everything stateful: minting the
 // seq, trimming the log, serialising the attachment, broadcasting.
 
-import { isSafeColourValue } from '@livehuddle/document';
+import {
+  isPlayAct,
+  isSafeColourValue,
+  playActIsEditors,
+  playActSigner,
+} from '@livehuddle/document';
 import { isProfilePictureUrl } from '@liveworkspace/sites/picture';
 import {
   MAX_COLOR_LEN,
@@ -206,6 +211,32 @@ export function answersAsSelf(
   if (d.kind === 'arcade-score') {
     const score = (d as { score?: unknown }).score as { by?: unknown } | null | undefined;
     return signer !== null && typeof score === 'object' && score !== null && score.by === signer;
+  }
+  // A gathering piece's act (docs/specs/009-elements/gathering-pieces.md "The wire"): a board act and a song name
+  // their signing key, which must be the Participant's own; the balloons' message is an Editor's alone; the rest
+  // (a burst, a garden's minutes and watering, a stop) name nobody.
+  if (d.kind === 'piece-play') {
+    const act = (d as { act?: unknown }).act;
+    if (!isPlayAct(act) || playActIsEditors(act)) return false;
+    const by = playActSigner(act);
+    return by === null || (signer !== null && by === signer);
+  }
+  // A Whiteboard's marks are signed with the adder key, as a note is (docs/specs/009-elements/whiteboard.md "Share
+  // roles"): a Participant draws only as itself and erases only marks it signed. Its clear is an Editor's.
+  if (d.kind === 'board-mark') {
+    const mark = (d as { mark?: unknown }).mark as { by?: unknown } | null | undefined;
+    return signer !== null && typeof mark === 'object' && mark !== null && mark.by === signer;
+  }
+  if (d.kind === 'board-erase') {
+    const marks = (d as { marks?: unknown }).marks;
+    return (
+      signer !== null &&
+      Array.isArray(marks) &&
+      marks.length > 0 &&
+      marks.every(
+        (m) => typeof m === 'object' && m !== null && (m as { by?: unknown }).by === signer,
+      )
+    );
   }
   return false;
 }

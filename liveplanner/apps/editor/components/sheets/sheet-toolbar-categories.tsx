@@ -72,7 +72,7 @@ export type ToolbarButton = {
 
 export type ToolbarCategoryId = 'text' | 'cells' | 'numbers' | 'data' | 'charts' | 'functions';
 
-export type ToolbarCategory = {
+type ToolbarCategory = {
   id: ToolbarCategoryId;
   label: string;
   icon: React.ReactNode;

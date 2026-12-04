@@ -86,6 +86,7 @@ A knowledgebase refreshes a source when it changes, never by polling:
 2. The index tells each, off the push's path (`waitUntil`), ten at a time:
    `POST /api/internal/items/:kb/knowledge-source-changed` `{app, itemId}` with liveknowledge's key.
 3. Moving an item to the Trash tells them the same, with `gone: true`, so the knowledgebase drops the source at once.
+   Restoring it tells them again, without `gone`, so they read it back in rather than waiting for its next change.
 4. The knowledgebase gathers changes for `KNOWLEDGE_REFRESH_SETTLE_MS` (60 s) per source, then reads the source's
    text again through the index; a `404` drops it.
 

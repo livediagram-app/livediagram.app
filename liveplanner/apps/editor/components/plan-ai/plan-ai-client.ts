@@ -11,8 +11,6 @@ import {
 import { API_BASE, apiFetch, apiHeaders, expectOk } from '@/lib/api/core';
 import { DraftRefusal, refusalOf } from '@/components/describe/draft-client';
 
-export type PlanAiRefusal = DraftRefusal<PlanAiError>;
-
 const make = (status: number, code: PlanAiError, message: string) =>
   new DraftRefusal(status, code, message);
 

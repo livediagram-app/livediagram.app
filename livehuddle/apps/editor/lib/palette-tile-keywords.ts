@@ -23,6 +23,8 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   chair: 'seat sit stool furniture',
   desk: 'computer office workstation monitor screen sit seat furniture',
   sofa: 'couch settee loveseat two seater sit seat furniture lounge',
+  'lounge-sofa':
+    'lounge sofa couch settee three seater comfy cosy plush cushions sit seat furniture home living room',
   fence: 'barrier wall block boundary enclosure keep out avatar walk',
   'avatar-pad': 'spawn start entrance arrive arrival teleport beam lobby avatar walk pad',
   directory:
@@ -49,10 +51,16 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   'outdoor-plant': 'outdoor plant shrub bush flowers planter garden scenery',
   tree: 'tree garden park outdoor shade scenery',
   'garden-path': 'garden path stepping stones gravel walkway outdoor floor',
+  road: 'road street traffic cars lanes asphalt tarmac highway drive outdoor',
+  river: 'river stream water flow canal creek bank leaves outdoor',
+  bridge: 'bridge footbridge cross crossing span river road walkway planks',
+  'train-line':
+    'train line railway rail tracks sleepers trains crossing level platform station outdoor',
+  'bus-stop': 'bus stop shelter sign transit commute street road',
+  'food-truck': 'food truck van lunch snack drink street food hatch menu',
   grass: 'grass lawn turf green garden park field outdoor floor',
   'notice-board': 'notice board cork board pin pinned notes announcements wall bulletin message',
-  'world-clock':
-    'world clock time zone timezone wall clock hours london new york tokyo remote team',
+  'world-clock': 'clock wall clock world clock time local time hours minutes watch analogue analog',
   timer:
     'timer countdown count down timebox time box minutes clock alarm chime meeting stand-up standup pomodoro',
   stopwatch: 'stopwatch stop watch count up elapsed time clock lap meeting how long',
@@ -71,6 +79,10 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   'foosball-table':
     'foosball table football soccer table football rods game play recreation games room',
   dartboard: 'dartboard darts board wall game pub play recreation games room',
+  'chess-table': 'chess draughts checkers board game table play two players games room',
+  'karaoke-mic': 'karaoke microphone mic sing song lyrics stage party lounge',
+  balloons: 'balloons celebrate celebration party birthday confetti message lounge',
+  'garden-bed': 'team garden planter bed plants grow flowers water presence garden',
   'vending-machine': 'vending machine snacks drinks cans soda break room kitchen lit glow',
   'bean-bag': 'bean bag beanbag seat sit lounge relax breakout chill',
   'reading-nook': 'reading nook armchair lamp books quiet corner seat sit lounge library breakout',
@@ -78,7 +90,20 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   copier: 'copier photocopier copy machine printer scanner paper trays office',
   lockers: 'lockers locker bank storage gym changing room entrance hot desk',
   'coat-rack': 'coat rack stand hat stand hooks coats jacket scarf entrance hallway',
+  'floor-lamp': 'floor lamp standing lamp lampshade shade light lighting reading corner warm glow',
+  'table-lamp': 'table lamp bedside lamp side table lampshade shade light lighting warm glow',
+  'desk-lamp': 'desk lamp task lamp angled anglepoise reading light lighting study',
+  'street-lamp':
+    'street lamp lamp post lamppost streetlight lantern outdoor night light path road car park',
+  lamppost:
+    'lamppost lamp post heritage victorian globe street light park outdoor night lighting path',
+  'festoon-lights':
+    'festoon lights string lights bulbs party lights fairy lights outdoor terrace garden night lighting',
+  'bollard-light': 'bollard light path light driveway low light outdoor night lighting garden',
+  lantern: 'lantern candle hurricane lamp outdoor garden step table night light flicker',
+  'garden-torch': 'garden torch tiki torch bamboo flame fire beach party outdoor night light',
   'umbrella-stand': 'umbrella stand umbrellas rain entrance hallway',
+  'fish-tank': 'fish tank aquarium fish water bubbles reception lobby calm pets',
   'kitchen-counter': 'kitchen counter worktop cupboard unit cabinet kitchenette',
   'kitchen-sink': 'kitchen sink tap wash up washing up worktop unit kitchenette',
   fridge: 'fridge refrigerator freezer kitchen kitchenette',
@@ -95,6 +120,17 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   'stage-curtains': 'stage curtains drapes theatre theater proscenium velvet backdrop show event',
   podium: 'podium lectern speaker microphone mic talk keynote stage presentation event',
   'nap-pod': 'nap pod sleep rest quiet focus lounger cocoon recharge wellbeing heads down',
+  'cubicle-divider':
+    'cubicle divider partition screen separator privacy panel office open plan desk',
+  bed: 'bed single double hospital bed ward patient sleep lie down rest bedroom suite hotel cabin lodge home duvet pillow',
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  'bedside-cabinet':
+    'bedside cabinet locker table nightstand bedside table hospital ward patient care home drawer',
+  'privacy-curtain':
+    'privacy curtain screen cubicle curtain ward hospital patient bed clinic divider drape',
+  'drip-stand':
+    'drip stand iv pole infusion drip bag saline pump hospital ward patient nurse clinic',
+  wheelchair: 'wheelchair wheel chair hospital ward patient care accessible mobility nurse clinic',
   treadmill: 'treadmill running machine gym fitness exercise run walk break wellbeing',
   'weight-bench':
     'weight bench weights barbell dumbbells gym fitness lift exercise break wellbeing',
@@ -104,9 +140,18 @@ export const SHAPE_KEYWORDS: Partial<Record<ShapeKind, string>> = {
   'pet-bed': 'pet bed dog cat office dog pet corner puppy animal pat',
   'reception-desk': 'reception desk front desk welcome lobby arrival bell service bell concierge',
   'calendar-wall': 'calendar wall planner month dates days schedule events notes year diary',
+  // The app boards (docs/specs/009-elements/app-boards.md): the Diagram Board is where a whiteboard is looked for now.
+  'diagram-board':
+    'diagram board livediagram canvas flowchart diagram whiteboard white board sketch brainstorm draw live',
+  'plan-board': 'plan board liveplanner kanban columns cards tasks roadmap sprint whiteboard live',
+  'docs-board': 'docs board livedocuments document slides deck article infographic live',
+  'design-board': 'design board livedesign design mockup page artboard live',
+  'knowledge-board': 'knowledge board liveknowledge knowledgebase wiki page how-to live',
+  'focus-light': 'focus light status lamp busy do not disturb dnd available desk signal red green',
   'suggestion-box': 'suggestion box ideas feedback anonymous idea box comments survey drop note',
   signpost: 'signpost sign post arrows directions wayfinding finger post way walk rooms nearest',
   'photo-wall': 'team photo wall photos portraits pictures frames people faces who is here gallery',
+  poster: 'poster picture frame photo image print art painting wall hang gallery upload',
   screen:
     'screen tv television monitor display wall screen share presentation video youtube meeting room',
   'room-sign':

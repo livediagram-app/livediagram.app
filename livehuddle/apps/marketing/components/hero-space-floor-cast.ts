@@ -10,17 +10,14 @@ import type { AvatarFacing } from '@livehuddle/avatar/walk';
 export type Point = { x: number; y: number };
 export type Rect = { x: number; y: number; width: number; height: number };
 
-// Every character at 1.2, a touch under the canvas's Regular (1.5), so a sprite grid pixel is a whole 3 px; the
-// furniture is drawn at the same ratio of its canvas size, so a character still fits a seat.
-export const FLOOR_AVATAR_SCALE = 1.2;
-export const FLOOR_FURNITURE_SCALE = FLOOR_AVATAR_SCALE / 1.5;
+// Everything at 0.8 of its canvas size (a Regular character, a piece at its own size), as the editor shows a Space
+// zoomed to 80%: a character still fits a seat.
+export const FLOOR_FURNITURE_SCALE = 0.8;
 
 // One loop of the whole floor, in seconds: every walk, stop and line repeats on it.
 export const LOOP_S = 30;
 // Strolling pace, in stage px per second (Avatar mode walks at 260; a hero strolls).
 export const WALK_SPEED = 90;
-// One stride frame, as the editor's walk cycle alternates its two frames.
-export const STRIDE_S = 0.3;
 // One swing of a wave, as Avatar mode's raised hand crosses back and forth.
 export const WAVE_SWING_S = 0.4;
 // The moment of the loop reduced motion shows, held still.
@@ -28,7 +25,7 @@ export const SETTLED_AT = 14;
 
 // A piece of the editor's office furniture, at its top left in stage px. `facing` is the seating's (chair.md);
 // `width` overrides the drawing's size (its proportion kept), scaled with everything else.
-export type FurnitureKind =
+type FurnitureKind =
   | 'desk'
   | 'sofa'
   | 'chair'
@@ -40,7 +37,7 @@ export type FurnitureKind =
   | 'rug'
   | 'jukebox'
   | 'arcade-machine'
-  | 'notice-board'
+  | 'foosball-table'
   | 'ping-pong-table'
   | 'fireplace'
   | 'office-pod'
@@ -107,12 +104,12 @@ const WIDE: FloorStage = {
   clear: { x: 380, y: 470, width: 840, height: 366 },
   furniture: [
     // The back of the office, one row standing on y 280: a bookshelf, the jukebox and the arcade machine on the
-    // left, the notice board, the ping-pong table and the fireplace in the middle, an office pod, a drinks fridge and
+    // left, the foosball table, the ping-pong table and the fireplace in the middle, an office pod, a drinks fridge and
     // a plant on the right, wholly inside BACK_ROW_SPAN with its players (their bubbles from y 144, feet on 290).
     { kind: 'bookshelf', x: 104, y: 174 },
     { kind: 'jukebox', x: 226, y: 190 },
     { kind: 'arcade-machine', x: 300, y: 190 },
-    { kind: 'notice-board', x: 440, y: 178 },
+    { kind: 'foosball-table', x: 450, y: 196 },
     { kind: 'ping-pong-table', x: 727, y: 190 },
     { kind: 'fireplace', x: 1060, y: 184 },
     { kind: 'office-pod', x: 1236, y: 165 },
@@ -254,7 +251,7 @@ const WIDE: FloorStage = {
       colour: '#ec4899',
       config: tee('female', 'bob', 'jumper'),
       seated: true,
-      from: { x: 1324, y: 682 },
+      from: { x: 1324, y: 662 },
       beats: [
         { stay: 1, face: 'down' },
         { stay: 3, face: 'down', say: 'How was the trip?' },
@@ -268,7 +265,7 @@ const WIDE: FloorStage = {
       colour: '#14b8a6',
       config: tee('male', 'spiky', 'polo'),
       seated: true,
-      from: { x: 1378, y: 682 },
+      from: { x: 1378, y: 662 },
       beats: [
         { stay: 4.4, face: 'down' },
         { stay: 3, face: 'down', say: 'Lovely, thanks!' },
@@ -397,14 +394,15 @@ export const FLOOR_ONLY: FloorStage = {
 // Every set of walkers the hero moves: its keyframes and sprite sheet cover them all.
 export const FLOOR_MOTION: readonly FloorStage[] = [WIDE, FLOOR_ONLY, PHONE];
 
-// The drawings, one per stage and appearance, and the characters' sprite sheet, from the app's public/ folder.
-export const floorArtHref = (stage: FloorStage['key'], scheme: 'light' | 'dark') =>
-  `/hero/floor-${stage}-${scheme}.svg`;
-export const FLOOR_CAST_HREF = '/hero/floor-cast.svg';
+// The pictures, drawn by Real 3D itself (scripts/hero-3d.mjs, through the editor's own engine): one atlas of the
+// furniture, one of the characters' stills (a row each), from the app's public/ folder.
+export const HERO_FURNITURE_HREF = '/hero/3d-furniture.webp';
+export const HERO_CAST_HREF = '/hero/3d-cast.webp';
 
-// The ground each drawing is inked for: the hero band's own (packages/ui/hero-band.css), so the renderer picks the
-// light canvas's ink on the pale emerald and the dark canvas's on the deepest slate.
-export const FLOOR_PAPER = { light: '#ecfdf5', dark: '#020617' } as const;
+/** A piece's picture in the furniture atlas: its kind, the way it faces and its size override. */
+export const pieceKey = (piece: Furniture) =>
+  [piece.kind, piece.facing ?? '', piece.width ?? ''].join('-').replace(/-+$/, '');
 
-// The rugs' weave: a warm sand on the pale emerald, a slate a step up from the dark band.
+// The rugs' weave: a warm sand on the pale emerald, a slate a step up from the dark band. A rug is never modelled in
+// Real 3D (it lies on the floor, drawn flat), so the hero lays the editor's flat drawing of it on its tilted floor.
 export const FLOOR_RUG = { light: '#fef9e7', dark: '#1e293b' } as const;

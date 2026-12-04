@@ -22,7 +22,7 @@ import type { AutomationPerson } from '@liveworkspace/automations';
 import type { DesignEnv } from '../../types';
 
 // The write as its route knows it: the main as stored, whoever wrote it, and the token they wrote through.
-export type ComponentWrite = {
+type ComponentWrite = {
   main: Pick<DesignComponent, 'id' | 'name' | 'updatedAt'>;
   author: () => Promise<AutomationPerson>;
   token: { name?: string | null } | null;

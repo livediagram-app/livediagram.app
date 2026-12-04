@@ -137,7 +137,8 @@ Under the card, for the facilitator:
 - **Skip** (a skip arrow) and **Flag** (a flag, only when the card is not flagged already) on the left, then a line
   saying where Refined takes the card ("Moves to **Ready**", or "Stays in **Review**: no open stage comes after it"), then
   the timebox's time left when on, then the **Refined** fill button on the right.
-- **Refined** is short and clear: the label and a tick. Pressed, the button **fills left to right** in the theme's
+- **Refined** is short and clear: the label and a tick. Its label is the bar's 13 px (semibold, on the accent), so it
+  sits on the same line as Skip's, Flag's, AI's and Style's. Pressed, the button **fills left to right** in the theme's
   accent (a lighter wash over the solid button), the label turns into a tick, then the fill **drains back out**: about
   700 ms in all, no confetti. Under reduced motion it swaps to the tick and back with no fill.
 - Refined then: the card moves to its target stage (to the end of that column), its history records that it was
@@ -152,9 +153,22 @@ Under the card, for the facilitator:
   can be decided again, the room staying on it.
 - **Undo Last**: once anything is decided, the facilitator's action bar starts with a small chip naming the latest
   decision ("Closed BUG-33 · Undo"), so the last decision is one press from undone without finding its card. It
-  undoes as Undo Outcome does and takes the room back to that card. On a phone the bar is one row: Undo Last, Skip,
-  Flag (and Bug Triage's Close) as square icon buttons named for a screen reader, then the fill button taking the rest
-  of the row, with the "Moves to" line above it.
+  undoes as Undo Outcome does and takes the room back to that card. Its label and Undo read in full, never clipped at
+  the top or bottom (a long label ends in an ellipsis, its descenders kept). On a phone the bar is one row: Undo Last,
+  Skip, Flag (and Bug Triage's Close) as square icon buttons named for a screen reader, then the fill button taking
+  the rest of the row, with the "Moves to" line above it.
+- **The tab's tools in the bar**: while a Session tab shows an action bar (every kind, for the facilitator and
+  everyone else, a decided card's bar included), the **AI** button and the **Style** button (Theme & Canvas) sit in
+  the bar itself, after a hairline at its right end, past the fill button, in line with it and the same height as
+  its other buttons: the sparkle and "AI", the brush and "Style", each with its hover card as in the cluster, AI
+  showing pressed while its panel is open, which opens above it as from the cluster; Style opens the tab's style
+  popover. They show for whoever the cluster would show them to (AI for everyone who can open the plan, Style for an
+  Editor), never in Zen. On a phone they are icon buttons at the right of the "Moves to" line (Stand-up's person
+  line), so the controls row keeps its room for the fill button. With no bar on screen (Session Complete, a peek)
+  they stay in the bottom-right cluster.
+- **No Undo and Redo in the cluster**: on a Session tab the bottom-right cluster drops its Undo and Redo, since Undo
+  Last in the bar takes decisions back; the cluster keeps the Session strip (Timer, Vote), Collaborate and Zoom. Off a
+  Session tab the cluster is unchanged. Ctrl or Cmd+Z still undoes as anywhere in the editor.
 - Keyboard, for the facilitator, when focus is not in a field: **R** Refined, **S** Skip, **F** Flag, **J** and **K**
   the next and previous card, **U** Undo Last.
 - Everyone else sees the bar's place hold who is facilitating ("Sam is running this session") and, for an Editor, the

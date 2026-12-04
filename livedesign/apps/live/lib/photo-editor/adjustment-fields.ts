@@ -51,9 +51,9 @@ export type AdjustField =
     };
 
 // A chooser of which part the sectioned fields edit; each option names the path they sit under.
-export type AdjustSection = { label: string; options: readonly { label: string; prefix: Path }[] };
+type AdjustSection = { label: string; options: readonly { label: string; prefix: Path }[] };
 
-export type AdjustSpec = {
+type AdjustSpec = {
   read: (p: unknown) => object;
   section?: AdjustSection;
   // Under the section's prefix.

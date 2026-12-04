@@ -60,7 +60,7 @@ export const IMAGE_ROW_EDGE = 160;
 
 /** Why an upload failed, each with the words the card panel shows (docs/specs/026-plan/item-types.md "What it
  *  refuses"). */
-export type ImageUploadFailure =
+type ImageUploadFailure =
   | 'unsupported_type'
   | 'file_too_large'
   | 'empty_file'
@@ -131,7 +131,7 @@ const SERVER_FAILURES = new Set<string>([
 
 /** How an upload is followed: `onProgress` is told the share of the picture's bytes sent so far (0 to 1) as they go,
  *  so its ring fills by them; `signal` stops it. */
-export type ImageUploadOptions = {
+type ImageUploadOptions = {
   onProgress?: (sent: number) => void;
   signal?: AbortSignal;
 };

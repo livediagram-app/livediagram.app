@@ -13,7 +13,8 @@
 import type { AvatarConfig } from '../config';
 import type { AvatarStatus } from '../status';
 import { AVATAR_GRID_HEIGHT, AVATAR_HEIGHT } from '../walk';
-import { EYE, SKIN } from './avatar-sprite-palette';
+import { EYE } from './avatar-sprite-palette';
+import { useSkin } from './avatar-sprite-skin';
 
 export type AvatarStatusView = 'front' | 'back' | 'profile';
 
@@ -332,6 +333,7 @@ function Sick({ view, top }: { view: AvatarStatusView; top: number }) {
 
 /** A sandwich in the hand, lifted for a bite every few seconds (Out to Lunch); where the held cup goes. */
 function Sandwich({ view }: { view: AvatarStatusView }) {
+  const skin = useSkin();
   const profile = view === 'profile';
   const x = profile ? 1 : 13;
   const y = 11;
@@ -341,7 +343,7 @@ function Sandwich({ view }: { view: AvatarStatusView }) {
         <rect x={x} y={y} width={4} height={1} fill={BREAD} />
         <rect x={x} y={y + 1} width={4} height={1} fill={LETTUCE} />
         <rect x={x} y={y + 2} width={4} height={1} fill={BREAD_DARK} />
-        <rect x={profile ? x + 3 : x - 1} y={y + 1} width={2} height={2} fill={SKIN} />
+        <rect x={profile ? x + 3 : x - 1} y={y + 1} width={2} height={2} fill={skin.base} />
       </g>
     </g>
   );
@@ -349,6 +351,7 @@ function Sandwich({ view }: { view: AvatarStatusView }) {
 
 /** A water bottle in the hand (On a Break), where the held cup goes; still. */
 function Bottle({ view }: { view: AvatarStatusView }) {
+  const skin = useSkin();
   const profile = view === 'profile';
   const x = profile ? 2 : 13;
   const y = 9;
@@ -357,19 +360,20 @@ function Bottle({ view }: { view: AvatarStatusView }) {
       <rect x={x} y={y} width={2} height={1} fill={BOTTLE_CAP} />
       <rect x={x} y={y + 1} width={2} height={4} fill={BOTTLE} />
       <rect x={x + 1} y={y + 1} width={1} height={4} fill={BOTTLE_DARK} />
-      <rect x={profile ? x + 1 : x - 1} y={y + 3} width={2} height={2} fill={SKIN} />
+      <rect x={profile ? x + 1 : x - 1} y={y + 3} width={2} height={2} fill={skin.base} />
     </g>
   );
 }
 
 /** A phone held to the ear (Busy), its screen's edge lit; still. From behind, only its edge past the head. */
 function Phone({ view }: { view: AvatarStatusView }) {
+  const skin = useSkin();
   if (view === 'profile') {
     return (
       <g data-status-effect="busy">
         <rect x={8} y={3} width={2} height={5} fill={PHONE} />
         <rect x={10} y={4} width={1} height={3} fill={PHONE_SCREEN} />
-        <rect x={9} y={8} width={2} height={2} fill={SKIN} />
+        <rect x={9} y={8} width={2} height={2} fill={skin.base} />
       </g>
     );
   }
@@ -379,7 +383,7 @@ function Phone({ view }: { view: AvatarStatusView }) {
       {view === 'front' ? (
         <>
           <rect x={14} y={4} width={1} height={3} fill={PHONE_SCREEN} />
-          <rect x={13} y={8} width={2} height={2} fill={SKIN} />
+          <rect x={13} y={8} width={2} height={2} fill={skin.base} />
         </>
       ) : null}
     </g>

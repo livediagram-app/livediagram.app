@@ -6,7 +6,7 @@
 import type { AskNotUsed, AskSource, KnowledgeSetupProvider } from '@liveknowledge/api-schema';
 
 export const RECENT_QUESTIONS_MAX = 50;
-export const RECENT_QUESTIONS_PREFIX = 'liveknowledge:ask-recent:v1:';
+const RECENT_QUESTIONS_PREFIX = 'liveknowledge:ask-recent:v1:';
 /** The most characters every chat of a knowledgebase may take in the store, in all. */
 export const CHATS_MAX_CHARS = 1_500_000;
 
@@ -38,8 +38,8 @@ export type RecentQuestion = {
 
 /** A row's id: its own, or one made from when a question-only row was asked. */
 export const chatIdOf = (row: RecentQuestion): string => row.id ?? `asked:${row.askedAt}`;
-export type RecentGroupLabel = 'Today' | 'This Week' | 'Earlier';
-export type RecentGroup = { label: RecentGroupLabel; questions: RecentQuestion[] };
+type RecentGroupLabel = 'Today' | 'This Week' | 'Earlier';
+type RecentGroup = { label: RecentGroupLabel; questions: RecentQuestion[] };
 
 export const recentQuestionsKey = (ownerId: string, documentId: string): string =>
   `${RECENT_QUESTIONS_PREFIX}${ownerId}:${documentId}`;

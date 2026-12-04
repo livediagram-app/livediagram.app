@@ -28,7 +28,7 @@ const cache = new Map<string, Promise<EmbeddedFaces>>();
 type FetchLike = typeof fetch;
 
 /** The embedded `@font-face` css, and the label of each wanted face it holds no file of. */
-export type EmbeddedFaces = { css: string; missing: string[] };
+type EmbeddedFaces = { css: string; missing: string[] };
 
 // An id's family as Google names it in the stylesheet (its `family=` spec up to the axes), and its label.
 function familyOf(id: string): { family: string; label: string } | null {

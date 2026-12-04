@@ -32,12 +32,14 @@ import {
   type PageRow,
 } from './page-tree-view';
 
-export type ConnectedTreeRowProps = {
+type ConnectedTreeRowProps = {
   row: PageRow;
   tabStop: boolean;
   menuOpen: boolean;
   // May change the tree: the row drags.
   canEdit: boolean;
+  // May connect it again (an Editor's): a Can't Open row says so, or to ask an editor.
+  canMend: boolean;
   touch: boolean;
   ui: PageTreeUi;
   store: ConnectedRowStore;
@@ -48,6 +50,7 @@ function ConnectedTreeRowView({
   tabStop,
   menuOpen,
   canEdit,
+  canMend,
   touch,
   ui,
   store,
@@ -145,7 +148,7 @@ function ConnectedTreeRowView({
         )}
       </span>
       {broken ? (
-        <HoverCard title="Can't Open" description={cantOpenWords(state.reason, app, canEdit)}>
+        <HoverCard title="Can't Open" description={cantOpenWords(state.reason, app, canMend)}>
           <span
             data-cant-open=""
             className={`inline-flex h-[18px] shrink-0 items-center gap-1 rounded-full px-1.5 text-[10px] font-medium leading-none ${REVIEW_DUE_PILL}`}

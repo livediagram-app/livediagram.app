@@ -9,8 +9,6 @@ import { effectiveRunStyle } from '@/components/canvas/label-style';
 import { RichTextToolbar } from '@/components/canvas/RichTextToolbar';
 import { track } from '@/lib/telemetry';
 
-export type { LabelEditorProps as RichTextEditorProps } from '@liveworkspace/workbench/components/label-editor/LabelEditor.types';
-
 function LabelToolbar({ onPatch, ...props }: LabelToolbarProps<BoxedElement>) {
   return (
     <RichTextToolbar

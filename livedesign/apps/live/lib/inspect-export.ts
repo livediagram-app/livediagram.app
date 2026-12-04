@@ -19,7 +19,7 @@ export type InspectExportFormat = 'png' | 'svg';
 export const INSPECT_EXPORT_SCALES = [1, 2, 3] as const;
 export type InspectExportScale = (typeof INSPECT_EXPORT_SCALES)[number];
 
-export type InspectImageContext = { ownerId: string; designId: string; shareCode: string | null };
+type InspectImageContext = { ownerId: string; designId: string; shareCode: string | null };
 
 /** The tab cut down to the element and what it holds (a card's contents, a host's badges), in tab order. */
 export function inspectExportTab(tab: Tab, el: BoxedElement): Tab {

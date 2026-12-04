@@ -12,10 +12,10 @@ import {
 import type { HearingAnswer, HearingAsk } from './room-calls';
 
 /** Asks the room; may throw or time out. */
-export type HearingAsker = (asks: HearingAsk[]) => Promise<HearingAnswer[]>;
+type HearingAsker = (asks: HearingAsk[]) => Promise<HearingAnswer[]>;
 
 /** The locators the room let through, and each refused one's place in the request. */
-export type HearingSplit = {
+type HearingSplit = {
   allowed: CallSubscribeLocator[];
   refused: ReadonlySet<number>;
   /** The room said the owner's month of call minutes is used: the whole request is refused, never part of it. */

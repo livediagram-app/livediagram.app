@@ -6,7 +6,7 @@
 
 export type KnowledgeView = 'pages' | 'ask' | 'insights' | 'connect';
 
-export const KNOWLEDGE_VIEW_PARAM = 'view';
+const KNOWLEDGE_VIEW_PARAM = 'view';
 
 export const KNOWLEDGE_VIEWS: readonly {
   view: KnowledgeView;

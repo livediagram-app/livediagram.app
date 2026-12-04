@@ -35,6 +35,8 @@ someone in it: a host people meet as they arrive, who answers what they ask, in 
 - **Seen while you walk.** The Receptionist is drawn on the canvas while you are in Avatar mode, inside the transformed layer
   with the characters, so he pans and zooms with them. In Edit he is not drawn: building the space is not a time to be
   walked past.
+- **Dressed for the desk** (the owner, 2026-11-27: "Receptionist should be wearing a suit"): he wears the Suit, with
+  his curly dark brown hair, in 2D and 3D.
 - **Never stored, never sent, never exported.** He is not an element, rides no presence, and an export has no the Receptionist.
   He never blocks a walk and is never a destination: people walk through him, as through the dog.
 - **Never on water** (Work Tracker 800): his place beside the pad, on either side, is taken as a person entering
@@ -66,12 +68,17 @@ that agree to a second agree on the Receptionist.
   | Bookshelf                                                   | Browses it, facing the shelves                         |
   | Pet Bed                                                     | Pats the dog: a wave over the bed                      |
   | Reception Desk                                              | Stands behind the counter                              |
-  | The open floor                                              | A flourish: a dance, a spin, a cheer or jumping jacks  |
+  | The open floor                                              | Stands and looks round the room, calmly                |
   | His pad                                                     | Waits beside it (every fourth leg, and when none fits) |
+
+  He is the front desk, not a guest: no dance, spin, cheer or jumping jacks (the owner, 2026-11-27: "Receptionist
+  shouldn't dance and act stupid").
 
 - **Each leg** he sets off from where the last one ended, walks the way round the walls
   ([Finding the way](avatar-mode.md#finding-the-way), the same route for everyone) at a stroll, 120 px a second, then
-  does the stop's thing for the rest of the leg. A stop he cannot reach from his pad, or more than 480 px of walking
+  does the stop's thing for the rest of the leg. Seats are solid to him as to people
+  ([Chair](../009-elements/chair.md) "Seats are solid"): his routes go round every sofa, chair and table, and he never
+  stops on one. He never sits, so no seat opens for him (`receptionistWalls`). A stop he cannot reach from his pad, or more than 480 px of walking
   from it, is passed over for the generator's next one, the same on every screen.
 - **Nothing runs while he stands.** One timer wakes him at the next leg; frames are drawn only while he walks.
 
@@ -108,7 +115,8 @@ that agree to a second agree on the Receptionist.
 - **Two ways**: press the Receptionist (his label for a screen reader is **Ask Receptionist**), or the footer's Get Started button, which
   reads **Ask Receptionist** while you walk on a tab with the Receptionist (`TOUR_OFFER_RANK.tool`, where the Avatar tour sat). Unlike
   a tour it stays on the button: the Receptionist answers as often as he is asked.
-- **He comes to you.** On your screen only, the Receptionist walks from wherever he is to stand beside you, then opens his bubble.
+- **He comes to you.** On your screen only, the Receptionist walks from wherever he is to stand beside you (56 canvas px from your feet, a
+  character's width and some air, so he never stands in your arm), then opens his bubble.
   On everyone else's screen he carries on with his day.
 - **His bubble** sits over his head, in the speech-bubble look with an amber edge (no name under it: his name tag is over his head), and
   holds replies. Each topic is a full-width row (a tick on one you have heard, a chevron on its right), in a list that
@@ -135,7 +143,9 @@ that agree to a second agree on the Receptionist.
   feet it would lie on the floor. Wherever it stands, at least 160 px of its topics show (or of an answer), scrolling
   past that: never a sliver.
 - **In the 3D view his bubble reads at its own size**, however near the camera he stands, as it does flat: it never
-  grows past a phone's sides.
+  grows past a phone's sides. It settles where it is placed however large the camera draws it: its moves sideways and
+  down are measured through the size it is drawn at, so a pass never undoes the last (QA 2026-11-30: a guest arriving as
+  the view swung into 3D sometimes lost the canvas to "Maximum update depth exceeded").
 - **He types his lines**: each line he says (the welcome, a hello, an answer, his farewell) appears a letter at a
   time, about 90 letters a second, so even the longest answer is out in under two seconds. The bubble takes the whole
   line's size from the start, so nothing moves as he types, and the replies are there at once. A screen reader hears
@@ -153,7 +163,13 @@ that agree to a second agree on the Receptionist.
 - **Somebody rings a Reception Desk's bell** on his tab ([Reception Desk](../009-elements/workday-pieces.md)): the
   Receptionist walks over to that desk to help, from wherever he is, and on every screen that is told of the ring (the
   ring reaches everyone on the tab, in earshot or not). He goes round behind the desk (a quarter in from its left, clear of its Welcome bubble) when he can get there, facing
-  whoever rang, else beside its front; a desk he cannot reach at all is left ringing. He waves on arrival and stays
+  whoever rang, else beside its front; a desk he cannot reach at all is left ringing. Behind is the side away from
+  the way its counter faces. A spot there that is in a piece's footprint, in a wall's reach, or on a wall's far side
+  (a desk backed onto the room's wall) is passed over for the next: the other quarter, its middle, nearer the desk,
+  then the floor inside the desk's box behind its counter (the owner, 2026-11-27: "Make sure the receptionist and dog
+  don't clash with other elements"). Every walk of his, his day's, a greeting's, a talk's and a bell's, keeps to the
+  walls and footprints the player's walk does (the 3D models' while the Real 3D view draws); a spot he cannot reach
+  has him walk as near as he can get, never through anything. He waves on arrival and stays
   for the greeting's few seconds, then carries on with his day.
 - **Behind the desk he is seen whole in the 3D view** (the coordinator, 2026-11-18; 3D is a phone's default view):
   every Space's desk leaves the floor behind it for him, in front of the room's back wall, never in the wall's band,
@@ -190,7 +206,7 @@ in `apps/editor/lib/receptionist/receptionist-topics.ts`.
 | Meet  | Rooms and Meetings        | Walks into a room             |                      |
 | Meet  | Knocking on a Room        | Nothing (a room's sign)       |                      |
 | Meet  | The Stage                 | Nothing                       |                      |
-| Move  | Getting Around            | The minimap                   |                      |
+| Move  | Getting Around            | The bottom-right zoom cluster |                      |
 | Move  | Floors, Lifts and Portals | The tab bar                   |                      |
 | Move  | Following Someone         | The presence stack            |                      |
 | You   | Looking Like Me           | The palette's look            |                      |
@@ -200,7 +216,7 @@ in `apps/editor/lib/receptionist/receptionist-topics.ts`.
 | Space | Building the Space        | The Edit / Walk toggle        | An Editor            |
 | Space | Tours and Help            | The footer's Ask Receptionist |                      |
 
-A topic whose control is not on screen (a phone's narrower palette, a closed minimap) answers without a ring.
+A topic whose control is not on screen (a phone's narrower palette) answers without a ring.
 
 ## Phone
 

@@ -21,7 +21,7 @@ export type SiteAddressAnswer = SiteAddressRecord | null | 'held' | 'taken';
 export const SITE_ADDRESS_KEY = 'site';
 
 /** The DOCUMENT_ROOM instance that holds `address`. */
-export const siteAddressRoomName = (address: string): string => `~kb-site:${address}`;
+const siteAddressRoomName = (address: string): string => `~kb-site:${address}`;
 
 type AddressStorage = Pick<DurableObjectStorage, 'get' | 'put' | 'delete'>;
 

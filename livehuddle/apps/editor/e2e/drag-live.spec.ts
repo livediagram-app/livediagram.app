@@ -21,7 +21,8 @@ const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? '/api';
 const BOARD = [
   {
     id: 'a',
-    type: 'sticky',
+    type: 'shape',
+    shape: 'desk',
     x: 300,
     y: 300,
     width: 120,
@@ -30,7 +31,8 @@ const BOARD = [
   },
   {
     id: 'b',
-    type: 'sticky',
+    type: 'shape',
+    shape: 'desk',
     x: 800,
     y: 300,
     width: 120,
@@ -148,12 +150,14 @@ test('a collaborator sees a drag live, and where it lands', async ({ page, brows
   const watch = setInterval(() => void leftOf(peerPage, 'a').then((x) => seen.push(x)), 50);
   await expect.poll(savedX, { timeout: 10_000 }).toBeGreaterThan(300);
   const landed = (await savedX())!;
-  await expect.poll(() => leftOf(peerPage, 'a'), { timeout: 5_000 }).toBe(landed);
+  // A drag across the tilted 3D floor lands on fractions of a canvas px, which the box's left style keeps to three
+  // places (as the whole-board drag below reads it).
+  await expect.poll(() => leftOf(peerPage, 'a'), { timeout: 5_000 }).toBeCloseTo(landed, 2);
   clearInterval(watch);
   expect(seen.filter((x) => x < lastSeen - 1)).toEqual([]);
   // And it stays there.
   await peerPage.waitForTimeout(2500);
-  expect(await leftOf(peerPage, 'a')).toBe(landed);
+  expect(await leftOf(peerPage, 'a')).toBeCloseTo(landed, 2);
 });
 
 // docs/specs/008-canvas/drag-preview.md "A very large move goes as one offset": a move of more elements than
@@ -161,7 +165,8 @@ test('a collaborator sees a drag live, and where it lands', async ({ page, brows
 // collaborator's layer carries it ("A very large move rides as one layer").
 const MANY = Array.from({ length: 250 }, (_, i) => ({
   id: `m${i}`,
-  type: 'sticky',
+  type: 'shape',
+  shape: 'desk',
   x: 200 + (i % 25) * 140,
   y: 200 + Math.floor(i / 25) * 100,
   width: 100,
@@ -174,6 +179,8 @@ test('a collaborator sees a whole-board drag live, as one layer', async ({
   browser,
   baseURL,
 }) => {
+  // Two browsers each building 250 desks' models in the 3D Space (software WebGL on CI) before the drag starts.
+  test.setTimeout(60_000);
   const { ownerPage, peerPage, savedX } = await sharedBoard(page, browser, baseURL!, MANY);
   await expect(box(peerPage, 'm0')).toBeAttached();
   const start = await leftOf(peerPage, 'm0');
@@ -181,20 +188,26 @@ test('a collaborator sees a whole-board drag live, as one layer', async ({
   await ownerPage.keyboard.press('v');
   await ownerPage.locator(CANVAS).click({ position: { x: 5, y: 5 } });
   await ownerPage.keyboard.press('ControlOrMeta+a');
-  const r = (await box(ownerPage, 'm0').boundingBox())!;
+  // The drag starts on a desk in the middle of the board (row 5, column 12): m0 lies at the far corner of the 3D
+  // view, where its model can sit under the chrome or behind its neighbours'. The whole selection moves either way.
+  const r = (await box(ownerPage, 'm137').boundingBox())!;
   await ownerPage.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
   await ownerPage.mouse.down();
-  for (let i = 1; i <= 15; i++)
-    await ownerPage.mouse.move(r.x + r.width / 2 + i * 10, r.y + r.height / 2);
+  // Five steps of 30px, not fifteen of 10px: each step redraws 250 desks in software WebGL on CI (1.5s to 4s a step
+  // on a busy runner), and the same 150px travel in fewer steps keeps the test well inside its budget.
+  for (let i = 1; i <= 5; i++)
+    await ownerPage.mouse.move(r.x + r.width / 2 + i * 30, r.y + r.height / 2);
 
   await expect.poll(() => leftOf(peerPage, 'm0'), { timeout: 5_000 }).toBeGreaterThan(start + 20);
-  // Both layers carry it: the dragger's and the collaborator's.
+  // Both layers carry it: the dragger's and the collaborator's (each takes the move on its next frame).
   for (const p of [ownerPage, peerPage])
-    expect(
-      await p
-        .locator(`${CANVAS} [data-element-plane]`)
-        .evaluate((el) => (el as HTMLElement).style.transform),
-    ).toMatch(/^translate\(/);
+    await expect
+      .poll(() =>
+        p
+          .locator(`${CANVAS} [data-element-plane]`)
+          .evaluate((el) => (el as HTMLElement).style.transform),
+      )
+      .toMatch(/^translate\(/);
   expect(await savedX('m0')).toBe(200);
   if (SHOTS) await peerPage.screenshot({ path: `${SHOTS}/drag-live-peer-whole-board.png` });
 
@@ -203,9 +216,12 @@ test('a collaborator sees a whole-board drag live, as one layer', async ({
   const landed = (await savedX('m0'))!;
   // Close to it: the page writes a box's place to six digits.
   await expect.poll(() => leftOf(peerPage, 'm0'), { timeout: 5_000 }).toBeCloseTo(landed, 2);
-  expect(
-    await peerPage
-      .locator(`${CANVAS} [data-element-plane]`)
-      .evaluate((el) => (el as HTMLElement).style.transform),
-  ).toBe('');
+  // Where it lands is the boxes' own place: the layer lets its offset go once the landing is drawn.
+  await expect
+    .poll(() =>
+      peerPage
+        .locator(`${CANVAS} [data-element-plane]`)
+        .evaluate((el) => (el as HTMLElement).style.transform),
+    )
+    .toBe('');
 });

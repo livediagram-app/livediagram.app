@@ -14,6 +14,16 @@ async function showView(page: Page, name: string): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name })).toBeVisible();
 }
 
+// My Work's Trash is a tab of My Work's page (one-explorer.md "A space's tabs").
+async function showMyWorkTrash(page: Page): Promise<void> {
+  await showView(page, 'My Work');
+  await page.getByRole('tab', { name: 'Trash', exact: true }).click();
+  await expect(page.getByRole('tab', { name: 'Trash', exact: true })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+}
+
 // Recent has no sidebar entry (Home's Most Used and Recent and the panel link to it): opened by address.
 async function openView(page: Page, slug: 'recent', name: string): Promise<void> {
   await page.goto(`/explorer/${slug}`);
@@ -131,7 +141,7 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a plan',
   await rowAction(page, 'Roadmap', 'Delete Plan');
   await expect(row(page, 'Roadmap')).toBeHidden();
   await expect(toast(page, 'Moved “\u2068Roadmap\u2069” to the Trash.')).toBeVisible();
-  await showView(page, 'Trash');
+  await showMyWorkTrash(page);
   await expect(page.locator('main').getByText('Roadmap', { exact: true })).toBeVisible();
   // A Trash row has its own Restore button, no row menu.
   await page.locator('main').getByRole('button', { name: 'Restore Roadmap', exact: true }).click();
@@ -143,12 +153,12 @@ test('a guest makes, syncs, renames, opens, files, deletes and restores a plan',
   expectNoPageErrors(pageErrors);
 });
 
-// The Explorer lists what the index holds for the person, not only plans: the Show switch widens it to every app.
+// The Explorer lists what the index holds for the person, not only plans: the header's Which apps switch widens it to every app.
 test('the Explorer offers every app’s items, plans first', async ({ page, pageErrors }) => {
-  // The switch heads a list's pane (My Work here); Home's hero has none.
+  // The switch sits in the page header, beside the account menu (Work Tracker 1571), on a list's page as on Home.
   await page.goto('/explorer');
   await showView(page, 'My Work');
-  const show = page.getByRole('group', { name: 'Show' });
+  const show = page.getByRole('group', { name: 'Which apps' });
   await expect(show.getByRole('button', { name: 'liveplanner' })).toHaveAttribute(
     'aria-pressed',
     'true',

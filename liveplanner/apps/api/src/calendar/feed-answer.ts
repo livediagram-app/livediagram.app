@@ -21,7 +21,7 @@ const FEED_HEADERS = {
   'Referrer-Policy': 'no-referrer',
 };
 
-export type FeedRefusal =
+type FeedRefusal =
   | 'malformed'
   | 'method'
   | 'rate_limited'

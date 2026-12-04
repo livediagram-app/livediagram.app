@@ -88,7 +88,6 @@ apps/editor/components/dialogs/AssignActionDialog.tsx  the Status row when editi
     (`restoreAction`) once its card is out of the Trash, and forgets one whose card is gone.
   - `openOnBoard(actionId?)`, `showOnCanvas(item)` call `arrive`; `placeOf(item)` names the action's tab, memoised on
     a key of action-to-tab and tab names so a canvas edit leaves the Plan context as it was.
-- `usePlanNeeded` takes `actionsBoard !== null` as Plan in play, so a project with a board reads its items on any tab.
 - `useCollabDeepLink.arrive(link)` keeps its own asked link (never writes the captured one), clears `consumed`, and
   bumps a counter in the landing effect's deps; the caller switches tab first.
 

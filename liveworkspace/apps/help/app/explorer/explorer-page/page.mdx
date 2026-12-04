@@ -16,16 +16,16 @@ The Explorer is shared by every liveworkspace app. It lives once, on liveworkspa
 
 ## This App or All Apps
 
-At the top right of most pages, a two-way switch chooses what the lists show:
+At the top right of every page, beside your account menu, a two-way switch chooses what every page shows:
 
 - **<AppName />** shows only <AppName />'s <Noun plural />.
 - **<AllLabel />** shows every item from every app. Each row then carries its app's name, and the lists say "files" rather than "<Noun plural />".
 
-Coming from <AppName />, the Explorer opens on **<AppName />**, and your choice holds as you move from page to page. Opening an item from another app takes you to that app's site to open it.
+Coming from <AppName />, the Explorer opens on **<AppName />**, and your choice holds as you move from page to page. On a narrow screen the switch is one button showing the current choice: tap it to pick the other. Opening an item from another app takes you to that app's site to open it.
 
 ## Making things
 
-**New <Noun capital />** sits in the page header wherever a new <Noun /> has an obvious home: Recent and search results put it in My Work, outside any folder, and on Home it sits inside the search field. On My Work and inside a folder, the button becomes **Create**, offering **New <Noun capital />** and **New Folder** (**New Subfolder** inside a folder); on a team's Library tab the same two sit under a button named **New**. New always makes a <Noun /> here, whichever filter is on; to make something in another app, open the Explorer from that app.
+**New <Noun capital />** sits in the page header wherever a new <Noun /> has an obvious home: Recent and search results put it in My Work, outside any folder, and on Home it sits inside the search field. On My Work and inside a folder, the button becomes **Create**, offering **New <Noun capital />** and **New Folder** (**New Subfolder** inside a folder); on a team's Files tab the same two sit under a button named **New**. New always makes a <Noun /> here, whichever filter is on; to make something in another app, open the Explorer from that app.
 
 <AppNote app="livediagram">
   To bring in a board from Microsoft Whiteboard, Excalidraw or draw.io, make a canvas and choose
@@ -71,7 +71,7 @@ Pages that are not a place an item lives (the Inbox, Shared With Me and the Tras
 </AppNote>
 
 - **My Work** is [your own library](/help/explorer/personal-space/). Beneath it sit the folders you create; opening it lists those folders, then the items you have not filed. Its own menu (its **⋯** button or a right-click) holds **New Folder** and **Use as Default for…**.
-- **Each team** you belong to sits beside it, with its member count, and expands to the team's folders ([Team Spaces](/help/explorer/team-spaces/)).
+- **Each team** you belong to sits beside it and expands to the team's folders ([Team Spaces](/help/explorer/team-spaces/)).
 - **Offline** holds the <Noun plural /> saved only in this browser ([Offline Mode](/help/privacy-and-security/offline-mode/)). It sits after your teams, with how many <Noun plural /> there are, and shows only while this browser keeps at least one <Noun /> or one of its own folders. Its page shows its folders, then its <Noun plural />, newest first, each opening in the editor. **New Folder** on its page, or the **⋯** menu on its row in the sidebar, makes a folder that lives in this browser too, and folders can hold folders, as in My Work. **Move to Folder** on a <Noun />'s menu, or a drag onto a folder, files it. A folder's menu has **Rename**, **New Subfolder**, **Move Folder** and **Delete Folder**; deleting a folder never deletes what is in it, which moves up a level. When you are signed in each <Noun /> has **Sync <Noun capital />** to move it to your account; one in a folder goes to the My Work folder of the same name (or My Work itself when there is none), and its folder stays here, empty, until you delete it. A <Noun />'s menu offers **Take Offline** to do the reverse. On liveworkspace.app, which can't read this browser's storage, Offline is instead a link under More to the app's own Offline page.
 - **Invites** appears while a team invitation waits for you.
 - **New Team**, the **+** at the right of the Spaces heading when you are signed in, makes a team in place ([Teams](/help/collaboration/teams/)). If you are not signed in, a **Sign In to Use Teams** card sits under Spaces instead.
@@ -86,28 +86,43 @@ Pages that are not a place an item lives (the Inbox, Shared With Me and the Tras
 
 ## More
 
-- **Library**, folded until you open it, expands to **Recent** (everything by when you last opened it, [Recent](/help/explorer/recent/)), then **Archived** and, last, the **Trash**.
-- **Archived**, in the Library, holds the <Noun plural /> you have put away ([Archived](#archived)).
-- **Trash**, the Library's last row, holds deleted items for 30 days, ready to restore ([Trash](/help/account-and-data/trash/)). While you drag an item, the Trash row wakes up as a place to drop it. If the Library is folded, rest the drag on its row for half a second and it opens, so you can reach the Trash.
+- **Recent** lists everything by when you last opened it ([Recent](/help/explorer/recent/)).
+- **Archived** holds the <Noun plural /> you have put away ([Archived](#archived)).
+
+Both span every space, so they sit here rather than in any one space.
+
+## A space's tabs
+
+Open **My Work**, a team or **Offline** in the sidebar and its page opens with a row of tabs under its name. Inside
+a space the sidebar shows only its folders: everything else the space keeps is a tab.
+
+- **Files**: the space's <Noun plural /> and folders, where the page opens. The tab counts them.
+- **Assets**: the space's pictures, shapes and recordings, one kind at a time. Pick the kind with the switch at the
+  top of the tab; the next time you open Assets, it shows the kind you picked last. Offline has no Assets.
+- **Trash**: what was deleted from that space, kept for 30 days, ready to restore
+  ([Trash](/help/account-and-data/trash/)). While you drag one of the space's <Noun plural /> or folders, the Trash tab
+  wakes up as a place to drop it.
+- A team's page adds **People**, **Usage** (on Pro) and, for its Admins, **Audit Log**
+  ([Team Spaces](/help/explorer/team-spaces/)).
+
+The kinds under **Assets**:
 
 <AppNote app="livediagram,livedocuments,livedesign,livehuddle,liveknowledge">
-  The Library also holds the **Image Gallery** (every image you have uploaded, with where each is
-  used, [Image Gallery](/help/explorer/image-gallery/)), after Recent.
+  **Images**: in My Work, every image you have uploaded; in a team, the team's pictures, which every member sees and
+  adds to ([Image Gallery](/help/explorer/image-gallery/)).
 </AppNote>
 
-<AppNote app="livediagram">
-  It also holds **Shape Libraries** (the shape libraries you imported from draw.io, ready in the
-  palette's Library, [Shape Libraries](/help/explorer/shape-libraries/)) and **Walkthroughs** (every
-  walkthrough you recorded, to play, share or delete,
-  [Walkthroughs](/help/collaboration/walkthroughs/)).
+<AppNote app="livediagram,livedocuments,livedesign,liveknowledge">
+  **Shapes**: what you or the team saved with Save to Library, by folder. In My Work, the shape libraries you imported
+  from draw.io follow ([Shape Libraries](/help/explorer/shape-libraries/)).
 </AppNote>
 
-<AppNote app="livedesign,livedocuments,liveplanner,liveknowledge">
-  It also holds **Walkthroughs** (the [walkthroughs](/help/collaboration/walkthroughs/) you have
-  recorded).
+<AppNote app="livediagram,livedesign,livedocuments,liveplanner,liveknowledge">
+  **Walkthroughs**: the [walkthroughs](/help/collaboration/walkthroughs/) recorded on the space's items, to play,
+  share or delete your own.
 </AppNote>
 
-Which rows you expand is remembered in this browser. A space (My Work, each team, Offline) opens or folds only when you open or fold it yourself, with its arrow or the **Right** and **Left** keys, and stays as you left it on your next visit; a space you have never opened starts folded. Opening a page never opens or folds a space. While the page you are on sits inside a folded space, that space's row is highlighted, so you can always tell where you are. Inside an open space, opening a folder opens every folder down to it, and the Library opens for Recent, Archived and the Trash (and its other pages). This only ever opens rows, so a folder you fold stays folded until you go to another page.
+Which rows you expand is remembered in this browser. A space (My Work, each team, Offline) opens or folds only when you open or fold it yourself, with its arrow or the **Right** and **Left** keys, and stays as you left it on your next visit; a space you have never opened starts folded, and a space with no folders has no arrow. Opening a page never opens or folds a space. The row of the space whose page you are on stays highlighted on every one of its tabs, and while you are in a folder inside a folded space, so you can always tell where you are. Inside an open space, opening a folder opens every folder down to it. This only ever opens rows, so a folder you fold stays folded until you go to another page.
 
 ## Moving around with the keyboard
 
@@ -115,9 +130,9 @@ The sidebar is a single stop when you press Tab. Then the **arrow keys** move up
 
 ## Searching
 
-The search field at the top of the page narrows the list you are on by the titles of your items and the names of their folders. On a page with no list of its own, such as Home or the Inbox, typing opens a **Search results** page across the whole library. The chips under each list's title, and typed filters like `made-by:ai` or `edited:7d`, narrow it further: [Search and Filter <Noun plural capital />](/help/explorer/filters/) covers them. Search does not look inside an item's content.
+Every way to search opens the same search panel: the search box at the top of the page (on Home, the big one in the banner), **Search** on the bar at the foot of the page, or **Ctrl+K** (**⌘K** on a Mac). Click or tap a search box, or press Enter or start typing once Tab reaches it, and the panel opens with what you typed, ready for more. It finds your items, folders and teams by their names, and <AppName />'s help articles and settings too. Search does not look inside an item's content.
 
-For a quick jump, **Search** on the bar at the foot of the page (or **Ctrl+K**, **⌘K** on a Mac) opens a search panel over your items, folders and teams, and <AppName />'s help articles and settings too.
+Under the results, **All Results for** your words opens a **Search results** page listing every match, and on a list (My Work, a folder, a team, Recent, Shared With Me) **Filter This List by** your words narrows the list you are on. The chips under each list's title, and typed filters like `made-by:ai` or `edited:7d`, narrow it further: [Search and Filter <Noun plural capital />](/help/explorer/filters/) covers them.
 
 ## List, Card and Details
 
@@ -125,7 +140,13 @@ Every list of items (My Work, a folder, a team, Recent and search results) can b
 
 ## An item's menu
 
-Each row and card has a **⋯** button (or right-click it) with what you can do to that item: **Open**, **Rename**, **Duplicate**, **Change Folder**, **Move to Archived**, **Share**, **History**, **Hide from Recent**, **Open Team** for a team's item, **Take Offline**, and **Delete <Noun capital />** to move it to the Trash. What appears depends on your access: someone who reaches an item through a link cannot move, share, archive or delete it (an Editor link still lets them rename it), and its menu offers **Remove from Shared With Me** instead.
+Each row and card has a **⋯** button (or right-click it) with what you can do to that item: **Open**, **Open Containing Folder**, **Rename**, **Duplicate**, **Change Folder**, **Move to Archived**, **Share**, **History**, **Pin to Home**, **Hide from Recent**, **Take Offline**, and **Delete <Noun capital />** to move it to the Trash. What appears depends on your access: someone who reaches an item through a link cannot move, share, archive or delete it (an Editor link still lets them rename it), and its menu offers **Remove from Shared With Me** instead.
+
+### Open Containing Folder
+
+When an item shows up away from its own folder (on Home, in Search results, Recent, Shared With Me or Archived), **Open Containing Folder** takes you to where it lives: its folder in My Work or in its team, the top of the space when it is in no folder, its folder in Offline for one kept only in this browser, or Archived. The list scrolls to the item and rings it for a few seconds so you can spot it. In the Inbox, the same button sits beside **Mark Read** at the top of the message.
+
+You won't see it when you are already in that folder, or for an item someone shared with you through a link: their folders are theirs, so the link never shows where they keep it. Editors, Participants and Viewers all have it for items in their own space or a team they belong to.
 
 The Slack, Microsoft Teams and other addresses a <Noun /> posts to are its **connections**, kept with its automation rules rather than on this menu: open the <Noun />, then **Tools**, then **Automations…**, and its **Connections** tab.
 

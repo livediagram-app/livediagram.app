@@ -71,7 +71,7 @@ export async function writePreferences(
 // The email-notification switches (docs/specs/014-identity/profile-and-email-notifications.md), read
 // on someone else's request before an email goes to the owner. Each is on unless stored `false`.
 // `notifyComments` is shared by every app; `notifyFormResponses` is liveplanner's own.
-export type NotificationPrefs = {
+type NotificationPrefs = {
   notifyComments: boolean;
   notifyFormResponses: boolean;
 };

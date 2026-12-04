@@ -26,7 +26,7 @@ export const MAX_PAGES = 100;
 // A page's format (docs/specs/007-editor/pages-mode.md "Sizes"): its short and long side.
 // A4 is the sheet of a page whose kind is not chosen yet; a logo page is the artboard, a wireframe
 // page its device, a photo page its picture's size.
-export type PageSizeId = 'a4' | 'logo' | 'device' | 'photo' | 'fit';
+export type PageSizeId = 'a4' | 'logo' | 'device' | 'photo' | 'model' | 'fit';
 
 // A logo page's artboard (docs/specs/007-editor/logo-pages.md "A logo page"): the common
 // app-icon master, square.
@@ -50,6 +50,8 @@ export const PAGE_SIZES: Readonly<
       deviceOnly?: true;
       // A photo page's own size: its sides are the page's (`Page.fit`), its picture's shape.
       photoOnly?: true;
+      // A model page's viewport (docs/specs/032-model/model-pages.md "A model page"): always landscape.
+      modelOnly?: true;
       // Fit to Content: its sides are the page's own (`Page.fit`); short and long here
       // are only what a page in it without them is read as (A4).
       fitOnly?: true;
@@ -78,6 +80,13 @@ export const PAGE_SIZES: Readonly<
     landscape: 'Photo',
     photoOnly: true,
   },
+  model: {
+    short: 1000,
+    long: 1600,
+    portrait: '3D Model',
+    landscape: '3D Model',
+    modelOnly: true,
+  },
   fit: {
     short: A4_SHORT_SIDE,
     long: A4_LONG_SIDE,
@@ -95,6 +104,8 @@ export const LOGO_PAGE_SIZE_IDS: readonly PageSizeId[] = ['logo'];
 export const WIREFRAME_PAGE_SIZE_IDS: readonly PageSizeId[] = ['device'];
 // A photo page is its picture's size (docs/specs/031-photo/photo-pages.md "A photo page").
 export const PHOTO_PAGE_SIZE_IDS: readonly PageSizeId[] = ['photo'];
+// A model page is its viewport (docs/specs/032-model/model-pages.md "A model page").
+export const MODEL_PAGE_SIZE_IDS: readonly PageSizeId[] = ['model'];
 // A page not chosen yet is a plain sheet until it is.
 export const UNCHOSEN_PAGE_SIZE_IDS: readonly PageSizeId[] = ['a4'];
 
@@ -136,8 +147,8 @@ export function pageHasOrientation(
 ): boolean {
   if (page.size === 'device')
     return WIREFRAME_DEVICES[page.device ?? DEFAULT_WIREFRAME_DEVICE].turns;
-  const { short, long, fitOnly, photoOnly } = PAGE_SIZES[page.size ?? 'a4'];
-  return short !== long && !fitOnly && !photoOnly;
+  const { short, long, fitOnly, photoOnly, modelOnly } = PAGE_SIZES[page.size ?? 'a4'];
+  return short !== long && !fitOnly && !photoOnly && !modelOnly;
 }
 
 /** The size's name as this page shows it ("A4", "1024 x 1024", a wireframe page's "iPhone"). */

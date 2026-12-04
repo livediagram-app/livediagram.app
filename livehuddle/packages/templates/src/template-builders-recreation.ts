@@ -3,6 +3,11 @@
 // Fridge), sofas and chairs. Built with spacePlan (template-office-parts.ts).
 //
 // Each builder is pure: it takes a centre (cx, cy) and returns a fresh Element[], floors first.
+//
+// Drawn at their final size for the 3D view (virtual-office-template.md "Laid out for the 3D view"), and dressed by the
+// immersive pass (docs/specs/012-collaboration/immersive-templates-more.md "Rooftop Bar", "Cafe"): a fire pit, a Karaoke
+// Mic before a Screen and festoons on the roof; a kitchen, a Chess Table, menus and a pavement terrace at the Cafe; a
+// lamp wherever someone sits.
 
 import type { Element } from '@livehuddle/document';
 import { arrival } from './template-arrival';
@@ -13,34 +18,37 @@ import {
   type OfficePiece,
   type OfficeRoom,
 } from './template-office-parts';
+import { against, standAt, sofaOnRug, BAR_STOOL_Y } from './template-3d-place';
+import { hangSized, postersOn, treeOf } from './template-place-parts';
+import type { TemplateNote } from './template-notes';
 
-// A row of Bar Stools in front of a bar along the back wall, `y` just clear of its front: a stool's sitter faces up
-// the canvas, toward the bar.
+// A row of Bar Stools, their sitters facing up at the counter, models centred on `y`.
 function stools(xs: readonly number[], y: number): OfficePiece[] {
-  return xs.map((x) => ({ kind: 'bar-stool', x, y }));
+  return xs.map((x) => standAt('bar-stool', x, y, 's'));
 }
 
-// A sofa on its rug with a chair turned to it, the rug's top left at (x, y); the chair on the `side` given, close
-// beside the sofa as one seating group, so no gap between them is a squeeze to walk through
-// (docs/specs/007-editor/templates-by-mode.md "Every Space is roomy").
-function lounge(x: number, y: number, side: 'left' | 'right'): OfficePiece[] {
+// A lounge by the front wall: a sofa against it facing up over its rug, a chair beside the rug turned to the sofa
+// (`side` the side of the sofa the chair stands on). `at` is the sofa's middle along the wall.
+function lounge(at: number, room: { w: number; h: number }, side: 'left' | 'right'): OfficePiece[] {
   return [
-    { kind: 'rug', x, y },
-    { kind: 'sofa', x: x + 24, y: y + 20, facing: 'n' },
+    ...sofaOnRug('s', at, room),
     side === 'right'
-      ? { kind: 'chair', x: x + 188, y: y + 20, facing: 'e' }
-      : { kind: 'chair', x: x - 64, y: y + 20, facing: 'w' },
+      ? standAt('chair', at + 170, room.h - 180, 'e')
+      : standAt('chair', at - 170, room.h - 180, 'w'),
   ];
 }
 
 // --- Rooftop Bar -------------------------------------------------------------------
 
-const ROOF_W = 1100;
-const ROOF_H = 620;
+const ROOF = { w: 1375, h: 775 };
+// The fire pit in the middle of the terrace, ringed by three Benches facing it.
+const PIT = { x: ROOF.w / 2, y: 490 };
+// The match-night Screen on the back wall past the fridge, its Karaoke Mic before it.
+const SCREEN_AT = 1080;
 
 export function buildRooftopBar(cx: number, cy: number): Element[] {
-  const width = ROOF_W;
-  const height = SPACE_HEAD + ROOF_H + SPACE_BELOW;
+  const width = ROOF.w;
+  const height = SPACE_HEAD + ROOF.h + SPACE_BELOW;
   const x0 = cx - width / 2;
   const y0 = cy - height / 2;
   const rooms: OfficeRoom[] = [
@@ -48,116 +56,168 @@ export function buildRooftopBar(cx: number, cy: number): Element[] {
       name: 'Rooftop Bar',
       x: 0,
       y: 0,
-      w: ROOF_W,
-      h: ROOF_H,
+      ...ROOF,
       door: 's',
       pieces: [
-        // The bar along the back: two counters end to end, the cabinet and the fridge either side, a tree in each
-        // corner.
-        { kind: 'tree', x: 24, y: 30 },
-        { kind: 'drinks-cabinet', x: 190, y: 40 },
-        { kind: 'bar', x: 310, y: 40 },
-        { kind: 'bar', x: 550, y: 40 },
-        { kind: 'drinks-fridge', x: 820, y: 36 },
-        { kind: 'tree', x: 956, y: 30 },
-        ...stools([330, 390, 450, 510, 570, 630, 690, 750], 170),
-        // Two lounges either side of the doorway, well clear of it.
-        ...lounge(60, 460, 'right'),
-        ...lounge(840, 460, 'left'),
-        // A hammock in each side corner under the trees, off the walk to the bar: walk up and it sways, sit in it
-        // and it is yours (docs/specs/009-elements/piece-moments.md "Hammock").
-        { kind: 'hammock', x: 30, y: 250 },
-        { kind: 'hammock', x: 918, y: 250 },
-        // A planter either side of the way in.
-        { kind: 'outdoor-plant', x: 420, y: 530 },
-        { kind: 'outdoor-plant', x: 610, y: 530 },
+        // Along the back: a palm and a cherry in the corners, the Drinks Cabinet, the long Bar of two counters and
+        // the fridge, then the Small Screen for match nights with Balloons either side.
+        treeOf('palm', 80, 130),
+        against('drinks-cabinet', 'n', 220, ROOF),
+        against('bar', 'n', 440, ROOF),
+        against('bar', 'n', 680, ROOF),
+        against('drinks-fridge', 'n', 880, ROOF),
+        hangSized('screen', 'n', SCREEN_AT, ROOF, 'small'),
+        standAt('balloons', SCREEN_AT - 110, 80),
+        standAt('balloons', SCREEN_AT + 110, 80),
+        treeOf('cherry', ROOF.w - 80, 130),
+        ...stools([350, 410, 470, 530, 590, 650, 710, 770], BAR_STOOL_Y),
+        // The Karaoke Mic before the Screen, whose words it shows (gathering-pieces.md "Karaoke Mic"), the Jukebox
+        // on the side wall beside it.
+        standAt('karaoke-mic', SCREEN_AT, 230),
+        against('jukebox', 'e', 230, ROOF),
+        // The fire pit, a Bench on three sides facing it, the fourth open to the doorway.
+        standAt('campfire', PIT.x, PIT.y),
+        standAt('bench', PIT.x, PIT.y - 110, 'n'),
+        standAt('bench', PIT.x - 150, PIT.y + 30, 'w'),
+        standAt('bench', PIT.x + 150, PIT.y + 30, 'e'),
+        // Two Team Gardens as planters either side of the fire.
+        standAt('garden-bed', 330, 430),
+        standAt('garden-bed', ROOF.w - 330, 430),
+        // Two lounges either side of the doorway, a Floor Lamp at each sofa's outer end.
+        ...lounge(300, ROOF, 'right'),
+        ...lounge(ROOF.w - 300, ROOF, 'left'),
+        standAt('floor-lamp', 190, ROOF.h - 60),
+        standAt('floor-lamp', ROOF.w - 190, ROOF.h - 60),
+        // A Hammock on each side wall, Outdoor Plants by the way in.
+        against('hammock', 'w', 380, ROOF),
+        against('hammock', 'e', 380, ROOF),
+        against('outdoor-plant', 'w', 640, ROOF),
+        against('outdoor-plant', 'e', 640, ROOF),
+        // Festoon Lights strung down the terrace either side, behind the planters (outdoor-lights.md), and a Lantern
+        // either side of the doorway.
+        standAt('festoon-lights', 175, 430, 'e'),
+        standAt('festoon-lights', ROOF.w - 175, 430, 'e'),
+        standAt('lantern', ROOF.w / 2 - 95, ROOF.h - 40),
+        standAt('lantern', ROOF.w / 2 + 95, ROOF.h - 40),
       ],
     },
   ];
   return spacePlan(
     x0,
     y0,
-    width,
     rooms,
-    {
-      text: 'Rooftop Bar',
-      width: 260,
-      sticker: 'emoji-clinking-glasses',
-      subtitle:
-        'Drinks after work: pull up a stool at the bar, sink into a sofa, or swing in a hammock under the trees.',
-    },
-    // In the middle of the terrace, the bar ahead and a sofa either side.
-    arrival({
-      x: cx,
-      y: cy + 36,
-      hint: 'You arrive on the Avatar Pad. A stool or a sofa seats you, and the cabinet or the fridge gets you a drink.',
-    }),
+    // On the terrace between the fire pit and the doorway.
+    arrival({ x: cx, y: y0 + SPACE_HEAD + 650 }),
   );
 }
 
 // --- Cafe --------------------------------------------------------------------------
 
-const CAFE_W = 1000;
-const CAFE_H = 580;
+const CAFE = { w: 1250, h: 725 };
+// The pavement terrace in front (immersive-templates-more.md "Cafe"): its depth below the front wall, the pavement
+// along its kerb, and the path out from the Door to it.
+const TERRACE = 420;
+const PAVE = 112;
+const DOOR_W = 96;
+// The two tables on the right, each lit by a Table Lamp.
+const TABLES = [150, 450] as const;
+const TABLE_X = 920;
+
+// The community board by the tables.
+const CAFE_NOTES: readonly TemplateNote[] = [
+  {
+    title: 'Chess club',
+    text: 'Chess at the board by the window on Thursdays from 5. Beginners welcome, the regulars will teach you.',
+    color: 'yellow',
+  },
+  {
+    title: 'Lost and found',
+    text: 'A blue umbrella and a pair of gloves are behind the counter. Ask at the till.',
+    color: 'blue',
+  },
+  {
+    title: 'Open mic',
+    text: 'Poetry and acoustic sets on the last Friday of the month. Sign up at the counter.',
+    color: 'pink',
+  },
+];
 
 export function buildCafe(cx: number, cy: number): Element[] {
-  const width = CAFE_W;
-  const height = SPACE_HEAD + CAFE_H + SPACE_BELOW;
+  const width = CAFE.w;
+  const height = SPACE_HEAD + CAFE.h + TERRACE + SPACE_BELOW;
   const x0 = cx - width / 2;
   const y0 = cy - height / 2;
+  const mid = CAFE.w / 2;
+  const kerb = CAFE.h + TERRACE - PAVE;
   const rooms: OfficeRoom[] = [
     {
       name: 'Cafe',
       x: 0,
       y: 0,
-      w: CAFE_W,
-      h: CAFE_H,
+      ...CAFE,
       door: 's',
-      // Windows in the front and left walls, onto the street (docs/specs/009-elements/room-builder.md "Window").
       windows: [
-        { side: 's', at: 220 },
-        { side: 's', at: 790 },
-        { side: 'w', at: 300 },
+        { side: 's', at: 275 },
+        { side: 's', at: 990 },
+        { side: 'w', at: 375 },
       ],
       pieces: [
-        // The counter, its stools, and the coffee machine and the fridge behind the end of it.
-        { kind: 'bar', x: 40, y: 40 },
-        ...stools([60, 120, 180, 240], 170),
-        { kind: 'coffee-machine', x: 310, y: 48 },
-        { kind: 'drinks-fridge', x: 400, y: 36 },
-        // Two tables to share on the right, and a table for two (a pair of chairs facing each other).
-        // An aisle between the two tables (docs/specs/007-editor/templates-by-mode.md "Every Space is roomy").
-        { kind: 'meeting-table', x: 640, y: 60 },
-        { kind: 'meeting-table', x: 640, y: 348 },
-        { kind: 'chair', x: 330, y: 300, facing: 'w' },
-        { kind: 'chair', x: 418, y: 300, facing: 'e' },
-        // The sofa nook.
-        { kind: 'rug', x: 60, y: 420 },
-        { kind: 'sofa', x: 84, y: 440, facing: 'n' },
-        // The cafe's dog, beside the nook (docs/specs/009-elements/workday-pieces.md "Pet Bed and its dog").
-        { kind: 'pet-bed', x: 292, y: 482 },
-        { kind: 'plant', x: 920, y: 50 },
-        { kind: 'plant', x: 920, y: 480 },
+        // The counter with its stools, coffee and the fridge along the back wall, then the kitchen: a Kitchen
+        // Counter with a Kettle on it and a Fridge.
+        against('bar', 'n', 160, CAFE),
+        ...stools([70, 130, 190, 250], BAR_STOOL_Y),
+        against('coffee-machine', 'n', 360, CAFE),
+        against('drinks-fridge', 'n', 460, CAFE),
+        against('kitchen-counter', 'n', 585, CAFE),
+        standAt('kettle', 585, 62),
+        against('fridge', 'n', 695, CAFE),
+        // The menu: three small landscape Posters on the back wall over the tables.
+        ...postersOn('n', [860, 980, 1100], CAFE, 'small-landscape'),
+        // Two tables on the right, a Table Lamp on each, a pair of chairs facing each other in the middle.
+        ...TABLES.map((y) => ({ kind: 'meeting-table' as const, x: TABLE_X, y })),
+        ...TABLES.map((y) => standAt('table-lamp', TABLE_X + 116, y + 84)),
+        standAt('chair', 465, 380, 'w'),
+        standAt('chair', 545, 380, 'e'),
+        // The community Notice Board on the side wall between the tables.
+        against('notice-board', 'e', 384, CAFE, { notes: CAFE_NOTES }),
+        // A Chess Table for two by the window.
+        standAt('chess-table', 500, 600),
+        // The sofa nook: a sofa against the front wall over a Striped Rug, a Floor Lamp at its end, a Bookshelf
+        // beside it on the side wall, the dog's bed by it.
+        ...sofaOnRug('s', 220, CAFE, { variant: 'striped' }),
+        standAt('floor-lamp', 100, CAFE.h - 50),
+        against('bookshelf', 'w', 540, CAFE),
+        standAt('pet-bed', 350, 650),
+        // A Coat Rack and an Umbrella Stand beside the door.
+        against('coat-rack', 's', mid + 110, CAFE),
+        against('umbrella-stand', 's', mid + 175, CAFE),
+        against('plant', 'n', 1190, CAFE),
+        against('plant', 's', 1190, CAFE),
       ],
     },
+  ];
+  // The terrace in front: a path from the Door out to the pavement along the kerb, Festoon Lights strung along the
+  // cafe's front behind its seats, a Chess Table on the left, two Benches under a Garden Umbrella on the right, a
+  // Bike Rack and a Street Lamp at the kerb (outdoor-lights.md: a Street Lamp by the road).
+  const below = CAFE.h;
+  const terrace: OfficePiece[] = [
+    { kind: 'garden-path', x: mid - DOOR_W / 2, y: below, w: DOOR_W, h: kerb - below },
+    { kind: 'garden-path', x: 0, y: kerb, w: CAFE.w, h: PAVE },
+    standAt('festoon-lights', 330, below + 60),
+    standAt('festoon-lights', 950, below + 60),
+    standAt('chess-table', 330, below + 175),
+    standAt('bench', 820, below + 190, 'w'),
+    standAt('garden-umbrella', 950, below + 170),
+    standAt('bench', 1080, below + 190, 'e'),
+    standAt('bike-rack', 130, kerb - 50),
+    standAt('street-lamp', mid - 150, kerb - 16),
   ];
   return spacePlan(
     x0,
     y0,
-    width,
     rooms,
-    {
-      text: 'Cafe',
-      width: 200,
-      sticker: 'emoji-coffee',
-      subtitle:
-        'Meet for a coffee: a seat at the counter, a table to share, or the sofa in the corner.',
-    },
-    // In the middle of the cafe, the counter, the coffee machine and the tables round it.
-    arrival({
-      x: cx + 52,
-      y: cy - 100,
-      hint: 'You arrive on the Avatar Pad. The coffee machine makes a coffee, and any seat is yours.',
-    }),
+    // In the middle of the cafe, the counter on one side and the tables on the other.
+    arrival({ x: x0 + 720, y: y0 + SPACE_HEAD + 300 }),
+    terrace,
   );
 }

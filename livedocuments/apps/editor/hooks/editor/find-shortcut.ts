@@ -5,9 +5,9 @@
 // event, so the rule is tested without a page.
 import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 
-export type FindChord = 'find' | 'replace';
+type FindChord = 'find' | 'replace';
 
-export type FindChordContext = {
+type FindChordContext = {
   // A dialog is open (anyModalOpen), a deck presents, or the editor is an embed.
   standsAside: boolean;
 };

@@ -83,3 +83,36 @@ jobs:
       all: ${{ inputs.all }}
     secrets:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+
+  # The one CLI (liveworkspace/docs/specs/023-cli/cli.md "Publishing"), once the Workers it talks to are live: built,
+  # compared with what npm holds, and published as the next version only when it changed. npm trusted publishing
+  # proves this workflow by GitHub's OIDC token, so there is no npm secret; npm trusts this file by name.
+  cli:
+    name: Publish the CLI
+    needs: [resolve, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.resolve.outputs.ref }}
+
+      - name: Set up
+        uses: ./.github/actions/setup
+
+      # Trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10.
+      - name: Set up npm
+        run: npm install -g npm@11.21.3
+
+      # A commit from before the one CLI (a rollback that far) has nothing to publish.
+      - name: Publish if changed
+        run: |
+          if [ ! -f .github/scripts/cli-release.mjs ] || [ ! -d liveworkspace/apps/cli ]; then
+            echo "This commit predates the one CLI: nothing to publish." >> "${GITHUB_STEP_SUMMARY}"
+            exit 0
+          fi
+          node .github/scripts/cli-release.mjs

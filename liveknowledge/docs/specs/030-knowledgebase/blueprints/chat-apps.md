@@ -1,7 +1,7 @@
 # Slack and Teams blueprint
 
 Implements [chat-apps.md](../chat-apps.md) over the platform's `@liveworkspace/chat`
-([liveworkspace/docs/specs/023-chat-apps](../../../../../liveworkspace/docs/specs/023-chat-apps/chat-apps.md)).
+([liveworkspace/docs/specs/024-chat-apps](../../../../../liveworkspace/docs/specs/024-chat-apps/chat-apps.md)).
 
 ## Where it lives
 

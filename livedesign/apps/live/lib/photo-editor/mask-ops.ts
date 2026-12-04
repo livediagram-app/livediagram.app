@@ -15,7 +15,7 @@ import { extentOf } from './layer-ops';
 import type { PhotoSession } from './session';
 import { greyOver, selectionAt } from './selection-mask';
 
-export type AddMaskHow = 'reveal' | 'hide' | 'selection' | 'transparency';
+type AddMaskHow = 'reveal' | 'hide' | 'selection' | 'transparency';
 
 const offsetOf = (l: PhotoLayer) =>
   l.layerKind === 'pixel' ? (l.offset ?? { x: 0, y: 0 }) : { x: 0, y: 0 };

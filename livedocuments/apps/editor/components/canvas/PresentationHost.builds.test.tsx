@@ -145,6 +145,14 @@ describe('PresentationHost builds', () => {
     expect(seen).toEqual(['1:0/0', '0:3/3', '0:2/3', '0:1/3', '0:0/3']);
   });
 
+  it('stays unbuilt on Back from the first slide with no build showing', () => {
+    render(<Harness />);
+    press('Next');
+    press('Back');
+    press('Back');
+    expect(where()).toBe('0:0/3');
+  });
+
   it('arrives unbuilt from a jump', () => {
     render(<Harness />);
     press('Next');

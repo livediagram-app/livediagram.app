@@ -70,7 +70,7 @@ export type ItemCaller = {
 
 // The reads a Community post's link may make pass this (routes/context.ts COMMUNITY_CONTENT); every other door,
 // and every write, stays closed to it.
-export type ItemCallerOptions = { community?: boolean };
+type ItemCallerOptions = { community?: boolean };
 
 const GATES = { read: gateRead, participate: gateParticipate, edit: gateEdit } as const;
 
@@ -214,7 +214,7 @@ export async function isItemEditor(ctx: PlanRouteContext, caller: ItemCaller): P
 // The pause before a write's next attempt after a racing write took its key or rev: short and jittered, growing with
 // the attempt, so a burst of writes spreads out rather than colliding again on every round (docs/specs/026-plan/
 // items.md "Changing items").
-export const ITEM_RETRY_PAUSE_MS = 15;
+const ITEM_RETRY_PAUSE_MS = 15;
 export const itemRetryPause = (attempt: number): Promise<void> =>
   new Promise((r) => setTimeout(r, ITEM_RETRY_PAUSE_MS * attempt * Math.random()));
 

@@ -7,13 +7,15 @@ import { roomFloorOf, roomFloorSvg } from './room-floors';
 import { doorArt, doorPoseTransform, type DoorArtPart } from './door-art';
 import { corridorPaths } from './piece-variants';
 import { GLASS_WALL, glassRoomArt } from './glass-walls';
-import { WINDOW_LIGHT, windowArt } from './window-art';
+import { wallEdgeOf } from './room-wall-look';
+import { SEE_THROUGH_OPACITY, WINDOW_LIGHT, windowArt, windowPaneLook } from './window-art';
 import type { CanvasSurface } from './colors';
 import { FURNITURE_PANEL_STROKE, FURNITURE_RAIL_OPACITY, FURNITURE_RAIL_STROKE } from './seating';
 import { ROOM_TONES, ROOM_WALL, WALL_EDGE } from './office';
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
 import type { Face } from './svg-render-face-kit';
 import type { BackWallDoor } from './back-wall-doors';
+import { isGlassWall, wallLineArt } from './wall-line';
 
 // A glass pane's wash of the stroke.
 const GLASS_OPACITY = 0.16;
@@ -30,7 +32,7 @@ function geometry(p: DoorArtPart): string {
 }
 
 /** A door part's paint as SVG attributes, `floor` and `line` already escaped. */
-export function doorPaintAttrs(p: DoorArtPart, floor: string, line: string): string {
+function doorPaintAttrs(p: DoorArtPart, floor: string, line: string): string {
   switch (p.paint) {
     case 'floor':
       return `fill="${floor}"`;
@@ -56,20 +58,16 @@ export function doorPaintAttrs(p: DoorArtPart, floor: string, line: string): str
 }
 
 /**
- * A Door as the canvas draws it, in the pose it is in. On a room's back wall (back-wall-doors.ts) the room draws the
- * doorway, so the Door draws only its open leaf and swing, and nothing while shut.
+ * A Door as the canvas draws it, the plan's open pose (room-builder.md "Opening on their own"). On a room's back wall
+ * (back-wall-doors.ts) the room draws the doorway, so the Door draws only its leaf and swing.
  */
 export function doorSvg(el: Face, floor: string, stroke: string, onBackWall = false): string {
-  const closed = el.doorClosed === true;
   const f = xmlEscape(floor);
   const l = xmlEscape(stroke);
   const body = doorArt(el.width, el.height, el.variant)
-    .filter((p) => !(closed && p.openOnly))
-    .filter((p) => !onBackWall || (!closed && p.paint !== 'floor' && p.paint !== 'jamb'))
+    .filter((p) => !onBackWall || (p.paint !== 'floor' && p.paint !== 'jamb'))
     .map((p) => {
-      const pose = p.motion
-        ? doorPoseTransform(closed ? p.motion.shut : p.motion.open, p.motion.origin)
-        : '';
+      const pose = p.motion ? doorPoseTransform(p.motion.open, p.motion.origin) : '';
       const at = pose ? ` transform="${pose}"` : '';
       return `${geometry(p)}${at} ${doorPaintAttrs(p, f, l)}/>`;
     })
@@ -101,6 +99,8 @@ export function windowSvg(
   const l = xmlEscape(stroke);
   const light = WINDOW_LIGHT[surface === 'dark' ? 'dark' : 'light'];
   const id = `window-light-${xmlEscape(el.id)}`;
+  // Its View (room-builder.md "Its View"): today's glass on Auto, a scene's sky and land, or clearer glass.
+  const look = windowPaneLook(art.pane, el.windowView);
   const rect = (b: { x: number; y: number; w: number; h: number }, attrs: string) =>
     `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" ${attrs}/>`;
   // Turned onto its wall by the caller, as every element's rotation is.
@@ -113,8 +113,14 @@ export function windowSvg(
     rect(art.frame, `fill="${f}" stroke="${l}" stroke-width="${FURNITURE_PANEL_STROKE}"`) +
     rect(
       art.pane,
-      `fill="${l}" fill-opacity="${GLASS_OPACITY}" stroke="${l}" stroke-width="${FURNITURE_RAIL_STROKE}"`,
+      `fill="${l}" fill-opacity="${look.kind === 'clear' ? SEE_THROUGH_OPACITY : GLASS_OPACITY}" stroke="${l}" stroke-width="${FURNITURE_RAIL_STROKE}"`,
     ) +
+    (look.kind === 'scene'
+      ? rect(look.sky, `fill="${look.sky.fill}"`) + rect(look.land, `fill="${look.land.fill}"`)
+      : '') +
+    (look.kind === 'clear'
+      ? `<path d="${look.glint}" stroke="#ffffff" stroke-opacity="0.8" stroke-width="${FURNITURE_RAIL_STROKE}" stroke-linecap="round"/>`
+      : '') +
     `<path d="${art.mullion}" stroke="${l}" stroke-width="${FURNITURE_RAIL_STROKE}"/>` +
     rect(art.sill, `fill="${f}" stroke="${l}" stroke-width="${FURNITURE_RAIL_STROKE}"`) +
     `</g>`
@@ -141,19 +147,11 @@ export function glassRoomSvg(
         `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}" rx="2" fill="${l}" fill-opacity="${GLASS_WALL.face}" stroke="${l}" stroke-opacity="${GLASS_WALL.pane}" stroke-width="1"/>`,
     )
     .join('');
-  // A shut Door's leaf in the face, a little more frosted than the pane.
-  const doors = art.doors
-    .map(
-      (b) =>
-        `<rect x="${r2(b.x)}" y="${r2(b.y)}" width="${r2(b.w)}" height="${r2(b.h)}" rx="1.5" fill="${l}" fill-opacity="${GLASS_WALL.face * 2}" stroke="${l}" stroke-opacity="${GLASS_WALL.pane}" stroke-width="${FURNITURE_PANEL_STROKE}"/>`,
-    )
-    .join('');
   return (
     `<g transform="translate(${r2(el.x)} ${r2(el.y)})">` +
     `<path d="${art.floor}" fill="${f}"/>` +
     roomFloorSvg(el.id, roomFloorOf(el), art.floor) +
     faces +
-    doors +
     (art.glints
       ? `<path d="${art.glints}" fill="none" stroke="#ffffff" stroke-opacity="${glint}" stroke-width="2" stroke-linecap="round"/>`
       : '') +
@@ -166,10 +164,30 @@ export function glassRoomSvg(
   );
 }
 
+/**
+ * A drawn Wall (room-builder.md "Wall"): its run of plaster, or a glass Wall's faint band, pane line and mullions, as the
+ * canvas's WallLineView draws it.
+ */
+export function wallLineSvg(el: Face, stroke: string): string {
+  const { line, mullions } = wallLineArt(el);
+  if (!line) return '';
+  const l = xmlEscape(stroke);
+  const body = isGlassWall(el)
+    ? `<path d="${line}" fill="none" stroke="${l}" stroke-opacity="${GLASS_WALL.band}" stroke-width="${ROOM_WALL + 2 * FURNITURE_PANEL_STROKE}"/>` +
+      `<path d="${line}" fill="none" stroke="${l}" stroke-opacity="${GLASS_WALL.pane}" stroke-width="1"/>` +
+      (mullions
+        ? `<path d="${mullions}" fill="none" stroke="${l}" stroke-opacity="${GLASS_WALL.mullion}" stroke-width="${GLASS_WALL.mullionWidth}"/>`
+        : '')
+    : plasterWallsSvg(line);
+  return `<g transform="translate(${r2(el.x)} ${r2(el.y)})">${body}</g>`;
+}
+
 /** A run of plaster wall, as the canvas draws a Corridor's and a drawn room's (furniture-art-style.md "Rooms"). */
-export function plasterWallsSvg(d: string): string {
+export function plasterWallsSvg(d: string, paint: string = ROOM_TONES.wallFace): string {
+  // A painted room's edge lines take its paint (office.md "Wall paint and wallpaper"); the plaster keeps its own edge.
+  const edge = xmlEscape(wallEdgeOf(paint));
   return (
-    `<path d="${d}" fill="none" stroke="${ROOM_TONES.wallEdge}" stroke-width="${ROOM_WALL + WALL_EDGE}" stroke-linejoin="miter"/>` +
+    `<path d="${d}" fill="none" stroke="${edge}" stroke-width="${ROOM_WALL + WALL_EDGE}" stroke-linejoin="miter"/>` +
     `<path d="${d}" fill="none" stroke="${ROOM_TONES.wallTop}" stroke-width="${ROOM_WALL}" stroke-linejoin="miter"/>`
   );
 }

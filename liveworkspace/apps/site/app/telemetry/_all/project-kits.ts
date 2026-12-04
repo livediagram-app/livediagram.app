@@ -12,11 +12,11 @@ import {
   type TelemetryWindowKey,
 } from '@liveworkspace/telemetry';
 
-export const KIT_CATEGORY = 'Kit';
+const KIT_CATEGORY = 'Kit';
 
-export type KitStepFigures = Record<KitTelemetryAction, { now: number; before: number }>;
+type KitStepFigures = Record<KitTelemetryAction, { now: number; before: number }>;
 
-export type KitFigures = {
+type KitFigures = {
   steps: KitStepFigures;
   // Each step's count a day, oldest first, every kit added up.
   daily: Record<KitTelemetryAction, number[]>;

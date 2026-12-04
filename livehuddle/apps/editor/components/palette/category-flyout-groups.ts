@@ -71,8 +71,6 @@ export function flyoutTagline(categoryId: string, fallback: string): string {
 // A category shows its groups only when every one is named; otherwise it is one block, so a layout whose dividers
 // fall elsewhere (Workshop's Write) never shows half its groups headed and half bare.
 const GROUP_NAMES: Readonly<Record<string, string>> = {
-  'tools:text': 'Text',
-  'tools:sticky': 'Notes',
   // Logo's Draw (palette-layouts PAGES_LOGO): the Pen first, then each person's markers as a group.
   'logo:pen': 'Pens',
   'draw:marker-main': 'Markers',
@@ -85,17 +83,12 @@ const GROUP_NAMES: Readonly<Record<string, string>> = {
   'tools:avatar': 'People',
   'data:pie': 'Charts',
   'data:progress-bar': 'Meters',
-  // Rooms, Play and Garden (docs/specs/010-palette/palette-top-level-categories.md "Groups in a flyout"):
+  // Rooms, Office, Home and Garden (docs/specs/010-palette/palette-top-level-categories.md "Groups in a flyout"):
   // named where their groups are listed, in space-category-groups.ts.
   ...SPACE_GROUP_NAMES,
-  // Perks (docs/specs/009-elements/office-amenities.md "Where they live"): the office kit, the kitchen, the restroom,
-  // split by its tiles' dividers.
-  'tools:plant': 'Office',
-  'tools:water-cooler': 'Kitchen',
-  'tools:restroom': 'Restroom',
 };
 
-export type FlyoutGroup = { id: string; title: string | null; tiles: PaletteTileDef[] };
+type FlyoutGroup = { id: string; title: string | null; tiles: PaletteTileDef[] };
 
 /** The category's tiles split into its named groups, in order; one untitled group when they are not all named. */
 export function flyoutGroups(categoryId: string, tiles: readonly PaletteTileDef[]): FlyoutGroup[] {

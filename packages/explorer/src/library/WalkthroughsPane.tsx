@@ -6,7 +6,7 @@
 // and closes back to the preview; under it, the title, the item it was recorded on (opening it), when and how big, and
 // Delete, which asks first since it can't be undone. One plays at a time.
 import { walkthroughHeroArt } from '@liveworkspace/ui/dialog-hero-art/walkthrough';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Item } from '@liveworkspace/index-client';
 import {
   Button,
@@ -18,6 +18,7 @@ import {
   Portal,
   PublicLinkPopover,
   Spinner,
+  Tooltip,
   VideoDialog,
 } from '@liveworkspace/ui';
 import { workspaceOriginFor } from '@liveworkspace/sites';
@@ -27,9 +28,12 @@ import { HelpButton } from '../explorer/HomeHero';
 import { lucide } from '../ui/icons';
 import { WalkthroughIcon } from '../ui/library-icons';
 import { SIDEBAR_LABELS } from '../views';
-import { useLibraryHost } from './context';
+import { useSpacePage } from './space-page';
+import { AssetSwitch } from './AssetSwitch';
+import { TeamNotFound } from '../explorer/TeamPane';
 import { LibraryUsage } from './LibraryUsage';
 import type { WalkthroughEntry, WalkthroughsHost } from './types';
+import { useChanged } from '../ui/useChanged';
 
 // The index's lookup takes this many ids a call.
 const LOOKUP_BATCH = 100;
@@ -80,19 +84,22 @@ export function sizeOf(bytes: number): string {
 type Load =
   { state: 'loading' } | { state: 'failed' } | { state: 'ready'; entries: WalkthroughEntry[] };
 
-/** The Explorer page's Walkthroughs view: its header, then the cards. */
-export function WalkthroughsView() {
+/** The Explorer page's Walkthroughs, under a space's Assets tab (one-explorer.md "A space's tabs"): the Assets switch,
+ *  then the cards of the walkthroughs on the space's items. */
+export function WalkthroughsView({ team = null }: { team?: string | null }) {
   const { kind } = useExplorer();
-  const { walkthroughs } = useLibraryHost();
+  const page = useSpacePage(team);
+  if (!page.member) return <TeamNotFound />;
+  const { walkthroughs } = page.hosts;
   return (
-    <div data-explorer-view="walkthroughs">
+    <div data-explorer-view="walkthroughs" data-space={team ?? 'personal'}>
       <PaneHeader
-        title={SIDEBAR_LABELS.walkthroughs}
-        showFilter={false}
+        leading={<AssetSwitch kind="walkthroughs" team={team} />}
+
         actions={walkthroughs?.helpHref ? <HelpButton href={walkthroughs.helpHref} /> : null}
       />
       {walkthroughs ? (
-        <WalkthroughsContent host={walkthroughs} />
+        <WalkthroughsContent key={team ?? 'personal'} host={walkthroughs} />
       ) : (
         <EmptyState
           icon={<WalkthroughIcon size={28} />}
@@ -302,27 +309,24 @@ function WalkthroughCard({
 }) {
   const { itemHref, Link } = useExplorer();
   const [url, setUrl] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Played again (or another walkthrough): a fresh try. Reading while it plays with no media yet and no failure.
+  if (useChanged(playing, host, entry) && failed && playing && !url) setFailed(false);
+  const loading = playing && !url && !failed;
   const [confirmAt, setConfirmAt] = useState<HTMLElement | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const shareRef = useRef<HTMLButtonElement>(null);
+  const [shareButton, setShareButton] = useState<HTMLButtonElement | null>(null);
   const [sharing, setSharing] = useState(false);
 
   // The media is read once, when first played, and its object URL let go when the card goes.
   useEffect(() => {
     if (!playing || url) return;
     const ac = new AbortController();
-    setLoading(true);
-    setFailed(false);
     host
       .media(entry, ac.signal)
       .then((blob) => setUrl(URL.createObjectURL(blob)))
       .catch(() => {
         if (!ac.signal.aborted) setFailed(true);
-      })
-      .finally(() => {
-        if (!ac.signal.aborted) setLoading(false);
       });
     return () => ac.abort();
   }, [playing, url, host, entry]);
@@ -345,7 +349,6 @@ function WalkthroughCard({
   return (
     <li
       data-walkthrough-card={entry.id}
-      title={compact ? `${entry.title} · ${when}` : undefined}
       className={`group flex flex-col overflow-hidden ${compact ? 'rounded-xl' : 'rounded-2xl'} border border-slate-200 bg-white shadow-[0_1px_2px_rgb(15_23_42/0.04)] transition-[box-shadow,transform,opacity] duration-short hover:-translate-y-0.5 hover:shadow-md motion-reduce:transition-none motion-reduce:hover:translate-y-0 dark:border-slate-700 dark:bg-slate-900 ${
         deleting ? 'pointer-events-none opacity-50' : ''
       }`}
@@ -428,14 +431,17 @@ function WalkthroughCard({
       </div>
       <div className={`flex items-start ${compact ? 'gap-0.5 p-1.5 pr-0.5' : 'gap-2 p-3'}`}>
         <div className="flex min-w-0 flex-1 flex-col gap-1">
-          <p
-            className={`truncate font-semibold text-slate-900 dark:text-slate-50 ${
-              compact ? 'text-[11px] leading-5' : 'text-sm'
-            }`}
-            title={entry.title}
-          >
-            {entry.title}
-          </p>
+          <Tooltip label={compact ? `${entry.title} · ${when}` : entry.title}>
+            <p
+              className={`truncate font-semibold text-slate-900 dark:text-slate-50 ${
+                compact ? 'text-[11px] leading-5' : 'text-sm'
+              }`}
+            >
+              {entry.title}
+              {/* A compact card has no line for its date: said here, and in the tooltip. */}
+              {compact ? <span className="sr-only">{` · ${when}`}</span> : null}
+            </p>
+          </Tooltip>
           {compact ? null : item ? (
             <Link
               href={itemHref(item)}
@@ -455,17 +461,21 @@ function WalkthroughCard({
             </p>
           )}
         </div>
-        <button
-          type="button"
-          title="Delete"
-          aria-label={`Delete ${entry.title}`}
-          onClick={(e) => setConfirmAt(e.currentTarget)}
-          className={`relative flex ${
-            compact ? 'touch-target size-5 rounded-md' : 'size-8 rounded-lg'
-          } shrink-0 cursor-pointer items-center justify-center text-slate-400 transition-colors duration-micro hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-300`}
-        >
-          {deleting ? <Spinner /> : <BinGlyph size={compact ? 12 : 15} />}
-        </button>
+        {/* On a space's page, another person's recording has no Delete (walkthroughs.md). */}
+        {entry.canDelete === false ? null : (
+          <Tooltip label={'Delete'}>
+            <button
+              type="button"
+              aria-label={`Delete ${entry.title}`}
+              onClick={(e) => setConfirmAt(e.currentTarget)}
+              className={`relative flex ${
+                compact ? 'touch-target size-5 rounded-md' : 'size-8 rounded-lg'
+              } shrink-0 cursor-pointer items-center justify-center text-slate-400 transition-colors duration-micro hover:bg-rose-50 hover:text-rose-600 dark:hover:bg-rose-500/15 dark:hover:text-rose-300`}
+            >
+              {deleting ? <Spinner /> : <BinGlyph size={compact ? 12 : 15} />}
+            </button>
+          </Tooltip>
+        )}
       </div>
       {confirmAt ? (
         <ConfirmPopover
@@ -487,7 +497,7 @@ function WalkthroughCard({
             actions={
               entry.screen && host.share ? (
                 <Button
-                  ref={shareRef}
+                  ref={setShareButton}
                   variant={entry.shareCode ? 'secondary' : 'primary'}
                   size="sm"
                   onClick={() => setSharing(true)}
@@ -502,7 +512,7 @@ function WalkthroughCard({
           />
           <PublicLinkPopover
             open={sharing}
-            anchor={shareRef.current}
+            anchor={shareButton}
             url={entry.shareCode ? walkthroughShareUrl(entry.shareCode) : null}
             title="Share Walkthrough"
             description="Anyone with the link can watch this video, without signing in. They see its name and who made it, never the canvas."

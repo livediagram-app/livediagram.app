@@ -14,9 +14,10 @@ the table.
 
 ## What it is
 
-A web app where a team meets in a shared Space, in real time. Everyone has a
-little pixel character, walks to the room they want to meet in, and sees who
-is around. A Space is also a board: sticky notes on the walls, and a Timer or a
+A web app where a team meets in a shared Space, in real time. The Space is
+real 3D, drawn in the browser with WebGL: walls stand up, rooms are lit by the
+time of day, and everyone is a character of their own who walks to the room
+they want to meet in and sees who is around. A Space is also a board: sticky notes on the walls, and a Timer or a
 Stopwatch in the room keeps a meeting moving. It never sits behind a
 sign-in wall: open a link and you are in.
 
@@ -33,22 +34,32 @@ The unit of value is the group in the room.
 
 ## What it does
 
-- Spaces: 31 templates (Blank Space, offices such as the Virtual Office, Team
-  Pod, Interview Suite and Client Lounge, events such as the All-Hands Hall,
-  Classroom and Hackathon Hall, the Campus templates (Company Campus, Startup HQ,
-  School Quad, Co-working Tower), the Venues (Conference Venue, Hotel and
-  Suites, Music Hall, Festival Field), the Games Rooms (Arcade Lounge, Games Night Den, Sports
+- Spaces: 42 templates (Blank Space, offices such as the Virtual Office, Team
+  Pod, Sprint Studio, Onboarding Centre, Interview Suite and Client Lounge,
+  events such as the All-Hands Hall, Networking Mixer, Career Fair, Classroom
+  and Hackathon Hall, the Celebration Hall, the Campus templates (Company
+  Campus, Startup HQ, School Quad, Co-working Tower, Riverside Town), the
+  Mountain Lodge, the Venues (Conference Venue, Hotel and
+  Suites, Music Hall, Festival Field, Hospital), the Games Rooms (Arcade Lounge, Games Night Den, Sports
   Bar), the Homes (Family House, City Townhouse, Country Cottage), Expo Hall,
   Beach Offsite, bars, gardens and more), many with several floors, and
   pieces to build more: rooms with real doors, walls, desks,
   chairs, sofas, meeting tables, rugs, plants, bookshelves, a water cooler, a
   coffee machine, portals between rooms and tabs, fences and Avatar Pads.
-- Avatar mode: a pixel character per person with outfits, a status worn on the
+- Avatar mode: a 3D character per person with outfits, hairstyles, hair colours, builds and skin tones, a status worn on the
   character (eleven, from Available and Focusing's headphones to Out to Lunch's
   sandwich and Angry's steaming ears), speech bubbles, five moves (jumping jacks,
   wave, spin, cheer, dance) and Follow to go wherever a teammate goes.
+- Calls by walking up: proximity audio, so you hear the people near your
+  character and the voice fades as they walk away. Your microphone starts
+  muted. Turn on a camera or share a screen and it shows as a bubble above
+  your character to the people in earshot, who can maximise it. A meeting
+  room's walls keep its call private, and whoever stands on a stage is heard
+  by everyone on its tab. Guests on a Participant link talk too
+  ([Proximity audio](../../docs/specs/012-collaboration/proximity-audio.md),
+  [Video and screen share bubbles](../../docs/specs/012-collaboration/video-and-screen-bubbles.md)).
 - Light meeting tools: the Timer and Stopwatch pieces in the palette's Meeting
-  category, the facilitator baton, Bring Focus and Follow, and five bursts
+  category, the facilitator baton and Follow, and five bursts
   round your own character (Confetti, Sparkles, Hearts, Applause, Fireworks).
 - Light content on the walls: sticky notes, text and stickers.
 - Real-time presence: live cursors, characters, selection rings and presence on
@@ -89,10 +100,6 @@ the Next.js frontends.
 
 ## Do not claim
 
-- **Voice or video.** Proximity audio and calls are built but off in
-  production ([Proximity audio](../../docs/specs/012-collaboration/proximity-audio.md)).
-  Never say people can talk by voice or video in livehuddle today; say they
-  can't yet and to run their usual call alongside.
 - Workshops, retros, polls, Q&A, quizzes, estimates, agendas, decks,
   presenting, diagrams, shapes and arrows, pens and highlighters, embeds, or
   Mermaid, Markdown and draw.io imports. All of these left livehuddle with the

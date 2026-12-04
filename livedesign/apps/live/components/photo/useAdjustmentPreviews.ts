@@ -19,13 +19,13 @@ import { previewRaster } from '@/lib/photo-editor/preview';
 import { HISTOGRAM_DELAY_MS } from './usePhotoHistogram';
 
 // A tile picture's longer side, px (two tile widths, for sharp screens).
-export const ADJUST_TILE_PX = 160;
+const ADJUST_TILE_PX = 160;
 
 /** Each adjustment's picture of the photo; `base` is the photo itself, unadjusted. */
 export type AdjustPreviews = Partial<Record<AdjustmentId | 'base', string>>;
 
 /** The small photo through each adjustment, as data URLs (no 2D canvas: none). */
-export function adjustPreviewUrls(small: Raster, ids: readonly AdjustmentId[]): AdjustPreviews {
+function adjustPreviewUrls(small: Raster, ids: readonly AdjustmentId[]): AdjustPreviews {
   const canvas = typeof document === 'undefined' ? null : document.createElement('canvas');
   const g = canvas?.getContext('2d');
   if (!canvas || !g) return {};

@@ -222,6 +222,20 @@ describe('a tile’s side panel', () => {
     expect(side()).toBeNull();
   });
 
+  // QA 2026-11-29: a panel left open as the flyout closed was shut by the next press on its tile.
+  it('opens again at the first press after the flyout closed and reopened', () => {
+    show();
+    open('Build');
+    fireEvent.click(tileIn(flyout(), 'Card'));
+    expect(side()).not.toBeNull();
+    fireEvent.keyDown(tileIn(flyout(), 'Card'), { key: 'Escape' });
+    expect(side()).toBeNull();
+    open('Build');
+    expect(side()).toBeNull();
+    fireEvent.click(tileIn(flyout(), 'Card'));
+    expect(side()).not.toBeNull();
+  });
+
   it('places a preset at a press and describes it in its own footer', () => {
     const { actions } = show();
     open('Build');
@@ -331,6 +345,41 @@ describe('a tile’s side panel', () => {
     // It closes on the drop, with the flyout.
     fireEvent.dragEnd(side()!);
     expect(side()).toBeNull();
+  });
+
+  // A piece that turns is carried by the pointer: its tile cancels the browser's drag, so no dragend follows the
+  // dragstart the flyout hears, and the flyout stayed faded over the canvas (livehuddle, 2026-11-29).
+  it('closes on the release of a carried tile, which has no dragend', () => {
+    show();
+    open('Build');
+    fireEvent.click(tileIn(flyout(), 'Card'));
+    fireEvent.dragStart(side()!);
+    expect(side()!.className).toContain('opacity-30');
+    fireEvent.pointerUp(window);
+    expect(side()).toBeNull();
+  });
+
+  it('waits for the dragend of a browser drag, which cancels the press', () => {
+    show();
+    open('Build');
+    fireEvent.click(tileIn(flyout(), 'Card'));
+    fireEvent.dragStart(side()!);
+    fireEvent.pointerCancel(window);
+    fireEvent.pointerUp(window);
+    expect(side()!.className).toContain('opacity-30');
+    fireEvent.dragEnd(side()!);
+    expect(side()).toBeNull();
+  });
+
+  it('leaves a reopened flyout alone at a release after its drag ended', () => {
+    show();
+    open('Build');
+    fireEvent.click(tileIn(flyout(), 'Card'));
+    fireEvent.dragStart(side()!);
+    fireEvent.dragEnd(side()!);
+    open('Build');
+    fireEvent.pointerUp(window);
+    expect(flyout()).not.toBeNull();
   });
 });
 

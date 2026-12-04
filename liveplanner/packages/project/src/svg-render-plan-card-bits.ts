@@ -70,8 +70,8 @@ export const ROW_H = 20;
 export const BIT_GAP = 6;
 export const TITLE_PX = 13;
 export const TITLE_LINE = 17;
-export const BIT_PX = 11;
-export const CHAR_EM = 0.56;
+const BIT_PX = 11;
+const CHAR_EM = 0.56;
 
 export type Bit =
   | { kind: 'text'; text: string; color: string; weight?: number; pill?: boolean; dot?: string }
@@ -303,7 +303,7 @@ function calculatedOf(
 }
 // `s` cut to the characters `room` holds at a bit's size, ending in an ellipsis when cut; nothing when not even two
 // fit (the shared wrapLines keeps at least eight, which a narrow pill cannot hold).
-export function fitChars(s: string, room: number): string {
+function fitChars(s: string, room: number): string {
   const fits = Math.floor((room + 1) / (BIT_PX * CHAR_EM));
   if (s.length <= fits) return s;
   return fits < 2 ? '' : `${s.slice(0, fits - 1).trimEnd()}…`;

@@ -87,7 +87,7 @@ const receivedPlugin = () =>
 const pasteProps = articleTablePasteProps(articlePasteProps);
 
 // What the writing's view is made from (ArticleEditor's refs, setters and handlers, as of its first render).
-export type MountContext = {
+type MountContext = {
   host: MutableRefObject<HTMLDivElement | null>;
   viewRef: MutableRefObject<EditorView | null>;
   latest: MutableRefObject<ArticleEditorProps>;

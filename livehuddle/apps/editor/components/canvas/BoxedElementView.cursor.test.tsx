@@ -19,7 +19,6 @@ function wrapperFor(props: {
       element={element}
       isSelected={false}
       isEditing={false}
-      isPaintMode={false}
       showHandles={false}
       showAnchors={false}
       onBeginDrag={vi.fn()}
@@ -52,9 +51,13 @@ describe('the move cursor', () => {
     expect(cls).toContain('cursor-default');
   });
 
-  // not-in-livehuddle.md "Element and Tab Locking": what was saved locked behaves as unlocked.
-  it('is the move cursor on an element saved locked', () => {
-    expect(wrapperFor({ readOnly: false, locked: true }).className).toContain('cursor-move');
+  // docs/specs/002-project-scope/not-in-livehuddle.md "Element locking, again": a `locked` that slipped past the load
+  // migration changes nothing; the element drags as any other, with no lock mark and nothing passing through it.
+  it('reads a stray `locked` as unlocked', () => {
+    const wrapper = wrapperFor({ readOnly: false, locked: true });
+    expect(wrapper.className).toContain('cursor-move');
+    expect(wrapper.hasAttribute('data-element-locked')).toBe(false);
+    expect(wrapper.querySelector('[data-locked-mark]')).toBeNull();
   });
 });
 

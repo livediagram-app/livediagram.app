@@ -4,6 +4,7 @@ import { act, renderHook } from '@testing-library/react';
 import { LONG_PRESS_MS } from '@liveworkspace/workbench/hooks/ui/useLongPress';
 import type { MouseEvent as ReactMouseEvent, PointerEvent as ReactPointerEvent } from 'react';
 import { momentPlaying, resetPieceMoments } from '@/lib/piece-moments';
+import { setReal3DPicker } from '@/lib/real-3d/real-3d-pick';
 import { useCanvasSurfaceGestures } from './useCanvasSurfaceGestures';
 
 // Only the context-menu routing is under test; every other dependency is an
@@ -230,12 +231,10 @@ describe('Avatar mode presses', () => {
     peerAvatars: unknown[] = [],
     {
       elements,
-      onToggleDoor,
       onReadElement,
       feet = { x: 0, y: 0 },
     }: {
       elements?: unknown[];
-      onToggleDoor?: (id: string) => boolean;
       feet?: { x: number; y: number };
       onReadElement?: (id: string) => void;
     } = {},
@@ -272,7 +271,6 @@ describe('Avatar mode presses', () => {
         readPeerAvatars: () => peerAvatars,
         onPushPeer,
         elements,
-        onToggleDoor,
         onReadElement,
         isoCamera: {},
         beginPendingDrawGesture: () => false,
@@ -304,7 +302,7 @@ describe('Avatar mode presses', () => {
     return face;
   };
 
-  it.each(['directory', 'elevator', 'stairs', 'notice-board', 'world-clock', 'portal'])(
+  it.each(['directory', 'elevator', 'stairs', 'notice-board', 'portal'])(
     'opens a %s in place: no walk, and the press kept from the element',
     (kind) => {
       for (const pointer of ['mouse', 'touch']) {
@@ -345,42 +343,16 @@ describe('Avatar mode presses', () => {
   // A door centred on the press point (120, 240), across a horizontal wall.
   const door = { id: 'door', type: 'shape', shape: 'door', x: 72, y: 228, width: 96, height: 24 };
 
-  it('swings a door the character stands beside, and does not walk', () => {
-    const onToggleDoor = vi.fn(() => true);
-    const { press, walkTo } = avatarSetup([], {
-      elements: [door],
-      onToggleDoor,
-      feet: { x: 120, y: 270 },
-    });
-    press('mouse');
-    expect(onToggleDoor).toHaveBeenCalledWith('door');
-    expect(walkTo).not.toHaveBeenCalled();
-  });
-
-  it('walks to the near side of a far door, swinging nothing', () => {
-    const onToggleDoor = vi.fn(() => true);
-    const { press, walkTo } = avatarSetup([], {
-      elements: [door],
-      onToggleDoor,
-      feet: { x: 120, y: 700 },
-    });
-    press('mouse');
-    expect(onToggleDoor).not.toHaveBeenCalled();
-    const to = walkTo.mock.calls[0]?.[0] as { x: number; y: number };
-    expect(to.x).toBeCloseTo(120);
-    expect(to.y).toBeGreaterThan(240);
-  });
-
-  it('walks a Viewer, who may not swing it, even beside the door', () => {
-    const onToggleDoor = vi.fn(() => false);
-    const { press, walkTo } = avatarSetup([], {
-      elements: [door],
-      onToggleDoor,
-      feet: { x: 120, y: 270 },
-    });
-    press('mouse');
-    expect(onToggleDoor).toHaveBeenCalledWith('door');
-    expect(walkTo).toHaveBeenCalledTimes(1);
+  // docs/specs/009-elements/room-builder.md "Opening on their own": a door is never swung by hand.
+  it('walks on a press on a door, beside it or far from it', () => {
+    for (const feet of [
+      { x: 120, y: 270 },
+      { x: 120, y: 700 },
+    ]) {
+      const { press, walkTo } = avatarSetup([], { elements: [door], feet });
+      press('mouse');
+      expect(walkTo).toHaveBeenCalledTimes(1);
+    }
   });
 
   // docs/specs/009-elements/piece-moments.md "A press beside it": a moment piece under the press point (120, 240).
@@ -447,7 +419,6 @@ describe('Avatar mode presses', () => {
     'mode-button',
     'focus-button',
     'notice-board',
-    'world-clock',
     'screen',
     'room-sign',
     'jukebox',
@@ -474,6 +445,62 @@ describe('Avatar mode presses', () => {
       box.remove();
     },
   );
+
+  // Work Tracker 1559: a Large Screen stands on its stand in Real 3D, so its deep box is under the chair drawn above it
+  // in front of it; a press the scene's ray meets the Screen's model with is the Screen's, not the chair's.
+  describe('in Real 3D, a Large Screen behind a chair', () => {
+    afterEach(() => setReal3DPicker(null));
+    const screen = {
+      id: 'screen',
+      type: 'shape',
+      shape: 'screen',
+      variant: 'large',
+      x: 0,
+      y: 160,
+      width: 320,
+      height: 200,
+    };
+    const chair = {
+      id: 'chair',
+      type: 'shape',
+      shape: 'chair',
+      x: 90,
+      y: 200,
+      width: 64,
+      height: 72,
+    };
+    const mount = () => {
+      const box = document.createElement('div');
+      box.setAttribute('data-element-id', 'screen');
+      const main = document.createElement('button');
+      main.setAttribute('data-piece-main', '');
+      const onMain = vi.fn();
+      main.addEventListener('click', onMain);
+      box.appendChild(main);
+      document.body.appendChild(box);
+      return { onMain, done: () => box.remove() };
+    };
+
+    it('opens the Screen when the press meets its model, rather than walking to the chair', () => {
+      setReal3DPicker(() => ({ id: 'screen', point: { x: 120, y: 240 }, z: 70 }));
+      const { onMain, done } = mount();
+      const { press, walkTo } = avatarSetup([], { elements: [screen, chair] });
+      press('mouse');
+      expect(onMain).toHaveBeenCalledTimes(1);
+      expect(walkTo).not.toHaveBeenCalled();
+      done();
+    });
+
+    it('walks to the chair when the press meets no model, only the floor its box covers', () => {
+      setReal3DPicker(() => ({ id: 'room', point: { x: 120, y: 240 } }));
+      const { onMain, done } = mount();
+      const { press, walkTo } = avatarSetup([], { elements: [screen, chair] });
+      press('mouse');
+      expect(onMain).not.toHaveBeenCalled();
+      expect(walkTo).toHaveBeenCalledWith({ x: 120, y: 240 });
+      done();
+    });
+  });
 
   it('opens a piece with no main action right now (an idle Screen) in the reader, never walking', () => {
     const onReadElement = vi.fn();
@@ -544,7 +571,8 @@ describe('Avatar mode presses', () => {
     (kind) => {
       const { press, walkTo } = avatarSetup([], { elements: [pieceAt('shape', kind)] });
       press('mouse');
-      expect(walkTo).toHaveBeenCalledWith({ x: 120, y: 296 });
+      // Arriving there turns you to face it (avatar-mode.md "Walking up to a piece").
+      expect(walkTo).toHaveBeenCalledWith({ x: 120, y: 296 }, undefined, 'up');
     },
   );
 
@@ -607,8 +635,7 @@ describe('Avatar mode presses', () => {
         elements: [pieceAt('shape', kind)],
       });
       press('mouse');
-      expect(walkTo).toHaveBeenCalledWith({ x: 144, y: 296 });
-      expect(walkTo.mock.calls[0]?.[1]).toBeUndefined();
+      expect(walkTo).toHaveBeenCalledWith({ x: 144, y: 296 }, undefined, 'up');
       expect(onPushPeer).not.toHaveBeenCalled();
     },
   );

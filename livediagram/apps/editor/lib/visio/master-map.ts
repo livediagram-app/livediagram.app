@@ -84,7 +84,7 @@ const MASTERS: Readonly<Record<string, MasterRow>> = {
 const isDigits = (s: string) => s.length > 0 && [...s].every((ch) => ch >= '0' && ch <= '9');
 
 /** A master name as the table keys it: trimmed, lower case, without Visio's `.12` copy number. */
-export function normaliseMasterName(name: string): string {
+function normaliseMasterName(name: string): string {
   let out = name.trim().toLowerCase();
   const dot = out.lastIndexOf('.');
   if (dot > 0 && isDigits(out.slice(dot + 1))) out = out.slice(0, dot).trimEnd();

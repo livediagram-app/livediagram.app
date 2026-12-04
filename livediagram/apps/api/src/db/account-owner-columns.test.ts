@@ -49,6 +49,14 @@ const OWNER_COLUMNS: OwnerColumn[] = [
     column: 'author_id',
     deleteKeeps: { when: '1 = 1', why: "a document's own store, aged out after 30 days" },
   },
+  // The item's snapshots (liveworkspace/docs/specs/014-snapshots/snapshots.md), in each document's own store, whose
+  // tables its schema makes so the pictures they name are counted: the closed account's name comes off every
+  // snapshot it took ("When an account closes"), and the document's own go with the document.
+  {
+    table: 'snapshots',
+    column: 'author_id',
+    deleteKeeps: { when: '1 = 1', why: "a document's own store, its snapshots anonymised" },
+  },
 ];
 
 // Column names that mark an owner-keyed column wherever they appear.
@@ -77,6 +85,15 @@ function insert(sql: DatabaseSync, table: string, row: Record<string, string | n
 
 // One row in every owner-keyed column, keyed on `id`.
 function seed(sql: DatabaseSync, id: string) {
+  insert(sql, 'snapshots', {
+    id: `s-${id}`,
+    item_id: `d-${id}`,
+    kind: 'manual',
+    author_id: id,
+    bytes: 2,
+    chunks: 1,
+    created_at: T0,
+  });
   insert(sql, 'test_documents', {
     id: `d-${id}`,
     owner_id: id,

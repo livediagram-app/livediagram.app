@@ -21,14 +21,14 @@ import { getLoadedStickerCatalog } from '@liveworkspace/workbench/lib/icon-regis
 // drifting behind the palette again. Icon / sticker / tech tiles are excluded
 // deliberately: those catalogues are enumerated in full below, so including
 // their single "open the picker" tile would add a duplicate result.
-export const SHAPE_TILES = PALETTE_TILES.filter(
+const SHAPE_TILES = PALETTE_TILES.filter(
   (t) => t.action.type === 'shape' && t.action.kind !== 'icon' && t.action.kind !== 'sticker',
 );
 
 // One shape tile as a search item. Also read by the whiteboard's More shapes
 // search, so both searches find a shape by
 // the same words.
-export function shapeTileSearchItem(tile: PaletteTileDef) {
+function shapeTileSearchItem(tile: PaletteTileDef) {
   const action = tile.action as {
     type: 'shape';
     kind: ShapeKind;

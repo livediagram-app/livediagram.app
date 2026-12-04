@@ -67,6 +67,11 @@ This is the one part of the feature that is not free. Tab bodies live in their o
 - A `presentation TEXT NULL` column on the document's own `document` row, holding the serialised `Deck`.
 - The api's document DTO in `@livediagram/api-schema` carries it through, and the read / save routes round-trip it.
 - Null / absent = no deck, which is every existing document.
+- **A copy keeps the deck.** Make a Copy (and every copy the index asks for: Duplicate, a copy through a share
+  link or a Community post) carries the deck with its slides re-pointed at the copy's fresh tab ids, as Import a
+  copy of the item's file already did (`@liveworkspace/api-kit/copied-deck`). A copy that left it behind opened with
+  no slides and none of the speaker notes. A slide on a tab the copy does not take is left out, and a tab-scoped
+  visitor's copy, which never saw the deck, carries none. An unreadable deck is dropped rather than carried broken.
 
 ### Decks a template seeds
 
@@ -88,8 +93,9 @@ hand with the template (`template-slides-data.ts` in `@livediagram/templates`), 
   reordered, hidden or deleted like any other. A part whose label is no longer on the tab is left out, never seeded
   empty.
 - **Where it happens.** A document made from a presented template (`/new?template=`, the new-document wizard, the
-  workspace frame's New document, the MCP's `create_document`) is created with the deck (`newDocumentPresentation`,
-  the create's `presentation`). A presented template picked on an empty tab of a document that already exists, in the
+  workspace frame's New document, the MCP's `create_document`, and the index's template door that makes a project
+  kit's part, [kits](../../../../liveworkspace/docs/specs/004-index/kits.md) "The apps' door") is created with the deck
+  (`newDocumentPresentation`, the create's `presentation`, the door's file's `presentation`). A presented template picked on an empty tab of a document that already exists, in the
   editor or through the MCP's `add_tab`, **appends** its slides after the deck's own, so slides someone already made
   keep their places. The editor appends through the deck's own save (`appendSlides`); `add_tab` asks the api to append them
   (`PUT /documents/:id` with `appendSlides`), which adds them after the stored deck's own and tells the room, so
@@ -187,7 +193,7 @@ A deck should feel like a deck, and the transitions are what sell it.
 - **Between slides**: the outgoing slide slides out to the LEFT while the incoming one slides in from the RIGHT, moving together. Going **back** mirrors it: out to the right, in from the left, so the direction always says which way you are travelling through the deck. A **Fade** crosses the two; **None** cuts.
 - **How a move animates**: the move runs in `startTransition` typed `slide-forward`, `slide-back` or `slide-fade` (`slideTransitionType`). The canvas `<main>` sits in a `<ViewTransition default="none">` whose `update` is keyed by those types, so the browser takes a picture of the surface before and after the move and animates the two pictures (`::view-transition-old` / `::view-transition-new`, in `canvas-motion.css`). Nothing is copied in the DOM and nothing waits on `animationend`. **None** and reduced motion run the move without a transition.
 - **Why a View Transition**: measured at 4x CPU slowdown on a 100-element slide, a key press paints in under 16 ms (136 to 144 ms with the earlier DOM copy) and the longest main-thread task drops from about 112 ms to 41 to 81 ms, for about the same total work.
-- **Quick presses all land**: React holds a transition while a View Transition runs, so a step (`←`, `→`, a click, the HUD's buttons) counts from the slide last asked for, not the slide on screen, and the deck then animates to it.
+- **Quick presses all land**: React holds a transition while a View Transition runs, so a step (`←`, `→`, a click, the HUD's buttons) counts from the slide last asked for, not the slide on screen, and the deck then animates to it. So does the deck's end: a quick second Next past the last slide wraps to the first with Loop on (and stops at the end state with it off), and Home, End or a slide picked from the list land exactly there.
 - **Only the slide moves**: the document root takes no part in the transition, so the HUD and the darkened editor neither cross-fade nor freeze. Editing never starts a View Transition: the surface animates only for the slide types.
 - **Exiting**: back to the editor at once, the view restored in the same commit.
 - **Reduced motion** (the OS setting or the in-app preference) cuts between slides and shows the first slide without the card arriving, like every other motion under reduced motion ([Motion](../004-interface-design/motion.md) "Reduced motion").

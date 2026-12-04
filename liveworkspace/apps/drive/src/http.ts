@@ -15,7 +15,7 @@ export function json(body: unknown, init: ResponseInit = {}): Response {
   return plainJson(body, { ...init, headers });
 }
 
-export const STATUS_OF: Record<DriveErrorCode, number> = {
+const STATUS_OF: Record<DriveErrorCode, number> = {
   drive_not_configured: 503,
   unauthorised: 401,
   not_connected: 404,

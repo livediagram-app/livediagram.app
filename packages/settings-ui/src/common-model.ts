@@ -16,7 +16,7 @@ export const COMMON_GROUP = 'common';
 
 /** The scopes Common reads: `all`, and in place of one app's scope, each common setting's old copy from the first
  *  app in `order` that kept one. `from` names that app, per key. */
-export function commonScopes(
+function commonScopes(
   all: SettingsBlob,
   apps: PanelScopes['apps'],
   order: readonly SettingsAppId[],
@@ -114,9 +114,7 @@ export function commonModel({
 function withSectionOf(own: SettingsRow, common: SettingsRow): SettingsRow {
   if (own.section === common.section) return own;
   const { section: _section, ...rest } = own;
-  return (
-    common.section !== undefined ? { ...rest, section: common.section } : rest
-  ) as SettingsRow;
+  return common.section !== undefined ? { ...rest, section: common.section } : rest;
 }
 
 /** Every Common row's id: what each app's own group leaves out. */

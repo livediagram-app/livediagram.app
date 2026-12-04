@@ -43,7 +43,7 @@ import { TimelineDisc, TimelineTime, ValueArrow, ValueChip, railClass } from './
 // The entries drawn before Show N More: a tab's worth.
 export const ACTIVITY_ENTRIES_SHOWN = 20;
 // An entry's change lines drawn before its own Show N More Changes.
-export const ACTIVITY_LINES_SHOWN = 3;
+const ACTIVITY_LINES_SHOWN = 3;
 
 const HistoryIcon = lucideGlyph(lucideHistory, 18);
 
@@ -187,7 +187,7 @@ function ActivityRun({
 }
 
 // One entry: a line per change (the first few, then Show N More Changes), an undo's mark, its time in a longer run.
-export function ActivityEntry({
+function ActivityEntry({
   item,
   ctx,
   now,
@@ -321,7 +321,7 @@ function ActivitySkeleton() {
 }
 
 // What the tab shows with no entries to draw: loading, nothing kept yet, a failed read, or a plan that keeps none.
-export function ActivityNote({ history }: { history: CardHistory }): ReactNode {
+function ActivityNote({ history }: { history: CardHistory }): ReactNode {
   if (history.status === 'offline')
     return (
       <ActivityState

@@ -12,7 +12,7 @@ export const MINI_VIEW_HEIGHT = 400;
 export const MINI_VIEW_TITLE = 'Mini View';
 
 /** The part of the Document Picture-in-Picture API the mini view uses; the DOM lib in use does not declare it. */
-export type DocumentPictureInPictureLike = {
+type DocumentPictureInPictureLike = {
   requestWindow: (options: { width: number; height: number }) => Promise<Window>;
 };
 

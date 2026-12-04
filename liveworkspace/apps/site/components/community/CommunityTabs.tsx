@@ -11,7 +11,7 @@ const TABS = [
   { id: 'forum', label: 'Forum', href: FORUM_HOME_PATH, Icon: ForumIcon },
 ] as const;
 
-export type CommunityTab = (typeof TABS)[number]['id'];
+type CommunityTab = (typeof TABS)[number]['id'];
 
 export function CommunityTabs({ current }: { current: CommunityTab }) {
   return (

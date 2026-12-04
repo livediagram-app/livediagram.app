@@ -67,7 +67,9 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ inputs.ref }}
+          # The whole history without the old file contents (docs/ci.md "Only what changed").
           fetch-depth: 0
+          filter: blob:none
           fetch-tags: true
 
       - name: Set up pnpm

@@ -41,7 +41,7 @@ export class AccountCallTimeout extends Error {
   }
 }
 
-export interface CallInit {
+interface CallInit {
   method: 'GET' | 'POST';
   body?: unknown;
   // ACCOUNT_CALL_TIMEOUT_MS unless given.

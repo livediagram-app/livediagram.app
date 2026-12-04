@@ -12,7 +12,7 @@ import {
   Frame,
 } from '@liveworkspace/marketing-site/components/feature-art/shared';
 
-export { FONT, YOU, TEAMMATE, at } from '@/components/art-tokens';
+export { YOU, TEAMMATE, at } from '@/components/art-tokens';
 
 // A surface in the editor (a card, a panel, a page): white in light, slate in dark, with the
 // soft shadow the editor lifts it on.

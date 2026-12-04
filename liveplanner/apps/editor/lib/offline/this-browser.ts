@@ -14,7 +14,5 @@ const list = thisBrowserPublisher<OfflineProjectRecord>(
   // Each write may change the Inbox's rows too: the snapshot is worked out again once the store is quiet.
   () => inboxSnapshot.schedule(),
 );
-
-export const thisBrowserItemOf = list.itemOf;
 export const publishThisBrowser = list.publish;
 export const noteThisBrowser = list.note;

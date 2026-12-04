@@ -152,7 +152,7 @@ detailed GitHub / Product Hunt write-up.
 > #### Ready for agents
 >
 > Your own AI assistant can read, write and share documents through the MCP
-> server. The `@livedocuments/cli` command line and a documented REST API do the
+> server. The `livedocuments` command line (npm package `liveworkspace`) and a documented REST API do the
 > same for coding agents and scripts.
 >
 > #### Free, open, and yours

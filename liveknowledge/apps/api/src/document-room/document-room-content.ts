@@ -29,11 +29,12 @@ import {
   type CommunityPost,
 } from './community-post';
 import { drainOutbox } from './document-outbox';
-import { forgetAutomations, restoreAutomations } from './automations/document-automations';
+import { forgetRoomAutomations, restoreRoomAutomations } from '@liveworkspace/automations/room';
 import type { DocumentRoom } from './document-room';
-import { closeSockets } from './document-room-sockets';
+import { closeSockets } from '@liveworkspace/index-app/room/sessions/sockets';
 import { pruneKnowledge } from '../knowledge/room-knowledge';
 import { dropStaleDrafts } from './draft-upkeep';
+import { settleItemCounts } from './item-counts';
 import { leaveSiteGauge, syncSiteGauge } from '../publishing/published-gauge';
 import { knowledgeWorkDueAt } from '../knowledge/knowledge-work';
 
@@ -61,7 +62,7 @@ export function restoreContentState(room: DocumentRoom, maintenanceAt: number | 
     .toArray()[0];
   room.communityAt = post ? post.checked_at + COMMUNITY_CHECK_MS : null;
   // The knowledgebase's rules: what they hear, and what waits to run (automations/document-automations.ts).
-  restoreAutomations(room, Date.now());
+  restoreRoomAutomations(room, Date.now());
   // Pages still queued for the index, and work the alarm owes (knowledge/room-knowledge.ts).
   room.knowledge.restore(Date.now(), knowledgeWorkDueAt(sql));
 }
@@ -167,7 +168,11 @@ export async function maintain(room: DocumentRoom, now: number): Promise<void> {
     if (gone > 0) console.info('[changeset] retention', { documentId, deleted: gone });
     // Automatic versions past their age on tabs nobody has edited since (docs/specs/006-document/version-history.md).
     const pruned = await deleteOldVersions(env, now - VERSION_AUTO_MAX_AGE_MS);
-    if (pruned > 0) console.info('[versions] pruned', { documentId, deleted: pruned });
+    if (pruned > 0) {
+      console.info('[versions] pruned', { documentId, deleted: pruned });
+      // A pruned version that held a picture keyed the images push: due now, not at the next write.
+      room.flushAt ??= nextOutboxFlushAt(room.state.storage.sql, now, room.lastFlushAt);
+    }
     // Reads past the owner's AI Knowledge History (90 days with Pro off), counters past their window, questions
     // past the cap (blueprint "Wiring"; tiers.md).
     const head = roomHeadOf({
@@ -185,6 +190,8 @@ export async function maintain(room: DocumentRoom, now: number): Promise<void> {
     dropStaleDrafts(room.state.storage.sql, now);
     // With Pro on, the published site as its owner's count should hold it (publishing/published-gauge.ts).
     await syncSiteGauge(env, room.tier, documentId);
+    // With Pro on, its pages and rules as its owner's counts should hold them (item-counts.ts).
+    await settleItemCounts(room);
   } catch (error) {
     console.warn('[document-room] upkeep failed', { documentId, error: String(error) });
   }
@@ -192,7 +199,7 @@ export async function maintain(room: DocumentRoom, now: number): Promise<void> {
 
 // The ledger's share of the upkeep: an entry nobody has touched for 30 days goes (room-ledger-store.ts). It never
 // stops the rest of the upkeep.
-export async function keepLedger(room: DocumentRoom, now: number): Promise<void> {
+async function keepLedger(room: DocumentRoom, now: number): Promise<void> {
   try {
     const kept = await room.ledger.upkeep({ now, seq: room.seq, tabs: storedTabIds(room) });
     if (kept.dropped > 0 || kept.stamped > 0) console.info('[ledger] upkeep', kept);
@@ -202,7 +209,7 @@ export async function keepLedger(room: DocumentRoom, now: number): Promise<void>
 }
 
 // The ids of the tabs this room stores, or null when it can't say (no schema yet, or no tabs).
-export function storedTabIds(room: DocumentRoom): ReadonlySet<string> | null {
+function storedTabIds(room: DocumentRoom): ReadonlySet<string> | null {
   const sql = room.state.storage.sql;
   if (!sql || !(room.schemaReady || hasDocumentSchema((q) => sql.exec(q)))) return null;
   const ids = new Set(
@@ -216,7 +223,7 @@ export function storedTabIds(room: DocumentRoom): ReadonlySet<string> | null {
 
 // A document going for good tells the other holders of its shared tabs it left, so their copies stop counting it.
 // Best effort: a holder that misses this hears `gone` the next time it sends here, and drops it then.
-export async function leaveShares(room: DocumentRoom): Promise<void> {
+async function leaveShares(room: DocumentRoom): Promise<void> {
   const env = room.roomEnv;
   const documentId = room.documentId;
   const sql = room.state.storage.sql;
@@ -276,6 +283,6 @@ export async function purge(room: DocumentRoom, documentId?: string): Promise<vo
   room.maintenanceAt = null;
   room.communityAt = null;
   // Its rules went with its SQLite: nothing is heard and nothing of theirs wakes it.
-  forgetAutomations(room);
+  forgetRoomAutomations(room);
   console.info('[room] purged');
 }

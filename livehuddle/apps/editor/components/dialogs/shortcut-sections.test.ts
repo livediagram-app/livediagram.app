@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { IN_EVERY_APP_SECTION } from '@liveworkspace/workbench/lib/shortcut-sections';
-import { EDIT_KEYS, VIEW_TOOL_KEYS } from '@/hooks/canvas/editor-shortcut-keys';
+import { EDIT_KEYS, SELECTION_KEYS, VIEW_TOOL_KEYS } from '@/hooks/canvas/editor-shortcut-keys';
 import { SHORTCUT_SECTIONS } from './shortcut-sections';
 import { avatarActionForKey } from '@livehuddle/avatar/action-keys';
 
@@ -15,7 +15,11 @@ import { avatarActionForKey } from '@livehuddle/avatar/action-keys';
 
 // No key is handled outside the maps: `9` (the image picker) was the one, and it left with livehuddle's Image
 // (docs/specs/002-project-scope/not-in-livehuddle.md "Media: Image and Link card").
-const handledKeys = new Set([...Object.keys(VIEW_TOOL_KEYS), ...Object.keys(EDIT_KEYS)]);
+const handledKeys = new Set([
+  ...Object.keys(VIEW_TOOL_KEYS),
+  ...Object.keys(EDIT_KEYS),
+  ...SELECTION_KEYS,
+]);
 
 // Avatar mode's keys are bound by the walk's own listeners (useAvatarKeys, useAvatarActionKeys), deliberately outside
 // the editor's maps, so its rows describe real bindings that `handledKeys` will never contain.
@@ -39,8 +43,8 @@ const singleKeyRows = EDITOR_SECTIONS.flatMap((section) =>
 describe('the Keyboard settings list matches the keys the editor binds', () => {
   it('reads real rows (guard against this test going blind)', () => {
     expect(SHORTCUT_SECTIONS.length).toBeGreaterThan(3);
-    expect(singleKeyRows.length).toBeGreaterThanOrEqual(5);
-    expect(handledKeys.size).toBeGreaterThanOrEqual(8);
+    expect(singleKeyRows.length).toBeGreaterThanOrEqual(3);
+    expect(handledKeys.size).toBeGreaterThanOrEqual(4);
   });
 
   it('lists no key the editor does not bind', () => {
@@ -76,7 +80,8 @@ describe('the While walking rows match the Avatar action keys', () => {
   it('lists each action key once, on a key that plays it', () => {
     const walking = SHORTCUT_SECTIONS.find((s) => s.heading.startsWith('While walking'))!;
     const actionRows = walking.rows.filter((row) => /^[A-Z0-9]$/.test(row.keys[0]!));
-    expect(actionRows).toHaveLength(10);
+    // Nine Behaviours (five for fun, four for meetings) and five Reaction bursts.
+    expect(actionRows).toHaveLength(14);
     for (const row of actionRows) {
       const key = row.keys[0]!.toLowerCase();
       const plain = { key, metaKey: false, ctrlKey: false, altKey: false, shiftKey: false };

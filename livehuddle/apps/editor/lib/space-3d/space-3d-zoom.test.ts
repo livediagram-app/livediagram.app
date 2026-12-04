@@ -1,18 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { SPACE_3D_ZOOM, space3DZoomIn, space3DZoomOut } from './space-3d-zoom';
+import { SPACE_3D_ZOOM, walkingZoom } from './space-3d-zoom';
 
-describe('the 3D view zooms closer (docs/specs/008-canvas/3d-view.md "It brings the camera closer")', () => {
-  it('zooms in on the way up, within the limits', () => {
-    expect(space3DZoomIn(1, 0.1, 5)).toBeCloseTo(SPACE_3D_ZOOM);
-    expect(space3DZoomIn(4, 0.1, 5)).toBe(5);
+describe('walkingZoom', () => {
+  it('keeps 180% on a laptop, a desktop and a tablet', () => {
+    expect(walkingZoom(1440, 900)).toBe(SPACE_3D_ZOOM);
+    expect(walkingZoom(1100, 800)).toBe(SPACE_3D_ZOOM);
+    expect(walkingZoom(768, 1024)).toBe(SPACE_3D_ZOOM);
   });
-
-  it('comes back to the zoom you had when you did not zoom in 3D, even after a clamp', () => {
-    expect(space3DZoomOut(5, { from: 4, to: 5 }, 0.1, 5)).toBe(4);
+  it('lands at 100% on a phone, either way up', () => {
+    expect(walkingZoom(390, 844)).toBe(1);
+    expect(walkingZoom(844, 390)).toBe(1);
   });
-
-  it('zooms back out by the same step when you zoomed in 3D, within the limits', () => {
-    expect(space3DZoomOut(2.8, { from: 1, to: 1.4 }, 0.1, 5)).toBeCloseTo(2);
-    expect(space3DZoomOut(0.1, null, 0.1, 5)).toBe(0.1);
+  it('eases between the two by the short side', () => {
+    const z = walkingZoom(560, 900);
+    expect(z).toBeGreaterThan(1);
+    expect(z).toBeLessThan(SPACE_3D_ZOOM);
+  });
+  it('falls back to 180% before the view has a size', () => {
+    expect(walkingZoom(0, 0)).toBe(SPACE_3D_ZOOM);
   });
 });

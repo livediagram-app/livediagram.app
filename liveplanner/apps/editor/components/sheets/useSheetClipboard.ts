@@ -23,6 +23,10 @@ import { track } from '@/lib/telemetry';
 import { useSheetController, type SheetController } from './sheet-controller';
 
 let lastClip: SheetClip | null = null;
+// A cut once it has been pasted. Its cells have moved, but the clipboard still carries it, cut and all: pasted again
+// as a cut, it moved the now empty source over the cells under the new selection and erased them. A second paste
+// lands what was cut as a copy.
+let spentCut: string | null = null;
 
 export function lastSheetClip(): SheetClip | null {
   return lastClip;
@@ -50,6 +54,7 @@ export function useSheetClipboard() {
       const clip = clipFromRange(c.workbook, c.sheet.id, range, cut);
       if (!clip) return;
       lastClip = clip;
+      spentCut = null;
       if (e) {
         e.preventDefault();
         e.clipboardData.setData('text/plain', clipToTsv(clip.values));
@@ -69,6 +74,7 @@ export function useSheetClipboard() {
       const at = primary();
       if (clip.cut && mode === 'all') {
         apply(c, pasteCut(c.workbook, c.sheet.id, { r: at.r1, c: at.c1 }, clip));
+        spentCut = JSON.stringify(clip);
         lastClip = null;
         c.setMarquee(null);
       } else {
@@ -91,6 +97,10 @@ export function useSheetClipboard() {
         } catch {
           clip = null;
         }
+      }
+      if (clip?.cut && own === spentCut) {
+        const { cut: _spent, ...asCopy } = clip;
+        clip = asCopy;
       }
       if (!clip && lastClip && text === clipToTsv(lastClip.values)) clip = lastClip;
       if (clip && clip.v === 1) return pasteOwn(clip, mode);

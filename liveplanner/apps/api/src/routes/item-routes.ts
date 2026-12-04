@@ -241,7 +241,7 @@ async function bulk(ctx: PlanRouteContext, projectId: string): Promise<Response>
 // Reads the item, applies `change` and writes at the rev read; a lost race reads again, and runs `change` again,
 // so anything it reads (a move's neighbours) is read afresh on every attempt. A change may answer with a Response
 // instead (a refusal, or nothing to write).
-export async function writeItem(
+async function writeItem(
   ctx: PlanRouteContext,
   caller: ItemCaller,
   itemId: string,

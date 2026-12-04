@@ -46,7 +46,7 @@ Derived from [AI Editing](../ai-editing.md). Implementation detail only; the spe
 
 ## Security and trust
 
-- A token never sets either field, whatever its scopes; a workbench session neither. The setting only narrows.
+- A token never sets either field, even an Editor's; a workbench session neither. The setting only narrows.
 
 ## Presentation and UX
 
@@ -73,7 +73,7 @@ Derived from [AI Editing](../ai-editing.md). Implementation detail only; the spe
 ## Testing
 
 - api: level x page state x token scope (routes/knowledge-ai-editing.test.ts); unverify on and off on a verified
-  page; role tests for the PUT (Editor, Participant, Viewer, token with `write`).
+  page; role tests for the PUT (Editor, Participant, Viewer, an Editor's token).
 - document: parse and store round trips; `aiWriteReach`.
 - MCP: `get_context` carries the three fields.
 - editor: the dialog's cards, switch, Save, Cancel and failure (AiEditingDialog.test.tsx); the menu row per role.

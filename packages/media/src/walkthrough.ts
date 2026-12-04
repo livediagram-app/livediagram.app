@@ -50,6 +50,10 @@ export const WALKTHROUGH_TABS_MAX = 500;
 export const WALKTHROUGHS_PER_ITEM_MAX = 50;
 // The Explorer's Walkthroughs library: a person's own, newest first, in one app.
 export const WALKTHROUGHS_PER_OWNER_LIST_MAX = 200;
+// A space's Walkthroughs page (walkthroughs.md "The Explorer's Walkthroughs"): the items of the space looked at, most
+// recently changed first, and the ids one service call takes.
+export const WALKTHROUGH_SPACE_ITEMS_MAX = 1_000;
+export const WALKTHROUGH_ITEMS_PER_CALL_MAX = 500;
 // A start whose media never arrives is swept after an hour.
 export const WALKTHROUGH_PENDING_MS = 60 * 60 * 1000;
 export const WALKTHROUGH_DEFAULT_TITLE = 'Walkthrough';

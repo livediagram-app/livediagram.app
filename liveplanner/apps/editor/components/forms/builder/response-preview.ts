@@ -47,8 +47,8 @@ export const SAMPLE_SHORT = 'Sample answer';
 export const SAMPLE_PARAGRAPH =
   'A few sentences in the respondent’s own words, as a real answer would read.';
 export const SAMPLE_EMAIL = 'ana@example.com';
-export const SAMPLE_PHONE = '+44 20 7946 0958';
-export const SAMPLE_LINK = 'https://example.com';
+const SAMPLE_PHONE = '+44 20 7946 0958';
+const SAMPLE_LINK = 'https://example.com';
 
 // A plausible answer to `q`, one its own checks would take: its type, options, bounds and scale. `now` fixes the
 // dates (a week away; a range of that day to two days later), so a test reads the same every day.
@@ -116,12 +116,12 @@ export function sampleAnswers(
 
 // One line of the preview's list: where an answer lands and what it reads there. `questionId` absent: a field the
 // destination sets automatically.
-export type PreviewLine = { label: string; value: string; questionId?: string };
+type PreviewLine = { label: string; value: string; questionId?: string };
 
 // One Description block, as the real card writes it: the prompt (bold on the card), then the answer.
-export type PreviewBlock = { questionId?: string; prompt: string; answer: string };
+type PreviewBlock = { questionId?: string; prompt: string; answer: string };
 
-export type CardPreview = {
+type CardPreview = {
   // A card for PlanCardFace, its fields the real responseCard's.
   item: Item;
   // Title, then each mapped field, then the fields set automatically.
@@ -232,7 +232,7 @@ function descriptionBlocks(
   return out;
 }
 
-export type SheetPreviewCell = { header: string; value: string; questionId?: string };
+type SheetPreviewCell = { header: string; value: string; questionId?: string };
 
 // A seeded id maker, so the planned columns come out the same each time.
 function seeded(): () => number {

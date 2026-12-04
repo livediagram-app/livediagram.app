@@ -12,6 +12,7 @@
     "./changeset-plans": "./src/changeset-plans.ts",
     "./client-ip": "./src/client-ip.ts",
     "./collab-key": "./src/collab-key.ts",
+    "./copied-deck": "./src/copied-deck.ts",
     "./csv": "./src/csv.ts",
     "./d1-compound": "./src/d1-compound.ts",
     "./d1-compound-guard": "./src/d1-compound-guard.ts",
@@ -66,7 +67,10 @@
     "./testing/unavailable-d1": "./src/testing/unavailable-d1.ts",
     "./typed-text": "./src/typed-text.ts",
     "./unfurl": "./src/unfurl.ts",
-    "./unfurl-fetch": "./src/unfurl-fetch.ts"
+    "./unfurl-fetch": "./src/unfurl-fetch.ts",
+    "./snapshot-image-refs": "./src/snapshot-image-refs.ts",
+    "./version-image-refs": "./src/version-image-refs.ts",
+    "./room/automations/*": "./src/room/automations/*.ts"
   },
   "scripts": {
     "lint": "oxlint",

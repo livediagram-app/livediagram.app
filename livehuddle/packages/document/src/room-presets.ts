@@ -1,9 +1,9 @@
 // Room presets (docs/specs/009-elements/office-amenities.md "The Restroom preset", office.md "Room presets"): a palette
 // tile that places a Room already furnished. The Restroom brings two Toilet Cubicles, a Hand Dryer, two Washbasins and
-// a Room Sign outside by the door; the Room tile's other presets are empty shapes and sizes (room-preset-shapes.ts).
+// a Room Sign inside by the door; the Room tile's other presets are empty shapes and sizes (room-preset-shapes.ts).
 // Placed in one change with the Room and its Door (`withDoorPiece`, room-builder.ts). Pure: no React, no DOM.
 
-import { ROOM_BACK_FACE, ROOM_DOOR_WIDTH } from '@livehuddle/avatar/office-geometry';
+import { ROOM_BACK_FACE, ROOM_WALL } from '@livehuddle/avatar/office-geometry';
 import type { ChairFacing, ShapeElement, ShapeKind } from './index';
 import { createShape } from './shape-factory';
 import { RESTROOM_VARIANT, applyShapeVariant } from './shape-variants';
@@ -44,8 +44,13 @@ export const ROOM_PRESET_LAYOUTS: Readonly<Record<string, readonly PresetPiece[]
   [RESTROOM_VARIANT]: RESTROOM_LAYOUT,
 };
 
-/** The Restroom's door sign: a Room Sign this wide (aspect locked), beside the Door, this far below the front wall. */
-export const RESTROOM_SIGN = { width: 88, gap: 10, beside: 16 } as const;
+/**
+ * The Restroom's door sign: a Room Sign this wide (aspect locked), hung inside on the right wall by the front corner,
+ * its bottom `corner` px up from the room's front edge (screen-and-room-sign.md "It hangs inside": the front wall is
+ * cut down in Edit, so a sign on it was hidden). Clear of the front wall's reach (wall-mounted.ts WALL_MOUNT_TOUCH,
+ * 24 px past its line, 5 px in), so it stands on the side wall alone.
+ */
+export const RESTROOM_SIGN = { width: 88, corner: 5 + 24 + 12 } as const;
 
 // A piece made at its place: a seat turned to its facing (a desk or sofa on its side taking its turned box), a rug
 // given its type.
@@ -78,8 +83,9 @@ export function roomPresetCompanions(room: ShapeElement, variant?: string): Shap
   const height = Math.round((RESTROOM_SIGN.width * base.height) / base.width);
   const sign: ShapeElement = {
     ...base,
-    x: room.x + room.width / 2 + ROOM_DOOR_WIDTH / 2 + RESTROOM_SIGN.beside,
-    y: room.y + room.height + RESTROOM_SIGN.gap,
+    // Its back a wall's width (wall-mounted.ts WALL_MOUNT_GAP) past the right wall's line.
+    x: room.x + room.width - ROOM_WALL / 2 - ROOM_WALL - RESTROOM_SIGN.width,
+    y: room.y + room.height - RESTROOM_SIGN.corner - height,
     width: RESTROOM_SIGN.width,
     height,
     ...ink,

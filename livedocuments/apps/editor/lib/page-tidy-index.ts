@@ -12,7 +12,7 @@ const MAX_RECT_CELLS = 256;
 const OFFSET = 2 ** 20;
 const keyOf = (x: number, y: number) => (x + OFFSET) * 2 ** 21 + (y + OFFSET);
 
-export type RectIndex = {
+type RectIndex = {
   /** The indices of the rects that may touch `r` grown by `pad` on each side, ascending. */
   query(r: Rect, pad?: number): number[];
   /** Rect `i` is now `r`. */

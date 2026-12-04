@@ -6,7 +6,7 @@ import { TextImportPanel } from './TextImportPanel';
 import { FileImportPanel } from './FileImportPanel';
 import type { ImportOutcome } from '@/lib/import-tab';
 import type { ImportImageProgress } from '@/lib/import-images';
-import { reportHasLosses } from '@/lib/board-scene/report';
+import { reportHasLosses } from '@livediagram/board-scene/report';
 import { ImportImageReport } from './ImportImageReport';
 import type { ImportFormat as Format } from '@/hooks/persistence/useTabImport';
 import { importFileTypes } from '@/lib/import-file-types';

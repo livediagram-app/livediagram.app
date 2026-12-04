@@ -1,4 +1,4 @@
-// The calls out to the Bot Framework (liveworkspace/docs/specs/023-chat-apps/chat-apps.md "The calls out"): the bot's
+// The calls out to the Bot Framework (liveworkspace/docs/specs/024-chat-apps/chat-apps.md "The calls out"): the bot's
 // own token (client credentials, kept until five minutes before it lapses) and the connector's `v3/conversations`
 // routes on the activity's checked `serviceUrl`. Each is bounded and follows no redirect; none throws.
 import { CHAT_CALL_TIMEOUT_MS } from './limits';

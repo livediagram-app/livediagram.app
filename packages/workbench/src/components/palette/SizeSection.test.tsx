@@ -54,3 +54,15 @@ describe('SizeSection', () => {
     expect(onSetSize).toHaveBeenCalledExactlyOnceWith({ width: 300 });
   });
 });
+
+// docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+describe('SizeSection and an input method', () => {
+  it('leaves Enter and Escape to an input method that is composing a number', () => {
+    const { onSetSize, width } = renderSection();
+    fireEvent.keyDown(width, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(width, { key: 'Escape', keyCode: 229 });
+    expect(onSetSize).not.toHaveBeenCalled();
+    expect(document.activeElement).toBe(width);
+    expect(width.value).toBe('400');
+  });
+});

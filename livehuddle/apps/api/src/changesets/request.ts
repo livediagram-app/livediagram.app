@@ -35,9 +35,9 @@ export type ParsedChangeset = {
   summary: string | null;
 };
 
-export type Refusal = { status: number; body: Record<string, unknown> };
+type Refusal = { status: number; body: Record<string, unknown> };
 
-export type ParseResult = { ok: true; value: ParsedChangeset } | { ok: false; refusal: Refusal };
+type ParseResult = { ok: true; value: ParsedChangeset } | { ok: false; refusal: Refusal };
 
 // No `mermaid`: imports from other tools are gone, and no `graph`: the graph input went with the layout containers
 // (docs/specs/002-project-scope/not-in-livehuddle.md, "The element engine", part 3).

@@ -22,7 +22,7 @@ import type { WaitUntil } from './account-api/http.ts';
 import { handleSignedIn, sessionActor } from './account-api/signed-in.ts';
 import { handleInternal } from './account-api/internal.ts';
 import { handleIndexPeople, handleIndexTeams } from './account-api/index-door.ts';
-import { handleMediaTeamsDeleted } from './account-api/media-door.ts';
+import { handleMediaTeamMembers, handleMediaTeamsDeleted } from './account-api/media-door.ts';
 import { handleBearer } from './account-api/bearer-door.ts';
 
 export const ACCOUNT_API_PATH = '/api/account';
@@ -68,6 +68,9 @@ export async function handleAccountApi(
   }
   if (parts[0] === 'media' && parts[1] === 'teams-deleted' && parts.length === 2) {
     return handleMediaTeamsDeleted(request, env);
+  }
+  if (parts[0] === 'media' && parts[1] === 'team-members' && parts.length === 2) {
+    return handleMediaTeamMembers(request, env);
   }
   const bearer = bearerOf(request);
   if (bearer) return handleBearer(request, env, auth, parts, bearer, waitUntil);

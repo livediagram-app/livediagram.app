@@ -286,6 +286,8 @@ function testDocumentRooms(
         personId,
       );
     },
+    takeTitle: async (documentId: string, title: string) =>
+      (await import('./document-room/document-content')).takeDocumentTitle(env, documentId, title),
     importCopy: async (documentId: string, copy: unknown) =>
       (await import('./document-room/document-content')).importDocumentCopy(
         env,
@@ -316,6 +318,8 @@ function testDocumentRooms(
       }
     },
     revokeCodes: async () => 0,
+    // A room that never heard where the item stands refuses no grant (Work Tracker 1323).
+    takeGrantStanding: async () => null,
   }));
 }
 

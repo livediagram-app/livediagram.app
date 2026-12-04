@@ -21,7 +21,7 @@ import {
   FinishSwatch,
 } from '@liveworkspace/workbench/components/palette/FinishSection';
 import { patternLabel } from '@/components/palette/palette-patterns';
-import { TextSizeControl } from '@/components/palette/TextSizeControl';
+import { TextSizeControl } from '@liveworkspace/workbench/components/palette/TextSizeControl';
 import { ThemeBrowser } from '@/components/palette/ThemeBrowser';
 import { HelpArticleLink } from '@/components/primitives/HelpArticleLink';
 import { ThemeSwatch } from '@/components/primitives/ThemeSwatch';

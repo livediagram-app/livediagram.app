@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from 'react';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { codeEditHeroArt } from '@liveworkspace/ui/dialog-hero-art/code-edit';
-import { Button, Select } from '@liveworkspace/ui';
+import { Button, Select, isComposingKey } from '@liveworkspace/ui';
 import {
   CODE_LANGUAGES,
   CODE_MAX_LENGTH,
@@ -48,6 +48,7 @@ export function CodeEditDialog({
   // way to Save (Shift+Tab indented too, and Escape cancels), so Shift+Tab leaves the field as it does anywhere and
   // ⌘/Ctrl+Enter saves, as the mind map outline does.
   const onKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
+    if (isComposingKey(e)) return;
     if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
       e.preventDefault();
       save();

@@ -7,7 +7,7 @@ import type { PaletteTileDef } from './palette-tile-defs';
 // An opener tile on the strip and what a strip popover opened on (docs/specs/007-editor/toolbar-layout.md): a tile's
 // presets open from a group tile.
 
-export type StripGroup = { id: string; label: string; icon: ReactNode };
+type StripGroup = { id: string; label: string; icon: ReactNode };
 
 // What a strip popover opened on: a catalogue's group, an opener for a category or one of its
 // groups, or a tile's presets (`variants`, docs/specs/009-elements/card.md "Card presets"). `key` is the tile that

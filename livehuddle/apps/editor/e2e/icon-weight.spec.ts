@@ -8,8 +8,10 @@ import {
   paletteTile,
 } from './fixtures';
 
-// A line-art icon's weight, end to end (docs/specs/004-interface-design/iconography.md, "Canvas icons"):
-// the context menu's Weight row lands on the element, persists, and draws the chosen on-screen stroke.
+// A line-art icon's weight, end to end (docs/specs/004-interface-design/iconography.md, "Canvas icons"): it draws
+// the on-screen stroke of its weight, regular by default, and a stored weight across a reload. livehuddle has no Weight
+// row to choose one (docs/specs/002-project-scope/not-in-livehuddle.md "Element looks, layers, opacity and rotation":
+// what a Space already holds is kept as it is), so the bold icon is stored as an older file holds it.
 
 const ICON = {
   id: 'ic',
@@ -22,35 +24,29 @@ const ICON = {
   height: 88,
 };
 
-const glyphStroke = (page: Page) =>
+const glyphStroke = (page: Page, id = 'ic') =>
   page
-    .locator('[data-element-id="ic"] svg[viewBox="0 0 24 24"]')
+    .locator(`[data-element-id="${id}"] svg[viewBox="0 0 24 24"]`)
     .first()
     .getAttribute('stroke-width');
 
 test.describe('Icon weight', () => {
-  test('draws regular by default and bold once chosen, across a reload', async ({
+  test('draws regular by default and a stored bold weight, across a reload', async ({
     page,
     pageErrors,
   }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await startBlankDocument(page);
-    await seedTab(page, [ICON]);
+    await seedTab(page, [ICON, { ...ICON, id: 'bold', x: 600, iconWeight: 'bold' }]);
 
     await expect.poll(() => glyphStroke(page)).toBe('1.25');
+    await expect.poll(() => glyphStroke(page, 'bold')).toBe('2');
 
-    await page.locator('[data-element-id="ic"]').click({ button: 'right' });
-    // Weight sits in the element menu's Appearance flyout (docs/specs/008-canvas/canvas-and-palette.md).
-    await page.locator('[data-menu-section="Appearance"]').click();
-    await page.getByRole('button', { name: 'Weight', exact: true }).click();
-    await page.getByRole('button', { name: 'Bold', exact: true }).click();
-    await expect.poll(() => glyphStroke(page)).toBe('2');
-
-    // Autosave, then a fresh load draws the stored weight.
-    await page.waitForTimeout(1500);
+    // A fresh load draws the stored weights.
     await page.reload();
     await page.locator('[data-canvas-a11y-root]').waitFor();
-    await expect.poll(() => glyphStroke(page)).toBe('2');
+    await expect.poll(() => glyphStroke(page)).toBe('1.25');
+    await expect.poll(() => glyphStroke(page, 'bold')).toBe('2');
 
     expectNoPageErrors(pageErrors);
   });
@@ -63,7 +59,7 @@ test.describe('Chrome glyph weight', () => {
   }) => {
     await page.emulateMedia({ colorScheme: 'dark' });
     await startBlankDocument(page);
-    const glyph = (await paletteTile(page, 'Add Sticky Note')).locator('svg.lvd-glyph').first();
+    const glyph = (await paletteTile(page, 'Add Chair')).locator('svg.lvd-glyph').first();
     await expect(glyph).toHaveAttribute('stroke-width', '1.25');
     const child = glyph.locator('> *').first();
     await expect

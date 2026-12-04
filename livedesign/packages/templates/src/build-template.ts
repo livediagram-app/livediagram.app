@@ -42,6 +42,17 @@ function buildUnsettled(kind: TemplateKind, cx: number, cy: number): Element[] {
     case 'blank-wireframe-laptop':
     case 'blank-wireframe-watch':
     case 'photo-edit':
+    case 'blank-model':
+      return [];
+    // A 3D Printing template's model is its page's (model-templates.ts): nothing on the board.
+    case 'model-keyring':
+    case 'model-door-sign':
+    case 'model-coaster':
+    case 'model-phone-stand':
+    case 'model-cable-tidy':
+    case 'model-wall-hook':
+    case 'model-pen-pot':
+    case 'model-plant-label':
       return [];
   }
 }

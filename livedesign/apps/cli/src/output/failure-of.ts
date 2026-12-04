@@ -91,6 +91,6 @@ export function failureOf(err: unknown, host: string): CliFailure {
     exit: EXIT.failure,
     code: 'internal',
     message: `internal error (${err instanceof Error ? err.name : typeof err})`,
-    hint: `run again with LIVEDESIGN_DEBUG=1 and report it at ${ISSUES_URL}`,
+    hint: `run again with LIVEWORKSPACE_DEBUG=1 and report it at ${ISSUES_URL}`,
   };
 }

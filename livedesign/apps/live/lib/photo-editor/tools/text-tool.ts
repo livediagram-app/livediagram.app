@@ -18,9 +18,9 @@ import type { ToolCtx } from './tool-context';
 import type { ToolHandler } from './tool-handler';
 
 // A drag shorter than this (photo px) is a press: no box.
-export const TEXT_BOX_MIN = 8;
+const TEXT_BOX_MIN = 8;
 // A drag on a text layer shorter than this (screen px) is a press: it edits rather than moves.
-export const TEXT_MOVE_MIN_PX = 4;
+const TEXT_MOVE_MIN_PX = 4;
 
 /** The topmost shown text layer under a point. */
 export function textLayerAt(s: PhotoSession, p: { x: number; y: number }): TextLayer | null {

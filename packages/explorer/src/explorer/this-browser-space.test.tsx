@@ -259,8 +259,7 @@ describe('the view', () => {
     rerender({ kind: 'offline', folder: 'b' });
     expect(await screen.findByRole('heading', { level: 1, name: 'Rome' })).toBeTruthy();
     expect(screen.getByText('Local 3')).toBeTruthy();
-    const crumbs = screen.getByRole('navigation', { name: 'Breadcrumb' });
-    fireEvent.click(within(crumbs).getByRole('button', { name: /Trips/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(onNavigate).toHaveBeenCalledWith({ kind: 'offline', folder: 'a' }, expect.anything());
   });
 
@@ -453,27 +452,7 @@ describe('Sync keeps its place', () => {
   });
 });
 
-describe('Home and the phone', () => {
-  it('has an offline row after the teams while it holds anything', async () => {
-    writeThisBrowserStore(APP, {
-      items: [local(1), local(2), local(3), local(4), local(5)],
-      folders: [],
-    });
-    const { onNavigate } = page({ kind: 'home' });
-    const tile = await found('[data-space-tile="this-browser"]');
-    expect(tile.getAttribute('aria-label')).toBe('Offline');
-    expect(tile.textContent).toContain('5 plans');
-    fireEvent.click(tile);
-    expect(onNavigate).toHaveBeenCalledWith({ kind: 'offline' }, expect.anything());
-  });
-
-  it('has no tile while empty', async () => {
-    // My Work holds one, so Spaces shows (a Spaces section with nothing in any space is left out).
-    page({ kind: 'home' }, { index: createFakeIndex({ items: [makeItem(1)] }) });
-    await waitFor(() => expect(document.querySelector('[data-space-tile="mine"]')).toBeTruthy());
-    expect(document.querySelector('[data-space-tile="this-browser"]')).toBeNull();
-  });
-
+describe('the phone', () => {
   it('names a local folder on the sections bar, and lists the Space in the drawer', async () => {
     writeThisBrowserStore(APP, { items: [local(1)], folders: [lf('a', 'Trips')] });
     page({ kind: 'offline', folder: 'a' });

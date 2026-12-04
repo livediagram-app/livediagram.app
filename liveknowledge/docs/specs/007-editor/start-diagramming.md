@@ -176,7 +176,8 @@ its page as it lands, as any template's first page is framed ([Pages mode](pages
 left framed on the A4 page it replaced, a slide on a phone opened wider than the screen (Work Tracker #666).
 
 **The last page can be deleted.** Deleting it (or the last article) clears the tab, its pages, its writing and its
-elements, as one edit that Undo puts back, and brings Start Making Pages back, even on an explicit blank. The agents'
+elements, as one edit that Undo puts back, and brings Start Making Pages back, even on an explicit blank. The tab is read again as the delete lands: a page a peer added
+since takes only this page away, and a lock or delete a peer made since takes nothing. The agents'
 page edits keep their own rule (`pageRemoved` refuses the last page, `last_page`).
 
 ## Default folders

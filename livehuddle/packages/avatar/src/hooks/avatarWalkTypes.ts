@@ -11,7 +11,7 @@ import type { SeatClaim } from '../seat-claims';
 import type { AvatarFacing, AvatarPoint } from '../walk';
 
 // Canvas px of travel per walk frame (avatar-mode.md "Walk animation"): four frames a cycle, so a cycle is 56 px, one
-// body height, about 4.6 a second at AVATAR_SPEED.
+// body height, about 1.8 a second at Regular's walk.
 export const STEP_LENGTH = 14;
 /** The walk cycle's frames: a step, the legs passing, the other step, the legs passing. */
 export const WALK_FRAMES = 4;
@@ -46,6 +46,8 @@ export type AvatarSnapshot = {
   status?: AvatarStatus | null;
   // Flag-wave frame, or null when the flag is down.
   wave: number | null;
+  // A raised hand (docs/specs/008-canvas/avatar-mode.md "Raise Hand"), only while it is up.
+  handUp?: true;
 };
 
 export const NO_FENCES: FenceSegment[] = [];
@@ -93,6 +95,10 @@ export type UseAvatarWalkOptions<E extends AvatarSceneElement> = {
   // A one-shot pad for the NEXT entry: pressing an Avatar Pad (docs/specs/009-elements/avatar-pad.md "Pressing it")
   // starts the walk on that pad rather than the one nearest the view's centre. Cleared once used, like spawnAtRef.
   spawnPadRef?: React.MutableRefObject<string | null>;
+  // What the walk is on (the tab's id): leaving the mode and coming back on the same one resumes where the character
+  // was left, while that is on screen, rather than starting over on the tab's Avatar Pad (avatar-pad.md "Starting on
+  // the pad"). Unset, every entry is a fresh one.
+  resumeKey?: string | undefined;
   // Publishes the local character to the room so peers can see it, and
   // `null` on exit so they drop it. Throttling lives in the broadcaster.
   onPresence?: (snapshot: AvatarSnapshot | null) => void;
@@ -100,14 +106,18 @@ export type UseAvatarWalkOptions<E extends AvatarSceneElement> = {
   // none means nobody to tell, so it rests (docs/specs/008-canvas/avatar-mode.md "Realtime"). Unset where the
   // editor does not know, which keeps the plain heartbeat.
   peers?: number;
+  // The standing peers' feet on this tab, read as the character arrives on a pad, so it stands beside whoever is on it
+  // already (docs/specs/009-elements/avatar-pad.md "Somebody on the pad already").
+  readOthers?: () => readonly AvatarPoint[];
   // Portal (docs/specs/009-elements/portal-element.md): the character walked onto a portal element. Fired once on
   // ARRIVAL, not every frame it stands there, and never for the portal it just
   // came out of.
   onWalkIntoPortal?: (element: SceneShapeOf<E>) => void;
   // Chair (docs/specs/009-elements/chair.md): the character walked onto a chair, a desk or a sofa.
-  // Fired once on ARRIVAL, like the portal above, with where the feet were when they got there (a
-  // sofa seats you on the cushion nearest that point).
-  // `aim`: where the click that walked here landed on the piece (none for a walk in by keys): its nearest free seat.
+  // Fired once on ARRIVAL, like the portal above, and only for a click-walk going to it (chair.md "Only the seat you
+  // pressed"), with where the feet were when they got there.
+  // `aim`: where the click that walked here landed on the piece: its nearest seat, sat on when free (chair.md "Which
+  // seat"; a taken one stops you beside it).
   onWalkIntoChair?: (element: SceneShapeOf<E>, feet: AvatarPoint, aim?: AvatarPoint) => void;
   // Reaction pad (livediagram/docs/specs/009-elements/reaction-pad.md): the character walked onto a pad. Same arrival
   // hook as the portal and the chair, so a pad costs no third mechanism.

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { renderHook } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
+import { createShape, type Element } from '@livehuddle/document';
 import { describe, expect, it, vi } from 'vitest';
 import { useEditorHistory } from './useEditorHistory';
 
@@ -20,7 +21,8 @@ function setup(canUndo: boolean) {
       tickTabs: vi.fn(),
       undoHistory,
       redoHistory,
-      set: { setSelectedId: vi.fn(), setEditingId: vi.fn(), setFormatSourceId: vi.fn() },
+      activeElements: [],
+      set: { setSelection: vi.fn(), setSelectedId: vi.fn(), setEditingId: vi.fn() },
     }),
   );
   return { result, undoHistory, redoHistory };
@@ -41,5 +43,29 @@ describe('useEditorHistory', () => {
     const { result } = setup(false);
     expect(result.current.canUndo).toBe(false);
     expect(result.current.canRedo).toBe(false);
+  });
+
+  // An undone delete brings its piece back selected (lib/step-selection.ts).
+  it('selects what the step brought back', () => {
+    const setSelection = vi.fn();
+    const chair: Element = { ...createShape('chair', 0, 0), id: 'c' };
+    const { result, rerender } = renderHook(
+      ({ elements }: { elements: Element[] }) =>
+        useEditorHistory({
+          activeId: 't1',
+          editsBlocked: false,
+          canUndo: true,
+          canRedo: true,
+          tickTabs: vi.fn(),
+          undoHistory: vi.fn(),
+          redoHistory: vi.fn(),
+          activeElements: elements,
+          set: { setSelection, setSelectedId: vi.fn(), setEditingId: vi.fn() },
+        }),
+      { initialProps: { elements: [] as Element[] } },
+    );
+    act(() => result.current.undo());
+    rerender({ elements: [chair] });
+    expect(setSelection).toHaveBeenLastCalledWith({ selectedId: 'c', multiSelectedIds: new Set() });
   });
 });

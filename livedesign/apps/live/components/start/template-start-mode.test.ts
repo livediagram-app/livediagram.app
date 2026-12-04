@@ -14,7 +14,7 @@ const base = {
 };
 
 describe('templateStartMode', () => {
-  it('offers Start Making Pages on an empty tab', () => {
+  it('offers Start Designing on an empty tab', () => {
     expect(templateStartMode(base)).toBe('pages');
     expect(templateStartMode({ ...base, pages: [] })).toBe('pages');
   });

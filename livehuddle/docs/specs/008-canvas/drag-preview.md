@@ -17,8 +17,7 @@ a drag's cost to what it moves, whatever the size of the board
   not the canvas, and not the layer that holds the elements, only each previewed element itself,
   and not even that for what only moves ("Moves ride an offset").
 - **Everything derived from the board stays as it was** while the preview lasts: the element index,
-  the element grid, the arrow labels of arrows the drag does not touch, the Map (which already holds
-  its drawing through a gesture, [Minimap](minimap.md)), the selection chrome (already hidden while
+  the element grid, the arrow labels of arrows the drag does not touch, the selection chrome (already hidden while
   the selection moves). Alignment guides and snapping read the document, which is the board
   without the dragged elements' movement, as they do today.
 - **On release the preview becomes the document in one change**: one undo step, one autosave,
@@ -118,8 +117,10 @@ elements' layer instead.
 - **The dragger's preview goes to the room as presence**: ephemeral, unordered, never logged or
   replayed, like a cursor. At most one message every 33 ms (the cursor's rate), carrying the tab,
   and for each previewed element only what the gesture changes (position and size for a box; the
-  changed geometry for an arrow). A last message says the preview has ended, and whether the
-  gesture landed or was cancelled.
+  changed geometry for an arrow). A dragger who holds still repeats the latest message once a
+  second, so a held gesture never expires on a collaborator's screen (it would after 2 s without a
+  message). A last message says the preview has ended, and whether the gesture landed or was
+  cancelled.
 - **A very large move goes as one offset.** A gesture changing more than 200 elements sends the
   offset most of them ride instead of a patch each (a ride), the ids riding it on the gesture's
   first message, whenever they change and at least once a second, and a patch for each other

@@ -20,7 +20,7 @@ const PILL =
 // On touch the pill keeps its 20 px look but takes a 44 px tap, as the row's Add Label and Verify do: the shared
 // `touch-target-y` pad (docs/specs/004-interface-design/touch-targets.md), vertical only since the two pills sit 4 px
 // apart, on a positioned host so the pad takes only its own taps.
-export const MAKER_PILL_TOUCH = 'relative touch-target-y';
+const MAKER_PILL_TOUCH = 'relative touch-target-y';
 
 const MAKER_ICON = 'text-slate-500 dark:text-slate-400';
 

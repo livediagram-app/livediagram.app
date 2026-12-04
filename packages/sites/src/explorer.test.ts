@@ -115,11 +115,11 @@ describe("the site switcher's links on an Explorer page", () => {
       liveworkspace: 'https://www.liveworkspace.app/explorer',
       liveplanner: 'https://www.liveplanner.app/explorer/offline',
     });
-    // The Library is where the app keeps one (liveworkspace.app shows the last app's).
+    // Images are every app's (Work Tracker 1572); Shapes and Walkthroughs are where the app keeps them.
     expect(links('/explorer/images')).toEqual({
       liveworkspace: 'https://www.liveworkspace.app/explorer/images',
       livediagram: 'https://www.livediagram.app/explorer/images',
-      liveplanner: 'https://www.liveplanner.app/explorer',
+      liveplanner: 'https://www.liveplanner.app/explorer/images',
       livedocuments: 'https://www.livedocuments.app/explorer/images',
       livedesign: 'https://www.livedesign.app/explorer/images',
       livehuddle: 'https://www.livehuddle.app/explorer/images',

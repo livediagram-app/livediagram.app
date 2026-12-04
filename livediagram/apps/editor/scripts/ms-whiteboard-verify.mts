@@ -8,7 +8,7 @@ import { join, relative } from 'node:path';
 import type { ExportFileSet } from '@/lib/ms-whiteboard/board-export';
 import { fileSetFromZip } from '@/lib/ms-whiteboard/file-sets';
 import { boardSceneOf, listBoards } from '@/lib/ms-whiteboard/import';
-import { landBoardScene } from '@/lib/board-scene/land';
+import { landBoardScene } from '@livediagram/board-scene/land';
 import { MAX_TAB_BYTES, tabDataBytes } from '@livediagram/api-schema';
 
 const path = process.argv[2];

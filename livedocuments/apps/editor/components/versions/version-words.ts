@@ -57,7 +57,7 @@ export function whenWords(at: number, now: number, locale?: string): string {
   return `on ${heading} at ${time}`;
 }
 
-export type VersionDay = { heading: string; versions: VersionSummary[] };
+type VersionDay = { heading: string; versions: VersionSummary[] };
 
 /** The versions (newest first) under their day headings, in order. */
 export function versionsByDay(

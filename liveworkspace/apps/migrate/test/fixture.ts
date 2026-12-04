@@ -103,17 +103,6 @@ export function newDatabases(): Record<Db, DatabaseSync> {
   return out;
 }
 
-/** Runs a bundle's SQL files into the new side's databases, as `wrangler d1 execute --file` would. */
-export function runBundleSql(
-  bundleDir: string,
-  dbs: Record<Db, DatabaseSync>,
-  files: Record<Db, string[]>,
-): void {
-  for (const db of Object.keys(files) as Db[]) {
-    for (const f of files[db]) dbs[db].exec(readFileSync(join(bundleDir, f), 'utf8'));
-  }
-}
-
 export const clerkCsv = (
   rows: { id: string; email: string; first?: string; last?: string }[],
 ): string =>

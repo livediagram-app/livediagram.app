@@ -2,7 +2,7 @@
 // Shared by the one path for markup (html.ts) and the sanitiser (sanitize.ts), so DOMPurify parses through the same
 // policy html.ts's sinks mint with.
 
-export type HtmlPolicy = {
+type HtmlPolicy = {
   createHTML(input: string): TrustedHTML;
   createScriptURL(input: string): unknown;
 };

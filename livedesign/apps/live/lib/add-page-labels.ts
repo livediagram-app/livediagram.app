@@ -7,10 +7,11 @@ const KIND_NOUN: Record<PageKind, string> = {
   logo: 'Logo Page',
   wireframe: 'Screen',
   photo: 'Photo Page',
+  model: 'Model Page',
 };
 
 /** The page a press of the + adds, in words: its kind, a wireframe page's device with it. */
-export function anotherPageNoun(page: Pick<Page, 'kind' | 'device'>): string {
+function anotherPageNoun(page: Pick<Page, 'kind' | 'device'>): string {
   const kind = pageKindOf(page);
   // A page whose kind is not chosen yet adds another like it: a page.
   if (!kind) return 'Page';

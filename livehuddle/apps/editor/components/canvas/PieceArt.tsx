@@ -1,20 +1,39 @@
 'use client';
 
-import { rugDrawnToSize, rugParts, type ShapeElement } from '@livehuddle/document';
+import {
+  cubicleDividerParts,
+  festoonParts,
+  isTvScreen,
+  OUTDOOR_LIGHT_TONES,
+  pieceMaterial,
+  rugDrawnToSize,
+  rugParts,
+  type ShapeElement,
+} from '@livehuddle/document';
 import { AvatarPadView } from '@/components/canvas/collab/AvatarPadView';
 import { FenceView } from '@/components/canvas/collab/FenceView';
 import { FurnitureView, isFurnitureViewShape } from '@/components/canvas/collab/FurnitureView';
-import { GardenFenceView, GardenPathView, GrassView } from '@/components/canvas/collab/GardenViews';
-import { CorridorView, DoorView } from '@/components/canvas/collab/RoomBuilderViews';
+import {
+  GardenFenceView,
+  GardenSizedView,
+  GardenPathView,
+  GrassView,
+  RoadView,
+} from '@/components/canvas/collab/GardenViews';
+import { CorridorView, DoorView, WallLineView } from '@/components/canvas/collab/RoomBuilderViews';
 import { WindowView } from '@/components/canvas/collab/WindowView';
+import { isTransportViewShape, TransportView } from '@/components/canvas/collab/TransportViews';
 import { PondView } from '@/components/canvas/collab/PondView';
 import { SwimmingPoolView } from '@/components/canvas/collab/SwimmingPoolView';
 import { hasSocialFace, SocialFace } from '@/components/canvas/collab/SocialFaces';
 import { hasWorkdayFace, WorkdayFace } from '@/components/canvas/collab/WorkdayFaces';
 import { hasTeamFace, TeamFace } from '@/components/canvas/collab/TeamFaces';
+import { hasWhiteboardFace, WhiteboardFace } from '@/components/canvas/collab/WhiteboardFace';
+import { GatheringFace, hasGatheringFace } from '@/components/canvas/gathering/GatheringFaces';
 import { RoomView, SizedPieceView } from '@/components/canvas/collab/RoomView';
 import { RoomSignView } from '@/components/canvas/collab/RoomSignView';
 import { ScreenView } from '@/components/canvas/collab/ScreenView';
+import { TvView } from '@/components/canvas/collab/TvView';
 import { StageView } from '@/components/canvas/collab/StageView';
 import { TimerView } from '@/components/canvas/collab/TimerView';
 import { useChairSitters, type SittersSource } from './chair-sitters-source';
@@ -36,10 +55,20 @@ export function hasPieceArt(kind: string): boolean {
     kind === 'door' ||
     // The Window (docs/specs/009-elements/room-builder.md "Window"), with its light.
     kind === 'window' ||
+    // The Wall (docs/specs/009-elements/room-builder.md "Wall"), drawn to its size.
+    kind === 'wall' ||
     kind === 'stage' ||
     kind === 'garden-path' ||
+    // The Road (docs/specs/009-elements/road.md), drawn to its size.
+    kind === 'road' ||
+    // The River, Bridge and Train Line (docs/specs/009-elements/water-and-transport.md), drawn to their size.
+    isTransportViewShape(kind) ||
     kind === 'grass' ||
     kind === 'garden-fence' ||
+    // Festoon Lights (docs/specs/009-elements/outdoor-lights.md), drawn to its size.
+    kind === 'festoon-lights' ||
+    // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md), drawn to its size.
+    kind === 'cubicle-divider' ||
     kind === 'fence' ||
     kind === 'avatar-pad' ||
     // The Screen and the Room Sign (docs/specs/009-elements/screen-and-room-sign.md): live faces drawn from the
@@ -107,12 +136,28 @@ export function PieceArt({
       />
     );
     // A social piece's live face over its art (docs/specs/009-elements/social-pieces.md): the notice board's notes,
-    // the world clock's dials, the jukebox's button, the arcade's bubble.
+    // the clock's hands, the jukebox's button, the arcade's bubble.
     if (hasSocialFace(kind))
       return (
         <>
           {art}
           <SocialFace element={element} walking={walking} />
+        </>
+      );
+    // A Whiteboard's face (docs/specs/009-elements/whiteboard.md "The face"): its drawing and, walking, its press.
+    if (hasWhiteboardFace(kind))
+      return (
+        <>
+          {art}
+          <WhiteboardFace element={element} walking={walking} />
+        </>
+      );
+    // A gathering piece's pills (docs/specs/009-elements/gathering-pieces.md): the board, Celebrate, Sing, Water.
+    if (hasGatheringFace(kind))
+      return (
+        <>
+          {art}
+          <GatheringFace element={element} />
         </>
       );
     // A team piece's face (docs/specs/009-elements/team-pieces.md): the calendar's month, the suggestion box's button.
@@ -146,6 +191,9 @@ export function PieceArt({
     // A Window (room-builder.md "Window"): glass in its wall and the light it lets in.
     case 'window':
       return <WindowView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
+    // A Wall (room-builder.md "Wall"): its plaster or glass run.
+    case 'wall':
+      return <WallLineView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
     // A stage (office.md "Stage"): its top, front edge and plate; its name is the ordinary label on the plate.
     case 'stage':
       return (
@@ -162,6 +210,35 @@ export function PieceArt({
       return (
         <GardenPathView element={element} stroke={stroke} floor={fill} animClass={animClass} />
       );
+    case 'road':
+      return <RoadView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
+    case 'river':
+    case 'bridge':
+    case 'train-line':
+      return <TransportView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
+    case 'festoon-lights':
+      return (
+        <GardenSizedView
+          parts={festoonParts(element.width, element.height)}
+          element={element}
+          stroke={stroke}
+          seat={OUTDOOR_LIGHT_TONES.iron}
+          label="Festoon Lights"
+          animClass={animClass}
+        />
+      );
+    // A Cubicle Divider (cubicle-divider.md): its fabric panel along its longer side, in its fill when it has one.
+    case 'cubicle-divider':
+      return (
+        <GardenSizedView
+          parts={cubicleDividerParts(element.width, element.height)}
+          element={element}
+          stroke={stroke}
+          seat={pieceMaterial('cubicle-divider', element.fillColor)}
+          label="Cubicle Divider"
+          animClass={animClass}
+        />
+      );
     case 'pond':
       return <PondView element={element} stroke={stroke} floor={fill} animClass={animClass} />;
     case 'swimming-pool':
@@ -177,7 +254,12 @@ export function PieceArt({
       return <FenceView element={element} stroke={stroke} animClass={animClass} />;
     // An Avatar Pad (avatar-pad.md): the teleport platform characters start on.
     case 'screen':
-      return <ScreenView element={element} animClass={animClass} />;
+      // The TV stands free on its cabinet (screen-and-room-sign.md "TV").
+      return isTvScreen(element) ? (
+        <TvView element={element} animClass={animClass} />
+      ) : (
+        <ScreenView element={element} animClass={animClass} />
+      );
     case 'room-sign':
       return <RoomSignView element={element} animClass={animClass} />;
     case 'timer':

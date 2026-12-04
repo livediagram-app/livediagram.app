@@ -29,7 +29,7 @@ import type { CliIo } from '../io';
 import { CliError } from '../output/cli-error';
 import { drawFromCode } from './from-code';
 
-export type FromCodeUpdateInput = {
+type FromCodeUpdateInput = {
   files?: string[];
   doc: string;
   tab?: string;

@@ -4,7 +4,14 @@ import { roleGates } from '@/lib/editor-capabilities';
 import { openSearchWithPrefetch } from '@liveworkspace/workbench/lib/open-search';
 import { pastePointer } from '@liveworkspace/workbench/lib/canvas-pointer';
 import { dropThenDisarm } from '@liveworkspace/workbench/lib/palette-drop';
-import { canvasSurface, DEFAULT_BACKGROUND_COLOR, spacePattern } from '@livehuddle/document';
+import {
+  canvasSurface,
+  DEFAULT_BACKGROUND_COLOR,
+  spacePattern,
+  tabTimeOfDayOf,
+  tabWeatherOf,
+} from '@livehuddle/document';
+import { canChangeSpaceSettings } from '@/lib/space-settings-access';
 import { createStockColourProjector } from '@/lib/stock-colour-projector';
 import { useState } from 'react';
 
@@ -19,7 +26,6 @@ import { Canvas } from '@/components/canvas/Canvas';
 import { useEditorContext } from '@/app/document/[id]/EditorContext';
 import { useTimerPieceControls } from '@/lib/timer-piece-controls';
 import { CanvasThemeProvider } from '@/components/canvas/CanvasSurfaceContext';
-import { useCanvasFormatProps } from '@/components/canvas/useCanvasFormatProps';
 import { useCanvasMenuProps, type LockedMenuState } from '@/components/canvas/useCanvasMenuProps';
 import { useCanvasWalkProps } from '@/components/canvas/useCanvasWalkProps';
 
@@ -33,17 +39,15 @@ export function EditorCanvasHost() {
   const {
     activeTab,
     activeTabLoadState,
+    turnSelected,
 
     addAvatar,
     addSticker,
     addImage,
     addLinkCard,
     addShape,
-    addSticky,
     dropBoardFile,
-    addText,
     beginDrag,
-    pressArmedAction,
     beginEdit,
     beginRoomWalls,
     broadcastCursor,
@@ -62,6 +66,7 @@ export function EditorCanvasHost() {
     accountUserId,
     commitDraw,
     commitRoomWalls,
+    commitWallLine,
     commitLabel,
     deleteMultiSelected,
     deleteSelected,
@@ -73,19 +78,12 @@ export function EditorCanvasHost() {
     duplicateMultiSelected,
     contextMenu,
     duplicateSelected,
-    stackSelectedFront,
-    stackSelectedBack,
-    turnSelected,
     editCursorAtEnd,
     editingId,
     embedMode,
 
-    exitFormatTool,
-    startFormatPainter,
     fitToScreen,
     followLink,
-    formatSourceId,
-    handleCanvasDoubleClick,
     hydrated,
     identityOnlyScreenOpen,
     identityTrayOpen,
@@ -101,7 +99,6 @@ export function EditorCanvasHost() {
     isReadOnly,
     can,
     livePresence,
-    mapPosition,
     narrowMultiSelection,
     newDocument,
     pendingDraw,
@@ -118,14 +115,11 @@ export function EditorCanvasHost() {
     followMe,
     tabs,
     setCanvasTool,
-    setCanvasThemeTab,
     setContextMenu,
     setEditingId,
     setExportOpen,
     setExportScope,
-    setFormatSourceId,
     setLinkPickerOpenForId,
-    setMapPosition,
     setMultiSelectedIds,
     setSelectedId,
     deleteElementById,
@@ -141,6 +135,8 @@ export function EditorCanvasHost() {
     userPreferences,
     loadedTabIds,
     applyElementDelta,
+    spaceSettingsOpen,
+    setSpaceSettingsOpen,
   } = useEditorContext();
   // Somebody else is running this session (docs/specs/012-collaboration/facilitator.md). The facilitator verbs
   // below fall away for everybody else, exactly as they do on a read-only
@@ -150,7 +146,8 @@ export function EditorCanvasHost() {
   const gates = roleGates(can, runBlocked);
   // The Timer and Stopwatch faces run on `can.takePart`, never in an embed (docs/specs/009-elements/timer-and-stopwatch.md
   // "Share roles").
-  useTimerPieceControls(can.takePart && !embedMode, applyElementDelta);
+  // The gathering pieces send through it too, and the Balloons' message is an Editor's (gathering-pieces.md).
+  useTimerPieceControls(can.takePart && !embedMode, applyElementDelta, can.level === 'edit');
   // The facilitator's menu on an element somebody else is holding (docs/specs/007-editor/editor-app.md).
   // Null when closed. Holders are captured at open time rather than re-read on
   // render: if the holder lets go while the menu is up it closes on the next
@@ -208,7 +205,6 @@ export function EditorCanvasHost() {
   // and the Format panel (useCanvas*Props).
   const walkProps = useCanvasWalkProps(gates);
   const menuProps = useCanvasMenuProps(setLockedMenu);
-  const formatProps = useCanvasFormatProps();
 
   // Object props the canvas boundary compares by identity (docs/specs/008-canvas/canvas-performance.md
   // "The canvas re-renders only for what it shows"): new only when their data changes.
@@ -237,6 +233,16 @@ export function EditorCanvasHost() {
         // The floor it draws (docs/specs/011-theme/floors.md): a retired diagram pattern a peer on an older build
         // just set reads as its floor, so the canvas never starts an animated backdrop livehuddle no longer offers.
         tabBackgroundPattern={spacePattern(backdrop.backgroundPattern)}
+        // The Space Settings button (docs/specs/011-theme/space-settings.md "Share roles"): an Editor's, never a
+        // Participant's or a Viewer's.
+        onOpenSpaceSettings={
+          canChangeSpaceSettings({ level: can.level, readOnly: isReadOnly })
+            ? () => setSpaceSettingsOpen((open) => !open)
+            : undefined
+        }
+        spaceSettingsOpen={spaceSettingsOpen}
+        tabWeather={tabWeatherOf(activeTab)}
+        tabTimeOfDay={tabTimeOfDayOf(activeTab)}
         tabBackgroundColor={backdrop.backgroundColor}
         tabBackgroundOpacity={backdrop.backgroundOpacity ?? 1}
         tabBackgroundPatternScale={activeTab.backgroundPatternScale ?? 1}
@@ -284,44 +290,24 @@ export function EditorCanvasHost() {
         }}
         editingId={editingId}
         editCursorAtEnd={editCursorAtEnd}
-        formatSourceId={formatSourceId}
         canUndo={canUndo}
         canRedo={canRedo}
         onAddShape={addShape}
         onAddSticker={addSticker}
         onAddLinkCard={addLinkCard}
         onAddAvatar={addAvatar}
-        onAddText={addText}
-        onAddSticky={addSticky}
         onDropFile={isReadOnly ? undefined : dropBoardFile}
         onAddImage={addImage}
         onBeginRoomWalls={beginRoomWalls}
         pendingDraw={pendingDraw}
         onCommitDraw={commitDraw}
         onCommitRoomWalls={commitRoomWalls}
+        onCommitWallLine={commitWallLine}
         settings={userPreferences}
         onCancelDraw={cancelDrawShape}
         onUndo={undo}
         onRedo={redo}
-        mapPosition={mapPosition}
-        onMoveMap={(x, y) =>
-          // Equality-guarded so a drag tick that resolves to the same spot
-          // doesn't spin the render loop (max update depth).
-          setMapPosition((p) => (p && p.x === x && p.y === y ? p : { x, y }))
-        }
-        onResetMap={() => setMapPosition((p) => (p === null ? p : null))}
         userPreferences={userPreferences}
-        {...formatProps}
-        // Bottom-dock Theme & canvas button (docs/specs/011-theme/canvas-and-theme-dialog.md): opens the
-        // CanvasThemeDialog on its home, the Looks and the Fine-tune rows.
-        onOpenCanvasTheme={
-          isReadOnly || embedMode
-            ? undefined
-            : () => {
-                setCanvasThemeTab('looks');
-                track('UI', 'Opened', 'ThemePicker');
-              }
-        }
         // No Tidy Up button: Auto Layout is not in livehuddle (docs/specs/008-canvas/layout-cleanup.md).
         currentDocumentId={documentId}
         currentShareCode={sessionShareCode}
@@ -349,25 +335,18 @@ export function EditorCanvasHost() {
           },
         }}
         onDeselect={() => {
-          // Clicking empty canvas wraps up the Format tool (restoring the pre-Format tool) so a
-          // background click is the quick way out of paint mode (docs/specs/008-canvas/canvas-and-palette.md).
-          if (canvasTool === 'format') exitFormatTool();
           setSelectedId(null);
           setMultiSelectedIds(new Set());
           setEditingId(null);
-          setFormatSourceId(null);
           setContextMenu(null);
         }}
         onSelect={selectElement}
         onBeginDrag={beginDrag}
-        onPressArmedAction={pressArmedAction}
         onBeginEdit={beginEdit}
         onCommitLabel={commitLabel}
         onDeleteRetired={isReadOnly ? undefined : deleteRetired}
         onCancelEdit={cancelEdit}
         onShiftSelect={toggleInMultiSelect}
-        onExitFormatTool={exitFormatTool}
-        onStartFormatPainter={isReadOnly ? undefined : startFormatPainter}
         onSetTextAlign={setTextAlignSelected}
         onFollowLink={followLink}
         onEditLink={isReadOnly ? undefined : setLinkPickerOpenForId}
@@ -395,10 +374,7 @@ export function EditorCanvasHost() {
         // selection popover stands down (see deriveCanvasSelection).
         elementMenuOpen={contextMenu?.mode === 'element'}
         onDuplicateSelected={duplicateSelected}
-        onBringSelectedToFront={stackSelectedFront}
-        onTurnSelected={turnSelected}
-        onSendSelectedToBack={stackSelectedBack}
-        onCanvasDoubleClick={handleCanvasDoubleClick}
+        onTurnSelected={can.level === 'edit' ? turnSelected : undefined}
         tabLoadState={tabLoadState}
         onRetryTabLoad={retryActiveTabLoad}
         // Embeds (docs/specs/013-workspace/embeds.md) hide every floating panel and badge.

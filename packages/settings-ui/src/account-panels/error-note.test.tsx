@@ -36,7 +36,7 @@ describe('the fallbacks', () => {
     expect(settingsApiErrorMessage('boom', 404)).toBe(
       'That’s no longer there. It may have been moved or deleted.',
     );
-    expect(webhookError('rate_limited')).toBe(
+    expect(webhookError('rate_limited', 'livediagram')).toBe(
       'Too many tries just now. Wait a minute and try again.',
     );
   });

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ITEM_CALL_SETTLE_MS } from '@liveworkspace/index-client';
+import { IndexError, ITEM_CALL_SETTLE_MS } from '@liveworkspace/index-client';
 import type { DocumentRoom } from './document-room';
 
 // A call's Space tells the index who is in it (docs/specs/012-collaboration/calls-from-items.md "The room"): once it
@@ -25,10 +25,12 @@ function fakeRoom(stored: string | null = null) {
       storage: {
         get: async (k: string) => storage.get(k),
         put: async (k: string, v: unknown) => void storage.set(k, v),
+        delete: async (k: string) => storage.delete(k),
       },
       getWebSockets: () => sockets.map((s) => s.ws),
     },
     readSession: (ws: WebSocket) => sockets.find((s) => s.ws === ws)?.session ?? null,
+    broadcast: vi.fn(),
   };
   const join = (session: Session, readyState = 1) => {
     const ws = { readyState } as unknown as WebSocket;
@@ -40,7 +42,7 @@ function fakeRoom(stored: string | null = null) {
       sockets.findIndex((s) => s.ws === ws),
       1,
     );
-  return { room: room as unknown as DocumentRoom, storage, join, leave };
+  return { room: room as unknown as DocumentRoom, storage, join, leave, broadcast: room.broadcast };
 }
 
 let rooms: DocumentRoom[] = [];
@@ -156,5 +158,53 @@ describe('a Space that is no call', () => {
     noteItemCall(other.room);
     await settle();
     expect(callPeople).not.toHaveBeenCalled();
+  });
+});
+
+// Work Tracker 1544: the call there ended, so the room drops the call's id and the sessions read the call again.
+describe('a call that ended', () => {
+  const callsFrame = {
+    kind: 'source-changed',
+    app: 'livehuddle',
+    itemId: 'space1',
+    sheetIds: [],
+    calls: true,
+  };
+
+  it('tells the sessions to read the call again when the index marks the Space', async () => {
+    const { room, broadcast } = made();
+    await markItemCall(room, 'space1', 'ic_6');
+    expect(broadcast).toHaveBeenCalledWith(callsFrame);
+  });
+
+  it('drops the mark when the index clears it, pushing nothing after, and tells the sessions', async () => {
+    const { room, storage, join, broadcast } = made('ic_7');
+    join({ presence: { key: 'a', name: 'Ada' } });
+    noteItemCall(room);
+    await markItemCall(room, 'space1', null);
+    expect(storage.has('item-call')).toBe(false);
+    expect(broadcast).toHaveBeenCalledWith(callsFrame);
+    // The push armed before the clear never goes, nor any after.
+    await settle();
+    noteItemCall(room);
+    await settle();
+    expect(callPeople).not.toHaveBeenCalled();
+  });
+
+  it('drops the mark when the index answers the count with 404, and only then', async () => {
+    const { room, storage, join, broadcast } = made('ic_8');
+    join({ presence: { key: 'a', name: 'Ada' } });
+    callPeople.mockRejectedValueOnce(new IndexError(500, 'internal'));
+    noteItemCall(room);
+    await settle();
+    expect(storage.get('item-call')).toBe('ic_8');
+    callPeople.mockRejectedValueOnce(new IndexError(404, 'call_ended'));
+    noteItemCall(room);
+    await settle();
+    expect(storage.has('item-call')).toBe(false);
+    expect(broadcast).toHaveBeenCalledWith(callsFrame);
+    noteItemCall(room);
+    await settle();
+    expect(callPeople).toHaveBeenCalledTimes(2);
   });
 });

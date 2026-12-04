@@ -2,6 +2,7 @@
 // role gate as one pure decision, so every rule is testable without a socket. The room acts on the answer.
 import { isPresenceOpKind, isSystemOpKind, parseStoredLevel } from '@livedesign/api-schema';
 import { scopedSenderMayRelay } from './room-scope';
+import { parseViewport } from '@liveworkspace/api-schema/viewport';
 
 type OpGate =
   /** Never relayed, never answered. */
@@ -16,8 +17,8 @@ type OpGate =
 const DROP: OpGate = { kind: 'drop' };
 
 // The tab fields a `tab-meta` patch never carries (the editor's tabMetaPatch skips them): the tab's id, its elements
-// and its photos travel on their own ops, and a receiver spreads the patch over its tab.
-const TAB_META_FIXED = ['id', 'elements', 'photos'] as const;
+// its photos and its models travel on their own ops, and a receiver spreads the patch over its tab.
+const TAB_META_FIXED = ['id', 'elements', 'photos', 'models'] as const;
 
 // Whether a tab-content op keeps to the tab it names. A receiver merges a `tab` op's payload over its own tab and
 // spreads a `tab-meta` patch over it, so a payload naming another id would renumber the tab on every peer: their
@@ -73,6 +74,9 @@ export function gateClientOp(op: unknown, sender: GateSender): OpGate {
   if (!scopedSenderMayRelay(op, sender.tabScope)) return DROP;
   // From anyone: a tab op's payload keeps to the tab it names.
   if (!keepsToItsTab(op)) return DROP;
+  // A camera (docs/specs/012-collaboration/follow-me-viewport.md): presence from any level, which a follower applies
+  // to its own view, so a malformed one (a zoom of 0 or a string, no pan) reaches nobody.
+  if (opKind === 'viewport' && !parseViewport(op)) return DROP;
   const presence = isPresenceOpKind(opKind);
   // The level ladder (docs/specs/013-workspace/share-roles.md): presence from anyone; a Participant's `el` op
   // goes through the participant content rule and never relays as sent; everything else needs an Editor.

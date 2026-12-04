@@ -15,7 +15,7 @@ import { heldWhyOf, isRemovalHeld } from './removal-held';
 
 type ItemChange = Extract<QueuedChange, { store: 'items' }>;
 
-export type ItemBatch = { ids: string[]; write: ItemWrite; lastSeq: number; confirmed?: true };
+type ItemBatch = { ids: string[]; write: ItemWrite; lastSeq: number; confirmed?: true };
 
 // The next request: the oldest change, or, when it is a field change newer than `splitThrough`, it and the field
 // changes straight after it with the same undo flag, up to ITEM_BULK_MAX, as one many-patch write.
@@ -58,7 +58,7 @@ export function alreadyLanded(write: ItemWrite, e: unknown): boolean {
   return false;
 }
 
-export type ItemReplayDeps = {
+type ItemReplayDeps = {
   queue: PlanQueue;
   send: (write: ItemWrite, opts?: { confirmRemoval?: boolean }) => Promise<ItemWriteAnswer>;
   // An answer to fold in (a whole one, or the part of a refused many-item write that landed).

@@ -9,7 +9,14 @@
 // focuses its first control and closing hands focus back to the anchor. With `pointer`, it draws its own surface and a
 // small arrow on the side facing the anchor, aimed at the anchor's middle, so it reads as coming out of that control;
 // with `scrim`, a dim layer behind it sets it apart from everything else.
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { Portal, useClickOutside } from '@liveworkspace/ui';
 import { announceToastFloorChange } from '@liveworkspace/ui/toast';
 import { voiceInputListening } from '@liveworkspace/ui/voice-input';
@@ -54,20 +61,30 @@ export type AnchoredPlace = {
 // only above has room for it; after that the side is kept (`side` given), whatever the panel grows to, so picking
 // something that adds a row never flips it across the anchor. `align`: the panel's left edge on the anchor's (start,
 // the default), or its right edge on the anchor's (end: an anchor at a field's right end, so the panel stays over the
-// field rather than past its dialog). The left edge is clamped on-screen.
+// field rather than past its dialog). The left edge is clamped on-screen. `prefer` is the side tried first: below (the
+// default), or above for a panel that would cover what its anchor acts on (the selection toolbar's Facing dial sits
+// over the piece it turns; the owner, 2026-11-30), falling to the other side only when it has no room.
 export function placeAnchored(
   anchor: { left: number; right?: number; top: number; bottom: number },
   size: { width: number; height: number },
   viewport: { width: number; height: number },
   side?: AnchoredSide,
   align: AnchoredAlign = 'start',
+  prefer: AnchoredSide = 'below',
 ): AnchoredPlace {
   const start = align === 'end' ? (anchor.right ?? anchor.left) - size.width : anchor.left;
   const left = Math.max(EDGE, Math.min(start, viewport.width - size.width - EDGE));
   const roomBelow = viewport.height - (anchor.bottom + GAP) - EDGE;
   const roomAbove = anchor.top - GAP - EDGE;
   const chosen: AnchoredSide =
-    side ?? (roomBelow >= size.height || roomBelow >= roomAbove ? 'below' : 'above');
+    side ??
+    (prefer === 'above'
+      ? roomAbove >= size.height || roomAbove >= roomBelow
+        ? 'above'
+        : 'below'
+      : roomBelow >= size.height || roomBelow >= roomAbove
+        ? 'below'
+        : 'above');
   const floor = Math.min(size.height, MIN_ROOM_PX);
   return chosen === 'below'
     ? { left, side: chosen, top: anchor.bottom + GAP, maxHeight: Math.max(floor, roomBelow) }
@@ -110,6 +127,7 @@ export function AnchoredPopover({
   pointer = false,
   scrim = false,
   align = 'start',
+  prefer = 'below',
   layer = 'popover',
   hidden = false,
   children,
@@ -141,6 +159,8 @@ export function AnchoredPopover({
   scrim?: boolean;
   // Which edge lines up with the anchor's (placeAnchored): the left (start) or the right (end).
   align?: AnchoredAlign;
+  // The side tried first (placeAnchored): below unless it would cover what the anchor acts on.
+  prefer?: AnchoredSide;
   // The layer it draws at: over modals (the default), or with them ('modal'), so a dialog it opens draws over it.
   layer?: 'popover' | 'modal';
   // Open but out of sight (`visibility: hidden`: no press, no focus, still laid out so what it anchors stays put), for a
@@ -181,7 +201,14 @@ export function AnchoredPopover({
             size,
             viewport,
           )
-        : placeAnchored(anchor.getBoundingClientRect(), size, viewport, side.current, align);
+        : placeAnchored(
+            anchor.getBoundingClientRect(),
+            size,
+            viewport,
+            side.current,
+            align,
+            prefer,
+          );
       side.current = next.side;
       setPos(next);
       if (pointer && !beside) setArrowX(pointerX(anchor.getBoundingClientRect(), next.left, w));
@@ -198,14 +225,15 @@ export function AnchoredPopover({
       window.removeEventListener('resize', place);
       window.removeEventListener('scroll', place, true);
     };
-  }, [anchor, width, beside, pointer, align]);
+  }, [anchor, width, beside, pointer, align, prefer]);
 
-  useEffect(() => {
+  // The focus moves in once, as the panel opens.
+  const focusOnOpen = useEffectEvent(() => {
     if (initialFocus === 'none') return;
     if (initialFocus === 'panel') panel.current?.focus({ preventScroll });
     else panel.current?.querySelector<HTMLElement>(FOCUSABLE)?.focus({ preventScroll });
-    // oxlint-disable-next-line react/exhaustive-deps -- opening only
-  }, []);
+  });
+  useEffect(() => focusOnOpen(), []);
 
   // Escape closes this panel only, before the dialog's own Escape, and only while it is the top popover
   // (popover-stack.ts): a popover it opened (a colour picker, a ConfirmPopover) takes Escape first, and this one

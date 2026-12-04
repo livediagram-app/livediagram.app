@@ -27,17 +27,50 @@ export function kindLabel(el: Element): string {
   return 'Element';
 }
 
+// Kinds whose stored word is not the piece's name (the palette's), so a selection, a reader and a screen reader
+// never call a Team Garden a "Garden bed".
+const KIND_NAMES: Readonly<Record<string, string>> = {
+  'garden-bed': 'Team garden',
+  'photo-wall': 'Team photo wall',
+  'ping-pong-table': 'Ping-pong table',
+  // Its palette name: the one Selection Mode button left is the Avatar one (mode-button.md "Only Avatar").
+  'mode-button': 'Avatar button',
+};
+
 /** A shape kind as prose: hyphenated kinds read as words ('pie-chart' → 'Pie chart'). */
 export function shapeKindLabel(kind: string): string {
+  const named = KIND_NAMES[kind];
+  if (named) return named;
   const s = kind.split('-').join(' ');
   return s.charAt(0).toUpperCase() + s.slice(1);
+}
+
+/** A name in Title Case, for a dialog's title ('Plan board' → 'Plan Board'); hyphenated words keep their hyphen. */
+export function titleCase(name: string): string {
+  return name.replace(/(^|[\s-])(\p{Ll})/gu, (_m, gap: string, c: string) => gap + c.toUpperCase());
 }
 
 export function article(label: string): 'a' | 'an' {
   return /^[aeiou]/i.test(label) ? 'an' : 'a';
 }
 
+// Kinds named by a plural noun (a flight of Stairs, a bank of Lockers): one is named without an article ("Selected
+// Stairs", never "a Stairs"), and several by a count of the same word (QA 2026-11-29).
+const PLURAL_NAMES: ReadonlySet<string> = new Set([
+  'Balloons',
+  'Festoon lights',
+  'Lockers',
+  'Stage curtains',
+  'Stairs',
+]);
+
+/** One element of a kind, as a sentence names it: "a Square", "an Arrow", plain "Stairs". */
+export function oneOf(label: string): string {
+  return PLURAL_NAMES.has(label) ? label : `${article(label)} ${label}`;
+}
+
 function pluralise(label: string): string {
+  if (PLURAL_NAMES.has(label)) return label;
   // 'Text' as a count noun ("2 texts") is awkward — promote to
   // "Text elements". Everything else: append 's'. Good enough for
   // V1; refine if a shape kind ends up needing irregular plural.
@@ -56,8 +89,7 @@ export function describeOne(el: Element): string {
     const trimmed = ((el as BoxedElement).label ?? '').trim();
     if (trimmed) return `'${trimmed}'`;
   }
-  const k = kindLabel(el);
-  return `${article(k)} ${k}`;
+  return oneOf(kindLabel(el));
 }
 
 // What a selection announcement names one element by (docs/specs/004-interface-design/canvas-accessibility.md
@@ -93,7 +125,7 @@ export function describeMany(elements: Element[]): string {
   }
   const parts: string[] = [];
   for (const [k, n] of counts) {
-    parts.push(n === 1 ? `${article(k)} ${k}` : `${n} ${pluralise(k)}`);
+    parts.push(n === 1 ? oneOf(k) : `${n} ${pluralise(k)}`);
   }
   if (parts.length === 0) return '';
   if (parts.length === 1) return parts[0]!;

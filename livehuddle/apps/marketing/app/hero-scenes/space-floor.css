@@ -55,10 +55,23 @@
   mask-image: linear-gradient(to bottom, black 55%, transparent);
 }
 
-.hsf-art {
+/* A piece: its model from the furniture atlas (its background), stacked by how far forward it stands (z-index,
+   set per piece, as each character's is), so a character in front of a desk is drawn over it and one behind under
+   it. A rug lies under everything, tilted as the 3D view tilts its floor. */
+.hsf-piece {
+  position: absolute;
+  background-repeat: no-repeat;
+}
+.hsf-rug {
+  position: absolute;
+  z-index: 0;
+  transform-origin: 50% 50%;
+}
+.hsf-rug-art {
   position: absolute;
   inset: 0;
-  max-width: none;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
 }
 
 /* A character: a zero-size box on its feet, moved by its walk; the one-still window over its strip. */
@@ -95,6 +108,8 @@
 /* A bubble, in the editor's bubble look: a card edged in the speaker's colour, the name under the words, a tail
    down to the speaker. Hidden until its line comes round. */
 .hsf-say {
+  /* Over every piece and character (each stacked by its place, up to the stage's height). */
+  z-index: 2000;
   position: absolute;
   opacity: 0;
   display: flex;

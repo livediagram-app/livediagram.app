@@ -58,6 +58,14 @@ const ALL_KINDS = [
   'hackathon-hall',
   'art-gallery',
   'wellness-studio',
+  'sprint-studio',
+  'onboarding-centre',
+  'networking-mixer',
+  'celebration-hall',
+  'riverside-town',
+  'mountain-lodge',
+  'career-fair',
+  'hospital',
   'blank-session',
 ] as const satisfies readonly TemplateKind[];
 

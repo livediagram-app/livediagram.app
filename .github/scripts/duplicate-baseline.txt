@@ -3,7 +3,6 @@
 livedesign/apps/cli/src/output/cli-error.ts	livediagram/apps/cli/src/output/cli-error.ts	livedocuments/apps/cli/src/output/cli-error.ts	liveknowledge/apps/cli/src/output/cli-error.ts	liveplanner/apps/cli/src/output/cli-error.ts
 livedesign/apps/cli/src/render/png.ts	livedocuments/apps/cli/src/render/png.ts	liveknowledge/apps/cli/src/render/png.ts	liveplanner/apps/cli/src/render/png.ts
 livedesign/apps/live/components/canvas/boxed-shared.ts	livedocuments/apps/editor/components/canvas/boxed-shared.ts	liveknowledge/apps/editor/components/canvas/boxed-shared.ts
-livedesign/apps/live/components/canvas/canvas-pattern-context.ts	liveplanner/apps/editor/components/canvas/canvas-pattern-context.ts
 livedesign/apps/live/components/palette/strip-rail-items.tsx	livediagram/apps/editor/components/palette/strip-rail-items.tsx
 livedesign/apps/live/components/split/SplitViewContext.tsx	livediagram/apps/editor/components/split/SplitViewContext.tsx	livedocuments/apps/editor/components/split/SplitViewContext.tsx	livehuddle/apps/editor/components/split/SplitViewContext.tsx	liveknowledge/apps/editor/components/split/SplitViewContext.tsx	liveplanner/apps/editor/components/split/SplitViewContext.tsx
 livedesign/apps/live/components/tour/EditorTours.tsx	livedocuments/apps/editor/components/tour/EditorTours.tsx
@@ -12,14 +11,13 @@ livedesign/apps/live/components/tour/chevrons-tour-steps.ts	livedocuments/apps/e
 livedesign/apps/live/components/tour/stack-tour-steps.ts	livedocuments/apps/editor/components/tour/stack-tour-steps.ts
 livedesign/apps/live/hooks/canvas/useEditorContextMenu.ts	livediagram/apps/editor/hooks/canvas/useEditorContextMenu.ts	livedocuments/apps/editor/hooks/canvas/useEditorContextMenu.ts	livehuddle/apps/editor/hooks/canvas/useEditorContextMenu.ts	liveknowledge/apps/editor/hooks/canvas/useEditorContextMenu.ts	liveplanner/apps/editor/hooks/canvas/useEditorContextMenu.ts
 livedesign/apps/live/hooks/ui/useEditorAccent.ts	livediagram/apps/editor/hooks/ui/useEditorAccent.ts	livedocuments/apps/editor/hooks/ui/useEditorAccent.ts	livehuddle/apps/editor/hooks/ui/useEditorAccent.ts	liveplanner/apps/editor/hooks/ui/useEditorAccent.ts
-livedesign/apps/live/lib/contents-placement.ts	livedocuments/apps/editor/lib/contents-placement.ts	liveknowledge/apps/editor/lib/contents-placement.ts
+livedesign/apps/live/lib/contents-placement.ts	livedocuments/apps/editor/lib/contents-placement.ts
 livedesign/apps/live/lib/guest-identity.ts	livediagram/apps/editor/lib/guest-identity.ts	livedocuments/apps/editor/lib/guest-identity.ts	livehuddle/apps/editor/lib/guest-identity.ts	liveknowledge/apps/editor/lib/guest-identity.ts	liveplanner/apps/editor/lib/guest-identity.ts
-livedesign/apps/live/lib/import-images/index.ts	livediagram/apps/editor/lib/import-images/index.ts
 livedesign/apps/live/lib/live-stroke-test-utils.ts	livediagram/apps/editor/lib/live-stroke-test-utils.ts
 livedesign/apps/mcp/eval/bench/tasks/index.d.mts	livediagram/apps/mcp/eval/bench/tasks/index.d.mts	livedocuments/apps/mcp/eval/bench/tasks/index.d.mts	liveknowledge/apps/mcp/eval/bench/tasks/index.d.mts	liveplanner/apps/mcp/eval/bench/tasks/index.d.mts
 livedesign/packages/agent-verbs/src/define.ts	livediagram/packages/agent-verbs/src/define.ts	livedocuments/packages/agent-verbs/src/define.ts	liveknowledge/packages/agent-verbs/src/define.ts	liveplanner/packages/agent-verbs/src/define.ts
 livedesign/packages/design/src/retired-patterns.ts	livedocuments/packages/document/src/retired-patterns.ts	liveknowledge/packages/document/src/retired-patterns.ts	liveplanner/packages/project/src/retired-patterns.ts
-livedesign/packages/help-registry/src/telemetry.ts	livediagram/packages/help-registry/src/telemetry.ts	livedocuments/packages/help-registry/src/telemetry.ts	livehuddle/packages/help-registry/src/telemetry.ts
+livedesign/packages/help-registry/src/telemetry.ts	livediagram/packages/help-registry/src/telemetry.ts	livedocuments/packages/help-registry/src/telemetry.ts
 livedesign/packages/licences/src/product.ts	livediagram/packages/licences/src/product.ts	livedocuments/packages/licences/src/product.ts	liveknowledge/packages/licences/src/product.ts	liveplanner/packages/licences/src/product.ts
 livedesign/packages/template-previews/src/index.ts	livedocuments/packages/template-previews/src/index.ts	liveknowledge/packages/template-previews/src/index.ts
 livedesign/packages/ui/src/Brand.tsx	livediagram/packages/ui/src/Brand.tsx	livedocuments/packages/ui/src/Brand.tsx
@@ -51,16 +49,14 @@ livediagram/apps/editor/components/tour/TourStage.tsx	livehuddle/apps/editor/com
 livediagram/apps/editor/e2e/signed-in/session.ts	livehuddle/apps/editor/e2e/signed-in/session.ts
 livediagram/apps/editor/e2e/stored.ts	livedocuments/apps/editor/e2e/stored.ts	livehuddle/apps/editor/e2e/stored.ts	liveknowledge/apps/editor/e2e/stored.ts
 livediagram/apps/editor/hooks/persistence/useGuestId.ts	livehuddle/apps/editor/hooks/persistence/useGuestId.ts
-livediagram/apps/editor/hooks/ui/useColourPalette.ts	livedocuments/apps/editor/hooks/ui/useColourPalette.ts	livehuddle/apps/editor/hooks/ui/useColourPalette.ts
+livediagram/apps/editor/hooks/ui/useColourPalette.ts	livedocuments/apps/editor/hooks/ui/useColourPalette.ts
 livediagram/apps/editor/hooks/ui/useDocumentColours.ts	livedocuments/apps/editor/hooks/ui/useDocumentColours.ts	livehuddle/apps/editor/hooks/ui/useDocumentColours.ts	liveknowledge/apps/editor/hooks/ui/useDocumentColours.ts
 livediagram/apps/editor/hooks/ui/useImageSearch.ts	livehuddle/apps/editor/hooks/ui/useImageSearch.ts
 livediagram/apps/editor/lib/add-to-document-targets.ts	livedocuments/apps/editor/lib/add-to-document-targets.ts	liveknowledge/apps/editor/lib/add-to-document-targets.ts
 livediagram/apps/editor/lib/api/preferences.ts	livehuddle/apps/editor/lib/api/preferences.ts
 livediagram/apps/editor/lib/explorer-organise.ts	livedocuments/apps/editor/lib/explorer-organise.ts	liveknowledge/apps/editor/lib/explorer-organise.ts
 livediagram/apps/editor/lib/tour-tracks.ts	livehuddle/apps/editor/lib/tour-tracks.ts
-livediagram/apps/editor/lib/workbench-bindings.ts	livehuddle/apps/editor/lib/workbench-bindings.ts
 livediagram/apps/editor/test/no-document-grants.ts	livedocuments/apps/editor/test/no-document-grants.ts	livehuddle/apps/editor/test/no-document-grants.ts	liveknowledge/apps/editor/test/no-document-grants.ts
-livediagram/apps/marketing/components/art-tokens.ts	livehuddle/apps/marketing/components/art-tokens.ts
 livediagram/apps/mcp/eval/bench/score.mjs	livedocuments/apps/mcp/eval/bench/score.mjs	liveknowledge/apps/mcp/eval/bench/score.mjs
 livediagram/apps/mcp/src/mcp-test-client.ts	livedocuments/apps/mcp/src/mcp-test-client.ts	liveknowledge/apps/mcp/src/mcp-test-client.ts
 livediagram/packages/agent-verbs/src/verbs/shared.ts	livedocuments/packages/agent-verbs/src/verbs/shared.ts	liveknowledge/packages/agent-verbs/src/verbs/shared.ts
@@ -76,7 +72,6 @@ livediagram/scripts/stroke-points-bench.ts	livehuddle/scripts/stroke-points-benc
 livedocuments/apps/api/src/db/account.ts	liveknowledge/apps/api/src/db/account.ts
 livedocuments/apps/api/src/db/index.ts	liveknowledge/apps/api/src/db/index.ts
 livedocuments/apps/api/src/db/tab-save-document.ts	liveknowledge/apps/api/src/db/tab-save-document.ts
-livedocuments/apps/api/src/document-room/automations/kit-outline.ts	liveknowledge/apps/api/src/document-room/automations/kit-outline.ts
 livedocuments/apps/api/src/routes/automation-hook-route.ts	liveknowledge/apps/api/src/routes/automation-hook-route.ts
 livedocuments/apps/api/src/routes/document-shared-tabs-route.ts	liveknowledge/apps/api/src/routes/document-shared-tabs-route.ts
 livedocuments/apps/api/src/routes/email-optout-route.ts	liveknowledge/apps/api/src/routes/email-optout-route.ts
@@ -105,7 +100,6 @@ livedocuments/apps/editor/components/canvas/boxed-element-style.ts	liveknowledge
 livedocuments/apps/editor/components/canvas/canvas-main-style.ts	liveknowledge/apps/editor/components/canvas/canvas-main-style.ts
 livedocuments/apps/editor/components/canvas/collab/comment/MentionContext.tsx	liveknowledge/apps/editor/components/canvas/collab/comment/MentionContext.tsx
 livedocuments/apps/editor/components/canvas/editor-canvas-host/useEditCanvasProps.ts	liveknowledge/apps/editor/components/canvas/editor-canvas-host/useEditCanvasProps.ts
-livedocuments/apps/editor/components/canvas/text-hug-measure.ts	liveknowledge/apps/editor/components/canvas/text-hug-measure.ts
 livedocuments/apps/editor/components/canvas/tool-panels.ts	liveknowledge/apps/editor/components/canvas/tool-panels.ts
 livedocuments/apps/editor/components/canvas/useCanvasHostBrush.ts	liveknowledge/apps/editor/components/canvas/useCanvasHostBrush.ts
 livedocuments/apps/editor/components/canvas/useCanvasHostMenus.ts	liveknowledge/apps/editor/components/canvas/useCanvasHostMenus.ts
@@ -119,10 +113,7 @@ livedocuments/apps/editor/components/palette/PaletteToolRows.tsx	liveknowledge/a
 livedocuments/apps/editor/components/palette/bar-categories.tsx	liveknowledge/apps/editor/components/palette/bar-categories.tsx
 livedocuments/apps/editor/components/palette/palette-add-handlers.ts	liveknowledge/apps/editor/components/palette/palette-add-handlers.ts
 livedocuments/apps/editor/components/palette/palette-category-tabs.tsx	liveknowledge/apps/editor/components/palette/palette-category-tabs.tsx
-livedocuments/apps/editor/components/palette/palette-tile-defs.tsx	liveknowledge/apps/editor/components/palette/palette-tile-defs.tsx
 livedocuments/apps/editor/components/palette/strip-rail-items.tsx	liveknowledge/apps/editor/components/palette/strip-rail-items.tsx
-livedocuments/apps/editor/components/palette/useEditorTileActions.ts	liveknowledge/apps/editor/components/palette/useEditorTileActions.ts
-livedocuments/apps/editor/components/palette/usePaletteKindMotion.ts	liveknowledge/apps/editor/components/palette/usePaletteKindMotion.ts
 livedocuments/apps/editor/components/panels/Explorer.types.ts	liveknowledge/apps/editor/components/panels/Explorer.types.ts
 livedocuments/apps/editor/components/panels/ModePanel.tsx	liveknowledge/apps/editor/components/panels/ModePanel.tsx
 livedocuments/apps/editor/components/primitives/usePopoverTopClearance.ts	liveknowledge/apps/editor/components/primitives/usePopoverTopClearance.ts
@@ -183,7 +174,6 @@ livedocuments/packages/document/src/article-notes.ts	liveknowledge/packages/docu
 livedocuments/packages/document/src/article-readability.ts	liveknowledge/packages/document/src/article-readability.ts
 livedocuments/packages/document/src/article-zones.ts	liveknowledge/packages/document/src/article-zones.ts
 livedocuments/packages/document/src/auto-layout-sweep.ts	liveknowledge/packages/document/src/auto-layout-sweep.ts
-livedocuments/packages/document/src/auto-layout-tree.ts	liveknowledge/packages/document/src/auto-layout-tree.ts
 livedocuments/packages/document/src/build-types.ts	liveknowledge/packages/document/src/build-types.ts
 livedocuments/packages/document/src/chart-ink.ts	liveknowledge/packages/document/src/chart-ink.ts
 livedocuments/packages/document/src/collab-ledger.ts	liveknowledge/packages/document/src/collab-ledger.ts

@@ -37,13 +37,13 @@ export function folderColourWords(name: string, colour: string | null | undefine
 }
 
 // A filled circle in a hue's ink for the appearance, with a hairline edge so a pale dark-mode ink holds its shape.
-function Dot({ hue, size }: { hue: FolderHue; size: 'sm' | 'md' }) {
+export function FolderColourDot({ hue, size }: { hue: FolderHue; size: 'xs' | 'sm' | 'md' }) {
   return (
     <span
       aria-hidden
       style={folderStyle(hue)}
       className={`block shrink-0 rounded-full bg-[var(--tf)] ring-1 ring-black/10 ring-inset forced-color-adjust-none dark:bg-[var(--tfd)] dark:ring-white/20 ${
-        size === 'sm' ? 'size-5' : 'size-6'
+        size === 'xs' ? 'size-3.5' : size === 'sm' ? 'size-5' : 'size-6'
       }`}
     />
   );
@@ -100,7 +100,7 @@ export function FolderColourButton({
           }}
           className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-500 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:bg-transparent motion-reduce:transition-none dark:hover:bg-slate-800 aria-expanded:bg-slate-100 dark:aria-expanded:bg-slate-800"
         >
-          <Dot hue={hue} size="sm" />
+          <FolderColourDot hue={hue} size="sm" />
         </button>
       </Tooltip>
       {anchor ? (
@@ -158,7 +158,7 @@ function Swatch({
             : 'group-hover/swatch:scale-110 motion-reduce:group-hover/swatch:scale-100'
         }`}
       >
-        <Dot hue={hue} size="md" />
+        <FolderColourDot hue={hue} size="md" />
         {checked ? (
           <span className="absolute inset-0 flex items-center justify-center text-white dark:text-slate-900">
             <CheckGlyph />

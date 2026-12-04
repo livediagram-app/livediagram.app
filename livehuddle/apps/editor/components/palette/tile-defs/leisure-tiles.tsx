@@ -5,6 +5,8 @@ import {
   DrinksFridgeIcon,
   GardenFenceIcon,
   GardenPathIcon,
+  RoadIcon,
+  StreetLampIcon,
   GrassIcon,
   OutdoorPlantIcon,
   TreeIcon,
@@ -28,6 +30,7 @@ import {
   PoolTableIcon,
 } from '../palette-icons-social';
 import { TILE_GLYPH_PX, type PaletteTileDef } from './types';
+import { TREE_PRESET_TILES } from '../palette-tree-presets';
 
 // The Space recreation and garden pieces: one section of the palette tile catalogue,
 // joined into PALETTE_TILES by palette-tile-defs.tsx in catalogue order.
@@ -37,7 +40,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
     // Bar (docs/specs/009-elements/office.md). The bar pieces are Play's Bar group
     // (docs/specs/010-palette/palette-top-level-categories.md "Play holds the Bar").
     id: 'tools:bar',
-    tileGroup: 'recreation',
+    tileGroup: 'bar',
     blurb: 'A counter to gather at',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -52,7 +55,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Bar Stool (docs/specs/009-elements/office.md).
     id: 'tools:bar-stool',
-    tileGroup: 'recreation',
+    tileGroup: 'bar',
     blurb: 'A seat at the bar',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -67,7 +70,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Drinks Cabinet (docs/specs/009-elements/office.md).
     id: 'tools:drinks-cabinet',
-    tileGroup: 'recreation',
+    tileGroup: 'bar',
     blurb: 'Walk up for a juice',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -82,7 +85,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Drinks Fridge (docs/specs/009-elements/office.md).
     id: 'tools:drinks-fridge',
-    tileGroup: 'recreation',
+    tileGroup: 'bar',
     blurb: 'Walk up for a soda',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -122,6 +125,9 @@ export const LEISURE_TILES: PaletteTileDef[] = [
       'A tree with a full canopy. Avatar-mode characters walk round its trunk and pass in front of its leaves.',
     filled: true,
     action: { type: 'shape', kind: 'tree' },
+    // Tree species (docs/specs/009-elements/office.md "Tree species"): seven trees.
+    variants: TREE_PRESET_TILES,
+    variantsHint: 'Pick a species to plant.',
     icon: <TreeIcon size={TILE_GLYPH_PX} />,
   },
   {
@@ -138,6 +144,21 @@ export const LEISURE_TILES: PaletteTileDef[] = [
     filled: true,
     action: { type: 'shape', kind: 'garden-path' },
     icon: <GardenPathIcon size={TILE_GLYPH_PX} />,
+  },
+  {
+    // Road (docs/specs/009-elements/road.md).
+    id: 'tools:road',
+    tileGroup: 'street',
+    blurb: 'A street with passing cars',
+    section: 'tools',
+    toolGroup: 'behaviour',
+    label: 'Add Road',
+    caption: 'Road',
+    description:
+      'A two-lane street for outside, with the odd car driving by. Stretch it to any length; characters cross it.',
+    filled: true,
+    action: { type: 'shape', kind: 'road' },
+    icon: <RoadIcon size={TILE_GLYPH_PX} />,
   },
   {
     // Grass (docs/specs/009-elements/office.md).
@@ -170,9 +191,24 @@ export const LEISURE_TILES: PaletteTileDef[] = [
     icon: <GardenFenceIcon size={TILE_GLYPH_PX} />,
   },
   {
+    // Street Lamp (docs/specs/009-elements/office-amenities.md "Lamps"): lights up after dark.
+    id: 'tools:street-lamp',
+    tileGroup: 'garden',
+    blurb: 'A lantern on a post that lights at night',
+    section: 'tools',
+    toolGroup: 'behaviour',
+    label: 'Add Street Lamp',
+    caption: 'Street Lamp',
+    description:
+      'A cast-iron lamp post for a path, a street or a car park. It lights up from the evening on, throwing a warm pool on the ground. Characters walk round its base.',
+    filled: true,
+    action: { type: 'shape', kind: 'street-lamp' },
+    icon: <StreetLampIcon size={TILE_GLYPH_PX} />,
+  },
+  {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:jukebox',
-    tileGroup: 'recreation',
+    tileGroup: 'bar',
     blurb: 'Background music in its room',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -187,7 +223,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:ping-pong-table',
-    tileGroup: 'recreation',
+    tileGroup: 'fun',
     blurb: 'A table for two players',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -202,7 +238,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:pool-table',
-    tileGroup: 'recreation',
+    tileGroup: 'fun',
     blurb: 'A table racked for a game',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -217,7 +253,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:foosball-table',
-    tileGroup: 'recreation',
+    tileGroup: 'fun',
     blurb: 'A table football game',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -231,7 +267,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:arcade-machine',
-    tileGroup: 'recreation',
+    tileGroup: 'fun',
     blurb: 'A glowing arcade cabinet',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -246,7 +282,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:dartboard',
-    tileGroup: 'recreation',
+    tileGroup: 'fun',
     blurb: 'A board for the wall',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -260,7 +296,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:fireplace',
-    tileGroup: 'recreation',
+    tileGroup: 'home',
     blurb: 'A fire to gather round',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -275,7 +311,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Workday pieces (docs/specs/009-elements/workday-pieces.md).
     id: 'tools:treadmill',
-    tileGroup: 'recreation',
+    tileGroup: 'home',
     blurb: 'Walk on, shown On a Break',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -290,7 +326,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Workday pieces (docs/specs/009-elements/workday-pieces.md).
     id: 'tools:weight-bench',
-    tileGroup: 'recreation',
+    tileGroup: 'home',
     blurb: 'Lift, shown On a Break',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -305,7 +341,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Workday pieces (docs/specs/009-elements/workday-pieces.md).
     id: 'tools:pet-bed',
-    tileGroup: 'recreation',
+    tileGroup: 'home',
     blurb: 'An office dog',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -436,7 +472,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Venue pieces (docs/specs/009-elements/venue-pieces.md).
     id: 'tools:car-park',
-    tileGroup: 'garden',
+    tileGroup: 'street',
     blurb: 'Bays with parked cars',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -451,7 +487,7 @@ export const LEISURE_TILES: PaletteTileDef[] = [
   {
     // Venue pieces (docs/specs/009-elements/venue-pieces.md).
     id: 'tools:bike-rack',
-    tileGroup: 'garden',
+    tileGroup: 'street',
     blurb: 'Two bikes at their stands',
     section: 'tools',
     toolGroup: 'behaviour',

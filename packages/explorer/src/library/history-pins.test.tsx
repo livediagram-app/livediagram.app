@@ -37,7 +37,7 @@ describe('pinHistory', () => {
       [2, 1],
       [0, 1],
     ]);
-    expect(out[0]!.entries.map((e) => (e.pin ? e.pin.key : e.run!.key))).toEqual([
+    expect(out[0]!.entries.map((e) => (e.pin ? e.pin.key : e.run.key))).toEqual([
       days[0]!.runs[0]!.key,
       'mid',
       days[0]!.runs[1]!.key,
@@ -88,7 +88,12 @@ describe('History with pins', () => {
         extras={{ top: <p>Take Snapshot here</p>, pins }}
       />,
     );
-    return screen.findByRole('dialog', { name: 'History of Item 1' });
+    return screen.findByRole(
+      'dialog',
+      { name: 'History of Item 1' },
+      // History's code loads on first open (lazy), beside the space page's head on a cold, loaded CI runner.
+      { timeout: 5000 },
+    );
   }
 
   it('draws the block over the timeline and the pins on it, counting them on their day', async () => {

@@ -36,9 +36,9 @@ export type CopySource = { copy: DesignCopy; community: boolean };
 export type CommunityListing = CommunityShareInfo;
 
 // Whoever asked for access, as the index's notice names them.
-export type AccessRequester = { id: string; name: string | null; requestId?: string };
+type AccessRequester = { id: string; name: string | null; requestId?: string };
 
-export type DesignRoomClient = {
+type DesignRoomClient = {
   // The tabs (no bodies) and what the design knows of itself, for a design read.
   outline(): Promise<DesignOutline>;
   // One API request about this design, answered inside its Durable Object by the same handlers as before
@@ -66,12 +66,16 @@ export type DesignRoomClient = {
   // Whether the design places image `imageId` (on `onlyTabId`, for a tab-scoped reader) and may serve it
   // (db/image-grants.ts designServesImage). The caller has checked the reader's grant on this design.
   servesImage(imageId: string, onlyTabId: string | null): Promise<boolean>;
+  // Of `ids`, those a kept snapshot still names: the unused offer keeps them (routes/images.ts).
+  retainedImages(ids: string[]): Promise<string[]>;
   // A Participant's placement claim: grants the images of `ids` that `personId` uploaded; answers how many.
   grantOwnImages(ids: string[], personId: string): Promise<number>;
   // A copy's two halves (design-content.ts): the source as `copier` may take it (anyone but the owner takes the
   // comments without other people's author ids), and whether it went through the design's open Community post's link.
   exportCopy(onlyTabId: string | null, copier: Copier | null): Promise<CopySource | null>;
   importCopy(copy: DesignCopy): Promise<void>;
+  // The index's new name (the title door): the name written, or null when it held that name already.
+  takeTitle(title: string): Promise<string | null>;
   // An old livediagram.app document's part, written with its own times (the migration door, docs/migration.md).
   importMigrated(payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   // The design is gone for good: end every session and drop everything it stored.
@@ -127,9 +131,11 @@ export function designRoom(env: Pick<Env, 'DESIGN_ROOM'>, designId: string): Des
     removeConnectedTab: (connectionId) => room.removeConnectedTab(designId, connectionId),
     heldBlobs: (tabId, ids) => room.heldBlobs(designId, tabId, ids),
     servesImage: (imageId, onlyTabId) => room.servesImage(designId, imageId, onlyTabId),
+    retainedImages: (ids) => room.retainedImages(designId, ids),
     grantOwnImages: (ids, personId) => room.grantOwnImages(designId, ids, personId),
     exportCopy: (onlyTabId, copier) => room.exportCopy(designId, onlyTabId, copier),
     importCopy: (copy) => room.importCopy(designId, copy),
+    takeTitle: (title) => room.takeTitle(designId, title),
     importMigrated: (payload) => room.importMigrated(designId, payload),
     purge: () => room.purge(designId),
     revokeCodes: (codes, reason) => room.revokeCodes(designId, codes, reason),
@@ -151,7 +157,7 @@ export function designRoom(env: Pick<Env, 'DESIGN_ROOM'>, designId: string): Des
 }
 
 // The DesignRoom RPC surface, by the design id each call names (the room checks it is its own).
-export type DesignRoomRpc = {
+type DesignRoomRpc = {
   outline(designId: string): Promise<DesignOutline>;
   route(designId: string, request: Request, identity: RouteIdentity): Promise<Response>;
   exportImage(designId: string, query: ExportQuery): Promise<ExportResult>;
@@ -163,6 +169,7 @@ export type DesignRoomRpc = {
   removeConnectedTab(designId: string, connectionId: string): Promise<DisconnectedTabOutcome>;
   heldBlobs(designId: string, tabId: string, ids: string[]): Promise<PhotoBlobMeta[]>;
   servesImage(designId: string, imageId: string, onlyTabId: string | null): Promise<boolean>;
+  retainedImages(designId: string, ids: string[]): Promise<string[]>;
   grantOwnImages(designId: string, ids: string[], personId: string): Promise<number>;
   exportCopy(
     designId: string,
@@ -170,6 +177,7 @@ export type DesignRoomRpc = {
     copier: Copier | null,
   ): Promise<CopySource | null>;
   importCopy(designId: string, copy: DesignCopy): Promise<void>;
+  takeTitle(designId: string, title: string): Promise<string | null>;
   importMigrated(designId: string, payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   purge(designId: string): Promise<void>;
   revokeCodes(designId: string, codes: string[], reason?: 'revoked' | 'rescoped'): Promise<number>;

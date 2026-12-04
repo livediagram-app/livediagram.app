@@ -2,7 +2,7 @@
 // (docs/specs/020-import-export/bpmn-import.md). Lazy-loaded by useTabImport.
 
 import type { Element } from '@livediagram/document';
-import type { ReportRule } from '@/lib/board-scene/report';
+import type { ReportRule } from '@livediagram/board-scene/report';
 import type { ImportOutcome } from '@/lib/import-tab';
 import { textImportOutcome } from '@/lib/text-import-report';
 import { convertBpmn, type BpmnTally } from './convert';
@@ -11,7 +11,7 @@ import { BpmnRefused, readBpmn } from './read';
 
 export const BPMN_REPORT_SUBTITLE = "Here's how your BPMN came across.";
 
-export type BpmnImport =
+type BpmnImport =
   { ok: true; elements: Element[]; tally: BpmnTally } | { ok: false; error: string };
 
 /** The file's first diagram as elements; a refusal's message when it can't be read. */

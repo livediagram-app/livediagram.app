@@ -43,7 +43,7 @@ export function laneMove(
 
 // The row the board shows an item in, or undefined when the board does not show it: `prefer` when the item sits there
 // (a card holding several values sits in several rows; the drag names the one it was picked up in), else the first.
-export function laneOfItem(
+function laneOfItem(
   projection: BoardProjection,
   itemId: string,
   prefer?: string,

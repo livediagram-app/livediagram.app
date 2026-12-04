@@ -2,7 +2,7 @@
 // may publish, what a publish puts on the site, how the site follows saves, renames and an Unpublish.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { PublishingState } from '@liveknowledge/api-schema';
-import { knowledgeKit, OWNER, page, type Kit, type Who } from '../routes/knowledge-test-kit';
+import { knowledgeKit, OWNER, page, PAGES, type Kit, type Who } from '../routes/knowledge-test-kit';
 import { makeTestRouteContext } from '../routes/test-route-context';
 import { handleDocuments } from '../routes/documents';
 import { handlePublicSite, purgePublished } from './public-site';
@@ -205,6 +205,42 @@ describe('the public site', () => {
     const head = await read(kit, '/kb/handbook', { method: 'HEAD' });
     expect(head.res.status).toBe(200);
     expect(head.text).toBe('');
+  });
+
+  // A Chinese sentence is one word to the index: a word inside it is found by its characters.
+  it('finds a word inside a Chinese sentence', async () => {
+    const kit = await knowledgeKit({}, [
+      ...PAGES,
+      page('zh', '部署说明', [
+        { id: 'b1', type: 'paragraph', runs: [{ text: '我们每周二在审核之后部署接口。' }] },
+      ]),
+    ]);
+    await publish(kit);
+    const search = await read(kit, `/kb/handbook/search?q=${encodeURIComponent('审核')}`);
+    expect(search.text).toContain('部署说明');
+    expect(search.text).toContain('<mark>审核</mark>');
+    expect(
+      (await read(kit, `/kb/handbook/search?q=${encodeURIComponent('审核 没有')}`)).text,
+    ).toContain('No page matches');
+  });
+
+  // A page's catalogue icon is kept as `i:<id>` and drawn as inline SVG in the tree and the head (blueprint P39).
+  it('draws catalogue and emoji icons in the tree and the page head', async () => {
+    const [deploys, ...rest] = PAGES as { id: string }[];
+    const kit = await knowledgeKit({}, [
+      { ...deploys, icon: { iconId: 'server' } },
+      { ...rest[0], icon: { emoji: '🧯' } },
+      ...rest.slice(1),
+    ]);
+    await publish(kit);
+    const front = await read(kit, '/kb/handbook');
+    expect(front.text).toMatch(
+      /<p class="icon" aria-hidden="true"><svg class="art" viewBox="0 0 24 24" fill="none" stroke="currentColor"[^>]*>.+?<\/svg><\/p><h1>Deploys<\/h1>/,
+    );
+    expect(front.text).toMatch(/<span class="glyph" aria-hidden="true"><svg class="art"/);
+    expect(front.text).toContain('<span class="glyph" aria-hidden="true">🧯</span>');
+    expect(front.text).not.toContain('i:server');
+    expect(front.text).not.toContain('<script');
   });
 
   it('answers 404 for what holds nothing, and 405 for a write', async () => {

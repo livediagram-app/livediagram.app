@@ -1,4 +1,5 @@
-import { CLI_CLIENT_ID, DEVICE_CODE_GRANT } from '@liveplanner/api-schema';
+import { DEVICE_CODE_GRANT } from '@liveplanner/api-schema';
+import { SUITE } from '@liveworkspace/cli-kit/suite';
 import { describeOAuth } from '@liveworkspace/cli-kit/testing/suites/oauth';
 import { run } from '../main';
 import { PRODUCT } from '../product';
@@ -12,5 +13,6 @@ describeOAuth({
   item: 'project',
   fakeIo,
   run,
-  oauth: { LOGIN_TIMEOUT_MS, CLI_CLIENT_ID, DEVICE_CODE_GRANT },
+  // The one CLI signs in as its own client, whichever app runs the sign-in.
+  oauth: { LOGIN_TIMEOUT_MS, CLI_CLIENT_ID: SUITE.clientId, DEVICE_CODE_GRANT },
 });

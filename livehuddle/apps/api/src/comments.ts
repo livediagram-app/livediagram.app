@@ -4,6 +4,7 @@ import {
   type CommentListStatus,
   type DocumentCommentThread,
 } from '@livehuddle/api-schema';
+import type { AgentCommentStamp } from '@liveworkspace/index-app';
 import {
   cleanReactions,
   commentWithReactions,
@@ -22,11 +23,11 @@ import { buildViewModel, commentHosts } from '@livehuddle/document-views';
 // a deployment keeps none; liveworkspace may be out of reach). Then their own new comments keep the
 // name and colour they were posted under, clamped and checked, and still carry the writer's id, so
 // nobody else's comment can be relabelled either way.
-export type CommentWriter = { id: string; name: string | null; color: string | null };
+type CommentWriter = { id: string; name: string | null; color: string | null };
 
 // The comment author fallbacks, as the comment routes use them.
-export const UNKNOWN_AUTHOR_NAME = 'Anonymous';
-export const UNKNOWN_AUTHOR_COLOR = '#94a3b8';
+const UNKNOWN_AUTHOR_NAME = 'Anonymous';
+const UNKNOWN_AUTHOR_COLOR = '#94a3b8';
 
 const threadOf = (el: Element): CommentThread | undefined =>
   (el as { commentThread?: CommentThread }).commentThread;
@@ -67,7 +68,7 @@ function mapThread(el: Element, fn: (thread: CommentThread) => CommentThread | u
 export function rewriteCommentAuthors(
   nextElements: Element[],
   prevElements: Element[],
-  writer: CommentWriter,
+  writer: CommentWriter & { agent?: AgentCommentStamp | null },
   roomAuthors: ReadonlyMap<string, { authorName: string; authorColor: string }> = new Map(),
 ): Element[] {
   // Index existing comments by id so the lookup per new comment is
@@ -161,6 +162,8 @@ export function rewriteCommentAuthors(
           authorColor: writer.color ?? claimedColor(fresh.authorColor),
           authorId: writer.id,
           ...withMentions,
+          // An agent's changeset stamps its new comments as a comment route does (inbox-reading.md "AI comments").
+          ...(writer.agent ?? {}),
         };
       });
       // Reactions (docs/specs/012-collaboration/comment-reactions.md) are public and an Editor's save may carry

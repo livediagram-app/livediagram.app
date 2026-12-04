@@ -7,7 +7,7 @@
 import { AutomationsArt as SharedAutomationsArt } from '@liveworkspace/marketing-site/components/feature-art/automations-screen';
 import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shared';
 import { PANEL, RULE, STRONG, BODY, SUBTLE, Close, Button } from './space-panel-parts';
-import { at } from './space-shot';
+import { at } from './card-delay';
 
 // ── History and Snapshots ─────────────────────────────────────────────────────────────────────────────────────────
 

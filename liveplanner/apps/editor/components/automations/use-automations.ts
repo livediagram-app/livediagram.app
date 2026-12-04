@@ -23,14 +23,13 @@ import type { AutomationsScope } from './automations-client';
 import { PLAN_AUTOMATIONS_CLIENT } from './plan-client';
 
 export { forgetAutomations };
-export type { AutomationsStatus };
 
-export type AutomationsState = {
+type AutomationsState = {
   status: AutomationsStatus;
   data: AutomationsListResponse | null;
 };
 
-export type AutomationsApi = AutomationsState & {
+type AutomationsApi = AutomationsState & {
   reload: () => void;
   save: (id: string | null, body: AutomationRuleBody) => Promise<AutomationListedRule>;
   toggle: (id: string, enabled: boolean) => Promise<AutomationListedRule>;

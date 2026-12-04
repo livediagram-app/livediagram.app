@@ -21,7 +21,7 @@ import { ColourDot } from './ColourSwatches';
 import { accentOn, type PlanPalette } from './plan-palette';
 
 // How many values a card face draws before "+N".
-export const SEVERAL_ON_CARD = 3;
+const SEVERAL_ON_CARD = 3;
 
 // "Sam, Ana and 2 more": the first SEVERAL_ON_CARD names, then how many more.
 export function severalNames(names: readonly string[]): string {

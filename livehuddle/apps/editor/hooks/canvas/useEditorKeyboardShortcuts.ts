@@ -17,6 +17,7 @@
 // silently no-op'd.
 
 import { useEffect } from 'react';
+import { screenToPlan, space3DTurn, turnQuarter } from '@/lib/space-3d/space-3d-turn';
 import { isInMenuSurface, isPressableControl } from '@livehuddle/ui';
 import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
 import { isMobileViewportSync } from '@liveworkspace/workbench/lib/responsive';
@@ -26,15 +27,16 @@ import {
   coveredKeyRole,
   VIEW_TOOL_KEYS,
   type EditorKeyboardShortcutsDeps,
+  TURN_KEY,
 } from './editor-shortcut-keys';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import {
   isTypingTarget,
-  passesHistoryChords,
+  handsHistoryChordsOn,
   passesSearchChords,
 } from '@liveworkspace/workbench/lib/typing-target';
 import { avatarActionForKey } from '@livehuddle/avatar/action-keys';
-import { altGraphHeld } from '@liveworkspace/workbench/lib/composed-key';
+import { altGraphHeld, composedWithAlt } from '@liveworkspace/workbench/lib/composed-key';
 
 // Re-exported so existing importers (the unit test) keep resolving.
 export { EDIT_KEYS, VIEW_TOOL_KEYS, type ShortcutAction } from './editor-shortcut-keys';
@@ -47,20 +49,14 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
   const liveRef = useLatest(deps);
 
   // Escape cancels whichever transient editor mode is active:
-  // format-painter, or a pending draw-to-size shape.
+  // Walk, or a pending draw-to-size shape.
   // Keeping the narrow deps means the listener only attaches while
   // one of those modes is on, so we pay nothing in the idle case.
   // The setters come through the ref so the same-render values apply.
   useEffect(() => {
-    const { formatSourceId, pendingDraw, canvasTool, enabled } = liveRef.current;
+    const { pendingDraw, canvasTool, enabled } = liveRef.current;
     if (!enabled) return;
-    if (
-      formatSourceId === null &&
-      pendingDraw === null &&
-      canvasTool !== 'format' &&
-      canvasTool !== 'avatar'
-    )
-      return;
+    if (pendingDraw === null && canvasTool !== 'avatar') return;
     const onKey = (e: KeyboardEvent) => {
       // A modal dialog owns the keyboard while open (its own Escape
       // closes it); cancelling canvas modes behind it double-acts.
@@ -91,18 +87,9 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         const live = liveRef.current;
         // Claim the key when it cancelled something, so a later listener
         // (the non-modal poll sheet's Escape-to-skip) knows it's spoken for.
-        if (
-          live.formatSourceId !== null ||
-          live.pendingDraw !== null ||
-          live.canvasTool === 'format' ||
-          live.canvasTool === 'avatar'
-        ) {
+        if (live.pendingDraw !== null || live.canvasTool === 'avatar') {
           e.preventDefault();
         }
-        liveRef.current.setFormatSourceId(null);
-        // Persistent Format tool: Escape exits the tool entirely (back to
-        // Select) from either phase, not just disarming the base.
-        if (liveRef.current.canvasTool === 'format') liveRef.current.setCanvasTool('select');
         // Avatar mode (docs/specs/008-canvas/avatar-mode.md): Escape puts the walking character away and
         // hands editing back (on touch a drag on empty canvas pans, as Edit does there).
         if (liveRef.current.canvasTool === 'avatar') {
@@ -115,7 +102,7 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [deps.enabled, deps.formatSourceId, deps.pendingDraw, deps.canvasTool, liveRef]);
+  }, [deps.enabled, deps.pendingDraw, deps.canvasTool, liveRef]);
 
   // Everything else: Delete / Backspace, Cmd-Z / Cmd-Y / Cmd-Shift-Z,
   // Cmd-C / Cmd-V, the E / V / W Edit and Walk keys. One listener for the
@@ -163,9 +150,7 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         key === 'Escape' &&
         !inText &&
         live.editingId === null &&
-        live.formatSourceId === null &&
         live.pendingDraw === null &&
-        live.canvasTool !== 'format' &&
         live.canvasTool !== 'avatar' &&
         (selectedId !== null || multiSelectedIds.size > 0)
       ) {
@@ -198,11 +183,11 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         const historyChord = lower === 'z' || lower === 'y';
         if (
           inText &&
-          !(historyChord && passesHistoryChords(target)) &&
+          !(historyChord && handsHistoryChordsOn(target)) &&
           !passesSearchChords(e, target)
         )
           return;
-        // A Viewer's or Participant's canvas chord it may not run (select-all, duplicate, z-order) is still the
+        // A Viewer's or Participant's canvas chord it may not run (select-all, duplicate) is still the
         // canvas's: left to the browser, Cmd+A selected the page's text and Cmd+D bookmarked it.
         if (!runModShortcut(e, live) && live.isReadOnly && coveredKeyRole(e) === 'swallow') {
           e.preventDefault();
@@ -241,10 +226,17 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         if (live.isReadOnly) return;
         if (!hasSelection) return;
         const step = e.shiftKey ? 10 : 1;
-        const dx = key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0;
-        const dy = key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0;
+        // The keys move on the screen, as the camera looks (3d-view.md "Turning the camera"): Up is up the screen
+        // whichever way the Space is turned, so the move is turned back onto the plan, at the turn's nearest quarter.
+        const d = screenToPlan(
+          {
+            x: key === 'ArrowLeft' ? -step : key === 'ArrowRight' ? step : 0,
+            y: key === 'ArrowUp' ? -step : key === 'ArrowDown' ? step : 0,
+          },
+          turnQuarter(space3DTurn.get()),
+        );
         e.preventDefault();
-        live.onNudgeSelection(dx, dy);
+        live.onNudgeSelection(d.x + 0, d.y + 0);
         return;
       }
 
@@ -258,6 +250,26 @@ export function useEditorKeyboardShortcuts(deps: EditorKeyboardShortcutsDeps): v
         live.onFitToScreen();
         return;
       }
+
+      // --- Turn (docs/specs/009-elements/furniture-facing.md "A turn") ---
+      // R turns the selected pieces a quarter clockwise, Shift+R anticlockwise. Before type-to-edit, so a piece
+      // that turns and takes a name turns rather than starting its name with "r"; anything else falls through.
+      if (
+        lower === TURN_KEY &&
+        !e.altKey &&
+        !live.isReadOnly &&
+        live.canvasTool !== 'avatar' &&
+        (selectedId !== null || multiSelectedIds.size > 0) &&
+        live.onTurnSelection?.(e.shiftKey ? -1 : 1)
+      ) {
+        e.preventDefault();
+        return;
+      }
+
+      // Alt is never a plain key's (docs/specs/008-canvas/canvas-and-palette.md "Navigate & select"): Alt+R on
+      // Windows or Linux ran a plain-key shortcut, or overwrote a selected label with "r". A character Alt composes
+      // (£, €) still types into the label below.
+      if (e.altKey && !composedWithAlt(e)) return;
 
       // --- Type-to-edit (docs/specs/008-canvas/canvas-and-palette.md Labels) ---
       // A printable key on a single selected, label-bearing element

@@ -39,5 +39,11 @@ Every Import format says which files it takes (owner, 2026-11-19): its card in *
 small chips under its description (`.toml` `.yml` `.yaml` `.tf` for Infrastructure), and its panel repeats them beside
 **Import File** ("Import File takes …"), or under a binary format's or Infrastructure's drop target. One table
 (`apps/editor/lib/import-file-types.ts`) feeds both the picker's `accept` and these words, so they never disagree.
+
+The same table caps each format's file, and a picked file past its cap is refused before it is read (reading a huge
+file would hang the tab first) with "This file is too large to import (the limit is <n> MB).": a livediagram JSON
+tab 50 MB, Markdown and Mermaid 5 MB (far past what their node caps keep), Excalidraw 64 MB (its scene cap), draw.io
+and Visio 50 MB, BPMN 5 MB, and an infrastructure file 1 MB, which says so in its own words
+([Limits](infrastructure-import.md)). A binary-capable format (draw.io, Excalidraw, Visio) is read once, as bytes.
 The warning above reads "This replaces everything on <tab> with the imported content. Undo brings it back.", with no
 keyboard shortcut in the text.

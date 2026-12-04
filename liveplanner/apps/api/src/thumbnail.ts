@@ -44,14 +44,14 @@ import { dashboardImageOf } from './thumbnail-dashboard';
 // The plan fields a drawing needs. `itemTypes`: a caller that read them passes them; one that did not leaves them
 // out, and they are read only when a drawing draws cards. Never defaulted to none: a board then takes no type and
 // draws no card.
-export type DrawSubject = Pick<ProjectDTO, 'id' | 'name'> & {
+type DrawSubject = Pick<ProjectDTO, 'id' | 'name'> & {
   itemTypes?: ProjectDTO['itemTypes'];
 };
 
 // `defer` hands the count stamp (below) to a waitUntil, so the drawing goes out as soon as it is drawn.
 // `community`: a Community visitor's drawing (docs/specs/025-community/community.md "Viewing a post's plan"), from the
 // redacted plan (community-redact.ts), so no comment, person, vote or form answer reaches the public card image.
-export type DrawOptions = { defer?: (write: Promise<unknown>) => void; community?: boolean };
+type DrawOptions = { defer?: (write: Promise<unknown>) => void; community?: boolean };
 
 // The first tab (or `tabId`) drawn, or null when there is nothing to draw: no tab, an empty or unparseable one.
 export async function drawPlan(

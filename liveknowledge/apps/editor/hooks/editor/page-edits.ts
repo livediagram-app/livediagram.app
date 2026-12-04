@@ -356,7 +356,13 @@ export function pageEdits({
     // The last page (or the last article) goes with everything on the tab, leaving an empty page to write on, as a
     // new page is (docs/specs/030-knowledgebase/describe-to-set-up.md "The start screen"). Undo puts it all back.
     if (units.length <= 1) {
-      commitTab((t) => ({ ...t, elements: [], ...newKnowledgebasePageContent() }));
+      // Read again at commit time: a peer may have added a page, locked this one or deleted it since this render.
+      commitTab((t) => {
+        const now = pagesOf(t);
+        if (!now.some((p) => p.id === pageId) || pageLockRefuses(now, pageId)) return null;
+        if (pageUnits(now).length > 1) return edited(t, pageRemoved(t, pageId));
+        return { ...t, elements: [], ...newKnowledgebasePageContent() };
+      });
       debugLog('[page] last page removed', { tabId, pageId });
       return;
     }

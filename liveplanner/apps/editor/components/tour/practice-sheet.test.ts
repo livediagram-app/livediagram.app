@@ -7,6 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { sheetMissions } from './plan-tour-steps';
 import {
   keptSheetSeed,
+  practiceHistoryChord,
   practiceSheetCtx,
   PRACTICE_TITLE,
   startPracticeSheet,
@@ -66,5 +67,37 @@ describe('startPracticeSheet', () => {
     expect(seed.title).toBe(PRACTICE_TITLE);
     expect(seed.rev).toBe(0);
     expect(seed.cells.length).toBeGreaterThan(10);
+  });
+});
+
+describe('practiceHistoryChord', () => {
+  const press = (
+    target: EventTarget | null,
+    key: string,
+    mods: { shift?: boolean; ctrl?: boolean } = {},
+  ) => ({
+    key,
+    target,
+    metaKey: !mods.ctrl,
+    ctrlKey: !!mods.ctrl,
+    shiftKey: !!mods.shift,
+  });
+  const grid = document.createElement('div');
+
+  it('undoes with Cmd or Ctrl+Z and redoes with Shift or Ctrl+Y, from the grid', () => {
+    expect(practiceHistoryChord(press(grid, 'z'))).toBe('undo');
+    expect(practiceHistoryChord(press(grid, 'z', { ctrl: true }))).toBe('undo');
+    expect(practiceHistoryChord(press(grid, 'Z', { shift: true }))).toBe('redo');
+    expect(practiceHistoryChord(press(grid, 'y', { ctrl: true }))).toBe('redo');
+    expect(practiceHistoryChord({ ...press(grid, 'z'), metaKey: false })).toBeNull();
+    expect(practiceHistoryChord(press(grid, 'c'))).toBeNull();
+  });
+
+  it("leaves the chords to a cell's editor or the formula bar, as on any Sheet", () => {
+    expect(practiceHistoryChord(press(document.createElement('input'), 'z'))).toBeNull();
+    expect(practiceHistoryChord(press(document.createElement('textarea'), 'z'))).toBeNull();
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    expect(practiceHistoryChord(press(checkbox, 'z'))).toBe('undo');
   });
 });

@@ -21,8 +21,12 @@ export type ExplorerHostExtras = {
   sidebarLinks: readonly SidebarLink[];
   /** The filter's every-app choice ("All" by default). */
   allLabel: string;
-  /** Whether the "<app> | All" switch shows (Explorer's `showAppFilter`). */
+  /** Whether the "<app> | All" scope toggle shows (Explorer's `showAppFilter`). */
   showAppFilter: boolean;
+  /** Opens the host's Search panel (Explorer's `onOpenSearch`); the search boxes are drawn only with it. */
+  openSearch?: () => void;
+  /** Fetches the Search panel's code ahead (Explorer's `onPrepareSearch`). */
+  prepareSearch?: () => void;
   /** The host app's items kept only in this browser, where the host can read them (ThisBrowser.tsx). */
   thisBrowser: ThisBrowserHost | null;
 };

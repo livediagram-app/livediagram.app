@@ -100,3 +100,17 @@ describe('the Background tab', () => {
     expect(onPreview).toHaveBeenCalledWith(null);
   });
 });
+
+// docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+describe('the page name and an input method', () => {
+  it('stays in the field on the Enter that picks a composed word, and leaves on a plain one', () => {
+    renderPanel({ id: 'p', orientation: 'portrait' }, 'page');
+    const field = screen.getByRole<HTMLInputElement>('textbox', { name: 'Page name' });
+    field.focus();
+    fireEvent.keyDown(field, { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(field, { key: 'Enter', keyCode: 229 });
+    expect(document.activeElement).toBe(field);
+    fireEvent.keyDown(field, { key: 'Enter' });
+    expect(document.activeElement).not.toBe(field);
+  });
+});

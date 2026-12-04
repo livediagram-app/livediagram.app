@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { importDrawio } from './drawio/import';
+import { importDrawio } from '@livediagram/drawio-import/import';
 import { PHONE_READABLE_ZOOM, tabOpeningView } from './tab-opening-view';
 
 // docs/specs/008-canvas/canvas-and-palette.md "On a phone the opening view focuses on the main element": an import
@@ -21,7 +21,7 @@ afterEach(() => document.body.replaceChildren());
 describe('the view an imported draw.io diagram lands on', () => {
   it('is never past the readable zoom on a phone, and is the fitted view when that already reads', async () => {
     const text = readFileSync(
-      join(__dirname, 'drawio/__fixtures__/cloud-architecture.drawio'),
+      join(__dirname, '../../../packages/drawio-import/src/__fixtures__/cloud-architecture.drawio'),
       'utf8',
     );
     const result = await importDrawio({ kind: 'text', text }, { tabIdForPage: () => 'tab-1' });

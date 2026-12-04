@@ -42,7 +42,7 @@ import {
   type PageRow,
 } from './page-tree-view';
 
-export type PageTreeRowProps = {
+type PageTreeRowProps = {
   row: PageRow;
   current: boolean;
   // The one row the Tab key lands on (roving tabindex); its own + and ... are the next Tab stops.

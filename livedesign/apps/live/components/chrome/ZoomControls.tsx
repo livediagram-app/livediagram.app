@@ -22,8 +22,9 @@ type ZoomControlsProps = {
   pinchOnly?: boolean;
   // An element maximised over the canvas: the controls stay in place, disabled, their hover cards saying why.
   zoomOff?: boolean;
-  // What the controls zoom: the canvas, or a Sheet covering it, which only their hover cards tell apart.
-  zoomScope?: 'canvas' | 'sheet';
+  // What the controls zoom: the canvas, or a Sheet covering it, which only their hover cards tell apart; or a model
+  // tab's 3D view (docs/specs/032-model/model-pages.md "One model a tab"), which has no level: Fit stands in the middle.
+  zoomScope?: 'canvas' | 'sheet' | 'model';
   // The levels the zoom can reach, when narrower than the canvas's: the preset menu offers only those.
   zoomRange?: ZoomRange | undefined;
 };
@@ -39,6 +40,11 @@ const ZOOM_COPY = {
     out: 'Zoom the sheet out by 10%.',
     in: 'Zoom the sheet in by 10%.',
     fit: 'Show the sheet at 100%.',
+  },
+  model: {
+    out: 'Move the camera away from the model.',
+    in: 'Move the camera toward the model.',
+    fit: 'Frame the whole build plate.',
   },
 } as const;
 
@@ -87,13 +93,26 @@ export function ZoomControls({
           </Glyph>
         </IconButton>
       )}
-      <ZoomMenu
-        zoom={zoom}
-        onSetZoom={onSetZoom}
-        onFitToScreen={onFitToScreen}
-        range={zoomRange}
-        {...(zoomOff ? { offReason: ZOOM_OFF_REASON } : {})}
-      />
+      {zoomScope === 'model' ? (
+        <HoverCard title="Fit" description={copy.fit}>
+          <button
+            type="button"
+            onClick={onFitToScreen}
+            aria-label="Fit"
+            className="hidden h-9 items-center justify-center rounded-md px-2.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 sm:flex dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            Fit
+          </button>
+        </HoverCard>
+      ) : (
+        <ZoomMenu
+          zoom={zoom}
+          onSetZoom={onSetZoom}
+          onFitToScreen={onFitToScreen}
+          range={zoomRange}
+          {...(zoomOff ? { offReason: ZOOM_OFF_REASON } : {})}
+        />
+      )}
       {pinchOnly ? null : (
         <IconButton onClick={onZoomIn} label="Zoom in" disabled={zoomOff}>
           <Glyph size={14} units={14}>

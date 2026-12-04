@@ -23,7 +23,7 @@ const teamAccess = createTeamAccess();
 
 // Elements drawn as a library tile: the canvas's own DOM-free renderer, on a transparent ground; a picture from the
 // small copy the save sent (`imageHref`), else as its name.
-export function drawLibraryElements(
+function drawLibraryElements(
   elements: readonly unknown[],
   name = '',
   imageHref?: (imageId: string) => string | undefined,
@@ -37,7 +37,7 @@ export function drawLibraryElements(
   });
 }
 
-export const libraryKit = libraryKitOf({
+const libraryKit = libraryKitOf({
   kinds: ELEMENT_TYPES,
   migrate: migrateIncomingElements,
   isValid: isValidElement,

@@ -46,7 +46,7 @@ import {
   type ExportedTabEnvelope,
 } from '@livediagram/document';
 import type { ImportImageReport } from './import-images';
-import type { BoardSceneReport } from './board-scene/report';
+import type { BoardSceneReport } from '@livediagram/board-scene/report';
 
 type ImportResult = { ok: true; tab: Tab } | { ok: false; error: string };
 
@@ -116,7 +116,7 @@ export function parseImportedTab(text: string, from: 'file' | 'paste' = 'file'):
 // The picked file's text, plus the File itself for a format that may be
 // binary (an Excalidraw PNG export).
 // `tooBig` (its text then empty, never read) when the file is past the `maxBytes` the caller allows.
-export type PickedTabFile = { name: string; text: string; file: File; tooBig?: true };
+type PickedTabFile = { name: string; text: string; file: File; tooBig?: true };
 
 type PickOptions = { maxBytes?: number; binary?: boolean };
 

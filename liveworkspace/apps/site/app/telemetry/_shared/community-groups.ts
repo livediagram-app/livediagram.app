@@ -3,7 +3,7 @@ import type { Metric, MetricGroup, MetricStack } from './metric-series';
 // The Community tab's charts (liveworkspace/docs/specs/008-telemetry/telemetry.md "The dashboard", The tabs), the
 // same shape for every app from its own catalogue: headline cards for what goes in and what people do with it,
 // then the stacks.
-export type CommunityCharts = {
+type CommunityCharts = {
   COMMUNITY_POSTS_SHARED: Metric;
   COMMUNITY_POSTS_OPENED: Metric;
   COMMUNITY_LIKES: Metric;

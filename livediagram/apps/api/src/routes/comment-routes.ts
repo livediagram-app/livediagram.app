@@ -78,7 +78,7 @@ async function participant(
 
 // What a verb does to the tab it read: new elements and the delta the room hears, nothing to write, or a refusal.
 export type Change = { elements: Element[]; elementId: string; delta: ElementDelta };
-export type Mutation = Change | 'unchanged' | Response;
+type Mutation = Change | 'unchanged' | Response;
 
 // Reads the tab, applies `mutate` and writes at the revision read (shared with action-routes); a lost race re-reads and repeats once, then
 // answers 409 `tab_busy` (PR22). The delta is relayed after the write lands.
@@ -110,7 +110,7 @@ export async function writeTab(
 }
 
 // A new comment from the caller, its author fields server-stamped (and the token id, for an agent: PR23).
-export async function newComment(
+async function newComment(
   ctx: DocumentRouteContext,
   owner: string,
   body: Record<string, unknown>,
@@ -162,11 +162,7 @@ function appended(tab: TabDTO, elementId: string, comment: Comment): Mutation {
 
 // The owner's email for a posted comment (add and reply alike). History hears of it from the canvas's
 // comment threads, pushed to the index with the tab (document-room/document-outbox.ts).
-export function afterCommentPosted(
-  ctx: DocumentRouteContext,
-  caller: Caller,
-  comment: Comment,
-): void {
+function afterCommentPosted(ctx: DocumentRouteContext, caller: Caller, comment: Comment): void {
   const { doc, owner } = caller;
   if (emailEnabled(ctx.env) && owner !== doc.ownerId)
     ctx.waitUntil?.(

@@ -3,6 +3,7 @@
 // reaches it. The address's registry instance names the knowledgebase, whose room answers from its published
 // snapshot; the page is drawn here and kept at the edge for PUBLISHED_EDGE_SECONDS (the Cache API: no new binding).
 import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
+import { resolveIconExportArt } from '@liveworkspace/icons/resolve';
 import {
   renderSitemap,
   renderSiteNotFound,
@@ -21,10 +22,10 @@ import { PUBLISH_PURGE_HEADER } from './publishing-routes';
 import { siteAddress } from './site-addresses';
 
 /** How long the edge keeps a public answer: a save or an Unpublish reaches every reader within it. */
-export const PUBLISHED_EDGE_SECONDS = 60;
+const PUBLISHED_EDGE_SECONDS = 60;
 
 /** The answer's Content Security Policy: no script, ever (P22). */
-export const PUBLIC_SITE_CSP =
+const PUBLIC_SITE_CSP =
   "default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
   "img-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'";
 
@@ -100,6 +101,7 @@ function rendered(url: URL, asked: Asked, published: PublishedAnswer): Response 
     noindex: site.noindex,
     look: siteLook(site.style),
     tree: site.tree,
+    iconArt: resolveIconExportArt,
   };
   const robots: Record<string, string> = site.noindex
     ? { 'X-Robots-Tag': 'noindex, nofollow' }

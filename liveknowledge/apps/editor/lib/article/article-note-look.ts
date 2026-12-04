@@ -19,7 +19,7 @@ export const NOTE_INK = {
 
 export type NoteAssignee = { name: string; initials: string; color: string };
 
-export type NoteLook =
+type NoteLook =
   | { face: 'comment'; open: number }
   | { face: 'comment-resolved' }
   | { face: 'action-open'; assignee: NoteAssignee | null }

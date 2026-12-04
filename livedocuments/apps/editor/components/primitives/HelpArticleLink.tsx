@@ -47,14 +47,8 @@ type HelpArticleLinkProps = {
 };
 
 // The one telemetry event a help deep link sends, wherever it is opened from.
-export function trackHelpArticle(article: HelpArticleKey): void {
+function trackHelpArticle(article: HelpArticleKey): void {
   track('UI', 'Opened', helpArticleTelemetryId(article));
-}
-
-// Open an article from a control that is not a link (a menu row).
-export function openHelpArticle(article: HelpArticleKey): void {
-  trackHelpArticle(article);
-  window.open(helpArticleHref(article), '_blank', 'noopener,noreferrer');
 }
 
 // One affordance for every editor -> help-centre deep link (docs/specs/018-help/contextual-help-links.md).
@@ -170,7 +164,7 @@ export function HelpArticleLink({
 
 // A circled question mark for the `button` variant's leading icon (sized to
 // sit beside a 12px label like the + on the Create button).
-export function HelpMarkIcon() {
+function HelpMarkIcon() {
   return (
     <Glyph size={14} units={16} strokeLinecap="butt" strokeLinejoin="miter">
       <circle cx="8" cy="8" r="6.25" />
@@ -186,7 +180,7 @@ export function HelpMarkIcon() {
 
 // Tiny "opens in a new tab" glyph for the text variant, and for any text link
 // that leaves the app.
-export function ArrowOutIcon() {
+function ArrowOutIcon() {
   return (
     <Glyph size={11} units={20}>
       <path d="M8 4H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-3" />

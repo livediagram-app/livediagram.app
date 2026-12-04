@@ -17,7 +17,7 @@ import { groupColumnMoves } from './board-selection';
 import type { PlanContextValue } from './PlanContext';
 
 // What a card's key reads of its board, this render's.
-export interface BoardCardKeyContext {
+interface BoardCardKeyContext {
   plan: PlanContextValue | undefined;
   setup: PlanBoardSetup | null;
   projection: BoardProjection | null;

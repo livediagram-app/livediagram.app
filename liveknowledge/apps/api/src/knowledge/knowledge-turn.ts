@@ -9,7 +9,7 @@ import { runWatchWork } from './watch-work';
 import { runSourceWork } from './source-work';
 
 /** Pieces of work one turn does: each may be a model call of some seconds. */
-export const WORK_PER_TURN = 3;
+const WORK_PER_TURN = 3;
 
 /** Do what is due; answer when the next piece is. */
 export async function runKnowledgeWork(

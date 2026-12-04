@@ -55,3 +55,27 @@ describe('NoteRichTextEditor', () => {
     expect(screen.getByRole('button', { name: 'Bold' }).getAttribute('aria-pressed')).toBe('true');
   });
 });
+
+// docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+describe('NoteRichTextEditor and an input method', () => {
+  it('leaves Enter and Escape to an input method that is composing a word', () => {
+    const onSubmit = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <NoteRichTextEditor
+        initialRuns={[{ text: 'メモ' }]}
+        onChange={vi.fn()}
+        onSubmit={onSubmit}
+        onCancel={onCancel}
+      />,
+    );
+    const surface = screen.getByRole('textbox', { name: 'Note' });
+    fireEvent.keyDown(surface, { key: 'Enter', metaKey: true, isComposing: true });
+    fireEvent.keyDown(surface, { key: 'Escape', isComposing: true });
+    fireEvent.keyDown(surface, { key: 'Enter', keyCode: 229 });
+    fireEvent.keyDown(surface, { key: 'Escape', keyCode: 229 });
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(onCancel).not.toHaveBeenCalled();
+    expect(surface.textContent).toBe('メモ');
+  });
+});

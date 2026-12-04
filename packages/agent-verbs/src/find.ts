@@ -39,11 +39,6 @@ export type SearchOptions = { archived?: boolean };
 
 type TeamsAnswer = { teams: { id: string; name: string }[] };
 
-// A query the index's search can answer as the name match did: any it takes (SEARCH_MAX characters, SEARCH_WORDS_MAX
-// words, @liveworkspace/index-client), but only in ASCII, since the index folds only ASCII letters' case and the name
-// match folds every letter's. Anything else is matched here, over the whole sweep.
-const NOT_ASCII = /[^\p{ASCII}]/u;
-
 export function createFind<S extends FileSummary, F, C extends string>(
   product: Pick<AgentProduct<string, C>, 'collection'>,
 ) {
@@ -103,13 +98,17 @@ export function createFind<S extends FileSummary, F, C extends string>(
     query: string | undefined,
     limit: number,
   ): FoundFile[] {
-    const q = (query ?? '').toLowerCase();
+    // Every word in the name, case ignored, as the index finds them (in any order).
+    const words = (query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
     const all: FoundFile[] = [
       ...personal.map((d) => ({ d, library: 'personal' })),
       ...teamLibraries.flatMap((lib) => listOf(lib).map((d) => ({ d, library: lib.teamName }))),
     ].map(({ d, library }) => ({ id: d.id, name: d.name, updatedAt: d.savedAt, library }));
     return all
-      .filter((d) => !q || d.name.toLowerCase().includes(q))
+      .filter((d) => {
+        const name = d.name.toLowerCase();
+        return words.every((w) => name.includes(w));
+      })
       .sort((a, b) => b.updatedAt - a.updatedAt)
       .slice(0, limit);
   }
@@ -127,8 +126,8 @@ export function createFind<S extends FileSummary, F, C extends string>(
 
   // The MCP's find_<collection>: the caller's files (personal and every joined team's) whose name or folder's name
   // holds each word of `query`, newest saved first, at most `limit`, searched and capped at the index in one request
-  // (`GET /<collection>?team=all&q=&limit=`), not read whole and matched here. A query the index cannot answer as
-  // the name match did (not ASCII, or one it refuses as too long) falls back to the sweep and `matchFiles`. With
+  // (`GET /<collection>?team=all&q=&limit=`), not read whole and matched here; the index ignores case beyond ASCII
+  // too. A query it refuses as too long falls back to the sweep and `matchFiles`. With
   // `archived`, the caller's Archived alone (`&archived=1`), always at the index: the sweep reads only live libraries,
   // so an archived search has no fallback, and every file it finds is `archived`.
   async function searchFiles(
@@ -143,7 +142,6 @@ export function createFind<S extends FileSummary, F, C extends string>(
       const [personal, teams] = await Promise.all([readPersonal(api), fetchTeamLibraries(api)]);
       return matchFiles(listOf(personal), teams, query, limit);
     };
-    if (!archived && NOT_ASCII.test(q)) return sweep();
     const params = new URLSearchParams({ team: 'all', limit: String(limit) });
     if (q) params.set('q', q);
     if (archived) params.set('archived', '1');

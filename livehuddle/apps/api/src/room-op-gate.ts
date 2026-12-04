@@ -14,6 +14,7 @@ import {
   parseAvatarPush,
   parseAvatarSay,
   parseAvatarVoice,
+  parseBoardInk,
   parseCallSession,
   parseCallStopShare,
   parseCallsCheck,
@@ -155,11 +156,14 @@ export function gateClientOp(op: unknown, sender: GateSender): OpGate {
   // then checks the sender sits on the seat it names.
   if (opKind === 'game-input' && (level === 'view' || !(parsed = parseGameInput(op)))) return DROP;
   if (opKind === 'game-event' && (level === 'view' || !(parsed = parseGameEvent(op)))) return DROP;
+  // Drawing on a Whiteboard is taking part (docs/specs/009-elements/whiteboard.md "Share roles"): a Viewer watches, so
+  // its pen reaches nobody, and a malformed one from anyone reaches nobody.
+  if (opKind === 'board-ink' && (level === 'view' || !(parsed = parseBoardInk(op)))) return DROP;
   if (opKind === 'call-track') {
     const track = level === 'view' ? null : parseCallTrack(op);
     if (!track) return DROP;
     // Sharing a screen is an Editor's (docs/specs/012-collaboration/video-and-screen-bubbles.md "Share roles").
-    if (track.screen && level !== 'edit') return DROP;
+    if ((track.screen || track.screenStarting) && level !== 'edit') return DROP;
     parsed = track;
   }
   // Bring Focus moves everyone's view (docs/specs/012-collaboration/bring-focus.md): running the session, so an

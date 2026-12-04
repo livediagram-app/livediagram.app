@@ -10,7 +10,7 @@ import {
 } from '@liveknowledge/document';
 import type { SlashItem } from '@/lib/article/article-slash-items';
 
-export type PickPage = {
+type PickPage = {
   id: string;
   name: string;
   parent?: string | undefined;
@@ -18,7 +18,7 @@ export type PickPage = {
 };
 
 /** The most pages the picker lists at once. */
-export const PAGE_PICK_MAX = 8;
+const PAGE_PICK_MAX = 8;
 const UNTITLED = 'Untitled Page';
 
 export function pagePickItems(
@@ -82,7 +82,7 @@ export function pageOfPastedUrl(
 }
 
 /** How much of a page its hover card shows. */
-export const FIRST_LINES_CHARS = 180;
+const FIRST_LINES_CHARS = 180;
 
 /** The first words of a page's writing after its Title, on one line, for its hover card. */
 export function firstLines(blocks: readonly ArticleBlock[]): string {

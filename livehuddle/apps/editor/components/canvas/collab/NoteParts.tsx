@@ -46,10 +46,10 @@ export const NOTE_SIZES = {
   },
 } as const;
 
-export type NoteSize = (typeof NOTE_SIZES)[keyof typeof NOTE_SIZES];
+type NoteSize = (typeof NOTE_SIZES)[keyof typeof NOTE_SIZES];
 
 /** What the add box hands its piece: the note's words and colour, trimmed and cut to their limits. */
-export type NoteDraft = Pick<NoticeNote, 'title' | 'text' | 'color'>;
+type NoteDraft = Pick<NoticeNote, 'title' | 'text' | 'color'>;
 
 /** The add box: a title (optional), the body with a live counter, the five colours and the piece's pin button. */
 export function NoteAddForm({

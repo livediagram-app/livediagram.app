@@ -14,7 +14,7 @@ import type { DesignEnv } from '../types';
 
 // What one shared body carries of mains, at most: a share message is one RPC (32 MiB at most) beside a body of up to
 // MAX_TAB_BYTES. Mains past it stay behind; their instances draw as missing there until a later body carries them.
-export const SHARED_COMPONENTS_MAX_BYTES = 8 * 1024 * 1024;
+const SHARED_COMPONENTS_MAX_BYTES = 8 * 1024 * 1024;
 
 /** The mains a stored body's instances use, as this design holds them, within SHARED_COMPONENTS_MAX_BYTES. */
 export async function sharedTabComponents(

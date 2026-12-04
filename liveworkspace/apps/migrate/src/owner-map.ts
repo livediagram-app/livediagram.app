@@ -8,7 +8,7 @@
 import { legacyGuestOwner } from '@liveworkspace/migration';
 import { clerkUsersFromCsv, type ClerkUser } from '../../accounts/scripts/import-clerk-users.ts';
 
-export type ExistingAccount = { id: string; email: string };
+type ExistingAccount = { id: string; email: string };
 
 // A new-side guest id: `guest_` and a lower-case v4-shaped UUID (liveworkspace/apps/accounts/src/ids.ts GUEST_ID).
 const GUEST_ID = /^guest_[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
@@ -41,10 +41,10 @@ export function readClerkUsers(csv: string): { users: ClerkUser[]; skipped: stri
   return clerkUsersFromCsv(csv);
 }
 
-export type OwnerMatch = { clerkId: string; accountId: string; email: string };
+type OwnerMatch = { clerkId: string; accountId: string; email: string };
 
 /** An account the migration writes for or through: imported from Clerk, or already on the new side. */
-export type AccountInfo = {
+type AccountInfo = {
   id: string;
   email: string;
   name: string;

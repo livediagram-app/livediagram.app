@@ -19,7 +19,7 @@ const SIGNED_OUT: CommunitySession = {
 
 // The session an account amounts to. Its getToken asks appAccount each time, which keeps the access token until it
 // is nearly spent and then asks the app for a fresh one.
-export function sessionFrom(
+function sessionFrom(
   account: AppAccount | null,
   ask: () => Promise<AppAccount | null> = appAccount,
 ): CommunitySession {

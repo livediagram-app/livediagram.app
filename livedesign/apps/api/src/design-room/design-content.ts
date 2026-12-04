@@ -25,7 +25,11 @@ import { blobRefsOfTabs, markBlobsHeld, type PhotoBlobMeta } from '../db/photo-b
 import { tabStatsOfData, tabStatsStatement } from '../db/tab-stats';
 import { imageRefIdsFromData } from '@liveworkspace/api-kit/image-refs';
 import { rowToTabSummary, type TabRow } from '../tab-row';
-import { storedTabConnection, tabConnectionStatement } from '@liveworkspace/index-app';
+import {
+  storedTabConnection,
+  tabConnectionStatement,
+  takeItemTitle,
+} from '@liveworkspace/index-app';
 import type { TabConnection } from '@liveworkspace/index-client';
 import type { DesignEnv, TabSummaryDTO } from '../types';
 import { KINDS } from '@livedesign/design/automations';
@@ -35,6 +39,7 @@ import {
   type CopiedRules,
 } from '@liveworkspace/automations/room';
 import { tabFolderColourOf } from '@liveworkspace/api-schema/tab-folder-colour';
+import { capStoredName } from '../names';
 
 // What the design knows of itself (design-schema.ts): its name, owner, team, provenance and creation intent. Null
 // until the design is started, by a create or by its first open with a grant (startDesign).
@@ -145,7 +150,7 @@ export async function readDesignTabs(
 
 // What a create or a first open writes about the design (startDesign, upsertDesignMeta). A started design keeps its
 // owner, team, provenance and intent; only its name and last save move after.
-export type DesignStart = {
+type DesignStart = {
   name: string;
   ownerId: string;
   teamId: string | null;
@@ -202,6 +207,31 @@ export async function renameDesign(
     .bind(name, savedAt, designId)
     .run();
   return (res.meta.changes ?? 0) > 0;
+}
+
+// The index's new name for the design (its title door, routes/internal-items.ts; liveworkspace
+// one-explorer-contracts.md "An item's name"): written on a started design and on a copy not opened yet alike,
+// whose first open keeps it (the start's name rule), so a copy renamed in the Explorer before anyone opens it opens
+// under its new name (Work Tracker 1567). The name written, or null when it holds that name already or holds no row.
+// Its last save stays: the index moved its own.
+export function takeDesignTitle(
+  env: DesignEnv,
+  designId: string,
+  title: string,
+): Promise<string | null> {
+  const db = env.DESIGN_DB;
+  return takeItemTitle(title, {
+    stored: async () =>
+      (
+        await db
+          .prepare('SELECT name FROM design WHERE id = ?')
+          .bind(designId)
+          .first<{ name: string }>()
+      )?.name ?? null,
+    cap: (name, stored) => capStoredName(name, stored, 'design'),
+    rename: (name) =>
+      db.prepare('UPDATE design SET name = ? WHERE id = ?').bind(name, designId).run(),
+  });
 }
 
 // docs/specs/014-identity/transactional-email.md (#1) throttle: claim the right to email the owner about a new
@@ -369,7 +399,7 @@ export async function exportDesignCopy(
 
 // Re-point the tab / element links inside one tab's stored `data` JSON at the copy's tab ids. The data is only
 // parsed when it mentions a tab id, so the common link-free tab is copied byte for byte.
-export function remapTabDataLinks(data: string, tabIdMap: Map<string, string>): string {
+function remapTabDataLinks(data: string, tabIdMap: Map<string, string>): string {
   // A tab or element link, or a Tab Window's tab: nothing to re-point without one.
   if (!data.includes('"tabId"') && !data.includes('"windowTabId"')) return data;
   try {

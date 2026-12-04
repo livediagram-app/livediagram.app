@@ -29,7 +29,7 @@ import {
 import type { IconDef, IconPrim } from '@liveworkspace/workbench/lib/icon-types';
 import { getIconLoaded } from '@liveworkspace/workbench/lib/icon-registry';
 
-export type { IconDef, IconPrim };
+export type { IconPrim };
 
 // The globals.css class for an `lvd-{prefix}-{anim}` keyframe set (undefined
 // anim = static, no class). The shared shape behind the per-element animation

@@ -25,17 +25,17 @@ agent writes, still name a page's id in `tab`, as in every app.
 
 ## Share roles
 
-| Role                                             | Automations                                                                                   |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| **Editor** of the whole knowledgebase, signed in | Everything: rules, Run Rule, Test Rule, the Audit Trail, Connections                          |
-| **Participant**                                  | No Automations row (a Participant is an Editor minus Settings, Style and Automations); the    |
-|                                                  | routes answer 403 `automations_need_editor`; a rule's changes read "Automation · <rule>"      |
-| **Viewer**, a link visitor                       | No Automations row; the routes answer 403; a rule's changes read "Automation · <rule>"        |
-| Editor through a link to one page                | No Automations row; the routes answer 403 `automations_need_editor`                           |
-| A guest (an Editor link, signed out)             | The row opens to **Sign In**                                                                  |
-| An agent (an API token) of an Editor             | With the **write** scope: lists, adds, changes, tests and runs rules; no secrets, connections |
-|                                                  | or Revert to Snapshot. With read and suggest (the default): lists rules and the Audit Trail;  |
-|                                                  | a change answers 403 `scope_needed` naming `write`                                            |
+| Role                                             | Automations                                                                                |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------ |
+| **Editor** of the whole knowledgebase, signed in | Everything: rules, Run Rule, Test Rule, the Audit Trail, Connections                       |
+| **Participant**                                  | No Automations row (a Participant is an Editor minus Settings, Style and Automations); the |
+|                                                  | routes answer 403 `automations_need_editor`; a rule's changes read "Automation · <rule>"   |
+| **Viewer**, a link visitor                       | No Automations row; the routes answer 403; a rule's changes read "Automation · <rule>"     |
+| Editor through a link to one page                | No Automations row; the routes answer 403 `automations_need_editor`                        |
+| A guest (an Editor link, signed out)             | The row opens to **Sign In**                                                               |
+| An agent (a full API token) of an Editor         | Lists, adds, changes, tests and runs rules; no secrets, connections or Revert to Snapshot  |
+| A read-only token of an Editor                   | Lists rules and the Audit Trail; a change answers 403 `scope_needed` naming the read-only  |
+|                                                  | token                                                                                      |
 
 A knowledgebase kept **Offline** offers **Sync Knowledgebase** first: it has no rules until it is stored.
 
@@ -152,9 +152,9 @@ and a chain stops after 3 hops or on a rule it already ran. Their values are thi
 [MCP server](../015-api/mcp-server.md). This app's own kinds are in the format; a Restore a Version step names one of
 a page's named versions by its id, and a Set the Page Owner step a person by id or name.
 
-- **What an API token may do**: list rules and the Audit Trail with any scope, and add, change, turn on and off,
-  duplicate, delete, test and run them with the **write** scope, when its person is an Editor of the whole
-  knowledgebase. It never saves a rule holding Revert to Snapshot, never reads an Incoming Webhook's secret, and adds
+- **What an API token may do**: list rules and the Audit Trail with any token, and add, change, turn on and off,
+  duplicate, delete, test and run them with a full token (the **write** scope an Editor's full token holds), when its
+  person is an Editor of the whole knowledgebase. It never saves a rule holding Revert to Snapshot, never reads an Incoming Webhook's secret, and adds
   no connection.
 
 ## The screen

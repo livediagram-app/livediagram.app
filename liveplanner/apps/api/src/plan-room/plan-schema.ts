@@ -45,6 +45,8 @@ import { addCalendarFeedTypes, CALENDAR_FEEDS_SCHEMA } from '../calendar/feed-st
 import { ROADMAPS_COUNTED_COLUMN, ROADMAPS_SCHEMA } from '../roadmap/roadmap-store';
 import { addIntakeTarget, EMAIL_INTAKES_SCHEMA } from '../email-intake/intake-store';
 import { PLAN_METERS_SCHEMA } from './tier/plan-meters';
+import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
+import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
 
 // Elements live in one JSON row per tab (`tabs.data`), capped at MAX_TAB_BYTES (limits.ts), under the 2 MB a
 // Durable Object SQLite row or string may hold. Chunking a tab's body over rows (or a row per element) is the
@@ -635,6 +637,14 @@ const V45 = (exec: Exec) => {
   if (!have.has('counted')) exec(ROADMAPS_COUNTED_COLUMN);
 };
 
+// Step 46: the pictures each kept snapshot names, so the media service's sweep keeps them while a revert can
+// bring them back (docs/specs/026-plan/items.md "Images in use"; liveworkspace/docs/specs/014-snapshots/snapshots.md
+// "Pictures a snapshot holds", blueprint SN41). The snapshots' own tables first, as their store makes them; filled by
+// the push, never on a take.
+const V46 =
+  SNAPSHOT_SCHEMA +
+  snapshotImagesSchema({ table: 'outbox', itemColumn: 'plan_id' }, { table: 'plan', key: 'id' });
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -681,6 +691,7 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V43,
   V44,
   V45,
+  V46,
 ];
 
 export const PLAN_SCHEMA_VERSION = STEPS.length;

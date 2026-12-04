@@ -36,7 +36,7 @@ export const usesChosenBuiltIn = (
   choice: AskAiChoice,
 ): boolean => settings !== null && offersAiChoice(settings) && choice === 'built-in';
 
-export type StructureFailureWords = { title: string; text: string; settings: boolean };
+type StructureFailureWords = { title: string; text: string; settings: boolean };
 
 const MODEL_KINDS = new Set([
   'bad-key',

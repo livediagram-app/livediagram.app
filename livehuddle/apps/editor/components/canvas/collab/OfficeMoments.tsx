@@ -48,7 +48,7 @@ const OFFICE_KINDS = [
   'column',
   'suggestion-box',
 ] as const satisfies readonly MomentKind[];
-export type OfficeMomentKind = (typeof OFFICE_KINDS)[number];
+type OfficeMomentKind = (typeof OFFICE_KINDS)[number];
 const OFFICE_SET: ReadonlySet<string> = new Set(OFFICE_KINDS);
 
 /** Whether this kind's drawn-over parts are here. */

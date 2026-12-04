@@ -5,7 +5,7 @@
 // with Pro on: with it off nothing here is called and the key is never written.
 
 /** The storage key of the count, `{ day, count }`. */
-export const OWNER_READS_KEY = 'ai-owner-reads';
+const OWNER_READS_KEY = 'ai-owner-reads';
 
 type CountStorage = Pick<DurableObjectStorage, 'get' | 'put'>;
 

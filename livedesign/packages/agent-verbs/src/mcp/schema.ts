@@ -6,6 +6,7 @@
 // It states facts about the tools, never rules for the caller (§4.15). isValidTab in the design package stays
 // the runtime guard: this string is guidance, not a second validator.
 import { z } from 'zod';
+import { themeIdSchema } from '@liveworkspace/agent-verbs/mcp/theme-id';
 import { addTabFolder } from './tab-folder-tools';
 import { findArchived } from './archive-tools';
 import {
@@ -53,11 +54,7 @@ const templateField = z
       'as update_design would add them (read_design view "pages" shows where each page sits).',
   );
 
-// A theme id the server knows: an unknown one (a typo, a label such as "Ocean") was taken silently as
-// the default scheme, so the answer claimed a theme the pages never wore.
-const themeId = z.string().refine((id) => THEMES.some((t) => t.id === id), {
-  message: `Unknown theme. One of: ${themeIds}.`,
-});
+const themeId = themeIdSchema(THEMES);
 
 const themeField = themeId
   .optional()

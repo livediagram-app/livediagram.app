@@ -17,7 +17,7 @@ type Member = { userId: string | null; name: string; pending?: boolean };
 const NONE: readonly Member[] = [];
 
 /** The team's people, joined and invited, but the caller; none until read, none for no team or a failed read. */
-export function useTeamPeople(team: SpaceTeam | null): readonly Member[] {
+function useTeamPeople(team: SpaceTeam | null): readonly Member[] {
   const key = team ? `${team.ownerId} ${team.team.id}` : null;
   const [loaded, setLoaded] = useState<{ key: string; list: readonly Member[] } | null>(null);
   useEffect(() => {

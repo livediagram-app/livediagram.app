@@ -8,36 +8,47 @@ import { useTemplateFlow } from './useTemplateFlow';
 // docs/specs/007-editor/templates-by-mode.md "A template with floors": picked on Start a Space, a building lands on the
 // empty tab and its other floors arrive as new tabs straight after it, each marked loaded, in one commit.
 
-async function pick(kind: TemplateKind, start: Tab[]) {
-  let tabs = start;
+// `live` is the tabs as the commit finds them, when they moved on from what the start saw.
+async function pick(kind: TemplateKind, start: Tab[], live: Tab[] = start) {
+  let tabs = live;
   const commits = vi.fn();
   const markTabLoaded = vi.fn();
-  const { result } = renderHook(() =>
-    useTemplateFlow({
-      activeId: 't1',
-      tabs,
-      selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
-      documentName: 'Board',
-      nameDocument: vi.fn(),
-      getViewportCenter: () => ({ x: 0, y: 0 }),
-      commitTabs: (update) => {
-        commits();
-        tabs = update(tabs);
-      },
-      confirmName: vi.fn(),
-      setSelectedId: vi.fn(),
-      setEditingId: vi.fn(),
-      setSelfParticipant: vi.fn(),
-      setIdentityPromptOpen: vi.fn(),
-      requestFit: vi.fn(),
-      putToolDown: vi.fn(),
-      markTabLoaded,
-    }),
+  const nameDocument = vi.fn();
+  const requestFit = vi.fn();
+  const { result, rerender } = renderHook(
+    ({ shown }: { shown: Tab[] }) =>
+      useTemplateFlow({
+        activeId: 't1',
+        tabs: shown,
+        selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
+        documentName: 'Untitled Space',
+        nameDocument,
+        getViewportCenter: () => ({ x: 0, y: 0 }),
+        commitTabs: (update) => {
+          commits();
+          tabs = update(tabs);
+        },
+        confirmName: vi.fn(),
+        setSelectedId: vi.fn(),
+        setEditingId: vi.fn(),
+        setSelfParticipant: vi.fn(),
+        setIdentityPromptOpen: vi.fn(),
+        requestFit,
+        putToolDown: vi.fn(),
+        markTabLoaded,
+      }),
+    { initialProps: { shown: start } },
   );
-  await act(async () => {
-    await result.current.chooseTemplate(kind);
+  // The pick starts on the tabs the start saw; by the time its builders have loaded the editor holds `tabs`.
+  let picked: Promise<void> | undefined;
+  act(() => {
+    picked = result.current.chooseTemplate(kind);
   });
-  return { tabs, commits, markTabLoaded };
+  rerender({ shown: tabs });
+  await act(async () => {
+    await picked;
+  });
+  return { tabs, commits, markTabLoaded, nameDocument, requestFit };
 }
 
 const empty = (id: string, name: string): Tab => ({ id, name, elements: [] });
@@ -75,5 +86,23 @@ describe('chooseTemplate and a template with floors', () => {
     };
     const { tabs } = await pick('coworking-tower', [busy]);
     expect(tabs).toEqual([busy]);
+  });
+
+  it('names and frames nothing when the work came while the builders loaded', async () => {
+    const busy: Tab = {
+      id: 't1',
+      name: 'Tab 1',
+      elements: [
+        { id: 'x', type: 'text', x: 0, y: 0, width: 10, height: 10, label: 'hi' } as never,
+      ],
+    };
+    const { tabs, nameDocument, requestFit } = await pick(
+      'coworking-tower',
+      [empty('t1', 'Tab 1')],
+      [busy],
+    );
+    expect(tabs).toEqual([busy]);
+    expect(nameDocument).not.toHaveBeenCalled();
+    expect(requestFit).not.toHaveBeenCalled();
   });
 });

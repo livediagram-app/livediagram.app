@@ -4,7 +4,7 @@
 // joins the text and saves one Blob as before.
 
 /** A file being written a chunk at a time. */
-export type CsvSink = {
+type CsvSink = {
   write: (chunk: string) => Promise<void>;
   /** Finishes the file. */
   close: () => Promise<void>;
@@ -24,7 +24,7 @@ type WritableFileStream = {
 };
 
 /** What asking for a sink came to: a sink, the reader closing the picker, or a browser with no picker. */
-export type SinkChoice = CsvSink | 'cancelled' | 'unsupported';
+type SinkChoice = CsvSink | 'cancelled' | 'unsupported';
 
 /**
  * Asks where to save `name`. The picker opens from the click's own user activation, so call this inside the click

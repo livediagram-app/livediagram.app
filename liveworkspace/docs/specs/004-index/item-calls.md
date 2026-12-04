@@ -120,11 +120,27 @@ a person's Call opens (Work Tracker 1409). It is one setting on the account, the
   latest call there started. So someone who joined one call can't come back to the Space for good: the Space's own
   roles and links decide that, as before. The link shows in the Space's Share like any other, so its owner can stop
   it sooner. Settings says so under the picker.
-- **When a call there ends.** A Calls Space is used for other things too, so a call in it that has been live and has
-  stood empty for `ITEM_CALL_START_GRACE_MS` (2 minutes) has ended for good: people coming back to the Space later are
-  not that item's call. Starting a call in it ends any earlier call there that hadn't ended. A Calls Space is never
-  made by Call, so it is never deleted ([When a call ends](#when-a-call-ends)); choosing a Space made by Call as your
-  Calls Space keeps it.
+- **When a call there ends.** A Calls Space is used for other things too, and its owner is often in it, so a call
+  there ends in one of two ways (Work Tracker 1544), and then the Space is a plain Space again:
+  - **By itself**, once it has been live and has stood empty for `ITEM_CALL_START_GRACE_MS` (2 minutes): people back
+    in the Space later are not that item's call.
+  - **On demand**: **End Call** in the call's corner card ([Calls from other
+    apps](../../../../livehuddle/docs/specs/012-collaboration/calls-from-items.md) "What the call shows") ends it at
+    once, people still in it. It is the host's, or an Editor's of the Space (its owner, a teammate who edits it). Asked
+    first: "End the call about <item>?" Everyone stays in the Space, meeting on as in any Space; only the call about
+    the item ends.
+- **What ending does.** The meeting **lets go of the Space**: it stays on the item's Meetings with when it ran, who was
+  in it, its summary and its plan, but no longer points at the Space, as a meeting whose Space was purged (it can't be
+  joined again). The item's pill goes back to Call. The Space's room drops the call's id, so it tells the index
+  nothing more, and everyone in the Space sees the item's card (Open Item, Invite, Wrap Up, End Call) go; nobody is
+  told "This call is about" that item again. Nothing in the Space is changed, moved or deleted: its Screens, walls and
+  links stay. The call link keeps working until its week runs out, as before, and the next call there reuses it.
+- **A call that is over is dropped when read.** A call there that ended by itself is let go the first time anything
+  reads it after the grace (the Space opening, its room's next count), so a Space never shows a card for a call that
+  is over, and its room drops an id the index no longer holds a call for.
+- **The next call takes the Space over.** Starting a call in it ends and lets go of any earlier call there, and
+  everyone in the Space then sees only the new item. A Calls Space is never made by Call, so it is never deleted
+  ([When a call ends](#when-a-call-ends)); choosing a Space made by Call as your Calls Space keeps it.
 - **Meetings.** Each call in a Calls Space is its own meeting on its own item, with its own summary and actions. Wrap
   Up is the host's of each.
 - **Guests and everyone without the setting** see no change: a guest never starts a call, and a call without the
@@ -172,6 +188,9 @@ the host's Explorer once the call is over.
   the item: its time, who was in it, its summary page and the plan its actions went to stay in the item's Meetings,
   even once the Trash has purged the Space. The summary and the actions are in a knowledgebase and a plan of their
   own, never in the Space.
+- **In a Calls Space** a call ends by itself the same way, or on demand with End Call, and the Space stays, a plain
+  Space again ([Your Calls Space](#your-calls-space) "When a call there ends"). A Space made by Call offers no End
+  Call: it is the call's alone, so its call ends when everyone leaves it.
 - **The next Call makes a new Space.** An ended call is never joined again, so pressing Call afterwards starts a fresh
   call in a fresh Space.
 
@@ -183,7 +202,7 @@ to a call about Launch Plan", whose reading pane reads the call as it stands and
 ("The call has ended" after); an open editor shows it as an Inbox notice
 ([Inbox notices](./inbox-notices.md)). An invite is listed under the Inbox's **Calls** filter for a day, marked Live
 while the call is, and never counted in the Inbox's badge. Only accounts who reach the item can be invited; anyone
-else is refused before any row is written.
+else is refused before any row is written, and an invite leaves the Inbox of anyone who stops reaching the item.
 
 **Who may invite** is whoever may speak in the call: an account at Participant or above on the call's Space, who
 reaches the item (owner, Work Tracker 1458). A Viewer of the Space watches and invites no one: livehuddle shows them
@@ -224,12 +243,12 @@ host's choice alone, off until they turn it on, with a notice to everyone in the
 
 ## Who may do what
 
-| Who                                        | Start | Join          | Invite | Wrap Up    | Meetings |
-| ------------------------------------------ | ----- | ------------- | ------ | ---------- | -------- |
-| Editor, Participant, Viewer (an account)   | Yes   | Yes           | Yes    | The host's | Yes      |
-| A Viewer of the call's Space (an account)  | n/a   | Watches       | No     | No         | n/a      |
-| A guest holding the item's link            | No    | Yes, as guest | No     | No         | Yes      |
-| Offline, embed, workbench frame, Community | No    | No            | No     | No         | No       |
+| Who                                        | Start | Join          | Invite | Wrap Up    | End Call (a Calls Space)   | Meetings |
+| ------------------------------------------ | ----- | ------------- | ------ | ---------- | -------------------------- | -------- |
+| Editor, Participant, Viewer (an account)   | Yes   | Yes           | Yes    | The host's | The host's or Space Editor | Yes      |
+| A Viewer of the call's Space (an account)  | n/a   | Watches       | No     | No         | No                         | n/a      |
+| A guest holding the item's link            | No    | Yes, as guest | No     | No         | No                         | Yes      |
+| Offline, embed, workbench frame, Community | No    | No            | No     | No         | No                         | No       |
 
 ## Limits
 
@@ -266,6 +285,8 @@ Built-in AI for the summary is Ask AI's allowance ([Ask AI](../020-ask/ask.md) "
 - **The signal carries ids only.** A `source-changed` with `calls` says nothing of who or how many.
 - **Purges.** A meeting goes with its item. Its Space going (to the Trash and then purged) leaves the meeting, with
   no Space: it can't be joined again. An invite goes with its meeting or its person.
+- **Ending is the host's or the Space's Editors'.** End Call is refused (`403`) to anyone else, a Participant of the
+  Space included, and to a guest; it lets go of the Space and deletes nothing.
 - **Deleting only what Call made.** The quarter-hourly run trashes a Space only when its call's record carries the
   made-by-Call mark, the call has been live and has stood empty past the grace, and the Space is still livehuddle's,
   out of the Trash and Archived. Each move to the Trash is one statement that checks all of it again, so someone
@@ -278,6 +299,7 @@ never by an item or a person: `UI·Started·ItemCall` (a call started), `UI·Ope
 `UI·Refused·ItemCall` (a start turned away), `UI·Opened·Meetings` (Meetings opened) and `UI·Opened·MeetingSummary` (a
 summary opened from Meetings). livehuddle sends
 `UI·Opened·CallItem` (Open Item), `UI·Created·CallSummary` (a summary written to a knowledgebase),
-`UI·Used·CallSummaryAi` (Write With AI) and `UI·Created·CallInvite` (an Invite sent). Charted on the site's telemetry
+`UI·Used·CallSummaryAi` (Write With AI), `UI·Created·CallInvite` (an Invite sent) and `UI·Ended·ItemCall` (End
+Call). Charted on the site's telemetry
 page (`apps/site/app/telemetry/_shared/item-call-metrics.ts`) as the Start a Call Here stack in every app but
 livehuddle, and as the Calls About Items stack in livehuddle.

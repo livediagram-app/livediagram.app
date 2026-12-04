@@ -27,7 +27,7 @@ export function pageReactionsSchemaStep(exec: Exec): void {
 }
 
 /** Who is reacting: their account id (never on the wire), their collab key and their name. */
-export type Reactor = { person: string; by: string; name: string };
+type Reactor = { person: string; by: string; name: string };
 
 type Row = { emoji: string; person: string; by_key: string; name: string };
 
@@ -64,8 +64,7 @@ export async function readPageReactions(env: DocumentEnv, tab: string): Promise<
   return (await rowsOf(env, tab)).map(publicOf);
 }
 
-export type ReactionOutcome =
-  { refusal: ReactionRefusal } | { reaction: PageReaction; changed: boolean };
+type ReactionOutcome = { refusal: ReactionRefusal } | { reaction: PageReaction; changed: boolean };
 
 /** Add or take back the reactor's `emoji` on the page. `changed` is false when it already stood so. */
 export async function togglePageReaction(

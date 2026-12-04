@@ -15,12 +15,12 @@ import { settingsCategoryPath, type SettingsCategory, type SettingsRow } from '.
 // opacity, "hotkey" for shortcuts: the same trick the help registry uses.
 
 // What search reads of a category and its rows: the model's, or an app's own catalogue.
-export type SearchableRow = Pick<SettingsRow, 'label' | 'description' | 'section' | 'keywords'>;
+type SearchableRow = Pick<SettingsRow, 'label' | 'description' | 'section' | 'keywords'>;
 export type SearchableCategory = Pick<SettingsCategory, 'id' | 'label' | 'parent'> & {
   rows: readonly SearchableRow[];
 };
 
-export type SettingsSearchCategory<C extends SearchableCategory = SettingsCategory> = C & {
+type SettingsSearchCategory<C extends SearchableCategory = SettingsCategory> = C & {
   matchCount: number;
 };
 

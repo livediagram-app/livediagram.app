@@ -56,7 +56,7 @@ const trackHome: HomeTelemetry = (action, type) => {
 const trackLens = (type: LensTelemetryType) => track('Explorer', 'Selected', type);
 
 /** What the host's chrome around the Explorer needs: the person's synced preferences and whose they are. */
-export type ExplorerChrome = { prefs: UserPreferences; ownerId: string | null; signedIn: boolean };
+type ExplorerChrome = { prefs: UserPreferences; ownerId: string | null; signedIn: boolean };
 
 // The Explorer for the person, in a workbench's workspace frame (WorkspaceFrame.tsx), which names the view itself and catches the Explorer's
 // moves through the app's navigation interceptor. A frame draws the Explorer's own slim search bar; a host may hand
@@ -125,6 +125,7 @@ export function ExplorerHost({
         client={indexClient}
         view={view}
         walkthroughs={explorerLibrary.walkthroughs}
+        spaces={explorerLibrary.spaces}
         // The filter field's writes replace the entry, so typing leaves one history entry, not one per pause.
         onNavigate={(_view, href, options) =>
           options?.replace ? router.replace(href) : router.push(href)

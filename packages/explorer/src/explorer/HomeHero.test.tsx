@@ -98,7 +98,7 @@ describe('Home’s hero', () => {
       level: 1,
       name: /^Good (morning|afternoon|evening), what are you planning today\?$/,
     });
-    expect(screen.getByRole('region', { name: heading.textContent! })).toBeTruthy();
+    expect(screen.getByRole('region', { name: heading.textContent })).toBeTruthy();
     expect(
       screen.getByText('Jump back into what you use most, or start something new.'),
     ).toBeTruthy();
@@ -145,6 +145,7 @@ describe('Home’s hero', () => {
     expect(countCalls(index)[0]!.args[0]).toMatchObject({
       view: 'recent',
       used: 12,
+      dash: true,
       mine: LIST_LIMIT_MAX,
       app: 'liveplanner',
     });
@@ -203,9 +204,9 @@ describe('Home’s hero', () => {
     expect(document.querySelector('[data-hero-pill="items"]')).toBeNull();
   });
 
-  it('puts New inside the large search field', async () => {
-    const { onCreate } = renderHome(createFakeIndex());
-    const field = await screen.findByRole('combobox', { name: 'Filter plans' });
+  it('puts New inside the large search box', async () => {
+    const { onCreate } = renderHome(createFakeIndex(), { onOpenSearch: vi.fn() });
+    const field = await screen.findByRole('textbox', { name: 'Search your work' });
     expect(field.dataset.searchField).toBe('hero');
     const box = field.parentElement!;
     fireEvent.click(within(box).getByRole('button', { name: 'New Plan' }));
@@ -275,7 +276,11 @@ describe('Home’s hero', () => {
   it('pairs Help with a close wherever it draws them, and the close hides the banner', async () => {
     const onHideHero = vi.fn();
     const index = createFakeIndex();
-    renderHome(index, { helpHref: (v) => `/help/${v.kind}`, onHideHero });
+    renderHome(index, {
+      helpHref: (v) => `/help/${v.kind}`,
+      onHideHero,
+      onOpenSearch: vi.fn(),
+    });
     const closes = await screen.findAllByRole('button', { name: 'Hide Home Banner' });
     const helps = screen.getAllByRole('link', { name: 'Help' });
     expect(closes).toHaveLength(helps.length);
@@ -286,7 +291,9 @@ describe('Home’s hero', () => {
     await waitFor(() => expect(document.querySelector('[data-home-hero]')).toBeNull());
     expect(localStorage.getItem('liveworkspace:explorer-hero-hidden:liveplanner')).toBe('1');
     expect(screen.getByRole('heading', { level: 1, name: 'Home' })).toBeTruthy();
-    expect(screen.getByRole('combobox', { name: 'Filter plans' }).dataset.searchField).toBe('bar');
+    expect(screen.getByRole('textbox', { name: 'Search your work' }).dataset.searchField).toBe(
+      'bar',
+    );
   });
 
   it('stays away, and asks for no count, when the host says it is hidden', async () => {

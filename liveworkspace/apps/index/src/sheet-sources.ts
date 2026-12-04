@@ -31,7 +31,7 @@ import type { Loaded } from './access';
 // Watchers told at once, as the workbench close calls its items.
 export const SOURCE_SIGNAL_CONCURRENCY = 10;
 // A range read waits this long for the sheet app; past it the reader shows its saved values and offers Update.
-export const SHEET_DOOR_TIMEOUT_MS = 8_000;
+const SHEET_DOOR_TIMEOUT_MS = 8_000;
 
 export const doorsFor = (env: Env): AppDoors =>
   createAppDoors({

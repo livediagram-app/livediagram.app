@@ -12,7 +12,15 @@
 // (../inbox-notices/watch, inbox-notices.md "The Explorer's Inbox listens too"): a newer answer that lists other rows
 // becomes the list, with no read of its own. So the badge and the list move as the editor's count does, live.
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useInsertionEffect,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import type {
   InboxAction,
   InboxResponse,
@@ -108,7 +116,9 @@ export function useInbox(
   // A re-read on returning to the tab: the same key, so the list stays on screen while it reads.
   const [refresh, setRefresh] = useState(0);
   const hostRef = useRef(host);
-  hostRef.current = host;
+  useInsertionEffect(() => {
+    hostRef.current = host;
+  });
   const key = String(attempt);
   // When this hook's latest read started: an answer of the watch's from before it never replaces it.
   const readAt = useRef(0);
@@ -138,7 +148,9 @@ export function useInbox(
   useReturnToTab(() => setRefresh((n) => n + 1));
   // The page's watch: its newer answers keep the list live.
   const held = useRef(state);
-  held.current = state;
+  useInsertionEffect(() => {
+    held.current = state;
+  });
   useEffect(() => {
     if (!enabled) return;
     const watch = inboxWatchFor(client);
@@ -220,5 +232,3 @@ export function useInbox(
     [data, loading, error, reload, settle, markRead, markUnread, markAllRead],
   );
 }
-
-export { inboxCount } from '../explorer/inbox/inbox-count';

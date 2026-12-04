@@ -5,6 +5,7 @@
 // with who and when, and Add Time. Every change is one time write (`onTime`), made to the card as stored, so two
 // people's timers never overwrite each other. A Participant touches only their own timer and entries; an Editor any;
 // a Viewer reads.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useMemo, useState } from 'react';
 import { Button, CompactEmptyState, TextInput, Tooltip, lucideGlyph } from '@liveplanner/ui';
 import { lucideTimer } from '@liveworkspace/icons/lucide';
@@ -260,6 +261,7 @@ export function TimeSpentField({
               aria-invalid={problem ? true : undefined}
               aria-describedby={problem ? `${addId}-problem` : undefined}
               onKeyDown={(e) => {
+                if (isComposingKey(e)) return;
                 if (e.key === 'Enter') {
                   e.preventDefault();
                   void add(e.currentTarget);

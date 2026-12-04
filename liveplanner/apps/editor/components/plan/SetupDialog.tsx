@@ -6,6 +6,7 @@
 // art's mark, the title, a line, Help and Close); the step indicator (SetupStepper); the step,
 // which alone scrolls; and a footer that stays put. A fixed height, so moving between steps never jumps it; the whole
 // screen on a phone (the Dialog's edge-to-edge sizes).
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
@@ -27,7 +28,7 @@ const OWN_ENTER =
 
 // Enter presses the primary action, except where it already means something: a text field, a link, a button (an
 // option row not yet chosen is picked by it; a chosen one lets it through).
-export function entersPrimary(target: EventTarget | null): boolean {
+function entersPrimary(target: EventTarget | null): boolean {
   if (!(target instanceof Element)) return true;
   if (target.closest(OWN_ENTER)) return false;
   const button = target.closest('button, [role="button"]');
@@ -109,7 +110,7 @@ export function SetupDialog({
     // Escape goes on to the Dialog's own listener on the document (it closes); every other key stays here.
     if (e.key === 'Escape') return;
     e.stopPropagation();
-    if (e.key !== 'Enter' || e.defaultPrevented || e.nativeEvent.isComposing) return;
+    if (e.key !== 'Enter' || e.defaultPrevented || isComposingKey(e)) return;
     if (e.shiftKey || e.altKey || e.metaKey || e.ctrlKey) return;
     if (!onPrimary || !entersPrimary(e.target)) return;
     e.preventDefault();

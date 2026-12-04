@@ -1,12 +1,12 @@
 // Feature illustrations for calls started from the other apps (docs/specs/012-collaboration/calls-from-items.md,
-// liveworkspace/docs/specs/004-index/item-calls.md and send-to-plan.md): the Meetings page's "Calls from your work"
-// cards. Each is a panel the call's people see, drawn as the editor draws it: the item's Call button with its live
-// pill, the Wrap Up dialog, and stickies on their way to a plan. The motion is the shared card keyframes
+// liveworkspace/docs/specs/004-index/item-calls.md): the Meetings page's "Calls from your work" cards. Each is a panel
+// the call's people see, drawn as the editor draws it: the item's Call button with its live pill and the Wrap Up
+// dialog. The motion is the shared card keyframes
 // (app/feature-art/canvas.css), which settle under reduced motion.
 
 import type { ReactNode } from 'react';
 import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shared';
-import { at } from './space-shot';
+import { at } from './card-delay';
 
 const PANEL = 'fill-white stroke-slate-200 dark:fill-slate-800 dark:stroke-slate-700';
 const INK = 'fill-slate-700 dark:fill-slate-200';
@@ -130,7 +130,7 @@ export function CallFromItemArt() {
   );
 }
 
-/** The Wrap Up dialog: the summary, the knowledgebase it goes to, and the actions sent to a plan. */
+/** The Wrap Up dialog: the summary, drafted from the Notice Boards' notes, and the knowledgebase it goes to. */
 export function WrapUpArt() {
   return (
     <Frame canvas>
@@ -177,79 +177,11 @@ export function WrapUpArt() {
           <Press x={194} y={50} w={82} text="Send Summary" />
         </g>
         <g className="fa-a-pop" style={at(1.1)}>
-          <Press x={24} y={71} w={96} text="Send Actions to Plan" />
-          <Words x={126} y={80} size={5.6} quiet>
-            Write With AI drafts the summary
+          <Press x={24} y={71} w={76} text="Write With AI" />
+          <Words x={106} y={80} size={5.6} quiet>
+            Drafts it from the Notice Boards&apos; notes
           </Words>
         </g>
-      </svg>
-    </Frame>
-  );
-}
-
-/** Stickies from the Space's wall, picked in Send to Plan, landing as cards on a liveplanner board. */
-export function SendToPlanArt() {
-  const notes = [
-    { t: 'Fix the retry', c: 'fill-amber-200' },
-    { t: 'Update docs', c: 'fill-pink-200' },
-    { t: 'Book demo', c: 'fill-sky-200' },
-  ];
-  return (
-    <Frame canvas>
-      <svg viewBox="0 0 300 96" className="absolute inset-0 h-full w-full">
-        {notes.map((n, i) => (
-          <g key={n.t} className="fa-a-pop" style={at(0.2 + i * 0.15)}>
-            <rect
-              x={18 + (i % 2) * 52}
-              y={12 + Math.floor(i / 2) * 38}
-              width={46}
-              height={32}
-              rx={2}
-              className={n.c}
-            />
-            <text
-              x={22 + (i % 2) * 52}
-              y={26 + Math.floor(i / 2) * 38}
-              fontSize={6}
-              fontWeight={600}
-              fill="#334155"
-            >
-              {n.t}
-            </text>
-          </g>
-        ))}
-        <path
-          d="M128 48 H150"
-          strokeWidth={1.4}
-          strokeLinecap="round"
-          className="stroke-slate-400"
-        />
-        <path
-          d="M146 44 L151 48 L146 52"
-          fill="none"
-          strokeWidth={1.4}
-          className="stroke-slate-400"
-        />
-        <Panel x={158} y={8} w={128} h={80} />
-        <Words x={166} y={21} size={5.4} weight={700} quiet>
-          LIVEPLANNER · TO DO
-        </Words>
-        {notes.map((n, i) => (
-          <g key={n.t} className="fa-a-pop" style={at(0.8 + i * 0.2)}>
-            <rect
-              x={166}
-              y={27 + i * 19}
-              width={112}
-              height={15}
-              rx={3}
-              strokeWidth={0.8}
-              className={PANEL}
-            />
-            <Words x={172} y={37 + i * 19} size={6}>
-              {n.t}
-            </Words>
-          </g>
-        ))}
       </svg>
     </Frame>
   );

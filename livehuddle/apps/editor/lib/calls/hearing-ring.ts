@@ -6,7 +6,7 @@ import { mayTakeStage, stageAt, type CallStage } from './stage';
 import type { AccessLevel } from '@livehuddle/api-schema';
 import { HEARING_RADIUS_PX, reachOf, type Point } from './hearing';
 
-export type HearingRing = {
+type HearingRing = {
   readonly cx: number;
   readonly cy: number;
   readonly r: number;

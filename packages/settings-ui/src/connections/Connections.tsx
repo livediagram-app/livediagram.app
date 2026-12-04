@@ -202,7 +202,7 @@ function ConnectionsList() {
         ) : null}
         {load.state === 'error' ? (
           <div className="border-t border-slate-100 px-5 py-4 sm:px-6 dark:border-slate-700/70">
-            <ErrorNote>{webhookError(load.error)}</ErrorNote>
+            <ErrorNote>{webhookError(load.error, app)}</ErrorNote>
             {load.error !== 'webhooks_need_editor' && load.error !== 'webhooks_need_account' ? (
               <button
                 type="button"

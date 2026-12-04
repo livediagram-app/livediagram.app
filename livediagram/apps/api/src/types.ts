@@ -11,12 +11,10 @@ export type {
   DocumentSummary,
   TabSummary as TabSummaryDTO,
   TabRecord as TabDTO,
-  Folder as FolderDTO,
   ImageSummary,
   ParticipantRecord as ParticipantDTO,
   ParticipantPresence,
   ShareRole,
-  ShareLink as ShareLinkDTO,
   ServerMessage,
   ClientMessage,
 } from '@livediagram/api-schema';

@@ -31,6 +31,9 @@ Spec "Knowledgebase Pages" (2026-11-22: the owner's pages over every knowledgeba
   the Trash's restore (`page-trash-routes.ts`) and Automations' Add Tab (`kit-add-tab.ts`, the room's tier).
 - A page to the Trash (`document-subresource-routes.ts` DELETE) tells the new count with `WorkerTier.recount`, in
   `waitUntil`.
+- `settleItemCounts(room)` (`document-room/item-counts.ts`) tells the room's page count (`pageCount` over
+  `readStoredPagesSync`) and rule count with ItemTier's `settle`: in the background on a session's join
+  (`room-fetch.ts`) and in the daily upkeep (`maintain`). Never throws.
 - The document's read adds `knowledgeTier: { pagesMax, pagesLimit?, historyDays, owner?, guest? }` with Pro on.
 - The editor: `lib/use-pages-bound.ts` (`usePagesBoundOf`) works out what bounds the open knowledgebase from
   `pagesMax` and, for the owner or the owning team, `tierUsage(tier, 'pages')` from their own subscription

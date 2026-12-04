@@ -10,7 +10,7 @@ import { indexFor } from '../index-service';
 import type { Env } from '../types';
 
 // `ok`: serve the feed; `refused`: answer as an unknown token; `unavailable`: accounts or the index could not say.
-export type FeedAccess = 'ok' | 'refused' | 'unavailable';
+type FeedAccess = 'ok' | 'refused' | 'unavailable';
 
 export async function calendarFeedAccess(
   env: Env,

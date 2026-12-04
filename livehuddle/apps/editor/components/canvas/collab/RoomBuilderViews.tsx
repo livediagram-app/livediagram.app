@@ -1,11 +1,14 @@
 'use client';
 
-import { roomFloorOf } from '@livehuddle/document';
+import { roomFloorOf, roomWallPaintHex, wallEdgeOf } from '@livehuddle/document';
 import { RoomFloorPattern } from './RoomFloorPattern';
 import type { SVGProps } from 'react';
 import {
   corridorPaths,
   doorArt,
+  GLASS_WALL,
+  isGlassWall,
+  wallLineArt,
   FURNITURE_PANEL_STROKE,
   FURNITURE_RAIL_OPACITY,
   FURNITURE_RAIL_STROKE,
@@ -47,7 +50,8 @@ export function OutlinedRoomView({
       >
         <path d={area} fill={floor} />
         <RoomFloorPattern floor={roomFloorOf(element)} d={area} />
-        <PlasterWalls d={walls} />
+        {/* Its paint on its walls' edge lines (office.md "Wall paint and wallpaper"): no face shows in the plan. */}
+        <PlasterWalls d={walls} edge={wallEdgeOf(roomWallPaintHex(element))} />
       </svg>
     </div>
   );
@@ -118,11 +122,12 @@ function DoorPartView({ part, props }: { part: DoorArtPart; props: SVGProps<SVGE
 }
 
 // A Door (docs/specs/009-elements/room-builder.md "Door", "Door types"): the gap it paints over its wall in the floor's
-// colour, its jambs, and its type's leaves, panes or wings, open or shut. Turned onto its wall by the element's
-// rotation. A moving part eases between its open and shut poses (the 180 ms door transition in canvas-motion.css),
-// and a swing arc fades. On a rectangular room's back wall (room-builder.md "On a back wall") the room draws the
-// doorway, broken through its tall band while open and the shut leaf in its face, so the Door draws only its open
-// leaf and swing there, no gap or jambs of its own, and nothing while shut.
+// colour, its jambs, and its type's leaves, panes or wings, drawn open with its swing as an architect's plan draws a
+// door (it opens on its own, room-builder.md "Opening on their own"). Turned onto its wall by the element's rotation.
+// On a rectangular room's back wall (room-builder.md "On a back wall") the room draws the doorway, broken through its
+// tall band, so the Door draws only its leaf and swing there, no gap or jambs of its own. What stands in the doorway
+// (leaves, panes, a drum, its track) carries `lh-door-leaf` or `lh-door-swing`, which the 3D view hides under the
+// doorway's own model.
 export function DoorView({
   element,
   stroke,
@@ -135,10 +140,9 @@ export function DoorView({
   animClass?: string;
 }) {
   const { width, height } = element;
-  const closed = element.doorClosed === true;
   const onBackWall = useDoorOnBackWall(element.id);
   const parts = doorArt(width, height, element.variant).filter(
-    (p) => !onBackWall || (!closed && p.paint !== 'floor' && p.paint !== 'jamb'),
+    (p) => !onBackWall || (p.paint !== 'floor' && p.paint !== 'jamb'),
   );
   return (
     <div className={`pointer-events-none absolute inset-0 ${animClass ?? ''}`}>
@@ -147,14 +151,13 @@ export function DoorView({
         preserveAspectRatio="none"
         className="absolute inset-0 h-full w-full overflow-visible"
         role="img"
-        aria-label={`${closed ? 'Closed' : 'Open'} door`}
+        aria-label="Door"
       >
         {parts.map((p, i) => {
-          const pose = p.motion ? (closed ? p.motion.shut : p.motion.open) : null;
-          const moving: SVGProps<SVGElement> & { 'data-door-closed'?: string } = p.motion
+          const pose = p.motion?.open;
+          const placed: SVGProps<SVGElement> = p.motion
             ? {
                 className: 'lh-door-leaf',
-                'data-door-closed': closed ? '' : undefined,
                 style: {
                   transformBox: 'view-box',
                   transformOrigin: `${p.motion.origin.x}px ${p.motion.origin.y}px`,
@@ -164,12 +167,18 @@ export function DoorView({
                       : 'none',
                 },
               }
-            : p.openOnly
-              ? { className: 'lh-door-swing', opacity: closed ? 0 : FURNITURE_RAIL_OPACITY }
-              : {};
+            : p.paint === 'leaf'
+              ? { className: 'lh-door-leaf' }
+              : p.paint === 'swing' ||
+                  p.paint === 'pane' ||
+                  p.paint === 'track' ||
+                  p.paint === 'ink' ||
+                  (p.paint === 'jamb' && p.tag === 'path')
+                ? { className: 'lh-door-swing' }
+                : {};
           return (
             <g key={i}>
-              <DoorPartView part={p} props={{ ...doorPaint(p, floor, stroke), ...moving }} />
+              <DoorPartView part={p} props={{ ...doorPaint(p, floor, stroke), ...placed }} />
             </g>
           );
         })}
@@ -209,14 +218,74 @@ export function CorridorView({
   );
 }
 
+// A drawn Wall (docs/specs/009-elements/room-builder.md "Wall"): one run ROOM_WALL thick along its centre line, plaster as
+// a room's walls, or a glass Wall's faint band, pane line and mullions (the export's wallLineSvg). Drawn at its own size
+// so it keeps its thickness; it also blocks walking (@livehuddle/avatar collision, cut where a Door stands).
+export function WallLineView({
+  element,
+  stroke,
+  animClass,
+}: {
+  element: ShapeElement;
+  stroke: string;
+  floor: string;
+  animClass?: string;
+}) {
+  const { width, height } = element;
+  const { line, mullions } = wallLineArt(element);
+  const glass = isGlassWall(element);
+  return (
+    <div className={`pointer-events-none absolute inset-0 ${animClass ?? ''}`}>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="none"
+        className="absolute inset-0 h-full w-full overflow-visible"
+        role="img"
+        aria-label={glass ? 'Glass wall' : 'Wall'}
+      >
+        {!line ? null : glass ? (
+          <>
+            <path
+              d={line}
+              fill="none"
+              stroke={stroke}
+              strokeOpacity={GLASS_WALL.band}
+              strokeWidth={ROOM_WALL + 2 * FURNITURE_PANEL_STROKE}
+            />
+            <path
+              d={line}
+              fill="none"
+              stroke={stroke}
+              strokeOpacity={GLASS_WALL.pane}
+              strokeWidth={1}
+            />
+            {mullions ? (
+              <path
+                d={mullions}
+                fill="none"
+                stroke={stroke}
+                strokeOpacity={GLASS_WALL.mullion}
+                strokeWidth={GLASS_WALL.mullionWidth}
+              />
+            ) : null}
+          </>
+        ) : (
+          <PlasterWalls d={line} />
+        )}
+      </svg>
+    </div>
+  );
+}
+
 // A run of plaster wall (furniture-art-style.md "Rooms"): the plaster, edged in its deeper shade, as a room's walls.
-function PlasterWalls({ d }: { d: string }) {
+function PlasterWalls({ d, edge = ROOM_TONES.wallEdge }: { d: string; edge?: string }) {
   return (
     <>
       <path
         d={d}
         fill="none"
-        stroke={ROOM_TONES.wallEdge}
+        stroke={edge}
+        data-wall-edge={edge}
         strokeWidth={ROOM_WALL + WALL_EDGE}
         strokeLinejoin="miter"
       />

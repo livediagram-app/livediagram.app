@@ -5,7 +5,7 @@ import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
 import type { Env } from '../types';
 import { makeTestRouteContext } from './test-route-context';
 import { handleDocuments } from './documents';
-import { pagesRoomOps } from '../changesets/pages';
+import { pagesRoomOps } from '../changesets/tab-fields';
 import { layoutCatalogueFor } from '@livedocuments/templates';
 
 // POST /api/documents/:id/tabs/:tabId/pages (docs/specs/024-agents/pages-for-agents.md
@@ -281,6 +281,28 @@ describe('held paragraphs', () => {
 });
 
 describe('the room ops', () => {
+  // A tab_style's fields reach open editors (pages-for-agents.md "The route"): the theme, what it moved, the finish
+  // and the font.
+  it('patches a restyle’s theme, backdrop, finish and font', () => {
+    const before = { id: 't', name: 'T', elements: [], theme: 'ocean', backgroundColor: '#ecfeff' };
+    const after = {
+      id: 't',
+      name: 'T',
+      elements: [],
+      theme: 'forest',
+      backgroundColor: '#f0fdf4',
+      finish: 'sketch' as const,
+      font: 'lora',
+    };
+    expect(pagesRoomOps(before, after)).toEqual([
+      {
+        kind: 'tab-meta',
+        tabId: 't',
+        patch: { theme: 'forest', backgroundColor: '#f0fdf4', finish: 'sketch', font: 'lora' },
+      },
+    ]);
+  });
+
   it('patches what changed and clears what went', () => {
     const before = {
       id: 't',

@@ -7,16 +7,16 @@ import type { VoiceLevel } from '@livehuddle/api-schema';
 /** How often the microphone's level is read. */
 export const VOICE_SAMPLE_MS = 50;
 /** About -34 dBFS: above a quiet room, below a voice. */
-export const VOICE_THRESHOLD_RMS = 0.02;
+const VOICE_THRESHOLD_RMS = 0.02;
 /** How long below the threshold before speaking stops, so pauses between words do not flicker. */
 export const VOICE_HANGOVER_MS = 600;
 /** The least gap between two level changes on the wire: at most about four a second. */
-export const VOICE_MIN_INTERVAL_MS = 250;
+const VOICE_MIN_INTERVAL_MS = 250;
 /** An unchanged level is sent again this often, so a receiver can tell a long speech from a lost stop. */
 export const VOICE_REFRESH_MS = 5000;
 /** The level's range, in dBFS: the threshold is level 1, the ceiling level 4. */
-export const VOICE_DB_FLOOR = -34;
-export const VOICE_DB_CEIL = -10;
+const VOICE_DB_FLOOR = -34;
+const VOICE_DB_CEIL = -10;
 
 export type VoiceState = {
   // The level being shown to others (0: not speaking).

@@ -93,7 +93,7 @@ export type DocumentRouteContext = RouteContext & { env: DocumentEnv };
 
 // A link visitor's share code (X-Share-Code) and its password (X-Share-Password), as @liveworkspace/index-app
 // reads them.
-export { shareAccessOf, shareCodeOf } from '@liveworkspace/index-app';
+export { shareAccessOf } from '@liveworkspace/index-app';
 
 // Who the index is asked for on this request's behalf (index-service.ts): an API token's or a workbench session's
 // account, vouched for with this app's key, or the browser's own bearer (none for a link visitor).
@@ -112,7 +112,7 @@ export function grantCallerOf(ctx: RouteContext): GrantCaller {
 // `community` marks a grant through the document's Community post's link (docs/specs/025-community/community.md
 // "Viewing a post's document"): read-only like any view link, and a content-only pass: no realtime room and no
 // comments.
-export type DocumentAccess = {
+type DocumentAccess = {
   role: ShareRole;
   tabScope: string | null;
   shareCode: string | null;

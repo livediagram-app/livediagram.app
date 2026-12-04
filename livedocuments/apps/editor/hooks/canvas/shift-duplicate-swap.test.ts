@@ -181,3 +181,29 @@ describe('applyShiftDuplicateSwap', () => {
     expect(took).toBe(false);
   });
 });
+
+// docs/specs/006-document/layers.md: a Shift-drag copy never adds to a hidden or locked layer. A connector carried with the dragged boxes
+// from such a layer, or a boundary arrow on one, was cloned onto it.
+describe('applyShiftDuplicateSwap with arrows on a hidden or locked layer', () => {
+  it('clones them onto the dragged set layer', () => {
+    const elements = [
+      { ...box('b1'), layerId: 'open' },
+      { ...box('b2'), layerId: 'open' },
+      { ...box('out'), layerId: 'open' },
+      { ...pinnedArrow('inside', 'b1', 'b2'), layerId: 'shut' },
+      { ...pinnedArrow('edge', 'b1', 'out'), layerId: 'hidden' },
+    ];
+    const h = harness({
+      elements,
+      drag: boxedDrag(['b1', 'b2'], elements),
+      layers: [
+        { id: 'open', name: 'Layer 1' },
+        { id: 'shut', name: 'Layer 2', locked: true },
+        { id: 'hidden', name: 'Layer 3', visible: false },
+      ],
+    });
+    const clones = h.els.filter((el) => h.state.ghostIds?.has(el.id));
+    expect(clones).toHaveLength(4);
+    expect(clones.map((el) => el.layerId)).toEqual(['open', 'open', 'open', 'open']);
+  });
+});

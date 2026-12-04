@@ -11,13 +11,13 @@ import { clearGrantCacheForTests } from './index-service';
 import type { Env } from './types';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
-export const TEST_INDEX_ORIGIN = 'https://index.test';
-export const TEST_ACCOUNTS_URL = 'https://accounts.test';
-export const TEST_API_RESOURCE = 'https://livediagram.test/api';
-export const TEST_APP_ORIGIN = 'https://livediagram.test';
-export const TEST_INDEX_KEY = 'test-index-key';
+const TEST_INDEX_ORIGIN = 'https://index.test';
+const TEST_ACCOUNTS_URL = 'https://accounts.test';
+const TEST_API_RESOURCE = 'https://livediagram.test/api';
+const TEST_APP_ORIGIN = 'https://livediagram.test';
+const TEST_INDEX_KEY = 'test-index-key';
 
-export type TestIndex = {
+type TestIndex = {
   db: TestDb;
   // An accounts access token (or, with `guest`, a guest token) for `sub`, as both the api and the index verify.
   tokenFor: (

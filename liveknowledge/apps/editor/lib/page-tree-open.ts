@@ -21,7 +21,7 @@ const COLLAPSED_KEY = 'liveknowledge:v2:page-tree-collapsed';
 /** How many knowledgebases' opened pages are kept. */
 export const PAGE_TREE_KEPT = 50;
 /** How many opened pages one knowledgebase keeps: every page it may hold. */
-export const PAGE_TREE_OPENED_MAX = 500;
+const PAGE_TREE_OPENED_MAX = 500;
 
 type Stored = Record<string, string[]>;
 

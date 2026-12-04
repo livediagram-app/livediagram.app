@@ -29,7 +29,7 @@ type Props<Step> = ActionPanelProps<Step, unknown>;
 const GONE = 'No longer there';
 
 /** The people a Notify may pick: the item's (an item kit's outline) or the plan's (liveplanner's). */
-export function outlinePeople(outline: unknown): readonly { id: string; name: string }[] {
+function outlinePeople(outline: unknown): readonly { id: string; name: string }[] {
   const o = outline as { item?: { people?: unknown }; people?: unknown } | null;
   const list = o?.item?.people ?? o?.people;
   return Array.isArray(list)

@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // The mini view's host (docs/specs/008-canvas/avatar-mode.md "The mini view"; blueprint: space-mini-view.md "The
 // host"): nothing while closed, the people drawn into the window while open, the window closed with the Space.
+import { StrictMode } from 'react';
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { peerAvatarConfig } from '@livehuddle/avatar/config';
@@ -116,6 +117,22 @@ describe('MiniViewHost', () => {
     expect(canvas.pointerUp).not.toHaveBeenCalled();
     expect(canvas.keyDown).not.toHaveBeenCalled();
     focus.mockRestore();
+  });
+
+  // QA 2026-11-30: Pop Out logged "createRoot() on a container that has already been passed to createRoot()": the
+  // root's effect ran again before the old root's deferred unmount, so two roots shared the window's body.
+  it('draws once, with no second root on the same container, when its effects run twice', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    render(
+      <StrictMode>
+        <MiniViewHost rows={[row('a', 'Sam')]} self={self} tabId="t1" doNotDisturb={false} />
+      </StrictMode>,
+    );
+    await act(() => openMiniView());
+    await act(async () => {});
+    expect(error.mock.calls.flat().join(' ')).not.toMatch(/createRoot/);
+    expect(names()).toEqual(['You', 'Sam']);
+    error.mockRestore();
   });
 
   it('closes the window when the Space goes', async () => {

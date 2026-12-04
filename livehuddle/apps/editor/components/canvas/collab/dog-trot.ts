@@ -3,9 +3,9 @@
 // keeps a steady pace, and the moments it turns to face left or right. Nothing runs on the page per frame while it
 // trots (docs/specs/008-canvas/canvas-performance.md "A still Space does nothing"). Pure: the face plays it.
 
-export type DogPoint = { x: number; y: number };
+type DogPoint = { x: number; y: number };
 
-export type DogTrot = {
+type DogTrot = {
   /** Where it starts, then each corner of the route and its end. */
   points: readonly DogPoint[];
   /** Each point's share of the route's length, 0 to 1. */

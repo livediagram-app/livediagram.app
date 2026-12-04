@@ -225,7 +225,7 @@ export function colouringOf(
 
 // What a motion's parts are painted with, and the seeds that place them: one copy for every product,
 // @liveworkspace/page-background/motion-paint. The paint is worked out here, from this product's colours.
-export { motionSeed, type MotionPaint } from '@liveworkspace/page-background/motion-paint';
+export { motionSeed } from '@liveworkspace/page-background/motion-paint';
 import type { MotionPaint } from '@liveworkspace/page-background/motion-paint';
 
 /** The colours a motion layer paints in, from its gradient. */

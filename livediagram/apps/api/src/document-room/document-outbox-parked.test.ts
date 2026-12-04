@@ -146,8 +146,9 @@ describe('the parking schema step (V6)', () => {
     expect(() => outboxDueAt(nodeSql(raw))).toThrow();
     migrateDocumentSchema(exec);
     expect(outboxDueAt(nodeSql(raw))).toBeNull();
-    // 8 content steps (the folder colour last), then Automations' 11 (document-schema.ts).
-    expect(DOCUMENT_SCHEMA_VERSION).toBe(19);
+    // 8 content steps (the folder colour last), then Automations' 11, then the snapshot pictures, then the agent's
+    // name on a changeset (document-schema.ts).
+    expect(DOCUMENT_SCHEMA_VERSION).toBe(21);
     // The Community triggers key the summary by delete-then-insert now.
     const triggers = raw
       .prepare(

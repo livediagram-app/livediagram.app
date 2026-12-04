@@ -75,7 +75,7 @@ const OPTION_GLYPHS: Readonly<Record<string, ReturnType<typeof lucideGlyph>>> = 
 };
 const DefaultGlyph = lucideGlyph(lucideSlidersHorizontal, 18);
 
-export function OptionGlyph({ guide }: { guide: string }) {
+function OptionGlyph({ guide }: { guide: string }) {
   const Glyph = OPTION_GLYPHS[guide] ?? DefaultGlyph;
   return <Glyph />;
 }
@@ -88,7 +88,7 @@ const SELECTION_KEYS: Readonly<Record<string, string>> = {
 };
 
 /** A button naming an option and showing its value; its popover holds the control. */
-export function OptionButton({
+function OptionButton({
   label,
   value,
   width,
@@ -143,7 +143,7 @@ export function OptionButton({
 }
 
 /** An option's popover card: the flyout's header, the control, and a footer. */
-export function OptionCard({
+function OptionCard({
   guide,
   label,
   footer,

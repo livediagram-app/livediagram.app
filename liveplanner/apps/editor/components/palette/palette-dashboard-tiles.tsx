@@ -60,7 +60,7 @@ function LayoutGlyph({ slots, h, plus = false }: { slots: number; h: number; plu
 }
 
 // The rows the Layout tiles add (their height and slots are dashboard-drop DASHBOARD_LAYOUT_ROWS').
-export const DASHBOARD_ROW_TILES = [
+const DASHBOARD_ROW_TILES = [
   {
     id: 'row-metrics',
     caption: 'Metrics Row',
@@ -159,7 +159,7 @@ const KeyDateGlyph = lucideGlyph(lucideCalendar, 18);
 const LinksGlyph = lucideGlyph(lucideLink, 18);
 
 // What each written card is called (the banner of a pressed tile, the picker, the slot menu).
-export const DASHBOARD_CARD_NAMES: Record<DashboardCardKind, string> = {
+const DASHBOARD_CARD_NAMES: Record<DashboardCardKind, string> = {
   title: 'Title',
   status: 'Status',
   checklist: 'Checklist',
@@ -244,7 +244,7 @@ function SheetChartGlyph() {
   );
 }
 // A chart drawn from a Sheet's cells (plan-tabs.md "Sheet Chart"), its sheet and chart chosen as it is picked.
-export const SHEET_CHART_NAME = 'Sheet Chart';
+const SHEET_CHART_NAME = 'Sheet Chart';
 export const DASHBOARD_SHEET_TILES: PaletteTileDef[] = [
   ...SHEET_METRICS.map((metric): PaletteTileDef => ({
     id: `dashboard:sheet-${metric}`,

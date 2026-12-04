@@ -102,7 +102,7 @@ function movingIds(photo: Photo, layer: PhotoLayer): Set<string> {
 }
 
 /** The top shown layer with a pixel under a point (Auto-Select). */
-export function layerAt(s: PhotoSession, p: { x: number; y: number }): PhotoLayer | null {
+function layerAt(s: PhotoSession, p: { x: number; y: number }): PhotoLayer | null {
   for (let i = s.photo.layers.length - 1; i >= 0; i--) {
     const l = s.photo.layers[i]!;
     if (!s.shown(l.id)) continue;

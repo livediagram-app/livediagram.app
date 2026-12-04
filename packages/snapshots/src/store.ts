@@ -171,7 +171,7 @@ export async function getSnapshot(
   return row ? summaryOf(row) : null;
 }
 
-export type TakeInput = {
+type TakeInput = {
   itemId: string;
   text: string;
   name: string | null;
@@ -188,8 +188,7 @@ export type TakeInput = {
   alongside?: (id: string) => SnapshotStatement[];
 };
 
-export type TakeResult =
-  { ok: true; snapshot: SnapshotSummary } | { ok: false; reason: 'too_large' };
+type TakeResult = { ok: true; snapshot: SnapshotSummary } | { ok: false; reason: 'too_large' };
 
 /** SN4, SN5, SN35: the text kept as a snapshot, refused whole when over the cap, the oldest past SNAPSHOTS_KEPT
  *  removed in the same transaction, those in `keptIds` left alone and uncounted. */

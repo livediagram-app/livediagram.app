@@ -21,8 +21,15 @@ export function ElementRowsDialog({
   subtitle,
   onClose,
   size = 'md',
+  backdrop,
+  footerStart,
   children,
 }: {
+  // A button or two left of Done (a livehuddle piece's Lock).
+  footerStart?: ReactNode;
+  // 'desktop-light' keeps the canvas in view behind it on a desktop, so each change is seen as it is made (a
+  // livehuddle piece's settings).
+  backdrop?: 'dim' | 'desktop-light';
   // Wider for a dialog of settings laid out in two columns (a Sankey's Configure).
   size?: 'md' | '2xl';
   art: HeroArt;
@@ -39,7 +46,15 @@ export function ElementRowsDialog({
     onClose();
   };
   return (
-    <Dialog open onClose={close} titleId={titleId} size={size} phoneSheet className="max-h-[85vh]">
+    <Dialog
+      open
+      onClose={close}
+      titleId={titleId}
+      size={size}
+      backdrop={backdrop}
+      phoneSheet
+      className="max-h-[85vh]"
+    >
       <HeroDialogHeader
         art={art}
         titleId={titleId}
@@ -50,6 +65,7 @@ export function ElementRowsDialog({
       />
       <div className="min-h-0 flex-1 overflow-y-auto px-6 py-4">{children}</div>
       <DialogFooter>
+        {footerStart}
         <Button variant="primary" onClick={close}>
           Done
         </Button>

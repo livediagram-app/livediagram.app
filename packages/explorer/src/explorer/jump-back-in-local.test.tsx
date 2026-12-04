@@ -55,7 +55,8 @@ function dragOnto(source: Element, target: Element) {
 
 function home(
   thisBrowser: Partial<ThisBrowserHost>,
-  index = createFakeIndex({ items: madeLater() }),
+  // One opened just now is Continue's, so the offline one is among Recent's.
+  index = createFakeIndex({ items: [makeItem(99, { lastOpenedAt: Date.now() }), ...madeLater()] }),
 ) {
   render(
     <Explorer
@@ -78,21 +79,22 @@ function home(
   return index;
 }
 
-// Recent's card (New above it shows the items made later, so this one is in Recent: each item shows once).
+// Recent's card (Continue above it shows the one opened just now: each item shows once).
 const card = async (id = 'local-1') => {
-  const selector = `[data-home-section="recent"] [data-item-card="${id}"]`;
+  const selector = `[data-home-dashboard] [data-item-card="${id}"]`;
   await waitFor(() => expect(document.querySelector(selector)).toBeTruthy());
   return document.querySelector(selector) as HTMLElement;
 };
 const sidebar = () => within(screen.getByRole('navigation', { name: 'Sections' }));
-const rowOf = (name: string) =>
-  sidebar().getByRole('treeitem', { name }).firstElementChild as HTMLElement;
 const findRow = async (name: string) =>
   (await sidebar().findByRole('treeitem', { name })).firstElementChild as HTMLElement;
 
-// The Trash is a Library row: open, as a person who keeps it open has it.
+// My Work and Offline open, as a person who keeps them open has them.
 beforeEach(() =>
-  localStorage.setItem('liveworkspace:explorer-expanded', JSON.stringify(['my-work', 'library'])),
+  localStorage.setItem(
+    'liveworkspace:explorer-expanded',
+    JSON.stringify(['my-work', 'this-browser']),
+  ),
 );
 afterEach(() => localStorage.clear());
 
@@ -101,16 +103,18 @@ describe("an offline card in Home's Recent", () => {
     home(
       {},
       createFakeIndex({
-        items: [makeItem(1, { lastOpenedAt: Date.now() - 120_000 }), ...madeLater()],
+        items: [
+          makeItem(99, { lastOpenedAt: Date.now() }),
+          makeItem(1, { lastOpenedAt: Date.now() - 120_000 }),
+          ...madeLater(),
+        ],
       }),
     );
     const mine = await card();
     const theirs = await card('item-1');
     const link = (el: HTMLElement) => el.querySelector('a[aria-label]') as HTMLElement;
-    expect(link(mine).className).toBe(link(theirs).className);
-    expect(mine.parentElement!.closest('[data-card-group]')).toBe(
-      theirs.parentElement!.closest('[data-card-group]'),
-    );
+    // In the same list as the index's cards, by last open.
+    expect(mine.closest('ul')).toBe(theirs.closest('ul'));
     expect(link(mine).getAttribute('href')).toBe('/project/local-1');
     expect(mine.querySelector('[data-this-browser]')).toBeTruthy();
     expect(mine.textContent).toContain('Opened');
@@ -163,11 +167,46 @@ describe("an offline card in Home's Recent", () => {
   });
 });
 
-describe('dragging an offline card', () => {
+describe('dragging an offline item onto Offline’s Trash tab', () => {
+  // Offline's page, whose Trash tab is its Trash target (one-explorer.md "A space's tabs").
+  function offlinePage(thisBrowser: Partial<ThisBrowserHost>) {
+    const index = createFakeIndex();
+    render(
+      <Explorer
+        app="liveplanner"
+        client={index.client}
+        view={{ kind: 'offline' }}
+        onNavigate={() => {}}
+        itemHref={(item) => `/project/${item.id}`}
+        onCreate={() => {}}
+        viewerId="user_me"
+        heroHidden
+        thisBrowser={{
+          items: [local()],
+          itemHref: (item) => `/project/${item.id}`,
+          helpHref: '/help/offline/',
+          ...thisBrowser,
+        }}
+      />,
+    );
+    return index;
+  }
+  const row = async () => {
+    const selector = '[data-this-browser-row="local-1"]';
+    await waitFor(() => expect(document.querySelector(selector)).toBeTruthy());
+    return document.querySelector(selector) as HTMLElement;
+  };
+  const trashTab = () => screen.getByRole('tab', { name: 'Trash' });
+
   it('asks before deleting it for good when dropped on the Trash', async () => {
     const remove = vi.fn();
-    const index = home({ remove });
-    const dt = dragOnto(await card(), rowOf('Trash'));
+    const index = offlinePage({ remove });
+    const source = await row();
+    const trash = trashTab();
+    fireEvent.dragStart(source, { dataTransfer: transfer() });
+    expect(trash.getAttribute('data-trash-bin')).toBe('waiting');
+    fireEvent.dragEnd(source);
+    const dt = dragOnto(source, trash);
     expect(dt.types).toEqual([THIS_BROWSER_DRAG_MIME]);
     const dialog = await screen.findByRole('dialog', {
       name: 'Delete this plan from this browser?',
@@ -179,8 +218,8 @@ describe('dragging an offline card', () => {
   });
 
   it('says to open it when the Trash can’t delete it here', async () => {
-    home({});
-    dragOnto(await card(), rowOf('Trash'));
+    offlinePage({});
+    dragOnto(await row(), trashTab());
     expect(
       await screen.findByText(
         '“\u2068Local 1\u2069” is kept only in this browser. Open it to delete it.',

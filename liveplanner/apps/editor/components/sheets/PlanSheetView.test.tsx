@@ -20,6 +20,7 @@ import { SheetsBridgeContext, type SheetsBridge } from '@/hooks/sheets/useSheets
 import { forgetSheetStores, sheetStoreOf } from './sheet-store-client';
 import { pointingTargetFor } from './sheet-pointing';
 import { PlanSheetView } from './PlanSheetView';
+import { SHEET_CSV_BYTES_MAX } from './sheet-csv';
 import { SheetChartsContext } from './sheet-charts-context';
 import { PLAN_UI_FONT } from '@/lib/plan-font';
 
@@ -433,6 +434,23 @@ describe('Import CSV', () => {
     fireEvent.change(input, { target: { files: [] } });
     await act(async () => {});
     expect(writeSheet).not.toHaveBeenCalled();
+  });
+
+  // sheet.md "CSV": past the cap, refused before it is read (a picked file was read whole, which held the tab).
+  it('refuses a file past the cap unread', async () => {
+    fetchSheets.mockResolvedValue([sheetJson('sheetAAAA')]);
+    const { container } = draw(element({ sheetId: 'sheetAAAA' }), bridge());
+    await screen.findByText('Budget');
+    const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+    const file = new File(['x'], 'huge.csv', { type: 'text/csv' });
+    const text = vi.fn(async () => 'x,1');
+    Object.defineProperty(file, 'text', { value: text });
+    Object.defineProperty(file, 'size', { value: SHEET_CSV_BYTES_MAX + 1 });
+    fireEvent.change(input, { target: { files: [file] } });
+    await act(async () => {});
+    expect(text).not.toHaveBeenCalled();
+    expect(writeSheet).not.toHaveBeenCalled();
+    expect(screen.queryByRole('dialog', { name: 'Import CSV' })).toBeNull();
   });
 
   async function filled() {

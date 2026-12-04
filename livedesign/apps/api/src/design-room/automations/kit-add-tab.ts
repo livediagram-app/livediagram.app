@@ -17,7 +17,7 @@ import type { DesignEnv } from '../../types';
 import { connectedTabArrival } from '../connected-tab';
 import { readDesignOutline } from '../design-content';
 import type { DesignRoom } from '../design-room';
-import { sequenceMutation } from '../design-room-sockets';
+import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
 
 export async function addTemplateTab(
   room: DesignRoom,

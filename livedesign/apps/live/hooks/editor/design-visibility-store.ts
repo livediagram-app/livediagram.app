@@ -19,7 +19,7 @@ type DesignVisibility = {
 let visibility: DesignVisibility | null = null;
 const listeners = createListeners();
 
-export function setDesignVisibility(next: DesignVisibility | null): void {
+function setDesignVisibility(next: DesignVisibility | null): void {
   if (next === visibility) return;
   visibility = next;
   listeners.notify();

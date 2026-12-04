@@ -27,6 +27,8 @@ import {
   type PathDraft,
 } from '@liveworkspace/workbench/lib/path-draw';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
+import { anyModalOpen } from '@liveworkspace/workbench/lib/modal-guard';
+import { isTypingTarget } from '@liveworkspace/workbench/lib/typing-target';
 
 type Point = { x: number; y: number };
 
@@ -329,15 +331,21 @@ export function usePathDrawGesture({
     dropOnTabSwitch();
   }, [activeTabId]);
 
+  // Where the pointer is on the canvas, snapped as a click would place it: read as it moves, never a reason to listen
+  // again.
+  const pointerAt = useEffectEvent((e: PointerEvent): Point | null => {
+    const p = toCanvas(e.clientX, e.clientY);
+    return p ? snapped(p) : null;
+  });
   // The rubber band and the rings follow the pointer, one render per frame.
   useEffect(() => {
     if (!armed) return;
     let raf: number | null = null;
     let latest: { p: Point; shift: boolean } | null = null;
     const onMove = (e: PointerEvent) => {
-      const p = toCanvas(e.clientX, e.clientY);
+      const p = pointerAt(e);
       if (!p) return;
-      latest = { p: snapped(p), shift: e.shiftKey };
+      latest = { p, shift: e.shiftKey };
       if (raf !== null) return;
       raf = window.requestAnimationFrame(() => {
         raf = null;
@@ -351,7 +359,6 @@ export function usePathDrawGesture({
       window.removeEventListener('pointermove', onMove);
       if (raf !== null) window.cancelAnimationFrame(raf);
     };
-    // oxlint-disable-next-line react/exhaustive-deps -- toCanvas reads refs only
   }, [armed]);
 
   // Undo while drawing: the last placed node goes (handles and all) and waits for a redo; with
@@ -395,6 +402,9 @@ export function usePathDrawGesture({
     if (e.key === 'Shift') setShift(down);
     if (e.key === 'Control' || e.key === 'Meta') setEditPointer(down);
     if (!down || !draftRef.current) return;
+    // A field or a dialog opened from the toolbar mid-path keeps its keys, as in the path's edit mode: Backspace
+    // there took a node off the path instead of a character, and Escape finished the path but left the dialog open.
+    if (isTypingTarget(e.target) || anyModalOpen()) return;
     const claim = () => {
       e.preventDefault();
       e.stopImmediatePropagation();

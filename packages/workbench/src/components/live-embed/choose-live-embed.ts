@@ -8,11 +8,34 @@ import {
   LIVE_NAME_MAX,
   isLiveEmbedApp,
   type LiveItem,
+  type LiveTab,
 } from '@liveworkspace/element-model/live-item';
 import { parseLiveEmbedShareLink } from './live-embed-target';
 import { captureLivePoster } from './live-poster';
 
-export type LiveEmbedChoice = { liveItem: LiveItem; liveName: string; livePoster?: string };
+// The tab type, for the hosts' writes (useElementLinks.applyLiveTab), which need not reach the model package.
+export type { LiveTab };
+
+export type LiveEmbedChoice = {
+  liveItem: LiveItem;
+  liveName: string;
+  livePoster?: string;
+  // The tab chosen in the picker (live-embeds.md "Choosing a tab"), and whether readers stay on it; none is the whole
+  // file.
+  liveTab?: LiveTab;
+  liveTabFixed?: true;
+};
+
+/** The choice at a tab: the file's own, with the tab and whether readers stay on it (Fixed only with a tab). */
+export function atTab(
+  choice: LiveEmbedChoice,
+  tab: LiveTab | null,
+  fixed: boolean,
+): LiveEmbedChoice {
+  const { liveTab: _tab, liveTabFixed: _fixed, ...rest } = choice;
+  if (!tab) return rest;
+  return { ...rest, liveTab: tab, ...(fixed ? { liveTabFixed: true as const } : {}) };
+}
 
 /** Why a file cannot be chosen, in words, or null when it can. */
 export function liveEmbedBlock(item: Pick<Item, 'id' | 'app'>, hostId: string): string | null {
@@ -42,18 +65,35 @@ type LiveEmbedFields = {
   liveItem?: LiveItem;
   liveName?: string;
   livePoster?: string;
+  liveTab?: LiveTab;
+  liveTabFixed?: true;
 };
 
-/** An Embed element showing the chosen file: its link and snapshot replaced, any pasted web address gone. */
+/** An Embed element showing the chosen file: its link, snapshot and tab replaced, any pasted web address gone. */
 export function withLiveEmbedChoice<E extends LiveEmbedFields>(el: E, choice: LiveEmbedChoice): E {
-  const { link: _link, livePoster: _poster, ...rest } = el;
+  const { link: _link, livePoster: _poster, liveTab: _tab, liveTabFixed: _fixed, ...rest } = el;
   return {
     ...rest,
     embedProvider: 'live',
     liveItem: choice.liveItem,
     liveName: choice.liveName,
     ...(choice.livePoster ? { livePoster: choice.livePoster } : {}),
+    ...(choice.liveTab ? { liveTab: choice.liveTab } : {}),
+    ...(choice.liveTab && choice.liveTabFixed ? { liveTabFixed: true } : {}),
   } as E;
+}
+
+/** An Embed element at another tab of its file (the tab chip): the tab and Fixed alone change. None is the whole file,
+ *  which is never Fixed. An element that shows no file is left as it is. */
+export function withLiveTab<E extends LiveEmbedFields>(
+  el: E,
+  tab: LiveTab | null,
+  fixed: boolean,
+): E {
+  if (el.embedProvider !== 'live' || !el.liveItem) return el;
+  const { liveTab: _tab, liveTabFixed: _fixed, ...rest } = el;
+  if (!tab) return rest as E;
+  return { ...rest, liveTab: tab, ...(fixed ? { liveTabFixed: true } : {}) } as E;
 }
 
 export type PastedLink = { ok: true; item: Item } | { ok: false; words: string };

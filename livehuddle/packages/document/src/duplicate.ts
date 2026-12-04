@@ -34,6 +34,7 @@ export const ORIGINAL_ONLY_FIELDS = [
   'action',
   'actions',
   'arcadeScores',
+  'whiteboardMarks',
 ] as const;
 
 // An element's link and note are attachments livehuddle no longer offers (docs/specs/002-project-scope/
@@ -54,6 +55,7 @@ export function freshCopyFields(el: Element): {
   action?: undefined;
   actions?: undefined;
   arcadeScores?: undefined;
+  whiteboardMarks?: undefined;
   link?: undefined;
   note?: undefined;
 } {

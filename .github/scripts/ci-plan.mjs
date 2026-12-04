@@ -31,7 +31,7 @@ import { deployGroups, groupOf } from './deploy-group.mjs';
 // TURBO_CMD='corepack pnpm exec turbo'.
 const [TURBO_BIN, ...TURBO] = (process.env.TURBO_CMD ?? 'pnpm dlx turbo@2.11.10').split(' ');
 
-// Each group: its folders, its big editor app (sharded), its CLI (packed), and how it checks format.
+// Each group: its folders, its big editor app (sharded), the CLI it packs, and how it checks format.
 // A product forked in-tree before its launch can set `held: true` (docs/ci.md): its suites then run only on its own
 // changes, and none of its Workers deploy. None is held today: livehuddle launched with Work Tracker #189, and
 // liveknowledge on 2026-11-22 (liveknowledge/docs/specs/016-platform/platform-registration.md).
@@ -41,28 +41,28 @@ const GROUPS = [
     dirs: ['livediagram/'],
     editor: '@livediagram/editor',
     editorDir: 'livediagram/apps/editor',
-    cli: 'livediagram/apps/cli',
+    cli: null,
   },
   {
     group: 'liveplanner',
     dirs: ['liveplanner/'],
     editor: '@liveplanner/editor',
     editorDir: 'liveplanner/apps/editor',
-    cli: 'liveplanner/apps/cli',
+    cli: null,
   },
   {
     group: 'livedesign',
     dirs: ['livedesign/'],
     editor: '@livedesign/live',
     editorDir: 'livedesign/apps/live',
-    cli: 'livedesign/apps/cli',
+    cli: null,
   },
   {
     group: 'livedocuments',
     dirs: ['livedocuments/'],
     editor: '@livedocuments/editor',
     editorDir: 'livedocuments/apps/editor',
-    cli: 'livedocuments/apps/cli',
+    cli: null,
   },
   {
     group: 'livehuddle',
@@ -76,14 +76,16 @@ const GROUPS = [
     dirs: ['liveknowledge/'],
     editor: '@liveknowledge/editor',
     editorDir: 'liveknowledge/apps/editor',
-    cli: 'liveknowledge/apps/cli',
+    cli: null,
   },
   {
     group: 'platform',
     dirs: ['packages/', 'liveworkspace/'],
     editor: null,
     editorDir: null,
-    cli: null,
+    // The one CLI every app's commands ship in (liveworkspace/docs/specs/023-cli/cli.md); a change to an app's CLI
+    // reaches it through turbo's graph.
+    cli: 'liveworkspace/apps/cli',
   },
 ];
 

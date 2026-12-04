@@ -2,9 +2,19 @@
 // they ask for sits in the panel.
 
 import type { ExplorerView } from '../views';
-import type { LibraryTab, PanelSection } from './sections';
+import { isSpaceSection, type LibraryTab, type PanelSection } from './sections';
 
-export function paneView(section: PanelSection, folderId: string | null): ExplorerView {
+/** The pane's view: a space's Library page while its Library is open in the pane (`library`), else its place. */
+export function paneView(
+  section: PanelSection,
+  folderId: string | null,
+  library: LibraryTab | null = null,
+): ExplorerView {
+  if (library && isSpaceSection(section)) {
+    if (section.kind === 'offline') return { kind: 'trash', offline: true };
+    const team = section.kind === 'team' ? section.id : null;
+    return team ? { kind: library, team } : { kind: library };
+  }
   switch (section.kind) {
     case 'mine':
       return folderId ? { kind: 'folder', id: folderId } : { kind: 'all' };
@@ -12,14 +22,17 @@ export function paneView(section: PanelSection, folderId: string | null): Explor
       return folderId
         ? { kind: 'team', id: section.id, folderId }
         : { kind: 'team', id: section.id };
-    case 'library':
-      return { kind: 'gallery' };
     default:
       return { kind: section.kind };
   }
 }
 
-// Where a view the shared menus ask for sits in the panel, or null for one only the Explorer page shows.
+/** The space section a team (or none, My Work) is. */
+const spaceSection = (team: string | null | undefined): PanelSection =>
+  team ? { kind: 'team', id: team } : { kind: 'mine' };
+
+// Where a view the shared menus ask for sits in the panel, or null for one only the Explorer page shows. A space's
+// Library page opens that space's Library on its tab.
 export function sectionOfView(
   v: ExplorerView,
 ): { section: PanelSection; folderId: string | null; libraryTab?: LibraryTab } | null {
@@ -27,13 +40,18 @@ export function sectionOfView(
     case 'gallery':
     case 'shape-libraries':
     case 'walkthroughs':
-      return { section: { kind: 'library' }, folderId: null, libraryTab: v.kind };
+      return { section: spaceSection(v.team), folderId: null, libraryTab: v.kind };
+    case 'trash':
+      return {
+        section: v.offline ? { kind: 'offline' } : spaceSection(v.team),
+        folderId: null,
+        libraryTab: 'trash',
+      };
     case 'home':
     case 'inbox':
     case 'shared':
     case 'offline':
     case 'archived':
-    case 'trash':
       return { section: { kind: v.kind }, folderId: null };
     case 'all':
       return { section: { kind: 'mine' }, folderId: null };

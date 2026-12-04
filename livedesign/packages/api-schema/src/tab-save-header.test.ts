@@ -16,6 +16,7 @@ describe('the X-Save-Changes header', () => {
     expect(readTabSaveChanges(header)).toEqual({
       pages: [{ kind: 'put', id: 'p2', after: 'p1', before: null }],
       photos: [],
+      models: [],
     });
   });
 

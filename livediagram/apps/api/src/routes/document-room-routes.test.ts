@@ -350,6 +350,15 @@ describe('a Community post link', () => {
     expect(seen).toHaveLength(0);
   });
 
+  it('never reaches the room for a signed-in person who opened the post link', async () => {
+    const { env, seen } = roomEnv({ code: 'POSTLINK', open: true });
+    // Signed in, the grant names the person and carries the link as its `link` claim.
+    const t = grantFor({ item: 'p1', sub: 'user_bob', level: 'view', link: 'POSTLINK' });
+    const res = await upgrade(env, `/api/documents/p1/ws?t=${encodeURIComponent(t)}`);
+    expect(res?.status).toBe(403);
+    expect(seen).toHaveLength(0);
+  });
+
   it('mints no ticket for it, and answers a Participant their adder key', async () => {
     const { env } = roomEnv({ code: 'POSTLINK', open: true });
     const post = await handleDocumentRoomRoutes(

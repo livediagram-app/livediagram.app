@@ -4,6 +4,7 @@
 // on each response's card. On the Card (Description, the default, and Title), the destination card type's fields
 // whose kind takes the answer (each with its kind's icon; one another question uses says so, and choosing it moves it
 // here), and a New Field named as the person types it (the question's words to start), of the kind the answer needs.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useMemo, useState } from 'react';
 import {
   NEW_FIELD_LABEL_MAX,
@@ -251,6 +252,7 @@ function NewField({
           maxLength={NEW_FIELD_LABEL_MAX}
           onChange={(e) => setName(e.target.value)}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') {
               e.preventDefault();
               make();

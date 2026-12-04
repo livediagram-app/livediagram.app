@@ -232,6 +232,11 @@ describe("a call's change (item-calls.md)", () => {
     expect(itemCall).toHaveBeenCalledWith('S1', 'ic_abc');
     const bad = await send(call('S1/call', 'index-key', { callId: 'x' }), { itemCall });
     expect(bad.status).toBe(400);
+    // The call there ended: the room drops the id.
+    const cleared = await send(call('S1/call', 'index-key', { callId: null }), { itemCall });
+    expect(cleared.status).toBe(204);
+    expect(itemCall).toHaveBeenLastCalledWith('S1', null);
+    expect((await send(call('S1/call', 'index-key', {}), { itemCall })).status).toBe(400);
     const none = await send(call('S1/call', 'index-key', { callId: 'ic_abc' }), {});
     expect(none.status).toBe(404);
   });

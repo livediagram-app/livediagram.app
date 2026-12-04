@@ -187,13 +187,13 @@ describe('in the Explorer', () => {
     const dialog = await screen.findByRole('dialog', {
       name: 'Use “\u2068My Work\u2069” as Default for',
     });
-    const plans = within(dialog).getByRole('checkbox', { name: 'Plans' }) as HTMLInputElement;
-    const retro = within(dialog).getByRole('checkbox', {
+    const plans = within(dialog).getByRole<HTMLInputElement>('checkbox', { name: 'Plans' });
+    const retro = within(dialog).getByRole<HTMLInputElement>('checkbox', {
       name: 'Retrospective plans',
-    }) as HTMLInputElement;
-    const kanban = within(dialog).getByRole('checkbox', {
+    });
+    const kanban = within(dialog).getByRole<HTMLInputElement>('checkbox', {
       name: 'Kanban plans',
-    }) as HTMLInputElement;
+    });
     await waitFor(() => expect(kanban.disabled).toBe(false));
     // Already the root's: checked, and nothing to undo.
     expect([plans.checked, plans.disabled, retro.checked, retro.disabled]).toEqual([

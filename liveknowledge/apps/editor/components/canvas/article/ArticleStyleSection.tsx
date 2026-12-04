@@ -25,7 +25,7 @@ import { useDocumentColours } from '@/hooks/ui/useDocumentColours';
 // The Theme accent's id in the colour picker: the article stores no accent of its own.
 const THEME_ACCENT = 'theme';
 
-export type ArticleStyleChange = { look: ArticleLookId } | { patch: Partial<ArticleStyle> };
+type ArticleStyleChange = { look: ArticleLookId } | { patch: Partial<ArticleStyle> };
 
 export function ArticleStyleSection({
   part,

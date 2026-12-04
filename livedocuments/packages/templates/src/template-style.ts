@@ -6,7 +6,7 @@
 import type { Finish, PageDesign, Tab } from '@livedocuments/document';
 import type { TemplateKind } from './templates';
 
-export type TemplateStyle = { design?: PageDesign; font?: string; finish?: Finish };
+type TemplateStyle = { design?: PageDesign; font?: string; finish?: Finish };
 
 const d = (id: PageDesign['id'], extra: Omit<PageDesign, 'id'> = {}): PageDesign => ({
   id,
@@ -47,12 +47,11 @@ const STYLES: Partial<Record<TemplateKind, TemplateStyle>> = {
   'data-story': { font: 'space-grotesk', finish: 'professional' },
   'how-it-works': { font: 'poppins', finish: 'flexible' },
   versus: { font: 'poppins', finish: 'flexible' },
+  // Print templates: their own art, a serif for the words (their display lines set their own face).
+  certificate: { font: 'lora', finish: 'professional' },
+  invitation: { font: 'lora', finish: 'professional' },
+  'restaurant-menu': { font: 'lora', finish: 'professional' },
 };
-
-/** The style a template opens in, if it has one. */
-export function templateStyle(kind: TemplateKind): TemplateStyle | undefined {
-  return STYLES[kind];
-}
 
 /** A template's style as tab settings (templateCanvasOverrides): its design, typeface and finish. */
 export function templateStyleOverrides(kind: TemplateKind): Partial<Tab> {

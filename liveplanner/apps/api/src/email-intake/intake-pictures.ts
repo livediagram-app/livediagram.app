@@ -20,8 +20,8 @@ import { mediaClient, mediaOwner, rememberMediaOwner } from '../media';
 import type { Env } from '../types';
 import type { DroppedAttachment } from './intake-card';
 
-export const INTAKE_PICTURE_MAX = MAX_IMAGE_BYTES;
-export const INTAKE_FILE_MAX = MAX_FILE_BYTES;
+const INTAKE_PICTURE_MAX = MAX_IMAGE_BYTES;
+const INTAKE_FILE_MAX = MAX_FILE_BYTES;
 
 /** What an attachment may join a card as, by its first bytes alone (never its name or declared type): a picture's
  *  type, a PDF's, or null for anything else. */
@@ -29,7 +29,7 @@ export function attachableType(a: InboundAttachment): AttachmentType | null {
   return sniffMediaType(a.bytes);
 }
 
-export type AttachedPictures = { attached: ItemAttachment[]; dropped: DroppedAttachment[] };
+type AttachedPictures = { attached: ItemAttachment[]; dropped: DroppedAttachment[] };
 
 /** The attachments uploaded and those left off, in the message's order. */
 export async function attachPictures(

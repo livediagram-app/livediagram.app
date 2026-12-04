@@ -11,12 +11,7 @@ import { fetchCloudThreads } from '../api/card-threads';
 import { apiLoadProject, apiLoadTab } from '@/lib/api-client';
 import { PROJECT_CONVERSION_HEADER } from '@liveplanner/api-schema';
 import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
-import {
-  offlineCreateProject,
-  offlineDeleteProject,
-  offlinePutRecord,
-  type OfflineProjectRecord,
-} from './offline-store';
+import { offlineDeleteProject, offlinePutRecord, type OfflineProjectRecord } from './offline-store';
 import { fetchAllSheets } from '../api/sheets';
 import {
   OfflineSyncIncompleteError,
@@ -179,4 +174,3 @@ export function syncFailureMessage(e: unknown): string {
 
 // Re-exported for callers that only need to create an offline project from
 // scratch (kept here so conversion + creation share one import site).
-export { offlineCreateProject };

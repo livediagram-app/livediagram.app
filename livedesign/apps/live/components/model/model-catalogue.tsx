@@ -1,0 +1,628 @@
+'use client';
+
+// The 3D palette's categories (docs/specs/032-model/model-pages.md "The 3D tools"): what a model is built from, in the
+// bands livediagram's palette shows its own (Basic, Text, Icons, Holes, Fixings, Objects), each tile a part or a few parts
+// grouped, sized for a print. A tile adds at the middle of the view, or where it is dropped on the plate.
+import { modelUi } from '@/lib/model-editor/model-ui';
+import type { ReactNode } from 'react';
+import type {
+  FlyoutCategory,
+  FlyoutTile,
+} from '@liveworkspace/workbench/components/palette/category-flyout-kit';
+import { SHAPE_NAMES, type PartShape } from '@livedesign/model-engine';
+import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
+import * as act from '@/lib/model-editor/model-actions';
+import { MAKE_SHAPES, makeShapeOutline, type MakeShape } from '@/lib/model-editor/outlines';
+import { DEFAULT_TEXT_FONT, textPartOutline } from '@/lib/model-editor/text-outline';
+import { ModelGlyphs, SHAPE_GLYPHS } from './model-icons';
+import { OBJECTS } from './model-catalogue-objects';
+import { PEGBOARD } from './model-catalogue-pegboard';
+import { BADGES } from './model-catalogue-badges';
+import { DESK, PLAY } from './model-catalogue-play';
+
+// One of the ready-made sections, its own category now, so no subheading inside it.
+const objects = (section: string): ModelTile[] =>
+  OBJECTS.filter((t) => t.section === section).map(({ section: _, ...t }) => t);
+import { glyph, HOLE, piece, tile, under } from './model-catalogue-tiles';
+
+type At = [number, number] | undefined;
+
+export interface ModelTile extends FlyoutTile<ModelTile> {
+  // Adds it: at the view's middle, or at a drop point on the plate (mm).
+  add: (view: ModelEditorView, at?: At) => void | Promise<void>;
+  // A tile that only opens something (Icon…) never drags.
+  drags: boolean;
+  // The subheading it sits under in its category's flyout (Shapes, Signs…); none, one group.
+  section?: string;
+}
+
+export type ModelCategory = FlyoutCategory<ModelTile> & { group?: number };
+
+// A symbol's glyph: its own outline, drawn small with the palette's stroke.
+const outlineGlyph = (s: MakeShape) =>
+  glyph(
+    <path
+      d={MAKE_SHAPES[s]}
+      transform="translate(2.5 2.5) scale(0.19)"
+      vectorEffect="non-scaling-stroke"
+    />,
+  );
+const shape = (s: PartShape, description: string): ModelTile =>
+  tile(`shape-${s}`, SHAPE_NAMES[s], description, SHAPE_GLYPHS[s]!(), (view, at) =>
+    act.addShape(view, s, {}, undefined, at),
+  );
+
+const symbol = (s: MakeShape, label: string, description: string, icon: ReactNode): ModelTile =>
+  tile(`symbol-${s}`, label, description, icon, (view, at) => {
+    const made = makeShapeOutline(s);
+    if (made)
+      act.addOutline(view, made, `Model${label.replace(/\W/g, '')}`, { name: label }, 40, 5, at);
+  });
+
+const words = (id: string, label: string, text: string, description: string, icon: ReactNode) =>
+  tile(id, label, description, icon, async (view, at) => {
+    const made = await textPartOutline(text, DEFAULT_TEXT_FONT);
+    if (!made) return view.toast('The text could not be drawn. Try again in a moment.');
+    act.addOutline(
+      view,
+      made,
+      'ModelText',
+      { shape: 'text', text, font: DEFAULT_TEXT_FONT },
+      Math.min(60, 14 * text.length),
+      5,
+      at,
+    );
+  });
+
+const BASIC: ModelTile[] = [
+  shape('box', 'A 20 mm cube'),
+  shape('cylinder', 'Round, 20 mm across'),
+  shape('sphere', 'A ball'),
+  shape('cone', 'Round to a point'),
+  shape('pyramid', 'Four sides to a point'),
+  shape('wedge', 'A ramp'),
+  shape('torus', 'A ring'),
+  shape('tube', 'A hollow cylinder'),
+  piece(
+    'rounded-box',
+    'Rounded',
+    'A box with soft corners',
+    glyph(<rect x="4" y="6" width="16" height="12" rx="4" />),
+    [{ shape: 'box', size: [30, 20, 10], radius: 3 }],
+  ),
+  piece('triangle-prism', 'Triangle', 'A three-sided prism', glyph(<path d="M12 4 21 19H3Z" />), [
+    { shape: 'cylinder', size: [20, 20, 20], sides: 3 },
+  ]),
+  piece(
+    'hex-prism',
+    'Hexagon',
+    'A six-sided prism',
+    glyph(<path d="M12 3 20 7.5v9L12 21l-8-4.5v-9Z" />),
+    [{ shape: 'cylinder', size: [20, 20, 10], sides: 6 }],
+  ),
+  piece(
+    'dome',
+    'Dome',
+    'Half a ball, flat side down',
+    glyph(<path d="M3 17h18M4 17a8 8 0 0 1 16 0" />),
+    [
+      { shape: 'sphere', size: [20, 20, 20], offset: [0, 0, -10] },
+      { shape: 'box', size: [22, 22, 11], offset: [0, 0, -11], ...HOLE },
+    ],
+  ),
+  piece(
+    'plate',
+    'Base Plate',
+    'A flat 60 x 60 mm base, 2 mm thick',
+    glyph(<path d="M3 15l9-4 9 4-9 4Z" />),
+    [{ shape: 'box', size: [60, 60, 2], radius: 2 }],
+  ),
+];
+
+const TEXT: ModelTile[] = [
+  words('text', 'Text', 'Text', 'A word in 3D; type your own', ModelGlyphs.text()),
+  words('number', 'Number', '1', 'A digit to change', glyph(<path d="M9 7l3-2v14M8 19h8" />)),
+  words(
+    'initials',
+    'Initials',
+    'AB',
+    'Two letters',
+    glyph(<path d="M3 19 7 5l4 14M4.5 14h5M14 5h4a3 3 0 0 1 0 6h-4Zm0 6h4.5a4 4 0 0 1 0 8H14Z" />),
+  ),
+  tile(
+    'name-tag',
+    'Name Tag',
+    'Text standing on a rounded plate',
+    glyph(
+      <>
+        <rect x="3" y="7" width="18" height="10" rx="3" />
+        <path d="M7 12h10" />
+      </>,
+    ),
+    async (view, at) => {
+      const made = await textPartOutline('Name', DEFAULT_TEXT_FONT);
+      if (!made) return view.toast('The text could not be drawn. Try again in a moment.');
+      const a = Math.max(0.05, Math.min(20, made.aspect));
+      act.addPieces(
+        view,
+        [
+          { shape: 'box', size: [70, 24, 3], radius: 4 },
+          {
+            shape: 'text',
+            text: 'Name',
+            font: DEFAULT_TEXT_FONT,
+            outline: made.outline,
+            size: [50, 50 / a, 2],
+            offset: [0, 0, 3],
+          },
+        ],
+        'ModelNameTag',
+        { at },
+      );
+    },
+  ),
+];
+
+const sym = (s: MakeShape, label: string, description: string) =>
+  symbol(s, label, description, outlineGlyph(s));
+// Flat shapes, each an extrusion 5 mm high, that Icons has not; a star, a heart, a gear and every other symbol are in
+// Icons (ModelIconsBrowser).
+const FLAT: ModelTile[] = [
+  sym('circle', 'Disc', 'A flat circle'),
+  sym('diamond', 'Diamond', 'A square on its point'),
+  sym('pentagon', 'Pentagon', 'Five sides'),
+  sym('octagon', 'Octagon', 'Eight sides'),
+];
+
+// A picture from the person's gallery, an upload or a search, traced into its shape (ModelImageDialog).
+const IMAGE: ModelTile = tile(
+  'image',
+  'Image',
+  'From your gallery, an upload or a search',
+  glyph(
+    <>
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
+      <circle cx="9" cy="10" r="1.75" />
+      <path d="m4 17 5-4.5 3.5 3 3-2.5 4.5 4" />
+    </>,
+  ),
+  () => modelUi.openDialog('image'),
+);
+
+const holeGlyph = (d: ReactNode) => glyph(<g strokeDasharray="2.5 2">{d}</g>);
+const HOLES: ModelTile[] = [
+  ...under('Shapes', [
+    piece(
+      'hole-round',
+      'Round Hole',
+      '10 mm across, 20 mm deep',
+      holeGlyph(<circle cx="12" cy="12" r="7" />),
+      [{ shape: 'cylinder', size: [10, 10, 20], ...HOLE }],
+      { land: false },
+    ),
+    piece(
+      'hole-square',
+      'Square Hole',
+      '10 mm square, 20 mm deep',
+      holeGlyph(<rect x="5" y="5" width="14" height="14" />),
+      [{ shape: 'box', size: [10, 10, 20], ...HOLE }],
+      { land: false },
+    ),
+    piece(
+      'hole-slot',
+      'Slot',
+      'A 20 x 4 mm slot',
+      holeGlyph(<rect x="3" y="9" width="18" height="6" rx="3" />),
+      [{ shape: 'box', size: [20, 4, 20], radius: 2, ...HOLE }],
+      { land: false },
+    ),
+    piece(
+      'hole-hex',
+      'Hexagon Hole',
+      '10 mm across the flats, 20 mm deep',
+      holeGlyph(<path d="M12 4 19 8v8l-7 4-7-4V8Z" />),
+      [{ shape: 'cylinder', size: [11.5, 11.5, 20], sides: 6, ...HOLE }],
+      { land: false },
+    ),
+    piece(
+      'hole-triangle',
+      'Triangle Hole',
+      '12 mm a side, 20 mm deep',
+      holeGlyph(<path d="M12 5 20 19H4Z" />),
+      [{ shape: 'cylinder', size: [14, 14, 20], sides: 3, ...HOLE }],
+      { land: false },
+    ),
+    piece(
+      'hole-cone',
+      'Cone Hole',
+      'Narrows from 12 to 4 mm',
+      holeGlyph(<path d="M5 6h14l-5 13h-4Z" />),
+      [{ shape: 'cone', size: [12, 12, 20], top: 0.33, turn: [180, 0, 0], ...HOLE }],
+      { land: false },
+    ),
+  ]),
+  ...under('Screws and Nuts', [
+    piece(
+      'screw-hole',
+      'Screw Hole',
+      'M3, countersunk from the top',
+      holeGlyph(<path d="M10 20V10L6 5h12l-4 5v10" />),
+      [
+        { shape: 'cylinder', size: [3.4, 3.4, 20], ...HOLE },
+        {
+          shape: 'cone',
+          size: [6.5, 6.5, 2],
+          top: 0.52,
+          turn: [180, 0, 0],
+          offset: [0, 0, 18],
+          ...HOLE,
+        },
+      ],
+      { land: false },
+    ),
+    piece(
+      'screw-hole-m4',
+      'M4 Screw Hole',
+      'M4, countersunk from the top',
+      holeGlyph(<path d="M9.5 20V10L5 5h14l-4.5 5v10" />),
+      [
+        { shape: 'cylinder', size: [4.5, 4.5, 20], ...HOLE },
+        {
+          shape: 'cone',
+          size: [8.6, 8.6, 2.5],
+          top: 0.52,
+          turn: [180, 0, 0],
+          offset: [0, 0, 17.5],
+          ...HOLE,
+        },
+      ],
+      { land: false },
+    ),
+    piece(
+      'counterbore',
+      'Counterbore',
+      'M3, its head sunk 3 mm',
+      holeGlyph(<path d="M10 20V11H6V5h12v6h-4v9" />),
+      [
+        { shape: 'cylinder', size: [3.4, 3.4, 20], ...HOLE },
+        { shape: 'cylinder', size: [6.5, 6.5, 3.2], offset: [0, 0, 16.8], ...HOLE },
+      ],
+      { land: false },
+    ),
+    piece(
+      'pilot-hole',
+      'Pilot Hole',
+      'For an M3 screw to cut its own thread',
+      holeGlyph(<path d="M11 4v16M13 4v16" />),
+      [{ shape: 'cylinder', size: [2.6, 2.6, 20], ...HOLE }],
+      { land: false },
+    ),
+    piece(
+      'insert-hole',
+      'Insert Hole',
+      'Fits an M3 heat-set insert',
+      holeGlyph(
+        <>
+          <rect x="8" y="5" width="8" height="10" />
+          <path d="M12 15v5" />
+        </>,
+      ),
+      [{ shape: 'cylinder', size: [4.2, 4.2, 5.7], ...HOLE }],
+      { land: false },
+    ),
+    piece(
+      'nut-trap',
+      'Nut Trap',
+      'Holds an M3 nut, with its bolt hole',
+      holeGlyph(<path d="M12 4 19 8v8l-7 4-7-4V8Z" />),
+      [
+        { shape: 'cylinder', size: [6.6, 6.6, 2.6], sides: 6, ...HOLE },
+        { shape: 'cylinder', size: [3.4, 3.4, 20], ...HOLE },
+      ],
+      { land: false },
+    ),
+  ]),
+  ...under('Pockets', [
+    piece(
+      'magnet-pocket',
+      'Magnet Pocket',
+      'Fits a 6 x 3 mm disc magnet',
+      holeGlyph(
+        <>
+          <ellipse cx="12" cy="9" rx="7" ry="3" />
+          <path d="M5 9v5c0 1.7 3.1 3 7 3s7-1.3 7-3V9" />
+        </>,
+      ),
+      [{ shape: 'cylinder', size: [6.2, 6.2, 3.2], ...HOLE }],
+      { land: false },
+    ),
+    piece(
+      'magnet-pocket-10',
+      'Big Magnet Pocket',
+      'Fits a 10 x 3 mm disc magnet',
+      holeGlyph(<ellipse cx="12" cy="12" rx="8" ry="4" />),
+      [{ shape: 'cylinder', size: [10.3, 10.3, 3.2], ...HOLE }],
+      { land: false },
+    ),
+    piece(
+      'keyhole',
+      'Keyhole',
+      'Hangs it on a screw head in the wall',
+      holeGlyph(
+        <>
+          <circle cx="12" cy="8" r="4" />
+          <path d="M10 11v8h4v-8" />
+        </>,
+      ),
+      [
+        { shape: 'cylinder', size: [9, 9, 20], offset: [0, 5, 0], ...HOLE },
+        { shape: 'box', size: [4.5, 10, 20], radius: 2.2, ...HOLE },
+      ],
+      { land: false },
+    ),
+    piece(
+      'cable-channel',
+      'Cable Channel',
+      'A 6 mm groove for a cable',
+      holeGlyph(<path d="M3 10h18M3 14h18" />),
+      [{ shape: 'box', size: [60, 6, 6], radius: 3, ...HOLE }],
+      { land: false },
+    ),
+  ]),
+];
+
+const FIXINGS: ModelTile[] = [
+  ...under('Hanging', [
+    piece(
+      'keyring-loop',
+      'Keyring Loop',
+      'A ring to thread a keyring through',
+      glyph(
+        <>
+          <circle cx="12" cy="12" r="7" />
+          <circle cx="12" cy="12" r="3.5" />
+        </>,
+      ),
+      [{ shape: 'tube', size: [12, 12, 3], wall: 3 }],
+    ),
+    piece(
+      'hanging-loop',
+      'Hanging Loop',
+      'An upright ring to hang it by',
+      glyph(<path d="M6 20V11a6 6 0 0 1 12 0v9M9.5 20v-9a2.5 2.5 0 0 1 5 0v9" />),
+      [{ shape: 'tube', size: [14, 14, 3], wall: 3, turn: [90, 0, 0], offset: [0, 0, 0] }],
+    ),
+    piece(
+      'wall-hook',
+      'Wall Hook',
+      'A back plate with a hook',
+      glyph(<path d="M6 3v18M6 14h8a3 3 0 0 0 3-3V8" />),
+      [
+        { shape: 'box', size: [20, 4, 40], radius: 1, offset: [0, 0, 0] },
+        { shape: 'box', size: [8, 20, 4], offset: [0, 10, 4] },
+        { shape: 'box', size: [8, 4, 10], offset: [0, 18, 4] },
+      ],
+    ),
+    piece(
+      'hanger-tab',
+      'Hanger Tab',
+      'A flat tab with a 5 mm hole',
+      glyph(
+        <>
+          <rect x="5" y="6" width="14" height="12" rx="3" />
+          <circle cx="12" cy="12" r="2.5" />
+        </>,
+      ),
+      [
+        { shape: 'box', size: [20, 14, 3], radius: 3 },
+        { shape: 'cylinder', size: [5, 5, 5], offset: [0, 0, -1], ...HOLE },
+      ],
+    ),
+  ]),
+  ...under('Joining', [
+    piece(
+      'peg',
+      'Peg',
+      'A 5 mm pin, 10 mm long',
+      glyph(
+        <>
+          <ellipse cx="12" cy="5" rx="3" ry="1.5" />
+          <path d="M9 5v14M15 5v14M9 19c0 .8 1.3 1.5 3 1.5s3-.7 3-1.5" />
+        </>,
+      ),
+      [{ shape: 'cylinder', size: [5, 5, 10] }],
+    ),
+    piece(
+      'socket',
+      'Socket',
+      'Takes a 5 mm peg',
+      glyph(
+        <>
+          <ellipse cx="12" cy="6" rx="5" ry="2" />
+          <ellipse cx="12" cy="6" rx="2.5" ry="1" />
+          <path d="M7 6v12c0 1.1 2.2 2 5 2s5-.9 5-2V6" />
+        </>,
+      ),
+      [{ shape: 'tube', size: [9, 9, 10], wall: 1.8 }],
+    ),
+    piece(
+      'hinge-knuckle',
+      'Hinge Knuckle',
+      'A lying tube for a 3 mm hinge pin',
+      glyph(
+        <>
+          <rect x="4" y="8" width="16" height="8" rx="4" />
+          <circle cx="12" cy="12" r="1.5" />
+        </>,
+      ),
+      [{ shape: 'tube', size: [8, 8, 10], wall: 2.3, turn: [0, 90, 0] }],
+    ),
+  ]),
+  ...under('Mounting', [
+    piece(
+      'standoff',
+      'Standoff',
+      'A post with an M3 hole, 8 mm high',
+      glyph(
+        <>
+          <ellipse cx="12" cy="6" rx="4" ry="2" />
+          <path d="M8 6v12c0 1.1 1.8 2 4 2s4-.9 4-2V6" />
+        </>,
+      ),
+      [{ shape: 'tube', size: [7, 7, 8], wall: 1.8 }],
+    ),
+    piece(
+      'standoff-tall',
+      'Tall Standoff',
+      'A post with an M3 hole, 15 mm high',
+      glyph(
+        <>
+          <ellipse cx="12" cy="4" rx="4" ry="1.5" />
+          <path d="M8 4v15c0 1 1.8 1.6 4 1.6s4-.6 4-1.6V4" />
+        </>,
+      ),
+      [{ shape: 'tube', size: [7, 7, 15], wall: 1.8 }],
+    ),
+    piece(
+      'screw-tab',
+      'Screw Tab',
+      'A tab to screw it down, M3',
+      glyph(
+        <>
+          <rect x="5" y="5" width="14" height="14" rx="3" />
+          <circle cx="12" cy="12" r="2" />
+        </>,
+      ),
+      [
+        { shape: 'box', size: [16, 16, 3], radius: 3 },
+        { shape: 'cylinder', size: [3.4, 3.4, 5], offset: [0, 0, -1], ...HOLE },
+      ],
+    ),
+    piece(
+      'bracket',
+      'L Bracket',
+      'Two 20 mm plates at a right angle',
+      glyph(<path d="M6 4v16h14" />),
+      [
+        { shape: 'box', size: [20, 20, 3] },
+        { shape: 'box', size: [20, 3, 20], offset: [0, -8.5, 0] },
+      ],
+    ),
+    piece('foot', 'Foot', 'A 12 mm foot to stand it on', glyph(<path d="M5 17h14l-2-6H7Z" />), [
+      { shape: 'cone', size: [12, 12, 4], top: 0.7 },
+    ]),
+  ]),
+];
+
+// Home, in rooms: the desk's things, then the table's, the garden's and the rest.
+const homeTiles = objects('Home');
+const homeOf = (...ids: string[]) => ids.map((id) => homeTiles.find((t) => t.id === id)!);
+const HOME: ModelTile[] = [
+  ...under('Desk', DESK),
+  ...under('Table', homeOf('napkin-ring', 'tea-light')),
+  ...under('Garden', homeOf('plant-pot', 'plant-label')),
+  ...under('Around the House', homeOf('door-stop', 'soap-dish')),
+];
+
+export const MODEL_CATEGORIES: ModelCategory[] = [
+  {
+    id: 'model-basic',
+    label: 'Basic',
+    description: 'The shapes most models start from',
+    icon: SHAPE_GLYPHS.box!(),
+    tiles: [...under('Solids', BASIC), ...under('Flat Shapes', FLAT), ...under('Images', [IMAGE])],
+    content: null,
+    group: 0,
+  },
+  {
+    id: 'model-text',
+    label: 'Text',
+    description: 'Words, numbers and name tags',
+    icon: ModelGlyphs.text(),
+    tiles: TEXT,
+    content: null,
+    group: 0,
+  },
+  {
+    id: 'model-icons',
+    label: 'Icons',
+    description: 'Every icon in the library, stood up 5 mm',
+    icon: ModelGlyphs.icon(),
+    // A catalogue: its browse (ModelIconsBrowser) is drawn by the strip, which holds the model.
+    tiles: null,
+    content: null,
+    group: 0,
+  },
+  {
+    id: 'model-holes',
+    label: 'Holes',
+    description: 'Shapes, screw holes and pockets: group one with a part to cut it away',
+    icon: holeGlyph(<circle cx="12" cy="12" r="7" />),
+    tiles: HOLES,
+    content: null,
+    group: 0,
+  },
+  {
+    id: 'model-fixings',
+    label: 'Fixings',
+    description: 'Loops, pegs, posts and brackets to hang, join or mount it',
+    icon: glyph(
+      <>
+        <circle cx="12" cy="12" r="7" />
+        <circle cx="12" cy="12" r="3.5" />
+      </>,
+    ),
+    tiles: FIXINGS,
+    content: null,
+    group: 0,
+  },
+  // After a spacer (a band of its own), the ready-made things, a category each.
+  ...(
+    [
+      [
+        'Storage',
+        'Boxes, trays, bins and holders, ready to print',
+        'M4 9 12 5l8 4v8l-8 4-8-4ZM4 9l8 4 8-4M12 13v8',
+        objects('Storage'),
+      ],
+      [
+        'Home',
+        'For the desk, the table, the garden and round the house',
+        'M4 11 12 4l8 7M6 9.5V20h12V9.5',
+        HOME,
+      ],
+      [
+        'Making',
+        'Enclosures, knobs, spacers and grommets for projects',
+        'M14.5 5.5a4 4 0 0 0-5 5L4 16l4 4 5.5-5.5a4 4 0 0 0 5-5L16 12l-4-4Z',
+        objects('Making'),
+      ],
+      [
+        'Pegboard',
+        'Panels, and hooks, shelves and bins that peg into them',
+        'M4 4h16v16H4ZM9 9h0M15 9h0M9 15h0M15 15h0',
+        PEGBOARD,
+      ],
+      [
+        'Badges',
+        'Key fobs, pin badges, coasters and tags, with words to change',
+        'M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6Z',
+        BADGES,
+      ],
+      ['Play', 'Dice, a spinning top and game pieces', 'M4 4h16v16H4ZM9 9h0M12 12h0M15 15h0', PLAY],
+    ] as const
+  ).map(([label, description, d, tiles]) => ({
+    id: `model-${label.toLowerCase()}`,
+    label,
+    description,
+    icon: glyph(<path d={d} />),
+    tiles: [...tiles],
+    content: null,
+    group: 1,
+  })),
+];
+
+/** Every tile by id, for a drop on the plate. */
+export const MODEL_TILES = new Map(
+  MODEL_CATEGORIES.flatMap((c) => c.tiles ?? []).map((t) => [t.id, t]),
+);

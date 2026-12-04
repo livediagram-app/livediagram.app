@@ -14,6 +14,7 @@ import { COMMUNITY_POST_TABLE } from '@liveworkspace/community/app';
 import {
   TAB_CONNECTION_SCHEMA,
   migrationSchema,
+  outboxParkingStep,
   outboxRetrySchema,
   tabFolderColourStep,
   tabSharesSchema,
@@ -23,6 +24,12 @@ import {
   automationSchemaStep,
   itemAutomationSchemaSteps,
 } from '@liveworkspace/automations/room';
+import {
+  snapshotImagesSchema,
+  snapshotRecordSchema,
+} from '@liveworkspace/api-kit/snapshot-image-refs';
+import { SNAPSHOT_PHOTO_BLOBS_TABLE } from '../db/photo-blob-snapshots';
+import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
 
 // Elements live in one JSON row per tab (`tabs.data`), capped at MAX_TAB_BYTES (limits.ts), under the 2 MB a
 // Durable Object SQLite row or string may hold. Chunking a tab's body over rows (or a row per element) is the
@@ -345,6 +352,27 @@ const V19 = COLLAB_SEEN_SCHEMA_STEP;
 // the steps before it, never among the engine's own.
 const V20 = automationSchemaStep('wake');
 
+// Step 21: the pictures each kept snapshot names, so the media service's sweep keeps them while a revert can
+// bring them back (liveworkspace/docs/specs/014-snapshots/snapshots.md "Pictures a snapshot holds"; blueprint SN41).
+// The snapshots' own tables first, as their store makes them; filled by the push, never on a take. A snapshot
+// that goes naming a picture keys the design's `media` push.
+const V21 =
+  SNAPSHOT_SCHEMA +
+  snapshotImagesSchema(
+    { table: 'outbox', itemColumn: 'design_id', kind: 'media' },
+    { table: 'design', key: 'id' },
+  );
+
+// Step 22: the photo blobs each kept snapshot names (docs/specs/031-photo/photo-store.md "Retention"), so the daily
+// photo sweep keeps a blob a revert can bring back. Filled by that sweep, never on a take; a row goes with its
+// snapshot.
+const V22 = snapshotRecordSchema(SNAPSHOT_PHOTO_BLOBS_TABLE);
+
+// The outbox's parked keys bounded and let back in (@liveworkspace/index-app outbox-parked.ts;
+// liveworkspace/docs/specs/004-index/one-explorer-contracts.md "When a push fails"), as every other room has them:
+// `parked_at` and the `(attempts, retry_at)` index. Asks before its ALTER, so it is safe on any room.
+const V23 = (exec: Exec) => outboxParkingStep(exec);
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -358,6 +386,9 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   ...AUTOMATION_STEPS,
   V19,
   V20,
+  V21,
+  V22,
+  V23,
 ];
 
 export const DESIGN_SCHEMA_VERSION = STEPS.length;

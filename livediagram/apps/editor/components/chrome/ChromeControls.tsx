@@ -3,6 +3,7 @@ import { ToastBell } from '@liveworkspace/ui/toast';
 import {
   CHROME_BTN,
   CHROME_BTN_LABELLED,
+  CHROME_CLUSTER,
   CHROME_PHONE_HIDDEN_PAIR,
   ChromeLabel,
 } from '@liveworkspace/workbench/components/chrome/chrome-button';
@@ -19,8 +20,8 @@ import { useAutomationsToolsItem } from '@liveworkspace/automations-ui/automatio
 // the Explorer's bottom bar (docs/specs/007-editor/editor-app.md): search, the open-source GitHub
 // link, settings, and the dark-mode toggle. Each callback-driven control
 // renders only when its handler is supplied; dark-mode is always shown, and
-// GitHub unless the host opts out. Keyboard shortcuts live in Settings' Keyboard category. Rendered as a fragment
-// so each host drops it straight into its own bar flex row.
+// GitHub unless the host opts out. Keyboard shortcuts live in Settings' Keyboard category. Rendered as one
+// cluster (CHROME_CLUSTER) that each host drops into its own bar flex row.
 export function ChromeControls({
   onOpenSearch,
   onOpenSettings,
@@ -60,7 +61,9 @@ export function ChromeControls({
   // editor's Automations host for whoever may use it, or must sign in or sync first; nowhere else.
   const automations = useAutomationsToolsItem();
   return (
-    <>
+    // One cluster, its controls 4px apart from `sm` up so every gap reads the same (Work Tracker 1557); a
+    // phone lays them straight into the bar (`contents`), at the bar's own gap.
+    <div data-chrome-controls="" className={CHROME_CLUSTER}>
       {/* The Get Started button, first in the cluster and left of Tools: the one way into a tour,
           drawn only while one is on offer (docs/specs/007-editor/editor-tour.md "Where it appears"). Leading the cluster, it comes and
           goes without moving the controls beside it. */}
@@ -108,9 +111,9 @@ export function ChromeControls({
           Settings; toasts collapse into it as they leave, and fade where they are on a phone, which has none. */}
       {/* The bell and the light / dark switch, a pair; a phone's bar leaves both out (CHROME_PHONE_HIDDEN_PAIR). */}
       <span className={CHROME_PHONE_HIDDEN_PAIR}>
-        <ToastBell className={CHROME_BTN} />
-        {appearance ? <AppearanceToggle /> : null}
+        <ToastBell className={BTN} />
+        {appearance ? <AppearanceToggle padded={labelled} /> : null}
       </span>
-    </>
+    </div>
   );
 }

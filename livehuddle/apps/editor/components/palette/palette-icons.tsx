@@ -24,6 +24,7 @@ export {
   ItalicIcon,
   StrikethroughIcon,
   UnderlineIcon,
+  ScaleIcon,
 } from '@liveworkspace/workbench/components/palette/text-style-icons';
 
 export function SelectIcon({ size = 14 }: IconSizeProps = {}) {
@@ -32,15 +33,8 @@ export function SelectIcon({ size = 14 }: IconSizeProps = {}) {
 
 // The bottom-dock "Theme & canvas" button (docs/specs/011-theme/canvas-and-theme-dialog.md): a paintbrush on the
 // 20-unit dock grid (matching LayersStackIcon's stroke weight) that opens
-// the CanvasThemeDialog. Distinct from FormatPainterIcon below (the
-// element-to-element format tool): this one styles the whole tab.
+// the CanvasThemeDialog: it styles the whole tab.
 export { ThemeLookIcon } from '@livehuddle/ui';
-
-// Format tool (docs/specs/008-canvas/canvas-and-palette.md): a paintbrush, the same glyph as the top-centre
-// "Copy formatting" chip (drawn once in @livehuddle/ui): picks one
-// element's style and paints it onto others. Two-phase persistent mode
-// (pick a base, then tap targets).
-export { FormatPainterIcon } from '@livehuddle/ui';
 
 // Avatar mode (docs/specs/008-canvas/avatar-mode.md): footprints, so the picker entry reads as "a
 // character that walks" rather than a person / profile photo (which is what the
@@ -66,16 +60,6 @@ export function PaddingIcon({ size }: { size: 'sm' | 'md' | 'lg' }) {
     <Glyph size={14} units={16} strokeLinecap="butt">
       <rect x="2" y="2" width="12" height="12" rx="1.5" strokeDasharray="1.5 1.5" />
       <rect x={2 + inset} y={2 + inset} width={12 - 2 * inset} height={12 - 2 * inset} rx="1" />
-    </Glyph>
-  );
-}
-
-export function ScaleIcon() {
-  return (
-    <Glyph size={14} units={16}>
-      <path d="M3 8h10" />
-      <path d="M3 8l2 -2M3 8l2 2" />
-      <path d="M13 8l-2 -2M13 8l-2 2" />
     </Glyph>
   );
 }

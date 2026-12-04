@@ -77,7 +77,6 @@ export function useEditorState(opts: { surface?: EditorSurface } = {}) {
   const fromFollowing = useEditorFollowing({
     fromDocument,
     fromSelection,
-    fromTools,
     fromCollaboration,
     fromPersistence,
     fromRoom,
@@ -94,7 +93,6 @@ export function useEditorState(opts: { surface?: EditorSurface } = {}) {
     fromDocument,
     fromHistory,
     fromSelection,
-    fromTools,
     fromCollaboration,
     fromPersistence,
     fromActiveTab,
@@ -116,7 +114,6 @@ export function useEditorState(opts: { surface?: EditorSurface } = {}) {
   });
   const fromCreation = useEditorCreation({
     fromDocument,
-    fromHistory,
     fromSelection,
     fromTools,
     fromCollaboration,
@@ -132,12 +129,9 @@ export function useEditorState(opts: { surface?: EditorSurface } = {}) {
     fromHistory,
     fromSelection,
     fromDialogs,
-    fromCollaboration,
-    fromPersistence,
     fromActiveTab,
     fromEditing,
     fromTabs,
-    fromCreation,
   });
   const fromInteraction = useEditorInteraction({
     fromDocument,
@@ -157,6 +151,7 @@ export function useEditorState(opts: { surface?: EditorSurface } = {}) {
   });
   const fromKeyboard = useEditorKeyboard({
     fromSelection,
+    fromStyle,
     fromDialogs,
     fromTools,
     fromCollaboration,
@@ -165,7 +160,6 @@ export function useEditorState(opts: { surface?: EditorSurface } = {}) {
     fromViewport,
     fromEditing,
     fromCreation,
-    fromStyle,
     fromInteraction,
   });
   return {

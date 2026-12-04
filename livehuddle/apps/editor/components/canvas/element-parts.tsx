@@ -251,16 +251,18 @@ function SelectionChromeFrame({
         ) : null}
 
         {showAnchors
-          ? (['n', 'e', 's', 'w'] as const).map((a) => (
-              <EdgeResizeHandle
-                key={a}
-                anchor={a}
-                elementId={elementId}
-                zoom={zoom}
-                rotation={rotation}
-                onBeginDrag={onBeginDrag}
-              />
-            ))
+          ? (['n', 'e', 's', 'w'] as const)
+              .filter((a) => !acrossThinSide(a, box, zoom))
+              .map((a) => (
+                <EdgeResizeHandle
+                  key={a}
+                  anchor={a}
+                  elementId={elementId}
+                  zoom={zoom}
+                  rotation={rotation}
+                  onBeginDrag={onBeginDrag}
+                />
+              ))
           : null}
       </div>
     </BoxGripsPortal>
@@ -272,6 +274,20 @@ export function SelectionChromeLayer(props: ComponentProps<typeof SelectionChrom
   // rendered on every zoom step only to draw nothing (2,000 renders a step on a 2,000-element board, Work Tracker 904).
   if (!props.showHandles && !props.showAnchors) return null;
   return <SelectionChromeFrame {...props} />;
+}
+
+// A side thinner than this on screen (px) has no grips across it: its two grips stood on each other in a smudge over
+// the middle of a Fence (QA 2026-11-29), and a fence runs the other way by Rotate, not by dragging its thickness.
+const THIN_SIDE_PX = 20;
+
+/** Whether an edge grip resizes a side too thin on screen to grab (N / S across the height, E / W the width). */
+export function acrossThinSide(
+  anchor: 'n' | 'e' | 's' | 'w',
+  box: { width: number; height: number },
+  zoom: number,
+): boolean {
+  const side = anchor === 'n' || anchor === 's' ? box.height : box.width;
+  return side * zoom < THIN_SIDE_PX;
 }
 
 // --- Edge-midpoint resize handle -------------------------------------------

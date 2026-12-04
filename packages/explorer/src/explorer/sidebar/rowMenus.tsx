@@ -10,7 +10,7 @@ import { EllipsisTriggerButton, useRowMenu } from '../../ui/RowMenu';
 import { SIDEBAR_LABELS } from '../../views';
 import { FolderMenu, MyWorkMenu } from '../menus';
 
-export type RowMenuParts = {
+type RowMenuParts = {
   onContextMenu?: (e: React.MouseEvent) => void;
   trailing: React.ReactNode;
 };

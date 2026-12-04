@@ -94,6 +94,12 @@ export function FolderSolidIcon({ open = false, size = 13 }: { open?: boolean; s
 
 export const FolderOutlineIcon = lucide(<path d={FOLDER_PATH} />, 12);
 
+/** Open Containing Folder: lucide's open folder, so it reads apart from Change Folder's closed one. */
+export const FolderOpenIcon = lucide(
+  <path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2" />,
+  12,
+);
+
 /** A folder that holds folders: the solid folder before a second one, behind it and up to the right, at half strength
  *  (one-explorer.md "What a folder holds, at a glance"). */
 export function FolderLayersIcon({ size = 13 }: { size?: number }) {
@@ -515,10 +521,6 @@ export const MailIcon = lucide(
 );
 export const LogOutIcon = lucide(
   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />,
-  15,
-);
-export const DownloadIcon = lucide(
-  <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />,
   15,
 );
 export const SortIcon = lucide(<path d="m21 16-4 4-4-4M17 20V4M3 8l4-4 4 4M7 4v16" />, 14);

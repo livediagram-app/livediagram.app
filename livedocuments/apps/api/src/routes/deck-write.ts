@@ -6,7 +6,7 @@ import { parseDeckSlidePatch, type DeckSlidePatch } from '@livedocuments/documen
 import { MAX_DECK_BASE_LEN, MAX_DECK_LEN } from '../limits';
 import { badRequest, payloadTooLarge } from '../responses';
 
-export type DeckWriteRequest =
+type DeckWriteRequest =
   | { kind: 'none' }
   | { kind: 'set'; presentation: string | null }
   | { kind: 'merge'; presentation: string; base: string | null }

@@ -89,7 +89,7 @@ export function parseSelector(selector: string): SelectorTerm[] | string {
 
 // A bare word that names one element by itself: a ref or a quoted label, not a `key:value`, `~` or
 // `->` term and not a reserved word.
-export function isSingleWord(word: Word): boolean {
+function isSingleWord(word: Word): boolean {
   if (isQuotedWord(word)) return true;
   if (hasQuotes(word) || RESERVED_WORDS.has(word.value)) return false;
   return !/[:=~]|->/.test(word.value);

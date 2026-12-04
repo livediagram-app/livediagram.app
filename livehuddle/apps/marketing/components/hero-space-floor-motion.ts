@@ -8,11 +8,13 @@
 // transform alone, so the browser composites them without repainting; a bubble fades on opacity and rises on
 // transform.
 
-import type { AvatarFacing } from '@livehuddle/avatar/walk';
+import { AVATAR_SPEED, type AvatarFacing } from '@livehuddle/avatar/walk';
+import atlas from './hero-3d.generated.json';
 import {
+  FLOOR_FURNITURE_SCALE,
+  FLOOR_MOTION,
   LOOP_S,
   SETTLED_AT,
-  STRIDE_S,
   WALK_SPEED,
   WAVE_SWING_S,
   type FloorStage,
@@ -21,9 +23,16 @@ import {
   type Walker,
 } from './hero-space-floor-cast';
 
+// A stride in the strip: this many stills, drawn by Real 3D at even places through the game character's walk cycle
+// (livehuddle/apps/editor/scripts/hero-cast), played at the pace that keeps its feet planted at WALK_SPEED.
+export const WALK_FRAMES = 6;
+// One stride's time: the editor's own stride (its walk cycle at Avatar mode's pace) covers the same ground in the hero,
+// at the hero's stroll.
+export const STRIDE_PERIOD_S = (atlas.period * AVATAR_SPEED * FLOOR_FURNITURE_SCALE) / WALK_SPEED;
+
 /** One still the strip holds: a stride frame, a standing turn, a wave's two swings or the seated pose. */
 export type StillKey =
-  `walk-${AvatarFacing}-${0 | 1}` | `stand-${AvatarFacing}` | `wave-${0 | 1}` | 'sit';
+  `walk-${AvatarFacing}-${number}` | `stand-${AvatarFacing}` | `wave-${0 | 1}` | 'sit';
 
 /** One stretch of a character's loop: a straight walk, or a stop. Times in seconds from the loop's start. */
 export type Segment = {
@@ -116,8 +125,7 @@ export function stillKeysOf(walker: Walker): StillKey[] {
   };
   for (const seg of timelineOf(walker)) {
     if (seg.walking) {
-      add(`walk-${seg.facing}-0`);
-      add(`walk-${seg.facing}-1`);
+      for (let i = 0; i < WALK_FRAMES; i++) add(`walk-${seg.facing}-${i}`);
     } else if (seg.wave && !walker.seated) {
       add('wave-0');
       add('wave-1');
@@ -128,9 +136,22 @@ export function stillKeysOf(walker: Walker): StillKey[] {
   return keys;
 }
 
-/** A still's id in the sprite sheet: the same character on both stages shares its stills. */
-export function stillId(walker: Walker, key: StillKey): string {
-  return `${walker.name.toLowerCase()}-${key}`;
+/**
+ * Every still a character shows on any stage, in its atlas row's order: the strip is that row, so a character on two
+ * stages shares one row and each stage's keyframes point into it.
+ */
+export function castKeys(name: string): StillKey[] {
+  const keys: StillKey[] = [];
+  for (const stage of FLOOR_MOTION)
+    for (const walker of stage.cast)
+      if (walker.name === name)
+        for (const k of stillKeysOf(walker)) if (!keys.includes(k)) keys.push(k);
+  return keys;
+}
+
+/** The characters in their atlas rows' order. */
+export function castNames(): string[] {
+  return [...new Set(FLOOR_MOTION.flatMap((stage) => stage.cast.map((w) => w.name)))];
 }
 
 /** The still the strip shows from each moment it changes: strides alternate, waves swing. */
@@ -138,11 +159,13 @@ export function stillChanges(walker: Walker): { at: number; still: StillKey }[] 
   const out: { at: number; still: StillKey }[] = [];
   for (const seg of timelineOf(walker)) {
     if (seg.walking || (seg.wave && !walker.seated)) {
-      const step = seg.walking ? STRIDE_S : WAVE_SWING_S;
+      const step = seg.walking ? STRIDE_PERIOD_S / WALK_FRAMES : WAVE_SWING_S;
       let i = 0;
       for (let at = seg.start; at < seg.end - 1e-6; at += step, i += 1) {
-        const frame = (i % 2) as 0 | 1;
-        out.push({ at, still: seg.walking ? `walk-${seg.facing}-${frame}` : `wave-${frame}` });
+        out.push({
+          at,
+          still: seg.walking ? `walk-${seg.facing}-${i % WALK_FRAMES}` : `wave-${(i % 2) as 0 | 1}`,
+        });
       }
     } else {
       out.push({ at: seg.start, still: stopStill(walker, seg) });
@@ -152,19 +175,24 @@ export function stillChanges(walker: Walker): { at: number; still: StillKey }[] 
   return out.filter((c, i) => i === 0 || c.still !== out[i - 1]!.still);
 }
 
-// The size of one still in the strip, in stage px: the sprite's box at FLOOR_AVATAR_SCALE without its jump
-// headroom (lib/hero-space-floor.test.tsx crops each symbol to it), and where the feet stand inside it.
-export const FRAME = { width: 78, height: 90, feetX: 39, feetY: 85.2 } as const;
-// The drawn figure's height above its feet (24 grid rows of 3 px), less a seated figure's drop.
-export const FIGURE_HEIGHT = 72;
-export const SEATED_DROP = 15;
+// The size of one still in the strip, in stage px, and where the feet stand inside it: every still of every character
+// shares it (the atlas's frame, from the Real 3D drawings).
+export const FRAME = {
+  width: atlas.frame.width,
+  height: atlas.frame.height,
+  feetX: atlas.frame.ax,
+  feetY: atlas.frame.ay,
+} as const;
+// The drawn figure's height above its feet, and a seated figure's drop: measured from the drawings.
+const FIGURE_HEIGHT = Math.round(atlas.head);
+const SEATED_DROP = Math.round(atlas.head - atlas.seatedHead);
 
 // The name chip over a head (avatar-chip.tsx, as Avatar mode draws a peer's): 18px tall, 4px over the head's top.
 export const CHIP_HEIGHT = 18;
-export const CHIP_GAP = 4;
+const CHIP_GAP = 4;
 
 /** The head's top over the feet: the figure's height, less a seated figure's drop. */
-export const headOf = (walker: Walker) => FIGURE_HEIGHT - (walker.seated ? SEATED_DROP : 0);
+const headOf = (walker: Walker) => FIGURE_HEIGHT - (walker.seated ? SEATED_DROP : 0);
 
 /** The name chip's top over the feet (negative: up). */
 export const chipTopOf = (walker: Walker) => -headOf(walker) - CHIP_GAP - CHIP_HEIGHT;
@@ -182,7 +210,7 @@ export function bubbleWidth(text: string): number {
 }
 
 // How far in from a leaning bubble's edge its tail points down at the speaker: as far to one side as the tail goes.
-export const BUBBLE_TAIL_INSET = 18;
+const BUBBLE_TAIL_INSET = 18;
 
 /**
  * Where a bubble stands over its speaker, relative to the speaker's feet: over the head and its name chip, centred, or
@@ -278,7 +306,7 @@ function moveCss(stage: FloorStage, walker: Walker): string {
 
 /** The strip's moves: which still shows from each change, held (step-end) until the next. */
 function stripCss(stage: FloorStage, walker: Walker): string {
-  const keys = stillKeysOf(walker);
+  const keys = castKeys(walker.name);
   const changes = stillChanges(walker);
   const name = floorClass(stage, walker, 'strip');
   const offset = (still: StillKey) =>
@@ -322,7 +350,7 @@ function bubbleCss(stage: FloorStage, walker: Walker): string {
 
 /** Reduced motion: the loop held at SETTLED_AT, nothing moving. */
 function settledCss(stage: FloorStage, walker: Walker): string[] {
-  const keys = stillKeysOf(walker);
+  const keys = castKeys(walker.name);
   const at = positionAt(walker, SETTLED_AT);
   const segments = timelineOf(walker);
   const seg = segments.find((s) => SETTLED_AT >= s.start && SETTLED_AT < s.end)!;

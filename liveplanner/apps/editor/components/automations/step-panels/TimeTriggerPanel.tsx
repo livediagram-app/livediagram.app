@@ -31,8 +31,6 @@ import {
 } from '@liveworkspace/automations-ui/step-panels/ScheduledPanel';
 import { Callout } from '@liveworkspace/ui/callout';
 
-export { QUARTER_HOURS } from '@liveworkspace/automations-ui/step-panels/ScheduledPanel';
-
 const AlertIcon = lucideGlyph(lucideTriangleAlert, 13);
 const ClockIcon = lucideGlyph(lucideClock, 13);
 
@@ -137,7 +135,7 @@ function TimeRuleNote() {
 
 /** What a Scheduled rule that runs once a moment for the plan says (spec "Snapshot steps"), in its panel and
  *  (`compact`) on its When card. */
-export function ForPlanNote({ compact = false }: { compact?: boolean }) {
+function ForPlanNote({ compact = false }: { compact?: boolean }) {
   if (compact)
     return (
       <span
@@ -156,7 +154,7 @@ export function ForPlanNote({ compact = false }: { compact?: boolean }) {
 }
 
 /** The warning a time rule with no conditions wears, in its panel and (`compact`, one line) on its When card. */
-export function EveryCardWarning({ compact = false }: { compact?: boolean }) {
+function EveryCardWarning({ compact = false }: { compact?: boolean }) {
   if (compact)
     return (
       <span

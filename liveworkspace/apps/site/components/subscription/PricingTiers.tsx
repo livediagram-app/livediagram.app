@@ -45,9 +45,9 @@ const PITCH: Record<Tier, string> = {
 
 /**
  * The three tier cards (subscription.md "The pricing page"). Each price is the service's, in the visitor's currency,
- * written for their locale. Signed in, Get Pro starts the checkout and Pro for Teams chooses the team and
- * starts its checkout in its own card (TeamTierAction); signed out, both go to sign in and come back here. The page as built is the
- * signed-out one, so its links work before any script runs.
+ * written for their locale. Signed in, Get Pro starts the checkout and Get Pro for Teams opens Choose a Team, where
+ * the team is picked or made and its checkout starts (TeamTierAction); signed out, both go to sign in and come back
+ * here. The page as built is the signed-out one, so its links work before any script runs.
  */
 export function PricingTiers({ account }: { account: AccountKnown }) {
   const prices = usePrices();
@@ -182,7 +182,7 @@ export function PricingTiers({ account }: { account: AccountKnown }) {
                 <ButtonContent>Get Pro for Teams</ButtonContent>
               </a>
             ) : (
-              <TeamTierAction me={me} busy={busy} leave={leave} />
+              <TeamTierAction me={me} busy={busy} error={error} leave={leave} />
             )}
           </div>
         </section>

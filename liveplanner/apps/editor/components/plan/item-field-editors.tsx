@@ -3,6 +3,7 @@
 // The item panel's field editors (docs/specs/026-plan/plan-board.md "Working on a board"), one per field
 // kind: text that saves on a pause in typing, and pickers that save at once. Each calls `onSave` with
 // the field's new value, or `undefined` to clear it.
+import { isComposingKey } from '@liveworkspace/ui';
 import { DateInput, Select, TextInput, TextArea } from '@liveplanner/ui';
 import { useEffect, useRef, useState } from 'react';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -119,9 +120,9 @@ export function DebouncedText({
         ? (e: {
             key: string;
             preventDefault: () => void;
-            nativeEvent: { isComposing?: boolean };
+            nativeEvent: { isComposing?: boolean; keyCode?: number };
           }) => {
-            if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+            if (e.key !== 'Enter' || isComposingKey(e)) return;
             e.preventDefault();
             void flush(draft).then((ok) => ok && onEnter());
           }
@@ -205,7 +206,6 @@ export function PriorityPicker({
 }
 
 // A label's colour: one of the Plan swatches, the same for the same label everywhere (label-colour.ts).
-export { labelColour } from './label-colour';
 
 // An Estimate (docs/specs/026-plan/items.md "Fields"): picked from the story-point sizes, or None. A value a card
 // already holds that is not a size (set before, or by an agent) stays offered, so opening the card loses nothing.

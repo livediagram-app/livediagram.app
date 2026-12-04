@@ -4,20 +4,9 @@
 import { errorCodeForStatus } from '@liveworkspace/ui/error-words';
 import { pageApp } from './explorer/page-app';
 
-export const ACCOUNT_API = '/api/account';
+const ACCOUNT_API = '/api/account';
 
 export type TeamRole = 'admin' | 'member';
-
-export interface Invitation {
-  id: string;
-  teamId: string;
-  teamName: string;
-  organisation: string | null;
-  memberCount: number;
-  role: TeamRole;
-  invitedByName: string | null;
-  createdAt: number;
-}
 
 // What a join link opens onto (GET /join/:token), signed in or not.
 export interface JoinPreview {
@@ -29,7 +18,7 @@ export interface JoinPreview {
   signedIn: boolean;
 }
 
-export type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; error: string };
+type ApiResult<T> = { ok: true; data: T } | { ok: false; status: number; error: string };
 
 export async function accountApi<T>(
   path: string,

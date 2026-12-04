@@ -11,7 +11,7 @@ import type { AppFilter } from '../words';
 import { isAbort } from './errors';
 import { readSharedFirstPage } from './homeReads';
 
-export const SHARED_COUNT_CAP = 99;
+const SHARED_COUNT_CAP = 99;
 
 export function useSharedCount(
   client: IndexClient,

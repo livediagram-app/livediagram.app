@@ -1,5 +1,6 @@
 'use client';
 
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState } from 'react';
 import { editorModeLabel, type EditorMode, type Element } from '@livediagram/document';
 import { CompactEmptyState, HoverCard, NoMatches, SearchIcon } from '@livediagram/ui';
@@ -100,6 +101,7 @@ export function ToolbarSearchPanel({
   // Enter uses the best match: this mode's first, else the open accordion's first.
   const best = here[0] ?? (othersOpen ? elsewhere[0] : undefined);
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (isComposingKey(e)) return;
     if (e.key !== 'Enter' || !best) return;
     e.preventDefault();
     tileHandler(best, actions)();

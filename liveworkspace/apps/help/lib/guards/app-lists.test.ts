@@ -67,7 +67,7 @@ const EXEMPT: Record<string, { why: Why; reason: string }> = {
   'developers/agent-changes': {
     why: 'not-applicable',
     reason:
-      "liveknowledge's agents work through page tools, as suggestions a person accepts or, with the write scope, direct writes (What Agents Can Do, Suggested Edits).",
+      "liveknowledge's agents work through page tools, as suggestions a person accepts or, as far as AI Editing allows, direct writes (What Agents Can Do, Suggested Edits).",
   },
   'developers/agent-comments-presence': {
     why: 'not-applicable',

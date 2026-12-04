@@ -73,7 +73,7 @@ export async function askBuiltInOnce(
   }
 }
 
-export type BuiltInSuggested =
+type BuiltInSuggested =
   | { answer: 'suggested'; asks: number; suggestion: SetupSuggestion }
   | { answer: 'no-structure'; asks: number }
   | { answer: 'failed'; asks: number };

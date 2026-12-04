@@ -11,7 +11,7 @@ import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import type { SnapGuideStore } from '@liveworkspace/workbench/hooks/canvas/useSnapGuideState';
 
 /** What the tip handle is doing: moving (show the anchors in reach), let go (commit), or taken back (clear). */
-export type PointerTipPhase = 'preview' | 'commit' | 'cancel';
+type PointerTipPhase = 'preview' | 'commit' | 'cancel';
 
 // The pointer note's tip handle (docs/specs/009-elements/pointer-note.md "Attaching the tip"): while it is dragged,
 // the host in reach shows its arrow anchors through the same snap-dot overlay an arrow's end uses (the anchor in reach

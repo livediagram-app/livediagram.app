@@ -217,7 +217,7 @@ export const groupSample = (
 // A figure as two groups are compared: case, spaces and thousands marks aside.
 const figureKey = (text: string) => text.toLowerCase().replace(/[\s,]/g, '');
 
-export type GroupsRead = {
+type GroupsRead = {
   // Every grouped slot's words: "" where the page drops it.
   words: Map<string, string>;
   // Groups dropped for a figure an earlier one already shows.

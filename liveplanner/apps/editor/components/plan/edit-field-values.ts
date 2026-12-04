@@ -43,11 +43,7 @@ export const filtersMessage = (n: number): string | null =>
   n === 0 ? null : `${n} ${n === 1 ? 'filter' : 'filters'} on it will be removed.`;
 
 /** Values line, then filters line, as one ValueLoss (null when neither says anything). */
-export function valueLoss(
-  outcome: KindChangeOutcome,
-  label: string,
-  filters: number,
-): ValueLoss | null {
+function valueLoss(outcome: KindChangeOutcome, label: string, filters: number): ValueLoss | null {
   const lines = [lossMessage(outcome, label), filtersMessage(filters)].filter(Boolean);
   if (lines.length === 0) return null;
   const { held, trimmed, cleared } = outcome;

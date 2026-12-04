@@ -132,7 +132,7 @@ const LINK_REFUSALS: Record<string, string> = {
 };
 
 /** The refusal Google's way back named, read once (and taken off the address, so a reload doesn't say it again). */
-export function linkRefusalOnReturn(): string | null {
+function linkRefusalOnReturn(): string | null {
   if (typeof window === 'undefined') return null;
   const url = new URL(window.location.href);
   const code = url.searchParams.get('error');
@@ -157,6 +157,15 @@ export function SignInMethodsRows({
   usePageRestore(() => setConnecting(false));
   const [refused] = useState(linkRefusalOnReturn);
   const google = load.state === 'ready' ? load.data.google : null;
+  const connectGoogle = async () => {
+    setConnecting(true);
+    setFailed(false);
+    const ok = await security.connectGoogle();
+    if (!ok) {
+      setConnecting(false);
+      setFailed(true);
+    }
+  };
   return (
     <>
       <SettingsRowShell
@@ -203,15 +212,7 @@ export function SignInMethodsRows({
                 className={SETTINGS_ROW_BUTTON}
                 disabled={load.state === 'error'}
                 busy={connecting}
-                onClick={async () => {
-                  setConnecting(true);
-                  setFailed(false);
-                  const ok = await security.connectGoogle();
-                  if (!ok) {
-                    setConnecting(false);
-                    setFailed(true);
-                  }
-                }}
+                onClick={() => void connectGoogle()}
               >
                 {connecting ? 'Connecting…' : 'Connect'}
               </Button>

@@ -26,8 +26,6 @@ export function usePaletteCatalogue({
   onExitAvatarMode,
   onAddShape,
   onAddSticker,
-  onAddText,
-  onAddSticky,
   onAddLinkCard,
   onAddAvatar,
   onAddImage,
@@ -49,12 +47,12 @@ export function usePaletteCatalogue({
     armed(() => onAddShape(kind, opts))();
   // Stickers arm the draw gesture too (they ride the shape intent carrying the sticker id).
   const addSticker = (stickerId: string) => armed(() => onAddSticker(stickerId))();
-  const addText = armed(onAddText);
-  const addSticky = armed(onAddSticky);
   const addLinkCard = armed(onAddLinkCard);
   // Components arm the draw gesture (tap-or-drag) and close a popover
   // palette so the canvas is clear to draw on.
   const beginRoomWalls = armed(() => onBeginRoomWalls?.());
+  // The Wall tool (room-builder.md "The Wall tool") arms through the same handler.
+  const beginWallLine = armed(() => onBeginRoomWalls?.('wall-line'));
   const addImage = armed(() => onAddImage?.());
   // One handler per composite-component kind, so the tile catalogue can
   // address them by kind (see PaletteTileGrid).
@@ -74,9 +72,8 @@ export function usePaletteCatalogue({
   const tileActions: PaletteTileActions = withTileActionPreamble<PaletteTileActions>(
     {
       addShape,
-      addText,
       beginRoomWalls,
-      addSticky,
+      beginWallLine,
       addImage,
       addLinkCard,
       addSticker,

@@ -1,4 +1,5 @@
 import { nextOrderIndex } from '@liveworkspace/api-kit/tab-order';
+import type { AgentCommentStamp } from '@liveworkspace/index-app';
 import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
 import type {
   ChangesetResponse,
@@ -19,7 +20,7 @@ import { rewriteCommentAuthors } from '../comments';
 import { lastChangesetRev } from '../db';
 import { capStoredName } from '../names';
 import { personTagFor } from '../person-tag';
-import { readRoomSelections, type RoomSelection } from '../room-client';
+import { readRoomSelections, relayPages, type RoomSelection } from '../room-client';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import { afterChangeset } from './after';
 import { checkBase, type BaseOutcome } from './plans';
@@ -29,6 +30,7 @@ import { lintResult } from './lint';
 import { changesetLog, engineLog } from './log';
 import { engineRefusal, type ParsedChangeset } from './request';
 import { readStoredTab, withRev, type StoredTab } from './stored-tab';
+import { pagesRoomOps, TEMPLATE_TAB_FIELDS, writeTabAtRev } from './tab-fields';
 import { writeChangeset, type Author } from './write';
 
 // The changeset pipeline (docs/specs/024-agents/agent-changesets.md "The write path"; blueprint "The
@@ -47,6 +49,8 @@ type SubmitArgs = {
   dryRun: boolean;
   author: Author;
   tokenId: string | null;
+  // What an agent's new comments are stamped with (inbox-reading.md "AI comments"); null for a person.
+  agentComments?: AgentCommentStamp | null;
   tokenName?: string | null;
   frontDoor: FrontDoor;
   waitUntil?: (promise: Promise<unknown>) => void;
@@ -108,8 +112,14 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
         lint,
       });
     }
-    const next = withServerRules(compiled.tab, stored, args.author);
+    const next = withServerRules(compiled.tab, stored, args.author, args.agentComments);
     const lint = lintResult(next, where);
+    // A template on a tab that exists brings its pages, writing and look with its elements (docs/specs/024-agents/
+    // edit-operations.md "replace"): an open editor hears them as it hears an agent's page change.
+    const fieldOps =
+      stored && request.body.kind === 'replace' && 'template' in request.body.replace
+        ? pagesRoomOps(stored.tab, next, TEMPLATE_TAB_FIELDS)
+        : [];
     const outcome = await writeChangeset(env, {
       documentId: document.id,
       tabId,
@@ -135,6 +145,37 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
     }
     if (outcome.kind === 'too_large')
       return refusal(413, 'too_large', 'the changeset or the tab it leaves is over the cap');
+    if (outcome.kind === 'unchanged' && stored && fieldOps.length > 0) {
+      // No element changed, so no changeset records the write: the tab is written as an agent's page change is.
+      const w = await writeTabAtRev(env, {
+        documentId: document.id,
+        tabId,
+        stored,
+        next,
+        author: args.author,
+        tokenId: args.tokenId,
+        tokenName: args.tokenName ?? null,
+      });
+      if (w.kind === 'stale') {
+        changesetLog('warn', '[changeset] lost-race', { ...where, attempt });
+        continue;
+      }
+      if (w.kind === 'too_large')
+        return refusal(413, 'too_large', 'the changeset or the tab it leaves is over the cap');
+      await relayPages(env, document.id, fieldOps, '[changeset]');
+      changesetLog('info', '[changeset] tab-fields', { ...where, rev: w.rev });
+      return answer({
+        dryRun: false,
+        changeset: null,
+        results: compiled.results,
+        text: [
+          ...lines,
+          `the tab's pages, writing and look changed (rev ${w.rev}); no element did, so no changeset was recorded`,
+        ].join('\n'),
+        warnings,
+        lint,
+      });
+    }
     if (outcome.kind === 'unchanged') {
       // Nothing to write, record or relay (CS11).
       return answer({
@@ -146,6 +187,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
         lint: null,
       });
     }
+    if (fieldOps.length > 0) await relayPages(env, document.id, fieldOps, '[changeset]');
     changesetLog('info', '[changeset] applied', {
       ...where,
       changesetId: outcome.written.id,
@@ -250,7 +292,12 @@ function rejected(
 }
 
 // The rules every tab write meets (CS30): migrated elements, a created tab's name capped, new comments credited to the author whatever the body claimed.
-export function withServerRules(tab: Tab, stored: StoredTab | null, author: Author): Tab {
+export function withServerRules(
+  tab: Tab,
+  stored: StoredTab | null,
+  author: Author,
+  agent: AgentCommentStamp | null = null,
+): Tab {
   // Every id a Viewer's copy had hidden, put back from the stored tab (share-roles.md "Ids a Viewer sees").
   const migrated = restoreHiddenPeople(migrateIncomingTab(tab) as Tab, stored?.tab ?? null);
   const previous = stored?.tab.elements ?? [];
@@ -258,6 +305,7 @@ export function withServerRules(tab: Tab, stored: StoredTab | null, author: Auth
     id: author.id,
     name: author.name,
     color: author.color,
+    agent,
     createdAt: 0,
   });
   const name = stored ? stored.tab.name : capStoredName(migrated.name, null, 'tab');

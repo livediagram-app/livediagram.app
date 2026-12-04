@@ -27,6 +27,7 @@ import {
   itemAutomationSchemaSteps,
 } from '@liveworkspace/automations/room';
 import { NAMED_STORE_STEP } from '../versions/named-store-schema';
+import { versionImagesSchema } from '@liveworkspace/api-kit/version-image-refs';
 import {
   VERSION_SAVE_STEP,
   VERSION_SCHEMA,
@@ -54,6 +55,8 @@ import { pageReactionsSchemaStep } from '../knowledge/page-reactions';
 import { pageWatchSchemaStep } from '../knowledge/page-watch';
 import { requiredReadingSchemaStep } from '../knowledge/page-reading';
 import { suggestionsOutboxStep } from '../knowledge/suggestions-outbox';
+import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
+import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
 
 // Elements live in one JSON row per tab (`tabs.data`), capped at MAX_TAB_BYTES (limits.ts), under the 2 MB a
 // Durable Object SQLite row or string may hold. Chunking a tab's body over rows (or a row per element) is the
@@ -495,6 +498,24 @@ const V45 = publishedCountedStep;
 // knowledge backfill as no page, which has the room look at its set of sources.
 const V46 = sourceSchemaStep;
 
+// Step 47: the pictures each kept version holds, so the media service's sweep keeps them while the version can be
+// restored (docs/specs/006-document/version-history.md "Pictures a version holds"; blueprint VH29). Filled by the
+// push, never on the save path; its triggers take a version's row with the version and key the images push.
+const V47 = versionImagesSchema(
+  { table: 'document_tabs', item: 'document_id' },
+  { table: 'outbox', itemColumn: 'document_id' },
+);
+
+// Step 48: the pictures each kept snapshot names, so the media service's sweep keeps them while a revert can
+// bring them back (liveworkspace/docs/specs/014-snapshots/snapshots.md "Pictures a snapshot holds"; blueprint SN41).
+// The snapshots' own tables first, as their store makes them; filled by the push, never on a take.
+const V48 =
+  SNAPSHOT_SCHEMA +
+  snapshotImagesSchema(
+    { table: 'outbox', itemColumn: 'document_id' },
+    { table: 'document', key: 'id' },
+  );
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -534,6 +555,8 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V44,
   V45,
   V46,
+  V47,
+  V48,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;

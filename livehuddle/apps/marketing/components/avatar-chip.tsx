@@ -5,12 +5,6 @@
 // the colour itself in light mode under the dark ink white cannot read on it, its deep shade under white in dark.
 
 import type { CSSProperties } from 'react';
-import {
-  avatarStatusColour,
-  avatarStatusLabel,
-  type AvatarStatus,
-} from '@livehuddle/avatar/status';
-import { FONT } from './art-tokens';
 
 // Each presence colour's dark-mode shade, its Tailwind 700 step (@liveworkspace/settings presence.ts PRESENCE_COLOURS).
 const DEEP: Record<string, string> = {
@@ -62,91 +56,4 @@ export function identityPaint(colour: string): CSSProperties {
     '--identity-ink': whiteContrast(colour) >= 4.5 ? '#ffffff' : DARK_INK,
     '--identity-deep': deepOf(colour),
   } as CSSProperties;
-}
-
-// The chip in the art's canvas px: a little larger than the product's 10px type, so it reads at a card's scale.
-export const CHIP_HEIGHT = 20;
-// The gap from the top of the head to the chip's foot.
-export const CHIP_GAP = 4;
-// How far over the head anything else hanging there (a bubble, a camera, a hand) must start: the chip and a gap.
-export const CHIP_CLEARANCE = CHIP_GAP + CHIP_HEIGHT + 6;
-
-const PAD = 7;
-const DOT = 8;
-const GAP = 4;
-
-/** About how wide the name (6.4px a letter, semibold) and its status (5.6px, medium) run at 12px. */
-function textWidth(name: string, status?: AvatarStatus) {
-  const nameWidth = [...name].length * 6.4;
-  const statusWidth = status ? GAP + `· ${avatarStatusLabel(status)}`.length * 5.6 : 0;
-  return { nameWidth, statusWidth };
-}
-
-/** A chip's width, for whatever must stand clear of it. */
-export function chipWidth(name: string, status?: AvatarStatus): number {
-  const { nameWidth, statusWidth } = textWidth(name, status);
-  return Math.round(PAD * 2 + (status ? DOT + GAP : 0) + nameWidth + statusWidth);
-}
-
-/** The status dot: its colour with a white rim; Do Not Disturb a touch larger with a white bar (StatusDot). */
-function StatusDot({ status, x, y }: { status: AvatarStatus; x: number; y: number }) {
-  const fill = avatarStatusColour(status);
-  if (status === 'dnd')
-    return (
-      <g transform={`translate(${x} ${y})`}>
-        <circle r={5} fill={fill} stroke="#ffffff" strokeWidth={1.5} />
-        <rect x={-3} y={-1} width={6} height={2} rx={1} fill="#ffffff" />
-      </g>
-    );
-  return <circle cx={x} cy={y} r={4} fill={fill} stroke="#ffffff" strokeWidth={1.5} />;
-}
-
-/**
- * The chip over a character whose head's top is `head` px above its feet, in a group placed on the feet. `dx` moves
- * it sideways, as the canvas moves a chip off a seated neighbour's.
- */
-export function AvatarChip({
-  name,
-  colour,
-  head,
-  status,
-  dx = 0,
-}: {
-  name: string;
-  colour: string;
-  head: number;
-  status?: AvatarStatus;
-  dx?: number;
-}) {
-  const width = chipWidth(name, status);
-  const textX = PAD + (status ? DOT + GAP : 0);
-  return (
-    <g
-      transform={`translate(${dx - width / 2} ${-head - CHIP_GAP - CHIP_HEIGHT})`}
-      style={identityPaint(colour)}
-    >
-      <rect
-        width={width}
-        height={CHIP_HEIGHT}
-        rx={4}
-        className="fill-(--identity) dark:fill-(--identity-deep)"
-      />
-      {status ? <StatusDot status={status} x={PAD + DOT / 2} y={CHIP_HEIGHT / 2} /> : null}
-      <text
-        x={textX}
-        y={14.2}
-        fontFamily={FONT}
-        fontSize={12}
-        fontWeight={600}
-        className="fill-(--identity-ink) dark:fill-white"
-      >
-        {name}
-        {status ? (
-          <tspan dx={GAP} fontWeight={500} opacity={0.9}>
-            · {avatarStatusLabel(status)}
-          </tspan>
-        ) : null}
-      </text>
-    </g>
-  );
 }

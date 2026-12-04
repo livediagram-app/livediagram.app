@@ -8,7 +8,7 @@ import type { PageAuthorStamp } from '@liveknowledge/api-schema';
 import { automationRuleWords } from '@/lib/knowledge/page-makers';
 
 // The writer in the same words as the meta row's Written by a Rule pill (page-makers.ts).
-export function automationBannerText(stamp: PageAuthorStamp): string {
+function automationBannerText(stamp: PageAuthorStamp): string {
   return `Written by ${automationRuleWords(stamp)}. Never verified.`;
 }
 

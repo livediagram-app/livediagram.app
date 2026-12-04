@@ -4,6 +4,7 @@
 // a small index card showing its number, its words and its speaking time, its grip and buttons beside the number;
 // open, the same card grown into a text box in place. Only the open card mounts a text box, so a slide of twenty
 // cards costs one editor, never twenty.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useLayoutEffect, useRef, type KeyboardEvent, type PointerEvent } from 'react';
 import {
   lucideChevronDown,
@@ -28,12 +29,12 @@ const BinIcon = lucideGlyph(lucideTrash2, 12);
 const ClockIcon = lucideGlyph(lucideClock, 10);
 
 // The counter shows from here (80 % of the cap), so it never nags a short card.
-export const NOTE_CARD_COUNTER_FROM = 800;
+const NOTE_CARD_COUNTER_FROM = 800;
 // The open box grows to this many lines, then scrolls.
 const EDIT_LINES = 12;
 const LINE_PX = 19;
 
-export type NoteCardItemProps = {
+type NoteCardItemProps = {
   card: NoteCard;
   index: number;
   count: number;
@@ -253,6 +254,10 @@ function OpenCard({ card, index, touch, onClose, onText, onAddAfter }: NoteCardI
         placeholder="What you'll say for this point…"
         onChange={(e) => onText(e.target.value)}
         onKeyDown={(e) => {
+          if (isComposingKey(e)) {
+            e.stopPropagation();
+            return;
+          }
           if (e.key === 'Escape') {
             // Closes the card, never the popover it sits in.
             e.preventDefault();

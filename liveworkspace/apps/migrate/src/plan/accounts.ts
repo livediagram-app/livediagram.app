@@ -308,9 +308,7 @@ function valueFor(site: string, key: string, value: unknown): unknown {
 }
 
 /** The old blob as the new scopes: `all`, livediagram's, and any other app's that took a key. */
-export function settingsScopes(
-  prefs: Record<string, unknown>,
-): Record<string, Record<string, unknown>> {
+function settingsScopes(prefs: Record<string, unknown>): Record<string, Record<string, unknown>> {
   const upgraded: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(prefs)) {
     if (RETIRED.has(key) || key === RECENT_EXCLUDED_KEY) continue;

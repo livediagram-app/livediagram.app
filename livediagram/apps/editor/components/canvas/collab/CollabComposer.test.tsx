@@ -96,3 +96,18 @@ describe('QaComposer', () => {
     expect(field().placeholder).toBe('Board is full');
   });
 });
+
+// docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+describe('CollabComposer and an input method', () => {
+  it('leaves Enter to an input method that is composing a word', () => {
+    const onSubmit = vi.fn(() => true);
+    composer(onSubmit);
+    type('こーひー');
+    fireEvent.keyDown(field(), { key: 'Enter', isComposing: true });
+    fireEvent.keyDown(field(), { key: 'Enter', keyCode: 229 });
+    expect(onSubmit).not.toHaveBeenCalled();
+    expect(field().value).toBe('こーひー');
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+  });
+});

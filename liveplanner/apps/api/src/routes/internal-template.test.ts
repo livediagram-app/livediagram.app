@@ -99,6 +99,17 @@ describe('the template file', () => {
     expect(readProjectFile(file).ok).toBe(true);
   });
 
+  // Its first tab is named as /new names it (kits.md "The apps' door"), never the blank tab's "Tab 1".
+  it('names its first tab after the template, as /new does', () => {
+    expect(tabsOf(templateProjectFile('task-tracker', 'Apollo')!)[0]!.name).toBe('Task Tracker');
+    for (const part of PARTS) {
+      expect(
+        tabsOf(templateProjectFile(part.template, 'Apollo')!)[0]!.name,
+        part.template,
+      ).not.toBe('Tab 1');
+    }
+  });
+
   it('has no file for a kind the app has no template of', () => {
     expect(templateProjectFile('no-such-template', 'Apollo')).toBeNull();
   });

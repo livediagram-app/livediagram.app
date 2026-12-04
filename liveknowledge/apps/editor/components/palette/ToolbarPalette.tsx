@@ -32,12 +32,7 @@ type Props = Pick<PaletteProps, 'pendingDraw' | 'themeTint'> &
 // A drawing is drawn with the palette's Design kind (lib/palette-kind.ts), whatever the page around it is.
 const DRAWING_KIND = 'design' as const;
 /** The categories the strip offers: what a drawing is drawn with. */
-export const DRAWING_CATEGORIES: ReadonlySet<string> = new Set([
-  'shapes',
-  'write',
-  'concepts',
-  'icons',
-]);
+const DRAWING_CATEGORIES: ReadonlySet<string> = new Set(['shapes', 'write', 'concepts', 'icons']);
 
 export function ToolbarPalette(props: Props) {
   const { themeTint, pendingDraw } = props;

@@ -44,7 +44,7 @@ const PLAN_OFF_COPY =
 const MY_WORK_OFF_COPY =
   'Every open card assigned to you, in any plan you own or share with a team, on its Start or Due date.';
 
-export const DEFAULT_FEED_OPTIONS: CalendarFeedOptions = {
+const DEFAULT_FEED_OPTIONS: CalendarFeedOptions = {
   typeIds: null,
   mine: false,
   includeDone: false,

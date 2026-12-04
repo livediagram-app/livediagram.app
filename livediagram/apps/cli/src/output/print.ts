@@ -6,7 +6,7 @@ import { CliError } from './cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
 import { isRecord } from '@livediagram/document';
 
-export type PrintMode = { json: boolean; fields?: string[]; quiet: boolean };
+type PrintMode = { json: boolean; fields?: string[]; quiet: boolean };
 
 function pick(value: unknown, fields: readonly string[]): unknown {
   if (!isRecord(value)) return value;

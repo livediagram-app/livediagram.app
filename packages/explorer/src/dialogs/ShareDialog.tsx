@@ -8,7 +8,16 @@
 // opens and applies each change at once, taking it back if the index refuses. Everything app-specific (the links'
 // address, the embed and live image, help articles, telemetry, the guest's name) comes from the host.
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useInsertionEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   APP_DEFAULT_LINK_LEVEL,
   APP_LINK_LEVELS,
@@ -21,7 +30,7 @@ import { ApprovalPanel } from '../approvals/ApprovalPanel';
 import { useApprovalDoor } from '../approvals/door';
 import { useShareLinks } from '../data/useShareLinks';
 import { quoted } from '../quoted';
-import { useNow } from '../time';
+import { useClock } from '../time';
 import { APP_ITEMS } from '@liveworkspace/sites';
 import { Button, CountBadge } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
@@ -64,7 +73,6 @@ export type {
   ShareNotify,
   ShareTelemetry,
 } from './share/types';
-export { LEVEL_PASS, LIFETIMES } from './share/parts';
 
 // How long a just-issued pass wears its ring.
 const PASS_HIGHLIGHT_MS = 1400;
@@ -199,12 +207,16 @@ export function ShareDialog({
   const notifyError = useCallback((text: string) => notify(text, 'error'), [notify]);
   const share = useShareLinks(client, item.id, notifyError, quoted(item.title || 'Untitled'));
   const passwordSetChanged = useRef(onPasswordSetChange);
-  passwordSetChanged.current = onPasswordSetChange;
+  useInsertionEffect(() => {
+    passwordSetChanged.current = onPasswordSetChange;
+  });
   useEffect(() => {
     passwordSetChanged.current?.(share.passwordSet);
   }, [share.passwordSet]);
   const signInChanged = useRef(onSignInChange);
-  signInChanged.current = onSignInChange;
+  useInsertionEffect(() => {
+    signInChanged.current = onSignInChange;
+  });
   const signInOn = share.signIn.requireAccount;
   useEffect(() => {
     signInChanged.current?.(signInOn);
@@ -235,8 +247,7 @@ export function ShareDialog({
   const later = (fn: () => void, ms: number) => timers.current.push(setTimeout(fn, ms));
 
   // The shared clock ticks the countdowns, and moves a pass that lapses with the dialog open to Expired.
-  const ticked = useNow();
-  const now = ticked || Date.now();
+  const now = useClock();
   const { active, expired } = useMemo(() => {
     const newestFirst = [...share.links].sort((a, b) => b.createdAt - a.createdAt);
     return {
@@ -411,6 +422,7 @@ export function ShareDialog({
                       key={link.code}
                       link={link}
                       legacy={legacy(link)}
+                      community={link.public}
                       url={url}
                       now={now}
                       copied={copiedCode === link.code}
@@ -442,7 +454,8 @@ export function ShareDialog({
                         })
                       }
                       onRescope={
-                        multiTab
+                        // A Community post's link opens what the post shows; the post picks that, not the pass.
+                        multiTab && !link.public
                           ? (tabId) =>
                               void share.update(link.code, { tabId }).then((ok) => {
                                 if (ok) onTelemetry?.('Shared', 'Rescoped');
@@ -472,6 +485,7 @@ export function ShareDialog({
                     key={link.code}
                     link={link}
                     legacy={legacy(link)}
+                    community={link.public}
                     url={shareUrl(link, item)}
                     busy={share.busy}
                     onExtend={() =>
@@ -553,7 +567,9 @@ function useLoadedTabs(
 ) {
   const [loaded, setLoaded] = useState<ShareTab[]>(NO_TABS);
   const loader = useRef(load);
-  loader.current = load;
+  useInsertionEffect(() => {
+    loader.current = load;
+  });
   const wantsLoad = !given && Boolean(load);
   useEffect(() => {
     if (!wantsLoad) return;

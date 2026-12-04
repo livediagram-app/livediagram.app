@@ -5,6 +5,7 @@
 // value and a filled slider, a short choice as picture tiles, an on and off option as a switch with its line, and a
 // long choice (the blend modes, the fonts) as a row that opens its popover. Each tells the footer what it is when
 // pointed at.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useState, type ReactNode } from 'react';
 import { SwitchRow as SharedSwitchRow } from '@livedesign/ui';
 import { CHOICE_BLURBS, OPTION_GUIDES } from '@/lib/photo-editor/option-guides';
@@ -14,8 +15,7 @@ import { choicePicture } from './option-pictures';
 /** What the footer shows for a pointed-at control. */
 export type Pointed = { name: string; text: string; shortcut?: string | undefined } | null;
 
-export const guideLine = (guide: string, label: string): string =>
-  OPTION_GUIDES[guide]?.blurb ?? label;
+const guideLine = (guide: string, label: string): string => OPTION_GUIDES[guide]?.blurb ?? label;
 
 export function FlyoutSection({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -107,6 +107,7 @@ export function SliderRow({
             onBlur={(e) => commit(e.target.value)}
             onKeyDown={(e) => {
               e.stopPropagation();
+              if (isComposingKey(e)) return;
               if (e.key === 'Enter') commit((e.target as HTMLInputElement).value);
               if (e.key === 'Escape') setTyping(null);
             }}

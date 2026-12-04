@@ -8,14 +8,21 @@
 import type { Tab } from '@livediagram/document';
 import { linkC4Levels } from '@livediagram/templates';
 
+// Whether a template picked for the tab `tabId` lands on it: the tab is there and still empty. Read by the pick before
+// it commits, and by the commit again on the tabs it applies to.
+export function tabTakesTemplate(tabs: readonly Tab[], tabId: string): boolean {
+  const target = tabs.find((t) => t.id === tabId);
+  return !!target && target.elements.length === 0;
+}
+
 // `tabs` with the template landed on the tab `tabId`.
 export function landTemplateOnTab(
   tabs: readonly Tab[],
   tabId: string,
   build: (target: Tab) => Tab,
 ): Tab[] {
-  const target = tabs.find((t) => t.id === tabId);
-  if (!target || target.elements.length > 0) return [...tabs];
+  if (!tabTakesTemplate(tabs, tabId)) return [...tabs];
+  const target = tabs.find((t) => t.id === tabId)!;
   const landed = build(target);
   return linkC4Levels(
     tabs.map((t) => (t.id === tabId ? landed : t)),

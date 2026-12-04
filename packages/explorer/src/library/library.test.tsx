@@ -150,7 +150,7 @@ describe('the Image Gallery', () => {
     });
     page({ kind: 'gallery' }, { gallery: host });
     expect(await screen.findByText('No images yet')).toBeTruthy();
-    const input = screen.getByLabelText('Upload an image') as HTMLInputElement;
+    const input = screen.getByLabelText<HTMLInputElement>('Upload an image');
     const file = new File(['x'], 'a.png', { type: 'image/png' });
     fireEvent.change(input, { target: { files: [file] } });
     await waitFor(() => expect(host.list).toHaveBeenCalledTimes(2));
@@ -198,7 +198,11 @@ describe('the Image Gallery', () => {
     fireEvent.click(await screen.findByRole('button', { name: /^Unused/ }));
     expect(screen.getByText('No unused images')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Show All Images' }));
-    expect(screen.getByRole('button', { name: /^All/ }).getAttribute('aria-pressed')).toBe('true');
+    expect(
+      within(screen.getByRole('group', { name: 'Show' }))
+        .getByRole('button', { name: /^All/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
     expect(screen.getByText('photo-1.png')).toBeTruthy();
   });
 
@@ -380,13 +384,12 @@ describe('the Image Gallery', () => {
     expect(await screen.findByText('Images are not enabled here.')).toBeTruthy();
   });
 
-  it('has a Library row only where the host has a gallery', async () => {
-    const onNavigate = page({ kind: 'all' }, { gallery: galleryHost([]) });
-    fireEvent.click(await screen.findByRole('button', { name: 'Expand Library' }));
-    const row = screen.getByRole('treeitem', { name: 'Image Gallery' });
-    fireEvent.click(row.querySelector('[data-tree-activate]')!);
-    expect(onNavigate).toHaveBeenCalledWith({ kind: 'gallery' }, '/explorer/images');
-    expect(screen.queryByRole('treeitem', { name: 'Shape Libraries' })).toBeNull();
+  it('offers Images in My Work’s Assets only where the host has a gallery', async () => {
+    const onNavigate = page({ kind: 'gallery' }, { gallery: galleryHost([]) });
+    expect(await screen.findByRole('tab', { name: 'Assets', selected: true })).toBeTruthy();
+    expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual(['Images']);
+    fireEvent.click(screen.getByRole('tab', { name: /Files/ }));
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'all' }, '/explorer/all');
   });
 });
 

@@ -9,7 +9,7 @@ import { sanitizeFilename } from '@liveworkspace/model-core/file-name';
 const QR_ECC = 'M';
 export const QR_BORDER = 4;
 // The PNG's smallest side: each module a whole number of pixels, so its edges stay sharp.
-export const QR_PNG_MIN_PX = 1024;
+const QR_PNG_MIN_PX = 1024;
 
 export type QrModules = { size: number; dark: readonly (readonly boolean[])[] };
 

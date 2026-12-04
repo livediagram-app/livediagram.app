@@ -60,7 +60,7 @@ import {
 } from './plan-content';
 import { tabFolderColourOf } from '@liveworkspace/api-schema/tab-folder-colour';
 
-export const PROJECT_FILE_FORMAT = APP_FILE_FORMATS.liveplanner;
+const PROJECT_FILE_FORMAT = APP_FILE_FORMATS.liveplanner;
 
 // ---------- Export ------------------------------------------------------------------------------------------------
 

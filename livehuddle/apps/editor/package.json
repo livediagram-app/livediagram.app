@@ -26,7 +26,6 @@
     "@livehuddle/api-schema": "workspace:*",
     "@livehuddle/avatar": "workspace:*",
     "@livehuddle/document": "workspace:*",
-    "@livehuddle/document-views": "workspace:*",
     "@livehuddle/help-registry": "workspace:*",
     "@livehuddle/telemetry-client": "workspace:*",
     "@livehuddle/template-previews": "workspace:*",
@@ -59,7 +58,8 @@
     "@liveworkspace/workbench": "workspace:*",
     "next": "^16.4.6",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@livehuddle/tailwind-config": "workspace:*",
@@ -75,6 +75,7 @@
     "@types/node": "^26.6.10",
     "@types/react": "^19.3.2",
     "@types/react-dom": "^19.3.0",
+    "@types/three": "0.187.0",
     "@vitest/coverage-v8": "^5.1.2",
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^31.0.1",

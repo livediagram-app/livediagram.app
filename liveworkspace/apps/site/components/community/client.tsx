@@ -8,7 +8,7 @@ import type { CommunitySiteTelemetry } from '@/lib/community/telemetry';
 import { createCommunityApi, type CommunityApi } from './lib/api';
 import type { CommunitySiteLinks } from './lib/links';
 
-export type { CommunitySelection, CommunitySiteTelemetry } from '@/lib/community/telemetry';
+export type { CommunitySiteTelemetry } from '@/lib/community/telemetry';
 
 // What the Community page's components read (liveworkspace/docs/specs/007-community/community.md "One page for every
 // app"). The page is liveworkspace.app's, and the same wherever it is served; what differs is where: the app whose
@@ -50,7 +50,7 @@ export interface CommunitySite {
 }
 
 /** What the components read: the binding, and its Community api client. */
-export type CommunitySiteValue = CommunitySite & { api: CommunityApi };
+type CommunitySiteValue = CommunitySite & { api: CommunityApi };
 
 const CommunitySiteContext = createContext<CommunitySiteValue | null>(null);
 

@@ -1,4 +1,4 @@
-// The app's chat key (liveworkspace/docs/specs/023-chat-apps/chat-apps.md "Signed state", "Tokens are secrets"):
+// The app's chat key (liveworkspace/docs/specs/024-chat-apps/chat-apps.md "Signed state", "Tokens are secrets"):
 // one Worker secret, 32 bytes of base64, from which two keys are derived (HKDF-SHA-256), one that seals bot tokens
 // at rest (AES-GCM, @liveworkspace/api-kit/sealed) and one that signs an install's state and an account link's code
 // (HMAC-SHA-256), so neither use can stand in for the other. A signed payload is `<base64url json>.<base64url mac>`,

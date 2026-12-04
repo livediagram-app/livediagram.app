@@ -23,6 +23,7 @@ import { ENTITY_MAX_FIELDS, ENTITY_MAX_TEXT, type EntityField } from './data-sha
 import { entityHeight } from '@liveworkspace/model-core/entity-geometry';
 import { ENTITY_KEY_LABELS } from '@liveworkspace/element-model/entity-fields';
 import { C4_NODE, c4NodeElement, type C4NodeSpec } from './c4-look';
+import { CAPTION_NODE, captionedSize, type CaptionSpec } from './graph-caption-node';
 // `Element` is defined on the barrel (index.ts); a type-only import back into
 // it is erased at runtime, so the cycle is harmless — the package's sanctioned
 // pattern (auto-layout.ts does the same).
@@ -50,6 +51,9 @@ export type GraphNode = {
   // A person's role: the node draws as the org-chart template's person card, the label (the name) in bold over it,
   // with a person glyph unless the node names its own icon.
   role?: string;
+  // A block of exactly this size and no label: a nested group standing in its parent's layout
+  // (auto-layout-cluster-nesting.ts), replaced by the group once placed. Never given by a caller.
+  box?: { width: number; height: number };
 };
 
 export type GraphEdge = {
@@ -85,10 +89,14 @@ export type GraphCluster = {
   id: string;
   // The frame's header label. Omitted = the id.
   label?: string;
-  // Member node ids. Unknown ids are ignored; a node listed in two
-  // clusters belongs to the first.
+  // Member node ids, and the ids of clusters nested in this one (up to GROUP_NEST_MAX deep). Unknown ids are
+  // ignored; a node listed in two clusters belongs to the first.
   members: string[];
 };
+
+/** The deepest clusters nest (a group in a group in a group): graph input refuses more, a Mermaid import folds the
+ *  rest into the third (auto-layout-cluster-nesting.ts lays them out). */
+export const GROUP_NEST_MAX = 3;
 
 export type DiagramGraph = {
   nodes: GraphNode[];
@@ -163,11 +171,18 @@ const LOOK_FLOOR: Readonly<Partial<Record<string, { width: number; height: numbe
 };
 // The widest a box grows before its label wraps, per text size: about eighteen characters a line.
 const LOOK_MAX_W: Readonly<Record<GraphLook['textSize'], number>> = { sm: 240, md: 300 };
+// Past this many lines at that width a box widens, by this much, so a long label reads as a paragraph, not a column.
+const LONG_LABEL_LINES = 3;
+const LONG_LABEL_WIDEN = 1.6;
+// A label longer than this keeps its own size in the template look rather than setting its siblings' (sizedAlike):
+// one sentence-long label would otherwise make every step of its kind as big as it.
+const ALIKE_LABEL_MAX = 60;
 // Average glyph width and line height as fractions of the font size (Inter at its label weight); CHAR_PX below is
 // this at 14px.
 const GLYPH_EM = 0.53;
 const LINE_EM = 1.35;
-const LOOK_FONT_PX: Readonly<Record<GraphLook['textSize'], number>> = { sm: 14, md: 22 };
+export const LOOK_LINE_EM = LINE_EM;
+export const LOOK_FONT_PX: Readonly<Record<GraphLook['textSize'], number>> = { sm: 14, md: 22 };
 
 export function labelBoxSize(
   label: string | undefined,
@@ -206,8 +221,10 @@ function lookBoxSize(
   const text = (label ?? '').trim();
   if (!text) return { ...floor };
   const px = look.fontPx ?? LOOK_FONT_PX[look.textSize];
-  // The wrap width grows with a larger font, so a line holds as many words.
-  const maxW = LOOK_MAX_W[look.textSize] * Math.max(1, px / LOOK_FONT_PX[look.textSize]);
+  // The wrap width grows with a larger font, so a line holds as many words; a label long enough to run past
+  // LONG_LABEL_LINES lines at it is given a wider box (LONG_LABEL_WIDEN) rather than a tower of short lines, every
+  // word kept (labels are no longer cut to a heading).
+  const wrapAt = LOOK_MAX_W[look.textSize] * Math.max(1, px / LOOK_FONT_PX[look.textSize]);
   // An inline icon beside the label takes its glyph and gap (inlineIconMetrics: about 1.6 × the font, a third
   // of that again between).
   const iconRoom = hasIcon ? Math.round(px * 1.6 * 1.32) : 0;
@@ -217,11 +234,14 @@ function lookBoxSize(
   const lineW = text.split('\n').map((l) => glyphUnits(l) * px * GLYPH_EM * roomy);
   const textW = Math.max(...lineW) + iconRoom;
   const pad = 48;
+  const linesAt = (w: number) =>
+    lineW.reduce(
+      (n, lw, i) => n + Math.max(1, Math.ceil((lw + (i === 0 ? iconRoom : 0)) / (w - pad))),
+      0,
+    );
+  const maxW = linesAt(wrapAt * roomy) > LONG_LABEL_LINES ? wrapAt * LONG_LABEL_WIDEN : wrapAt;
   const width = Math.round(Math.min(maxW * roomy, Math.max(floor.width, textW + pad)));
-  const lines = lineW.reduce(
-    (n, w, i) => n + Math.max(1, Math.ceil((w + (i === 0 ? iconRoom : 0)) / (width - pad))),
-    0,
-  );
+  const lines = linesAt(width);
   const textH = lines * px * LINE_EM + 28;
   // A box joining siblings keeps their height while it holds the one line with room above and below.
   const siblingHolds = !!given && lines === 1 && given.height >= px * LINE_EM + 16;
@@ -293,10 +313,26 @@ export function graphToElements(
     // waiting for text. Solid in the theme's accent via the preset binding,
     // which a theme walk resolves (docs/specs/020-import-export/mermaid.md).
     if (n.fields) return entityNode(n, n.fields);
+    if (n.box)
+      return { id: n.id, type: 'shape' as const, shape: 'frame' as const, x: 0, y: 0, ...n.box };
     // A C4 element (the c4 style, graph-c4.ts): its card or database at its own size.
     const c4 = (n as { [C4_NODE]?: C4NodeSpec })[C4_NODE];
     if (c4)
       return { ...c4NodeElement(n.id, n.label ?? '', c4), ...(n.note ? { note: n.note } : {}) };
+    // A circle named under itself (graph-captions.ts): placed as the circle and its name together.
+    const caption = (n as { [CAPTION_NODE]?: CaptionSpec })[CAPTION_NODE];
+    if (caption)
+      return {
+        id: n.id,
+        type: 'shape' as const,
+        shape,
+        x: 0,
+        y: 0,
+        ...captionedSize(caption),
+        label: n.label ?? '',
+        [CAPTION_NODE]: caption,
+        ...(n.note ? { note: n.note } : {}),
+      } as Element;
     // A final state is its bullseye, a little larger than the start's dot so the ring reads.
     if ((shape === 'circle' || shape === 'final-state') && !(n.label ?? '').trim()) {
       const size = shape === 'final-state' ? FINAL_STATE_SIZE : DOT_SIZE;
@@ -342,6 +378,9 @@ export function graphToElements(
       // against. The default 'scale' fills each box, so a short heading came
       // out huge beside a long one set small.
       textSize: look?.textSize ?? ('sm' as const),
+      // An actor's name sits under its figure, as the palette's does (shape-factory.ts): centred, "Users" was written
+      // across the stick figure's arms.
+      ...(shape === 'actor' ? { textAlignY: 'bottom' as const } : {}),
       ...(role
         ? {
             ...personCardText(n.label ?? '', role),
@@ -370,6 +409,7 @@ function sizedAlike(nodes: Element[]): Element[] {
   const size = new Map<string, { width: number; height: number }>();
   for (const el of nodes) {
     if (el.type !== 'shape' || !LOOK_FLOOR[el.shape] || !el.label) continue;
+    if (el.label.length > ALIKE_LABEL_MAX) continue;
     const was = size.get(el.shape) ?? { width: 0, height: 0 };
     size.set(el.shape, {
       width: Math.max(was.width, el.width),
@@ -378,6 +418,13 @@ function sizedAlike(nodes: Element[]): Element[] {
   }
   return nodes.map((el) => {
     const alike = el.type === 'shape' && el.label ? size.get(el.shape) : undefined;
-    return alike ? { ...el, ...alike } : el;
+    // A long label's box keeps its own size, at least its siblings'.
+    return alike && el.type === 'shape'
+      ? {
+          ...el,
+          width: Math.max(el.width, alike.width),
+          height: Math.max(el.height, alike.height),
+        }
+      : el;
   });
 }

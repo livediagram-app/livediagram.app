@@ -129,10 +129,12 @@ export async function handleDocumentRoomRoutes(ctx: RouteContext): Promise<Respo
     const role: AccessLevel = roomTicketLevel(opened);
     const linkCode = linkCodeOf(claims.sub);
     const person = linkCode ? null : claims.sub;
-    // The share code a session came in by, so revoking it closes exactly its sockets: a link visitor's grant
-    // names it; a person who opened a link says so on `?s=` (it only ever closes, so it needs no proof).
-    const shareCode = linkCode ?? (url.searchParams.get('s')?.slice(0, 64) || null);
-    if (linkCode && (await isCommunityCode(env, id, linkCode))) return forbidden('community_link');
+    // The share code a session came in by, from the grant the index signed (its `link` claim, set for a person who
+    // opened a link as for a link visitor), never from the upgrade URL, which is the client's to change and which the
+    // editor never filled: revoking or rescoping the link closes exactly its sockets.
+    const shareCode = claims.link?.slice(0, 64) || linkCode;
+    // The grant's own `link` claim names the post's code for a signed-in person who opened it too.
+    if (await isCommunityCode(env, id, shareCode)) return forbidden('community_link');
     // The person's presence name, their profile's (docs/specs/014-identity/auth-and-guest-access.md "Presence names"),
     // asked for now and read below: the room never takes the name a hello claims. Remembered per isolate for a minute.
     const profile = person ? getParticipant(env, person) : Promise.resolve(null);

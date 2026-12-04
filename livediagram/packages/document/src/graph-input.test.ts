@@ -8,8 +8,9 @@ import {
   resolveGraphInput,
 } from './graph-input';
 
-// docs/specs/015-api/mcp-server.md §4.7: labels are headings (capped, overflow into the note), the
-// layout is chosen, arrows are routed, Mermaid takes the same path.
+// docs/specs/015-api/mcp-server.md §4.7: labels are kept whole up to GRAPH_LABEL_MAX (past it shortened, the whole
+// text in the note), the layout is chosen, arrows are routed, Mermaid takes the same path. The shortening itself is
+// tested at a small cap, where its cases are short enough to read.
 
 const byId = (els: ReturnType<typeof layoutGraph>, id: string) =>
   els.find((e) => e.id === id) as Record<string, unknown> & { x: number; y: number; width: number };
@@ -27,19 +28,19 @@ describe('label cap', () => {
   it('counts an emoji as one character and never cuts one in half', () => {
     const rockets = '🚀'.repeat(25);
     expect(capLabel(rockets)).toEqual({ label: rockets, cut: false });
-    const { label } = capLabel('🚀'.repeat(60));
+    const { label } = capLabel('🚀'.repeat(60), 40);
     expect(label).toBe(`${'🚀'.repeat(39)}…`);
     expect(label).not.toMatch(/[\uD800-\uDBFF](?![\uDC00-\uDFFF])/);
   });
 
   it('keeps the noun phrase before a clause as the heading', () => {
-    expect(capLabel('Orders service which creates and tracks customer orders').label).toBe(
+    expect(capLabel('Orders service which creates and tracks customer orders', 40).label).toBe(
       'Orders service',
     );
-    expect(capLabel('Message queue for asynchronous events between services').label).toBe(
+    expect(capLabel('Message queue for asynchronous events between services', 40).label).toBe(
       'Message queue',
     );
-    expect(capLabel('PostgreSQL primary database holding orders and customers').label).toBe(
+    expect(capLabel('PostgreSQL primary database holding orders and customers', 40).label).toBe(
       'PostgreSQL primary database',
     );
   });
@@ -47,15 +48,32 @@ describe('label cap', () => {
   it('cuts a long one with no clause at a word boundary with an ellipsis', () => {
     const { label, cut } = capLabel(
       'Payment card validation and settlement reconciliation pipeline stage',
+      40,
     );
     expect(cut).toBe(true);
-    expect(label.length).toBeLessThanOrEqual(GRAPH_LABEL_MAX);
+    expect(label.length).toBeLessThanOrEqual(40);
     expect(label.endsWith('…')).toBe(true);
     expect(label).not.toMatch(/\s…$/);
   });
 
-  it('moves the full text of a long label into the note, ahead of any given note', () => {
+  it('keeps a label up to the cap whole, never cut to a heading', () => {
     const long = 'The payment service validates the card with the provider and records the attempt';
+    expect(long.length).toBeGreaterThan(40);
+    expect(capLabel(long)).toEqual({ label: long, cut: false });
+    const g = conciseGraph({
+      nodes: [{ id: 'p', label: long }],
+      edges: [{ from: 'p', to: 'p', label: long }],
+    });
+    expect(g.nodes[0]).toEqual({ id: 'p', label: long });
+    expect(g.edges[0]!.label).toBe(long);
+  });
+
+  it('moves the full text of a label over the cap into the note, ahead of any given note', () => {
+    const long =
+      'The payment service validates the card with the provider and records the attempt. '
+        .repeat(3)
+        .trim();
+    expect(long.length).toBeGreaterThan(GRAPH_LABEL_MAX);
     const g = conciseGraph({
       nodes: [{ id: 'p', label: long, note: 'Owned by the payments team.' }],
       edges: [],
@@ -210,8 +228,10 @@ describe('Mermaid', () => {
   });
 
   // docs/specs/015-api/mcp-server.md §4.7 `sequence`: the heading cap is a box's, and a message is a sentence.
-  it('keeps a sequence message label and a participant name whole, past the 40-character cap', () => {
-    const long = 'POST /api/checkout with the basket, the address and the card token';
+  it('keeps a sequence message label and a participant name whole, past the label cap', () => {
+    const long = 'POST /api/checkout with the basket, the address and the card token. '
+      .repeat(4)
+      .trim();
     const who = 'The payments service that charges the card';
     expect(long.length).toBeGreaterThan(GRAPH_LABEL_MAX);
     const els = layoutGraph({
@@ -251,7 +271,7 @@ describe('Mermaid', () => {
 
 describe('review fixes (docs/specs/015-api/mcp-server.md §4.7)', () => {
   it('drops a bracketed aside before anything else', () => {
-    expect(capLabel('Web client (React single page application served from the CDN)')).toEqual({
+    expect(capLabel('Web client (React single page application served from the CDN)', 40)).toEqual({
       label: 'Web client',
       cut: true,
     });
@@ -378,24 +398,9 @@ describe('graphShapeError', () => {
     expect(resolveGraphInput({ graph }).error).toBe(
       'node "a" is in two lanes, "one" and "two": a lanes graph puts each node in one lane',
     );
-    // Any other style draws the node once, so it is not refused there.
-    expect(
-      resolveGraphInput({ graph: { ...graph, style: 'flow' as const } }).error,
-    ).toBeUndefined();
-  });
-  it('refuses a group nested in another, naming both', () => {
-    const r = resolveGraphInput({
-      graph: {
-        nodes,
-        edges: [],
-        groups: [
-          { id: 'vpc', label: 'VPC', members: ['subnet'] },
-          { id: 'subnet', label: 'Subnet', members: ['a'] },
-        ],
-      },
-    });
-    expect(r.error).toBe(
-      'group "vpc" lists group "subnet" as a member: groups do not nest; list nodes, one group each',
+    // Any other style refuses it too, in its own words: a node sits in one group.
+    expect(resolveGraphInput({ graph: { ...graph, style: 'flow' as const } }).error).toBe(
+      'node "a" is in two groups, "one" and "two": a node sits in one group; list it in the innermost',
     );
   });
 

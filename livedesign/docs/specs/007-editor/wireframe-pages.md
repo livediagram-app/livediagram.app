@@ -227,7 +227,7 @@ other kinds.
 
 ## Templates
 
-Start Making Pages ([Template start](start-diagramming.md)) holds the blank wireframes in its **Blank Pages** group
+Start Designing ([Template start](start-diagramming.md)) holds the blank wireframes in its **Blank Pages** group
 and each flow under the category of what it is for ([Template categories](../008-canvas/canvas-and-palette.md#template-categories)):
 
 - **Blank wireframes**, one empty wireframe page in a device, its kind already chosen: **Blank Phone
@@ -495,7 +495,8 @@ exporting. Linking the element again, or clearing its link, mends it.
   of the way left and dims (a back link's slide runs the other way); Dissolve fades the new screen in over the old.
   Under reduced motion (the system's setting or Reduce Motion in Settings) every change is instant.
 - **Keys**: the arrow keys (Left, Right) step through the screens in the tab's order, as Previous and Next do; Tab
-  moves between the hotspots and the bar's controls, and Enter or Space on a hotspot follows it; Escape (or
+  moves between the hotspots and the bar's controls, wrapping at either end rather than leaving the player for the
+  editor hidden behind it, and Enter or Space on a hotspot follows it; Escape (or
   **Close**) returns to the editor, framing the screen last shown. While the player is open the editor's own
   shortcuts are held off.
 - Nothing in Prototype mode edits: it is a player. It draws the screens live, so a collaborator's edit shows as it

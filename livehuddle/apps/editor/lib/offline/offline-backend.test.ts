@@ -43,3 +43,27 @@ describe('offline backend update', () => {
     expect(await store.get('nobody')).toBeUndefined();
   });
 });
+
+// A write answers once it is on disk, not when its request succeeds: a browser refuses a write past its storage
+// quota at commit (Chromium aborts the transaction with QuotaExceededError after the put's success), and Take
+// Offline deletes the server copy on this answer, so a put that only looked stored lost the item everywhere.
+describe('offline backend put', () => {
+  it('fails when the transaction is refused at commit', async () => {
+    const store = offlineBackend();
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (
+      this: IDBObjectStore,
+      ...args: Parameters<typeof put>
+    ) {
+      const req = put.apply(this, args);
+      req.addEventListener('success', () => this.transaction.abort());
+      return req;
+    };
+    try {
+      await expect(store.put(rec({ id: 'too-big' }))).rejects.toBeTruthy();
+    } finally {
+      IDBObjectStore.prototype.put = put;
+    }
+    expect(await store.get('too-big')).toBeUndefined();
+  });
+});

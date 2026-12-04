@@ -11,8 +11,11 @@ import {
   createDocumentTab,
   elementSchemaDoc,
   findDocumentsShape,
+  fontLabel,
   renameDocumentShape,
   SERVER_INSTRUCTIONS,
+  styleGuideDoc,
+  themeLabel,
   updateDocumentShape,
 } from './schema';
 import { resolveTemplate } from '@livediagram/templates';
@@ -33,6 +36,19 @@ describe('tool input shapes', () => {
     const s = z.object(findDocumentsShape);
     expect(s.parse({}).query).toBeUndefined();
     expect(() => s.parse({ limit: 100 })).toThrow();
+  });
+
+  it('create/add_tab: takes a known theme id and refuses an unknown one', () => {
+    const c = z.object(createDocumentShape);
+    expect(c.parse({ name: 'x', tabs: [{ elements: [] }], theme: 'brand' }).theme).toBe('brand');
+    expect(() => c.parse({ name: 'x', tabs: [{ elements: [] }], theme: 'Ocean' })).toThrow(
+      /Unknown theme/,
+    );
+    expect(() => c.parse({ name: 'x', tabs: [{ elements: [], theme: 'nope' }] })).toThrow();
+    expect(() =>
+      z.object(addTabShape).parse({ documentId: 'd', name: 'a', theme: 'nope' }),
+    ).toThrow();
+    expect(createDocumentTab.parse({ theme: 'brand' }).theme).toBe('brand');
   });
 
   it('create: accepts a tabs[] array or a single tab alias', () => {
@@ -196,5 +212,17 @@ describe('SERVER_INSTRUCTIONS template examples', () => {
       .filter((s) => s && s !== '...');
     expect(examples.length).toBeGreaterThan(3);
     for (const kind of examples) expect(resolveTemplate(kind), kind).not.toBeNull();
+  });
+});
+
+describe('the style guide resource', () => {
+  it('names themes and typefaces as people read them', () => {
+    const doc = styleGuideDoc();
+    expect(doc).toContain(themeLabel('brand'));
+    expect(doc.length).toBeGreaterThan(500);
+  });
+  it('falls back to the id for one it does not know', () => {
+    expect(themeLabel('no-such-theme')).toBe('no-such-theme');
+    expect(fontLabel('no-such-font')).toBe('no-such-font');
   });
 });

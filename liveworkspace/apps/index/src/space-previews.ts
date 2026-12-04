@@ -10,7 +10,7 @@ import {
   FOLDER_PREVIEW_ITEMS,
   isApp,
   type App,
-  type SpacePreview,
+  type Item,
 } from '@liveworkspace/index-client';
 import { personalScope, teamScope, type Person } from './auth';
 import type { PersonContext } from './context';
@@ -19,8 +19,13 @@ import type { BuiltQuery } from './folder-previews';
 import { badRequest, json, notFound } from './http';
 import { decorate, ITEM_COLUMNS, type ItemRow } from './rows';
 
+/** A space's newest items (at most FOLDER_PREVIEW_ITEMS) and how many live items it holds in all, counted up to
+ *  FOLDER_PREVIEW_COUNT_CAP: the person's own (`teamId: null`) or a team's. Only pages loaded before Home's dashboard
+ *  read it, so the type lives here now, not in the client. */
+export type SpacePreview = { teamId: string | null; itemCount: number; items: Item[] };
+
 /** The person's spaces in the order the tiles take them: their own, then each team in the token's order. */
-export function spacesOf(person: Person): { scope: string; teamId: string | null }[] {
+function spacesOf(person: Person): { scope: string; teamId: string | null }[] {
   return [
     { scope: personalScope(person.id), teamId: null },
     ...[...new Set(person.teams)].map((id) => ({ scope: teamScope(id), teamId: id })),
@@ -56,11 +61,7 @@ export function spacePreviewQueries(
   };
 }
 
-export async function spacePreviews(
-  env: Env,
-  person: Person,
-  app: App | null,
-): Promise<SpacePreview[]> {
+async function spacePreviews(env: Env, person: Person, app: App | null): Promise<SpacePreview[]> {
   const spaces = spacesOf(person);
   const q = spacePreviewQueries(person, app);
   const db = env.INDEX_DB;

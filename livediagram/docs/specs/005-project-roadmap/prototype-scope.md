@@ -64,7 +64,8 @@ The editor is real:
   edit operations based on read copies; creates, renames, shares and removes documents and tabs; comments, shows its
   presence, and waits on or watches a document's room; pulls a document to a file and pushes it back, exports every
   document, and draws tabs and graph files as SVG or PNG. It counts its commands like the MCP's tools, and the MCP's
-  tools are verbs of the same catalogue. Published on npm as `@livediagram/cli`, by hand outside CI. Once a day at most it tells a person when a newer version is out.
+  tools are verbs of the same catalogue. Ships as one command of the npm package `liveworkspace`, which Deploy Production publishes
+  ([One CLI](../../../../liveworkspace/docs/specs/023-cli/cli.md)). Once a day at most it tells a person when a newer version is out.
 - **Repository links** ([Repository link](../027-repositories/repository-link.md)): `livediagram.toml` binds a
   directory to a folder or documents; `livediagram sync` writes an `INDEX.md` agents find with a search, plus a
   snapshot and a text outline per document at the `files` level, and `sync --watch` keeps them in step live.

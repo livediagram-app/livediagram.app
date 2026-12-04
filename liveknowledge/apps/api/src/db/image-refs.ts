@@ -14,6 +14,11 @@ import {
   createImageRefReaders,
   createImageRefWriters,
 } from '@liveworkspace/api-kit/image-ref-index';
+import {
+  ELEMENT_IMAGE_FINDER,
+  createSnapshotImageReaders,
+} from '@liveworkspace/api-kit/snapshot-image-refs';
+import { createVersionImageReaders } from '@liveworkspace/api-kit/version-image-refs';
 import type { DocumentEnv } from '../types';
 
 const db = (env: DocumentEnv) => env.DOCUMENT_DB;
@@ -22,3 +27,17 @@ export const { imageRefReplaceStatements, imageRefAddStatements } = createImageR
 
 export const { itemImageIds: documentImageIds, itemPlacesImage: documentPlacesImage } =
   createImageRefReaders(db, { table: 'document_tabs', item: 'document_id' });
+
+// The pictures the document's kept versions hold (docs/specs/006-document/version-history.md "Pictures a version
+// holds"): the push scans the versions it has not read yet, then reports these beside the tabs' own.
+export const { scanVersionImages, keptVersionImageIds } = createVersionImageReaders(db, {
+  table: 'document_tabs',
+  item: 'document_id',
+});
+
+// The pictures the document's kept snapshots name (liveworkspace/docs/specs/014-snapshots/snapshots.md "Pictures a
+// snapshot holds"): the push scans the snapshots it has not read yet, then reports these beside the tabs' own.
+export const { scanSnapshotImages, keptSnapshotImageIds } = createSnapshotImageReaders(
+  db,
+  () => ELEMENT_IMAGE_FINDER,
+);

@@ -21,7 +21,7 @@ export const loadEditorSearchPanel = () =>
   import('@/components/panels/EditorSearchPanel').then((m) => m.EditorSearchPanel);
 export const loadLayersPanel = () =>
   import('@/components/panels/LayersPanel').then((m) => m.LayersPanel);
-export const loadQuickStylePanel = () =>
+const loadQuickStylePanel = () =>
   import('@/components/canvas/QuickStylePanel').then((m) => m.QuickStylePanel);
 // The panels the editor mounts with the canvas, drawn as lazy panels (@liveworkspace/ui/lazy-panel) so the warm paint
 // can have their code in before it paints (WARM_PAINT_CODE below): then they draw in the paint's own commit.

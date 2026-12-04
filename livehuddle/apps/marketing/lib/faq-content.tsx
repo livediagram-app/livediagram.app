@@ -21,7 +21,7 @@ import type { FaqCategory } from '@liveworkspace/marketing-site/lib/faq';
 const ICON = 18;
 // Written out rather than read from @livehuddle/templates: this module ships in the FAQ's client bundle, and the
 // catalogue is ~15 KB for one number. faq-content.test.tsx pins it to TEMPLATES.length.
-export const TEMPLATE_COUNT = 34;
+export const TEMPLATE_COUNT = 42;
 // The template categories, pinned to TEMPLATE_CATEGORIES.length by faq-content.test.tsx the same way.
 export const TEMPLATE_CATEGORY_COUNT = 8;
 
@@ -34,7 +34,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'What is livehuddle?',
-        a: 'A free, real-time Space to meet your team in. Open a Space and you walk in as your own little character, find the team in a virtual office, a team pod or an all-hands hall, and gather round the table, with sticky notes on the walls and a Timer or a Stopwatch in the room when the meeting needs one. Share a link and everyone is in the same Space, live, with no account needed.',
+        a: 'A free, real-time Space to meet your team in. Open a Space and you walk in as your own character, in real 3D, find the team in a virtual office, a team pod or an all-hands hall, and gather round the table, with Notice Boards on the walls for the notes and a Timer or a Stopwatch in the room when the meeting needs one. Share a link and everyone is in the same Space, live, with no account needed.',
       },
       {
         q: 'Do I need an account to use livehuddle?',
@@ -133,7 +133,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
   {
     id: 'creating',
     title: 'Creating',
-    blurb: 'Templates, stickies, themes and the palette.',
+    blurb: 'Templates, themes and the palette.',
     icon: lucideGlyph(lucideShapes, ICON),
     items: [
       {
@@ -146,7 +146,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Do I need to switch modes?',
-        a: 'No. Every tab in livehuddle is a Space: the rooms and furniture, sticky notes, text, stickers and the Timer and Stopwatch sit on one palette. Pick Avatar on the toolbar to walk, and any other tool to put something on the walls.',
+        a: 'No. Every tab in livehuddle is a Space: the rooms and furniture, Notice Boards, stickers and the Timer and Stopwatch sit on one palette. Pick Avatar on the toolbar to walk, and any other tool to put something on the walls.',
       },
       {
         q: 'Can I organise a big space?',
@@ -166,7 +166,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Can I walk the room through something?',
-        a: 'Yes. Walk your character up to the thing you are talking about, and everyone sees it get there. A Bring Focus element offers everyone a jump to the thing you mean, and anyone can press Follow beside you to see what you see.',
+        a: 'Yes. Walk your character up to the thing you are talking about, and everyone sees it get there. Anyone can press Follow beside you to see what you see.',
       },
       {
         q: 'Can I undo a mistake?',
@@ -212,15 +212,15 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         q: 'Can we walk around a Space together?',
         a: (
           <>
-            Yes. A Space opens with you standing on it as a little pixel character in your own
-            colour: click or tap to walk, and share a status, speech bubbles and reactions with
-            everyone there. The Virtual Office, Coworking Space, Team Pod and All-Hands Hall
-            templates give you rooms, desks and a coffee machine to meet at. See{' '}
+            Yes. A Space opens in real 3D with you standing in it as a character of your own, your
+            name in your colour: click or tap to walk, and share a status, speech bubbles and
+            reactions with everyone there. The Virtual Office, Coworking Space, Team Pod and
+            All-Hands Hall templates give you rooms, desks and a coffee machine to meet at. See{' '}
             <a href="/help/selection-modes/avatar-mode/">Avatar mode</a>.
           </>
         ),
         aText:
-          'Yes. A Space opens with you standing on it as a little pixel character in your own colour: click or tap to walk, and share a status, speech bubbles and reactions with everyone there. The Virtual Office, Coworking Space, Team Pod and All-Hands Hall templates give you rooms, desks and a coffee machine to meet at. See Avatar mode.',
+          'Yes. A Space opens in real 3D with you standing in it as a character of your own, your name in your colour: click or tap to walk, and share a status, speech bubbles and reactions with everyone there. The Virtual Office, Coworking Space, Team Pod and All-Hands Hall templates give you rooms, desks and a coffee machine to meet at. See Avatar mode.',
       },
       {
         q: 'How do I keep up with what changed?',
@@ -262,7 +262,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Where do a meeting’s notes and actions go?',
-        a: 'Where the work lives. On a call started from your other work, the host’s Wrap Up writes the summary to a page in a liveknowledge knowledgebase, drafted by Write With AI from the notes on the walls if you like, and sends the actions to a liveplanner plan. In any Space, Send to Plan turns the stickies you pick into cards on a liveplanner board.',
+        a: 'Where the work lives. On a call started from your other work, the host’s Wrap Up writes the summary to a page in a liveknowledge knowledgebase, drafted by Write With AI from the notes pinned on the Space’s Notice Boards if you like, the actions with who owns them among them. In any Space, the notes stay on its Notice Boards for the next meeting.',
       },
       {
         q: 'Can I knock before walking in on a meeting?',
@@ -338,7 +338,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'Can I ask AI about a Space?',
-        a: 'Yes, once you sign in. Ask AI, in the Tools, answers a question from the open space’s own words, such as its sticky notes and text, and shows where each answer came from. It runs on built-in AI with a daily allowance, or on your own or your team’s AI key.',
+        a: 'Yes, once you sign in. Ask AI, in the Tools, answers a question from the open space’s own words, such as its rooms’ names and the words on its pieces, and shows where each answer came from. It runs on built-in AI with a daily allowance, or on your own or your team’s AI key.',
       },
       {
         q: 'Is there an API?',

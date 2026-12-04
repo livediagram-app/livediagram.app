@@ -55,7 +55,6 @@ function renderRouted(
   return { ...render(<Host />), onNavigate, onLensSelected };
 }
 
-const field = () => screen.getByRole('combobox', { name: 'Filter plans' });
 const titles = () =>
   [...document.querySelectorAll('[data-item-row] a')].map((a) => a.textContent ?? '');
 const lastList = (index: ReturnType<typeof createFakeIndex>) =>
@@ -64,58 +63,32 @@ const lastList = (index: ReturnType<typeof createFakeIndex>) =>
 describe('the filter lens', () => {
   beforeEach(() => localStorage.setItem('liveworkspace:explorer-view-mode', 'list'));
 
-  it('narrows the list it is on, writing ?q= in place at most every 250 ms', async () => {
+  // The lens has no field of its own (Work Tracker 1574): the Search panel's Filter This List writes `?q=` and the
+  // list reads it, words and tokens alike.
+  it('narrows the list its address names, words searched by the index', async () => {
     const index = createFakeIndex({
       items: [makeItem(1, { title: 'Road map' }), makeItem(2, { title: 'Budget' })],
     });
-    const { onNavigate } = renderRouted(index, { kind: 'all' });
-    await waitFor(() => expect(titles()).toHaveLength(2));
-    fireEvent.focus(field());
-    for (const value of ['r', 'ro', 'roa', 'road']) {
-      fireEvent.change(field(), { target: { value, selectionStart: value.length } });
-    }
-    expect(onNavigate).not.toHaveBeenCalled();
-    await waitFor(() => expect(onNavigate).toHaveBeenCalledTimes(1), { timeout: 1000 });
-    expect(onNavigate).toHaveBeenCalledWith({ kind: 'all', q: 'road' }, '/explorer/all?q=road', {
-      replace: true,
-    });
+    renderRouted(index, { kind: 'all', q: 'road' });
     await waitFor(() => expect(titles()).toEqual(['Road map']));
     expect(lastList(index)).toMatchObject({ view: 'all', team: 'personal', q: 'road' });
+    // The search box is a launcher only: no field of the lens's is drawn.
+    expect(screen.queryByRole('combobox', { name: 'Filter plans' })).toBeNull();
   });
 
-  it('opens Search results from a view with no list of its own', async () => {
-    const index = createFakeIndex({ items: [makeItem(1, { title: 'Road map' })] });
-    const { onNavigate } = renderRouted(index, { kind: 'inbox' });
-    fireEvent.focus(field());
-    fireEvent.change(field(), { target: { value: 'road', selectionStart: 4 } });
-    expect(onNavigate).toHaveBeenCalledWith(
-      { kind: 'search', q: 'road' },
-      '/explorer/search?q=road',
-      undefined,
-    );
-    await waitFor(() => expect(titles()).toEqual(['Road map']));
-    expect(lastList(index)).toMatchObject({ view: 'search', q: 'road' });
-  });
-
-  it('suggests filters as they are typed, and a chosen one becomes a pill the index reads', async () => {
+  it('reads a typed token as its chip, the index narrowing by it', async () => {
     const index = createFakeIndex({
       items: [
         makeItem(1, { title: 'By hand', lastOpenedAt: 2 }),
         makeItem(2, { title: 'By AI', source: 'ai', lastOpenedAt: 1 }),
       ],
     });
-    const { onLensSelected } = renderRouted(index, { kind: 'recent' });
-    await waitFor(() => expect(titles()).toHaveLength(2));
-    fireEvent.focus(field());
-    fireEvent.change(field(), { target: { value: 'made', selectionStart: 4 } });
-    const option = await screen.findByRole('option', { name: 'Made by AI' });
-    fireEvent.click(option);
-    fireEvent.click(await screen.findByRole('option', { name: 'Made by AI, Made by AI' }));
-    expect(document.querySelector('[data-lens-pill="made-by"]')).toBeTruthy();
-    expect(onLensSelected).toHaveBeenCalledWith('MadeBy');
-    fireEvent.blur(field());
-    await waitFor(() => expect(lastList(index)).toMatchObject({ source: ['ai'] }));
+    renderRouted(index, { kind: 'recent', q: 'made-by:ai' });
     await waitFor(() => expect(titles()).toEqual(['By AI']));
+    expect(lastList(index)).toMatchObject({ source: ['ai'] });
+    expect(
+      (await screen.findByRole('button', { name: 'Made by AI' })).getAttribute('aria-pressed'),
+    ).toBe('true');
   });
 
   it('opens a chip’s choices in a landmark of its own, portalled as they are, and axe is clean', async () => {

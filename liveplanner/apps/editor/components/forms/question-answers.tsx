@@ -277,7 +277,7 @@ export function RangeAnswer({
 
 // The swatches a Colour question offers (docs/specs/030-forms/forms.md "Question types"): a spread of hues that read on
 // light and dark alike, each named for a screen reader, then any colour from the one colour picker's custom editor.
-export const COLOUR_SWATCHES: readonly { hex: string; name: string }[] = [
+const COLOUR_SWATCHES: readonly { hex: string; name: string }[] = [
   { hex: '#ef4444', name: 'Red' },
   { hex: '#f97316', name: 'Orange' },
   { hex: '#f59e0b', name: 'Amber' },

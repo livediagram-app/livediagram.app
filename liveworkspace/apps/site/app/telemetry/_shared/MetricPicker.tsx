@@ -2,7 +2,7 @@
 
 import { useCallback, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Glyph, CloseIcon } from '@livediagram/ui';
-import { BackBar, Chip, TextInput } from '@liveworkspace/ui';
+import { BackBar, Chip, TextInput, isComposingKey } from '@liveworkspace/ui';
 import { eventLabel, titleCase } from './event-vocab';
 import { useCategoryColor } from './useCategoryColor';
 import { SearchGlyph } from './glyphs';
@@ -216,6 +216,7 @@ export function MetricPicker({
   }, [metrics, tree, query, path, pick, drill]);
 
   const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (isComposingKey(e)) return;
     if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
       setOpen(true);
       return;

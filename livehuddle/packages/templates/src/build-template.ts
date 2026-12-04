@@ -31,6 +31,14 @@ import { buildClientLounge, buildInterviewSuite } from './template-builders-offi
 import { buildDocumentRoom } from './template-builders-document-room';
 import { buildClassroom, buildHackathonHall } from './template-builders-events-more';
 import { buildArtGallery, buildWellnessStudio } from './template-builders-gallery-wellness';
+import { buildSprintStudio } from './template-builders-sprint-studio';
+import { buildOnboardingCentre } from './template-builders-onboarding';
+import { buildNetworkingMixer } from './template-builders-mixer';
+import { buildCelebrationHall } from './template-builders-celebration';
+import { buildRiversideTown } from './template-builders-riverside-town';
+import { buildMountainLodge } from './template-builders-mountain-lodge';
+import { buildCareerFair } from './template-builders-career-fair';
+import { buildHospital } from './template-builders-hospital';
 import {
   AVATAR_PAD_DEFAULT_SIZE,
   createShape,
@@ -40,21 +48,21 @@ import {
   type Element,
 } from '@livehuddle/document';
 import type { TemplateKind } from './templates';
-import { roomier } from './template-roomy';
+import { roomierFor } from './template-roomy';
 
 // Build the elements for a given template, centred on the supplied canvas
 // point. Each template is intentionally small and editable; users grow them.
 export function buildTemplate(kind: TemplateKind, cx: number, cy: number): Element[] {
   // Opened out to roomier rooms, one rule for every Space (template-roomy.ts). Last, every sign and caption is as
   // wide as its words (docs/specs/008-canvas/canvas-and-palette.md "Text sized to its words").
-  return fitTextWidths(floorsFirst(onWalls(roomier(buildElements(kind, cx, cy), cx, cy))));
+  return fitTextWidths(floorsFirst(onWalls(roomierFor(kind, buildElements(kind, cx, cy), cx, cy))));
 }
 
 /**
  * Every wall piece (a Fireplace, a Screen, a Notice Board, a Room Sign...) against a wall, as placing one puts it
  * (docs/specs/009-elements/wall-pieces.md "Only on a wall"): one already on its wall stays where the builder put it.
  */
-export function onWalls(elements: Element[]): Element[] {
+function onWalls(elements: Element[]): Element[] {
   return elements.map((el) => (el.type === 'shape' ? snapToWallFace(el, elements) : el));
 }
 
@@ -145,6 +153,22 @@ function buildElements(kind: TemplateKind, cx: number, cy: number): Element[] {
       return buildArtGallery(cx, cy);
     case 'wellness-studio':
       return buildWellnessStudio(cx, cy);
+    case 'sprint-studio':
+      return buildSprintStudio(cx, cy);
+    case 'onboarding-centre':
+      return buildOnboardingCentre(cx, cy);
+    case 'networking-mixer':
+      return buildNetworkingMixer(cx, cy);
+    case 'celebration-hall':
+      return buildCelebrationHall(cx, cy);
+    case 'riverside-town':
+      return buildRiversideTown(cx, cy);
+    case 'mountain-lodge':
+      return buildMountainLodge(cx, cy);
+    case 'career-fair':
+      return buildCareerFair(cx, cy);
+    case 'hospital':
+      return buildHospital(cx, cy);
     // The blank holds only its entrance (docs/specs/009-elements/avatar-pad.md "Every Space and blank tab has one"): an
     // Avatar Pad a little below the middle, where people arrive; the user adds the rest from the palette.
     case 'blank-session':

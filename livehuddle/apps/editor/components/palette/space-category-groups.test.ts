@@ -35,24 +35,36 @@ describe('the Space categories’ groups', () => {
   });
 
   it('lays the groups out with a divider between two, none after the last', () => {
-    expect(groupedSpaceTiles('collab-recreation', ids('collab-recreation'), '|')).toEqual([
-      'tools:bar',
-      'tools:bar-stool',
-      'tools:drinks-cabinet',
-      'tools:drinks-fridge',
+    expect(groupedSpaceTiles('collab-home', ids('collab-home'), '|')).toEqual([
+      'tools:lounge-sofa',
+      'tools:bean-bag',
+      'tools:reading-nook',
+      'tools:bed',
+      'tools:fireplace',
+      'tools:floor-lamp',
+      'tools:table-lamp',
+      'tools:fish-tank',
+      'tools:pet-bed',
       '|',
-      'tools:ping-pong-table',
-      'tools:pool-table',
-      'tools:foosball-table',
-      'tools:arcade-machine',
-      'tools:dartboard',
+      'tools:kitchen-counter',
+      'tools:kitchen-sink',
+      'tools:fridge',
+      'tools:microwave',
+      'tools:kettle',
+      '|',
+      'tools:restroom',
+      'tools:toilet-cubicle',
+      'tools:washbasin',
+      'tools:hand-dryer',
       '|',
       'tools:treadmill',
       'tools:weight-bench',
       '|',
-      'tools:jukebox',
-      'tools:fireplace',
-      'tools:pet-bed',
+      'tools:hospital-bed',
+      'tools:bedside-cabinet',
+      'tools:privacy-curtain',
+      'tools:drip-stand',
+      'tools:wheelchair',
     ]);
   });
 
@@ -61,35 +73,34 @@ describe('the Space categories’ groups', () => {
     const own = [...ids('collab-garden').filter((id) => id !== 'tools:pond'), 'tools:sundial'];
     const tiles = groupedSpaceTiles('collab-garden', own, '|')!;
     expect(tiles).not.toContain('tools:pond');
-    expect(tiles.slice(-4)).toEqual(['|', 'tools:car-park', 'tools:bike-rack', 'tools:sundial']);
+    // The last group is the Features.
+    expect(tiles.slice(-6)).toEqual([
+      '|',
+      'tools:fountain',
+      'tools:river',
+      'tools:swimming-pool',
+      'tools:campfire',
+      'tools:sundial',
+    ]);
     expect(tiles).toContain('tools:fountain');
   });
 
   it('drops a group with none of its pieces, so no two dividers meet', () => {
-    const games = new Set([
-      'tools:ping-pong-table',
-      'tools:pool-table',
-      'tools:foosball-table',
-      'tools:arcade-machine',
-      'tools:dartboard',
+    const pods = new Set([
+      'tools:office-pod',
+      'tools:phone-booth',
+      'tools:nap-pod',
+      'tools:cubicle-divider',
     ]);
-    const own = ids('collab-recreation').filter((id) => !games.has(id));
-    expect(groupedSpaceTiles('collab-recreation', own, '|')).toEqual([
-      'tools:bar',
-      'tools:bar-stool',
-      'tools:drinks-cabinet',
-      'tools:drinks-fridge',
-      '|',
-      'tools:treadmill',
-      'tools:weight-bench',
-      '|',
-      'tools:jukebox',
-      'tools:fireplace',
-      'tools:pet-bed',
-    ]);
+    const own = ids('collab-office').filter((id) => !pods.has(id));
+    const tiles = groupedSpaceTiles('collab-office', own, '|')!;
+    expect(tiles.filter((id) => id === '|')).toHaveLength(2);
+    expect(tiles.join(' ')).not.toContain('| |');
+    expect(tiles[tiles.indexOf('tools:long-table') + 1]).toBe('|');
+    expect(tiles[tiles.indexOf('tools:long-table') + 2]).toBe('tools:printer');
   });
 
   it('leaves a category with no groups to its catalogue order', () => {
-    expect(groupedSpaceTiles('collab-seating', ids('collab-seating'), '|')).toBeNull();
+    expect(groupedSpaceTiles('collab-bar', ids('collab-bar'), '|')).toBeNull();
   });
 });

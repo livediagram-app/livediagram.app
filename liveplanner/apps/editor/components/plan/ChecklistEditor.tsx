@@ -4,6 +4,7 @@
 // over its steps, each ticked with a rounded box, its text edited in place and taken off with ×, then Add a step. A
 // long step wraps onto as many lines as it needs (never scrolling inside its row), its lines starting under its first
 // word, a long URL breaking rather than running past the row; the box and the × sit centred against the whole step.
+import { isComposingKey } from '@liveworkspace/ui';
 import { CheckIcon, CloseIcon, PlusIcon } from '@liveplanner/ui';
 import { useRef, useState } from 'react';
 import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
@@ -15,7 +16,7 @@ type Row = { text: string; done: boolean };
 // The most characters a step holds (items.md "Limits").
 const STEP_MAX = 200;
 // The tallest an edited step grows before it scrolls: past what 200 characters wrap to on the narrowest phone.
-export const CHECKLIST_STEP_LINES = 12;
+const CHECKLIST_STEP_LINES = 12;
 // A step's words: wrapped at a comfortable height, a long URL or word broken rather than overflowing.
 const STEP_TEXT = 'text-[13px] leading-[1.45] [overflow-wrap:anywhere]';
 
@@ -127,7 +128,8 @@ export function ChecklistEditor({
             onChange={(e) => setDraft(e.target.value)}
             onKeyDown={(e) => {
               // Escape leaves the new step's field, its text kept, and goes no further (never closing the card).
-              if (e.key === 'Escape' && !e.nativeEvent.isComposing) {
+              if (isComposingKey(e)) return;
+              if (e.key === 'Escape') {
                 e.preventDefault();
                 e.stopPropagation();
                 e.currentTarget.blur();
@@ -178,7 +180,7 @@ function ChecklistStepText({
       }`}
       onChange={(e) => setDraft(e.target.value.replace(/\r?\n/g, ' '))}
       onKeyDown={(e) => {
-        if (e.nativeEvent.isComposing) return;
+        if (isComposingKey(e)) return;
         if (e.key === 'Escape') {
           e.preventDefault();
           e.stopPropagation();

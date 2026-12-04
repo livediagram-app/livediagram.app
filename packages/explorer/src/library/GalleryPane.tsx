@@ -12,6 +12,7 @@ import { Button, Chip, ConfirmDialog, EmptyState, HoverCard } from '@liveworkspa
 import { MadeByAiChip } from '../explorer/badges';
 import { FILE_WORDS } from '../words';
 import { SearchIcon, TrashIcon } from '../ui/icons';
+import { PICTURE_GRID } from '../ui/classes';
 import { ImageIcon, UploadIcon } from '../ui/library-icons';
 import { isAbort } from '../data/errors';
 import { useBlobUrl } from './blobs';
@@ -38,7 +39,7 @@ type Loaded =
   | { status: 'failed' }
   | { status: 'ready'; images: GalleryImage[]; usage: GalleryUsage };
 
-export function formatBytes(n: number): string {
+function formatBytes(n: number): string {
   if (n < 1024) return `${n} B`;
   if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
   return `${(n / (1024 * 1024)).toFixed(1)} MB`;
@@ -86,7 +87,7 @@ export function useGallery(host: GalleryHost | undefined) {
   return { loaded, reload, drop };
 }
 
-export type GalleryState = ReturnType<typeof useGallery>;
+type GalleryState = ReturnType<typeof useGallery>;
 
 /** The Gallery on its own, reading its images itself (the editor panel's compact Gallery). */
 export function GalleryPane({
@@ -133,9 +134,7 @@ export function GalleryContent({
   const { loaded, reload, drop } = gallery;
   const [error, setError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<GalleryImage | null>(null);
-  const grid = compact
-    ? 'grid grid-cols-3 gap-2.5 @[38rem]:grid-cols-5'
-    : 'grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4';
+  const grid = compact ? 'grid grid-cols-3 gap-2.5 @[38rem]:grid-cols-5' : PICTURE_GRID;
   const usageOf = (id: string) => (loaded.status === 'ready' ? (loaded.usage.uses[id] ?? []) : []);
   const uncheckedOf = (id: string) => loaded.status === 'ready' && isUnchecked(loaded.usage, id);
   const heldOf = (id: string) => loaded.status === 'ready' && isLibraryHeld(loaded.usage, id);
@@ -276,7 +275,8 @@ export function GalleryContent({
                 unchecked={uncheckedOf(image.id)}
                 held={heldOf(image.id)}
                 kindMany={kindMany}
-                onDelete={() => setDeleting(image)}
+                // A team's gallery: its admins alone delete (media.md "Team galleries").
+                onDelete={host.canDelete?.() === false ? undefined : () => setDeleting(image)}
               />
             ))}
           </ul>
@@ -327,7 +327,8 @@ function GalleryCard({
   // A Library item holds it: used, though nothing places it.
   held: boolean;
   kindMany: { one: string; many: string };
-  onDelete: () => void;
+  // Absent where the person may not delete it.
+  onDelete?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const name = imageName(image);
@@ -361,14 +362,16 @@ function GalleryCard({
             {image.width} × {image.height} · {formatBytes(image.byteSize)}
           </p>
         </div>
-        <button
-          type="button"
-          onClick={onDelete}
-          aria-label={`Delete ${name}`}
-          className="rounded p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
-        >
-          <TrashIcon />
-        </button>
+        {onDelete ? (
+          <button
+            type="button"
+            onClick={onDelete}
+            aria-label={`Delete ${name}`}
+            className="rounded p-1 text-slate-500 transition hover:bg-slate-100 hover:text-slate-700 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-200"
+          >
+            <TrashIcon />
+          </button>
+        ) : null}
       </div>
       <div className="mt-1 flex flex-wrap items-center gap-1">
         {image.madeByAi ? <MadeByAiChip /> : null}

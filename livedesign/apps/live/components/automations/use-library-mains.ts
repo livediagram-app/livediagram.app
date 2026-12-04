@@ -12,7 +12,7 @@ import { API_BASE, apiFetch, apiHeaders, expectOk } from '@/lib/api/core';
 
 export type LibraryMain = { id: string; name: string; archived: boolean };
 
-export type LibraryMains = {
+type LibraryMains = {
   status: 'loading' | 'ready' | 'error';
   list: readonly LibraryMain[];
   retry: () => void;

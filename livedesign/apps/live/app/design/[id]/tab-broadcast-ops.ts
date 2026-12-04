@@ -6,7 +6,7 @@ import {
   withPeerPageSteps,
   type Tab,
 } from '@livedesign/design';
-import { tabPhotoOps, type RoomOp } from '@livedesign/api-schema';
+import { tabModelOps, tabPhotoOps, type RoomOp } from '@livedesign/api-schema';
 
 // Turn the before/after of an autosaved tab into the realtime ops to
 // broadcast (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 0). The room used to send the whole `Tab` on
@@ -30,6 +30,8 @@ export const META_SKIP: ReadonlySet<string> = new Set([
   'elements',
   // Photos travel as `photo` ops, layer by layer (docs/specs/031-photo/photo-store.md "Live sync").
   'photos',
+  // Models travel as `model` ops, part by part (docs/specs/032-model/model-pages.md "Collaboration").
+  'models',
   'folder',
   'folderColor',
 ]);
@@ -38,8 +40,9 @@ export const META_SKIP: ReadonlySet<string> = new Set([
 // keeps its own through the merge (mergeRemoteTab).
 // With a `before`, the pages' steps ride along, so a receiver keeps a page it added meanwhile (pageSteps).
 function wholeTabOp(tab: Tab, before?: Tab, previous?: Tab): RoomOp {
-  const { photos: _photos, ...rest } = tab;
+  const { photos: _photos, models: _models, ...rest } = tab;
   void _photos;
+  void _models;
   const steps = before ? pageStepsOf(before, tab, previous) : [];
   return { kind: 'tab', tabId: tab.id, tab: rest, ...(steps.length ? { pageSteps: steps } : {}) };
 }
@@ -71,7 +74,12 @@ function tabMetaPatch(before: Tab, after: Tab): Partial<Omit<Tab, 'elements'>> {
 // `previous` is this editor's last save of the tab while it may still be in flight: a page it held that `after`
 // lacks is removed in the page steps too (pageStepsOf).
 export function tabBroadcastOps(before: Tab | undefined, after: Tab, previous?: Tab): RoomOp[] {
-  if (!before) return [wholeTabOp(after), ...tabPhotoOps({ id: after.id }, after)];
+  if (!before)
+    return [
+      wholeTabOp(after),
+      ...tabPhotoOps({ id: after.id }, after),
+      ...tabModelOps({ id: after.id }, after),
+    ];
 
   // An element whose only change rode a delta (a tick, a comment:
   // docs/specs/012-collaboration/collab-race-hardening.md) has already been said; a whole-element update on top
@@ -83,7 +91,11 @@ export function tabBroadcastOps(before: Tab | undefined, after: Tab, previous?: 
     return !prev || !elementChangeIsDeltaOnly(prev, op.element);
   });
   if (elOps.length > EL_OP_BROADCAST_LIMIT) {
-    return [wholeTabOp(after, before, previous), ...tabPhotoOps(before, after)];
+    return [
+      wholeTabOp(after, before, previous),
+      ...tabPhotoOps(before, after),
+      ...tabModelOps(before, after),
+    ];
   }
 
   const ops: RoomOp[] = [];
@@ -108,7 +120,7 @@ export function tabBroadcastOps(before: Tab | undefined, after: Tab, previous?: 
     });
   }
   for (const op of elOps) ops.push({ kind: 'el', tabId: after.id, op });
-  ops.push(...tabPhotoOps(before, after));
+  ops.push(...tabPhotoOps(before, after), ...tabModelOps(before, after));
   return ops;
 }
 
@@ -142,5 +154,7 @@ export function mergeRemoteTab(local: Tab, incoming: Tab, pageSteps?: unknown): 
     folderColor: local.folderColor,
     // Photos are the `photo` ops' alone (wholeTabOp): ours stay through a whole-tab merge.
     ...(local.photos !== undefined ? { photos: local.photos } : {}),
+    // Models are the `model` ops' alone, likewise.
+    ...(local.models !== undefined ? { models: local.models } : {}),
   };
 }

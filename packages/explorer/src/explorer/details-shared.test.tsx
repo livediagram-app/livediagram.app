@@ -7,6 +7,7 @@ import { axeViolations } from '@liveworkspace/vitest-config/axe';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import type { ExplorerView } from '../views';
 import { Explorer } from './Explorer';
+import { hintOf } from '../test/hint';
 
 const folder = (id: string, name: string, over: Partial<Folder> = {}): Folder => ({
   id,
@@ -168,6 +169,19 @@ describe('the Details table', () => {
     expect(await axeViolations()).toEqual([]);
   });
 
+  // Work Tracker 1568: on a wide monitor the data columns widen so their words show whole, and the table stops at
+  // 88rem once the pane passes 100rem, so a row's columns stay near its name.
+  it('widens its data columns from 72rem and stops at 88rem in a very wide pane', async () => {
+    page(createFakeIndex({ items: [makeItem(1)] }), { kind: 'all' });
+    await screen.findByText('Item 1');
+    const table = screen.getByRole('table', { name: 'Folders and plans' });
+    expect(table.className.split(' ')).toContain('@[100rem]:max-w-[88rem]');
+    const header = within(table).getAllByRole('row')[0]!;
+    expect(header.className).toContain(
+      '@6xl:grid-cols-[minmax(0,1fr)_8.5rem_7rem_8rem_7rem_8.5rem_8rem_2rem]',
+    );
+  });
+
   it('opens a row’s menu in a landmark of its own, so axe stays clean with it open', async () => {
     const index = createFakeIndex({ items: [makeItem(1)], folders: [folder('f1', 'Specs')] });
     page(index, { kind: 'all' });
@@ -202,7 +216,7 @@ describe('the Details table', () => {
     // Every cell in words: the count beside its bubble, the type in its app's colour, what the person may do.
     expect(within(row1).getByText('140')).toBeTruthy();
     expect(within(row1).getByText('140 comments')).toBeTruthy();
-    expect(within(row1).getByText('12 objects').getAttribute('title')).toBe('12 objects (3.4 KB)');
+    expect(await hintOf(within(row1).getByText('12 objects'))).toBe('12 objects (3.4 KB)');
     expect(within(row1).getByText('Plan')).toBeTruthy();
     expect(row1.textContent).toMatch(/Can (edit|comment|view)/);
     // The headers are words, never one letter.
@@ -241,9 +255,13 @@ describe('the Details table', () => {
       await screen.findByText('Item 1');
       const row = document.querySelector('[data-item-row="item-1"]') as HTMLElement;
       fireEvent.pointerEnter(row, { pointerType: 'mouse' });
-      act(() => vi.advanceTimersByTime(500));
+      act(() => {
+        vi.advanceTimersByTime(500);
+      });
       expect(document.querySelector('[data-hover-preview]')).toBeNull();
-      act(() => vi.advanceTimersByTime(150));
+      act(() => {
+        vi.advanceTimersByTime(150);
+      });
       expect(document.querySelector('[data-hover-preview]')?.textContent).toBe('card:item-1');
       fireEvent.pointerLeave(row);
       expect(document.querySelector('[data-hover-preview]')).toBeNull();

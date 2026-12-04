@@ -92,3 +92,24 @@ describe('the Explorer’s Pro badges on every app’s address', () => {
     },
   );
 });
+
+describe('My Work’s title (Work Tracker 1552)', () => {
+  // The page's own heading, not the sidebar's row: the Pro badge stands right after it.
+  const titleBadge = () => {
+    const heading = screen.getByRole('heading', { level: 1, name: 'My Work' });
+    return heading.parentElement!.querySelector('[data-pro-badge]');
+  };
+
+  it('wears the Pro badge while the person has Pro', async () => {
+    hostedBy('livediagram');
+    await waitFor(() => expect(titleBadge()).toBeTruthy());
+    expect(titleBadge()?.getAttribute('aria-label')).toBe('Pro');
+  });
+
+  it('wears none with Pro off', async () => {
+    setProForTests(false);
+    hostedBy('livediagram');
+    expect(await screen.findByRole('heading', { level: 1, name: 'My Work' })).toBeTruthy();
+    expect(titleBadge()).toBeNull();
+  });
+});

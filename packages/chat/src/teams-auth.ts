@@ -1,4 +1,4 @@
-// Teams' request check (liveworkspace/docs/specs/023-chat-apps/chat-apps.md "Teams' request check"): the Bot
+// Teams' request check (liveworkspace/docs/specs/024-chat-apps/chat-apps.md "Teams' request check"): the Bot
 // Framework's bearer token, an RS256 JWT checked against the Bot Framework's published keys, with its issuer, its
 // audience (the app's id), its `serviceurl` claim (the activity's own) and its times within five minutes. Nothing in
 // an activity is believed until it passes. The keys are kept a day and fetched again for a key id they lack, at most

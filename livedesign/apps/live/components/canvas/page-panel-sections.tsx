@@ -33,6 +33,7 @@ const SIZE_TILE: Record<PageSizeId, { label: string; hint: string }> = {
   logo: { label: 'Logo', hint: 'Logo artboard (1024 x 1024)' },
   device: { label: 'Device', hint: 'A wireframe page is its device' },
   photo: { label: 'Photo', hint: "The picture's own size" },
+  model: { label: '3D Model', hint: 'A model page is its 3D view' },
   fit: { label: 'Fit', hint: 'Sized around the board it was made for' },
 };
 

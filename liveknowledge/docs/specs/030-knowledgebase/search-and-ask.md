@@ -26,6 +26,10 @@ Owner, 2026-11-20: the sidebar's search is the **universal search**, with this k
 - The index lives in the knowledgebase's Durable Object: an FTS5 table over each page's title and its writing split into
   **passages** (a heading and the blocks under it, at most 1,200 characters). The room rewrites a page's rows when
   its writing is saved, in the same transaction as the link table.
+- **Scripts without spaces** (Chinese, Japanese, Korean, Thai, Lao, Khmer, Burmese): the index reads a run of
+  them as one word, so a word typed in one of these scripts is looked for inside each title and passage instead, every
+  word needed as before. Those results keep the order (titles, then verified pages) but have no ranking beyond it, and
+  the words are marked wherever they appear. Ask and the conflict check still look in the index alone.
 - Search needs no model and no key. It works for every role, signed in or through a share link, and Offline knowledgebases
   search in the browser over the same passages.
 - **Bounds:** a query is at most 200 characters, returns at most 20 passages, and is rate-limited per caller. Indexing
@@ -39,6 +43,10 @@ Owner, 2026-11-20: the sidebar's search is the **universal search**, with this k
   label the knowledgebase does not have is `400 unknown_label`, naming the labels it has. An agent's search with a
   label that finds nothing is not recorded as a question nobody could answer: the rest of the knowledgebase was not
   searched.
+
+- **From Explorer Home.** The **Ask Knowledge** widget reads `GET /api/documents/<id>/search` and `…/pages` from any
+  app's Explorer, as the person, by the token the Inbox's cross-app verbs use (the workspace token traded for
+  liveknowledge's). Nothing about the routes changes: they still check the person may read the knowledgebase.
 
 ## Ask
 
@@ -472,6 +480,9 @@ share link's visitor, a page's link and a Community post's reader get pages alon
 - The view is in the address (`?view=ask`, `?view=insights`, `?view=connect`; none is Pages; `?view=ai`, its name before, still opens Insights), not the hash, which is the
   open page's. A reload keeps it, each change is a history entry, so Back returns to the view before, and each tab
   is a link.
+- **A question from elsewhere.** `?view=ask&ask=<question>` opens Ask and asks the question once as a new one, then
+  drops `ask` from the address (a reload asks nothing again). Explorer Home's **Ask Knowledge** widget opens it
+  ([One Explorer "Widgets you add"](../../../../liveworkspace/docs/specs/004-index/one-explorer.md#widgets-you-add)).
 - Ask, Insights and Connect cover the canvas and the page tree, down to the footer; their header is the top row
   every view shares, with Share and the account button at its right end, as tall on a desktop as the page tree's
   head ([The page surface](page-surface.md) "The footer"). The editor under them takes no key, press or focus.

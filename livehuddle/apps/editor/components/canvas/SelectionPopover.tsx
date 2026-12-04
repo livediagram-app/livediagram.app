@@ -1,16 +1,16 @@
-import { useRef, type ReactNode } from 'react';
-import { SendToPlanMenuIcon } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useEdgeAwarePlacement } from '@liveworkspace/workbench/hooks/canvas/useEdgeAwarePlacement';
 import { FloatingTitle } from '@liveworkspace/workbench/components/chrome/FloatingTitle';
-import { DuplicateIcon, FormatPainterIcon, TrashIcon, HoverCard } from '@livehuddle/ui';
+import { DuplicateIcon, TrashIcon, HoverCard } from '@livehuddle/ui';
+import { EllipsisIcon } from '@liveworkspace/workbench/components/canvas/selection-popover-icons';
+import { ImageGlyph } from '@liveworkspace/workbench/components/palette/context-menu-icons';
 import {
-  BringToFrontIcon,
-  EllipsisIcon,
-  SendToBackIcon,
-  TextIcon,
-} from '@liveworkspace/workbench/components/canvas/selection-popover-icons';
+  lucideRotateCcw,
+  lucideRotateCw,
+  lucideSlidersHorizontal,
+} from '@liveworkspace/icons/lucide';
+import { lucideGlyph } from '@liveworkspace/ui';
 import { Divider, PopoverButton } from '@/components/canvas/SelectionPopoverButton';
-import { TurnButtons } from '@livehuddle/avatar/components/TurnButtons';
 import type { Rect } from '@livehuddle/document';
 
 type SelectionPopoverProps = {
@@ -21,35 +21,28 @@ type SelectionPopoverProps = {
   suspended?: boolean;
   // Omitted in read-only / view-role mode, which suppresses the Delete button.
   onDelete?: () => void;
-  // Enter inline text-edit mode on the selected element. Passed for every
-  // text-CAPABLE element (see elementSupportsText) — including ones with no
-  // label yet, so the button itself teaches that text can be added. Absent
-  // for kinds with no label (tables, images, annotations, data shapes).
-  onEditText?: () => void;
-  // True when the element already has text: the button reads "Edit Text";
-  // false = "Add Text". Defaults to edit for older callers.
-  hasText?: boolean;
-  // Turn a piece of furniture a quarter (docs/specs/009-elements/furniture-facing.md "Turning a placed piece"): a piece
-  // that turns only.
-  onTurn?: (quarters: 1 | -1) => void;
   // Duplicate the selected element, a one-click toolbar action (it used to
   // live only in the right-click context menu). Omitted in read-only /
   // view-role mode.
   onDuplicate?: () => void;
-  // The Format painter, loaded with this element (docs/specs/008-canvas/canvas-and-palette.md "Format painter"): its
-  // one way in. Omitted in read-only.
-  onFormatPainter?: () => void;
-  // Intra-LAYER z-order (docs/specs/006-document/layers.md gained no z-nudge until now): stack this
-  // element in front of / behind its band-mates WITHOUT moving it between
-  // layers, which is what the element menu's Bring to Front does.
-  onBringToFront?: () => void;
-  onSendToBack?: () => void;
-  // Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md), where this session may send and it has words.
-  onSendToPlan?: () => void;
   // Open the same context menu that a right-click on the element
   // would open, anchored under the ellipsis button. Surfaces the
   // full action list on touch devices that can't right-click.
   onOpenContextMenu?: (screenX: number, screenY: number) => void;
+  // A Poster's picture (docs/specs/009-elements/poster.md "Choosing its picture"): opens the image picker for it. An
+  // Editor's alone; `pictureLabel` says Choose or Change.
+  onChoosePicture?: () => void;
+  pictureLabel?: string;
+  // A piece that turns (docs/specs/009-elements/furniture-facing.md "A turn"): a quarter turn, -1 Rotate Left and +1 Rotate
+  // Right, one press each (the owner, 2026-11-29: "rotating is annoying atm, I have to go into a menu and then sub
+  // menu"). Omitted for anything that does not turn.
+  onTurn?: (quarters: -1 | 1) => void;
+  // Between the two, the piece's Facing button and its dial (FacingToolbarButton), for a lone piece that turns.
+  facingControl?: ReactNode;
+  // The element's own settings (its type, a room's walls and floor, a screen's source), laid open in their dialog in
+  // one press. Omitted when it has none beyond its facing, which the turn buttons cover. `settingsLabel` names it.
+  onOpenSettings?: () => void;
+  settingsLabel?: string;
   // Small caption above (or below) the toolbar naming what's selected
   // ("Selected Square", "Selected Element").
   title?: string;
@@ -72,6 +65,9 @@ type SelectionPopoverProps = {
 // felt visually cramped). `compact` callers (no "+" showing) drop to
 // 16 px since there's no plus button to clear.
 const GAP_DEFAULT = 48;
+const SettingsIcon = lucideGlyph(lucideSlidersHorizontal, 16);
+const TurnLeftIcon = lucideGlyph(lucideRotateCcw, 16);
+const TurnRightIcon = lucideGlyph(lucideRotateCw, 16);
 const GAP_COMPACT = 16;
 
 export function SelectionPopover({
@@ -79,15 +75,14 @@ export function SelectionPopover({
   canvasOffset,
   zoom,
   onDelete,
-  onEditText,
-  hasText = true,
-  onTurn,
   onDuplicate,
-  onFormatPainter,
-  onBringToFront,
-  onSendToBack,
-  onSendToPlan,
   onOpenContextMenu,
+  onChoosePicture,
+  pictureLabel = 'Choose Picture',
+  onTurn,
+  facingControl,
+  onOpenSettings,
+  settingsLabel = 'Settings',
   compact = false,
   suspended = false,
   title,
@@ -101,10 +96,27 @@ export function SelectionPopover({
   const showDelete = !!onDelete;
   // Counter-scaled placement: the popover renders at its natural on-screen size
   // regardless of zoom, pinned to the selection's nearest centre edge.
+  // Held in place under the pointer (canvas-and-palette.md "Selection popover"): while the pointer is on the toolbar
+  // it stays where it was, so a Rotate that reshapes the piece never slides the next press onto another button or off
+  // the toolbar onto the canvas (owner, 2026-11-30). It catches up once the pointer leaves, or a touch lands elsewhere.
+  const [held, setHeld] = useState<{
+    bounds: Rect;
+    canvasOffset: { x: number; y: number };
+    zoom: number;
+  } | null>(null);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!held) return;
+    const release = (e: PointerEvent) => {
+      if (!toolbarRef.current?.contains(e.target as Node)) setHeld(null);
+    };
+    document.addEventListener('pointerdown', release, true);
+    return () => document.removeEventListener('pointerdown', release, true);
+  }, [held]);
   const { ref, placeAbove, style } = useEdgeAwarePlacement(
-    bounds,
-    canvasOffset,
-    zoom,
+    held?.bounds ?? bounds,
+    held?.canvasOffset ?? canvasOffset,
+    held?.zoom ?? zoom,
     (compact ? GAP_COMPACT : GAP_DEFAULT) / zoom,
     suspended,
     avoid,
@@ -130,8 +142,14 @@ export function SelectionPopover({
     >
       {aside}
       <div
+        ref={toolbarRef}
         data-testid="selection-popover"
         role="toolbar"
+        onPointerEnter={() => setHeld((h) => h ?? { bounds, canvasOffset, zoom })}
+        // A mouse or pen leaving lets it catch up; a touch has no hover, so it stays until a press lands elsewhere.
+        onPointerLeave={(e) => {
+          if (e.pointerType !== 'touch') setHeld(null);
+        }}
         aria-label={title}
         // Its 32px buttons sit 4px apart: on a touch screen each tap area is 44px both ways, drawn behind the buttons
         // (touch-target-packed in this stacking context, touch-targets.md), so a drawn button always wins its own box.
@@ -148,8 +166,84 @@ export function SelectionPopover({
           data-testid="selection-popover-strip"
           className="isolate -my-1.5 flex touch-pan-x items-center gap-1 overflow-x-auto overscroll-x-contain py-1.5 [scrollbar-width:none]"
         >
+          {onOpenSettings ? (
+            <>
+              <PopoverButton
+                label={settingsLabel}
+                description="Everything this piece has of its own, in one place."
+                onClick={onOpenSettings}
+              >
+                <SettingsIcon />
+              </PopoverButton>
+              <Divider />
+            </>
+          ) : null}
+
+          {onTurn ? (
+            <>
+              <PopoverButton
+                label="Rotate Left"
+                description="Turn it a quarter anticlockwise. Shift+R."
+                onClick={() => onTurn(-1)}
+              >
+                <TurnLeftIcon />
+              </PopoverButton>
+              {facingControl}
+              <PopoverButton
+                label="Rotate Right"
+                description="Turn it a quarter clockwise. R."
+                onClick={() => onTurn(1)}
+              >
+                <TurnRightIcon />
+              </PopoverButton>
+              <Divider />
+            </>
+          ) : null}
+
+          {onChoosePicture ? (
+            <>
+              <PopoverButton
+                label={pictureLabel}
+                description="Upload a picture, pick one from your gallery or search."
+                onClick={onChoosePicture}
+              >
+                <ImageGlyph />
+              </PopoverButton>
+              <Divider />
+            </>
+          ) : null}
+
+          {onDuplicate ? (
+            <>
+              <PopoverButton
+                label="Duplicate"
+                description="Create a copy of this element."
+                onClick={onDuplicate}
+              >
+                <DuplicateIcon />
+              </PopoverButton>
+              <Divider />
+            </>
+          ) : null}
+
+          {showDelete ? (
+            <>
+              <HoverCard title="Delete" description="Delete this element.">
+                <button
+                  type="button"
+                  onClick={onDelete}
+                  aria-label="Delete"
+                  className="flex h-8 w-8 items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
+                >
+                  <TrashIcon />
+                </button>
+              </HoverCard>
+            </>
+          ) : null}
+
           {showMore && onOpenContextMenu ? (
             <>
+              {showDelete ? <Divider /> : null}
               <HoverCard title="More" description="Open the element menu.">
                 <button
                   ref={ellipsisRef}
@@ -168,99 +262,6 @@ export function SelectionPopover({
                   className="flex h-8 w-8 items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
                 >
                   <EllipsisIcon />
-                </button>
-              </HoverCard>
-              <Divider />
-            </>
-          ) : null}
-
-          {onEditText ? (
-            <>
-              <PopoverButton
-                label={hasText ? 'Edit Text' : 'Add Text'}
-                description={
-                  hasText ? "Edit this element's text." : 'Give this element a text label.'
-                }
-                onClick={onEditText}
-              >
-                <TextIcon />
-              </PopoverButton>
-              <Divider />
-            </>
-          ) : null}
-
-          {onTurn ? (
-            <>
-              <TurnButtons onTurn={onTurn} />
-              <Divider />
-            </>
-          ) : null}
-
-          {onDuplicate || onFormatPainter ? (
-            <>
-              {onDuplicate ? (
-                <PopoverButton
-                  label="Duplicate"
-                  description="Create a copy of this element."
-                  onClick={onDuplicate}
-                >
-                  <DuplicateIcon />
-                </PopoverButton>
-              ) : null}
-              {onFormatPainter ? (
-                <PopoverButton
-                  label="Format Painter"
-                  description="Copy this element's look, then press others to paint it on."
-                  onClick={onFormatPainter}
-                >
-                  <FormatPainterIcon />
-                </PopoverButton>
-              ) : null}
-              <Divider />
-            </>
-          ) : null}
-
-          {onBringToFront && onSendToBack ? (
-            <>
-              <PopoverButton
-                label="Bring to Front"
-                description="Stack this in front of everything else on its layer."
-                onClick={onBringToFront}
-              >
-                <BringToFrontIcon />
-              </PopoverButton>
-              <PopoverButton
-                label="Send to Back"
-                description="Stack this behind everything else on its layer."
-                onClick={onSendToBack}
-              >
-                <SendToBackIcon />
-              </PopoverButton>
-              <Divider />
-            </>
-          ) : null}
-
-          {/* Send to Plan (liveworkspace/docs/specs/004-index/send-to-plan.md): a card for it in liveplanner. */}
-          {onSendToPlan ? (
-            <PopoverButton
-              label="Send to Plan"
-              description="Make a card for it in one of your plans."
-              onClick={onSendToPlan}
-            >
-              <SendToPlanMenuIcon size={16} />
-            </PopoverButton>
-          ) : null}
-
-          {showDelete ? (
-            <>
-              <HoverCard title="Delete" description="Delete this element.">
-                <button
-                  type="button"
-                  onClick={onDelete}
-                  aria-label="Delete"
-                  className="flex h-8 w-8 items-center justify-center rounded-md text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white"
-                >
-                  <TrashIcon />
                 </button>
               </HoverCard>
             </>

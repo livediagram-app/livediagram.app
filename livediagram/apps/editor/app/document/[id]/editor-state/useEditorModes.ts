@@ -4,6 +4,7 @@ import { useModeDefaultTool } from '@/hooks/editor/useModeDefaultTool';
 import { voteHidesCursors } from '@livediagram/document';
 import { useEditorMode } from '@/hooks/editor/useEditorMode';
 import { useAddCustomColour } from '@/hooks/editor/useAddCustomColour';
+import { useLivePosterWrite } from '@liveworkspace/workbench/components/live-embed/useLivePosterWrite';
 import { useTagColourSetter } from '@/hooks/editor/useTagColourSetter';
 import type { EditorDocumentSlice } from './useEditorDocument';
 import type { EditorHistorySlice } from './useEditorUndoState';
@@ -30,7 +31,7 @@ export function useEditorModes({
   const { embedMode, toast } = fromDocument;
   const { commitTabs, tickTabs } = fromHistory;
   const { canvasTool, setCanvasTool } = fromTools;
-  const { canEdit } = fromCollaboration;
+  const { canEdit, participant } = fromCollaboration;
   const { activeTab } = fromComments;
   // The tab's editor mode, the same for everyone on it (docs/specs/007-editor/editor-modes.md): every
   // tool and rule gate keys on it, never on what the tab is. A switch is one tab edit.
@@ -41,6 +42,8 @@ export function useEditorModes({
   });
   // A colour picked with + joins the tab's custom colours, which every picker offers.
   const addCustomColour = useAddCustomColour({ activeId: activeTab.id, canEdit, tickTabs });
+  // A live embed's redrawn snapshot, outside undo history (live-embeds.md "Kept fresh").
+  const refreshLivePoster = useLivePosterWrite(canEdit && !participant.participating, tickTabs);
   // A card tag's colour for the tab (docs/specs/009-elements/tag-colours.md).
   const setTagColour = useTagColourSetter({ activeTab, canEdit, commitTabs });
   const drawMode = editorMode.mode === 'draw';
@@ -58,6 +61,7 @@ export function useEditorModes({
     voteCursorsHidden,
     view: {
       addCustomColour,
+      refreshLivePoster,
       setTagColour,
       // The person's editor mode on the active tab, for the mode switch and the canvas.
       editorMode,

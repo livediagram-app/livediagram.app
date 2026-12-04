@@ -5,9 +5,9 @@ stores, GitHub, Product Hunt, and similar. Pick the one whose limit matches the
 field, then trim to taste. Counts in brackets are approximate (characters for
 the short ones, words for the long ones).
 
-Built from [`facts.md`](facts.md). No em dashes. Don't promise voice or video,
-conflict-free (CRDT) editing, or claim there is no paid tier (see "Do not
-claim" in the fact sheet).
+Built from [`facts.md`](facts.md). No em dashes. Don't promise conflict-free
+(CRDT) editing, or claim there is no paid tier (see "Do not claim" in the fact
+sheet).
 
 ---
 
@@ -58,8 +58,8 @@ For Product Hunt, app store short descriptions, README intros.
 >
 > Every Space is also a board: sticky notes and stickers on the walls, and a
 > Timer or a Stopwatch in the room. Share a link as an Editor or a
-> Participant. It has no voice or video yet, so keep your usual call
-> alongside. MIT-licensed, and every feature works on the free plan. [112 words]
+> Participant. Walk up to a teammate to talk, and turn on a camera or share
+> a screen. MIT-licensed, and every feature works on the free plan. [112 words]
 
 ---
 
@@ -81,14 +81,14 @@ For longer listing bodies and "about this project" sections.
 > plants, a coffee machine and portals between rooms.
 >
 > Every Space is also a board. Sticky notes, text and stickers sit on the
-> walls, a Timer or a Stopwatch keeps the meeting to time, and Bring Focus and
-> Follow bring everyone to the same place. Comments with mentions and assigned
+> walls, a Timer or a Stopwatch keeps the meeting to time, and Follow brings
+> everyone to the same place. Comments with mentions and assigned
 > actions keep the follow-ups, and everyone can throw confetti round their
 > character when it goes well.
 >
 > Share links come as Editor or Participant, with a password or an
-> expiry. livehuddle has no voice or video in production yet, so a team keeps
-> its usual call open alongside.
+> expiry. Walk up to a teammate and talk: you hear the people near you, and a
+> camera or a shared screen shows as a bubble above your character.
 >
 > It is MIT-licensed and free to use: every feature works on the free plan, with no
 > trial. [242 words]
@@ -129,8 +129,7 @@ detailed GitHub / Product Hunt write-up.
 >
 > Every Space is also a board. Put a sticky note per person on the wall for the
 > stand-up, and start the Timer on the wall, or a Stopwatch. Whoever holds the
-> facilitator baton runs the clock. Bring Focus offers everyone a jump to the
-> thing you mean, and Follow takes you wherever a teammate goes. Comments with
+> facilitator baton runs the clock. Follow takes you wherever a teammate goes. Comments with
 > mentions and reactions, and actions assigned to a teammate, keep the
 > follow-ups with the Space. Everyone can throw confetti, hearts or fireworks
 > round their character when the news is good.
@@ -146,8 +145,10 @@ detailed GitHub / Product Hunt write-up.
 >
 > #### Talking
 >
-> livehuddle has no voice or video in production yet. Keep your usual call open
-> alongside the Space while proximity audio and calls are finished.
+> Walk up to someone and talk. You hear the people near your character and
+> nobody else, and the voice fades as they walk away. Your microphone starts
+> muted. Turn on a camera or share a screen and it shows as a bubble above your
+> character to the people in earshot, who can maximise it.
 >
 > #### Free, open, and scriptable
 >

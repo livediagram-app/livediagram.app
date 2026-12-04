@@ -59,7 +59,7 @@ Every module is one file under `packages/knowledge/src`, with its tests beside i
 | `sql/statement.ts`    | `SqlStatement` (`{ sql, params }`), `MAX_BOUND_PARAMETERS`, `insertRows`                                                                                                                                                                                                                                            |
 | `sql/schema.ts`       | `KNOWLEDGE_SCHEMA`, `TITLE_ORDINAL`, `SEARCH_TOKENIZER`                                                                                                                                                                                                                                                             |
 | `sql/page-index.ts`   | `replacePageIndex(page)`, `deletePageIndex(tab)`, `putPageTrust`, `closeChangedConflicts`, `backlinkRows`                                                                                                                                                                                                           |
-| `sql/search.ts`       | `searchTerms`, `ftsExpression`, `searchPassages(query, options)`, `searchByTerms`, `foundPassage(row)`                                                                                                                                                                                                              |
+| `sql/search.ts`       | `searchTerms`, `ftsExpression`, `needsTextScan`, `markTerms`, `snippetAround`, `searchPassages(query, options)`, `searchByTerms`, `foundPassage(row)`                                                                                                                                                               |
 | `sql/reads.ts`        | `recordRead`, `pruneReads`, `countPageReads` + `pageReads`, `countAgentReads` + `agentReads`, `countDailyReads` + `dailyReads`, `countMostRead`                                                                                                                                                                     |
 | `sql/questions.ts`    | `upsertQuestion`, `listQuestions`, `listQuestionAgents` + `questionGroups`, `dismissQuestion`, `pruneQuestions`                                                                                                                                                                                                     |
 | `sql/conflicts.ts`    | `insertConflict`, `listConflicts` + `conflictOfRow`, `dismissConflict`, `knownConflictIds`, `lastConflictCheck`, `noteConflictCheck`                                                                                                                                                                                |
@@ -202,6 +202,14 @@ CREATE TABLE IF NOT EXISTS knowledge_settings (name TEXT PRIMARY KEY, value TEXT
 - **The statement** (`searchByTerms`) joins `passages_fts` to `passages` and `page_trust` and orders by: title rows
   first, then rows of verified pages, then `bm25(passages_fts, 10.0, 1.0)` (a title match weighs ten times a text
   match), then tab and ordinal so the order is stable. `LIMIT` is at most `SEARCH_MAX_RESULTS` (20).
+- **Words without spaces** (`needsTextScan`: a term holding a Han, Hiragana, Katakana, Hangul, Thai, Lao, Khmer or
+  Myanmar character): in mode `all` the statement reads `passages` without the index, each word needed as
+  `instr(lower(p.text), ?) > 0 OR instr(lower(p.title), ?) > 0` (two bound values a word, each column lowered on its
+  own: about 8 ms over 2,400 passages of 2 million characters, a test holds it under 250 ms), ordered as above
+  without `bm25` (`rank` 0). The row carries its words as `marks` (JSON); `foundPassage` then marks the title
+  (`markTerms`) and makes the snippet (`snippetAround`: 160 characters from 40 before the first match). Mode `any`
+  (Ask, the conflict check) keeps the index. `markTerms` marks a spaced word where it starts a word, to the word's end,
+  as `highlight()` does, and an unspaced one wherever it is; the Offline search uses the same two.
 - **A row** (`SearchRow`, read by `foundPassage`): the passage's id, tab, headings, text, text hash and blocks; the
   page's `title`; `trust` and `verifiedAt`; `snippet` (the matching lines, `snippet()` over the text, 24 tokens) and
   `titleMarked` (`highlight()` over the title), the matched words wrapped in `MATCH_START` (U+0002) and `MATCH_END`
@@ -728,7 +736,8 @@ payload)`: what the alarm owes.
   `env.KNOWLEDGE_DB`, the room's database with no write note, so none reaches History, Most Used or the outbox.
 - **Page links**: `ArticleRun.page` is kept by `parseRun` (`@liveknowledge/document`; `ARTICLE_PAGE_LINK_KEY` is
   `PAGE_LINK_KEY`, pinned by a test). Markdown writes a link as `[[Title]]`; an agent's article write resolves
-  `[[Title]]` to the first page of that title in tree order (`withPageLinksResolved`, `pageByTitleIn`); a Markdown
+  `[[Title]]` to the first page of that title in tree order, never a connected row (`withPageLinksResolved`,
+  `pageByTitleIn`); a Markdown
   export to files writes `[Title](relative/path.md)` (`withPageLinksAsFiles`, `pageFilePaths`, `relativePagePath`).
 
 **Not built:** the Offline matcher; current titles in the pages view of `document-views` (`read_page` and

@@ -55,8 +55,6 @@ import { loadPresentationOverlay } from '@/lib/editor-deferred-code';
 // (docs/specs/012-collaboration/speaker-note-cards.md "Saving").
 export const DECK_SAVE_DEBOUNCE_MS = 900;
 
-export type SlideDeckState = ReturnType<typeof useSlideDeck>;
-
 export function useSlideDeck({
   tabs,
   activeTabId,

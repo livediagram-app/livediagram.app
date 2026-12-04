@@ -4,7 +4,7 @@ import type { ArchiveEntry } from '../types';
 
 const utf8 = new TextEncoder();
 
-export type TestArchive = ArchiveEntry[] & { reads: string[] };
+type TestArchive = ArchiveEntry[] & { reads: string[] };
 
 /** An archive of `files`: a string is UTF-8 text, a number a file of that many zero bytes. */
 export function archiveOf(files: Record<string, string | number>): TestArchive {

@@ -37,7 +37,7 @@ import { planThreads } from './card-thread-store';
 import type { PlanEnv } from '../types';
 
 // Editors the plan remembers for naming assignees; the oldest go first.
-export const KNOWN_PEOPLE_MAX = 500;
+const KNOWN_PEOPLE_MAX = 500;
 
 /** Notes the people who wrote to the plan (its `edit` outbox keys), so a card assigned to them can be named. */
 export async function noteKnownPeople(

@@ -72,6 +72,9 @@ describe('TEMPLATES catalogue', () => {
     'case-study',
     'onboarding-handbook',
     'board-update',
+    'certificate',
+    'invitation',
+    'restaurant-menu',
   ];
 
   // Hidden templates are buildable but never listed, so every user-facing
@@ -79,15 +82,15 @@ describe('TEMPLATES catalogue', () => {
   // The mechanism is generic; nothing ships hidden today.
   const listed = TEMPLATES.filter((t) => !t.hidden);
 
-  it('lists exactly 41 templates (1 default + 40 extra)', () => {
-    expect(listed).toHaveLength(41);
+  it('lists exactly 44 templates (1 default + 43 extra)', () => {
+    expect(listed).toHaveLength(44);
   });
 
-  it('splits cleanly into 1 default + 40 extra (`extra` is catalogue metadata; the picker browses by category)', () => {
+  it('splits cleanly into 1 default + 43 extra (`extra` is catalogue metadata; the picker browses by category)', () => {
     const defaults = listed.filter((t) => !t.extra);
     const extras = listed.filter((t) => t.extra);
     expect(defaults).toHaveLength(1);
-    expect(extras).toHaveLength(40);
+    expect(extras).toHaveLength(43);
   });
 
   it('ships no hidden templates', () => {

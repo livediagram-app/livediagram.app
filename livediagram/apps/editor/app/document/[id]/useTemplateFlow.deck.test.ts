@@ -10,34 +10,44 @@ import { useTemplateFlow } from './useTemplateFlow';
 
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn(), titleCaseType: (s: string) => s }));
 
-async function pick(kind: TemplateKind, start: Tab) {
-  let tabs: Tab[] = [start];
+// `live` is the tabs as the commit finds them, when they moved on from what the start saw.
+async function pick(kind: TemplateKind, start: Tab, live: Tab = start) {
+  let tabs: Tab[] = [live];
+  const nameDocument = vi.fn();
   const appendSlides = vi.fn<(slides: readonly Slide[]) => void>();
-  const { result } = renderHook(() =>
-    useTemplateFlow({
-      activeId: start.id,
-      tabs,
-      selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
-      documentName: 'Board',
-      nameDocument: vi.fn(),
-      getViewportCenter: () => ({ x: 0, y: 0 }),
-      commitTabs: (update) => {
-        tabs = update(tabs);
-      },
-      confirmName: vi.fn(),
-      setSelectedId: vi.fn(),
-      setEditingId: vi.fn(),
-      setSelfParticipant: vi.fn(),
-      setIdentityPromptOpen: vi.fn(),
-      requestFit: vi.fn(),
-      putToolDown: vi.fn(),
-      appendSlides,
-    }),
+  const { result, rerender } = renderHook(
+    ({ shown }: { shown: Tab[] }) =>
+      useTemplateFlow({
+        activeId: start.id,
+        tabs: shown,
+        selfParticipant: { id: 'me', name: 'Me', color: '#000' } as never,
+        documentName: 'Untitled Document',
+        nameDocument,
+        getViewportCenter: () => ({ x: 0, y: 0 }),
+        commitTabs: (update) => {
+          tabs = update(tabs);
+        },
+        confirmName: vi.fn(),
+        setSelectedId: vi.fn(),
+        setEditingId: vi.fn(),
+        setSelfParticipant: vi.fn(),
+        setIdentityPromptOpen: vi.fn(),
+        requestFit: vi.fn(),
+        putToolDown: vi.fn(),
+        appendSlides,
+      }),
+    { initialProps: { shown: [start] } },
   );
-  await act(async () => {
-    await result.current.chooseTemplate(kind);
+  // The pick starts on the tabs the start saw; by the time its builders have loaded the editor holds `tabs`.
+  let picked: Promise<void> | undefined;
+  act(() => {
+    picked = result.current.chooseTemplate(kind);
   });
-  return { appendSlides, tab: tabs[0]! };
+  rerender({ shown: tabs });
+  await act(async () => {
+    await picked;
+  });
+  return { appendSlides, nameDocument, tab: tabs[0]! };
 }
 
 const empty: Tab = { id: 't2', name: 'Tab 2', elements: [] };
@@ -69,5 +79,18 @@ describe('chooseTemplate and the deck', () => {
     };
     const { appendSlides } = await pick('roadmap', busy);
     expect(appendSlides).not.toHaveBeenCalled();
+  });
+
+  // presentation-mode.md blueprint: "A template lands on a tab with work on it: nothing lands, so no slides are
+  // appended", the work having come while the builders loaded included.
+  it('adds nothing, and names nothing, when the tab gained work while the template loaded', async () => {
+    const theirs: Tab = {
+      ...empty,
+      elements: [{ id: 'theirs', type: 'shape', x: 0, y: 0, width: 10, height: 10 } as never],
+    };
+    const { appendSlides, nameDocument, tab } = await pick('business-model-canvas', empty, theirs);
+    expect(tab.elements.map((e) => e.id)).toEqual(['theirs']);
+    expect(appendSlides).not.toHaveBeenCalled();
+    expect(nameDocument).not.toHaveBeenCalled();
   });
 });

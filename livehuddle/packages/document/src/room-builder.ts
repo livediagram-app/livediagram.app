@@ -21,35 +21,16 @@ import { createShape } from './shape-factory';
 import { roomPresetCompanions } from './room-presets';
 import { outlineNameAlign, roomPresetDoorAt } from './room-preset-shapes';
 import { corridorShape, corridorWalls } from './piece-variants';
+import { hungPiecesFollowRooms } from './wall-pieces-follow';
+import { wallLineWalls } from '@livehuddle/avatar/wall-line';
 
 export { snap45, pointInPolygon, polygonArea } from '@livehuddle/avatar/room-outline';
 
-/** How near a character's feet must be to a door's opening to swing it (room-builder.md "Opening and closing"). */
-export const DOOR_REACH = 48;
-
 /**
- * Whether a character's feet are next to a door (docs/specs/009-elements/room-builder.md "Opening and closing"):
- * within DOOR_REACH of the door's opening (the line across its gap, at the wall's centre line), on either side.
+ * How near a character's feet must be to a piece to replay its moment where they stand (piece-moments.md "A press
+ * beside it"): the reach doors were once swung at.
  */
-export function isNextToDoor(feet: { x: number; y: number }, door: ShapeElement): boolean {
-  if (door.shape !== 'door') return false;
-  const { a, b } = doorLine(door);
-  const wx = b.x - a.x;
-  const wy = b.y - a.y;
-  const len2 = wx * wx + wy * wy;
-  const t =
-    len2 === 0 ? 0 : Math.max(0, Math.min(1, ((feet.x - a.x) * wx + (feet.y - a.y) * wy) / len2));
-  return Math.hypot(feet.x - (a.x + wx * t), feet.y - (a.y + wy * t)) <= DOOR_REACH;
-}
-
-/** A door with its swing turned (`doorClosed` set when shut, removed when open, so an open door stores nothing). */
-export function toggledDoor(door: ShapeElement): ShapeElement {
-  if (door.doorClosed === true) {
-    const { doorClosed: _open, ...rest } = door;
-    return rest;
-  }
-  return { ...door, doorClosed: true };
-}
+export const DOOR_REACH = 48;
 
 /** A door within this many canvas px of a wall snaps onto it. */
 export const DOOR_SNAP_REACH = 48;
@@ -108,18 +89,25 @@ export function createOutlinedRoom(corners: readonly OutlinePoint[]): ShapeEleme
   };
 }
 
-/** Whether an element has walls a Door stands on: a Room, or a Corridor (docs/specs/009-elements/corridor.md). */
+/**
+ * Whether an element has walls a Door stands on: a Room, a Corridor (docs/specs/009-elements/corridor.md) or a drawn
+ * Wall (room-builder.md "Wall").
+ */
 function isWalled(el: Element): el is ShapeElement {
-  return el.type === 'shape' && (el.shape === 'room' || el.shape === 'corridor');
+  return (
+    el.type === 'shape' && (el.shape === 'room' || el.shape === 'corridor' || el.shape === 'wall')
+  );
 }
 
-// A room's or a corridor's walls, uncut by any door, turned with the piece (office.md "A Room turns").
+// A room's or a corridor's walls, uncut by any door, turned with the piece (office.md "A Room turns"); a drawn Wall's
+// one run.
 function wallLines(el: ShapeElement) {
   if (el.shape === 'corridor') return corridorWalls(el);
+  if (el.shape === 'wall') return wallLineWalls(el);
   return roomWalls(el);
 }
 
-/** Every room's and corridor's walls, uncut, with the piece each belongs to. */
+/** Every room's, corridor's and drawn Wall's walls, uncut, with the piece each belongs to. */
 export function wallsOf(elements: readonly Element[]) {
   const out: { room: ShapeElement; a: OutlinePoint; b: OutlinePoint }[] = [];
   for (const el of elements) {
@@ -137,9 +125,13 @@ export function isWallPiece(el: Element): el is ShapeElement {
   return el.type === 'shape' && (el.shape === 'door' || el.shape === 'window');
 }
 
-// Whether `p` is on the floor of a room or a corridor: a rectangle's interior, a custom room's outline, a corridor's
-// floor, each turned by the piece's rotation (corridor.md "It turns", office.md "A Room turns").
-function onFloorOf(piece: ShapeElement, canvasPoint: OutlinePoint): boolean {
+/**
+ * Whether `p` is on the floor of a room or a corridor: a rectangle's interior, a custom room's outline, a corridor's
+ * floor, each turned by the piece's rotation (corridor.md "It turns", office.md "A Room turns").
+ */
+export function onFloorOf(piece: ShapeElement, canvasPoint: OutlinePoint): boolean {
+  // A drawn Wall (room-builder.md "Wall") has no floor.
+  if (piece.shape === 'wall') return false;
   const turn = (-(piece.rotation ?? 0) * Math.PI) / 180;
   const cx = piece.x + piece.width / 2;
   const cy = piece.y + piece.height / 2;
@@ -168,6 +160,8 @@ const INSIDE_PROBE = ROOM_WALL / 2 + 4;
  * other way.
  */
 export function facingInside(piece: ShapeElement, at: OutlinePoint, angle: number): number {
+  // A drawn Wall has no inside: a Window in it faces the way the wall's angle gives (room-builder.md "Wall").
+  if (piece.shape === 'wall') return angle;
   const r = (angle * Math.PI) / 180;
   const probe = { x: at.x - Math.sin(r) * INSIDE_PROBE, y: at.y + Math.cos(r) * INSIDE_PROBE };
   return onFloorOf(piece, probe) ? angle : (angle + 180) % 360;
@@ -189,8 +183,9 @@ export function snapDoorToWall(
   const centre = { x: door.x + door.width / 2, y: door.y + door.height / 2 };
   const hit = nearestWall(centre, walls, DOOR_SNAP_REACH, door.width / 2);
   if (!hit) return door;
-  const x = hit.at.x - door.width / 2;
-  const y = hit.at.y - door.height / 2;
+  const at = clearOfOpenings(door, walls[hit.index]!, hit.at, elements);
+  const x = at.x - door.width / 2;
+  const y = at.y - door.height / 2;
   const room = walls[hit.index]!.room;
   const fill = room.fillColor;
   const angle = door.shape === 'window' ? facingInside(room, hit.at, hit.angle) : hit.angle;
@@ -200,6 +195,51 @@ export function snapDoorToWall(
   if (fill) next.fillColor = fill;
   else delete next.fillColor;
   return next;
+}
+
+/** The gap (canvas px) a Door or a Window slid clear of another keeps from it. */
+const OPENING_GAP = 8;
+
+/**
+ * Where on a wall a Door or a Window goes so it stands clear of the others on it (room-builder.md "Door": "never on
+ * another Door or Window"): `at` when that is clear, else the nearest clear spot beside one of them, kept off the
+ * wall's ends; `at` again when the wall has no clear stretch. A Window snapped straight over a Door stood in its
+ * doorway, glass across the way through (QA 2026-11-29).
+ */
+function clearOfOpenings(
+  piece: ShapeElement,
+  wall: { a: OutlinePoint; b: OutlinePoint },
+  at: OutlinePoint,
+  elements: readonly Element[],
+): OutlinePoint {
+  const wx = wall.b.x - wall.a.x;
+  const wy = wall.b.y - wall.a.y;
+  const len = Math.hypot(wx, wy);
+  if (len === 0) return at;
+  const ux = wx / len;
+  const uy = wy / len;
+  const along = (p: OutlinePoint) => (p.x - wall.a.x) * ux + (p.y - wall.a.y) * uy;
+  const across = (p: OutlinePoint) => Math.abs((p.x - wall.a.x) * uy - (p.y - wall.a.y) * ux);
+  // The others on this wall, as spans along it.
+  const others: { s: number; half: number }[] = [];
+  for (const el of elements) {
+    if (el.id === piece.id || !isWallPiece(el)) continue;
+    const c = { x: el.x + el.width / 2, y: el.y + el.height / 2 };
+    const s = along(c);
+    if (across(c) > ROOM_WALL || s < 0 || s > len) continue;
+    others.push({ s, half: el.width / 2 });
+  }
+  if (others.length === 0) return at;
+  const half = piece.width / 2;
+  const clear = (t: number) =>
+    t >= half && t <= len - half && others.every((o) => Math.abs(t - o.s) >= o.half + half);
+  const want = along(at);
+  if (clear(want)) return at;
+  let best: number | null = null;
+  for (const o of others)
+    for (const t of [o.s - o.half - half - OPENING_GAP, o.s + o.half + half + OPENING_GAP])
+      if (clear(t) && (best === null || Math.abs(t - want) < Math.abs(best - want))) best = t;
+  return best === null ? at : { x: wall.a.x + ux * best, y: wall.a.y + uy * best };
 }
 
 /** Each door or window among `ids` snapped onto its nearest wall (one moved by a drag). Same array when nothing moved. */
@@ -341,6 +381,7 @@ function presetDoor(room: ShapeElement, variant: string | undefined): ShapeEleme
 // custom room's outline walls, a corridor's runs).
 function wholeWalls(room: ShapeElement) {
   if (room.shape === 'corridor') return corridorWalls(room);
+  if (room.shape === 'wall') return wallLineWalls(room);
   return isOutlinedRoom(room)
     ? roomWalls(room)
     : roomWalls({ ...room, roomDoor: 'none', roomOutline: undefined });
@@ -354,6 +395,11 @@ function wholeWalls(room: ShapeElement) {
  * unchanged (the same array) when no room changed or no door stood on one.
  */
 export function doorsFollowRooms(before: readonly Element[], after: Element[]): Element[] {
+  // Its hung pieces (a Screen, a Poster) ride its walls the same way (wall-pieces-follow.ts).
+  return hungPiecesFollowRooms(before, openingsFollowRooms(before, after));
+}
+
+function openingsFollowRooms(before: readonly Element[], after: Element[]): Element[] {
   const was = new Map<ElementId, ShapeElement>();
   for (const el of before) if (isWalled(el)) was.set(el.id, el);
   const changed: { from: ShapeElement; to: ShapeElement }[] = [];

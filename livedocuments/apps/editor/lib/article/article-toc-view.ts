@@ -17,7 +17,7 @@ import { articleSchema } from './article-schema';
 const S = articleSchema;
 
 /** Each heading's page in its article (0 the first), by block id. */
-export type TocPages = ReadonlyMap<string, number>;
+type TocPages = ReadonlyMap<string, number>;
 
 type TocState = { pages: TocPages; decos: DecorationSet };
 
@@ -126,7 +126,7 @@ const DEPTHS: { depth: ArticleTocDepth; label: string; name: string }[] = [
 ];
 
 /** The contents block's host: what this person may do, and where an entry goes. */
-export type TocHost = {
+type TocHost = {
   editable: () => boolean;
   reshape: () => boolean;
   onJump: (headingId: string) => void;

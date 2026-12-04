@@ -14,7 +14,7 @@ import {
 } from '@/lib/knowledge-home/home-data';
 
 /** Words shorter than this search nothing. */
-export const HOME_SEARCH_MIN_CHARS = 2;
+const HOME_SEARCH_MIN_CHARS = 2;
 
 export type HomeSearch =
   | { status: 'idle' }

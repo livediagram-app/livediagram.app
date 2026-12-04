@@ -60,6 +60,7 @@ export function editorView({
   return {
     surface: documentSlice.surface,
     addCustomColour: collaborationSlice.addCustomColour,
+    refreshLivePoster: collaborationSlice.refreshLivePoster,
     setTagColour: collaborationSlice.setTagColour,
     workbenchMode: documentSlice.workbenchMode,
     appChrome: documentSlice.appChrome,
@@ -255,6 +256,7 @@ export function editorView({
     openLinkPicker: inputSlice.openLinkPicker,
     applyElementLink: inputSlice.applyElementLink,
     applyLiveEmbed: inputSlice.applyLiveEmbed,
+    applyLiveTab: inputSlice.applyLiveTab,
     cellLinkPickerOpenFor: elementsSlice.cellLinkPickerOpenFor,
     setCellLinkPickerOpenFor: elementsSlice.setCellLinkPickerOpenFor,
     openCellLinkPicker: elementsSlice.openCellLinkPicker,

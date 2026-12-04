@@ -7,8 +7,8 @@
 
 import type { Rect } from '@liveworkspace/model-core/geometry-primitives';
 import type { FurnitureArt, FurniturePart } from './seating';
-import { ellipse, path, rect } from './furniture-parts';
-import { backWallDoorLeaf, backWallRuns, type BackWallDoor } from './back-wall-doors';
+import { path, rect } from './furniture-parts';
+import { backWallRuns, type BackWallDoor } from './back-wall-doors';
 import { SHARED_OFFICE_ART } from '@livehuddle/avatar/furniture-art';
 import {
   brokenRun,
@@ -22,12 +22,26 @@ import { OFFICE_EXTRA_ART } from './office-garden';
 import { OFFICE_SOCIAL_ART } from './office-social';
 import { OFFICE_RECREATION_ART } from './office-recreation';
 import { OFFICE_WORKPLACE_ART } from './office-workplace';
+import { OFFICE_AQUARIUM_ART } from './office-aquarium';
 import { OFFICE_KITCHEN_ART } from './office-kitchen';
 import { OFFICE_RESTROOM_ART } from './office-restroom';
+import { OFFICE_LAMP_ART } from './office-lamps';
+import { OFFICE_OUTDOOR_LIGHT_ART } from './office-outdoor-lights';
 import { OFFICE_VENUE_ART } from './office-venue';
 import { OFFICE_WORKDAY_ART } from './office-workday';
+import { OFFICE_BED_ART } from './office-bed';
+import { OFFICE_LOUNGE_SOFA_ART } from './office-lounge-sofa';
+import { CARE_KINDS, type CareKind } from './care-kinds';
+import { OFFICE_CARE_ART } from './office-care';
 import { WAYFINDING_ART } from './office-wayfinding';
 import { OFFICE_TEAM_ART } from './office-team';
+import { OFFICE_TRANSPORT_ART } from './office-transport';
+import { GATHERING_KINDS } from './gathering-kinds';
+import { OFFICE_GATHERING_ART } from './office-gathering';
+import { TEAM_UTILITY_KINDS, type TeamUtilityKind } from './team-utility-kinds';
+import { OFFICE_TEAM_UTILITY_ART } from './office-team-utility';
+import { WHITEBOARD_KINDS, type WhiteboardKind } from './whiteboard-kinds';
+import { OFFICE_WHITEBOARD_ART } from './office-whiteboard';
 
 // The geometry the Avatar-mode walk reads (floors, drinks, seats, a room's walls and doorway, the scenery's
 // footprints) is @livehuddle/avatar's, shared with every product that has Avatar mode.
@@ -53,12 +67,15 @@ export type OfficeKind =
   | 'outdoor-plant'
   | 'tree'
   | 'garden-path'
+  | 'road'
   | 'grass'
   | 'garden-fence'
   // The Door (docs/specs/009-elements/room-builder.md "Door").
   | 'door'
   // The Window (docs/specs/009-elements/room-builder.md "Window").
   | 'window'
+  // The Wall (docs/specs/009-elements/room-builder.md "Wall").
+  | 'wall'
   // Wayfinding (docs/specs/009-elements/directory.md, elevator.md).
   | 'directory'
   | 'elevator'
@@ -77,12 +94,19 @@ export type OfficeKind =
   | 'garden-umbrella'
   | 'fountain'
   | 'pond'
+  // Water and transport (docs/specs/009-elements/water-and-transport.md).
+  | 'river'
+  | 'bridge'
+  | 'train-line'
+  | 'bus-stop'
+  | 'food-truck'
   // The social pieces' second set (docs/specs/009-elements/social-pieces.md).
   | 'pool-table'
   | 'foosball-table'
   | 'dartboard'
   | 'vending-machine'
   | 'bean-bag'
+  | 'lounge-sofa'
   | 'reading-nook'
   // The office amenities (docs/specs/009-elements/office-amenities.md).
   | 'printer'
@@ -90,6 +114,7 @@ export type OfficeKind =
   | 'lockers'
   | 'coat-rack'
   | 'umbrella-stand'
+  | 'fish-tank'
   | 'kitchen-counter'
   | 'kitchen-sink'
   | 'fridge'
@@ -98,6 +123,19 @@ export type OfficeKind =
   | 'toilet-cubicle'
   | 'washbasin'
   | 'hand-dryer'
+  // The lamps (docs/specs/009-elements/office-amenities.md "Lamps").
+  | 'floor-lamp'
+  | 'table-lamp'
+  | 'desk-lamp'
+  | 'street-lamp'
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  | 'lamppost'
+  | 'festoon-lights'
+  | 'bollard-light'
+  | 'lantern'
+  | 'garden-torch'
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  | 'cubicle-divider'
   // The venue pieces (docs/specs/009-elements/venue-pieces.md).
   | 'pillar'
   | 'column'
@@ -115,11 +153,26 @@ export type OfficeKind =
   | 'hot-desk'
   | 'pet-bed'
   | 'reception-desk'
+  // The Bed (docs/specs/009-elements/bed.md).
+  | 'bed'
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  | CareKind
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   | 'calendar-wall'
   | 'suggestion-box'
   | 'signpost'
-  | 'photo-wall';
+  | 'photo-wall'
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md), GatheringKind's members.
+  | 'chess-table'
+  | 'balloons'
+  | 'karaoke-mic'
+  | 'garden-bed'
+  // The team utility pieces (docs/specs/009-elements/team-pieces.md).
+  | TeamUtilityKind
+  // The Whiteboards (docs/specs/009-elements/whiteboard.md).
+  | WhiteboardKind
+  // The Poster (docs/specs/009-elements/poster.md): a picture frame on a wall.
+  | 'poster';
 
 export const OFFICE_KINDS: readonly OfficeKind[] = [
   'room',
@@ -139,10 +192,12 @@ export const OFFICE_KINDS: readonly OfficeKind[] = [
   'outdoor-plant',
   'tree',
   'garden-path',
+  'road',
   'grass',
   'garden-fence',
   'door',
   'window',
+  'wall',
   'directory',
   'elevator',
   'stairs',
@@ -159,17 +214,24 @@ export const OFFICE_KINDS: readonly OfficeKind[] = [
   'garden-umbrella',
   'fountain',
   'pond',
+  'river',
+  'bridge',
+  'train-line',
+  'bus-stop',
+  'food-truck',
   'pool-table',
   'foosball-table',
   'dartboard',
   'vending-machine',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
   'printer',
   'copier',
   'lockers',
   'coat-rack',
   'umbrella-stand',
+  'fish-tank',
   'kitchen-counter',
   'kitchen-sink',
   'fridge',
@@ -178,6 +240,18 @@ export const OFFICE_KINDS: readonly OfficeKind[] = [
   'toilet-cubicle',
   'washbasin',
   'hand-dryer',
+  'floor-lamp',
+  'table-lamp',
+  'desk-lamp',
+  'street-lamp',
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  'lamppost',
+  'festoon-lights',
+  'bollard-light',
+  'lantern',
+  'garden-torch',
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  'cubicle-divider',
   'pillar',
   'column',
   'car-park',
@@ -193,10 +267,16 @@ export const OFFICE_KINDS: readonly OfficeKind[] = [
   'hot-desk',
   'pet-bed',
   'reception-desk',
+  'bed',
+  ...CARE_KINDS,
   'calendar-wall',
   'suggestion-box',
   'signpost',
   'photo-wall',
+  ...GATHERING_KINDS,
+  ...TEAM_UTILITY_KINDS,
+  ...WHITEBOARD_KINDS,
+  'poster',
 ];
 
 /** The pieces drawn to their own size, never scaled, so their walls and edges keep their thickness. */
@@ -205,27 +285,45 @@ export type SizedOfficeKind =
   | 'corridor'
   | 'stage'
   | 'garden-path'
+  | 'road'
   | 'grass'
   | 'garden-fence'
   | 'door'
   | 'window'
+  | 'wall'
   | 'pond'
-  | 'swimming-pool';
+  | 'river'
+  | 'bridge'
+  | 'train-line'
+  | 'swimming-pool'
+  | 'festoon-lights'
+  | 'cubicle-divider';
 const SIZED_OFFICE_KINDS: readonly string[] = [
   'room',
   // The Corridor (docs/specs/009-elements/corridor.md): its walls keep their thickness.
   'corridor',
   'stage',
   'garden-path',
+  'road',
   'grass',
   'garden-fence',
   'door',
   // The Window (room-builder.md "Window"): its light falls past its box, drawn to its size.
   'window',
+  // The Wall (room-builder.md "Wall"): a wall's thickness along its run, whatever its length.
+  'wall',
   // The pond (docs/specs/009-elements/social-pieces.md "Pond"): resizable, drawn to its size like grass.
   'pond',
+  // The River, Bridge and Train Line (water-and-transport.md): drawn to their size, long either way.
+  'river',
+  'bridge',
+  'train-line',
   // The Swimming Pool (docs/specs/009-elements/venue-pieces.md "Swimming Pool"): resizable, drawn to its size like the pond.
   'swimming-pool',
+  // Festoon Lights (outdoor-lights.md): drawn to their size, the string sagging further the longer they are.
+  'festoon-lights',
+  // The Cubicle Divider (cubicle-divider.md): a fabric panel drawn to its size along its longer side, as a Fence.
+  'cubicle-divider',
 ];
 /** The pieces drawn from a fixed grid (OFFICE_ART). */
 export type GridOfficeKind = Exclude<OfficeKind, SizedOfficeKind>;
@@ -264,12 +362,22 @@ export const OFFICE_ART: Record<GridOfficeKind, FurnitureArt> = {
   ...OFFICE_SOCIAL_ART,
   ...OFFICE_RECREATION_ART,
   ...OFFICE_WORKPLACE_ART,
+  ...OFFICE_AQUARIUM_ART,
   ...OFFICE_KITCHEN_ART,
   ...OFFICE_RESTROOM_ART,
+  ...OFFICE_LAMP_ART,
+  ...OFFICE_OUTDOOR_LIGHT_ART,
   ...OFFICE_VENUE_ART,
   ...OFFICE_WORKDAY_ART,
+  ...OFFICE_BED_ART,
+  ...OFFICE_LOUNGE_SOFA_ART,
+  ...OFFICE_CARE_ART,
   ...WAYFINDING_ART,
   ...OFFICE_TEAM_ART,
+  ...OFFICE_GATHERING_ART,
+  ...OFFICE_TEAM_UTILITY_ART,
+  ...OFFICE_WHITEBOARD_ART,
+  ...OFFICE_TRANSPORT_ART,
 };
 
 // --- The room ----------------------------------------------------------------
@@ -375,15 +483,6 @@ export function roomBackParts(
     parts.push(rect('panel', a, 0, b - a, W, 2, ROOM_TONES.wallTop));
     parts.push(rect('face', a, W - 1, b - a, F - W + 1, 1, ROOM_TONES.wallFace));
     parts.push(rect('mark', a, F - 4, b - a, 4, 0, ROOM_TONES.skirting));
-  }
-  // A shut Door on the back wall: its leaf in the face, dyed in the stroke so it reads shut at a glance however far out
-  // the view is, with a knob in the floor's colour.
-  for (const d of backDoors) {
-    if (!d.closed) continue;
-    const { leaf, knob } = backWallDoorLeaf(d);
-    parts.push(rect('panel', leaf.x, leaf.y, leaf.w, leaf.h, 1.5));
-    parts.push(rect('dye', leaf.x, leaf.y, leaf.w, leaf.h, 1.5));
-    parts.push(ellipse('panel', knob.cx, knob.cy, knob.r, knob.r));
   }
   return parts.filter((p) => p.tag !== 'rect' || (p.w > 0 && p.h > 0));
 }

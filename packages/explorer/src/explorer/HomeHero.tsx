@@ -22,10 +22,11 @@ import { WelcomeSearch } from '../welcome/HomeWelcome';
 import { WELCOME_COPY } from '../welcome/types';
 import { HeroBackdrop, heroBackdropOf, heroHeadingFace } from '../hero/HeroBackdrop';
 import { LENS_VALUE_SEPARATOR, SPACE_TEAM_PREFIX } from '../lens/dimensions';
+import { Tooltip } from '@liveworkspace/ui';
 
 const HEADING_ID = 'explorer-home-hero';
 
-export const HERO_COPY = {
+const HERO_COPY = {
   hideBanner: 'Hide Home Banner',
   help: 'Help',
 } as const;
@@ -35,7 +36,7 @@ const PILL_DOT = { emerald: 'bg-emerald-500', sky: 'bg-sky-500' } as const;
 const PILL =
   'inline-flex h-8 max-w-full min-w-0 items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 text-[13px] font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200';
 
-export type HeroPill = {
+type HeroPill = {
   id: 'items' | 'inbox';
   label: string;
   tone: keyof typeof PILL_DOT;
@@ -177,7 +178,7 @@ export function HomeHero({
       className="@container relative overflow-hidden border-b border-slate-200 sm:rounded-[28px] sm:border dark:border-slate-800"
     >
       <HeroBackdrop kind={backdrop} />
-      <div className="relative mx-auto flex w-full max-w-7xl flex-wrap items-center gap-x-10 gap-y-8 px-4 pb-14 pt-9 sm:px-8 @4xl:pb-20">
+      <div className="relative flex w-full flex-wrap items-center gap-x-10 gap-y-8 px-4 pb-14 pt-9 sm:px-8 @4xl:pb-20">
         <div className="flex min-w-0 flex-[999_1_32rem] flex-col gap-5">
           {/* The hero's top line: the pills on the left, level with Help and the close (the same top, centred on
               them). Holds a pill's height before the counts arrive, so nothing under it moves when they do. */}
@@ -243,7 +244,9 @@ export function HomeHero({
         {kinds ? (
           // Its own line under the field below `lg`, as wide as the field; from `lg` the right-hand column, set down
           // below the corner's Help and close (top-6, 30px tall) so the tiles never sit under them.
-          <div className="w-full max-w-2xl @4xl:mt-10 @4xl:w-auto @4xl:max-w-[21rem] @4xl:flex-[1_0_20rem]">
+          // From 100rem (a 2560 px monitor) the column widens and the tiles stand in one row, so the band between the
+          // words and the tiles is not left empty (Work Tracker 1568).
+          <div className="w-full max-w-2xl @4xl:mt-10 @4xl:w-auto @4xl:max-w-[21rem] @4xl:flex-[1_0_20rem] @[100rem]:max-w-[44rem] @[100rem]:flex-[1_0_40rem]">
             {kinds}
           </div>
         ) : null}
@@ -262,16 +265,17 @@ function HeroCorner({ onHide }: { onHide?: () => void }) {
     <span className="inline-flex items-center gap-1.5">
       {help ? <HelpButton href={help} /> : null}
       {onHide ? (
-        <button
-          type="button"
-          onClick={onHide}
-          aria-label={HERO_COPY.hideBanner}
-          title={HERO_COPY.hideBanner}
-          data-home-banner-close=""
-          className={`relative touch-target-y flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white ${FOCUS_RING}`}
-        >
-          <CloseIcon size={14} />
-        </button>
+        <Tooltip label={HERO_COPY.hideBanner}>
+          <button
+            type="button"
+            onClick={onHide}
+            aria-label={HERO_COPY.hideBanner}
+            data-home-banner-close=""
+            className={`relative touch-target-y flex size-[30px] shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:bg-slate-50 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700 dark:hover:text-white ${FOCUS_RING}`}
+          >
+            <CloseIcon size={14} />
+          </button>
+        </Tooltip>
       ) : null}
     </span>
   );

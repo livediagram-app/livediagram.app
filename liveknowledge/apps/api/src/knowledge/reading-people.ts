@@ -11,9 +11,9 @@ import type { DocumentDTO, DocumentEnv } from '../types';
 import type { Requirement } from './page-reading';
 
 /** How long a team's members are kept (ms). Safe range 10 s to 5 min: a new member waits at most this long. */
-export const TEAM_CACHE_MS = 60_000;
+const TEAM_CACHE_MS = 60_000;
 /** At most this many teams kept. */
-export const TEAM_CACHE_MAX = 100;
+const TEAM_CACHE_MAX = 100;
 
 const teams = new Map<string, { at: number; people: TeamPerson[] | null }>();
 
@@ -31,7 +31,7 @@ async function teamOf(env: DocumentEnv, teamId: string, now: number) {
   return people;
 }
 
-export type Audience = {
+type Audience = {
   /** Everyone counted, in a stable order: the chosen as chosen; for Everyone the team, the owner, then confirmers. */
   ids: string[];
   /** The names the team gave, by id. */

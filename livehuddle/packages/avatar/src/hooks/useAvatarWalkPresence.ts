@@ -61,7 +61,7 @@ export function useAvatarWalkPresence<E extends AvatarSceneElement>({
   poseStore: StateStore<AvatarPose>;
   publishedLookRef: RefObject<string | null>;
   facingRef: RefObject<AvatarFacing>;
-  seatFields: () => { seatedOn: string | null; seat?: SeatClaim };
+  seatFields: () => { seatedOn: string | null; seat?: SeatClaim; handUp?: true };
   holdingRef: RefObject<DrinkKind | null>;
   posRef: RefObject<AvatarPoint | null>;
   heldRef: RefObject<AvatarHeldKeys>;
@@ -147,6 +147,7 @@ export function useAvatarWalkPresence<E extends AvatarSceneElement>({
       keys.down ||
       keys.left ||
       keys.right ||
+      !!keys.stick ||
       liftRef.current > 0 ||
       waveStartRef.current !== null ||
       reactionRef.current !== null

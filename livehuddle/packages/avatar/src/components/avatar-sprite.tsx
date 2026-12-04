@@ -16,6 +16,7 @@
 //     legs in every view.
 //   - hair     → eight styles, drawn per view (front / back / profile)
 //   - size     → a scale on the whole sprite, applied by the caller's box
+//   - skin     → the tones every bare part paints (avatar-sprite-skin.tsx)
 // Colour is not a choice: the shirt takes the participant's presence colour.
 //
 // This file draws the body and assembles the whole figure. Three pieces sit
@@ -33,6 +34,7 @@ import type { AvatarStatus } from '../status';
 import { AvatarStatusEffect, avatarStatusOverflows } from './avatar-status-effects';
 import { HoodProfile, OutfitCollar, outfitLook } from './avatar-sprite-outfit';
 import { outfitTones } from './avatar-sprite-palette';
+import { AvatarSkin } from './avatar-sprite-skin';
 import {
   AVATAR_GRID_HEIGHT,
   AVATAR_HEIGHT,
@@ -223,4 +225,13 @@ function AvatarSpriteView({
 // Memoised (docs/specs/008-canvas/canvas-performance.md "Walking renders the characters, not the canvas"): a step
 // moves the walker's box every frame, and the figure (a few hundred SVG nodes) draws again only when its frame,
 // facing, hop, wave, pose or costume changes, about a dozen times a second at a walk rather than every frame.
-export const AvatarSprite = memo(AvatarSpriteView, propsEqualByField);
+export const AvatarSprite = memo(function AvatarSkinnedSprite(
+  props: Parameters<typeof AvatarSpriteView>[0],
+) {
+  // The skin every part of the figure paints (avatar-sprite-skin.tsx): today's for a config without one.
+  return (
+    <AvatarSkin skin={props.config.skin}>
+      <AvatarSpriteView {...props} />
+    </AvatarSkin>
+  );
+}, propsEqualByField);

@@ -10,9 +10,9 @@ describe('explorer library host', () => {
     expect(explorerImports).toBeUndefined();
   });
 
-  it('lends the Gallery alone over this site, the same object every time', () => {
+  it('lends the Gallery and its spaces over this site, the same object every time', () => {
     const hosts = explorerLibraryHosts();
-    expect(Object.keys(hosts)).toEqual(['gallery']);
+    expect(Object.keys(hosts).sort()).toEqual(['gallery', 'spaces']);
     expect(explorerLibraryHosts()).toBe(hosts);
   });
 });

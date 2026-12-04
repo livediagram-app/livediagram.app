@@ -8,7 +8,7 @@ import { ApiError } from '@liveworkspace/api-client';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
 import { columns, moreLine } from './shared';
 
-export const ICON_SEARCH_DEFAULT_LIMIT = 20;
+const ICON_SEARCH_DEFAULT_LIMIT = 20;
 const NEAREST_MAX = 6;
 
 // The names nearest one the api did not know: those sharing its start or holding it, else the first few.

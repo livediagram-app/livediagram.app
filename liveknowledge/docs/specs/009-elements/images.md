@@ -294,6 +294,7 @@ CREATE TABLE image_grants (
 The rules are `@liveworkspace/index-app`'s placement grants ([packages/index-app/src/image-grants.ts](../../../../packages/index-app/src/image-grants.ts)); liveknowledge supplies how to ask the media service who owns an image, how the service names a person, and a team's joined people (`apps/api/src/db/image-grants.ts`).
 
 - **Served while the image's owner may place it, and granted on the push.** A document serves an image whose owner is at that moment entitled to place it there, so a placement serves at once. The document's push (see [Reference index](#reference-index)) writes a grant for each image of its set whose owner is so entitled at that moment, so the placement keeps serving once the entitlement ends. Entitled means a joined member of the document's team, or someone who has written to the document since its last push (an edit key in its outbox: the index let them edit it). An image the document's owner owns needs no grant.
+- **A team's pictures.** A picture in a team's gallery (`team:<teamId>`, [media.md](../../../../liveworkspace/docs/specs/006-media/media.md#team-galleries): the picture uploaded into a team's document) is served by every document of that team, as an owner's picture is by their own documents. Anywhere else it follows the rules above, with the team as its owner: it is entitled while an editor since the last push is a joined member of the team (and granted on the push), and a member's claim grants it. A member reads a team picture's bytes directly, as an owner reads their own. Uploads from a team's document go to the team's gallery; the picker shows the team's pictures first, then the person's own.
 - **Kept when the tie ends.** A grant outlives the membership or link that earned it, so a teammate who leaves, or a collaborator whose link is revoked, does not break the pictures they added for everyone else.
 - **Carried by a copy.** A copy (the index's copy door, `exportCopy` then `importCopy`: Copy to my files, a tab-scoped copy) grants the new document every image of the copied tabs that the source document may serve. A copy cannot launder an image its source could not serve.
 - **Carried by a shared tab.** A body sent to the other documents holding a shared tab ([Tab ↔ document many-to-many](../006-document/tab-document-many-to-many.md)) carries the images it places that the sending document may serve, and each holder taking it in is granted those it places. An id pasted into a shared tab reaches no image its sender could not serve.
@@ -308,6 +309,8 @@ The rules are `@liveworkspace/index-app`'s placement grants ([packages/index-app
 Images are swept by the media service ([media.md](../../../../liveworkspace/docs/specs/006-media/media.md) "Retention"): once a day it deletes those older than 30 days that no document in any app places, once every app has told it which images its documents place. This api keeps no image bytes of its own to sweep, and tells the service from the reference index:
 
 - **Sent with the change.** Each document sends the media service its whole set from its own outbox, within about a minute of a change, as `complete` (each document reports every change of its set as it happens, so the app's report is always whole). A save that changes no image sends nothing, and a purged document sends an empty set.
+- **Versions count.** The set is the pictures the tabs place and those the document's kept versions hold ([Version history](../006-document/version-history.md#pictures-a-version-holds)), the tabs' first, so restoring a version never meets a swept picture. A version that goes holding a picture keys the same push, so the sweep can have it once nothing else holds it.
+- **Snapshots count.** The set holds the pictures the document's kept snapshots name too ([Snapshots](../../../../liveworkspace/docs/specs/014-snapshots/snapshots.md) "Pictures a snapshot holds"), after its own, so a revert never meets a swept picture. A snapshot that goes naming a picture keys the same push, so the sweep can have it once nothing else holds it.
 - **One request's worth per document.** A document placing more than 1,000 images is sent with its first 1,000 and logs `[media] a document places more images than one sync carries`; the gallery cap of 100 makes that unreachable for one owner.
 - **Without the service** nothing is sent: there is nobody to tell, and no image to serve.
 - **Observability.** A failed send throws `media refs sync failed` with the service's answer, and the document's outbox keeps its key for the alarm's next try.
@@ -349,8 +352,9 @@ your image gallery: list_images lists the pictures you can place`). That keeps t
   their bytes, never SVG. An MCP upload is marked Made by AI in the Image Gallery; a CLI one is not, as with a file's
   source.
 - **Removing pictures.** `delete_image` (MCP, [§4.5d](../015-api/mcp-server.md#45d-delete_image)) and `image rm
-<ids…>` (CLI) remove the caller's own pictures. A picture still placed is kept, naming the items that use it, unless
-  forced (`force: true`, `--force`), which leaves those elements showing a broken picture.
+<ids…>` (CLI) remove the caller's own pictures. A picture still placed, one a Library item holds, and one whose uses could not
+  be checked are kept, naming the items that use it, unless forced (`force: true`, `--force`), which leaves those
+  elements showing a broken picture.
 
 ## Out of scope
 

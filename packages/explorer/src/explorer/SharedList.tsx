@@ -6,10 +6,10 @@
 
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import type { Folder, Level } from '@liveworkspace/index-client';
-import { Chip } from '@liveworkspace/ui';
+import { Chip, Tooltip } from '@liveworkspace/ui';
 import type { ShownItem } from '../data/overlay';
 import { ConfirmDialog } from './lazy-dialogs';
-import { LIST_CARD, LIST_HEADER } from '../ui/classes';
+import { LIST_CARD, LIST_HEADER, WIDE_LIST } from '../ui/classes';
 import { DismissIcon, ItemIcon } from '../ui/icons';
 import { RelativeTimeChip } from '../ui/RelativeTimeChip';
 import { useCascade } from '../ui/useCascade';
@@ -25,7 +25,7 @@ import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { quoted } from '../quoted';
 
 // What the link lets the person do, as its chip says it (share-roles.md).
-export const ROLE_CHIP: Record<Level, string> = {
+const ROLE_CHIP: Record<Level, string> = {
   edit: 'Edit',
   participate: 'Participate',
   view: 'View',
@@ -82,7 +82,7 @@ export function SharedList({
     },
   });
   return (
-    <div className={LIST_CARD}>
+    <div className={`${LIST_CARD} ${WIDE_LIST}`}>
       <div className={`${GRID} ${LIST_HEADER}`}>
         <span>Name</span>
         <span className="hidden sm:block">Owner</span>
@@ -184,15 +184,16 @@ const SharedRow = memo(function SharedRow({
       <span className="hidden min-w-0 items-center sm:flex">
         <RelativeTimeChip at={item.updatedAt} />
       </span>
-      <button
-        type="button"
-        onClick={() => onDismiss(item)}
-        aria-label={`Dismiss ${title} from Shared With Me`}
-        title="Dismiss: drop this from your Shared With Me list."
-        className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-600 dark:hover:text-slate-200"
-      >
-        <DismissIcon size={11} />
-      </button>
+      <Tooltip label={`Dismiss ${title} from Shared With Me`}>
+        <button
+          type="button"
+          onClick={() => onDismiss(item)}
+          aria-label={`Dismiss ${title} from Shared With Me`}
+          className="inline-flex h-7 w-7 items-center justify-center rounded text-slate-400 transition hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-slate-600 dark:hover:text-slate-200"
+        >
+          <DismissIcon size={11} />
+        </button>
+      </Tooltip>
       <EllipsisTriggerButton {...menu.triggerProps} label={`Menu for ${title}`} />
       {menu.open ? (
         <ItemMenu item={item} anchor={menu.triggerRef.current} onClose={menu.close} />

@@ -1,16 +1,16 @@
-import type { HeroSceneKey } from '@/components/hero-scenes';
+import type { FeatureSceneKey } from '@/components/FeatureScene';
 import {
   ApiArt,
   AttendanceArt,
   ArriveArt,
   AutomationsArt,
-  BringFocusArt,
   BrowserSpaceArt,
   BubbleArt,
   CallFromItemArt,
   CameraBubbleArt,
   CameraArt,
   CharacterArt,
+  DaylightArt,
   CommunitySpaceArt,
   DirectoryArt,
   DoNotDisturbArt,
@@ -25,27 +25,30 @@ import {
   GamesArt,
   KnockArt,
   MiniViewArt,
-  NoteUndoArt,
+  PieceUndoArt,
   PortalArt,
   PresenceArt,
   PrivateRoomArt,
   ReactArt,
   RealtimeArt,
   ReceptionistArt,
+  RiverArt,
   RevokeArt,
   RoomBuilderArt,
   ScreenShareArt,
-  SendToPlanArt,
-  SelectedNoteArt,
+  SelectedPieceArt,
   SessionToolsArt,
   ShareLinksArt,
   SnapshotsArt,
+  SocialArt,
   Space3DArt,
   StageArt,
   StatusArt,
   TalkNearArt,
+  TeamPiecesArt,
   TeamsArt,
   WalkInArt,
+  WildlifeArt,
   WrapUpArt,
 } from '@/components/FeatureArt';
 import type { FeatureProps } from '@liveworkspace/marketing-site/components/Section';
@@ -70,8 +73,8 @@ export type LandingSection = {
    * together, live"). Keep it short and verb-led, e.g. "Explore the whiteboard".
    */
   cta: string;
-  /** The hero scene that plays beside the beat and on the category page (components/hero-scenes.tsx). */
-  scene: HeroSceneKey;
+  /** The hero scene that plays beside the beat and on the category page (components/FeatureScene.tsx). */
+  scene: FeatureSceneKey;
   /** The feature titles the beat lists, each a link to its card; every one names an item below. */
   highlights: string[];
   items: FeatureProps[];
@@ -90,13 +93,13 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore Spaces',
     title: 'Walk in and meet in a Space',
     description:
-      'Walk into a Space as your own little character and see it stand up around you in 3D, with a host at the door to greet you. Find the team round the table and talk it through: status above your head, a speech bubble for a quick hello, a cheer when it goes well.',
+      'Walk into a Space as your own character and watch it stand up around you in real 3D: walls and windows, daylight that follows your clock, a host at the door to greet you. Find the team round the table and talk it through: status above your head, a speech bubble for a quick hello, a cheer when it goes well.',
     metaDescription:
-      'Walk into a Space as your own character and see it in 3D: thirty-two offices, campuses, halls and homes to meet in, with status, bubbles and reactions.',
+      'Walk into a Space in real 3D as your own character: forty-one offices, campuses, halls, towns and homes to meet in, with daylight, weather and wildlife.',
     highlights: [
       'Walk in as yourself',
       'See the Space in 3D',
-      'Thirty-two Spaces to start from',
+      'Forty-one Spaces to start from',
       'A host at the door',
     ],
     items: [
@@ -106,15 +109,15 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Walk in',
         title: 'Walk in as yourself',
         description:
-          'Pick Avatar and a little pixel character stands on the board in your colour. Click or tap where you want to go and it walks there, steer it with the arrow keys, and press Space to hop and wave a flag. The board stays as it is while you walk, so nobody moves a sticky by accident.',
+          'Open a Space and you are standing in it as a character of your own, your name above your head in your colour. Click or tap where you want to go and you walk there, steer with the arrow keys or the walk stick at the bottom right, and press Space to hop. The Space stays as it is while you walk, so nobody moves a piece by accident.',
       },
       {
         art: <Space3DArt />,
-        href: '/help/selection-modes/avatar-mode/',
+        href: '/help/selection-modes/avatar-mode/3d-view/',
         group: 'Walk in',
         title: 'See the Space in 3D',
         description:
-          'Walk a Space and it tilts back like a map: walls stand up with framed doorways and windows, characters stand upright, and the walls in front of you fade so you can see into a room before you go in. The 3D View is on from the start, and one press of the 3D View switch lays the Space flat again.',
+          'Every Space is real 3D, drawn in your browser: walls stand up with framed doorways and windows, the team walk, sit and wave as characters with depth, and the walls in front of you fade so you can see into a room before you go in. Turn the view and zoom with the dial in the corner.',
       },
       {
         art: <CharacterArt />,
@@ -122,15 +125,39 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Walk in',
         title: 'A character of your own',
         description:
-          'Choose a gender, one of sixteen outfits, fourteen hairstyles and three sizes, or press randomise. Your browser remembers the character for next time, and your shirt is always your presence colour, so everyone can tell at a glance who is who.',
+          'Choose a gender, an outfit, a hairstyle and its colour, a size and a build, or press randomise. Your browser remembers the character for next time, and your name chip is always your presence colour, so everyone can tell at a glance who is who.',
+      },
+      {
+        art: <DaylightArt />,
+        href: '/help/selection-modes/avatar-mode/3d-view/#day-night-and-weather',
+        group: 'The world around you',
+        title: 'Daylight, lamps and weather',
+        description:
+          'The light follows your own clock: sun through the windows by day, lamps and street lamps glowing after dark, and now and then rain, passing cloud or December snow, with a view out of every window. Prefer it bright? Always Daylight keeps every Space in day.',
+      },
+      {
+        art: <WildlifeArt />,
+        href: '/help/selection-modes/avatar-mode/3d-view/#wildlife',
+        group: 'The world around you',
+        title: 'Wildlife about the place',
+        description:
+          'Birds cross the sky and settle in flocks, pigeons peck about, butterflies drift over the gardens and ducks paddle on the river. Add a Fish Tank to the office, or switch Wildlife off when you want the Space still.',
+      },
+      {
+        art: <RiverArt />,
+        href: '/help/palette/virtual-office/',
+        group: 'The world around you',
+        title: 'Rivers, trains and a bus stop',
+        description:
+          'Lay a River with a Bridge across it, run a Train Line to its Platform, put a Bus Stop on the road and a Food Truck and a Fountain in the square. The Riverside Town has them all, ready to walk round.',
       },
       {
         art: <FourSpacesArt />,
         href: '/help/palette/virtual-office/',
         group: 'Rooms to meet in',
-        title: 'Thirty-two Spaces to start from',
+        title: 'Forty-one Spaces to start from',
         description:
-          'Open a Virtual Office of rooms either side of a corridor, a Team Pod with a board for the week, an All-Hands Hall facing a stage, a whole Company Campus, a house with stairs between its floors, a games room, a Festival Field or an Art Gallery. Each has an Avatar Pad to arrive on and is ready to walk into, with no floor plan to draw first.',
+          'Open a Virtual Office of rooms either side of a corridor, a Team Pod with a board for the week, an All-Hands Hall facing a stage, a whole Company Campus, a house with stairs between its floors, a games room, a Festival Field, an Art Gallery or a Riverside Town. Each has an Avatar Pad to arrive on and is ready to walk into, with no floor plan to draw first.',
       },
       {
         art: <ArriveArt />,
@@ -170,7 +197,15 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Rooms to meet in',
         title: 'Games to play together',
         description:
-          'Sit at either end of the Ping-Pong Table for a real game for two, watched live by everyone on the tab. Fly Moon Mail on the Arcade Machine and post your best run to its High Scores, shared by the whole Space.',
+          'Sit at either end of the Ping-Pong Table for a real game for two, watched live by everyone on the tab, or set out the Chess Table for chess or draughts. Fly Moon Mail on the Arcade Machine and post your best run to its High Scores, shared by the whole Space.',
+      },
+      {
+        art: <SocialArt />,
+        href: '/help/palette/virtual-office/',
+        group: 'Rooms to meet in',
+        title: 'Balloons, karaoke and a garden',
+        description:
+          'Balloons burst into confetti when people gather, the Karaoke Mic sings along with the lyrics on a Screen, and the Team Garden grows from seeds to flowers as your team spends time in the Space, faster when someone waters it.',
       },
       {
         art: <PortalArt />,
@@ -218,7 +253,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Say hello',
         title: 'Wave, cheer and dance',
         description:
-          'Five moves, each one key: jumping jacks, a wave, a spin, a cheer and a dance, and five bursts of confetti, sparkles, hearts, applause or fireworks.',
+          'Nine moves, each one key: jumping jacks, a wave, a spin, a cheer, a dance, a raised hand, a clap, a thumbs up and a point, and five bursts of confetti, sparkles, hearts, applause or fireworks on 1 to 5.',
       },
       {
         art: <CameraArt />,
@@ -226,7 +261,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Say hello',
         title: 'A camera that keeps up',
         description:
-          'Walk towards the edge of the screen and the board pans to keep you in view, never zooming, so you can cross a whole office without letting go of the arrow keys.',
+          'Walk towards the edge of the screen and the view follows to keep you in it, so you can cross a whole office without letting go of the arrow keys. Turn the Space round and zoom in or out with the view dial in the corner.',
       },
     ],
   },
@@ -237,7 +272,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore meetings',
     title: 'Talk it through, right where you stand',
     description:
-      'Walk up to someone and you are talking: voices fade as you walk apart, a room’s walls keep its call private, and a camera or a shared screen shows above your head. The rest of the meeting is in the room too: a timer, a stage and a baton for whoever runs it. Start a call from your work in any of the other apps, and Wrap Up sends the summary to a knowledgebase and the actions to a plan.',
+      'Walk up to someone and you are talking: voices fade as you walk apart, a room’s walls keep its call private, and a camera or a shared screen shows above your head. The rest of the meeting is in the room too: a timer, a stage and a baton for whoever runs it. Start a call from your work in any of the other apps, and Wrap Up sends the summary to a knowledgebase.',
     metaDescription:
       'Talk in a Space by walking up to people: private rooms, cameras and screens, a stage, a timer, and calls started from your work in the other apps.',
     highlights: [
@@ -320,20 +355,20 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Place a Timer or a Stopwatch in any room. Start a countdown the whole room sees, or run a stopwatch, and pause or restart it for everyone at once, with a gentle chime at zero.',
       },
       {
+        art: <TeamPiecesArt />,
+        href: '/help/palette/virtual-office/',
+        group: 'Run the room',
+        title: 'A board for every app',
+        description:
+          'Hang a board on the wall for any of the other apps to show a canvas, a plan, a document, a design or a knowledgebase page live, each person seeing it with their own access. And a Focus Light on a desk glows red while whoever sits there is heads down.',
+      },
+      {
         art: <FacilitatorArt />,
         href: '/help/collaboration/facilitator/',
         group: 'Run the room',
         title: 'One person runs the room',
         description:
           'Hand someone the facilitator baton and the tools that run the meeting answer to them alone, starting with the timer. No two people starting timers over each other. Nobody holds it by default, anybody can be given it, and the owner can always take it back.',
-      },
-      {
-        art: <BringFocusArt />,
-        href: '/help/palette/behaviour/bring-focus/',
-        group: 'Run the room',
-        title: 'Ask the room to look here',
-        description:
-          'Drop a Bring Focus element, press it, and everyone else is offered a jump to it: your tab, the thing you mean, centred on their screen. It asks rather than drags, so nobody loses the place they were working in.',
       },
       {
         art: <EveryMeetingArt />,
@@ -365,15 +400,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Calls from your work',
         title: 'Wrap up where the work lives',
         description:
-          'When the call ends, Wrap Up writes the summary to a knowledgebase page, with Write With AI to draft it from the notes on the walls, and sends the actions to a plan. Nothing is recorded.',
-      },
-      {
-        art: <SendToPlanArt />,
-        href: '/help/collaboration/send-to-plan/',
-        group: 'Calls from your work',
-        title: 'Send stickies to a plan',
-        description:
-          'Pick the stickies on the wall and Send to Plan turns each into a card on a liveplanner board, linked back to its sticky, so the actions from a meeting land where the work is planned.',
+          'When the call ends, Wrap Up writes the summary to a knowledgebase page, with Write With AI to draft it from the notes pinned on the Space’s Notice Boards. Nothing is recorded.',
       },
     ],
   },
@@ -384,9 +411,9 @@ export const LANDING_SECTIONS: LandingSection[] = [
     cta: 'Explore collaboration',
     title: 'Together in one place, live',
     description:
-      'Share a link and your team is in the Space with you: who is where at a glance, sticky notes on the walls, and links for whoever runs it, whoever takes part and whoever watches. Signed in, Automations keep the office for you, and Ask AI answers from the notes on its walls.',
+      'Share a link and your team is in the Space with you: who is where at a glance, notes pinned on the Notice Boards, and links for whoever runs it, whoever takes part and whoever watches. Signed in, Automations keep the office for you, and Ask AI answers from the notes on its walls.',
     metaDescription:
-      'Share a link and your team is in the Space with you: live presence, a call, sticky notes on the walls, and share links for editors and participants.',
+      'Share a link and your team is in the Space with you: live presence, a call, Notice Boards on the walls, and share links for editors and participants.',
     highlights: [
       'Live presence',
       'Editor and participant links',
@@ -411,7 +438,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'The moment someone makes a change, everyone sees it. If two people edit the same thing at once, the most recent change is the one that sticks.',
       },
       {
-        art: <SelectedNoteArt />,
+        art: <SelectedPieceArt />,
         href: '/help/collaboration/live-presence/',
         group: 'Work together live',
         title: 'See what others are working on',
@@ -427,7 +454,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
           'Press Follow beside a teammate and your board goes where theirs goes: their tab, their pan, their exact zoom. The moment you move the board yourself, you have your own view back.',
       },
       {
-        art: <NoteUndoArt />,
+        art: <PieceUndoArt />,
         href: '/help/canvas/undo/',
         group: 'Work together live',
         title: 'Undo and redo',
@@ -440,7 +467,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Share & access',
         title: 'Editor and participant links',
         description:
-          'Create an editor link for whoever runs the session, or a participant link, the default, for a room that should talk, add stickies, write and comment without reshaping the board. Point one at a single tab to keep the rest private.',
+          'Create an editor link for whoever runs the session, or a participant link, the default, for a room that should walk, talk, react and pin notes on a Notice Board without reshaping the Space. Point one at a single tab to keep the rest private.',
       },
       {
         art: <TeamsArt />,

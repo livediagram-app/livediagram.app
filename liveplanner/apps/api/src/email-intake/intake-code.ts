@@ -3,9 +3,9 @@
 // `board+` on the intake domain.
 import { EMAIL_INTAKE_PREFIX } from '@liveplanner/api-schema';
 
-export const INTAKE_CODE_BYTES = 16;
+const INTAKE_CODE_BYTES = 16;
 // 128 bits in base32: 26 characters (the last one carries 3 bits).
-export const INTAKE_CODE_LENGTH = 26;
+const INTAKE_CODE_LENGTH = 26;
 const ALPHABET = 'abcdefghijklmnopqrstuvwxyz234567';
 
 /** Whether `code` has a code's shape: 26 of `a-z` and `2-7`. */

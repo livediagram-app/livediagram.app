@@ -278,7 +278,8 @@ describe('parseMermaid', () => {
     expect(r.graph.edges).toHaveLength(2);
   });
 
-  it('folds nested subgraphs into their top-level ancestor', () => {
+  // docs/specs/020-import-export/mermaid.md: nested subgraphs nest, each listed among its parent's members.
+  it('nests a subgraph in its parent, listed among its members', () => {
     const r = parseMermaid(`flowchart TD
   subgraph outer
     A
@@ -290,11 +291,39 @@ describe('parseMermaid', () => {
   A --> B`);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.graph.clusters).toEqual([{ id: 'outer', label: 'outer', members: ['A', 'B', 'C'] }]);
+    expect(r.graph.clusters).toEqual([
+      { id: 'outer', label: 'outer', members: ['A', 'inner', 'C'] },
+      { id: 'inner', label: 'inner', members: ['B'] },
+    ]);
+    expect(r.folded).toBeUndefined();
   });
 
-  // docs/specs/020-import-export/mermaid.md: an edge to a folded subgraph points at the frame it folded into, not a stray box.
-  it('points an edge to a folded nested subgraph at its outer frame', () => {
+  it('folds a subgraph nested past three deep into the third, and says how many', () => {
+    const r = parseMermaid(`flowchart TD
+  subgraph a
+    subgraph b
+      subgraph c
+        C
+        subgraph d
+          D
+        end
+      end
+    end
+  end
+  X --> d`);
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.graph.clusters).toEqual([
+      { id: 'a', label: 'a', members: ['b'] },
+      { id: 'b', label: 'b', members: ['c'] },
+      { id: 'c', label: 'c', members: ['C', 'D'] },
+    ]);
+    expect(r.folded).toBe(1);
+    // An edge to the folded subgraph points at the frame it folded into.
+    expect(r.graph.edges).toEqual([{ from: 'X', to: 'c' }]);
+  });
+
+  it("points an edge at a nested subgraph's own frame, which stays listed in its parent", () => {
     const r = parseMermaid(`flowchart TD
   subgraph outer
     A
@@ -308,13 +337,16 @@ describe('parseMermaid', () => {
     if (!r.ok) return;
     expect(r.graph.nodes.map((n) => n.id).sort()).toEqual(['A', 'B', 'X', 'Y']);
     expect(r.graph.edges).toEqual([
-      { from: 'X', to: 'outer' },
-      { from: 'outer', to: 'Y' },
+      { from: 'X', to: 'inner' },
+      { from: 'inner', to: 'Y' },
     ]);
-    expect(r.graph.clusters).toEqual([{ id: 'outer', label: 'outer', members: ['A', 'B'] }]);
+    expect(r.graph.clusters).toEqual([
+      { id: 'outer', label: 'outer', members: ['A', 'inner'] },
+      { id: 'inner', label: 'inner', members: ['B'] },
+    ]);
   });
 
-  it('points at the outer frame by its own id when a node shares the outer id', () => {
+  it("renames a parent frame that shares a node's id, keeping its child listed", () => {
     const r = parseMermaid(`flowchart TD
   subgraph outer
     subgraph inner [Inner]
@@ -324,8 +356,12 @@ describe('parseMermaid', () => {
   outer[A real node] --> inner`);
     expect(r.ok).toBe(true);
     if (!r.ok) return;
-    expect(r.graph.edges).toEqual([{ from: 'outer', to: 'outer_subgraph' }]);
+    expect(r.graph.edges).toEqual([{ from: 'outer', to: 'inner' }]);
     expect(r.graph.nodes.map((n) => n.id).sort()).toEqual(['B', 'outer']);
+    expect(r.graph.clusters).toEqual([
+      { id: 'outer_subgraph', label: 'outer', members: ['inner'] },
+      { id: 'inner', label: 'Inner', members: ['B'] },
+    ]);
   });
 
   it('keeps a node written out under a folded subgraph id', () => {

@@ -29,6 +29,16 @@ import {
 import { holdsNotes, isNoticeNote, noteFields, NOTES_MAX, type NoticeNote } from './office-social';
 import { arcadeTableWith, type ArcadeScore } from './arcade-scores';
 import { isPieceTimer, isTimerPieceShape, samePieceTimer, type PieceTimer } from './timer-pieces';
+import { applyPlayAct, isPlayAct, piecePlayOf, type PlayAct } from './piece-play';
+import { isGatheringShape } from './gathering-kinds';
+import {
+  boardTakes,
+  ERASE_BATCH_MAX,
+  isWhiteboardKind,
+  isWhiteboardMark,
+  markFields,
+  type WhiteboardMark,
+} from './whiteboard-marks';
 import { MENTIONS_MAX } from '@liveworkspace/model-core/comment-mentions';
 import {
   commentWithReactions,
@@ -75,7 +85,16 @@ export type ElementDelta =
   // An Arcade Machine's High Scores (docs/specs/009-elements/social-pieces.md "High Scores"): post one score, put in
   // its place and the table cut to ten where it is applied, or empty the table (an Editor's).
   | { kind: 'arcade-score'; score: ArcadeScore }
-  | { kind: 'arcade-clear' };
+  | { kind: 'arcade-clear' }
+  // A gathering piece's one act (docs/specs/009-elements/gathering-pieces.md "The wire"): a board move, a burst, a
+  // song, a garden's minutes; applied by piece-play.ts's rules, a no-op when it does not apply.
+  | { kind: 'piece-play'; act: PlayAct }
+  // A Whiteboard's marks (docs/specs/009-elements/whiteboard.md "How a change travels"): one finished stroke or
+  // label, an erase naming each mark with its signer (removed only while that is still its `by`, so the room lets a
+  // Participant name only its own), or an Editor's clear.
+  | { kind: 'board-mark'; mark: WhiteboardMark }
+  | { kind: 'board-erase'; marks: { id: string; by: string }[] }
+  | { kind: 'board-clear' };
 
 export function isComment(value: unknown): value is Comment {
   if (!value || typeof value !== 'object') return false;
@@ -220,6 +239,34 @@ export function applyElementDelta(el: Element, delta: ElementDelta): Element {
       if (el.type !== 'shape' || el.shape !== 'arcade-machine' || !el.arcadeScores) return el;
       return withoutArcadeScores(el);
     }
+    case 'piece-play': {
+      if (el.type !== 'shape' || !isGatheringShape(el.shape) || !isPlayAct(delta.act)) return el;
+      const play = piecePlayOf(el, el.shape);
+      const next = applyPlayAct(play, delta.act);
+      return next === play ? el : { ...el, piecePlay: next };
+    }
+    case 'board-mark': {
+      if (el.type !== 'shape' || !isWhiteboardKind(el.shape) || !isWhiteboardMark(delta.mark))
+        return el;
+      const marks = el.whiteboardMarks ?? [];
+      // A replay, or a board already full: the mark does not land, on every screen alike.
+      if (!boardTakes(marks, delta.mark)) return el;
+      return { ...el, whiteboardMarks: [...marks, markFields(delta.mark)] };
+    }
+    case 'board-erase': {
+      if (el.type !== 'shape' || !el.whiteboardMarks || !Array.isArray(delta.marks)) return el;
+      const named = new Map<string, string>();
+      for (const m of delta.marks.slice(0, ERASE_BATCH_MAX)) {
+        if (m && typeof m.id === 'string' && typeof m.by === 'string') named.set(m.id, m.by);
+      }
+      const kept = el.whiteboardMarks.filter((m) => named.get(m.id) !== m.by);
+      if (kept.length === el.whiteboardMarks.length) return el;
+      return kept.length > 0 ? { ...el, whiteboardMarks: kept } : withoutBoardMarks(el);
+    }
+    case 'board-clear': {
+      if (el.type !== 'shape' || !el.whiteboardMarks) return el;
+      return withoutBoardMarks(el);
+    }
     default:
       return el;
   }
@@ -253,12 +300,32 @@ export function mergeIncomingElement(local: Element, incoming: Element): Element
         ? { ...next, arcadeScores: local.arcadeScores }
         : withoutArcadeScores(next);
     }
+    // A Whiteboard's marks likewise: every stroke, erase and clear reached us as a delta.
+    if (local.whiteboardMarks !== next.whiteboardMarks) {
+      next = local.whiteboardMarks
+        ? { ...next, whiteboardMarks: local.whiteboardMarks }
+        : withoutBoardMarks(next);
+    }
+    // A gathering piece's play likewise: every act reached us as a delta.
+    if (local.piecePlay !== next.piecePlay) {
+      next = local.piecePlay ? { ...next, piecePlay: local.piecePlay } : withoutPiecePlay(next);
+    }
   }
   return next;
 }
 
 function withoutPieceTimer(el: ShapeElement): ShapeElement {
   const { pieceTimer: _drop, ...rest } = el;
+  return rest;
+}
+
+function withoutBoardMarks(el: ShapeElement): ShapeElement {
+  const { whiteboardMarks: _drop, ...rest } = el;
+  return rest;
+}
+
+function withoutPiecePlay(el: ShapeElement): ShapeElement {
+  const { piecePlay: _drop, ...rest } = el;
   return rest;
 }
 
@@ -276,7 +343,14 @@ function withoutNotes(el: ShapeElement): ShapeElement {
 function withoutDeltaFields(el: Element): unknown {
   const { commentThread: _t, ...rest } = el;
   if (rest.type !== 'shape') return rest;
-  const { noticeNotes: _n, pieceTimer: _p, arcadeScores: _a, ...shape } = rest as ShapeElement;
+  const {
+    noticeNotes: _n,
+    pieceTimer: _p,
+    arcadeScores: _a,
+    piecePlay: _g,
+    whiteboardMarks: _w,
+    ...shape
+  } = rest as ShapeElement;
   return shape;
 }
 

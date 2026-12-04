@@ -46,7 +46,7 @@ const PLACES: Partial<Record<SiteId, { at: Point; makes: string; glow: string; w
     },
     'livedesign.app': {
       at: { x: 300, y: 440 },
-      makes: 'Logos · wireframes · photos',
+      makes: 'Logos · wireframes · photos · 3D',
       glow: 'bottom-[-30%] left-[8%] from-rose-400/22 dark:from-rose-500/13',
       worker: { name: 'Kai', colour: '#be123c', at: 'top-[72%] left-[58%]', shows: 'cursor' },
     },
@@ -195,8 +195,8 @@ export function HubArt() {
             <Character
               key={app.id}
               name={worker.name}
-              look={{ shirt: worker.colour, hair: '#78350f', skin: '#f5d0b0', long: true }}
-              className={`${motion} w-[4%]`}
+              colour={worker.colour}
+              className={`${motion} w-[9%]`}
             />
           );
         }

@@ -4,16 +4,15 @@
 // tests hold it to them (every id described, none unknown).
 import type { PageDesignId } from './page-designs/catalogue';
 import type { Finish } from '@liveworkspace/element-model/finish';
+import {
+  pickByKeywords,
+  styleNote as n,
+  styleNoteLine,
+  type StyleNote,
+  type StyleTone,
+} from '@liveworkspace/element-model/style-notes';
 
-/** How formal a choice reads, from a board pack (formal) to a party invite (playful). */
-export type StyleTone = 'formal' | 'neutral' | 'friendly' | 'playful' | 'bold';
-
-export type StyleNote = { tone: readonly StyleTone[]; use: string };
-
-const n = (tone: StyleTone | readonly StyleTone[], use: string): StyleNote => ({
-  tone: typeof tone === 'string' ? [tone] : tone,
-  use,
-});
+export type { StyleNote, StyleTone };
 
 /** Each theme: when its colours suit the content. */
 export const THEME_GUIDE: Readonly<Record<string, StyleNote>> = {
@@ -450,22 +449,7 @@ export const STYLE_RECIPES: readonly StyleRecipe[] = [
 
 /** The recipe that best suits the words (most keyword hits; ties to the list's order); none when nothing matches. */
 export function pickStyleRecipe(words: string): StyleRecipe | undefined {
-  const have = new Set(
-    words
-      .toLowerCase()
-      .replace(/[-_]/g, '')
-      .match(/[a-z]+/g) ?? [],
-  );
-  let best: StyleRecipe | undefined;
-  let most = 0;
-  for (const r of STYLE_RECIPES) {
-    const hits = r.keywords.reduce((sum, k) => sum + (have.has(k) ? 1 : 0), 0);
-    if (hits > most) {
-      most = hits;
-      best = r;
-    }
-  }
-  return best;
+  return pickByKeywords(STYLE_RECIPES, words);
 }
 
 /** The guide as Markdown, for an agent (the MCP's style guide). Labels come from the catalogues passed in. */
@@ -474,8 +458,7 @@ export function styleGuideMarkdown(labels: {
   design: (id: PageDesignId) => string;
   font: (id: string) => string;
 }): string {
-  const line = (id: string, label: string, note: StyleNote) =>
-    `- \`${id}\` (${label}; ${note.tone.join(', ')}): ${note.use}`;
+  const line = styleNoteLine;
   return [
     '# livedocuments style guide',
     '',

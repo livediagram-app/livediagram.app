@@ -279,6 +279,18 @@ describe('knowledge-likely', () => {
         },
       ],
     });
+    // A question's word in small letters finds a title with a capital outside ASCII.
+    addItem('fr', ADA, { title: 'Écoles du réseau' });
+    expect(
+      await body(
+        await post('kb', 'knowledge-likely', {
+          personId: ADA,
+          teams: [],
+          words: ['écoles'],
+          exclude: [],
+        }),
+      ),
+    ).toEqual({ items: [{ itemId: 'fr', app: 'livediagram', title: 'Écoles du réseau' }] });
     expect(
       await body(
         await post('kb', 'knowledge-likely', {
@@ -379,6 +391,25 @@ describe('trash', () => {
     expect(told.map((c) => c.body)).toEqual([
       { app: 'livediagram', itemId: 'diagram', gone: true },
     ]);
+  });
+
+  it('tells them it is back when it is restored, so they read it again, and says nothing for a live item', async () => {
+    arrange();
+    const ada = await person(ADA);
+    await call('/items/diagram', { method: 'DELETE', auth: ada.auth });
+    await settle();
+    h.appCalls = [];
+    expect(
+      (await call('/items/diagram/restore', { method: 'POST', auth: ada.auth })).status,
+    ).toBeLessThan(300);
+    await settle();
+    const told = h.appCalls.filter((c) => c.url.endsWith('/kb/knowledge-source-changed'));
+    expect(told.map((c) => c.body)).toEqual([{ app: 'livediagram', itemId: 'diagram' }]);
+    // Restoring it again, now that it is live, is no news.
+    h.appCalls = [];
+    await call('/items/diagram/restore', { method: 'POST', auth: ada.auth });
+    await settle();
+    expect(h.appCalls.filter((c) => c.url.endsWith('/knowledge-source-changed'))).toEqual([]);
   });
 });
 

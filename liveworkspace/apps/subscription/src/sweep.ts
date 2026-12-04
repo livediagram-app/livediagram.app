@@ -36,7 +36,7 @@ export function oldestMonthKept(now: number): string {
   return monthKey(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() - (SPEND_MONTHS_KEPT - 1), 1));
 }
 
-export type SweepResult = {
+type SweepResult = {
   renewed: number;
   ended: number;
   sessions: number;

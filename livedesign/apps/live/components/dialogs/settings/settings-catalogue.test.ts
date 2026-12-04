@@ -137,6 +137,7 @@ describe('settings catalogue', () => {
       ['pagesTourSeen-wireframe', 'toggle', 'Wireframe Tour', 'pagesTour'],
       ['pagesTourSeen-logo', 'toggle', 'Logo Tour', 'pagesTour'],
       ['pagesTourSeen-photo', 'toggle', 'Photo Tour', 'pagesTour'],
+      ['pagesTourSeen-model', 'toggle', '3D Model Tour', 'pagesTour'],
       // Element tours (docs/specs/007-editor/element-tours.md): one switch over them all, then one per element,
       // linking that element's article.
       ['elementToursSeen', 'toggle', 'Show Me on Every Element', undefined],
@@ -167,6 +168,7 @@ describe('settings catalogue', () => {
         ['WireframeTourSeenOff', 'WireframeTourSeenOn'],
         ['LogoTourSeenOff', 'LogoTourSeenOn'],
         ['PhotoTourSeenOff', 'PhotoTourSeenOn'],
+        ['ModelTourSeenOff', 'ModelTourSeenOn'],
         ['ElementToursSeenOff', 'ElementToursSeenOn'],
         ['SankeyTourSeenOff', 'SankeyTourSeenOn'],
         ['LayerStackTourSeenOff', 'LayerStackTourSeenOn'],
@@ -239,6 +241,7 @@ describe('settings catalogue', () => {
       'pagesTourSeen-wireframe': ['pagesTourSeen', 'pagesTourKinds'],
       'pagesTourSeen-logo': ['pagesTourSeen', 'pagesTourKinds'],
       'pagesTourSeen-photo': ['pagesTourSeen', 'pagesTourKinds'],
+      'pagesTourSeen-model': ['pagesTourSeen', 'pagesTourKinds'],
       elementToursSeen: ['elementToursSeen', 'elementTourKinds'],
       // One element's tour writes the answered list alone (lib/element-tours.ts).
       'elementTour-sankey': ['elementTourKinds'],
@@ -451,7 +454,7 @@ describe('settings sub-categories', () => {
   it('opens every panel section with its Enable switch, on by default', () => {
     const panels = SETTINGS_CATEGORIES.find((c) => c.id === 'panels')!;
     const switches: Record<string, [string, string]> = {
-      'Quick Style': ['quickStylePanelEnabled', 'Enable Quick Style Bar'],
+      'Quick Style': ['quickStylePanelEnabled', 'Enable Quick Style Sidebar'],
       Map: ['showMinimap', 'Enable Map'],
       Collaborate: ['collaboratePanelEnabled', 'Enable Collaborate Panel'],
     };

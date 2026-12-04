@@ -61,7 +61,7 @@ export type LifeArea = 'Craft' | 'Leadership' | 'Wellbeing';
 
 // Each life area's hue: the card's border, its chip, bars and its
 // sticker, deliberately apart from the four formula inks.
-export const AREAS: Record<LifeArea, { hue: string; tint: Tint; sticker: string }> = {
+const AREAS: Record<LifeArea, { hue: string; tint: Tint; sticker: string }> = {
   Craft: {
     hue: '#f59e0b',
     tint: { fill: '#fef3c7', stroke: '#fcd34d', ink: '#92400e' },

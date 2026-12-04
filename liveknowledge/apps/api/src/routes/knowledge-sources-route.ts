@@ -12,7 +12,7 @@ import { forbidden, json, methodNotAllowed } from '../responses';
 import type { KnowledgeRoute } from './knowledge-routes';
 
 /** Sources AI Settings lists at most: the knowledgebase reads at most 100, and capped ones are listed too. */
-export const SOURCES_LISTED_MAX = 200;
+const SOURCES_LISTED_MAX = 200;
 
 type Row = {
   itemId: string;
@@ -24,7 +24,7 @@ type Row = {
   readAt: number | null;
 };
 
-export async function readKnowledgeSources(
+async function readKnowledgeSources(
   route: Pick<KnowledgeRoute, 'ctx' | 'document'>,
 ): Promise<KnowledgeSources> {
   const { env } = route.ctx;

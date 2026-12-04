@@ -115,7 +115,7 @@ type SvgOptions = {
 
 // The tab drawn as its pages (svg-render-pages.ts), as the editor exports them, or one page alone: its pictures,
 // icons, emoji and map land resolved as the editor draws them. The PNG's source, and what the interactive view draws.
-export async function tabSvg(
+async function tabSvg(
   tab: Tab,
   auth?: { env: Env; token: string },
   page?: LaidOutPage,

@@ -7,6 +7,7 @@ import { scopedTabShowsAll } from './plan-room-grants';
 import { purgedAt } from './plan-room-purged';
 import type { PlanRoom } from './plan-room';
 import { turnAwayStaleLinkJoin } from '@liveworkspace/api-kit/room-link-changes';
+import { settleRuleCount } from '@liveworkspace/automations/room';
 
 export async function roomFetch(
   room: PlanRoom,
@@ -55,6 +56,9 @@ export async function roomFetch(
     v.reactionPerson ?? null,
     v.apiToken ?? null,
   );
+  // Its rules told again behind the join, where the count changed (019 "Meters": counts heal on open).
+  if (v.projectId && room.storedSchema())
+    room.state.waitUntil(settleRuleCount(room.tier, room.planId, room.automations.store));
   room.armAlarm();
   return new Response(null, { status: 101, webSocket: client });
 }

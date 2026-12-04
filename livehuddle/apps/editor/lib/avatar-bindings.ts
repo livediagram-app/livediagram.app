@@ -7,7 +7,7 @@ import { identityVars } from '@livehuddle/ui';
 import { track } from './telemetry';
 
 // The costume's key stays `livehuddle:v2:avatar-config`, so nobody's saved character resets.
-export const AVATAR_STORAGE_PREFIX = 'livehuddle:v2:';
+const AVATAR_STORAGE_PREFIX = 'livehuddle:v2:';
 
 export function bindAvatar(): void {
   // No Size choice in livehuddle (docs/specs/008-canvas/avatar-mode.md "The avatar palette"): everyone stands at Regular, so

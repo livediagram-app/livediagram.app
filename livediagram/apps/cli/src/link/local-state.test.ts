@@ -35,12 +35,14 @@ describe('linkStateDir', () => {
           : null,
     });
     expect(await linkStateDir(inGit, link)).toBe(`/repo/.git/livediagram/${id}`);
-    expect(await linkStateDir(fakeIo(), link)).toBe(`/home/agent/.cache/livediagram/links/${id}`);
+    expect(await linkStateDir(fakeIo(), link)).toBe(
+      `/home/agent/.cache/liveworkspace/livediagram/links/${id}`,
+    );
     const notATree = fakeIo({
       env: { XDG_CACHE_HOME: '/xdg' },
       tool: () => ({ code: 128, stdout: '' }),
     });
-    expect(await linkStateDir(notATree, link)).toBe(`/xdg/livediagram/links/${id}`);
+    expect(await linkStateDir(notATree, link)).toBe(`/xdg/liveworkspace/livediagram/links/${id}`);
   });
 });
 

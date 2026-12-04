@@ -5,6 +5,8 @@
 //   GET  /api/documents/<id>/changesets/<changesetId>         one, with its result lines
 //   POST /api/documents/<id>/changesets/<changesetId>/revert  its inverse, as a new changeset
 
+import { AGENT_HEADERS } from '../changesets/front-door';
+import { agentCommentStampOf, itemAgentOf } from '@liveworkspace/index-app';
 import {
   CHANGESET_LIST_DEFAULT,
   CHANGESET_LIST_MAX,
@@ -92,7 +94,9 @@ async function handleSubmit(
     dryRun: ctx.url.searchParams.get('dryRun') === '1',
     author,
     tokenId: ctx.token?.id ?? null,
+    agentComments: agentCommentStampOf(ctx.request, ctx.token, AGENT_HEADERS),
     tokenName: ctx.token?.name ?? null,
+    agentName: itemAgentOf(ctx.request, ctx.token, AGENT_HEADERS)?.name ?? null,
     frontDoor: frontDoorOf(ctx.request),
     mayCreateTab: (grantOn(ctx, document.id)?.tabScope ?? null) === null,
     ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),
@@ -162,6 +166,7 @@ async function handleRevert(
     author,
     tokenId: ctx.token?.id ?? null,
     tokenName: ctx.token?.name ?? null,
+    agentName: itemAgentOf(ctx.request, ctx.token, AGENT_HEADERS)?.name ?? null,
     frontDoor: frontDoorOf(ctx.request),
     ...(ctx.waitUntil ? { waitUntil: ctx.waitUntil } : {}),
   });
@@ -171,7 +176,7 @@ async function handleRevert(
 
 // A token's written changeset or revert keeps its presence on the tab (docs/specs/024-agents/agent-presence.md
 // "Presence"); a dry run, a refusal and a session's write leave presence alone. Off the response path.
-export function refreshAfterWrite(
+function refreshAfterWrite(
   ctx: DocumentRouteContext,
   documentId: string,
   tabId: string,
@@ -250,6 +255,17 @@ export async function authorOf(ctx: DocumentRouteContext, owner: string): Promis
   };
 }
 
+// Who a list credits (docs/specs/024-agents/agent-changesets.md "Who it credits", CS49): an agent's change by its
+// agent and person, "Claude for Ana", or the agent alone when the person had no name (the CS16 fallback); a person's,
+// and an agent's from before the name was kept, by the person.
+export function creditOf(
+  record: Pick<ChangesetRecord, 'authorName' | 'agentName' | 'tokenId'>,
+): string {
+  const agent = record.tokenId !== null ? record.agentName : null;
+  if (!agent) return record.authorName;
+  return record.authorName === FALLBACK_AUTHOR.name ? agent : `${agent} for ${record.authorName}`;
+}
+
 function summaryOf(record: ChangesetRecord, viewer: string): ChangesetSummary {
   return {
     id: record.id,
@@ -257,6 +273,8 @@ function summaryOf(record: ChangesetRecord, viewer: string): ChangesetSummary {
     rev: record.rev,
     author: { name: record.authorName, color: record.authorColor },
     agent: record.tokenId !== null,
+    ...(record.tokenId !== null && record.agentName ? { agentName: record.agentName } : {}),
+    credit: creditOf(record),
     // The audit field reaches only the changeset's author (CS26).
     ...(record.tokenId !== null && record.authorId === viewer ? { tokenId: record.tokenId } : {}),
     summary: record.summary,

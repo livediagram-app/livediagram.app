@@ -10,7 +10,7 @@ import type { Env } from './env.ts';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 
 export const INK = '#0f172a';
-export const MUTED = '#475569';
+const MUTED = '#475569';
 const FAINT = '#94a3b8';
 const RULE = '#e2e8f0';
 

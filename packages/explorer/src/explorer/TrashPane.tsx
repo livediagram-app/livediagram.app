@@ -1,10 +1,10 @@
 'use client';
 
-// The Trash (one-explorer.md "The Trash and Archived", Work Tracker 1492): the band saying how long things wait here
-// and what the Trash holds now (ShelfIntro), then the loaded items grouped by whose Trash they are in (yours, then each
-// team's by name), each group a card under its own header (the space's disc, its name, how many, Empty Trash), each row
-// the item's picture, its name and when it was deleted, a meter of the days it has left (amber in its last week),
-// Restore, and Delete Forever. The list is the Trash view's own paged list, so nothing more is fetched.
+// One space's Trash (one-explorer.md "The Trash", Work Tracker 1492 and 1551): the band saying how long things wait
+// here and what the Trash holds now (ShelfIntro), then the loaded items as one card under the space's header (its
+// disc, its name, how many, Empty Trash), each row the item's picture, its name and when it was deleted, a meter of
+// the days it has left (amber in its last week), Restore, and Delete Forever. The list is the Trash view's own paged
+// list, so nothing more is fetched. Offline's Trash lists what this browser keeps in the app's Trash.
 
 import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
 import { rowKeys, useFocusAfterRemoval } from '../ui/useFocusAfterRemoval';
@@ -12,14 +12,15 @@ import type { ShownItem } from '../data/overlay';
 import { Button, Tooltip } from '@liveworkspace/ui';
 import { ConfirmDialog } from './lazy-dialogs';
 import { DAY_MONTH } from '@liveworkspace/ui/date-format';
-import { LIST_CARD, MUTED } from '../ui/classes';
+import { LIST_CARD, MUTED, WIDE_TRASH } from '../ui/classes';
 import { ItemIcon, MyWorkIcon, RestoreIcon, TeamIcon, TrashIcon } from '../ui/icons';
 import type { Words } from '../words';
 import { useExplorer } from './context';
 import { EmptyPane } from './EmptyPane';
-import { LocalRow, localTrashed, useThisBrowserTrashed } from './ThisBrowser';
+import { LocalRow, localTrashed } from './ThisBrowser';
 import { BrowserIcon, useHostExtras } from './host';
 import { BROWSER_STORAGE_COPY } from '../this-browser';
+import { PaneHeader } from './PaneHeader';
 import { quoted } from '../quoted';
 import { AppMark } from './badges';
 import { THUMB_EDGE } from './HomeSection';
@@ -30,20 +31,11 @@ import {
   SOON_DAYS,
   TRASH_DAYS,
   trashedOnLabel,
-  trashGroups,
-  trashStats,
-} from './trash-days';
-export {
-  daysLeft,
-  daysLeftLabel,
-  SOON_DAYS,
-  TRASH_DAYS,
-  trashedOnLabel,
-  trashGroups,
+  trashSpace,
   trashStats,
 } from './trash-days';
 
-export function TrashIntro({ words, stats }: { words: Words; stats?: ShelfStat[] }) {
+function TrashIntro({ words, stats }: { words: Words; stats?: ShelfStat[] }) {
   return (
     <ShelfIntro
       data-trash-intro=""
@@ -57,7 +49,7 @@ export function TrashIntro({ words, stats }: { words: Words; stats?: ShelfStat[]
 }
 
 /** A group's header: the space's disc (yours, or the team's), its name, how many, and an action at its right. */
-export function TrashGroupHeader({
+function TrashGroupHeader({
   id,
   title,
   icon,
@@ -103,7 +95,7 @@ export function TrashGroupHeader({
 }
 
 /** The days an item has left, as a short bar and its words: slate while it has time, amber in its last week. */
-export function DaysLeftMeter({ trashedAt, now }: { trashedAt: number; now: number }) {
+function DaysLeftMeter({ trashedAt, now }: { trashedAt: number; now: number }) {
   const days = daysLeft(trashedAt, now);
   const soon = days <= SOON_DAYS;
   const fill = Math.max(4, Math.round((days / TRASH_DAYS) * 100));
@@ -204,12 +196,16 @@ const TrashRow = memo(function TrashRow({
   );
 });
 
+/** One space's Trash (one-explorer.md "A space's tabs"): My Work's (`team` null) or a team's, as one card under the
+ *  space's header with its Empty Trash. */
 export function TrashPane({
+  team,
   items,
   hasMore,
   loadingMore,
   onLoadMore,
 }: {
+  team: string | null;
   items: ShownItem[];
   hasMore: boolean;
   loadingMore: boolean;
@@ -218,71 +214,56 @@ export function TrashPane({
   const { actions, teamName, words, openDialog, filter } = useExplorer();
   const [now] = useState(() => Date.now());
   const [purging, setPurging] = useState<ShownItem | null>(null);
-  const groups = useMemo(() => trashGroups(items, teamName, words), [items, teamName, words]);
+  const space = trashSpace(team, teamName);
   const stats = useMemo(() => trashStats(items, now, hasMore, words), [items, now, hasMore, words]);
   const showApp = filter === 'all';
   const restore = useCallback((item: ShownItem) => void actions.restore(item), [actions]);
 
-  const localTrashed = useThisBrowserTrashed();
   const list = useRef<HTMLDivElement>(null);
   useFocusAfterRemoval(
     list,
-    useMemo(
-      () =>
-        rowKeys(
-          [],
-          groups.flatMap((g) => g.rows),
-        ),
-      [groups],
-    ),
+    useMemo(() => rowKeys([], items), [items]),
   );
 
-  if (groups.length === 0 && localTrashed === 0)
-    return <EmptyPane view={{ kind: 'trash' }} words={words} />;
+  if (items.length === 0) return <EmptyPane view={{ kind: 'trash' }} words={words} />;
   return (
-    <div ref={list} className="flex flex-col gap-5">
-      <TrashIntro words={words} stats={groups.length > 0 ? stats : undefined} />
-      {groups.map((group) => (
-        <section
-          key={group.key}
-          aria-labelledby={`trash-${group.key}`}
-          data-trash-group={group.key}
-          className={LIST_CARD}
-        >
-          <TrashGroupHeader
-            id={`trash-${group.key}`}
-            title={group.title}
-            icon={group.teamId ? <TeamIcon /> : <MyWorkIcon />}
-            tone={group.teamId ? 'indigo' : 'sky'}
-            count={hasMore ? undefined : group.rows.length}
-            action={
-              <button
-                type="button"
-                aria-label={`Empty Trash: ${group.title}`}
-                onClick={() =>
-                  openDialog({ kind: 'empty-trash', teamId: group.teamId, title: group.title })
-                }
-                className={QUIET_ACTION}
-              >
-                Empty Trash
-              </button>
-            }
-          />
-          <ul className="divide-y divide-slate-100 dark:divide-slate-700/60">
-            {group.rows.map((item) => (
-              <TrashRow
-                key={item.id}
-                item={item}
-                now={now}
-                showApp={showApp}
-                onRestore={restore}
-                onPurge={setPurging}
-              />
-            ))}
-          </ul>
-        </section>
-      ))}
-      <ThisBrowserTrashGroup />
+    <div ref={list} className={`flex flex-col gap-5 ${WIDE_TRASH}`}>
+      <TrashIntro words={words} stats={stats} />
+      <section
+        aria-labelledby={`trash-${space.key}`}
+        data-trash-group={space.key}
+        className={LIST_CARD}
+      >
+        <TrashGroupHeader
+          id={`trash-${space.key}`}
+          title={space.title}
+          icon={team ? <TeamIcon /> : <MyWorkIcon />}
+          tone={team ? 'indigo' : 'sky'}
+          count={hasMore ? undefined : items.length}
+          action={
+            <button
+              type="button"
+              aria-label={`Empty Trash: ${space.title}`}
+              onClick={() => openDialog({ kind: 'empty-trash', teamId: team, title: space.title })}
+              className={QUIET_ACTION}
+            >
+              Empty Trash
+            </button>
+          }
+        />
+        <ul className="divide-y divide-slate-100 dark:divide-slate-700/60">
+          {items.map((item) => (
+            <TrashRow
+              key={item.id}
+              item={item}
+              now={now}
+              showApp={showApp}
+              onRestore={restore}
+              onPurge={setPurging}
+            />
+          ))}
+        </ul>
+      </section>
       {hasMore ? (
         <div className="flex justify-center">
           <Button variant="secondary" size="sm" onClick={onLoadMore} busy={loadingMore}>
@@ -308,39 +289,51 @@ export function TrashPane({
   );
 }
 
-/** The Trash's Offline group: each opens in its app, whose own Trash restores or deletes it. */
-export function ThisBrowserTrashGroup() {
+/** Offline's Trash (`/explorer/trash?space=offline`): what the app's own Trash holds in this browser. Each opens in
+ *  its app, whose own Trash restores or deletes it. */
+export function OfflineTrashPane() {
+  const { words } = useExplorer();
   const { thisBrowser } = useHostExtras();
   const [now] = useState(() => Date.now());
   const trashed = useMemo(() => thisBrowser?.items.filter(localTrashed) ?? [], [thisBrowser]);
-  if (trashed.length === 0) return null;
   return (
-    <section
-      aria-labelledby="trash-this-browser"
-      data-trash-group="this-browser"
-      className={LIST_CARD}
-    >
-      <TrashGroupHeader
-        id="trash-this-browser"
-        title={BROWSER_STORAGE_COPY.label}
-        icon={<BrowserIcon />}
-        tone="teal"
-        count={trashed.length}
-        action={
-          <span className={`text-xs ${MUTED} max-sm:hidden`}>
-            Open one to restore or delete it.
-          </span>
-        }
-      />
-      <ul className="divide-y divide-slate-100 dark:divide-slate-700/60">
-        {trashed.map((item) => (
-          <LocalRow
-            key={item.id}
-            item={item}
-            detail={`Deleted ${DAY_MONTH.format(item.trashedAt!)} · ${daysLeftLabel(item.trashedAt!, now)}`}
-          />
-        ))}
-      </ul>
-    </section>
+    <div data-explorer-view="trash" data-space="offline">
+      {/* Offline's Trash tab: the space's page around it names Offline (one-explorer.md "A space's tabs"). */}
+      <PaneHeader />
+      {trashed.length === 0 ? (
+        <EmptyPane view={{ kind: 'trash' }} words={words} />
+      ) : (
+        <div className="flex flex-col gap-5">
+          <TrashIntro words={words} />
+          <section
+            aria-labelledby="trash-this-browser"
+            data-trash-group="this-browser"
+            className={LIST_CARD}
+          >
+            <TrashGroupHeader
+              id="trash-this-browser"
+              title={BROWSER_STORAGE_COPY.label}
+              icon={<BrowserIcon />}
+              tone="teal"
+              count={trashed.length}
+              action={
+                <span className={`text-xs ${MUTED} max-sm:hidden`}>
+                  Open one to restore or delete it.
+                </span>
+              }
+            />
+            <ul className="divide-y divide-slate-100 dark:divide-slate-700/60">
+              {trashed.map((item) => (
+                <LocalRow
+                  key={item.id}
+                  item={item}
+                  detail={`Deleted ${DAY_MONTH.format(item.trashedAt!)} · ${daysLeftLabel(item.trashedAt!, now)}`}
+                />
+              ))}
+            </ul>
+          </section>
+        </div>
+      )}
+    </div>
   );
 }

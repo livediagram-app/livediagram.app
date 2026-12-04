@@ -46,7 +46,7 @@ const PUBLIC = `p.state = 'listed' AND p.document_state = 'public'`;
 // Of one app; the app binds first.
 export const PUBLIC_POST = `p.app = ? AND ${PUBLIC}`;
 // Of every app (All Apps: the gallery's list and its counts only), with nothing to bind.
-export const PUBLIC_POST_ANY_APP = PUBLIC;
+const PUBLIC_POST_ANY_APP = PUBLIC;
 
 /** The public condition for one app's posts or every app's, and what it binds. */
 export function publicWhere(scope: CommunityApp | 'all'): { where: string; binds: string[] } {
@@ -56,7 +56,7 @@ export function publicWhere(scope: CommunityApp | 'all'): { where: string; binds
 }
 
 // A tags column that isn't a JSON array of strings reads as no tags rather than failing the whole list.
-export function parseTags(raw: string): string[] {
+function parseTags(raw: string): string[] {
   try {
     const value: unknown = JSON.parse(raw);
     return Array.isArray(value) ? value.filter((t): t is string => typeof t === 'string') : [];
@@ -66,7 +66,7 @@ export function parseTags(raw: string): string[] {
 }
 
 // Who a post shows: "Anonymous" when the author chose it, else how their app last showed them.
-export function rowAuthor(row: PostRow): CommunityAuthor {
+function rowAuthor(row: PostRow): CommunityAuthor {
   if (row.anonymous) return COMMUNITY_ANONYMOUS_AUTHOR;
   return { name: row.author_name, color: row.author_color, picture: row.author_picture };
 }

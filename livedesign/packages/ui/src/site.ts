@@ -24,9 +24,9 @@ export const SITE_NAME = 'livedesign';
 // and the share rail build on. It names every kind of page a design is made of.
 export const SITE_TITLE = 'livedesign: Design logos and wireframes together, live';
 export const SITE_DESCRIPTION =
-  'A free, real-time editor for logos and wireframes. Built for teams who design together.';
+  'A free, real-time editor for logos, wireframes, photos and 3D models. Built for teams who design together.';
 // Lower case: it follows "livedesign: " or starts a sentence through sentencePitch.
-export const SITE_PITCH = 'a real-time editor for logos and wireframes';
+export const SITE_PITCH = 'a real-time editor for logos, wireframes, photos and 3D models';
 export const sentencePitch = () => `${SITE_PITCH[0]!.toUpperCase()}${SITE_PITCH.slice(1)}.`;
 
 // The open-source repository (docs/specs/002-project-scope/open-source-and-business-model.md: the codebase is public + MIT), linked

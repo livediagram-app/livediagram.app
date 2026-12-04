@@ -1,8 +1,8 @@
 import { Label, Scene } from '@liveworkspace/help-site/art/primitives';
-import { Btn, Code, HAIR, MenuRows, Pill, StackedBar, Surface } from './kit';
+import { Btn, Code, HAIR, Pill, StackedBar, Surface } from './kit';
 
 // The Insights figures (liveworkspace/docs/specs/017-help/help-centre.md "Figures and card icons"): the Connect
-// view, a connected agent's card and its menu, a suggested edit, the questions nobody could answer, two
+// view, a connected agent's card under the AI Editing line, a suggested edit, the questions nobody could answer, two
 // pages that disagree, and the Always in Context budget. Each is drawn from the view's own words.
 
 const W = 420;
@@ -191,17 +191,36 @@ export function ConnectAgentScene() {
   );
 }
 
-/** A connected agent's card, and an Editor's menu on it with Allow Writing. */
+/** Connected Agents: the line that says what AI Editing lets every agent change (an Editor's Change at its right),
+ *  then a connected agent's card, its chips read through that level. Nothing on the card changes the agent. */
 export function AgentCardScene() {
   const x = 40;
   const y = 22;
+  const cardY = y + 34;
   return (
-    <Scene w={W} h={170} bg="plain">
+    <Scene w={W} h={198} bg="plain">
       <SectionHead x={x} y={14} title="Connected Agents" />
-      <Surface x={x} y={y} w={230} h={132} r={9}>
+      {/* What agents may change: AI Editing, the one control. */}
+      <rect x={x} y={y} width={340} height={24} rx={7} className="fill-slate-50 stroke-slate-200" />
+      <path
+        d={`M${x + 12} ${y + 7}l5 -2l5 2v4c0 3 -2.2 5 -5 6c-2.8 -1 -5 -3 -5 -6z`}
+        className="fill-none stroke-brand-600"
+        strokeWidth={1.2}
+        strokeLinejoin="round"
+      />
+      <Label x={x + 28} y={y + 12.5} size={7} weight={700} tone="strong">
+        AI Editing: Edit Unverified Pages.
+      </Label>
+      <Label x={x + 168} y={y + 12.5} size={6.6} tone="muted">
+        It applies to every agent.
+      </Label>
+      <Label x={x + 312} y={y + 12.5} size={7} weight={700} tone="accent">
+        Change
+      </Label>
+      <Surface x={x} y={cardY} w={230} h={132} r={9}>
         <rect
           x={x + 12}
-          y={y + 12}
+          y={cardY + 12}
           width={20}
           height={20}
           rx={6}
@@ -209,38 +228,37 @@ export function AgentCardScene() {
         />
         <Code
           x={x + 22}
-          y={y + 22.5}
+          y={cardY + 22.5}
           size={7}
           anchor="middle"
           className="fill-brand-300 help-art-as-drawn"
         >
           {'>_'}
         </Code>
-        <Label x={x + 40} y={y + 18} size={8.5} weight={700} tone="strong">
+        <Label x={x + 40} y={cardY + 18} size={8.5} weight={700} tone="strong">
           Coding Agent
         </Label>
-        <Label x={x + 40} y={y + 29} size={6.6} tone="muted">
+        <Label x={x + 40} y={cardY + 29} size={6.6} tone="muted">
           Through the MCP server · Last seen today
         </Label>
-        {/* More. */}
-        <rect x={x + 208} y={y + 10} width={14} height={14} rx={4} className="fill-slate-100" />
-        {[0, 1, 2].map((d) => (
-          <circle key={d} cx={x + 212 + d * 3} cy={y + 17} r={0.9} className="fill-slate-500" />
-        ))}
-        <Pill x={x + 12} y={y + 48} label="Reads" tone="slate" size={6.8} h={12} />
-        <Pill x={x + 50} y={y + 48} label="Suggests Edits" tone="slate" size={6.8} h={12} />
-        <Label x={x + 12} y={y + 68} size={6.8} tone="body">
+        <Pill x={x + 12} y={cardY + 48} label="Reads" tone="slate" size={6.8} h={12} />
+        <Pill x={x + 50} y={cardY + 48} label="Suggests Edits" tone="slate" size={6.8} h={12} />
+        <Pill
+          x={x + 116}
+          y={cardY + 48}
+          label="Edits Unverified Pages"
+          tone="slate"
+          size={6.8}
+          h={12}
+        />
+        <Label x={x + 12} y={cardY + 68} size={6.8} tone="body">
           14 pages read this week
         </Label>
         {['Deploying', 'On-Call', 'Release Process'].map((page, i) => (
-          <Label key={page} x={x + 12} y={y + 84 + i * 13} size={7} weight={600} tone="strong">
+          <Label key={page} x={x + 12} y={cardY + 84 + i * 13} size={7} weight={600} tone="strong">
             {`${i + 1}. ${page}`}
           </Label>
         ))}
-      </Surface>
-      {/* The menu, open from More. */}
-      <Surface x={x + 236} y={y + 6} w={110} h={30} r={7} lift>
-        <MenuRows x={x + 240} y={y + 10} w={102} rows={[{ label: 'Allow Writing', hover: true }]} />
       </Surface>
     </Scene>
   );

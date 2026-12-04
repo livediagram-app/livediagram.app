@@ -34,7 +34,7 @@ export function pageTrashRightsOf(s: EditorChromeValue, offline: boolean): PageT
 const rightsKey = (r: PageTrashRights) => (r.see ? (r.deleteForever ? 2 : 1) : 0);
 
 /** The session's rights, and the session the store reads for (null when it may not see the Trash). */
-export function usePageTrashSession(): { rights: PageTrashRights; session: TrashSession | null } {
+function usePageTrashSession(): { rights: PageTrashRights; session: TrashSession | null } {
   // Drawn on its own (a test, a preview) the chrome has no editor store, and so no Trash.
   const store = useContext(EditorChromeContext);
   const documentId = useSyncExternalStore(

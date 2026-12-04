@@ -34,7 +34,7 @@ import { PlanTypeGlyph } from './plan-type-glyph';
 import { ColourDot } from './ColourSwatches';
 import { CommentsPill, LATE_COLOUR, MetaPill } from './plan-card-parts';
 
-export type CustomBitContext = {
+type CustomBitContext = {
   item: Item;
   type: ItemTypeDef;
   palette: PlanPalette;

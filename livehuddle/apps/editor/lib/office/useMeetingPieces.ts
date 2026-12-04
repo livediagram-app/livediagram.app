@@ -76,6 +76,9 @@ function sendKnock(
 
 const distance2 = (a: Point, b: Point) => (a.x - b.x) ** 2 + (a.y - b.y) ** 2;
 
+/** How near a Room Sign your feet must be for its name tag (screen-and-room-sign.md "Who's inside, on the door"). */
+const SIGN_NEAR = 96;
+
 /** Who stands in which room: each walker's innermost zone (null on the open floor). Pure, for the tests. */
 export function zonesOfWalkers<W extends { id: string; at: Point }>(
   walkers: readonly W[],
@@ -168,15 +171,17 @@ export function useMeetingPieces(deps: MeetingPiecesDeps): void {
         self: w.id === SELF_MEDIA_ID,
       }));
       listed.sort((a, b) => Number(b.self) - Number(a.self));
+      const selfInside = inside.some((w) => w.id === SELF_MEDIA_ID);
       next.set(p.id, {
         roomId: p.roomId,
         name: roomSignName(room),
         status: shut ? 'dnd' : inside.length > 0 ? 'in-use' : 'free',
         count: inside.length,
         since: inside.length > 0 && p.roomId ? (since.get(p.roomId) ?? now) : null,
-        selfInside: inside.some((w) => w.id === SELF_MEDIA_ID),
+        selfInside,
         pod,
         people: listed,
+        near: inMode && !!self && !selfInside && distance2(self, p.at) <= SIGN_NEAR * SIGN_NEAR,
       });
     }
     setMeetingLive(next);

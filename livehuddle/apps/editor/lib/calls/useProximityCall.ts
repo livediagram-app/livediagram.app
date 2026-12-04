@@ -24,7 +24,7 @@ import type { CallStage } from './stage';
 import type { CallZone } from './zones';
 
 /** The call's code, loaded when walking first joins a call (blueprint "Performance and limits"). */
-export const loadProximityCall = () => import('./proximity-call');
+const loadProximityCall = () => import('./proximity-call');
 
 export type ProximityCallDeps = {
   // Avatar mode is on (a walking character has a place to be heard from).

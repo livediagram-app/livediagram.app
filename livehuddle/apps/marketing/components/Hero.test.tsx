@@ -1,7 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Hero } from './Hero';
-import { FLOOR_ONLY, FLOOR_STAGES, floorArtHref } from './hero-space-floor-cast';
+import {
+  BACK_ROW_SPAN,
+  FLOOR_ONLY,
+  FLOOR_STAGES,
+  HERO_CAST_HREF,
+  HERO_FURNITURE_HREF,
+} from './hero-space-floor-cast';
 import { timelineOf } from './hero-space-floor-motion';
 
 // docs/specs/019-marketing/marketing-site.md "Hero": the pitch and its two calls to action standing on a Space's
@@ -29,7 +35,7 @@ describe('the hero', () => {
   });
 
   it.each(FLOOR_STAGES.map((s) => [s.key, s] as const))(
-    'draws the %s stage as decoration: its furniture in both appearances, every character and every line',
+    'draws the %s stage as decoration: every piece Real 3D drew, every character and every line',
     (_, stage) => {
       const start = html.indexOf(`style="width:${stage.width}px;height:${stage.height}px"`);
       expect(start).toBeGreaterThan(-1);
@@ -40,8 +46,12 @@ describe('the hero', () => {
           .startsWith('<div aria-hidden="true" data-optical-ignore="true" class="hsf-stage'),
       ).toBe(true);
       const markup = html.slice(start);
-      expect(markup).toContain(`src="${floorArtHref(stage.key, 'light')}"`);
-      expect(markup).toContain(`src="${floorArtHref(stage.key, 'dark')}"`);
+      // Each piece once (the wide stage's back row stands on its own layer, before the stage).
+      const own = stage.furniture.filter(
+        (p) => stage.key !== 'wide' || p.y + 40 >= BACK_ROW_SPAN.foot,
+      ).length;
+      const pieces = markup.match(/class="hsf-(piece|rug)"/g) ?? [];
+      expect(pieces.length).toBeGreaterThanOrEqual(own);
       for (const walker of stage.cast) {
         expect(markup).toContain(`hsf-${stage.key}-${walker.name.toLowerCase()}`);
         for (const seg of timelineOf(walker))
@@ -66,16 +76,20 @@ describe('the hero', () => {
     expect(html).toMatch(/class="hsf-say hsf-floor-leo-say-0 hsf-below-lg"/);
   });
 
-  // Work Tracker #438: a hidden image is still fetched unless it is lazy, so every drawing is, and only the one
-  // shown loads.
-  it('fetches only the furniture drawing shown', () => {
-    const drawings = [...html.matchAll(/<img [^>]*src="\/hero\/floor-[^"]+"[^>]*>/g)].map(
-      (m) => m[0],
+  // Work Tracker #438: only what is shown is fetched. Every piece and character is a background from one of two
+  // Real 3D atlases, which a browser fetches only for an element it draws, so a hidden stage costs nothing.
+  it('draws everything from the two Real 3D atlases, and fetches nothing else', () => {
+    expect(html).not.toMatch(/<img /);
+    expect(html).toContain(`url(${HERO_FURNITURE_HREF})`);
+    expect(html).toContain(`url(${HERO_CAST_HREF})`);
+    // A rug's own patterns aside (url(#...), inside its inline drawing).
+    // A rug's drawing aside: it is inline, a data URL, and fetches nothing.
+    const urls = new Set(
+      [...html.matchAll(/url\(([^)]+)\)/g)]
+        .map((m) => m[1]!)
+        .filter((u) => !u.startsWith('&quot;data:') && !u.startsWith('#')),
     );
-    // The back row's layer shows the wide stage's own drawing again, so it adds no fetch of its own.
-    expect(drawings).toHaveLength(FLOOR_STAGES.length * 2 + 2);
-    const srcs = new Set(drawings.map((img) => img.match(/src="([^"]+)"/)![1]));
-    expect(srcs.size).toBe(FLOOR_STAGES.length * 2);
-    for (const img of drawings) expect(img).toContain('loading="lazy"');
+    expect([...urls].sort()).toEqual([HERO_CAST_HREF, HERO_FURNITURE_HREF].sort());
+    expect(html).toContain('url(&quot;data:image/svg+xml,');
   });
 });

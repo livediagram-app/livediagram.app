@@ -20,6 +20,8 @@ import {
 import { connectRole } from '@/lib/knowledge-connect/connect-words';
 import { MCP_ORIGIN } from '@/lib/mcp-config';
 import { useRelativeNow } from '@/lib/relative-time';
+import { useAiEditingLevel } from '@/components/knowledge-settings/useAiEditingLevel';
+import { openAiEditing } from '@/lib/knowledge-settings/ai-editing-open';
 import { AccessStep } from './AccessStep';
 import { AppPicker } from './AppPicker';
 import { AppSteps } from './AppSteps';
@@ -29,8 +31,7 @@ import { ConnectStep } from './ConnectStep';
 import { StatusStep } from './StatusStep';
 import { useConnectStatus } from './useConnectStatus';
 
-export const CONNECT_ABOUT =
-  'Connect an AI app over MCP so it can read and write this knowledgebase.';
+const CONNECT_ABOUT = 'Connect an AI app over MCP so it can read and write this knowledgebase.';
 
 export function ConnectView() {
   const session = useAskSession();
@@ -66,6 +67,8 @@ function ConnectSteps({ session }: { session: AskSession }) {
   const app = apps.find((a) => a.id === picked) ?? apps[0]!;
   const { status, agents, checkNow } = useConnectStatus(who, documentId, true);
   const role = connectRole(rights);
+  // The chips read the connections through AI Editing, as Insights' cards do.
+  const level = useAiEditingLevel(documentId);
   const openAgents = () => showInsightsTopic('agents');
   const pick = (id: ConnectAppId) => {
     setPicked(id);
@@ -96,9 +99,9 @@ function ConnectSteps({ session }: { session: AskSession }) {
             n={3}
             step="access"
             title="Approve and Choose Access"
-            about="What the app may do here, and how writing is allowed."
+            about="What the app may do here, and how far it writes."
           >
-            <AccessStep role={role} name={name} onOpenAgents={openAgents} />
+            <AccessStep role={role} name={name} onOpenAiEditing={openAiEditing} />
           </ConnectStep>
           <ConnectStep
             n={4}
@@ -116,7 +119,7 @@ function ConnectSteps({ session }: { session: AskSession }) {
           </ConnectStep>
         </ol>
         <aside aria-label="Connections" className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-6">
-          <AlreadyConnected agents={agents} onManage={openAgents} />
+          <AlreadyConnected agents={agents} level={level} onManage={openAgents} />
           <OtherWaysIn name={name} onOpenTokens={() => chrome.get().openSettingsOn('tokens')} />
         </aside>
       </div>

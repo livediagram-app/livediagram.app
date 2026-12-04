@@ -20,6 +20,7 @@ import {
 } from '@livediagram/document';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import { PASTE_OFFSET } from '@/lib/paste-placement';
+import { offShutLayers } from '@/lib/shut-layers';
 
 // The copy's offset from its original. On an event-storming board a copy
 // holding a workshop note STAGGERS along its lane: 24px right, no lower, and
@@ -62,7 +63,9 @@ export function useElementDuplication(deps: {
     const { dx, dy, lanes } = duplicateOffset(activeTab, multiSelectedIds);
     // A host's copy takes its badges and step numbers (docs/specs/009-elements/badge.md).
     const ids = withAttached(activeTab.elements, multiSelectedIds);
-    const { newElements: copies } = duplicateElements(activeTab.elements, ids, dx, dy);
+    const { newElements } = duplicateElements(activeTab.elements, ids, dx, dy);
+    // A badge, connector or chart riding along off a hidden or locked layer joins the copy's layer.
+    const copies = offShutLayers(newElements, activeTab.layers, 'with-copies');
     if (copies.length === 0) return;
     commit((els) => landCopies(els, copies, lanes));
     trackDuplicated(copies);
@@ -81,12 +84,13 @@ export function useElementDuplication(deps: {
     const withCharts = withAttached(activeTab.elements, new Set([source.id]));
     if (withCharts.size > 1) {
       const { dx, dy, lanes } = duplicateOffset(activeTab, withCharts);
-      const { newElements: copies, idMap } = duplicateElements(
+      const { newElements: made, idMap } = duplicateElements(
         activeTab.elements,
         withCharts,
         dx,
         dy,
       );
+      const copies = offShutLayers(made, activeTab.layers, 'with-copies');
       const copyId = idMap.get(source.id);
       if (!copyId) return;
       commit((els) => landCopies(els, copies, lanes));

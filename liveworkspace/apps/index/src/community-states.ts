@@ -27,7 +27,7 @@ type StateRow = {
 };
 
 // One post's state from its item's row (null: no such item) and whether its link is still the item's.
-export function communityStateOf(
+function communityStateOf(
   app: App,
   ask: CommunityStateAsk,
   row: StateRow | null,
@@ -43,7 +43,7 @@ export function communityStateOf(
   return 'public';
 }
 
-export async function communityStatesOf(
+async function communityStatesOf(
   env: Env,
   app: App,
   asks: readonly CommunityStateAsk[],

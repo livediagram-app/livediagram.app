@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { createShape } from './shape-factory';
 import { createOutlinedRoom } from './room-builder';
 import { pieceFacing } from './furniture-facing';
-import { mountsOnWall, snapMovedWallPieces, snapToWallFace, WALL_MOUNT_GAP } from './wall-mounted';
+import {
+  mountedFace,
+  mountsOnWall,
+  snapMovedWallPieces,
+  snapToWallFace,
+  WALL_MOUNT_GAP,
+} from './wall-mounted';
 import type { Element, ShapeElement } from './index';
 
 // A plain room 400 x 300 at the origin: back wall line at y 31, front at 295, sides at 5 and 395.
@@ -102,5 +108,89 @@ describe('snapMovedWallPieces', () => {
     expect(out).not.toBe(els);
     expect(out[2]).toBe(chair);
     expect(out[1]).not.toBe(fire);
+  });
+});
+
+describe('aimed at a wall in 3D (wall-pieces.md "Aimed at a wall in 3D")', () => {
+  // A Poster centred on the front wall's line (y 295), as the sight line meets it.
+  const onLine = () => {
+    const p = piece('poster', 0, 0);
+    return { ...p, x: 200 - p.width / 2, y: 295 - p.height / 2 };
+  };
+
+  it('lands on the face the camera sees, inside or outside, flush and never straddling', () => {
+    const poster = onLine();
+    const inside = snapToWallFace(poster, [room, poster], { x: 200, y: 294 });
+    expect(inside.y + inside.height).toBe(295 - WALL_MOUNT_GAP);
+    const outside = snapToWallFace(poster, [room, poster], { x: 200, y: 296 });
+    expect(outside.y).toBe(295 + WALL_MOUNT_GAP);
+  });
+
+  it('hangs on a back wall seen from the room on its standing face, not behind the wall', () => {
+    const p = piece('poster', 0, 0);
+    const poster = { ...p, x: 200 - p.width / 2, y: 31 - p.height / 2 };
+    const on = snapToWallFace(poster, [room, poster], { x: 200, y: 32 });
+    expect(on.y).toBe(4);
+  });
+
+  it('aims a dragged piece through snapMovedWallPieces', () => {
+    const poster = piece('poster', 100, 100);
+    const els: Element[] = [room, poster];
+    const out = snapMovedWallPieces(els, new Set([poster.id]), () => ({
+      at: { x: 200, y: 295 },
+      toward: { x: 200, y: 300 },
+    }));
+    const moved = out[1] as ShapeElement;
+    expect(moved.y).toBe(295 + WALL_MOUNT_GAP);
+    expect(moved.x + moved.width / 2).toBeCloseTo(200);
+  });
+});
+
+describe('mountedFace: a wide piece hung at a back wall’s top near a side wall', () => {
+  // The room's walls stand round its box; its back wall's standing face runs from its top down to the line.
+  const hall = {
+    ...createShape('room', 0, 0),
+    id: 'hall',
+    x: 0,
+    y: 0,
+    width: 1200,
+    height: 800,
+    label: 'Hall',
+  } as ShapeElement;
+  it('hangs it on the back wall, along its long side, not on the side wall its end reaches', () => {
+    const screen = {
+      ...createShape('screen', 0, 0),
+      x: 12,
+      y: 4,
+      width: 640,
+      height: 360,
+    } as ShapeElement;
+    const face = mountedFace(screen, [hall, screen]);
+    expect(face?.vertical).toBe(false);
+  });
+  it('keeps a piece hung down a side wall on that side wall', () => {
+    const board = {
+      ...createShape('notice-board', 0, 0),
+      x: 10,
+      y: 300,
+      width: 176,
+      height: 128,
+    } as ShapeElement;
+    expect(mountedFace(board, [hall, board])?.vertical).toBe(true);
+  });
+});
+
+describe('mountedFace in a corner', () => {
+  // QA 2026-11-29: a Screen snapped onto the wall a room shares with the room above it, deep in the corner by a side
+  // wall, was read as hung on the side wall (cut down in Edit), so it vanished as it was dropped.
+  it('keeps a piece on the face it was snapped flush against', () => {
+    const room = (x: number, y: number, width: number, height: number) =>
+      ({ ...createShape('room', x, y), width, height }) as ShapeElement;
+    // The board as it was: the lower room's back wall is the upper room's front wall.
+    const board = [room(529.75, 787, 797.5, 453.5), room(529.75, 1204.5, 640, 440)] as Element[];
+    // Where the 3D aim snapped it: flush on that wall's lower face, 10 px from the lower room's right wall.
+    const screen = piece('screen', 962.75, 1235.5 + WALL_MOUNT_GAP, { width: 192, height: 120 });
+    const face = mountedFace(screen, board)!;
+    expect(face).toMatchObject({ vertical: false, line: 1235.5, dir: 1 });
   });
 });

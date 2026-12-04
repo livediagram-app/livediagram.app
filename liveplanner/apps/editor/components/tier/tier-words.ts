@@ -12,15 +12,7 @@ import {
   type TierWords,
 } from '@liveworkspace/subscription-ui/item-tier';
 
-export {
-  AI_DRAFT_CREDIT,
-  AI_STEP_CREDIT,
-  creditsLeftLine,
-  creditsUsedWords,
-  monthResetDay,
-  usedOf,
-  type TierWords,
-} from '@liveworkspace/subscription-ui/item-tier';
+export { AI_DRAFT_CREDIT, usedOf } from '@liveworkspace/subscription-ui/item-tier';
 
 // Whose month a sentence is about: "your", "this team’s", or for anyone outside the owner "this plan’s owner’s".
 const whoseMonth = (voice: TierVoice) =>

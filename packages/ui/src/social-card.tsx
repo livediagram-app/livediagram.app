@@ -32,7 +32,20 @@ export type SocialCardOptions = {
   title?: string;
   subtitle?: string;
   footer?: string;
+  // A picture beside the headline (a template page's preview, as an SVG data URI) and its width over its height: the
+  // words take the left and the picture sits on a white plate at the right.
+  art?: { src: string; aspect: number };
 };
+
+// The art plate's box: the picture is fitted inside it at its own aspect.
+const ART_BOX = { width: 430, height: 330 };
+
+function fitArt(aspect: number): { width: number; height: number } {
+  const inner = { width: ART_BOX.width - 56, height: ART_BOX.height - 56 };
+  return aspect >= inner.width / inner.height
+    ? { width: inner.width, height: Math.round(inner.width / aspect) }
+    : { width: Math.round(inner.height * aspect), height: inner.height };
+}
 
 // What a product's card is drawn from.
 export type SocialCardConfig = {
@@ -120,53 +133,72 @@ export function createSocialCard(config: SocialCardConfig) {
           </div>
 
           {/* Headline + sub. Default = the hero copy spine; per-category cards
-              pass their own kicker/title/subtitle. */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-            {opts?.kicker ? (
+              pass their own kicker/title/subtitle, and a template's card its picture beside them. */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 48 }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 28, flex: 1 }}>
+              {opts?.kicker ? (
+                <div
+                  style={{
+                    fontSize: 30,
+                    fontWeight: 600,
+                    color: colours.accent,
+                    letterSpacing: '0.04em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  {opts.kicker}
+                </div>
+              ) : null}
               <div
                 style={{
-                  fontSize: 30,
+                  fontSize: opts?.art ? 60 : opts?.title ? 72 : 80,
                   fontWeight: 600,
-                  color: colours.accent,
-                  letterSpacing: '0.04em',
-                  textTransform: 'uppercase',
+                  color: '#0f172a',
+                  letterSpacing: '-0.03em',
+                  lineHeight: 1.05,
+                  maxWidth: opts?.art ? 560 : 980,
+                  display: 'flex',
+                  flexWrap: 'wrap',
                 }}
               >
-                {opts.kicker}
+                {opts?.title ? (
+                  <span>{opts.title}</span>
+                ) : (
+                  <>
+                    <span>{`${config.headline}\u00a0`}</span>
+                    <span style={{ color: colours.accent }}>live</span>
+                    <span>.</span>
+                  </>
+                )}
+              </div>
+              <div
+                style={{
+                  fontSize: opts?.art ? 28 : 32,
+                  color: '#475569',
+                  lineHeight: 1.3,
+                  maxWidth: opts?.art ? 560 : 880,
+                }}
+              >
+                {opts?.subtitle ?? config.pitch()}
+              </div>
+            </div>
+            {opts?.art ? (
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  width: ART_BOX.width,
+                  height: ART_BOX.height,
+                  background: '#ffffff',
+                  border: '2px solid #e2e8f0',
+                  borderRadius: 28,
+                  boxShadow: '0 12px 32px rgba(15, 23, 42, 0.08)',
+                }}
+              >
+                <img src={opts.art.src} alt="" {...fitArt(opts.art.aspect)} />
               </div>
             ) : null}
-            <div
-              style={{
-                fontSize: opts?.title ? 72 : 80,
-                fontWeight: 600,
-                color: '#0f172a',
-                letterSpacing: '-0.03em',
-                lineHeight: 1.05,
-                maxWidth: 980,
-                display: 'flex',
-                flexWrap: 'wrap',
-              }}
-            >
-              {opts?.title ? (
-                <span>{opts.title}</span>
-              ) : (
-                <>
-                  <span>{`${config.headline}\u00a0`}</span>
-                  <span style={{ color: colours.accent }}>live</span>
-                  <span>.</span>
-                </>
-              )}
-            </div>
-            <div
-              style={{
-                fontSize: 32,
-                color: '#475569',
-                lineHeight: 1.3,
-                maxWidth: 880,
-              }}
-            >
-              {opts?.subtitle ?? config.pitch()}
-            </div>
           </div>
 
           {/* Footer pill. Mirrors the hero CTA text without rendering a button. */}

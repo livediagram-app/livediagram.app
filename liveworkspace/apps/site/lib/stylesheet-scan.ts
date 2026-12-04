@@ -22,7 +22,7 @@ type Sheet = { sources: string[]; excluded: string[] };
 
 // What a sheet scans: its `@source` paths (and those of the stylesheets it imports, relative to each), less its
 // `@source not` paths, plus the app's own folder when it imports all of Tailwind (automatic detection).
-export function readSheet(path: string, sheet: Sheet = { sources: [], excluded: [] }): Sheet {
+function readSheet(path: string, sheet: Sheet = { sources: [], excluded: [] }): Sheet {
   const css = readFileSync(path, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
   for (const [, not, source] of css.matchAll(/@source\s+(not\s+)?'([^']+)'/g)) {
     (not ? sheet.excluded : sheet.sources).push(resolve(dirname(path), source!));
@@ -50,7 +50,7 @@ function walk(path: string, out: Set<string>): void {
   }
 }
 
-export function filesOf(sheet: Sheet): Set<string> {
+function filesOf(sheet: Sheet): Set<string> {
   const all = new Set<string>();
   for (const source of sheet.sources) if (existsSync(source)) walk(source, all);
   return new Set(

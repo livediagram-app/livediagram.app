@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test';
-import { excalidrawBuilder, excalidrawText } from '../lib/excalidraw-fixtures';
+import { excalidrawBuilder, excalidrawText } from '@livediagram/board-scene/excalidraw/fixtures';
 import { dismissQuickTour, expect, expectNoPageErrors, startBlankDocument, test } from './fixtures';
 
 // Paste from Excalidraw (docs/specs/020-import-export/excalidraw-import-export.md "Paste"): a copy

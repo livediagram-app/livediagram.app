@@ -5,9 +5,13 @@
 // stay in index.ts and are imported here (type-only, so no runtime cycle).
 import type { RoomDoor, StageSpeakers } from './office';
 import type { RoomFloor } from './room-floors';
+import type { RoomWallPaint, RoomWallpaper } from './room-wall-look';
 import type { ClockZone, NoticeNote } from './office-social';
 import type { PieceTimer } from './timer-pieces';
 import type { ArcadeScore } from './arcade-scores';
+import type { WhiteboardMark } from './whiteboard-marks';
+import type { PiecePlay } from './piece-play';
+import type { StoredWindowView } from './window-view';
 import type { Finish } from './finish';
 import type { TextRun } from '@liveworkspace/model-core/rich-text';
 import type { CommentThread } from './comments';
@@ -27,8 +31,6 @@ import type { IconSize } from '@liveworkspace/model-core/icon-size';
 import type { IconWeight } from '@liveworkspace/model-core/icon-weight';
 import type { ImageCredit } from '@liveworkspace/model-core/image-credit';
 import type { ChairFacing } from './collab-shapes';
-import { SHAPE_KINDS } from './shape-kinds';
-import { isRetiredElementType } from './retired-kinds';
 import type {
   AnimationSpeed,
   Reaction,
@@ -197,16 +199,20 @@ export type ShapeElement = {
   roomDoor?: RoomDoor;
   // Room (docs/specs/009-elements/office.md "Floors"): its floor type. Absent = Floorboards.
   floor?: RoomFloor;
+  // Room (docs/specs/009-elements/office.md "Wall paint and wallpaper"): a solid room's paint and wallpaper. Absent =
+  // Default (the plaster) and None; a glass room keeps them but draws neither.
+  wallPaint?: RoomWallPaint;
+  wallpaper?: RoomWallpaper;
   // A room drawn with the Room Builder (docs/specs/009-elements/room-builder.md): its walls' centre line, the corners
   // as 0..1 fractions of the box. Absent on a rectangular Room.
   roomOutline?: { x: number; y: number }[];
+  // A drawn Wall (docs/specs/009-elements/room-builder.md "Wall"): its centre line's two ends as 0..1 fractions of the
+  // box. Absent on every other kind.
+  wallEnds?: { x: number; y: number }[];
   // Stage (docs/specs/009-elements/office.md "Stage"): who may speak from it, and whether its speakers' cameras and
   // screens reach the whole tab. Absent = DEFAULT_STAGE_SPEAKERS ('edit') and off.
   stageSpeakers?: StageSpeakers;
   stageCameras?: boolean;
-  // A Door's swing (docs/specs/009-elements/room-builder.md "Opening and closing"): true is shut; absent or false
-  // is open, so every door starts open.
-  doorClosed?: boolean;
   // An Avatar Pad's Receptionist (docs/specs/008-canvas/receptionist.md "Asking him to leave"): true once an Editor
   // asked him to leave this pad for good; absent or false, he is there.
   receptionistLeft?: boolean;
@@ -216,8 +222,12 @@ export type ShapeElement = {
   variant?: string;
   // Notice Board (docs/specs/009-elements/social-pieces.md "Notice Board"): its pinned notes, oldest first.
   noticeNotes?: NoticeNote[];
-  // World Clock (social-pieces.md "World Clock"): up to six zones; absent = the viewer's own zone.
+  // The old World Clock's zones (social-pieces.md "Clock"): still accepted and validated so old documents load, and
+  // ignored, since the Clock shows each viewer's own local time.
   clockZones?: ClockZone[];
+  // Window (docs/specs/009-elements/room-builder.md "Its View"): what its glass shows; absent = Auto, the Space's own
+  // view (window-view.ts).
+  windowView?: StoredWindowView;
   // Jukebox (social-pieces.md "Jukebox"): the https audio address it plays; absent = no music set.
   jukeboxSource?: string;
   // Timer and Stopwatch (docs/specs/009-elements/timer-and-stopwatch.md "The state"): its live clock, changed only by
@@ -226,9 +236,20 @@ export type ShapeElement = {
   // Arcade Machine (docs/specs/009-elements/social-pieces.md "High Scores"): its table, best first, at most ten,
   // changed only by `arcade-score` and `arcade-clear` deltas; absent = no scores.
   arcadeScores?: ArcadeScore[];
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md "The wire"): a Chess Table's game, the Balloons'
+  // bursts and message, a Karaoke Mic's song, a Team Garden's minutes; changed only by `piece-play` deltas; absent =
+  // idle.
+  piecePlay?: PiecePlay;
+  // A Whiteboard or Easel Whiteboard (docs/specs/009-elements/whiteboard.md "Strokes and their limits"): its strokes
+  // and labels, oldest first, changed only by `board-mark`, `board-erase` and `board-clear` deltas; absent = blank.
+  whiteboardMarks?: WhiteboardMark[];
   // Screen (docs/specs/009-elements/screen-and-room-sign.md "Screen"): its Video Link, a YouTube, Vimeo or Loom address it
   // shows when nobody in its room is sharing. Absent = none.
   screenUrl?: string;
+  // Poster (docs/specs/009-elements/poster.md "Choosing its picture"): the gallery image it frames, as an Image element's
+  // `imageId`, and the credit of a picture picked from Image search. Absent = empty, drawn as the placeholder.
+  imageId?: string;
+  credit?: ImageCredit;
   // Screen (screen-and-room-sign.md "A file on the Screen", Work Tracker 1427): the file it shows instead, from any app,
   // each viewer with their own access: the link, the file's name as chosen, and the tab it opens on (absent: the first).
   // @liveworkspace/element-model/live-item checks them; a Screen keeps no snapshot picture.
@@ -745,36 +766,3 @@ export type RetiredTypeElement = {
   textStrikethrough?: boolean;
   font?: string;
 };
-
-// Does this element take a TYPED label — i.e. is dropping one an invitation
-// to start writing? True for the paper-and-text kinds (sticky, shape, text,
-// icon), false for the ones whose face is a picture or a control the user
-// configures instead of writes: a sticker is artwork, a mode
-// button renders its own caption from its setting, so opening a text caret on
-// them would offer to edit something that isn't theirs to edit. A retired
-// element (docs/specs/002-project-scope/not-in-livehuddle.md "Retired
-// elements", a kind livehuddle does not have) takes no typed label either.
-const UNTYPED_SHAPES = new Set<string>([
-  'sticker',
-  // A fence (docs/specs/009-elements/fence.md) carries no label.
-  'fence',
-  // An Avatar Pad (docs/specs/009-elements/avatar-pad.md) carries no label.
-  'avatar-pad',
-  'mode-button',
-  // The Directory (docs/specs/009-elements/directory.md) carries no label; an Elevator's label is its name.
-  'directory',
-  // Stairs (docs/specs/009-elements/stairs.md) carry no name.
-  'stairs',
-  // The Screen and the Room Sign (docs/specs/009-elements/screen-and-room-sign.md) carry no label.
-  'screen',
-  'room-sign',
-  // The Timer and Stopwatch (docs/specs/009-elements/timer-and-stopwatch.md).
-  'timer',
-  'stopwatch',
-]);
-
-export function takesTypedLabel(el: { type: string; shape?: string }): boolean {
-  if (el.type === 'arrow' || isRetiredElementType(el.type)) return false;
-  if (el.type !== 'shape') return true;
-  return !UNTYPED_SHAPES.has(el.shape ?? '') && SHAPE_KINDS.has(el.shape ?? '');
-}

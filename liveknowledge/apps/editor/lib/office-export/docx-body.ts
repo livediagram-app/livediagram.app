@@ -24,7 +24,7 @@ import {
 import type { DocxBlock, DocxImage, DocxLook, DocxToc } from './docx-types';
 
 /** EMU per page px (96 px an inch). */
-export const DOCX_EMU_PER_PX = 9525;
+const DOCX_EMU_PER_PX = 9525;
 // The clearance a wrapped zone keeps from the text beside it, px (docs/specs/007-editor/article-pages.md "Zones").
 const WRAP_CLEAR_PX = 14;
 // A to-do's box, open and ticked.
@@ -55,7 +55,7 @@ function tint(hex: string, share: number): string {
   return (mix((n >> 16) & 255) + mix((n >> 8) & 255) + mix(n & 255)).toUpperCase();
 }
 
-export type DocxBodyOut = {
+type DocxBodyOut = {
   xml: string;
   rels: OoxmlRel[];
   media: { name: string; png: Uint8Array }[];

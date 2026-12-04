@@ -33,14 +33,6 @@ export const TABS_UNFILED = chart(
   { types: ['Folder'], rising: 'neutral' },
 );
 
-export const MODE_OPTIONS = chart(
-  'UI',
-  'Changed',
-  'Mode Options',
-  'Settings inside a canvas mode: format painter options.',
-  { typeIn: (t) => /^Format/.test(t ?? '') },
-);
-
 // ---- Editing tab -------------------------------------------------------------
 // Tools that organise the work rather than draw it. Tab folders (docs/specs/006-document/tab-folders.md) are
 // typed rather than bare because the bare Tab/Folder events belong to
@@ -196,10 +188,9 @@ export const PALETTE_USE: MetricStack = {
   seeAlso: { tab: 'palette', label: 'See Each Element on the Palette Tab' },
 };
 
-// The canvas selection modes, one chart per mode, and the options set inside
-// them (Canvas Modes tab has the rankings).
+// The canvas selection modes, one chart per mode (Canvas Modes tab has the rankings). The Format Painter left with its
+// options (owner, 2026-11-27; retired-events.ts), so no mode has options to chart.
 const MODE_TITLES: Record<string, string> = {
-  FormatPainter: 'Format Painter',
   AvatarMode: 'Avatar Mode',
 };
 
@@ -252,13 +243,56 @@ export const ARCADE_RUNS = chart(
   { types: ['Arcade'] },
 );
 
-// A Door swung open or shut (docs/specs/009-elements/room-builder.md).
-export const DOORS_SWUNG = chart(
+// The gathering pieces (livehuddle docs/specs/009-elements/gathering-pieces.md "Telemetry"): a board game played to
+// its end, counted by the screen whose act ended it; a burst; a song started (never the song); a watering.
+export const BOARD_GAMES = chart(
   'Canvas',
   'Used',
-  'Doors Swung',
-  'A Door in a Space swung open or shut.',
-  { types: ['Door'] },
+  'Board Games Played',
+  'A game of chess or draughts played to its end at a Chess Table in a Space.',
+  { types: ['Chess', 'Draughts'] },
+);
+
+export const CELEBRATIONS = chart(
+  'Canvas',
+  'Used',
+  'Celebrations',
+  'Balloons in a Space burst into confetti, by a crowd gathering round them or a press of Celebrate.',
+  { types: ['Celebrate'] },
+);
+
+export const KARAOKE_SONGS = chart(
+  'Canvas',
+  'Used',
+  'Karaoke Songs',
+  'A song started at a Karaoke Mic in a Space, its lyrics shown on the nearest Screen.',
+  { types: ['Karaoke'] },
+);
+
+export const GARDENS_WATERED = chart(
+  'Canvas',
+  'Used',
+  'Gardens Watered',
+  'A Team Garden in a Space watered, giving its plants a little growth at once.',
+  { types: ['WaterGarden'] },
+);
+
+// A Whiteboard's drawing view closed after drawing on it, and a board downloaded as a picture
+// (docs/specs/009-elements/whiteboard.md "Telemetry"): never the drawing, never who.
+export const WHITEBOARDS_DRAWN = chart(
+  'Canvas',
+  'Used',
+  'Whiteboards Drawn On',
+  'Someone drew, wrote or erased on a Whiteboard in a Space, counted once each time they closed it.',
+  { types: ['Whiteboard'] },
+);
+
+export const WHITEBOARD_EXPORTS = chart(
+  'Canvas',
+  'Used',
+  'Whiteboards Downloaded',
+  'A Whiteboard downloaded as a PNG picture, from its drawing view or its menu.',
+  { types: ['WhiteboardExport'] },
 );
 
 // A Screen opened large (docs/specs/009-elements/screen-and-room-sign.md).
@@ -268,6 +302,42 @@ export const SCREENS_OPENED = chart(
   'Screens Opened',
   'A Screen in a meeting room opened large to read what it shows.',
   { types: ['ScreenOpen'] },
+);
+
+// An app board opened large (docs/specs/009-elements/app-boards.md "Telemetry"): one per press, never per update,
+// every app's board together.
+export const PLAN_BOARDS_OPENED = chart(
+  'Canvas',
+  'Used',
+  'App Boards Opened',
+  "A Diagram, Plan, Docs, Design or Knowledge Board on a Space's wall opened large to read its file.",
+  {
+    types: [
+      'DiagramBoardOpen',
+      'PlanBoardOpen',
+      'DocsBoardOpen',
+      'DesignBoardOpen',
+      'KnowledgeBoardOpen',
+    ],
+  },
+);
+
+// New <File> pressed in an app board's dialog (app-boards.md "Choosing what it shows"): the app's New flow opened.
+export const BOARD_NEW_FILES = chart(
+  'Canvas',
+  'Used',
+  'Board New Files',
+  "New Canvas, New Plan and the rest pressed in a board's dialog, opening the app's New flow in this Space's place.",
+  { types: ['BoardNewFile'] },
+);
+
+// An idle app board pressed by an Editor (app-boards.md "The face"): its dialog opened to make or attach a file.
+export const BOARD_CHOOSES = chart(
+  'Canvas',
+  'Used',
+  'Board Chooses',
+  'An Editor pressing a board with no file, opening its dialog to make a new file or attach one they have.',
+  { types: ['BoardChoose'] },
 );
 
 // Avatar Pad arrivals (docs/specs/009-elements/avatar-pad.md "Telemetry"): an entry into Avatar mode that started on a
@@ -317,15 +387,6 @@ export const SITS = chart(
   { types: ['Sit'] },
 );
 
-// The 3D view (livehuddle docs/specs/008-canvas/3d-view.md "Telemetry"): turned on from the 3D View switch or Shift+3.
-export const SPACE_3D_VIEW = chart(
-  'Canvas',
-  'Used',
-  '3D View',
-  'The 3D view turned on while walking: the Space tilted back with its walls standing up.',
-  { types: ['Space3DView'] },
-);
-
 // A quarter turn of the 3D view's camera (livehuddle docs/specs/008-canvas/3d-view.md "Turning the camera"): Turn Left
 // or Turn Right, or [ and ].
 export const SPACE_3D_TURN = chart(
@@ -334,6 +395,16 @@ export const SPACE_3D_TURN = chart(
   '3D View Turns',
   "The 3D view's camera turned a quarter, left or right, to look at the Space from another side.",
   { types: ['Space3DTurn'] },
+);
+
+// A press of the touch walk stick that steered (livehuddle docs/specs/008-canvas/avatar-mode.md "Walking"): never which
+// way, how far or for how long.
+export const WALK_STICK = chart(
+  'Canvas',
+  'Used',
+  'Walk Stick Used',
+  'A press of the on-screen walk stick on a phone or a tablet steered the character.',
+  { types: ['WalkStick'] },
 );
 
 export const IN_THE_SPACE: MetricStack = {
@@ -347,24 +418,30 @@ export const IN_THE_SPACE: MetricStack = {
     AVATAR_ACTIONS,
     AVATAR_REACTIONS,
     SITS,
-    SPACE_3D_VIEW,
     SPACE_3D_TURN,
+    WALK_STICK,
     OFFICE_DRINKS,
     WORKDAY_PIECES_USED,
     PING_PONG_GAMES,
     ARCADE_RUNS,
-    DOORS_SWUNG,
+    BOARD_GAMES,
+    CELEBRATIONS,
+    KARAOKE_SONGS,
+    GARDENS_WATERED,
+    WHITEBOARDS_DRAWN,
+    WHITEBOARD_EXPORTS,
     SCREENS_OPENED,
+    PLAN_BOARDS_OPENED,
+    BOARD_NEW_FILES,
+    BOARD_CHOOSES,
   ],
 };
 
 export const CANVAS_MODES: MetricStack = {
   stack: true,
   title: 'Canvas Modes',
-  blurb: 'Ways of working on the canvas picked from the palette, and the options set inside them.',
-  members: [...MODE_METRICS, MODE_OPTIONS],
-  // Modes switched into; tweaking an option inside one is not another use.
-  headline: [...MODE_METRICS],
+  blurb: 'Ways of working on the canvas picked from the palette.',
+  members: [...MODE_METRICS],
   seeAlso: { tab: 'modes', label: 'See Each Mode on the Modes Tab' },
 };
 
@@ -384,14 +461,6 @@ export const LANDSCAPE_BARS = chart(
   { types: ['LandscapeBarsOn', 'LandscapeBarsOff'], rising: 'neutral' },
 );
 
-export const PANELS_DOCKED = chart(
-  'UI',
-  'Moved',
-  'Panels Docked',
-  'A panel dragged into a corner dock, or out of one.',
-  { types: ['PanelDock'], rising: 'neutral' },
-);
-
 export const EXPLORER_VIEW = chart(
   'UI',
   'Toggled',
@@ -404,8 +473,8 @@ export const EDITOR_CHROME: MetricStack = {
   stack: true,
   title: 'Editor Chrome',
   blurb:
-    'Getting around and arranging the workspace: zoom, zen mode, the bars on a phone held sideways, panel layout, the Explorer view.',
-  members: [CANVAS_ZOOMS, LANDSCAPE_BARS, PANELS_DOCKED, EXPLORER_VIEW],
+    'Getting around the workspace: zoom, zen mode, the bars on a phone held sideways, the Explorer view.',
+  members: [CANVAS_ZOOMS, LANDSCAPE_BARS, EXPLORER_VIEW],
 };
 
 // Dialogs and panels opened (UI·Opened), split by what was opened.
@@ -482,10 +551,10 @@ export const SHARE_OPENED = opened(
   (t) => t === 'Share' || t === 'Collaborators' || t === 'Attendance',
 );
 
-export const PICKERS_OPENED = opened(
-  'Theme & Canvas Pickers',
-  'The theme picker or the canvas style panel opened.',
-  (t) => t === 'ThemePicker' || t === 'CanvasStyle',
+export const SPACE_SETTINGS_OPENED = opened(
+  'Space Settings Opened',
+  'Space Settings opened from the tab menu or the bottom-right button: a tab’s floor, weather and night and day.',
+  (t) => t === 'SpaceSettings',
 );
 
 export const HELP_FROM_EDITOR = opened(
@@ -568,7 +637,7 @@ export const PANELS_OPENED: MetricStack = {
     ASK_AI_SWITCHED,
     SETTINGS_CATEGORIES_VISITED,
     SHARE_OPENED,
-    PICKERS_OPENED,
+    SPACE_SETTINGS_OPENED,
     HELP_FROM_EDITOR,
     SHORTCUTS_OPENED,
     AUTOMATIONS_OPENED,
@@ -608,26 +677,6 @@ export const CANVAS_CONTROLS_TWEAKED = chart(
   { types: NON_PATTERN_CANVAS_TYPES, rising: 'neutral' },
 );
 
-// The quick style panel's own palette (docs/specs/008-canvas/quick-style-panel.md): a swatch replaced with
-// a colour of your own, or put back to the theme's.
-export const CUSTOM_SWATCHES = chart(
-  'UI',
-  'Changed',
-  'Custom Swatches',
-  'A quick style panel swatch replaced with a colour of your own, or put back to the theme colour.',
-  { types: ['QuickSwatchCustom', 'QuickSwatchReset'], rising: 'neutral' },
-);
-
-// The Tab Style popover's Finish filter beside its Looks carousel (docs/specs/011-theme/
-// canvas-and-theme-dialog.md).
-export const LOOKS_FILTERED = chart(
-  'UI',
-  'Changed',
-  'Looks Filtered',
-  "The Tab Style popover's Looks narrowed to one finish with its Finish filter, or switched to the seasonal looks with its Seasonal toggle.",
-  { types: ['LooksFinishFilter', 'LooksSeasonal'], rising: 'neutral' },
-);
-
 // Send to Plan's picker and chips have their own stack (_shared/send-to-plan-metrics.ts).
 // Start a Call Here has its own stack too (_shared/item-call-metrics.ts).
 OPENED_HOMES.push((t) => t === 'SendToPlan' || t === 'SentCard' || t === 'SendToDiagram');
@@ -639,15 +688,8 @@ export const LOOK_AND_FEEL: MetricStack = {
   stack: true,
   title: 'Look & Feel',
   blurb:
-    "The visual presets people reach for: templates (and those found in another mode by a start's search), themes, canvas styles and their own swatches. Headed by themes and canvas styles picked: a template also applies its theme, so adding templates would count that pick twice.",
-  members: [
-    TEMPLATES_USED,
-    THEMES_CHOSEN,
-    CANVAS_STYLES_PICKED,
-    CANVAS_CONTROLS_TWEAKED,
-    CUSTOM_SWATCHES,
-    LOOKS_FILTERED,
-  ],
+    "The visual presets people reach for: templates (and those found in another mode by a start's search), themes and canvas styles. Headed by themes and canvas styles picked: a template also applies its theme, so adding templates would count that pick twice.",
+  members: [TEMPLATES_USED, THEMES_CHOSEN, CANVAS_STYLES_PICKED, CANVAS_CONTROLS_TWEAKED],
   headline: [THEMES_CHOSEN, CANVAS_STYLES_PICKED],
   seeAlso: { tab: 'lookfeel', label: 'See Each Preset on the Look & Feel Tab' },
 };

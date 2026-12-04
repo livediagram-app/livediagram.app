@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Element, Tab } from '@livediagram/document';
-import type { ImportedPage } from '@/lib/drawio/import';
+import type { ImportedPage } from '@livediagram/drawio-import/import';
 import { applyDrawioPages } from './drawio-apply';
 
 const createTab = (name: string): Tab => ({

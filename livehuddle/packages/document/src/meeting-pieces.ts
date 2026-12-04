@@ -11,6 +11,7 @@ import {
 } from '@liveworkspace/element-model/live-item';
 import { embedTargetFor, type EmbedTarget } from './youtube';
 import type { CallZone } from './call-geometry';
+import { APP_BOARD_APP, APP_BOARD_MAX, APP_BOARD_MIN, isAppBoardShape } from './team-utility-kinds';
 
 export type MeetingPieceKind = 'screen' | 'room-sign';
 export const MEETING_PIECE_KINDS: readonly MeetingPieceKind[] = ['screen', 'room-sign'];
@@ -123,18 +124,44 @@ export function clampScreenBox<B extends { width: number; height: number }>(
   box: B,
   locked: boolean,
 ): B {
+  return clampBoxBetween(box, locked, SCREEN_MIN, SCREEN_MAX);
+}
+
+type Size = { readonly width: number; readonly height: number };
+
+/** A resized box kept between `min` and `max`, its top left kept; locked, the whole box scales by one factor. */
+export function clampBoxBetween<B extends { width: number; height: number }>(
+  box: B,
+  locked: boolean,
+  min: Size,
+  max: Size,
+): B {
   const { width, height } = box;
   if (width <= 0 || height <= 0) return box;
   if (locked) {
-    const up = Math.max(SCREEN_MIN.width / width, SCREEN_MIN.height / height, 1);
-    const down = Math.min(SCREEN_MAX.width / width, SCREEN_MAX.height / height, 1);
+    const up = Math.max(min.width / width, min.height / height, 1);
+    const down = Math.min(max.width / width, max.height / height, 1);
     const k = up > 1 ? up : down;
     if (k === 1) return box;
     return { ...box, width: Math.round(width * k), height: Math.round(height * k) };
   }
-  const w = Math.min(SCREEN_MAX.width, Math.max(SCREEN_MIN.width, width));
-  const h = Math.min(SCREEN_MAX.height, Math.max(SCREEN_MIN.height, height));
+  const w = Math.min(max.width, Math.max(min.width, width));
+  const h = Math.min(max.height, Math.max(min.height, height));
   return w === width && h === height ? box : { ...box, width: w, height: h };
+}
+
+/**
+ * A resized piece's box kept to its kind's bounds: a Screen's (screen-and-room-sign.md "Any size up to a wall") or an
+ * app board's (app-boards.md "Sizes"); any other piece's box as it is.
+ */
+export function clampPieceBox<B extends { width: number; height: number }>(
+  kind: string,
+  box: B,
+  locked: boolean,
+): B {
+  if (kind === 'screen') return clampScreenBox(box, locked);
+  if (isAppBoardShape(kind)) return clampBoxBetween(box, locked, APP_BOARD_MIN, APP_BOARD_MAX);
+  return box;
 }
 
 // --- A Screen's source (screen-and-room-sign.md "Choosing what it shows") ---------------------------------------
@@ -168,6 +195,37 @@ export function screenSourcePatch(source: ScreenSource): {
 }
 
 export type { LiveItem, LiveTab };
+
+/**
+ * An app board's source as stored (app-boards.md "The face"): the file's link alone, its name and its tab's name kept
+ * empty so no title of the file is in the Space; anything but a file clears it. A board never plays a video.
+ */
+export function appBoardSourcePatch(source: ScreenSource): ReturnType<typeof screenSourcePatch> {
+  return screenSourcePatch(
+    source.kind === 'file'
+      ? {
+          kind: 'file',
+          liveItem: source.liveItem,
+          liveName: '',
+          ...(source.liveTab ? { liveTab: { id: source.liveTab.id, name: '' } } : {}),
+        }
+      : { kind: 'none' },
+  );
+}
+
+/**
+ * The file an app board shows, or null: none chosen, or a link to another app than the board's own (the kind is the
+ * app, app-boards.md "One kind per app"), which the board never shows.
+ */
+export function appBoardFile(el: {
+  shape?: string;
+  liveItem?: LiveItem;
+  liveName?: string;
+  liveTab?: LiveTab;
+}): ScreenFile | null {
+  if (!isAppBoardShape(el.shape) || el.liveItem?.app !== APP_BOARD_APP[el.shape]) return null;
+  return screenFile(el);
+}
 
 /** The file a Screen shows: the link, its name as chosen, and the tab it opens on (none: the first). */
 export type ScreenFile = { liveItem: LiveItem; liveName: string; liveTab?: LiveTab };

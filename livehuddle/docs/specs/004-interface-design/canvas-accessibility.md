@@ -13,7 +13,7 @@ delete, undo, label edit via Space) that already work on a selection.
   `aria-label` ("Canvas") and a keyboard focus ring
   (`focus-visible` only, so pointer users see nothing new). It keeps its
   main-landmark role rather than `role="application"`: the floating
-  panels (Palette or Toolbar strip, Explorer, Map) render inside it, and an
+  panels (Palette or Toolbar strip, Explorer) render inside it, and an
   application role would strip them of normal screen-reader navigation.
 - **While focus is on / inside the canvas, Tab selects the next element and
   Shift+Tab the previous**, in render (z) order. The selection scrolls into
@@ -22,6 +22,9 @@ delete, undo, label edit via Space) that already work on a selection.
   first) falls through to the browser default, so keyboard focus can always
   leave the canvas. Escape keeps its existing behaviour (clear selection /
   exit transient modes).
+- **The Menu key or Shift+F10 opens the selected element's menu**, beside it, as a right-click does, with focus
+  on its first control; Escape brings focus back to the canvas. The selection toolbar has no `…` to Tab to (an
+  element's settings have their own button), so this is the keyboard's way into the element menu.
 - **F6 moves between regions.** Tab is busy inside the canvas, walking its elements, so on a real document the
   chrome after it in the tab order (the palette strip, the bottom controls, the tab bar) sat behind dozens of
   presses. F6 moves focus to the next region and Shift+F6 to the previous, wrapping round, in screen order:
@@ -32,12 +35,12 @@ delete, undo, label edit via Space) that already work on a selection.
   text field, where F6 still moves on: typing never uses it. Each region is marked `data-region` with its name, and
   the tab order inside a region is unchanged. (`../packages/workbench/src/hooks/ui/useRegionCycle.ts`.)
 - **Panels are named regions.** Every floating panel and the popovers hung from the bottom controls (Timer,
-  Poll, the Explorer, the Map) is a `region` named by its title, so a screen reader moving into one hears
+  Poll, the Explorer) is a `region` named by its title, so a screen reader moving into one hears
   which panel it is in rather than a nameless group of controls.
 - Traversal is **selection**: the existing selection ring is the focus
   indicator (one concept, not two). Works in read-only views (it's
   navigation); the guarded verbs (nudge / delete / …) stay edit-only as
-  today. Locked-by-others elements are skipped, mirroring pointer selection.
+  today. Elements held by others (in use) are skipped, mirroring pointer selection.
 - Standard guards apply: nothing fires while typing in an input, while a
   modal is open, or with shortcuts disabled.
 
@@ -72,6 +75,8 @@ Arrow from 'Travel' to 'Hotel'`, so walking a map's connectors says where each r
   delete (`Deleted …`), and undo / redo. A selection change is spoken a frame later, and not at all
   when a verb has said what happened since: a clear that comes with a delete is not also spoken as
   `Selection cleared`, which would land over the verb's word.
+- A kind named by a plural noun (Stairs, Lockers, Balloons, Stage Curtains, Festoon Lights) takes no article:
+  `Selected Stairs`, never `Selected a Stairs`, and several are counted by the same word, `2 Stairs` (QA 2026-11-29).
 - Implementation: `hooks/canvas/useCanvasA11y.ts` (traversal + announcement
   state, composed in `useEditorState`) + a small
   `../packages/workbench/src/components/canvas/CanvasLiveRegion.tsx`.

@@ -62,7 +62,7 @@ export type RunContext = {
 // Room kept for the finish (the comments, the README, the directory) under the size cap, and the requests one item
 // may need (its file, comments, CSV and a picture per tab), kept under the chunk's budget.
 export const FINISH_RESERVE_BYTES = 64 * 1024 * 1024;
-export const ITEM_REQUESTS_MAX = 4 + EXPORT_TAB_PICTURES_MAX;
+const ITEM_REQUESTS_MAX = 4 + EXPORT_TAB_PICTURES_MAX;
 // After this many failed tries to tell accounts an export finished, the email is given up on (the file stays).
 export const NOTIFY_TRIES_MAX = 5;
 export const NOTIFY_RETRY_MS = 60_000;

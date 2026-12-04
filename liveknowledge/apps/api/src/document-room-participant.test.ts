@@ -251,7 +251,7 @@ describe('DocumentRoom: a page’s fields ride only the api’s op', () => {
   it.each([
     ['an Editor', 'edit', false],
     ['a Participant', 'participate', false],
-    ['an API token granted write', 'edit', true],
+    ['an Editor’s API token', 'edit', true],
   ] as const)(
     'relays the tab-meta of %s without knowledge, set or cleared',
     async (_who, role, token) => {

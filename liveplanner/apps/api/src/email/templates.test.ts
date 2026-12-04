@@ -6,6 +6,7 @@ import {
   commentNotificationEmail,
   firstShareEmail,
   formResponseEmail,
+  formSuspendedEmail,
   MENTION_QUOTE_CHARS,
   mentionedEmail,
   mentionQuote,
@@ -174,5 +175,21 @@ describe('milestone emails', () => {
     expect(e.kind).toBe('FirstShare');
     expect(e.html).toContain('Revoke a link any time');
     expect(e.unsubscribeUrl).toBe('https://app.test/explorer?settings=notifications');
+  });
+});
+
+// docs/specs/014-identity/transactional-email.md #4: no switch holds back the suspended-form email, so it offers no
+// way to turn it off.
+describe('formSuspendedEmail', () => {
+  it('gives its reason without a link to turn it off', () => {
+    const email = formSuspendedEmail(env, {
+      heading: 'Signup',
+      projectId: 'p1',
+      projectName: 'Roadmap',
+    });
+    expect(email.html).toContain('a form you published was reported');
+    expect(email.html).not.toContain('Manage your notifications');
+    expect(email.html).not.toContain('settings=notifications');
+    expect(email).not.toHaveProperty('unsubscribeUrl');
   });
 });

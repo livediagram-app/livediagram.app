@@ -1,0 +1,269 @@
+{
+  "graph": {
+    "title": "Food Delivery Platform: Event-Driven Microservices",
+    "subtitle": "Services publish and consume events over Kafka topics; each service owns its database.",
+    "direction": "down",
+    "key": true,
+    "nodes": [
+      {
+        "id": "client",
+        "label": "Customer / Courier / Restaurant Apps",
+        "shape": "actor"
+      },
+      {
+        "id": "gw",
+        "label": "API Gateway"
+      },
+      {
+        "id": "user",
+        "label": "User Service"
+      },
+      {
+        "id": "rest",
+        "label": "Restaurant Service"
+      },
+      {
+        "id": "menu",
+        "label": "Menu Service"
+      },
+      {
+        "id": "order",
+        "label": "Order Service"
+      },
+      {
+        "id": "pay",
+        "label": "Payment Service"
+      },
+      {
+        "id": "disp",
+        "label": "Dispatch Service"
+      },
+      {
+        "id": "loc",
+        "label": "Courier Location Service"
+      },
+      {
+        "id": "notif",
+        "label": "Notification Service"
+      },
+      {
+        "id": "userdb",
+        "label": "User DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "restdb",
+        "label": "Restaurant DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "menudb",
+        "label": "Menu DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "orderdb",
+        "label": "Order DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "paydb",
+        "label": "Payment DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "dispdb",
+        "label": "Dispatch DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "locdb",
+        "label": "Location Store",
+        "shape": "cylinder"
+      },
+      {
+        "id": "notifdb",
+        "label": "Notification DB",
+        "shape": "cylinder"
+      },
+      {
+        "id": "t_order",
+        "label": "orders.events",
+        "shape": "parallelogram"
+      },
+      {
+        "id": "t_pay",
+        "label": "payments.events",
+        "shape": "parallelogram"
+      },
+      {
+        "id": "t_rest",
+        "label": "restaurant.events",
+        "shape": "parallelogram"
+      },
+      {
+        "id": "t_disp",
+        "label": "dispatch.events",
+        "shape": "parallelogram"
+      },
+      {
+        "id": "t_loc",
+        "label": "courier.location",
+        "shape": "parallelogram"
+      },
+      {
+        "id": "stripe",
+        "label": "Stripe",
+        "shape": "cloud",
+        "tone": "muted"
+      },
+      {
+        "id": "twilio",
+        "label": "Twilio",
+        "shape": "cloud",
+        "tone": "muted"
+      }
+    ],
+    "edges": [
+      {
+        "from": "client",
+        "to": "gw"
+      },
+      {
+        "from": "gw",
+        "to": "user",
+        "label": "REST"
+      },
+      {
+        "from": "gw",
+        "to": "rest",
+        "label": "REST"
+      },
+      {
+        "from": "gw",
+        "to": "menu",
+        "label": "REST"
+      },
+      {
+        "from": "gw",
+        "to": "order",
+        "label": "REST"
+      },
+      {
+        "from": "gw",
+        "to": "loc",
+        "label": "WebSocket"
+      },
+      {
+        "from": "user",
+        "to": "userdb"
+      },
+      {
+        "from": "rest",
+        "to": "restdb"
+      },
+      {
+        "from": "menu",
+        "to": "menudb"
+      },
+      {
+        "from": "order",
+        "to": "orderdb"
+      },
+      {
+        "from": "pay",
+        "to": "paydb"
+      },
+      {
+        "from": "disp",
+        "to": "dispdb"
+      },
+      {
+        "from": "loc",
+        "to": "locdb"
+      },
+      {
+        "from": "notif",
+        "to": "notifdb"
+      },
+      {
+        "from": "order",
+        "to": "t_order",
+        "label": "OrderPlaced"
+      },
+      {
+        "from": "t_order",
+        "to": "pay",
+        "label": "consume"
+      },
+      {
+        "from": "pay",
+        "to": "t_pay",
+        "label": "PaymentCaptured"
+      },
+      {
+        "from": "t_pay",
+        "to": "order",
+        "label": "consume",
+        "line": "dashed"
+      },
+      {
+        "from": "rest",
+        "to": "t_rest",
+        "label": "OrderAccepted"
+      },
+      {
+        "from": "t_order",
+        "to": "rest",
+        "label": "consume"
+      },
+      {
+        "from": "t_rest",
+        "to": "disp",
+        "label": "consume"
+      },
+      {
+        "from": "disp",
+        "to": "t_disp",
+        "label": "CourierAssigned"
+      },
+      {
+        "from": "t_disp",
+        "to": "order",
+        "label": "consume",
+        "line": "dashed"
+      },
+      {
+        "from": "loc",
+        "to": "t_loc",
+        "label": "LocationUpdated"
+      },
+      {
+        "from": "t_loc",
+        "to": "disp",
+        "label": "consume",
+        "line": "dashed"
+      },
+      {
+        "from": "t_disp",
+        "to": "notif",
+        "label": "consume"
+      },
+      {
+        "from": "t_pay",
+        "to": "notif",
+        "label": "consume"
+      },
+      {
+        "from": "pay",
+        "to": "stripe",
+        "label": "charge / refund"
+      },
+      {
+        "from": "notif",
+        "to": "twilio",
+        "label": "SMS"
+      }
+    ]
+  }
+}

@@ -126,19 +126,6 @@ export async function participantPicture(env: Env, ownerId: string): Promise<str
   }
 }
 
-// When this owner's profile was first written at the accounts Worker, or null when it never was (or
-// can't be read). Server-stamped and never moved, so a client can't backdate it: what
-// auth/guest-rest.ts isLegacyGuestEra reads.
-export async function profileCreatedAt(env: Env, ownerId: string): Promise<number | null> {
-  const credentials = accountCredentials(env);
-  if (!credentials) return null;
-  try {
-    return (await profilesOf(credentials, [ownerId])).get(ownerId)?.createdAt ?? null;
-  } catch {
-    return null;
-  }
-}
-
 // Sets an owner's own name and colour (the caller has checked the owner is the one asking). Answers the
 // participant as it now is. Without the accounts Worker it is kept nowhere and answered as sent.
 export async function saveParticipant(

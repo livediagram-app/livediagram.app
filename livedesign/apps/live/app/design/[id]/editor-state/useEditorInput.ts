@@ -140,6 +140,7 @@ export function useEditorInput({
     openLinkPicker,
     applyElementLink,
     applyLiveEmbed,
+    applyLiveTab,
     linkElementToScreen,
     followLink,
   } = useElementLinks({
@@ -400,9 +401,22 @@ export function useEditorInput({
       }
     },
     onSelectAll: () => {
-      // Hidden / locked layers are left out; in Pages mode, every page but the one someone is on.
-      const allIds = selectAllIds(activeTab, editorMode.mode, layerInertIds, currentPageIdNow());
+      // Hidden / locked layers and elements another participant holds are left out; in Pages mode,
+      // every page but the one someone is on.
+      const allIds = selectAllIds(
+        activeTab,
+        editorMode.mode,
+        layerInertIds,
+        currentPageIdNow(),
+        lockedByOther,
+      );
       if (allIds.size === 0) return;
+      // As a marquee commits: one element becomes the single selection (type-to-edit, Space), more a multi.
+      if (allIds.size === 1) {
+        setSelectedId([...allIds][0]!);
+        setMultiSelectedIds(new Set());
+        return;
+      }
       setSelectedId(null);
       setMultiSelectedIds(allIds);
     },
@@ -447,6 +461,7 @@ export function useEditorInput({
     openLinkPicker,
     applyElementLink,
     applyLiveEmbed,
+    applyLiveTab,
     linkElementToScreen,
     followLink,
     beginEdit,

@@ -46,7 +46,8 @@ export function TabStylePreview({
     : surface === 'dark'
       ? DARK_CANVAS_BACKGROUND_COLOR
       : DEFAULT_BACKGROUND_COLOR;
-  const background = pages.kind === 'photo' ? undefined : pages.newPageBackground;
+  const background =
+    pages.kind === 'photo' || pages.kind === 'model' ? undefined : pages.newPageBackground;
   const markup = useMemo(
     () =>
       framePreviewSvg({

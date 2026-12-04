@@ -4,8 +4,10 @@
 // Live and expired passes share it, so the two read as one object in two states. A pass just issued opens into the
 // list and wears a ring for a moment; one on its way out closes its space (usePassExit).
 
-import { useRef, useState, type ReactNode } from 'react';
+import { useInsertionEffect, useRef, useState, type ReactNode } from 'react';
 import type { Level } from '@liveworkspace/index-client';
+import { VISIBILITY_TONE } from '../../visibility-tones';
+import { GlobeGlyph } from './glyphs';
 import { LEVEL_PASS } from './parts';
 
 export function PassTicket({
@@ -16,12 +18,16 @@ export function PassTicket({
   highlight = false,
   leaving = false,
   legacy = false,
+  community = false,
   children,
 }: {
   level: Level;
   code: string;
   // The level is one the item's app no longer offers a new pass (livehuddle's Viewer): the band says so.
   legacy?: boolean;
+  // A public link (a Community post's): it is always `view`, but it is the post's address, not a Viewer pass anyone
+  // was given, so the band names the post in the Public pink and its globe.
+  community?: boolean;
   expired?: boolean;
   fresh?: boolean;
   highlight?: boolean;
@@ -48,12 +54,14 @@ export function PassTicket({
             className={`flex items-center gap-1.5 px-3 py-1.5 ${
               expired
                 ? 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-400'
-                : pass.solid
+                : community
+                  ? VISIBILITY_TONE.public.solid
+                  : pass.solid
             }`}
           >
-            <pass.Icon />
+            {community ? <GlobeGlyph /> : <pass.Icon />}
             <span className="text-[10px] font-bold uppercase tracking-[0.12em]">
-              {legacy ? `${pass.title} (Legacy)` : pass.title}
+              {community ? COMMUNITY_PASS : legacy ? `${pass.title} (Legacy)` : pass.title}
             </span>
           </div>
           <div className="flex min-w-0 flex-col gap-2 px-3 py-2.5">{children}</div>
@@ -63,14 +71,19 @@ export function PassTicket({
   );
 }
 
+/** A public link's band: the Community post it is the address of. */
+export const COMMUNITY_PASS = 'Community Post';
+
 // How long a pass takes to close its space (explorer.css lw-pass-close).
-export const PASS_EXIT_MS = 200;
+const PASS_EXIT_MS = 200;
 
 /** A pass's way out: `leave` closes its space, then runs `onGone` (the revoke, which the list already reflects). */
 export function usePassExit(onGone: () => void): { leaving: boolean; leave: () => void } {
   const [leaving, setLeaving] = useState(false);
   const gone = useRef(onGone);
-  gone.current = onGone;
+  useInsertionEffect(() => {
+    gone.current = onGone;
+  });
   return {
     leaving,
     leave: () => {

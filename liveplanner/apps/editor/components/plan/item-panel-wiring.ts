@@ -52,7 +52,7 @@ export function useItemPanelReads(
   return { statuses, trail, linkedGroups, labels };
 }
 
-export type ItemPanelReads = ReturnType<typeof useItemPanelReads>;
+type ItemPanelReads = ReturnType<typeof useItemPanelReads>;
 
 // The panel's props for `item`, but for how it opens and closes (its caller's).
 export function itemPanelProps(

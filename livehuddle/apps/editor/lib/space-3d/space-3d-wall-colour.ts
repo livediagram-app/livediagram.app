@@ -18,7 +18,7 @@ const EVENING_SHARE = 1 / 10;
 const EVENING_MAX_DROP = 0.06;
 const HEX = /^#[0-9a-f]{6}$/i;
 
-export type WallColourVars = {
+type WallColourVars = {
   '--space-wall': string;
   '--space-wall-shade': string;
   '--space-wall-top': string;

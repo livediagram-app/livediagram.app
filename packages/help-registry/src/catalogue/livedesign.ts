@@ -81,7 +81,8 @@ export const categories: Category[] = [
   {
     slug: 'pages',
     title: 'Pages',
-    description: 'Design logos, wireframes and photos on pages, with backgrounds and exports.',
+    description:
+      'Design logos, wireframes, photos and 3D models on pages, with backgrounds and exports.',
     articleCount: 6,
     kind: 'feature',
     groups: ['Basics', 'Kinds of Page'],
@@ -169,8 +170,9 @@ export const articles: Article[] = [
     slug: 'what-is-livedesign',
     title: 'What is livedesign?',
     description:
-      'An overview of the real-time, multiplayer editor for logos, wireframes and photos.',
-    keywords: 'overview intro introduction about product logos wireframes photos photo editor app',
+      'An overview of the real-time, multiplayer editor for logos, wireframes, photos and 3D models.',
+    keywords:
+      'overview intro introduction about product logos wireframes photos photo editor 3d models printing app',
     category: 'About livedesign',
     categorySlug: 'about',
     parentSlug: 'about',
@@ -329,6 +331,18 @@ export const articles: Article[] = [
     category: 'Pages',
     categorySlug: 'pages/photo-pages',
     parentSlug: 'photo-pages',
+    group: 'Kinds of Page',
+    apps: ['livedesign'],
+  },
+  {
+    slug: 'model-pages',
+    title: '3D Model Pages',
+    description:
+      'Build a model to 3D print from shapes and holes on your printer’s plate, then export a 3MF or STL for your slicer.',
+    keywords:
+      '3d model models modelling modeling print printing printer 3d printer bambu bambu lab a1 a1 mini p1 p1s x1 h2d prusa mk4 slicer bambu studio orcaslicer prusaslicer 3mf stl export tinkercad cad shape shapes box cylinder sphere cone pyramid wedge torus tube text icon star heart extrude hole holes cut group union subtract mirror align drop to plate build plate millimetres mm filament colour',
+    category: 'Pages',
+    categorySlug: 'pages',
     group: 'Kinds of Page',
     apps: ['livedesign'],
   },

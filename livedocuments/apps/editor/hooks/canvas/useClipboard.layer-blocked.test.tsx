@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, cleanup, renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import type { Element, StickyElement } from '@livedocuments/document';
+import type { Element, StickyElement, Layer } from '@livedocuments/document';
 import { serialiseElements } from '@/lib/clipboard-payload';
 import { blockedLayerMessage } from '@/app/document/[id]/useLayersState';
 import { useClipboard } from './useClipboard';
@@ -22,7 +22,7 @@ const copied: StickyElement = {
   label: 'Order placed',
 };
 
-function harness(createBlocked: boolean) {
+function harness(createBlocked: boolean, layers?: Layer[]) {
   let elements: Element[] = [copied];
   const explainCreateBlocked = vi.fn();
   const { result } = renderHook(() =>
@@ -34,7 +34,7 @@ function harness(createBlocked: boolean) {
       readSelection: () => ({ selectedId: 'copied', multiSelectedIds: new Set<string>() }),
       editingId: null,
       setEditingId: () => {},
-      activeTab: { id: 't', name: 'Board', elements },
+      activeTab: { id: 't', name: 'Board', elements, layers },
       commit: (m) => {
         elements = m(elements);
       },
@@ -87,5 +87,32 @@ describe('paste onto a hidden or locked active layer', () => {
   it('says which state paused adding', () => {
     expect(blockedLayerMessage(true)).toMatch(/hidden/);
     expect(blockedLayerMessage(false)).toMatch(/locked/);
+  });
+});
+
+// docs/specs/006-document/layers.md: a pasted copy keeps its layer only while that layer is open. Copied from a layer since
+// hidden or locked, it landed there: out of sight, or out of reach, and selected.
+describe('a paste whose layer is now hidden or locked', () => {
+  const layers: Layer[] = [
+    { id: 'shut', name: 'Layer 1', locked: true },
+    { id: 'hidden', name: 'Layer 2', visible: false },
+    { id: 'open', name: 'Layer 3' },
+  ];
+
+  it('leaves it off that layer, for the commit to put it on the active one', () => {
+    const h = harness(false, layers);
+    paste(
+      serialiseElements([
+        { ...copied, id: 'a', layerId: 'shut' },
+        { ...copied, id: 'b', layerId: 'hidden' },
+        { ...copied, id: 'c', layerId: 'open' },
+      ]),
+    );
+    expect(
+      h
+        .elements()
+        .slice(1)
+        .map((el) => el.layerId),
+    ).toEqual([undefined, undefined, 'open']);
   });
 });

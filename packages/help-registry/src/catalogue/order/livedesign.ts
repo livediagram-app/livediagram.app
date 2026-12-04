@@ -111,6 +111,7 @@ export const ORDER: readonly string[] = [
   'pages/wireframe-pages',
   'pages/photo-pages',
   'pages/photo-pages/make-sizes',
+  'pages/model-pages',
   'pages/pages-tour',
   'pages/exporting-pages',
   'tabs/using-tabs',

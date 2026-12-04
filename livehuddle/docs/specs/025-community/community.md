@@ -281,7 +281,11 @@ ordinary view link in exactly these ways:
   comment threads. The deck keeps its slides without their presenter notes, which are what the presenter means to
   say, not what the document shows.
 - The viewer shows a slim **Community bar**: "Shared to the Community by <author>", **Back to Community** and **Make a
-  Copy**.
+  Copy**. It owns a strip across the very top of the window, and the whole header starts below it: the menu card,
+  the mode strip, the corner card (Share, the account) and the top-right controls float over the canvas under the
+  bar, never over it (the owner, 2026-11-30: "the shared to the community banner is behind the header"). On a phone
+  the bar may wrap to two lines and the header moves down with it, and side by side it spans both panes above the
+  header. Without the bar the header is where it always is.
 - It is read-only for **everyone, the author included**: the post page's preview and Open Space never open the document
   for editing. The author's Community bar offers **Edit Your Space** (their own document) in place of Make a Copy.
 

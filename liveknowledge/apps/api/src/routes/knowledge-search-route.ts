@@ -27,7 +27,7 @@ import type { KnowledgeRoute } from './knowledge-routes';
 
 const invalid = (error: string, message: string) => json({ error, message }, { status: 400 });
 
-export const searchResultOf = (found: FoundPassage): KnowledgeSearchResult => ({
+const searchResultOf = (found: FoundPassage): KnowledgeSearchResult => ({
   id: found.id,
   tab: found.tab,
   isTitle: found.isTitle,

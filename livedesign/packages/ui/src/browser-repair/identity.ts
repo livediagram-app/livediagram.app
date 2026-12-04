@@ -29,7 +29,7 @@ function read(storage: () => Storage, key: string): string | null {
 }
 
 /** The guest id a guest token names, or null when it is not one. Reads the claims; it does not verify. */
-export function guestIdOfToken(token: string | null): string | null {
+function guestIdOfToken(token: string | null): string | null {
   const part = token?.split('.')[1];
   if (!part) return null;
   try {

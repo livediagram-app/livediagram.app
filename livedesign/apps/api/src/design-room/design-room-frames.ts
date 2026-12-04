@@ -1,19 +1,20 @@
 // One inbound frame on a room socket (design-room.ts webSocketMessage) and what it asks of the room: hello, identity,
 // grant, sync (catch-up), the selection lock, a follow, and a relayed op. Each takes the room.
 import { DESIGN_FORMAT, isRoomOpRef, parseBuildId } from '@livedesign/api-schema';
-import { hidePeople } from '@liveworkspace/api-kit/hidden-people';
 import { opForTheWire, stampCommentAuthor } from '@livedesign/design';
 import { selectionFromOp } from '../room-selections';
-import type { ClientMessage, ParticipantPresence, ServerMessage } from '../types';
+import type { ClientMessage } from '../types';
 import { MAX_TAB_ID_LEN, admitFrame, helloPresence, resolveCatchup } from '../design-room-rules';
-import { followTargetOf } from '@liveworkspace/api-kit/room-follows';
-import { opForScope, opFromScopedSender } from '../room-scope';
+import { sendCatchup as sendResolvedCatchup } from '@liveworkspace/index-app/room/sessions/order';
+import { noteFollow, releaseSelectionLock } from '@liveworkspace/index-app/room/sessions/presence';
+import { opFromScopedSender } from '../room-scope';
 import { gateClientOp } from '../room-op-gate';
 import { helloChangesRoster } from '@liveworkspace/api-kit/room-roster';
 import { type SessionAttachment } from '../room-session';
 import type { DesignRoom } from './design-room';
-import { scopeOf, sequenceMutation, sendTo, viewerOf } from './design-room-sockets';
-import { sendFollowers, noteMultiplayer } from './design-room-presence';
+import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
+import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
+import { FRAME_RULES, noteMultiplayer } from './design-room-presence';
 
 // Max ops a single session may broadcast per 1s window. Far above any
 // legit client (cursor / laser broadcasts are throttled to a few dozen
@@ -222,43 +223,16 @@ export function webSocketMessage(
 //     already has from its D1 hydrate is harmless.
 //   - Any other epoch mismatch with prior progress → resync: the client
 //     saw a previous room instance and we can't map its seq onto ours.
-export function sendCatchup(
-  room: DesignRoom,
-  ws: WebSocket,
-  epoch: string | null,
-  lastSeq: number,
-): void {
-  const { ops, resync } = resolveCatchup(
+function sendCatchup(room: DesignRoom, ws: WebSocket, epoch: string | null, lastSeq: number): void {
+  const resolved = resolveCatchup(
     { epoch, lastSeq },
     { epoch: room.epoch, seq: room.seq, opLog: room.opLog },
   );
   // A tab-scoped session replays its own tab only, and a Viewer's without other people's ids, like the live relay.
-  const scope = scopeOf(room, ws);
-  const viewer = viewerOf(room, ws);
-  const visible =
-    scope === null && viewer === null
-      ? ops
-      : ops.flatMap((o) => {
-          const op = scope === null ? o.op : opForScope(o.op, scope);
-          if (op === null) return [];
-          const seen = viewer === null ? op : hidePeople(op, viewer);
-          return seen === o.op ? [o] : [{ ...o, op: seen }];
-        });
-  const payload: ServerMessage = {
-    kind: 'catchup',
-    epoch: room.epoch,
-    seq: room.seq,
-    ops: visible,
-    resync,
-  };
-  try {
-    ws.send(JSON.stringify(payload));
-  } catch {
-    room.opRates.delete(ws);
-  }
+  sendResolvedCatchup(room, FRAME_RULES, ws, resolved);
 }
 
-export function refusesElementOp(
+function refusesElementOp(
   room: DesignRoom,
   ws: WebSocket,
   msg: { op: unknown; ref?: unknown },
@@ -266,63 +240,4 @@ export function refusesElementOp(
   const refused = room.elementGate(msg.op, msg.ref);
   if (refused) sendTo(room, ws, refused);
   return refused !== null;
-}
-
-// Who this session follows (docs/specs/012-collaboration/follow-me-viewport.md "Who follows whom"): kept on the
-// session, then the person it stopped following and the one it now follows each hear their new list.
-export function noteFollow(
-  room: DesignRoom,
-  ws: WebSocket,
-  session: SessionAttachment,
-  sender: ParticipantPresence,
-  op: unknown,
-): void {
-  const target = followTargetOf(op, sender.id);
-  const before = session.following ?? null;
-  if (before === target) return;
-  const { following: _drop, ...rest } = session;
-  ws.serializeAttachment({
-    ...rest,
-    presence: sender,
-    ...(target ? { following: target } : {}),
-  } satisfies SessionAttachment);
-  if (before) sendFollowers(room, before);
-  if (target) sendFollowers(room, target);
-}
-
-/** The one connected socket wearing this presence id. */
-export function socketByPresence(room: DesignRoom, presenceId: string): WebSocket | null {
-  for (const ws of room.state.getWebSockets()) {
-    if (room.readSession(ws)?.presence?.id === presenceId) return ws;
-  }
-  return null;
-}
-
-/**
- * Tell one peer to let go of an element (docs/specs/007-editor/live-app.md concurrent-selection lock).
- *
- * Sent to the holder's socket ALONE, which is the entire addressing scheme: a client is never told its own
- * presence id (docs/specs/015-api/public-api-and-tokens.md §6), so a broadcast naming a target would arrive at
- * nobody who could recognise it. The holder drops the selection and re-broadcasts its own `select`, which
- * clears the lock everywhere through the path that already exists.
- *
- * Any editor may ask; a view-role visitor cannot select or edit, so it cannot free an editor's hold. Silent on
- * every refusal: a room that answered would be telling a peer which presence ids are live.
- */
-export function releaseSelectionLock(
-  room: DesignRoom,
-  session: SessionAttachment,
-  target: string,
-  elementId: string,
-): void {
-  if (session.verifiedRole !== 'edit') return;
-  const asker = session.presence?.id ?? session.presenceId;
-  if (typeof target !== 'string' || target === asker) return;
-  if (typeof elementId !== 'string' || elementId.length === 0) return;
-  const holder = socketByPresence(room, target);
-  if (!holder) return;
-  // A tab-scoped session acts on its own tab only (docs/specs/013-workspace/tab-scoped-share-links.md): it frees a
-  // hold only from someone working on that tab, never one on a tab it cannot reach.
-  if (session.tabScope && room.readSession(holder)?.presence?.tabId !== session.tabScope) return;
-  room.sendToPresence(target, { kind: 'selection-released', elementId, by: asker });
 }

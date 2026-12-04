@@ -6,7 +6,7 @@
 import { isCreationTabKind, isTemplateFamily, type RecordedIntent } from '@livediagram/api-schema';
 import { parseEditorMode } from '@livediagram/document';
 
-export type RecordedIntentRow = {
+type RecordedIntentRow = {
   opens_in: string | null;
   tab_kind: string | null;
   template_family: string | null;

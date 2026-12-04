@@ -8,7 +8,7 @@
 import { useSyncExternalStore } from 'react';
 import { profilePictureOf } from '@liveworkspace/sites/picture';
 
-export type OwnPicture = {
+type OwnPicture = {
   // Their Google picture, or null (a guest, an email-code account, signed out).
   picture: string | null;
   // Show My Google Picture.

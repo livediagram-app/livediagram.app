@@ -445,6 +445,58 @@ describe("a document's content lives in its own Durable Object", () => {
     ).toEqual(['img-1', 'img-2', 'img-3']);
   });
 
+  // The owner, 2026-12-01: the sweep took pictures only a kept snapshot named, so a revert to it lost them.
+  it('keeps reporting a picture a kept snapshot names, and lets it go once that snapshot is pushed out', async () => {
+    const w = world();
+    const media = mediaWithIndex(w.env);
+    mediaImages(media, await mediaOwner('guest_owner'), ['img-1', 'img-2']);
+    const picture = (id: string, imageId: string) =>
+      ({ id, type: 'image', x: 0, y: 0, width: 10, height: 10, imageId }) as unknown as Element;
+    await createDocument(w, 'A', [
+      { id: 't1', name: 'One', elements: [picture('p1', 'img-1'), picture('p2', 'img-2')] },
+    ]);
+    const document = w.documents.get('A')!;
+    const reported = () =>
+      media.sql
+        .prepare(`SELECT image_id FROM refs WHERE document = 'A' ORDER BY image_id`)
+        .all()
+        .map((r) => r.image_id);
+    const snapshot = async (name: string) =>
+      expect((await w.send('POST', '/api/documents/A/snapshots', { name })).status).toBe(201);
+    await document.room.drain();
+    expect(reported()).toEqual(['img-1', 'img-2']);
+
+    // A snapshot, then img-1 is deleted: only the snapshot names it now, and the report keeps it.
+    await snapshot('Before');
+    const saved = await w.send('PUT', '/api/documents/A/tabs/t1', {
+      id: 't1',
+      name: 'One',
+      elements: [picture('p2', 'img-2')],
+    });
+    expect(saved.status).toBe(200);
+    // The unused offer's check, asked before any push read the snapshot: the room reads it then, and keeps img-1
+    // (docs/specs/009-elements/images.md "Deleting an unused picture"). Nothing asked, or a room never written,
+    // holds none.
+    expect(await document.room.retainedImages('A', ['img-1', 'img-9'])).toEqual(['img-1']);
+    expect(await document.room.retainedImages('A', [])).toEqual([]);
+    const empty = w.env.DOCUMENT_ROOM.get(w.env.DOCUMENT_ROOM.idFromName('Z'));
+    expect(await (empty as unknown as DocumentRoom).retainedImages('Z', ['img-1'])).toEqual([]);
+    await document.room.drain();
+    expect(reported()).toEqual(['img-1', 'img-2']);
+    expect(document.db.prepare('SELECT image_ids FROM snapshot_images').all()).toEqual([
+      { image_ids: '["img-1","img-2"]' },
+    ]);
+
+    // Five newer snapshots push it out: its row goes, the push is keyed, and img-1 is let go.
+    for (let i = 0; i < 5; i += 1) await snapshot(`After ${i}`);
+    expect(count(document.db, 'snapshots')).toBe(5);
+    await document.room.drain();
+    expect(reported()).toEqual(['img-2']);
+    expect(document.db.prepare('SELECT DISTINCT image_ids FROM snapshot_images').all()).toEqual([
+      { image_ids: '["img-2"]' },
+    ]);
+  });
+
   it('runs its daily upkeep from its alarm: old changesets go', async () => {
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.spyOn(console, 'info').mockImplementation(() => {});
@@ -726,6 +778,37 @@ describe('/api/internal/items (docs/specs/015-api/api.md "Internal")', () => {
     // An older index sends no title: the copy starts as it always has.
     expect((await w.send('POST', '/api/internal/items/A/copy-to/D', {}, auth)).status).toBe(201);
     expect(await nameOf('D')).toBe('Untitled');
+  });
+
+  // Work Tracker 1567: a copy renamed in the Explorer kept its copy's name in the editor and its browser tab, which
+  // read this name, while the Explorer read the index's.
+  it('takes a rename at the index, on a copy before its first open and after it', async () => {
+    const w = world({ INDEX_KEY: 'index-key' });
+    await createDocument(w, 'A');
+    const copied = await w.send(
+      'POST',
+      '/api/internal/items/A/copy-to/C',
+      { title: 'A (copy)' },
+      auth,
+    );
+    expect(copied.status).toBe(201);
+    const rename = (title: string) =>
+      w.send('POST', '/api/internal/items/C/title', { title }, auth);
+    const nameOf = async (id: string) =>
+      (await (await w.send('GET', `/api/documents/${id}`)).json<{ document: { name: string } }>())
+        .document.name;
+    // Renamed before anyone opens it: its first open starts it with the new name.
+    expect((await rename('Renamed')).status).toBe(200);
+    expect(await nameOf('C')).toBe('Renamed');
+    // Renamed again once started: the next open (a reload) reads it, and the same name again changes nothing.
+    expect((await rename('Renamed Twice')).status).toBe(200);
+    expect(await nameOf('C')).toBe('Renamed Twice');
+    expect((await rename('Renamed Twice')).status).toBe(200);
+    expect(await nameOf('C')).toBe('Renamed Twice');
+    // An item this api never started takes nothing, and answers the index all the same.
+    expect(
+      (await w.send('POST', '/api/internal/items/Z/title', { title: 'Ghost' }, auth)).status,
+    ).toBe(200);
   });
 
   it('purges a document: every row of its store', async () => {

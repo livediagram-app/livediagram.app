@@ -41,7 +41,7 @@ export type CanvasMenuActions = {
 
 // Where the canvas right-click / footer-button menu should open. `openUp`
 // grows it upward from y (footer button) rather than down from the cursor.
-export type CanvasMenuTarget = { x: number; y: number; openUp?: boolean };
+type CanvasMenuTarget = { x: number; y: number; openUp?: boolean };
 
 type TabBarProps = {
   // Optional callback that pops the user-preferences dialog
@@ -73,7 +73,7 @@ type TabBarProps = {
   onRemoveTabFromFolder: (tabId: string) => void;
   // Set a folder's colour on every member (null: Automatic), from the Organise dialog's colour button.
   onSetFolderColour: (folderName: string, colour: string | null) => void;
-  onRenameFolder: (oldName: string, newName: string) => void;
+  onRenameFolder: (oldName: string, newName: string, colour?: string | null) => void;
   // True when the active tab has at least one element. Used to enable
   // / disable the "Clear content" menu item — disabled on empty tabs
   // so the option is still discoverable but doesn't no-op.
@@ -240,6 +240,9 @@ export function TabBar({
     },
     // The dialog stays open: a colour never moves the tab.
     onSetFolderColour,
+    // The folder editor (Edit on a folder's row) renames it, and may set its colour in the same commit; the dialog stays
+    // open on the renamed folder.
+    onRenameFolder,
     onRemoveFromFolder: () => {
       onRemoveTabFromFolder(tab.id);
       close();

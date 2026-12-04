@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import type { IndexClient, Item } from '@liveworkspace/index-client';
 
 /** How long the choice must rest before the pane asks for anything. */
-export const PANE_SETTLE_MS = 200;
+const PANE_SETTLE_MS = 200;
 const CACHE_MAX = 64;
 
 export class BoundedCache<T> {
@@ -67,7 +67,7 @@ export function useSettledRead<T>(
       clearTimeout(timer);
       controller.abort();
     };
-    // `read` is the caller's closure over the same row as `key`; the key says when it changed.
+    // oxlint-disable-next-line react/exhaustive-deps -- `read` is the caller's closure over the same row as `key`; the key says when it changed
   }, [key, cached, cache, bump]);
   if (key === null) return undefined;
   if (cache.has(key)) return cache.get(key);

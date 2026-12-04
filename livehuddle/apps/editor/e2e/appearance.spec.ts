@@ -1,7 +1,8 @@
 import {
   DARK_CANVAS_BACKGROUND_COLOR,
   DEFAULT_BACKGROUND_COLOR,
-  PEN_INK,
+  defaultTextColor,
+  type BoxedElement,
 } from '@livehuddle/document';
 import {
   expect,
@@ -39,11 +40,23 @@ async function setting(page: import('@playwright/test').Page): Promise<string> {
   return /^Appearance: (\w+)\./.exec(label ?? '')?.[1] ?? '';
 }
 
-/** The seeded text element, by the name its view carries. */
-const inkText = (page: import('@playwright/test').Page) =>
-  page.getByRole('img', { name: 'Text "Ink"', exact: true });
+/** The seeded desk: no colours of its own. */
+const DESK = {
+  id: 'ink',
+  type: 'shape',
+  shape: 'desk',
+  x: 300,
+  y: 200,
+  width: 200,
+  height: 60,
+  label: 'Ink',
+} as BoxedElement;
 
-/** The colour the seeded text is actually DRAWN in, computed on the node that holds its words. */
+/** The seeded desk, by the name its view carries. */
+const inkText = (page: import('@playwright/test').Page) =>
+  page.getByRole('img', { name: 'Desk "Ink"', exact: true });
+
+/** The colour the seeded desk's label is actually DRAWN in, computed on the node that holds its words. */
 async function textInk(page: import('@playwright/test').Page): Promise<string> {
   return inkText(page).evaluate((el) => {
     const nodes = [el, ...el.querySelectorAll('*')];
@@ -77,16 +90,15 @@ test.describe('Appearance', () => {
     // stored colours to contradict the viewer.
     await expect.poll(() => canvasColour(page)).toBe(rgb(DARK_CANVAS));
 
-    // A text element with NO colours of its own: it is written in Ink, the appearance's own pen, so what it
-    // is drawn in is entirely the viewer's appearance, the thing the merge depends on, and the thing a unit
-    // test can't see reach a memoised view. (A sticky note keeps its paper on any canvas, so it can't show it.)
-    await seedTab(page, [
-      { id: 'ink', type: 'text', x: 300, y: 200, width: 200, height: 60, label: 'Ink' },
-    ]);
+    // A desk with NO colours of its own: its label is written in the furniture's ink for the paper it is on, so
+    // what it is drawn in is entirely the viewer's appearance, the thing the merge depends on, and the thing a unit
+    // test can't see reach a memoised view. (livehuddle has no text element, so no Ink pen:
+    // docs/specs/002-project-scope/not-in-livehuddle.md "The Write category".)
+    await seedTab(page, [DESK]);
     await expect(inkText(page)).toHaveCount(1);
     await expect
       .poll(() => textInk(page), { message: 'element ink follows too' })
-      .toBe(rgb(PEN_INK.dark));
+      .toBe(rgb(defaultTextColor(DESK, 'dark')));
 
     // System → Light. An explicit pick outranks the device, which is still dark.
     await appearanceButton(page).click();
@@ -95,7 +107,7 @@ test.describe('Appearance', () => {
     await expect
       .poll(() => canvasColour(page), { message: 'canvas follows the appearance' })
       .toBe(rgb(LIGHT_CANVAS));
-    await expect.poll(() => textInk(page)).toBe(rgb(PEN_INK.light));
+    await expect.poll(() => textInk(page)).toBe(rgb(defaultTextColor(DESK, 'light')));
 
     // Light → Dark, explicitly.
     await appearanceButton(page).click();

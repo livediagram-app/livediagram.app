@@ -69,12 +69,16 @@ export type DocumentRoomClient = {
   // Whether the document places an image (on one tab, for a tab-scoped visitor) and may serve it: the byte
   // endpoint's share check.
   servesImage(imageId: string, onlyTabId: string | null): Promise<boolean>;
+  // Of `ids`, those a kept snapshot still names: the unused offer keeps them (routes/images.ts).
+  retainedImages(ids: string[]): Promise<string[]>;
   // A Participant's placement claim: grants the images of `ids` that `personId` uploaded; answers how many.
   grantOwnImages(ids: string[], personId: string): Promise<number>;
   // A copy's two halves (document-content.ts): the source as `copier` may take it, and whether it went through the
   // canvas's open Community post's link.
   exportCopy(onlyTabId: string | null, copier: Copier | null): Promise<CopySource | null>;
   importCopy(copy: DocumentCopy): Promise<void>;
+  // The index's new name (the title door): the name written, or null when it held that name already.
+  takeTitle(title: string): Promise<string | null>;
   // An old livediagram.app document's part, written with its own times (the migration door, docs/migration.md).
   importMigrated(payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   // The document is gone for good: end every session and drop everything it stored.
@@ -157,9 +161,11 @@ export function documentRoom(
     drawPlanTab: (write) => room.drawPlanTab(documentId, write),
     drawGraphTab: (write) => room.drawGraphTab(documentId, write),
     servesImage: (imageId, onlyTabId) => room.servesImage(documentId, imageId, onlyTabId),
+    retainedImages: (ids) => room.retainedImages(documentId, ids),
     grantOwnImages: (ids, personId) => room.grantOwnImages(documentId, ids, personId),
     exportCopy: (onlyTabId, copier) => room.exportCopy(documentId, onlyTabId, copier),
     importCopy: (copy) => room.importCopy(documentId, copy),
+    takeTitle: (title) => room.takeTitle(documentId, title),
     importMigrated: (payload) => room.importMigrated(documentId, payload),
     purge: () => room.purge(documentId),
     revokeCodes: (codes, reason) => room.revokeCodes(documentId, codes, reason),
@@ -188,7 +194,7 @@ export function documentRoom(
 }
 
 // The DocumentRoom RPC surface, by the document id each call names (the room checks it is its own).
-export type DocumentRoomRpc = {
+type DocumentRoomRpc = {
   outline(documentId: string): Promise<DocumentOutline>;
   route(documentId: string, request: Request, identity: RouteIdentity): Promise<Response>;
   exportImage(documentId: string, query: ExportQuery): Promise<ExportResult>;
@@ -201,6 +207,7 @@ export type DocumentRoomRpc = {
   drawPlanTab(documentId: string, write: PlanTabWrite): Promise<PlanTabOutcome>;
   drawGraphTab(documentId: string, write: GraphTabWrite): Promise<GraphTabOutcome>;
   servesImage(documentId: string, imageId: string, onlyTabId: string | null): Promise<boolean>;
+  retainedImages(documentId: string, ids: string[]): Promise<string[]>;
   grantOwnImages(documentId: string, ids: string[], personId: string): Promise<number>;
   exportCopy(
     documentId: string,
@@ -208,6 +215,7 @@ export type DocumentRoomRpc = {
     copier: Copier | null,
   ): Promise<CopySource | null>;
   importCopy(documentId: string, copy: DocumentCopy): Promise<void>;
+  takeTitle(documentId: string, title: string): Promise<string | null>;
   importMigrated(documentId: string, payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   purge(documentId: string): Promise<void>;
   revokeCodes(

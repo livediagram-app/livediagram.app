@@ -1,10 +1,10 @@
 'use client';
 
-import { useEffect, useMemo, useRef, type ReactNode } from 'react';
+import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Folder } from '@liveworkspace/index-client';
 import { useFolderPreviews } from '../data/useFolderPreviews';
 import { useItemList } from '../data/useItemList';
-import { viewList } from '../data/viewLists';
+import { viewList, type SharedMeta } from '../data/viewLists';
 import { useExplorer } from '../explorer/context';
 import { emptyCopy } from '../explorer/EmptyPane';
 import { OtherAppsHere } from '../explorer/OtherAppsHere';
@@ -15,6 +15,7 @@ import { PaneEmpty, PaneFailed, PaneGrid, PaneList, PaneMore, PaneSkeleton } fro
 import type { PanelSection } from './sections';
 import { paneView } from './panel-view';
 import { FolderCard, ItemRow } from './pane-items';
+import { useRevealArrived } from '../explorer/arrived-item';
 
 // ---- A place: Shared With Me, My Work, a team -------------------------------------------------------------
 
@@ -24,9 +25,9 @@ export function PlaceSection({
   onOpenFolder,
   currentId,
   rootLabel,
-  pendingRename,
+  pendingRename: pendingRenameRef,
 }: {
-  section: Exclude<PanelSection, { kind: 'home' } | { kind: 'inbox' } | { kind: 'trash' }>;
+  section: Exclude<PanelSection, { kind: 'home' } | { kind: 'inbox' } | { kind: 'offline' }>;
   folderId: string | null;
   onOpenFolder: (id: string | null) => void;
   currentId: string | null;
@@ -45,11 +46,12 @@ export function PlaceSection({
     setRenamingId,
     returns,
   } = useExplorer();
-  const sharedMeta = useRef(new Map());
-  const view = paneView(section, folderId);
+  // What the shared list learns of each item as it loads: one map for the section's life.
+  const [sharedMeta] = useState(() => new Map<string, SharedMeta>());
+  const view = useMemo(() => paneView(section, folderId), [section, folderId]);
   const list = useMemo(
-    () => viewList(client, view, app, filter, sharedMeta.current),
-    [client, app, filter, view.kind, 'id' in view ? view.id : null, folderId],
+    () => viewList(client, view, app, filter, sharedMeta),
+    [client, view, app, filter, sharedMeta],
   );
   const state = useItemList({
     key: list?.key ?? 'none',
@@ -61,13 +63,22 @@ export function PlaceSection({
     fresh: returns,
     enabled: Boolean(list?.enabled),
   });
+  // Open Containing Folder's item: further pages load until it is listed (the pane draws every row it has).
+  useRevealArrived({
+    items: state.items,
+    offset: 0,
+    hasMore: state.hasMore,
+    loadingMore: state.loadingMore,
+    onLoadMore: state.loadMore,
+    reveal: () => false,
+  });
   // A folder just made opens renaming.
   useEffect(() => {
-    pendingRename.current = (id) => setRenamingId(id);
+    pendingRenameRef.current = (id) => setRenamingId(id);
     return () => {
-      pendingRename.current = null;
+      pendingRenameRef.current = null;
     };
-  }, [pendingRename, setRenamingId]);
+  }, [pendingRenameRef, setRenamingId]);
 
   const teamId = section.kind === 'team' ? section.id : null;
   const space = section.kind === 'mine' || section.kind === 'team';

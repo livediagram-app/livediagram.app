@@ -8,7 +8,7 @@
 import type { KnowledgeSuggestion } from '@liveknowledge/api-schema';
 
 /** The most words of a passage matched (a suggestion holds 20,000 characters at most; this bounds the pattern). */
-export const PASSAGE_WORDS_MAX = 4_000;
+const PASSAGE_WORDS_MAX = 4_000;
 
 const LINE_LEAD = /^\s{0,3}(?:#{1,6}\s+|>\s?|[-*+]\s+(?:\[[ xX]\]\s+)?|\d{1,9}[.)]\s+)+/;
 const FENCE = /^\s*(```|~~~)/;
@@ -101,14 +101,14 @@ export const reasonLine = (s: Pick<KnowledgeSuggestion, 'summary' | 'reason'>): 
   s.summary || s.reason.split('\n')[0] || '';
 
 /** One step of a word diff: a word kept, one that goes (`old` its index), one that arrives (`new` its index). */
-export type WordStep =
+type WordStep =
   | { kind: 'same'; old: number; new: number }
   | { kind: 'gone'; old: number }
   | { kind: 'new'; new: number };
 
 /** The most cells a word diff works through (500 words against 500): past it the whole passage goes and the whole
  *  suggestion arrives, so a long suggestion costs a bounded moment, never a frozen page. */
-export const WORD_DIFF_CELLS_MAX = 250_000;
+const WORD_DIFF_CELLS_MAX = 250_000;
 
 /** The words that go and arrive between two passages, in order: the longest run they share kept. */
 export function wordDiff(before: readonly string[], after: readonly string[]): WordStep[] {

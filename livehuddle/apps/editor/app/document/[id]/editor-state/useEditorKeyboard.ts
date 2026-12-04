@@ -2,7 +2,6 @@
 
 import { openSearchWithPrefetch } from '@liveworkspace/workbench/lib/open-search';
 import { dropsOnTap } from '@/lib/draw-mode';
-import { selectAllIds } from '@/lib/select-all-ids';
 import { useEditorKeyboardShortcuts } from '@/hooks/canvas/useEditorKeyboardShortcuts';
 import type { EditorSelectionSlice } from './useEditorSelection';
 import type { EditorDialogsSlice } from './useEditorDialogs';
@@ -13,13 +12,14 @@ import type { EditorActiveTabSlice } from './useEditorActiveTab';
 import type { EditorViewportSlice } from './useEditorViewport';
 import type { EditorEditingSlice } from './useEditorEditing';
 import type { EditorCreationSlice } from './useEditorCreation';
-import type { EditorStyleSlice } from './useEditorStyle';
 import type { EditorInteractionSlice } from './useEditorInteraction';
+import type { EditorStyleSlice } from './useEditorStyle';
 
 // The global keyboard shortcuts. A slice of useEditorState (../useEditorState.ts): it takes the slices composed
 // before it and returns its own, with `view`, its part of the editor's view-model.
 export function useEditorKeyboard({
   fromSelection,
+  fromStyle,
   fromDialogs,
   fromTools,
   fromCollaboration,
@@ -28,10 +28,10 @@ export function useEditorKeyboard({
   fromViewport,
   fromEditing,
   fromCreation,
-  fromStyle,
   fromInteraction,
 }: {
   fromSelection: EditorSelectionSlice;
+  fromStyle: Pick<EditorStyleSlice, 'turnSelected'>;
   fromDialogs: EditorDialogsSlice;
   fromTools: EditorToolsSlice;
   fromCollaboration: EditorCollaborationSlice;
@@ -40,17 +40,9 @@ export function useEditorKeyboard({
   fromViewport: EditorViewportSlice;
   fromEditing: EditorEditingSlice;
   fromCreation: EditorCreationSlice;
-  fromStyle: EditorStyleSlice;
   fromInteraction: EditorInteractionSlice;
 }) {
-  const {
-    editingId,
-    formatSourceId,
-    readSelection,
-    setFormatSourceId,
-    setMultiSelectedIds,
-    setSelectedId,
-  } = fromSelection;
+  const { editingId, readSelection, setMultiSelectedIds, setSelectedId } = fromSelection;
   const { dialogs } = fromDialogs;
   const { canvasTool, pickCanvasTool, shortcutsEnabled } = fromTools;
   const { isReadOnly } = fromCollaboration;
@@ -59,8 +51,6 @@ export function useEditorKeyboard({
   const { fitToScreen, getViewportCenter, setViewportZoom } = fromViewport;
   const { redo, undo } = fromEditing;
   const {
-    addSticky,
-    addText,
     cancelDrawShape,
     commitDraw,
     deleteMultiSelected,
@@ -69,7 +59,6 @@ export function useEditorKeyboard({
     duplicateSelected,
     pendingDraw,
   } = fromCreation;
-  const { bringSelectedToFront, sendSelectedToBack } = fromStyle;
   const { beginEdit, copySelection, nudgeSelection, typeIntoSelected } = fromInteraction;
   // Global keyboard shortcuts (Escape cancels modes / deselects, Delete /
   // Backspace wipes selection, Cmd-Z / Cmd-Shift-Z undo / redo, Cmd-X / -C
@@ -77,8 +66,6 @@ export function useEditorKeyboard({
   // z-order + fit-to-screen). The full keymap + rationale lives in
   // useEditorKeyboardShortcuts and is catalogued in docs/specs/008-canvas/canvas-and-palette.md.
   useEditorKeyboardShortcuts({
-    formatSourceId,
-    setFormatSourceId,
     readSelection,
     editingId,
     isReadOnly,
@@ -89,8 +76,6 @@ export function useEditorKeyboard({
     copySelection,
     setCanvasTool: pickCanvasTool,
     canvasTool,
-    addText,
-    addSticky,
     onBeginEditSelected: beginEdit,
     onNudgeSelection: nudgeSelection,
     onTypeIntoSelected: typeIntoSelected,
@@ -103,7 +88,7 @@ export function useEditorKeyboard({
       return true;
     },
     onSelectAll: () => {
-      const allIds = selectAllIds(activeTab);
+      const allIds = new Set(activeTab.elements.map((el) => el.id));
       if (allIds.size === 0) return;
       setSelectedId(null);
       setMultiSelectedIds(allIds);
@@ -117,16 +102,16 @@ export function useEditorKeyboard({
     },
     onCut: () => {
       // Copy to the in-app clipboard, then delete: the two halves the
-      // editor already exposes, composed into one undo-friendly action.
-      copySelection();
+      // editor already exposes, composed into one undo-friendly action. It copies only what it deletes (a room's
+      // contents stay, so they are not on the clipboard either).
+      copySelection({ alone: true });
       if (readSelection().multiSelectedIds.size > 0) {
         deleteMultiSelected();
       } else {
         deleteSelected();
       }
     },
-    onBringToFront: bringSelectedToFront,
-    onSendToBack: sendSelectedToBack,
+    onTurnSelection: fromStyle.turnSelected,
     onFitToScreen: fitToScreen,
     onDeselect: () => {
       setSelectedId(null);
@@ -142,5 +127,3 @@ export function useEditorKeyboard({
     view: {},
   };
 }
-
-export type EditorKeyboardSlice = ReturnType<typeof useEditorKeyboard>;

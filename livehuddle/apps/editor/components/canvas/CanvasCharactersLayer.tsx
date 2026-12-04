@@ -21,6 +21,7 @@ import { avatarScale, peerAvatarConfig } from '@livehuddle/avatar/config';
 import { reactionPose } from '@livehuddle/avatar/reactions';
 import { ReactionBurst } from '@/components/canvas/ReactionBurst';
 import { ReceptionistLayer } from './receptionist/ReceptionistLayer';
+import { GatheringLayer } from './gathering/GatheringLayer';
 import { PieceBubbleHost } from './PieceBubbleLayer';
 import { RECEPTIONIST_LOOK } from '@/lib/receptionist/receptionist-look';
 import { CallBubbles, useCallBubbleRects } from '@/components/calls/CallBubbles';
@@ -32,6 +33,7 @@ import { MiniViewHost } from '@/components/calls/mini-view/MiniViewHost';
 import { useQuietForDoNotDisturb } from '@/lib/sounds/quiet';
 import { usePieceMoments } from '@/components/canvas/collab/usePieceMoments';
 import { useSocialPieces } from '@/components/canvas/collab/useSocialPieces';
+import { useWhiteboardsNear } from '@/lib/whiteboard/near-whiteboard';
 import { useWorkdayPieces } from '@/lib/office/useWorkdayPieces';
 import { useTableGameScene } from '@/lib/table-games/useTableGameScene';
 import { usePeerAvatarRows } from '@/hooks/collab/usePeerRows';
@@ -43,6 +45,7 @@ import type { Element as CanvasElement } from '@livehuddle/document';
 import {
   builtIn3D,
   seatBehind,
+  ENCLOSING_KINDS,
   seatLift,
   standsIn3D,
   standsRaised,
@@ -53,6 +56,7 @@ import { spaceWalls } from '@/lib/space-3d/space-3d-walls';
 import { wallLiftAt, wallsTallerThanFigures } from '@/lib/space-3d/space-3d-wall-lift';
 import { useSpace3DTurn } from '@/components/canvas/space-3d/useSpace3DView';
 import { useWayfindingPeople } from './wayfinding/useWayfindingPeople';
+import { useFocusLights } from '@/lib/office/focus-lights';
 import type { useCanvasAvatar } from './useCanvasAvatar';
 
 // Speech bubbles (docs/specs/008-canvas/avatar-mode.md "Speech bubbles") load the first time somebody speaks:
@@ -147,8 +151,15 @@ export function CanvasCharactersLayer({
     seatedOn && at
       ? seatLift(seatBox(seatedOn, at), at, turn)
       : wallLiftAt(figureWalls, at, turn, scale);
-  const behindOf = (seatedOn: string | null | undefined, at: { x: number; y: number } | null) =>
-    !!seatedOn && !!at && seatBehind(seatBox(seatedOn, at), at, turn);
+  // Behind an enclosing piece (a Phone Booth seen from its back), the whole sitter is hidden, not just their legs.
+  const behindOf = (
+    seatedOn: string | null | undefined,
+    at: { x: number; y: number } | null,
+  ): boolean | 'whole' => {
+    if (!seatedOn || !at || !seatBehind(seatBox(seatedOn, at), at, turn)) return false;
+    const piece = piecesById.get(seatedOn);
+    return piece?.type === 'shape' && ENCLOSING_KINDS.has(piece.shape) ? 'whole' : true;
+  };
   const { zoom: viewportZoom, offset: viewportOffset } = useViewportOf(wholeView);
   // The coarse copy (blueprint: peer-motion-store.md "The coarse copy"): everyone's characters and your feet at most
   // 10 times a second while people walk, at once when someone appears, leaves, sits, stands or crosses a wall or a
@@ -163,11 +174,26 @@ export function CanvasCharactersLayer({
   // The social pieces (docs/specs/009-elements/social-pieces.md): the jukebox whose area you stand in plays for you,
   // and the arcade machine you stand at asks for a coin.
   useSocialPieces({ active: inMode, feet, elements: walkElements });
+  // The Whiteboard you stand at shows its Draw bubble (docs/specs/009-elements/whiteboard.md "The face").
+  useWhiteboardsNear({ active: inMode, feet, elements: walkElements });
   // Piece moments (docs/specs/009-elements/piece-moments.md): a tree, a pond or a fire you walk right up to now and
   // then plays a small moment, on your screen alone.
   usePieceMoments({ active: inMode, feet, elements: walkElements });
   // The workday pieces (docs/specs/009-elements/workday-pieces.md): the reception desk you stand at welcomes you.
   useWorkdayPieces({ active: inMode, feet, elements: walkElements });
+  // The Focus Lights and the Hot Desks' status dots (docs/specs/009-elements/team-pieces.md "Focus Light"): who sits at
+  // each desk and their status, from the coarse copy, so a step costs nothing.
+  useFocusLights({
+    elements: walkElements,
+    peers: coarseAvatars,
+    self: inMode
+      ? {
+          name: props.selfParticipant.name,
+          status: avatarStatus ?? null,
+          seatedOn: avatar.seatedOn ?? null,
+        }
+      : null,
+  });
   // Arrival beams on an Avatar Pad (docs/specs/009-elements/avatar-pad.md "The arrival"), yours and every peer's.
   const padArrivals = useAvatarPadArrivals({
     selfPlaced: avatar.placed,
@@ -281,7 +307,6 @@ export function CanvasCharactersLayer({
         const config = peerAvatarConfig(peer.avatar.config);
         return (
           <AvatarWalker
-            turn={turn}
             key={peer.id}
             pos={{ x: peer.avatar.x, y: peer.avatar.y }}
             facing={peer.avatar.facing}
@@ -293,6 +318,8 @@ export function CanvasCharactersLayer({
             seated={sitsDown(peer.avatar.seatedOn)}
             // Parsed, not trusted: anything but a known drink draws an empty hand.
             holding={isDrinkKind(peer.avatar.holding) ? peer.avatar.holding : null}
+            // Exactly `true` only: anything else is a hand down.
+            handUp={peer.avatar.handUp === true}
             status={parseAvatarStatus(peer.avatar.status)}
             // Replayed locally from the kind + elapsed time in their packet, by
             // the same pure function the sender used (docs/specs/008-canvas/avatar-mode.md).
@@ -346,11 +373,11 @@ export function CanvasCharactersLayer({
       ) : null}
       {/* Your character, subscribed to its whole pose: a hop or a wave in place renders it alone. */}
       <AvatarSelfWalker
-        turn={turn}
         poseStore={avatar.poseStore}
         config={avatarLook.config}
         seated={sitsDown(avatar.seatedOn)}
         holding={avatar.holding}
+        handUp={avatar.handUp}
         status={avatarStatus}
         shirt={props.selfParticipant.color}
         standingOn={avatarStandingOn}
@@ -388,6 +415,17 @@ export function CanvasCharactersLayer({
       <InSpace3DOverlay>
         <PieceBubbleHost />
       </InSpace3DOverlay>
+      {/* The gathering pieces (docs/specs/009-elements/gathering-pieces.md): the Balloons' crowd and banner, the
+        garden's minutes, and the karaoke lyrics on the nearest Screen, drawn through the piece bubbles' host. */}
+      <GatheringLayer
+        active={inMode}
+        elements={walkElements}
+        selfX={coarseFeet?.x ?? null}
+        selfY={coarseFeet?.y ?? null}
+        selfOn={avatar.seatedOn ?? null}
+        peers={coarseAvatars}
+        takePart={!!props.takePart}
+      />
       {/* Speech bubbles, in front of every character: yours and everyone's, and the composer above your
           own head while you type. Raised over the chips of a spread row (z-[1]) and the piece bubbles (z-[2]). */}
       <InSpace3DOverlay>

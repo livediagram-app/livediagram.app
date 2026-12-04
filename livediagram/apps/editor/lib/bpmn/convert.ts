@@ -25,8 +25,8 @@ import {
   routeShape,
   simplifyRoute,
   snapRouteEnds,
-} from '@/lib/drawio/arrow-route';
-import { LABEL_LINE_HEIGHT, labelTextWidth } from '@/lib/drawio/text-size';
+} from '@livediagram/drawio-import/arrow-route';
+import { LABEL_LINE_HEIGHT, labelTextWidth } from '@livediagram/drawio-import/text-size';
 import {
   BPMN_LANE_GUTTER_PX,
   BPMN_MAX_DRAWN,
@@ -93,7 +93,7 @@ const EVENT_MARKERS: Readonly<Record<string, string>> = {
 const DATA_OBJECTS = new Set(['dataObjectReference', 'dataObject', 'dataInput', 'dataOutput']);
 
 /** What a shape's semantic element becomes. */
-export function mapNode(node: BpmnNode | undefined, di: DiShape): Mapped {
+function mapNode(node: BpmnNode | undefined, di: DiShape): Mapped {
   if (!node) return { kind: 'unmatched' };
   const t = node.type;
   const base = EVENT_BASES[t];

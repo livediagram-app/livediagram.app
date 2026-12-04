@@ -39,9 +39,9 @@ export type CopySource = { copy: DocumentCopy; community: boolean };
 export type CommunityListing = CommunityShareInfo;
 
 // Whoever asked for access, as the index's notice names them.
-export type AccessRequester = { id: string; name: string | null; requestId?: string };
+type AccessRequester = { id: string; name: string | null; requestId?: string };
 
-export type DocumentRoomClient = {
+type DocumentRoomClient = {
   // The tabs (no bodies) and slide deck a document read carries.
   outline(): Promise<DocumentOutline>;
   // One API request about this document, answered inside its Durable Object by the same handlers as before
@@ -66,10 +66,14 @@ export type DocumentRoomClient = {
   // Whether the document places an image (on one tab, for a tab-scoped visitor) and may serve it: the byte
   // endpoint's share check.
   servesImage(imageId: string, onlyTabId: string | null): Promise<boolean>;
+  // Of `ids`, those a kept version or snapshot still names: the unused offer keeps them (routes/images.ts).
+  retainedImages(ids: string[]): Promise<string[]>;
   // A copy's two halves (document-content.ts): the source as `copier` may take it (anyone but the owner takes other
   // people's comment authors redacted), and whether it went through the document's open Community post's link.
   exportCopy(onlyTabId: string | null, copier: Copier | null): Promise<CopySource | null>;
   importCopy(copy: DocumentCopy): Promise<void>;
+  // The index's new name (the title door): the name written, or null when it held that name already.
+  takeTitle(title: string): Promise<string | null>;
   // An old livediagram.app document's part, written with its own times (the migration door, docs/migration.md).
   importMigrated(payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   // The document is gone for good: end every session and drop everything it stored.
@@ -131,8 +135,10 @@ export function documentRoom(
     addConnectedTab: (write) => room.addConnectedTab(documentId, write),
     removeConnectedTab: (connectionId) => room.removeConnectedTab(documentId, connectionId),
     servesImage: (imageId, onlyTabId) => room.servesImage(documentId, imageId, onlyTabId),
+    retainedImages: (ids) => room.retainedImages(documentId, ids),
     exportCopy: (onlyTabId, copier) => room.exportCopy(documentId, onlyTabId, copier),
     importCopy: (copy) => room.importCopy(documentId, copy),
+    takeTitle: (title) => room.takeTitle(documentId, title),
     importMigrated: (payload) => room.importMigrated(documentId, payload),
     purge: () => room.purge(documentId),
     revokeCodes: (codes, reason) => room.revokeCodes(documentId, codes, reason),
@@ -156,7 +162,7 @@ export function documentRoom(
 }
 
 // The DocumentRoom RPC surface, by the document id each call names (the room checks it is its own).
-export type DocumentRoomRpc = {
+type DocumentRoomRpc = {
   outline(documentId: string): Promise<DocumentOutline>;
   route(documentId: string, request: Request, identity: RouteIdentity): Promise<Response>;
   exportImage(documentId: string, query: ExportQuery): Promise<ExportResult>;
@@ -167,12 +173,14 @@ export type DocumentRoomRpc = {
   addConnectedTab(documentId: string, write: ConnectedTabWrite): Promise<ConnectedTabOutcome>;
   removeConnectedTab(documentId: string, connectionId: string): Promise<DisconnectedTabOutcome>;
   servesImage(documentId: string, imageId: string, onlyTabId: string | null): Promise<boolean>;
+  retainedImages(documentId: string, ids: string[]): Promise<string[]>;
   exportCopy(
     documentId: string,
     onlyTabId: string | null,
     copier: Copier | null,
   ): Promise<CopySource | null>;
   importCopy(documentId: string, copy: DocumentCopy): Promise<void>;
+  takeTitle(documentId: string, title: string): Promise<string | null>;
   importMigrated(documentId: string, payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   purge(documentId: string): Promise<void>;
   revokeCodes(

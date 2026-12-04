@@ -10,7 +10,7 @@ import { stampOf, type PageWriter } from './page-writer';
 type Exec = (query: string) => unknown;
 
 /** How many writers Page Health names, the earliest first (the header shows them as a stack of discs). */
-export const PAGE_EDITORS_MAX = 12;
+const PAGE_EDITORS_MAX = 12;
 
 /** The schema step (document-schema.ts V33). Additive, IF NOT EXISTS; a deleted page takes its rows with it. */
 export function pageEditorsSchemaStep(exec: Exec): void {
@@ -23,8 +23,7 @@ export function pageEditorsSchemaStep(exec: Exec): void {
 }
 
 /** A writer's row key: a person by their id, an agent by its name (two agents through one account are two rows). */
-export const editorKey = (w: PageWriter): string =>
-  w.kind === 'ai' ? `ai:${w.agent ?? ''}` : w.by;
+const editorKey = (w: PageWriter): string => (w.kind === 'ai' ? `ai:${w.agent ?? ''}` : w.by);
 
 export function pageEditorStatement(
   env: DocumentEnv,

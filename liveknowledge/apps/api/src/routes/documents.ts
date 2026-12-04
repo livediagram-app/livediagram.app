@@ -34,6 +34,7 @@ import {
   itemTabsResponse,
   type ItemCreateRequest,
   itemAgentOf,
+  forgetPutAwayGrant,
 } from '@liveworkspace/index-app';
 import { capStoredName } from '../names';
 import {
@@ -54,8 +55,16 @@ import {
 } from '@liveknowledge/api-schema';
 import { getDocument, readReorderEntries, reorderTabs, seedTabs } from '../db';
 import { relinkListedPages } from '../document-room/page-trash';
-import { scopeRefusalOf, withAgentGrant } from '../knowledge/agent-grants';
-import { badRequest, CORS_HEADERS, forbidden, json, notFound, payloadTooLarge } from '../responses';
+import { scopeRefusalOf, withAgentAccess } from '../knowledge/agent-access';
+import {
+  badRequest,
+  CORS_HEADERS,
+  documentTrashed,
+  forbidden,
+  json,
+  notFound,
+  payloadTooLarge,
+} from '../responses';
 import {
   placedEntries,
   readStoredPages,
@@ -199,6 +208,8 @@ async function forwardToDocument(ctx: RouteContext): Promise<Response> {
   }
   if (grant instanceof Response) return grant;
   const res = await documentRoom(ctx.env, documentId).route(request, identityOf({ ...ctx, grant }));
+  // A grant the room refused as put away is dropped, so the next call asks the index (Work Tracker 1323).
+  forgetPutAwayGrant(indexService, request, grantCallerOf(ctx), documentId, res);
   // Making it is a use for the caller, recorded at the index beside the create as the editor records its own open;
   // never waited on. The room's 400 for a markUsed that is not a boolean made nothing, so it records nothing.
   if (marksUse && res.status === 201) {
@@ -252,24 +263,28 @@ function createRequestOf(body: Record<string, unknown>): ItemCreateRequest | Res
 }
 
 // A document the index knows (the caller holds its grant) that nothing has started yet (a copy, or an item made in
-// the Explorer and opened before its content was written) starts on its first read, as its grant's person's.
-// Null when there is no grant to start it with, or the grant is a link visitor's.
+// the Explorer and opened before its content was written) starts on its first read, as the owner the grant names
+// (the index decides the owner). A grant from before the index named it falls back to its person, unless that person
+// came in through a share link: a visitor, signed in or not, is never recorded as the owner. Null when there is no
+// grant to start it with, or no owner to start it as.
 async function startedDocument(ctx: DocumentRouteContext, id: string): Promise<DocumentDTO | null> {
   const found = await getDocument(ctx.env, id);
   if (found) return found;
   const grant = ctx.grant;
-  if (!grant || grant.item !== id || linkCodeOf(grant.sub)) return null;
+  if (!grant || grant.item !== id) return null;
+  const ownerId = grant.owner ?? (linkCodeOf(grant.sub) || grant.shareCode ? null : grant.sub);
+  if (!ownerId) return null;
   const now = Date.now();
   await initDocument(ctx.env, id, {
     name: 'Untitled',
-    ownerId: grant.sub,
+    ownerId,
     teamId: grant.team,
     source: null,
     savedAt: now,
     createdAt: now,
   });
   console.info('[documents] started on open', { documentId: id });
-  ctx.waitUntil?.(notifyMilestone(ctx.env, grant.sub));
+  if (ownerId === grant.sub) ctx.waitUntil?.(notifyMilestone(ctx.env, ownerId));
   return getDocument(ctx.env, id);
 }
 
@@ -284,16 +299,19 @@ async function documentTabs(ctx: DocumentRouteContext, id: string): Promise<Resp
   return itemTabsResponse(itemTabsOf(rows, grant.tabScope), CORS_HEADERS);
 }
 
-// Everything about one document, inside its Durable Object (document-room/document-route.ts). An API token's grant in
-// this knowledgebase is settled first and narrows its role for every route below (knowledge/agent-grants.ts).
+// Everything about one document, inside its Durable Object (document-room/document-route.ts). An API token's kind is
+// settled first and, with its person's role, narrows what it may do in every route below (knowledge/agent-access.ts).
 export async function handleDocumentRequest(given: DocumentRouteContext): Promise<Response> {
-  const ctx = await withAgentGrant(given);
+  const ctx = withAgentAccess(given);
   return scopeRefusalOf(ctx, await documentRequest(ctx));
 }
 
 async function documentRequest(ctx: DocumentRouteContext): Promise<Response> {
   const { request, env, segments } = ctx;
   if (segments[1] !== 'documents') return notFound();
+  // A knowledgebase in the Trash answers its owner and team 410 `document_trashed`, as the index's grant says (or its
+  // room, for a grant from before the trash: Work Tracker 1323; docs/specs/013-workspace/trash.md).
+  if (ctx.grant?.trashed && segments.length >= 3) return documentTrashed();
   if (segments.length === 2) {
     if (request.method === 'POST') {
       const read = await readBody(ctx);

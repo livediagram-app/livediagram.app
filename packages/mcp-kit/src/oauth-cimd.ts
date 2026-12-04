@@ -13,15 +13,15 @@ export const CIMD_MAX_BYTES = 5 * 1024;
 export const CIMD_TIMEOUT_MS = 3000;
 export const CIMD_CACHE_S = 24 * 60 * 60;
 export const CIMD_REFUSAL_CACHE_S = 5 * 60;
-export const CIMD_URL_MAX = 255;
+const CIMD_URL_MAX = 255;
 // A redirect URI the kept copy doesn't list fetches it again, once the copy is this old.
 export const CIMD_REFETCH_AFTER_MS = 5 * 60 * 1000;
 export const CIMD_FETCH_LIMIT: RateWindow = { max: 30, windowS: 60 * 60 };
-export const ANTHROPIC_CIMD_FETCH_LIMIT: RateWindow = { max: 2000, windowS: 60 * 60 };
+const ANTHROPIC_CIMD_FETCH_LIMIT: RateWindow = { max: 2000, windowS: 60 * 60 };
 
 type Kept = { reg?: ClientReg; refused?: string; at: number };
 
-export type CimdResult = { ok: true; reg: ClientReg } | { ok: false; reason: string };
+type CimdResult = { ok: true; reg: ClientReg } | { ok: false; reason: string };
 
 /** Whether a client id is a metadata document's URL rather than a registered id. */
 export function isCimdClientId(clientId: string): boolean {
@@ -173,7 +173,7 @@ async function fetchDocument(
   }
 }
 
-export type CimdOptions = {
+type CimdOptions = {
   request: Request;
   // The redirect URI this authorize asks for: one the kept copy lacks may fetch the document again.
   redirectUri: string;

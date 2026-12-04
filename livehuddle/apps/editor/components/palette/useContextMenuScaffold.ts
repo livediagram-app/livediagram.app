@@ -1,74 +1,31 @@
 import { useState } from 'react';
-import { useFlyoutPath } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
 
-import type { EditorContextMenuProps } from './EditorContextMenu.types';
+// Shared accordion scaffolding for the editor context menu's element and multi-selection branches: an
+// at-most-one-open accordion (sectionProps). The colour rows and side flyouts that once shared it left with the
+// Appearance flyout (docs/specs/002-project-scope/not-in-livehuddle.md
+// "Element looks, layers, opacity and rotation").
+//
+// The menu opens with the element's own section laid open (docs/specs/008-canvas/canvas-and-palette.md "Selection
+// popover"; the owner, 2026-11-29: "I have to go into a menu and then sub menu"): until a row is toggled, every
+// section but Size is open. A piece's menu holds at most one section of its own (more fold behind the row that opens
+// its settings dialog), and Size is a measurement, rarely the reason for the menu.
+const AUTO = Symbol('auto');
+const NOT_AUTO: ReadonlySet<string> = new Set(['size']);
 
-type ColorSetterProps = Pick<
-  EditorContextMenuProps,
-  | 'onSetTextColor'
-  | 'onPreviewTextColor'
-  | 'onCommitTextColor'
-  | 'onPreviewStyleEnd'
-  | 'onSetFillColor'
-  | 'onPreviewFillColor'
-  | 'onCommitFillColor'
-  | 'onSetStrokeColor'
-  | 'onPreviewStrokeColor'
-  | 'onCommitStrokeColor'
->;
-
-// Shared accordion + colour-row scaffolding for the editor context menu's
-// element and multi-selection branches: an at-most-one-open accordion
-// (sectionProps), an at-most-one-open colour palette (colorProps), and the
-// four hover-preview handler bundles spread into each ColourRow. Lives in a
-// hook so the two menu branches share one implementation instead of each
-// re-spelling it.
-export function useContextMenuScaffold(p: ColorSetterProps) {
-  // Which collapsible section is open — at most one at a time (null = all
-  // collapsed). Rows sit flush; the MenuGroupSeparator bands are the only rules.
-  const [openSection, setOpenSection] = useState<string | null>(null);
-  const sectionProps = (id: string) => ({
-    open: openSection === id,
-    onToggle: () => setOpenSection((s) => (s === id ? null : id)),
-    flush: true,
-  });
-  // Which side-flyout rows (Style / Text / Tools) are open, one per level: the shared open path
-  // (useFlyoutPath), so a flyout nested in another keeps its parent open.
-  const flyoutProps = useFlyoutPath();
-  // Which colour row's inline palette is open — at most one, toggled by
-  // re-clicking the row so it never sticks open.
-  const [openColor, setOpenColor] = useState<string | null>(null);
-  const colorProps = (id: string) => ({
-    open: openColor === id,
-    onToggle: () => setOpenColor((c) => (c === id ? null : id)),
-  });
-  // Hover-preview bundles spread into each ColourRow so the swatches
-  // preview/commit like the style presets while the custom <input> keeps the
-  // debounced onChange. onPreviewEnd is the shared revert (clearStylePreview).
-  const textColorHandlers = {
-    onChange: p.onSetTextColor,
-    onPreview: p.onPreviewTextColor,
-    onCommit: p.onCommitTextColor,
-    onPreviewEnd: p.onPreviewStyleEnd,
+export function useContextMenuScaffold(start: 'auto' | 'closed' = 'auto') {
+  // Which collapsible section is open, at most one once a row is toggled (null = all collapsed, AUTO = as opened).
+  // Rows sit flush; the MenuGroupSeparator bands are the only rules. The settings dialog starts `closed`: its card
+  // surface opens the first section as it arrives (MenuCardSurface), so only one is ever open.
+  const [openSection, setOpenSection] = useState<string | null | typeof AUTO>(
+    start === 'auto' ? AUTO : null,
+  );
+  const sectionProps = (id: string) => {
+    const open = openSection === AUTO ? !NOT_AUTO.has(id) : openSection === id;
+    return {
+      open,
+      onToggle: () => setOpenSection(open ? null : id),
+      flush: true,
+    };
   };
-  const fillColorHandlers = {
-    onChange: p.onSetFillColor,
-    onPreview: p.onPreviewFillColor,
-    onCommit: p.onCommitFillColor,
-    onPreviewEnd: p.onPreviewStyleEnd,
-  };
-  const strokeColorHandlers = {
-    onChange: p.onSetStrokeColor,
-    onPreview: p.onPreviewStrokeColor,
-    onCommit: p.onCommitStrokeColor,
-    onPreviewEnd: p.onPreviewStyleEnd,
-  };
-  return {
-    sectionProps,
-    flyoutProps,
-    colorProps,
-    textColorHandlers,
-    fillColorHandlers,
-    strokeColorHandlers,
-  };
+  return { sectionProps };
 }

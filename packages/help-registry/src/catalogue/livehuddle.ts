@@ -82,7 +82,7 @@ export const categories: Category[] = [
     slug: 'user-interface',
     title: 'User Interface',
     description:
-      'Get your bearings in the editor: the panels, toolbar, context menus, the Map, zoom and tab bars, and quick controls.',
+      'Get your bearings in the editor: the panels, toolbar, context menus, zoom and tab bars, and quick controls.',
     articleCount: 9,
     kind: 'feature',
   },
@@ -119,7 +119,7 @@ export const categories: Category[] = [
       'Master the infinite canvas: place, select, rotate and theme elements, undo changes, and start from templates.',
     articleCount: 14,
     kind: 'feature',
-    groups: ['Basics', 'Text and Notes', 'Styling Elements'],
+    groups: ['Basics', 'Styling Elements'],
   },
   {
     slug: 'tabs',
@@ -156,6 +156,19 @@ export const categories: Category[] = [
 ];
 
 export const articles: Article[] = [
+  // ---- Canvas ----
+  {
+    slug: 'changing-the-floor',
+    title: 'Space Settings',
+    description:
+      "Set a tab's floor, weather and night and day in one place, then copy them to every tab.",
+    keywords:
+      'space settings floor floors ground base surface backdrop background carpet tiles wood parquet marble terrazzo concrete decking paving cobbles grass lawn sand mud weather rain snow cloud clear sky night day cycle time of day daylight dusk evening morning copy all tabs',
+    category: 'Canvas',
+    categorySlug: 'canvas/the-canvas',
+    parentSlug: 'the-canvas',
+    apps: ['livehuddle'],
+  },
   // ---- About ----
   {
     slug: 'what-is-livehuddle',
@@ -226,9 +239,9 @@ export const articles: Article[] = [
     slug: '3d-view',
     title: 'The 3D View',
     description:
-      'Walk a Space in 3D: walls stand up, rooms open as you near them, and Turn Left and Turn Right show every side.',
+      'Every Space is 3D: walls stand up, rooms open as you near them, and Turn Left and Turn Right show every side.',
     keywords:
-      '3d three d view tilt perspective walls stand up rooms open turn left turn right rotate camera bracket keys shift 3 flat 2d plan glow usable pieces arrival default isometric map',
+      '3d three d view tilt perspective walls stand up rooms open turn left turn right rotate camera bracket keys always 3d glow usable pieces arrival default isometric map',
     category: 'Edit or Walk',
     categorySlug: 'selection-modes/avatar-mode',
     parentSlug: 'avatar-mode',
@@ -250,7 +263,7 @@ export const articles: Article[] = [
     title: 'Chairs',
     description: 'Chairs, desks and sofas for Avatar mode: walk a character in and it sits down.',
     keywords:
-      'chair chairs seat seating sit sitting sat furniture avatar character walk stand table room seating plan attendance behaviour navigate facing up desk desks computer monitor screen office workstation sofa sofas couch settee loveseat two seater',
+      'chair chairs seat seating sit sitting sat furniture avatar character walk stand table room seating plan attendance behaviour navigate facing up desk desks computer monitor screen office workstation sofa sofas couch settee loveseat two seater lounge sofa three seater comfy plush home',
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Meeting Kits',
@@ -284,6 +297,18 @@ export const articles: Article[] = [
     description: 'Every room in the space and who is in each, with Walk There and Go.',
     keywords:
       'directory kiosk lobby board map wayfinding rooms room list who is where people find someone go to walk there jump travel floor tab avatar navigate behaviour',
+    category: 'Palette',
+    categorySlug: 'palette',
+    group: 'Meeting Kits',
+    apps: ['livehuddle'],
+  },
+  {
+    slug: 'games-and-play',
+    title: 'Games and Play',
+    description:
+      'Table tennis, chess, the Moon Mail arcade, karaoke, a jukebox and the office dog.',
+    keywords:
+      'games game play fun ping pong table tennis chess draughts checkers arcade moon mail high scores karaoke sing jukebox music balloons dartboard pool foosball treadmill dog pet break room',
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Meeting Kits',
@@ -352,9 +377,9 @@ export const articles: Article[] = [
     slug: 'virtual-office',
     title: 'Virtual Office',
     description:
-      'Rooms of any shape, room types, glass walls, windows, corridors, sliding and revolving doors, a stage, an office pod, a meeting table, a long table, bean bags and a reading nook, a bar, a garden, a recreation corner, a vending machine, a kitchenette, a restroom, a printer, a copier, lockers, a coat rack, a notice board, world clocks, a calendar wall, a suggestion box, a team photo wall, a signpost, stage curtains and a podium, a phone booth, a nap pod, a reception desk with a bell, hot desks, standing desks, a treadmill, a weight bench, an office dog, pillars and columns, a swimming pool, a car park, a bike rack, plants, shelves, drinks and rugs for Avatar mode.',
+      'Rooms of any shape, room types, glass walls, walls that split a room, windows, corridors, sliding and revolving doors, a stage, an office pod, a meeting table, a long table, bean bags and a reading nook, a bar, a garden, a recreation corner, a vending machine, a kitchenette, a restroom, a printer, a copier, lockers, a coat rack, floor, table and desk lamps, a notice board, a wall clock, a calendar wall, a suggestion box, a team photo wall, a signpost, stage curtains and a podium, a phone booth, a nap pod, a reception desk with a bell, hot desks, standing desks, a treadmill, a weight bench, an office dog, pillars and columns, a swimming pool, a car park, a bike rack, a road with passing cars, a river and a bridge, a train line and platform, a bus stop, a food truck, a fish tank, a chess table, a karaoke mic, balloons, wall boards that show a canvas, plan, document, design or knowledgebase live, care pieces for a ward (a hospital bed, a bedside cabinet, a privacy curtain, a drip stand and a wheelchair), plants, shelves, drinks and rugs for Avatar mode.',
     keywords:
-      'virtual office room rooms room types presets long table boardroom table change type glass walls glass room meeting booth window windows light boardroom open plan lounge corridor corridors hallway hall junction crossroads sliding door revolving door double door persian kilim runner doormat striped rug round rug room builder custom shape l-shaped 45 degree angle draw walls corners door doors doorway stage platform office pod booth meeting table conference plant bookshelf books water cooler coffee machine drink cup rug carpet kitchen lounge reception bar stool drinks cabinet fridge juice soda garden tree outdoor plant path stepping stones grass lawn turf picket fence bench picnic table hammock umbrella parasol fountain pond campfire fireplace fire notice board cork pin note notes world clock time zone timezone jukebox music radio stream ping pong ping-pong table tennis pool table snooker billiards foosball table football darts dartboard vending machine snacks printer copier photocopier lockers coat rack coat hook umbrella stand kitchenette kitchen counter sink fridge refrigerator microwave kettle restroom toilet bathroom washroom wc cubicle washbasin basin mirror hand dryer stage curtains drapes podium lectern pillar column swimming pool car park parking bike rack bicycle bean bag beanbag reading nook armchair lamp breakout arcade game moon mail high score high scores leaderboard clear high scores reset scores play recreation phone booth call busy nap pod sleep rest focus reception front desk bell ring welcome hot desk hotdesk standing desk treadmill gym weight bench workout break pet dog pet bed pat calendar wall planner month dates suggestion box ideas anonymous feedback signpost sign post arrows directions team photo wall photos portraits frames team avatar walk sit navigate floor floors floor type floor colour floor color floorboards tiles carpet stone concrete oak walnut pinned notes walk-up',
+      'cubicle divider cubicle dividers partition partitions screen separator privacy virtual office room rooms room types presets long table boardroom table change type glass walls glass room meeting booth window windows light boardroom open plan lounge corridor corridors hallway hall junction crossroads sliding door revolving door double door persian kilim runner doormat striped rug round rug room builder custom shape wall walls partition split divide interior wall l-shaped 45 degree angle draw walls corners door doors doorway stage platform office pod booth meeting table conference plant bookshelf books water cooler coffee machine drink cup rug carpet kitchen lounge reception bar stool drinks cabinet fridge juice soda garden tree outdoor plant path stepping stones grass lawn turf picket fence bench picnic table lamppost lampposts festoon lights string lights bollard light lantern garden torch tiki torch outdoor lights hammock umbrella parasol fountain pond campfire fireplace fire notice board cork pin note notes clock wall clock world clock time jukebox music radio stream ping pong ping-pong table tennis pool table snooker billiards foosball table football darts dartboard vending machine snacks printer copier photocopier lockers coat rack coat hook umbrella stand floor lamp table lamp desk lamp lampshade lighting kitchenette kitchen counter sink fridge refrigerator microwave kettle restroom toilet bathroom washroom wc cubicle washbasin basin mirror hand dryer stage curtains drapes podium lectern pillar column swimming pool car park parking road street traffic cars lanes bike rack bicycle bean bag beanbag reading nook armchair lamp breakout arcade game moon mail high score high scores leaderboard clear high scores reset scores play recreation phone booth call busy nap pod sleep rest focus reception front desk bell ring welcome hot desk hotdesk standing desk treadmill gym weight bench workout break pet dog pet bed pat calendar wall planner month dates suggestion box ideas anonymous feedback signpost sign post arrows directions team photo wall photos portraits frames team avatar walk sit navigate floor floors floor type floor colour floor color floorboards tiles carpet stone concrete oak walnut pinned notes walk-up fish tank aquarium chess table chess draughts checkers karaoke mic microphone sing balloons balloon party easel whiteboard boards app board app boards diagram board plan board docs board design board knowledge board live board canvas plan document design knowledgebase new canvas river bridge footbridge train line train platform station bus stop bus shelter food truck lunch care hospital bed bedside cabinet privacy curtain drip stand iv pole wheelchair ward patient',
     category: 'Palette',
     categorySlug: 'palette',
     group: 'Meeting Kits',

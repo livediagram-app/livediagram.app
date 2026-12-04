@@ -28,7 +28,7 @@ function pageOwn(design: PageDesign): PageDesign {
   return own;
 }
 
-export type SavedDesignRefusal = { ok: false; code: string; message: string; change: number };
+type SavedDesignRefusal = { ok: false; code: string; message: string; change: number };
 
 /** The changes with every `saved:<id>` swapped for its design, or the first one the caller can't see. */
 export async function withSavedDesigns(

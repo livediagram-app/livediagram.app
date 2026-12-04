@@ -6,7 +6,7 @@
 // catalogue (PALETTE_CATEGORIES), the tile-to-category map (COLLABORATE_CATEGORY_GROUPS), the meeting layout
 // (palette-layouts) and the flyout's taglines all read it, so a new category is one entry here.
 //
-// A new piece of furniture joins its category by carrying the group (`tileGroup: 'seating'` on its tile in
+// A new piece of furniture joins its category by carrying the group (`tileGroup: 'office'` on its tile in
 // palette-tile-defs.tsx), and lands in catalogue order. A category with no tiles yet is left off the palette rather
 // than opening onto nothing.
 //
@@ -14,18 +14,30 @@
 
 import { Glyph, MoveGroupIcon, Prims } from '@livehuddle/ui';
 import {
-  lucideArmchair,
-  lucideCoffee,
+  lucideBriefcase,
+  lucideBus,
+  lucideGamepad2,
+  lucideHouse,
   lucidePanelsTopLeft,
+  lucideTicket,
   lucideTreePine,
   lucideWine,
 } from '@liveworkspace/icons/lucide';
 import { ScreenIcon } from './palette-icons-meeting';
 
 export type SpaceTileGroup =
-  'travel' | 'seating' | 'rooms' | 'amenities' | 'garden' | 'meeting' | 'recreation';
+  | 'rooms'
+  | 'office'
+  | 'home'
+  | 'bar'
+  | 'garden'
+  | 'street'
+  | 'venues'
+  | 'fun'
+  | 'meeting'
+  | 'travel';
 
-export type SpaceCategory = {
+type SpaceCategory = {
   id: `collab-${SpaceTileGroup}`;
   tileGroup: SpaceTileGroup;
   // One word: the category bar names every category in one (docs/specs/007-editor/toolbar-layout.md).
@@ -35,14 +47,14 @@ export type SpaceCategory = {
   // The line under the flyout's name, short enough for one line.
   tagline: string;
   icon: React.ReactNode;
-  // The palette band it sits in, when not the Meet band (MEET_BAND): the bar draws a divider between bands.
+  // The palette band it sits in, when not the Build band (BUILD_BAND): the bar draws a divider between bands.
   band?: number;
 };
 
-// The bands the Space categories sit in: Meet for the pieces a Space is furnished with,
-// Travel's own for Travel.
-export const MEET_BAND = 6;
-export const TRAVEL_BAND = 7;
+// The bands the Space categories sit in: the places a Space is built from (Rooms to Garden), then what happens in
+// them (Fun, Meet, Travel), a divider between (palette-top-level-categories.md "The strip's order").
+export const BUILD_BAND = 6;
+const ACTIVITY_BAND = 7;
 
 const lucide = (prims: Parameters<typeof Prims>[0]['prims']) => (
   <Glyph size={18} units={24}>
@@ -58,38 +70,37 @@ export const SPACE_CATEGORIES: readonly SpaceCategory[] = [
     tileGroup: 'rooms',
     label: 'Rooms',
     description:
-      'What a floor is laid out with: a fence, rooms (solid or glass), the Room Builder, corridors, doors, windows, a stage with curtains and a podium, rugs, an office pod, a phone booth, a nap pod, a reception desk, pillars and columns.',
-    tagline: 'Lay out the floor: rooms, walls and a stage.',
+      'What a floor is laid out with: rooms (solid or glass), the Room Builder, walls, corridors, doors, windows, a fence and rugs.',
+    tagline: 'Lay out the floor: rooms, walls and doors.',
     icon: lucide(lucidePanelsTopLeft),
   },
   {
-    id: 'collab-seating',
-    tileGroup: 'seating',
-    label: 'Seats',
+    id: 'collab-office',
+    tileGroup: 'office',
+    label: 'Office',
     description:
-      'What people sit at: a chair, a desk, a sofa, a meeting table, a long table, a bean bag, a reading nook, a hot desk and a standing desk.',
-    tagline: 'Somewhere to sit, alone or together.',
-    icon: lucide(lucideArmchair),
+      'Where people work: a chair, desks (hot, standing and reception), meeting and long tables, an office pod, a phone booth, a nap pod, cubicle dividers, a printer, a copier, lockers, a coat rack, shelves, plants, lamps, a water cooler, a coffee machine and a vending machine.',
+    tagline: 'Desks, pods and the kit an office runs on.',
+    icon: lucide(lucideBriefcase),
   },
   {
-    id: 'collab-amenities',
-    tileGroup: 'amenities',
-    label: 'Perks',
+    id: 'collab-home',
+    tileGroup: 'home',
+    label: 'Home',
     description:
-      'What makes a Space feel like a place: plants and shelves, a printer, a copier, lockers and a coat rack, a kitchen, and a restroom.',
-    tagline: 'The touches that make it feel like a place.',
-    icon: lucide(lucideCoffee),
+      'The rooms of a home: a lounge with a Lounge Sofa, a bean bag, a reading nook, a bed, a fireplace, lamps, a fish tank and a pet bed; a kitchen; a bathroom; a gym corner with a treadmill and a weight bench; and care for a ward: a hospital bed, a bedside cabinet, a privacy curtain, a drip stand and a wheelchair.',
+    tagline: 'A lounge, a kitchen, a bathroom, a gym and care.',
+    icon: lucide(lucideHouse),
   },
   {
-    // The bar and the social pieces (docs/specs/009-elements/social-pieces.md), one category since Bar merged in
-    // (docs/specs/010-palette/palette-top-level-categories.md "Play holds the Bar"). The wine glass is the
-    // glyph Start a Space's Recreation templates wear.
-    id: 'collab-recreation',
-    tileGroup: 'recreation',
-    label: 'Play',
+    // The bar and its music (docs/specs/009-elements/social-pieces.md). The wine glass is the glyph Start a Space's
+    // Recreation templates wear.
+    id: 'collab-bar',
+    tileGroup: 'bar',
+    label: 'Bar',
     description:
-      'Somewhere to unwind: a bar with stools, a drinks cabinet and a fridge, ping-pong, pool and foosball tables, an arcade machine, a dartboard, a treadmill, a weight bench, a jukebox, a fireplace and a pet bed.',
-    tagline: 'A drink, a game, a seat by the fire.',
+      'A bar with stools, a drinks cabinet and a drinks fridge, a jukebox and a karaoke mic.',
+    tagline: 'A drink, a song, a stool at the bar.',
     icon: lucide(lucideWine),
   },
   {
@@ -97,9 +108,41 @@ export const SPACE_CATEGORIES: readonly SpaceCategory[] = [
     tileGroup: 'garden',
     label: 'Garden',
     description:
-      'The outdoors: plants, trees, paths, grass, low fences, benches, a picnic table, a hammock, a parasol, a fountain, a pond, a swimming pool, a campfire, a car park and a bike rack.',
+      'The outdoors: plants, trees, a team garden, paths, grass, low fences, street lamps, lampposts, festoon lights, bollard lights, lanterns, garden torches, benches, a picnic table, a hammock, a parasol, a fountain, a pond, a river, a bridge, a swimming pool and a campfire.',
     tagline: 'Take the meeting outside.',
     icon: lucide(lucideTreePine),
+  },
+  {
+    // The owner (2026-11-30): "split Street from Garden into a parent category, give it a good short name".
+    id: 'collab-street',
+    tileGroup: 'street',
+    label: 'Street',
+    description:
+      'Out on the street: a road, a train line and platform, a bus stop, a food truck, a car park and a bike rack.',
+    tagline: 'Roads, rails and somewhere to park.',
+    icon: lucide(lucideBus),
+  },
+  {
+    // The owner (2026-11-30): "Stage, Pillar, Column should move to a new category called Venues"
+    // (docs/specs/009-elements/venue-pieces.md).
+    id: 'collab-venues',
+    tileGroup: 'venues',
+    label: 'Venues',
+    description:
+      'A hall, a theatre or a conference: a stage with curtains, a podium, pillars and columns.',
+    tagline: 'A stage, a podium and the hall round them.',
+    icon: lucide(lucideTicket),
+  },
+  {
+    // Fun opens the second band: what people do in a Space, not what it is built from.
+    id: 'collab-fun',
+    tileGroup: 'fun',
+    label: 'Fun',
+    description:
+      'Games to play together: ping-pong, pool and foosball tables, an arcade machine, a dartboard, a chess table and balloons.',
+    tagline: 'A game between meetings.',
+    icon: lucide(lucideGamepad2),
+    band: ACTIVITY_BAND,
   },
   {
     // The meeting pieces (docs/specs/009-elements/screen-and-room-sign.md, timer-and-stopwatch.md).
@@ -107,12 +150,13 @@ export const SPACE_CATEGORIES: readonly SpaceCategory[] = [
     tileGroup: 'meeting',
     label: 'Meet',
     description:
-      'What a meeting room and a team need: a screen on the wall, a sign by its door, a notice board, a world clock, a calendar wall, a suggestion box, a team photo wall, a timer and a stopwatch.',
+      'What a meeting room and a team need: a screen on the wall, a sign by its door, a notice board, boards showing files from the other apps, a clock, a calendar wall, a suggestion box, a team photo wall, a poster, a timer and a stopwatch.',
     tagline: 'Share on the wall, knock at the door.',
     icon: <ScreenIcon size={18} />,
+    band: ACTIVITY_BAND,
   },
   {
-    // Travel's pieces take people somewhere rather than furnish a place: last, apart.
+    // Travel's pieces take people somewhere rather than furnish a place: last.
     id: 'collab-travel',
     tileGroup: 'travel',
     label: 'Travel',
@@ -120,7 +164,6 @@ export const SPACE_CATEGORIES: readonly SpaceCategory[] = [
       'What takes people somewhere: a portal, a bring-focus button, an avatar pad, a directory, a signpost, an elevator and stairs.',
     tagline: 'What takes people somewhere.',
     icon: <MoveGroupIcon />,
-    // Its own band, so the category bar sets it apart between two dividers.
-    band: TRAVEL_BAND,
+    band: ACTIVITY_BAND,
   },
 ];

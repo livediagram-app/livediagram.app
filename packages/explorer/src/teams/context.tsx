@@ -29,8 +29,9 @@ import type {
   TeamResult,
   TeamsHost,
 } from '../data/teams';
+import { useChanged } from '../ui/useChanged';
 
-export type TeamsContext = {
+type TeamsContext = {
   host: TeamsHost | null;
   // Teams can be made and run here: a TeamsHost, signed in.
   canRun: boolean;
@@ -87,12 +88,13 @@ function useMyTeams(host: TeamsHost | null, read: boolean) {
   const [mine, setMine] = useState<MyTeams | null>(null);
   const [failed, setFailed] = useState(false);
   const [epoch, setEpoch] = useState(0);
-  useEffect(() => {
+  // A new read clears the last one's failure; no host (or no reading) has no teams.
+  if (useChanged(host, read, epoch)) {
     setFailed(false);
-    if (!host || !read) {
-      setMine(null);
-      return;
-    }
+    if (!host || !read) setMine(null);
+  }
+  useEffect(() => {
+    if (!host || !read) return;
     const controller = new AbortController();
     const startedAt = teamChanges.stamp();
     host.myTeams(controller.signal).then(

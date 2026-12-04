@@ -31,7 +31,7 @@ import type { FurnitureDrawing } from './seating';
 
 // docs/specs/009-elements/office.md
 describe('the office pieces', () => {
-  it('are seventy-five shape kinds, each made at its drawing’s size', () => {
+  it('are ninety-six shape kinds, each made at its drawing’s size', () => {
     expect(OFFICE_KINDS).toEqual([
       'room',
       'corridor',
@@ -50,10 +50,12 @@ describe('the office pieces', () => {
       'outdoor-plant',
       'tree',
       'garden-path',
+      'road',
       'grass',
       'garden-fence',
       'door',
       'window',
+      'wall',
       'directory',
       'elevator',
       'stairs',
@@ -71,11 +73,18 @@ describe('the office pieces', () => {
       'garden-umbrella',
       'fountain',
       'pond',
+      // Water and transport (docs/specs/009-elements/water-and-transport.md).
+      'river',
+      'bridge',
+      'train-line',
+      'bus-stop',
+      'food-truck',
       'pool-table',
       'foosball-table',
       'dartboard',
       'vending-machine',
       'bean-bag',
+      'lounge-sofa',
       'reading-nook',
       // The office amenities (docs/specs/009-elements/office-amenities.md).
       'printer',
@@ -83,6 +92,7 @@ describe('the office pieces', () => {
       'lockers',
       'coat-rack',
       'umbrella-stand',
+      'fish-tank',
       'kitchen-counter',
       'kitchen-sink',
       'fridge',
@@ -91,6 +101,19 @@ describe('the office pieces', () => {
       'toilet-cubicle',
       'washbasin',
       'hand-dryer',
+      // The lamps (docs/specs/009-elements/office-amenities.md "Lamps").
+      'floor-lamp',
+      'table-lamp',
+      'desk-lamp',
+      'street-lamp',
+      // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+      'lamppost',
+      'festoon-lights',
+      'bollard-light',
+      'lantern',
+      'garden-torch',
+      // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+      'cubicle-divider',
       // The venue pieces (docs/specs/009-elements/venue-pieces.md).
       'pillar',
       'column',
@@ -108,22 +131,50 @@ describe('the office pieces', () => {
       'hot-desk',
       'pet-bed',
       'reception-desk',
+      'bed',
+      'bedside-cabinet',
+      'privacy-curtain',
+      'drip-stand',
+      'wheelchair',
       'calendar-wall',
       'suggestion-box',
       'signpost',
       'photo-wall',
+      // The gathering pieces (docs/specs/009-elements/gathering-pieces.md).
+      'chess-table',
+      'balloons',
+      'karaoke-mic',
+      'garden-bed',
+      // The team utility pieces (docs/specs/009-elements/team-pieces.md "Focus Light", "Plan Board").
+      'focus-light',
+      'diagram-board',
+      'plan-board',
+      'docs-board',
+      'design-board',
+      'knowledge-board',
+      // The Whiteboard and Easel Whiteboard (docs/specs/009-elements/whiteboard.md).
+      'whiteboard',
+      'whiteboard-easel',
+      'poster',
     ]);
     const sized = [
       'room',
       'corridor',
       'stage',
       'garden-path',
+      'road',
       'grass',
       'garden-fence',
       'door',
       'window',
+      'wall',
       'pond',
+      'river',
+      'bridge',
+      'train-line',
       'swimming-pool',
+      'festoon-lights',
+      'cubicle-divider',
     ];
     for (const kind of OFFICE_KINDS) {
       expect(isOfficeShape(kind)).toBe(true);
@@ -133,25 +184,30 @@ describe('the office pieces', () => {
       if (isGridOfficeShape(kind)) {
         const view = OFFICE_ART[kind].front;
         expect(el.width / el.height).toBeCloseTo(view.width / view.height, 2);
-        expect(el.aspectLocked).toBe(true);
+        // A Poster is any size of frame, portrait or landscape (docs/specs/009-elements/poster.md).
+        expect(el.aspectLocked).toBe(kind === 'poster' ? undefined : true);
       }
     }
   });
 
-  it('makes a room any rectangle, named Room, its doorway in the front wall', () => {
+  it('makes a room any rectangle, unnamed, its doorway in the front wall', () => {
     const room = createShape('room', 0, 0);
-    expect(room).toMatchObject({ label: 'Room', roomDoor: 's' });
+    expect(room).toMatchObject({ label: '', roomDoor: 's' });
     expect(room.aspectLocked).toBeFalsy();
   });
 
-  it('puts the room, the corridor, the rug, the stage, the garden path and grass on the floor, and nothing else', () => {
+  it('puts the room, the corridor, the rug, the stage, the garden path, the road, grass, the river, the bridge and the train line on the floor, and nothing else', () => {
     expect(OFFICE_KINDS.filter(isFloorShape)).toEqual([
       'room',
       'corridor',
       'rug',
       'stage',
       'garden-path',
+      'road',
       'grass',
+      'river',
+      'bridge',
+      'train-line',
     ]);
     expect(isGridOfficeShape('chair')).toBe(false);
   });

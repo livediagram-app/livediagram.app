@@ -328,6 +328,58 @@ describe('a new element comment in a save', () => {
   });
 });
 
+// A writer with no profile (a guest who never set a name) is still held to the author lock: their save can't
+// relabel, reword or take over someone else's comment, nor mark it an agent's. It used to skip the lock and store
+// the body as sent. Their own new comment keeps its claimed name, cut to a presence name's length.
+describe('a profile-less writer', () => {
+  const cell = 'row001:cola01';
+  const sheet = (comments: object[]) =>
+    [
+      {
+        ...box('s'),
+        shape: 'plan-sheet',
+        cellComments: { [cell]: { resolved: false, comments } },
+      },
+    ] as Element[];
+  const priya = {
+    id: 'c1',
+    text: 'Why here?',
+    createdAt: 5,
+    authorName: 'Priya',
+    authorColor: '#123456',
+    authorId: 'priya',
+  };
+  const cellOf = (db: SqliteD1) =>
+    (stored(db) as (Element & { cellComments?: Record<string, { comments: object[] }> })[])[0]
+      ?.cellComments?.[cell]?.comments;
+
+  it("can't rewrite someone else's comment", async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const db = await projectWith(sheet([priya]));
+    const forged = {
+      ...priya,
+      text: 'Forged',
+      authorName: 'Mallory',
+      authorId: OWNER,
+      ai: true,
+      needsResponse: true,
+    };
+    expect((await save(db, sheet([forged]))).status).toBe(200);
+    expect(cellOf(db)).toEqual([priya]);
+  });
+
+  it('posts their own under the name they claim, cut to length and theirs', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const db = await projectWith(sheet([]));
+    const mine = { ...priya, id: 'c2', authorName: 'x'.repeat(500), authorId: 'priya', ai: true };
+    expect((await save(db, sheet([mine]))).status).toBe(200);
+    const [kept] = (cellOf(db) ?? []) as (typeof priya & { ai?: true })[];
+    expect(kept?.authorId).toBe(OWNER);
+    expect(kept?.authorName).toBe('x'.repeat(120));
+    expect(kept?.ai).toBeUndefined();
+  });
+});
+
 describe('the tab read', () => {
   it('carries the revision in the body and as a weak ETag', async () => {
     vi.spyOn(console, 'info').mockImplementation(() => {});

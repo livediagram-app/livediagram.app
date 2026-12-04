@@ -31,6 +31,14 @@ liveName?, livePoster? }` (`@liveplanner/project` `dashboard-layout.ts`), read b
   - `liveItem`: an object of exactly `app` (one of `LIVE_EMBED_APPS`) and `itemId` (`^[A-Za-z0-9_-]{1,64}$`).
   - `liveName`: a string of at most `LIVE_NAME_MAX` (200).
   - `livePoster`: `data:image/(webp|jpeg|png);base64,<base64>`, non-empty, at most `LIVE_POSTER_MAX_CHARS`.
+- Choosing a tab (live-embeds.md "Choosing a tab"): the Embed element in the same four hosts also stores `liveTab`
+  (`{id, name}`, `LIVE_TAB_CHECK`) and `liveTabFixed` (`true` only, `LIVE_TAB_FIXED_CHECK`), checked together as
+  `LIVE_EMBED_TAB_CHECKS`. `withLiveEmbedChoice` writes the chosen tab and Fixed, or clears both; `withLiveTab(el, tab,
+fixed)` changes them alone. History-committed through each host's `useElementLinks.applyLiveTab(elementId, tab,
+fixed)`, handed to the face by `LiveEmbedTabProvider` (`@liveworkspace/workbench` live-embed `live-embed-tab-context`)
+  around each editor, so no canvas layer threads it.
+- A file's tabs are read by `loadLiveItemTabs(item)` (`live-embed-tabs.ts`): `GET <target origin><tabsPath>` from the
+  sites registry (`APP_ITEMS[app].share.tabsPath`), with the reader's own bearer, never cached.
 - `EMBED_PROVIDERS` (model-core) gains `live`, labelled "Live Embed".
 - Choosing writes `withLiveEmbedChoice(el, choice)`: `embedProvider: 'live'`, the new `liveItem` and `liveName`, the
   new `livePoster` or none, and no `link`. History-committed through each host's `useElementLinks.applyLiveEmbed`.
@@ -62,6 +70,14 @@ liveName?, livePoster? }` (`@liveplanner/project` `dashboard-layout.ts`), read b
   `embedMode` and `workbenchMode` both on, `appChrome` off: the share embed's look (EmbedChrome, no header, footer,
   tab bar, panels, tours, Quick Style or Map, Hand tool, read-only open) over the workbench's session and load. The
   editor's `Session·Opened` is not counted for it (the host counts `Canvas·Used·LiveEmbed`).
+- `liveEmbedFramePath(path, { frameLayout: true })` adds `layout=frame` (`LIVE_EMBED_LAYOUT_PARAM`) as well: the
+  host's face frames (livehuddle's `LivePlan` and `ScreenFileFace`), never an overlay. Each target's `WorkbenchPage`
+  calls `markFrameLayout()` (`packages/workbench/src/lib/responsive.ts`) in a layout effect, which sets
+  `data-frame-layout` on `<html>` when the address asks; `isFrameLayout()` is that attribute or the address. While it
+  holds, `phoneMediaQuery()` (read by `useIsMobileViewport` and `isMobileViewportSync`) is the width half of
+  `PHONE_MEDIA_QUERY` alone, `landscapePhoneMediaQuery()` is `not all`, and every target's `phone:` and
+  `landscape-phone:` variants (`globals.css`) keep their touch-and-short clause off under
+  `:root[data-frame-layout]`.
 - Each target's `WorkbenchPage` wraps a live embed's editor in `data-live-embed-frame` (`display: contents`); its
   `globals.css` hides `[data-live-embed-frame] [data-zoom-cluster]`.
 - `EmbedChrome` draws its Open in <App> badge only with a share code, so a live embed's frame (none) shows the tab
@@ -74,7 +90,8 @@ liveName?, livePoster? }` (`@liveplanner/project` `dashboard-layout.ts`), read b
   - `requestLiveEmbedTicket(item, origin)`: `{ ok: true, ticket, path, expiresAt }`, or `{ ok: false, reason }` with
     `no-access` (no bearer, 401, 403, 404), `gone` (410), `failed` (anything else, a network error, a bad body).
   - Frame messages, from `frame.contentWindow` at `liveEmbedOrigin(app, host)` only, typed `<app>:<name>`:
-    `hello` answered with `hello-ack { name: hostName }` and `theme { colourScheme }`; `renew` with
+    `hello` answered with `hello-ack { name: hostName }` and `theme { colourScheme }` (the host's `dark` class, or
+    `useLiveEmbedFrame`'s `colourScheme` option when the host gives one); `renew` with
     `ticket { ticket }` or the refusal's state; `ended { reason }` taken as `trashed` gone, `revoked`/`refused` no
     access, anything else failed. Every send targets that origin.
   - `parseLiveEmbedShareLink(text)`: `new URL` of the trimmed text (at most 2,048 characters), the app from
@@ -178,6 +195,8 @@ frame's environment (`'self'` and any loopback port locally); every other path's
 - Poster: one preview fetch and one canvas draw per choice, at most 480 px on the longer side, at most 60,000
   characters stored per element.
 - The picker is loaded on demand (`next/dynamic`); the face is in the canvas bundle.
+- Tabs: one `GET …/tabs` when a picker row or the tab chip's menu opens, none on load and none per frame. Changing the
+  tab mints one ticket and reloads that one frame.
 
 ## Observability
 
@@ -187,27 +206,28 @@ originHost, kind }`.
 
 ## Testing
 
-| Rule                                                                              | Test                                                                 |
-| --------------------------------------------------------------------------------- | -------------------------------------------------------------------- |
-| own access, view level, origin, guests, refusals, limit, pairing hidden and swept | accounts `workbench.test.ts` "live embed tickets"                    |
-| field checks                                                                      | element-model `live-item.test.ts`, each host's validate tests        |
-| Community drops the link                                                          | community `redact.test.ts`                                           |
-| ticket client                                                                     | `live-embed-ticket.test.ts`                                          |
-| slots and on-screen loading                                                       | `live-embed-slots.test.ts`, `useLiveEmbedSlot.test.tsx`              |
-| frame messages, renewal, ended                                                    | `useLiveEmbedFrame.test.tsx`                                         |
-| the frame flag and the item-only look                                             | `editor-surface.test.ts`, each target's `WorkbenchPage.test.tsx`     |
-| every face state, inert frame, nesting                                            | `LiveEmbedView.test.tsx`                                             |
-| choosing, pasting, code dropped                                                   | `choose-live-embed.test.ts`, `LiveEmbedPicker.test.tsx`              |
-| Find a File across the apps                                                       | `LiveEmbedPicker.test.tsx` "Find a File"                             |
-| a kept tab asked for, the shown tab heard                                         | `useLiveEmbedFrame.test.tsx` "tab", `live-embed-ticket.test.ts`      |
-| frame-ancestors on the live frame only                                            | sites `app-origins.test.ts`, each target's `worker.test.ts`          |
-| livehuddle's Screen host                                                          | livehuddle `screen-file.test.tsx`, `ScreenSourceDialog.test.tsx`     |
-| the role: connects a manageable file once, embeds others with no tab, failures    | `LiveEmbedPicker.test.tsx` "Embed File's role"                       |
-| opening on place                                                                  | `useEmbedFileOnPlace.test.tsx`                                       |
-| liveplanner's slot content and its readers                                        | liveplanner `dashboard-embed.test.ts`, `DashboardEmbedCard.test.tsx` |
-| poster sizing and encoding                                                        | `live-poster.test.ts`                                                |
-| addresses and share links                                                         | `live-embed-target.test.ts`                                          |
-| exports draw the poster                                                           | each host's `svg-render` export test                                 |
+| Rule                                                                              | Test                                                                         |
+| --------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| own access, view level, origin, guests, refusals, limit, pairing hidden and swept | accounts `workbench.test.ts` "live embed tickets"                            |
+| field checks                                                                      | element-model `live-item.test.ts`, each host's validate tests                |
+| Community drops the link                                                          | community `redact.test.ts`                                                   |
+| ticket client                                                                     | `live-embed-ticket.test.ts`                                                  |
+| slots and on-screen loading                                                       | `live-embed-slots.test.ts`, `useLiveEmbedSlot.test.tsx`                      |
+| frame messages, renewal, ended                                                    | `useLiveEmbedFrame.test.tsx`                                                 |
+| the frame flag and the item-only look                                             | `editor-surface.test.ts`, each target's `WorkbenchPage.test.tsx`             |
+| laid out by its frame, the host's own theme                                       | `editor-surface.test.ts`, `responsive.test.ts`, `useLiveEmbedFrame.test.tsx` |
+| every face state, inert frame, nesting                                            | `LiveEmbedView.test.tsx`                                                     |
+| choosing, pasting, code dropped                                                   | `choose-live-embed.test.ts`, `LiveEmbedPicker.test.tsx`                      |
+| Find a File across the apps                                                       | `LiveEmbedPicker.test.tsx` "Find a File"                                     |
+| a kept tab asked for, the shown tab heard                                         | `useLiveEmbedFrame.test.tsx` "tab", `live-embed-ticket.test.ts`              |
+| frame-ancestors on the live frame only                                            | sites `app-origins.test.ts`, each target's `worker.test.ts`                  |
+| livehuddle's Screen host                                                          | livehuddle `screen-file.test.tsx`, `ScreenSourceDialog.test.tsx`             |
+| the role: connects a manageable file once, embeds others with no tab, failures    | `LiveEmbedPicker.test.tsx` "Embed File's role"                               |
+| opening on place                                                                  | `useEmbedFileOnPlace.test.tsx`                                               |
+| liveplanner's slot content and its readers                                        | liveplanner `dashboard-embed.test.ts`, `DashboardEmbedCard.test.tsx`         |
+| poster sizing and encoding                                                        | `live-poster.test.ts`                                                        |
+| addresses and share links                                                         | `live-embed-target.test.ts`                                                  |
+| exports draw the poster                                                           | each host's `svg-render` export test                                         |
 
 ## Constants and configuration
 

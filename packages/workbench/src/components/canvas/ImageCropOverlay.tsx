@@ -14,6 +14,8 @@ import {
 import { BoxGripsPortal } from './SelectionGripsLayer';
 import { useCanvasZoom } from './CanvasZoomContext';
 import { endImageCrop } from '../../lib/image-crop-store';
+import { anyModalOpen } from '../../lib/modal-guard';
+import { isEnterActivatedTarget, isTypingTarget } from '../../lib/typing-target';
 import {
   CROP_CORNERS,
   CROP_EDGES,
@@ -106,6 +108,14 @@ export function ImageCropOverlay({
   // picture and the bar applies.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const t = e.target;
+      // The bar's own controls keep their keys: Enter presses a focused button (Cancel, Reset, an aspect) and the
+      // arrows step the Zoom slider, where both once applied the crop or moved the picture instead. Escape still
+      // cancels from the bar. A field or a dialog elsewhere (Search, opened by its chord mid-crop) keeps every key.
+      const onBar = t instanceof Node && barRef.current?.contains(t) === true;
+      if (!onBar && (isTypingTarget(t) || anyModalOpen())) return;
+      const barControl = onBar && (isEnterActivatedTarget(t) || isTypingTarget(t));
+      if (barControl && (e.key === 'Enter' || e.key.startsWith('Arrow'))) return;
       if (e.key === 'Escape' || e.key === 'Enter') {
         e.preventDefault();
         e.stopPropagation();

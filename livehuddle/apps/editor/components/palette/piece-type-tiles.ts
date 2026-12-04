@@ -5,6 +5,11 @@ import {
   RUG_PRESET_TILES,
 } from './palette-floor-presets';
 import { ROOM_TILES } from './tile-defs/room-tiles';
+import { TREE_PRESET_TILES } from './palette-tree-presets';
+import { SCREEN_PRESET_TILES } from './palette-screen-presets';
+import { POSTER_PRESET_TILES } from './palette-poster-presets';
+import { BED_PRESET_TILES } from './palette-bed-presets';
+import { APP_BOARD_SIZE_TILES } from './palette-board-presets';
 import type { PaletteTileDef } from './tile-defs/types';
 import { tileDisplayName } from './palette-tile-defs';
 
@@ -20,10 +25,16 @@ const TYPE_TILES: Readonly<Record<string, readonly PaletteTileDef[]>> = {
   rug: RUG_PRESET_TILES,
   corridor: CORRIDOR_PRESET_TILES,
   'meeting-table': TABLE_TILES,
+  tree: TREE_PRESET_TILES,
+  screen: SCREEN_PRESET_TILES,
+  poster: POSTER_PRESET_TILES,
+  bed: BED_PRESET_TILES,
+  // The app boards' sizes (docs/specs/009-elements/app-boards.md "Sizes").
+  ...APP_BOARD_SIZE_TILES,
 };
 
 /** One type a piece can take: its stored name, and the caption and glyph its palette card shows. */
-export type PieceTypeChoice = { type: string; label: string; icon: React.ReactNode };
+type PieceTypeChoice = { type: string; label: string; icon: React.ReactNode };
 
 /** The types a kind's Type section offers, in palette order; none for a kind whose type the menu does not change. */
 export function pieceTypeChoices(kind: string): PieceTypeChoice[] {

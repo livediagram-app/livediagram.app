@@ -89,12 +89,12 @@ export interface WriteDeps {
 
 // `notes`: lines the Audit Trail adds after the planned ones (an address that unsubscribed); `skipped`: a step the
 // day's limit on emails to typed-in addresses held back, which makes the run Skipped when nothing failed.
-export type WriteOutcome =
+type WriteOutcome =
   { ok: true; notes?: AutomationStepLine[]; skipped?: string } | { ok: false; reason: string };
 
 // Spec "Typed-in addresses": the Audit Trail's words when the day's limit, or a count that would not read, held an
 // email back.
-export const ADDRESSES_SPENT = `the plan's ${AUTOMATION_ADDRESS_EMAILS_PER_DAY} emails a day to typed-in addresses are spent`;
+const ADDRESSES_SPENT = `the plan's ${AUTOMATION_ADDRESS_EMAILS_PER_DAY} emails a day to typed-in addresses are spent`;
 export const ADDRESS_COUNT_UNREAD = "Not emailed: today's email count couldn't be read";
 
 // The rule's write as a card write would be refused, in words.
@@ -373,7 +373,7 @@ async function resolveThreads(deps: WriteDeps, card: Item): Promise<WriteOutcome
 }
 
 // What a run (or one related card) writes.
-export type RunWrites = {
+type RunWrites = {
   patch: ItemPatch;
   comments: string[];
   created: PlannedCard[];

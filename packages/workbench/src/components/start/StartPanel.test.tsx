@@ -214,6 +214,9 @@ describe('the start panel', () => {
     expect((box() as HTMLInputElement).value).toBe('');
     fireEvent.change(box(), { target: { value: 'o' } });
     expect(screen.getByRole('region', { name: 'Basic' })).toBeTruthy();
+    // An input method composing a word keeps its Escape: the search stays.
+    fireEvent.keyDown(box(), { key: 'Escape', keyCode: 229 });
+    expect((box() as HTMLInputElement).value).toBe('o');
     fireEvent.keyDown(box(), { key: 'Escape' });
     expect((box() as HTMLInputElement).value).toBe('');
     // An empty box's Escape is left to the panel.

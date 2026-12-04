@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { trashPurgeDueAt } from '@livediagram/api-schema';
+import { EMPTY_TRASH_MAX } from '@liveworkspace/index-client';
 import type { Env } from '../types';
 import { makeTestRouteContext } from './test-route-context';
 import { handleTrash } from './trash';
@@ -139,6 +140,15 @@ describe('POST /api/trash/:id/restore', () => {
     expect(res.status).toBe(404);
     expect(await res.json()).toEqual({ error: 'not_found' });
   });
+
+  it('asks only for what is in the Trash, and passes the 409 on for a live document', async () => {
+    index['POST /items/live/restore'] = () =>
+      Response.json({ error: 'not_trashed' }, { status: 409 });
+    const res = await call('POST', '/api/trash/live/restore');
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'not_trashed' });
+    expect(calls.map((c) => c.search.get('from'))).toEqual(['trash']);
+  });
 });
 
 describe('DELETE /api/trash/:id', () => {
@@ -149,6 +159,15 @@ describe('DELETE /api/trash/:id', () => {
     expect(res.headers.get('Access-Control-Allow-Origin')).toBe('*');
     expect(calls).toHaveLength(1);
     expect(calls[0]!.search.get('permanent')).toBeTruthy();
+    expect(calls[0]!.search.get('from')).toBe('trash');
+  });
+
+  it('never purges a live document: the index refuses it, 409', async () => {
+    index['DELETE /items/live'] = () => Response.json({ error: 'not_trashed' }, { status: 409 });
+    const res = await call('DELETE', '/api/trash/live');
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: 'not_trashed' });
+    expect(calls[0]!.search.get('from')).toBe('trash');
   });
 
   it("passes the index's refusal on", async () => {
@@ -168,6 +187,14 @@ describe('DELETE /api/trash', () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]!.search.get('app')).toBe('livediagram');
     expect(calls[0]!.search.get('team')).toBeNull();
+  });
+
+  it('asks the index again while a call comes back with a whole batch, so a big Trash empties at once', async () => {
+    const answers = [EMPTY_TRASH_MAX, 40];
+    index['DELETE /trash'] = () => Response.json({ purged: answers.shift() ?? 0 });
+    const res = await call('DELETE', '/api/trash');
+    expect(await res.json()).toEqual({ purged: EMPTY_TRASH_MAX + 40 });
+    expect(calls).toHaveLength(2);
   });
 
   it("empties a joined team's Trash", async () => {

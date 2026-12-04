@@ -5,7 +5,7 @@
 import { CONTENT_BLOCKS, type ContentBlock, type QuestionType } from '@liveplanner/forms';
 import type { SceneTone } from '@liveworkspace/automations-ui/tile-picker/tile-scene';
 
-export type QuestionGroupId = 'text' | 'choices' | 'ratings' | 'dates' | 'contact' | 'content';
+type QuestionGroupId = 'text' | 'choices' | 'ratings' | 'dates' | 'contact' | 'content';
 
 // What a gallery tile adds: a question of a type, or a content block of a kind (`content-text`).
 export type AddKind = Exclude<QuestionType, 'content'> | `content-${ContentBlock}`;

@@ -22,7 +22,7 @@ import { memo } from 'react';
 import { useThisBrowserDrag } from '../drag/drag';
 import { jumpBackInLine } from '../data/viewLists';
 import type { ThisBrowserItem } from '../this-browser';
-import { useNow } from '../time';
+import { useClock } from '../time';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { TrashIcon } from '../ui/icons';
 import { PaneCard, PaneEmpty, PaneIconButton, PaneList, PaneRow } from './pane-parts';
@@ -104,7 +104,7 @@ export const PanelLocalCard = memo(function PanelLocalCard({ item }: { item: Thi
   const { host } = useThisBrowserItems();
   const menu = useRowMenu();
   const drag = useThisBrowserDrag(item);
-  const now = useNow();
+  const now = useClock();
   const name = item.title || `Untitled ${kind.lowerOne}`;
   return (
     <PaneCard
@@ -121,7 +121,7 @@ export const PanelLocalCard = memo(function PanelLocalCard({ item }: { item: Thi
       }
       title={name}
       label={name}
-      meta={<span className="block truncate">{jumpBackInLine(item, now || Date.now())}</span>}
+      meta={<span className="block truncate">{jumpBackInLine(item, now)}</span>}
       onActivate={host ? () => openThisBrowserItem(host, item) : undefined}
       rowProps={
         {

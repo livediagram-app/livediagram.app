@@ -18,7 +18,7 @@ import {
 import { prefersReducedMotion } from './useHandleReorder';
 
 // How far a pointer travels before a press becomes a drag.
-export const GRID_DRAG_THRESHOLD_PX = 4;
+const GRID_DRAG_THRESHOLD_PX = 4;
 
 type Point = { x: number; y: number };
 

@@ -14,7 +14,6 @@ import { knowledgeSendDoor, type SendAnswer, type SendCall } from './knowledge-s
 import { roomFetch } from './room-fetch';
 import { roomTier } from '@liveworkspace/automations/room';
 import type { ItemTier } from '@liveworkspace/subscription';
-import { tellSourceChanged } from '@liveworkspace/index-app';
 import { DurableObject } from 'cloudflare:workers';
 import { ROOM_PING, ROOM_PONG, type AccessLevel } from '@liveknowledge/api-schema';
 import { RoomParticipantWrites } from '../room-participant';
@@ -28,7 +27,6 @@ import { ROOM_ELEMENT_RULES } from '../room-element-rules';
 import { createRoomElementGate } from '@liveworkspace/api-kit/room-element-ops';
 import type { InternalRoom } from '../room-internal';
 import { readSessionAttachment, type SessionAttachment } from '../room-session';
-import { documentHasTab } from '../db/tabs';
 import {
   documentShares,
   type ShareAnswer,
@@ -41,6 +39,7 @@ import {
   readDocumentOutline,
   type DocumentCopy,
   type DocumentOutline,
+  takeDocumentTitle,
 } from './document-content';
 import type { CommunityListing, CopySource } from '../document-client';
 import type { Copier } from '@liveworkspace/index-app';
@@ -72,6 +71,8 @@ import {
   addConnectedTab,
   removeConnectedTab,
   servesImage,
+  hasTab,
+  sourceChangedHere,
   exportCopy,
   revokeCodes,
   joined,
@@ -79,14 +80,15 @@ import {
   anonymise,
   receiveShares,
 } from './document-room-doors';
-import { nextGrantDue, checkGrants, renewGrant, acceptSession } from './document-room-grants';
+import { renewGrant, acceptSession } from './document-room-grants';
+import { broadcastSystemOp, restoreOrder } from '@liveworkspace/index-app/room/sessions/order';
+import { checkGrants, nextGrantDue } from '@liveworkspace/index-app/room/sessions/grants';
 import {
-  ORDER_STATE_KEY,
-  sendToPresence,
-  broadcast,
-  broadcastSystemOp,
+  broadcastFramed,
   closeAllReverted,
-} from './document-room-sockets';
+  sendToPresenceFramed,
+} from '@liveworkspace/index-app/room/sessions/sockets';
+import { frameRules } from './document-room-sockets';
 import { webSocketMessage } from './document-room-frames';
 import type { KnowledgeSourceChange, SourceChange } from '@liveworkspace/index-client';
 import {
@@ -95,7 +97,11 @@ import {
   roomParticipantWrites,
   roomInternal,
 } from './document-room-wiring';
-import { dropSession, roomPeople, broadcastPresence } from './document-room-presence';
+import {
+  broadcastPresence,
+  dropSession,
+  roomPeople,
+} from '@liveworkspace/index-app/room/sessions/presence';
 import type { ItemStanding } from '@liveworkspace/index-client';
 import {
   incomingItemHook,
@@ -107,13 +113,13 @@ import {
   type ItemStandingKeeper,
   type StandingGrant,
 } from '@liveworkspace/automations/room';
+import { runRoomAutomations } from '@liveworkspace/automations/room';
 import {
   automationDoors,
   newCollabWatch,
   newDocumentAutomations,
   watchReviewRules,
   newStanding,
-  runDocumentAutomations,
 } from './automations/document-automations';
 import { RoomKnowledge } from '../knowledge/room-knowledge';
 import { CONFLICT_CHECK_DELAY_MS, oweConflictChecks } from '../knowledge/conflict-check';
@@ -176,7 +182,6 @@ import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 
 // How long the outbox waits after a write before it pushes, the least gap between two pushes, and the retry after a
 // failed one: @liveworkspace/index-app's (outbox.ts), the same for every app's items.
-export { FLUSH_IDLE_MS, FLUSH_MIN_GAP_MS } from '@liveworkspace/index-app';
 export { MAINTENANCE_EVERY_MS } from './document-room-content';
 
 export class DocumentRoom extends DurableObject<Env> {
@@ -369,7 +374,7 @@ export class DocumentRoom extends DurableObject<Env> {
           KNOWLEDGE_DB: quiet,
           DOCUMENT_ROOM: localNamespace(this, env.DOCUMENT_ROOM),
           ROOM_PEOPLE: () => roomPeople(this),
-          SNAPSHOT_REVERTED: () => closeAllReverted(this),
+          SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
           REVIEW_PERIOD_CHANGED: oweReviewCheck,
           WATCH_OWED: oweWatch,
           SOURCES_OWED: (key: string, dueAt: number) => oweSources(this, key, dueAt),
@@ -404,14 +409,7 @@ export class DocumentRoom extends DurableObject<Env> {
     // the constructor, so without this gate a socket could be handed the
     // freshly-minted field values above and defeat the whole point.
     void state.blockConcurrencyWhile(async () => {
-      const saved = await state.storage.get<{ epoch: string; seq: number }>(ORDER_STATE_KEY);
-      if (saved) {
-        this.epoch = saved.epoch;
-        this.seq = saved.seq;
-      } else {
-        // First instantiation for this document: adopt the random epoch above.
-        await state.storage.put(ORDER_STATE_KEY, { epoch: this.epoch, seq: this.seq });
-      }
+      await restoreOrder(this);
       for (const r of await this.agents.restore()) agentPresenceLog('expired', r);
       this.standing.restore(await state.storage.get(this.standing.key));
       restoreContentState(this, await state.storage.get<number>(MAINTENANCE_KEY));
@@ -491,9 +489,8 @@ export class DocumentRoom extends DurableObject<Env> {
     return removeConnectedTab(this, documentId, connectionId);
   }
 
-  async hasTab(documentId: string, tabId: string): Promise<boolean> {
-    this.bindDocument(documentId);
-    return documentHasTab(this.requireEnv(), documentId, tabId);
+  hasTab(documentId: string, tabId: string): Promise<boolean> {
+    return hasTab(this, documentId, tabId);
   }
 
   servesImage(documentId: string, imageId: string, onlyTabId: string | null): Promise<boolean> {
@@ -513,6 +510,12 @@ export class DocumentRoom extends DurableObject<Env> {
     await importDocumentCopy(this.requireEnv(), documentId, copy);
   }
 
+  // The index's new name for the knowledgebase (the title door): taken when it holds another; the name written, or null.
+  async takeTitle(documentId: string, title: string): Promise<string | null> {
+    this.bindDocument(documentId);
+    return takeDocumentTitle(this.requireEnv(), documentId, title);
+  }
+
   revokeCodes(
     documentId: string,
     codes: string[],
@@ -524,11 +527,7 @@ export class DocumentRoom extends DurableObject<Env> {
   // A Sheet a linked chart reads changed (the index's source-changed door, @liveworkspace/index-app
   // tellSourceChanged): every open session hears the ids and reads it again with its own access.
   async sourceChanged(documentId: string, change: SourceChange): Promise<void> {
-    tellSourceChanged(
-      { bind: (id) => this.bindDocument(id), broadcast: (frame) => this.broadcast(frame) },
-      documentId,
-      change,
-    );
+    sourceChangedHere(this, documentId, change);
   }
 
   async knowledgeSourceChanged(documentId: string, change: KnowledgeSourceChange): Promise<void> {
@@ -712,11 +711,11 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   sendToPresence(presenceId: string, payload: ServerMessage, except?: WebSocket): void {
-    sendToPresence(this, presenceId, payload, except);
+    sendToPresenceFramed(this, frameRules(this), presenceId, payload, except);
   }
 
   broadcast(payload: ServerMessage, except?: WebSocket): void {
-    broadcast(this, payload, except);
+    broadcastFramed(this, frameRules(this), payload, except);
   }
 
   purge(documentId?: string): Promise<void> {
@@ -778,7 +777,7 @@ export class DocumentRoom extends DurableObject<Env> {
       await this.knowledge.turn(now);
     // The knowledgebase's rules, after the drain and the knowledge turn that may have queued their triggers. Never
     // throws.
-    await runDocumentAutomations(this, Date.now());
+    await runRoomAutomations(this, Date.now());
     this.armAlarm();
   }
 

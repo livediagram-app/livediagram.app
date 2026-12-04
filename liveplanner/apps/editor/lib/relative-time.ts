@@ -23,20 +23,6 @@ export {
   relativeSince,
 } from '@liveplanner/ui';
 
-// Forward-looking compact countdown ("6d left" / "3h left"), used by
-// the Share dialog's expiring-link rows (docs/specs/013-workspace/share-link-expiry.md). Zero or negative
-// deltas read as 'expired' so a row that lapses while the dialog is
-// open degrades to the truth without a refetch.
-export function formatTimeLeftCompact(deltaMs: number): string {
-  if (deltaMs <= 0) return 'expired';
-  const minutes = Math.ceil(deltaMs / 60_000);
-  if (minutes < 60) return `${minutes}m left`;
-  const hours = Math.ceil(minutes / 60);
-  if (hours < 24) return `${hours}h left`;
-  const days = Math.ceil(hours / 24);
-  return `${days}d left`;
-}
-
 // The clock relative-time strings read: the instant of the latest shared tick, every 30 seconds
 // (docs/specs/003-system-architecture/react-state-and-effects.md). Render never reads Date.now(); it
 // reads this, so every row on a page agrees and refreshes on the same tick.

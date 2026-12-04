@@ -1,9 +1,10 @@
 'use client';
 
 // Offline's row in the sidebar's Spaces group (one-explorer.md "Offline, a Space"): after My Work and the
-// teams, shown while this browser holds a live item or a local folder (or while its view is open, so the highlight
-// never vanishes), with the count of live items and its folders below it, nested as My Work's are. Each row takes a
-// Offline item dropped on it (the root, or that folder), carries its menu and renames in place.
+// teams, shown while this browser holds a live item, a local folder or something in its Trash (or while its view is
+// open, so the highlight never vanishes), with the count of live items, then its folders below it, nested as My
+// Work's are, and its Library with its Trash. Each row takes a Offline item dropped on it (the root, or that folder),
+// carries its menu and renames in place.
 
 import { useLayoutEffect } from 'react';
 import { localChildren, localPath, type ThisBrowserFolder } from '../../this-browser';
@@ -29,9 +30,11 @@ export function ThisBrowserSpaceRow({
   rename: Rename;
 }) {
   const { view, navigate, expansion } = useExplorer();
-  const { live, folders, holds, readable } = useThisBrowserSpace();
+  const { live, folders, holds, trashed, readable } = useThisBrowserSpace();
   const menu = useRowMenu();
   const onView = view.kind === 'offline';
+  // Its Trash, its page's Trash tab (one-explorer.md "A space's tabs").
+  const onTrash = view.kind === 'trash' && view.offline === true;
   const open = onView ? (view.folder ?? null) : null;
   // The current local folder's rows are open: each folder down to it (itself too). Offline's own row, a space, opens
   // and folds only when the person does it (one-explorer.md, Work Tracker 1420).
@@ -42,7 +45,7 @@ export function ThisBrowserSpaceRow({
     if (onView && path) expansion.expand(...path.split('\n'));
   }, [onView, path, expansion]);
   const spaceOpen = expanded.has(LOCAL_ROW_KEY);
-  if (!readable || (!holds && !onView)) return null;
+  if (!readable || (!holds && trashed === 0 && !onView && !onTrash)) return null;
   const roots = localChildren(folders, null);
   return (
     <SidebarRow
@@ -50,7 +53,7 @@ export function ThisBrowserSpaceRow({
       tone="teal"
       label={SIDEBAR_LABELS.thisBrowser}
       // Folded, it stands for the local folder open inside it, so the sidebar shows where you are.
-      selected={onView && (open === null || !spaceOpen)}
+      selected={(onView && (open === null || !spaceOpen)) || onTrash}
       onActivate={() => navigate({ kind: 'offline' })}
       depth={0}
       dropTo={{ local: null }}

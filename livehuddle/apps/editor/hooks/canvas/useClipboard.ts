@@ -34,6 +34,8 @@ import { useEffect, useRef, useState } from 'react';
 import {
   duplicateElements,
   snapMovedWallPieces,
+  carriedAmong,
+  withRoomContents,
   type Element,
   type Tab,
 } from '@livehuddle/document';
@@ -136,8 +138,9 @@ export function useClipboard(deps: ClipboardDeps) {
   // this window's own and not another's.
   const copyId = useRef('');
 
-  // A Copy, and a Cut's copy before its delete, take what is selected.
-  const copySelection = () => {
+  // A Copy, and a Cut's copy before its delete, take what is selected. A Copy takes a room's contents with it; a Cut
+  // (`alone`) takes only what it deletes, so pasting a cut room back never doubles what stayed in its place.
+  const copySelection = (opts: { alone?: boolean } = {}) => {
     if (isReadOnly) return;
     const { selectedId, multiSelectedIds } = readSelection();
     const idSet =
@@ -147,7 +150,8 @@ export function useClipboard(deps: ClipboardDeps) {
           ? new Set([selectedId])
           : null;
     if (!idSet || idSet.size === 0) return;
-    const copied = idSet;
+    // A copied Room, Corridor or Office Pod takes what a move of it takes (office.md "A copy brings them too").
+    const copied = opts.alone ? idSet : withRoomContents(activeTab.elements, idSet);
     const snapshot = activeTab.elements
       .filter((el) => copied.has(el.id))
       // Deep clone so a later edit to the originals doesn't bleed
@@ -218,12 +222,15 @@ export function useClipboard(deps: ClipboardDeps) {
     );
     if (newElements.length === 0) return;
     commit((els) => [...els, ...newElements]);
-    if (newElements.length === 1) {
-      setSelectedId(newElements[0]!.id);
+    // The pasted rooms and whatever else was copied are selected, not what came with a room.
+    const contents = carriedAmong(newElements, new Set(newElements.map((el) => el.id)));
+    const picked = newElements.filter((el) => !contents.has(el.id));
+    if (picked.length === 1) {
+      setSelectedId(picked[0]!.id);
       setMultiSelectedIds(new Set());
     } else {
       setSelectedId(null);
-      setMultiSelectedIds(new Set(newElements.map((el) => el.id)));
+      setMultiSelectedIds(new Set(picked.map((el) => el.id)));
     }
     trackDuplicated(newElements);
   };

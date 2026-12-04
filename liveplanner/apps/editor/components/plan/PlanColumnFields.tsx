@@ -2,6 +2,7 @@
 
 // Two of a column's settings rows (docs/specs/026-plan/plan-board.md "A column's own settings"), in its settings
 // popover (PlanColumnPopover.tsx): the WIP limit as a stepper, and the width as a segmented radio group.
+import { isComposingKey } from '@liveworkspace/ui';
 import { COLUMN_WIDTHS, type PlanColumn } from '@liveplanner/items';
 import { plural } from '@liveplanner/project';
 import { WIP_LIMIT_MAX } from './board-setup-edits';
@@ -54,6 +55,7 @@ export function WipLimitRow({
           className="w-11 border-x border-slate-200 bg-transparent text-center text-[13px] tabular-nums text-slate-800 outline-none [appearance:textfield] focus:bg-brand-50 dark:border-slate-700 dark:text-slate-100 dark:focus:bg-brand-500/10 [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
           defaultValue={wip ?? ''}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') e.currentTarget.blur();
           }}
           onBlur={(e) => {

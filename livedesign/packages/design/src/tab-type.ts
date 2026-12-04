@@ -5,6 +5,7 @@ import type { TabKind } from './tab-kind';
 import type { EditorMode } from './editor-mode';
 import type { Page, PageBackground, PageOrientation } from './page';
 import type { Photo } from '@livedesign/photo-engine';
+import type { Model } from '@livedesign/model-engine';
 import type { Layer } from './layers';
 import type { Finish } from '@liveworkspace/element-model/finish';
 import type { TabId, TextSize } from '@liveworkspace/model-core/basics';
@@ -36,6 +37,9 @@ export type Tab = {
   // photo's size and layer stack, its pixels named by blob id. Read via `photosOf`; synced layer by
   // layer (the `photo` room op), never in a `tab-meta` patch.
   photos?: Record<string, Photo>;
+  // The models of the tab's model pages, by page id (docs/specs/032-model/model-pages.md): each one's parts and
+  // plate. Read via `modelsOf`; synced part by part (the `model` room op), never in a `tab-meta` patch.
+  models?: Record<string, Model>;
   // Legacy: a single page's orientation, from before multiple pages. Read as one page when `pages`
   // is absent; dropped the first time the pages change (`withPages`).
   pageOrientation?: PageOrientation;

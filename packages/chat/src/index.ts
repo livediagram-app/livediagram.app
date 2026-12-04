@@ -1,4 +1,4 @@
-// A chat app's checks, builders and calls (liveworkspace/docs/specs/023-chat-apps/chat-apps.md).
+// A chat app's checks, builders and calls (liveworkspace/docs/specs/024-chat-apps/chat-apps.md).
 export * from './answer';
 export * from './limits';
 export * from './signed';

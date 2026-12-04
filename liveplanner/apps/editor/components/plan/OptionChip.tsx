@@ -7,7 +7,7 @@ import type { CSSProperties } from 'react';
 import { Tooltip } from '@liveplanner/ui';
 import { TINT_CHIP } from './label-colour';
 
-export const STALE_OPTION_HINT = 'No longer an option';
+const STALE_OPTION_HINT = 'No longer an option';
 
 // The dot and the name, for a chip that draws its own pill (FieldChips).
 export function OptionChipBody({ option, colour }: { option: string; colour: string | undefined }) {

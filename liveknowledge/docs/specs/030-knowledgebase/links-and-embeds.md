@@ -11,8 +11,9 @@ embed, placed from the slash menu, which is not the card described below: the bl
   The slash menu's "Link to Page" and pasting a page's URL do the same. Choosing "Create Page" at the foot of the
   picker makes a subpage of the current page with the typed title and links to it.
 - A page link is a run with `page: <tab id>`, so it follows the page through renames and moves. It always shows the
-  page's current title. Pressing it opens the page; hovering shows a card with the title, its verified state and its
-  first lines. A copy of the knowledgebase (Make a Copy, a Community post's copy, a file's import) keeps its links:
+  page's current title. Pressing it opens the page; hovering with a mouse or pen shows a card with the title, its
+  verified state and its first lines. A finger never shows the card (a tap just opens the page), and the card goes
+  on any press, a scroll or a change of page, so it never outlives the link it describes. A copy of the knowledgebase (Make a Copy, a Community post's copy, a file's import) keeps its links:
   each points at its page's copy.
 - A link to a deleted page stays in the writing, struck through, labelled "Deleted Page", and goes nowhere. A link
   to a page in the knowledgebase's Trash ([The page Trash](knowledgebases-and-pages.md#the-page-trash)) reads "In the
@@ -65,8 +66,11 @@ opens that in a new tab". (This replaces the earlier ask that connected files sh
   row's "…" opens only that menu, never the file (owner 2026-11-22). A file that
   can no longer be opened (deleted, or access lost) shows an amber dot and "Can't Open" with Connect Again and Remove.
 - Search, Ask and agents do not read connected files; page links and embeds are unchanged.
-- Editors and Participants add, move and remove connected rows; Viewers and link visitors see and open them only
-  (opening still needs access to the file in its own app).
+- Editors connect files (Connect File, Connect File Here, Connect Again, and Embed File's connect): a connection is
+  made only by an Editor of the whole knowledgebase, as in every app (liveworkspace connected-tabs.md "Who may
+  connect"), so a Participant is never offered one the index would refuse. Editors and Participants move and remove
+  connected rows; a Participant's Can't Open says to ask an editor to connect it again. Viewers and link visitors see
+  and open them only (opening still needs access to the file in its own app).
 - The footer keeps Pages, Ask and Insights only.
 
 **Details** (decided 2026-11-21, building the owner's ask):

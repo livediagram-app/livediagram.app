@@ -29,7 +29,7 @@ import type { RunnerDeps } from './automation-runner';
 import type { AutomationTally } from './automation-telemetry';
 
 // A time rule left waiting for queue room tries again this soon.
-export const AUTOMATION_TIME_RETRY_MS = 1000;
+const AUTOMATION_TIME_RETRY_MS = 1000;
 
 // Past the cap (automations.md "Time triggers"): Overdue and Card Stuck keep the cards they ran on, so their next moments
 // reach the rest; a Scheduled or Due In moment never comes back for the cards it passed over.

@@ -31,5 +31,16 @@ export type ToolbarPaletteProps = Pick<
     participant?: boolean;
     // A photo page in focus (docs/specs/031-photo/photo-pages.md "The photo tools"): its tools in place of the
     // categories, their tiles and More, or (a Participant's) added at the strip's end.
-    photoTools?: { node: ReactNode; inPlaceOfCategories: boolean } | null;
+    // `id` names whose tools they are (photo, model), so the strip measures each set's names afresh.
+    // `search`: what Search finds while they stand in place of the categories (a model's 3D parts alone), in place of
+    // every element type; `library: false` leaves the Library's button off (a model takes no board elements).
+    photoTools?: {
+      node: ReactNode;
+      inPlaceOfCategories: boolean;
+      id?: string;
+      search?: (close: () => void) => ReactNode;
+      library?: false;
+      // Search's name for what it finds there (Search 3D Parts).
+      searchLabel?: string;
+    } | null;
   };

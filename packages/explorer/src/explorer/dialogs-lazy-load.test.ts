@@ -48,7 +48,7 @@ describe('the Explorer’s first load', () => {
   });
 
   it('loads New Team’s dialog when it opens, from every opener', () => {
-    for (const file of ['Sidebar.tsx', 'HomeSpaces.tsx', 'InvitesPane.tsx', '../panel/Rail.tsx'])
+    for (const file of ['Sidebar.tsx', 'InvitesPane.tsx', '../panel/Rail.tsx'])
       expect(staticImports(read(file)), file).not.toContain('../teams/NewTeamDialog');
     expect(read('lazy-dialogs.ts')).toContain("import('../teams/NewTeamDialog')");
   });

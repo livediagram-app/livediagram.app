@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { isComposingKey } from '@liveworkspace/ui';
 import { NAME_MAX_LENGTH } from '@liveworkspace/model-core/names';
 import { useLatest } from '../../hooks/ui/useLatest';
 import { refocusAfterField } from './refocus-after-field';
@@ -91,6 +92,8 @@ export function InlineRenameInput({
       onClick={(e) => e.stopPropagation()}
       onKeyDown={(e) => {
         e.stopPropagation();
+        // An input method's Enter and Escape pick or drop its word (design-principles.md), never the rename's.
+        if (isComposingKey(e)) return;
         if (e.key === 'Enter') {
           e.preventDefault();
           refocusAfterField(e.currentTarget);

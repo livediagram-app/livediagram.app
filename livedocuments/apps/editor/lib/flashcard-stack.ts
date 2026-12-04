@@ -87,7 +87,7 @@ export const FLASHCARD_FAN: readonly { turn: number; dx: number; dy: number }[] 
   { turn: 5, dx: 6, dy: 2 },
 ];
 
-export type StackSheet = { rect: PageRect; turn: number; opacity: number };
+type StackSheet = { rect: PageRect; turn: number; opacity: number };
 
 /** The sheets drawn behind the card in front, nearest first: each the card's size, turned and nudged by its place
  *  in FLASHCARD_FAN, fainter the further back, at most FLASHCARD_STACK_MAX. */

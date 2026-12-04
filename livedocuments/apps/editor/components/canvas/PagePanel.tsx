@@ -7,6 +7,7 @@
 // and Text sit beside its cog on the title bar, never here too. It closes on an outside press, Escape, or the canvas
 // panning or zooming under it (it would no longer sit by its cog).
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { isComposingKey } from '@liveworkspace/ui';
 import {
   PAGE_NAME_MAX,
   pageHasOrientation,
@@ -287,7 +288,8 @@ function NameField({
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
         onKeyDown={(e) => {
-          if (e.key === 'Enter') e.currentTarget.blur();
+          // An input method's Enter picks its word (design-principles.md): leaving then kept the raw reading.
+          if (e.key === 'Enter' && !isComposingKey(e)) e.currentTarget.blur();
         }}
         className={`w-full rounded-md border border-transparent bg-transparent px-2 py-1 text-sm font-semibold text-slate-900 outline-none transition ${placeholderIsName ? 'placeholder:font-semibold placeholder:text-slate-900 dark:placeholder:text-slate-100' : 'placeholder:font-medium placeholder:text-slate-400'} hover:border-slate-200 focus:border-brand-400 focus:bg-white focus:ring-2 focus:ring-brand-100 dark:text-slate-100 dark:hover:border-slate-700 dark:focus:bg-slate-900 dark:focus:ring-brand-500/30`}
       />

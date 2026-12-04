@@ -118,7 +118,7 @@ function clipPathOf(
 }
 
 /** Why `el` must be drawn as a picture, or null when it can be drawn as vectors. */
-export function fallbackReason(ctx: SvgContext, el: Element): string | null {
+function fallbackReason(ctx: SvgContext, el: Element): string | null {
   const style = styleOf(el);
   if (style('filter') !== 'none') return 'filter';
   const mask = refId(style('mask'));

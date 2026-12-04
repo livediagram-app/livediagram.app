@@ -31,7 +31,7 @@ type Db = D1Database;
 // first: up to 100,000 rows a day, however big the backlog. What is left waits a day.
 export const TEAM_AUDIT_SWEEP_CHUNK = 500;
 export const TEAM_AUDIT_SWEEP_ROUNDS = 200;
-export const TEAM_AUDIT_SWEEP_MS = 60_000;
+const TEAM_AUDIT_SWEEP_MS = 60_000;
 
 const COLUMNS =
   'team_id, id, type, app, actor_id, actor_name, subject_id, item_id, title, detail, occurred_at';
@@ -117,7 +117,7 @@ export function deletedAuditStatement(
     .bind(at, actorId, detail ? JSON.stringify(detail) : null, at, JSON.stringify(ids));
 }
 
-export type WebhookAudit = {
+type WebhookAudit = {
   type: Extract<TeamAuditEventType, 'webhook_added' | 'webhook_removed'>;
   teamId: string;
   webhookId: string;

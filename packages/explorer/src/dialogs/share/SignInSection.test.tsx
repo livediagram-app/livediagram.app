@@ -54,7 +54,7 @@ describe('<SignInSection> domain box', () => {
       env.IS_REACT_ACT_ENVIRONMENT = wasAct;
     }
     await act(async () => {});
-    const box = (await screen.findByRole('textbox', { name: 'Email domains' })) as HTMLInputElement;
+    const box = await screen.findByRole<HTMLInputElement>('textbox', { name: 'Email domains' });
     expect(box.value).toBe('@acme.com');
   });
 

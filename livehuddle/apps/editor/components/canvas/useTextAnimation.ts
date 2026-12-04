@@ -69,7 +69,7 @@ export function textAnimationView(
 }
 
 /** `textAnimationView`, memoised on what the split depends on. */
-export function useTextAnimation(
+function useTextAnimation(
   element: Element,
   texts: readonly string[],
   textColor: string,

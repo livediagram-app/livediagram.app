@@ -5,6 +5,7 @@ import {
   expect,
   markModeToursSeen,
   mintGuest,
+  pressPiece,
   seedTab,
   serverNewUrl,
   test,
@@ -39,6 +40,9 @@ async function personIn(browser: Browser, baseURL: string, owner: string | null)
 const self = (page: Page) => page.locator('[data-avatar="self"]');
 const machine = (page: Page) => page.locator(`[data-element-id="${MACHINE}"]`).first();
 const press = (page: Page) => page.getByRole('button', { name: 'Play Moon Mail' });
+// The Insert Coin bubble, the press a pointer meets: in the 3D Space the model draws the cabinet, so the Play button
+// stays in the page for the keyboard and screen readers and a click lands on its bubble (docs/specs/008-canvas/3d-view.md).
+const coin = (page: Page) => page.locator('.lh-coin-bubble');
 const best = (page: Page) => page.locator('[data-arcade-best]');
 const panel = (page: Page) => page.getByRole('dialog', { name: 'Moon Mail' });
 
@@ -52,12 +56,15 @@ async function joinIfAsked(page: Page): Promise<void> {
 
 // Walk up to the machine (a click on the cabinet walks to its front) until its Insert Coin bubble shows. The front is
 // wide enough for two side by side, but a walk ends beside anyone already standing where it aims: `at` picks the
-// spot across the cabinet (0 its left edge, 1 its right) so two people can stand at it at once.
+// spot across the cabinet (0 its left side, 1 its right) so two people can stand at it at once. The click lands on
+// the cabinet's model, inside its box on the floor: the box's own edges are floor beside the model in the 3D Space,
+// where a click walks to that spot instead (docs/specs/008-canvas/3d-view.md "Editing in 3D", "A click in Walk lands
+// where you see it").
 // A popover still open (the owner's Shared hint after a share) takes the first click, so the click is tried again.
 async function walkUp(page: Page, at = 0.5): Promise<void> {
   await expect(async () => {
     const box = (await machine(page).boundingBox())!;
-    await page.mouse.click(box.x + box.width * at, box.y + box.height * 0.85);
+    await page.mouse.click(box.x + box.width * (0.4 + 0.2 * at), box.y + box.height * 0.6);
     await expect(press(page)).toBeVisible({ timeout: 6_000 });
   }).toPass({ timeout: 30_000 });
 }
@@ -101,19 +108,21 @@ test("a Participant's score lands on the owner's machine and a Viewer's table, a
   await ownerPage.locator(CANVAS).waitFor({ timeout: 30_000 });
   await expect(self(ownerPage)).toHaveCount(1, { timeout: 15_000 });
   // A pad to arrive on and a machine above it, nothing in the way: the pad's Receptionist is asked to leave, as his
-  // welcome bubble (docs/specs/008-canvas/receptionist.md) opens over the machine and takes the walk clicks.
+  // welcome bubble (docs/specs/008-canvas/receptionist.md) opens over the machine and takes the walk clicks. Both sit
+  // clear of where the owner already stands, as a character at the cabinet's front is drawn over its model in the 3D
+  // Space and would take the Participant's walk click.
   await seedTab(ownerPage, [
     {
       id: 'pad',
       type: 'shape',
       shape: 'avatar-pad',
-      x: 360,
+      x: 680,
       y: 420,
       width: 96,
       height: 64,
       receptionistLeft: true,
     },
-    { id: MACHINE, type: 'shape', shape: 'arcade-machine', x: 376, y: 200, width: 64, height: 112 },
+    { id: MACHINE, type: 'shape', shape: 'arcade-machine', x: 696, y: 200, width: 64, height: 112 },
   ]);
   const id = new URL(ownerPage.url()).pathname.split('/').filter(Boolean).pop()!;
   const headers = await documentHeaders(page.request, owner, id, {
@@ -136,7 +145,7 @@ test("a Participant's score lands on the owner's machine and a Viewer's table, a
   await joinIfAsked(guestPage);
   await walkUp(guestPage, 0);
   await expect(best(guestPage)).toHaveCount(0);
-  await press(guestPage).click();
+  await coin(guestPage).click();
   await expect(panel(guestPage).getByRole('button', { name: 'Start' })).toBeVisible({
     timeout: 15_000,
   });
@@ -155,7 +164,7 @@ test("a Participant's score lands on the owner's machine and a Viewer's table, a
   await viewerPage.goto(`/document/shared?s=${viewCode}`);
   await joinIfAsked(viewerPage);
   await walkUp(viewerPage, 1);
-  await press(viewerPage).click();
+  await coin(viewerPage).click();
   await expect(panel(viewerPage).getByText('Viewers See the Scores')).toBeVisible({
     timeout: 15_000,
   });
@@ -165,11 +174,13 @@ test("a Participant's score lands on the owner's machine and a Viewer's table, a
   await viewerPage.screenshot({ path: test.info().outputPath('viewer.png') });
   await expect(best(guestPage)).toHaveText(line);
 
-  // The owner clears it from the element menu: Edit, a right-click on the machine, then its own settings (High Scores
-  // beside its Facing), which open laid out in a dialog (canvas-and-palette.md "An element's own settings open in a
-  // dialog").
-  await machine(ownerPage).click({ button: 'right' });
-  await ownerPage.locator('[data-menu-section="Arcade Machine"]').click();
+  // The owner clears it from its settings: Edit, a right-click on the machine, which opens its settings dialog
+  // (canvas-and-palette.md "An element's settings open in a dialog"), with its own section, High Scores, open first.
+  await pressPiece(machine(ownerPage), { button: 'right' });
+  const settings = ownerPage.getByRole('dialog', { name: 'Arcade Machine' });
+  const scores = settings.getByRole('button', { name: 'High Scores', exact: true });
+  await scores.waitFor();
+  if ((await scores.getAttribute('aria-expanded')) !== 'true') await scores.click();
   await ownerPage.getByText('1 Score on the table').waitFor();
   await ownerPage.getByRole('button', { name: 'Clear High Scores' }).click();
   const confirm = ownerPage.getByRole('alertdialog').or(ownerPage.getByRole('dialog'));

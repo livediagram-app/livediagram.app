@@ -12,6 +12,7 @@
 // hover card, and in the linked portal's label — never drawn on the canvas ring,
 // where a caption over the energy looked like a sticker on a window.
 
+import { isComposingKey } from '@liveworkspace/ui';
 import type { ShapeElement, Tab } from '@liveplanner/project';
 import { MenuAccordionSection } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
@@ -86,6 +87,7 @@ export function PortalMenuSection({
             onChange={(e) => setName(e.target.value)}
             onBlur={commitName}
             onKeyDown={(e) => {
+              if (isComposingKey(e)) return;
               if (e.key === 'Enter') {
                 e.preventDefault();
                 commitName();

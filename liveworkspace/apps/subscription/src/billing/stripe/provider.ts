@@ -23,7 +23,7 @@ function cancelUrl(returnTo: string): string {
 }
 
 /** The fields of a new Checkout Session. Pure, for the tests to read. */
-export function checkoutFields(
+function checkoutFields(
   config: StripeConfig,
   start: CheckoutStart,
   customer: string | null,

@@ -4,8 +4,10 @@
 // (lists.test.ts "query plans").
 
 import {
+  LIVE_NOW_MINUTES,
   USE_WINDOW_DAYS,
   type App,
+  type HomeDash,
   type Item,
   type ItemOwner,
   type ItemSource,
@@ -15,7 +17,17 @@ import {
 import { archivedScope, personalScope, scopesOf, teamScope, type Person } from './auth';
 import { encodeCursor, type Cursor } from './codec';
 import type { Env } from './env';
+import {
+  buildLayoutQuery,
+  buildLiveNowQuery,
+  buildPinsQuery,
+  editorOf,
+  layoutOf,
+  liveCallsOf,
+  type LiveNowRow,
+} from './home-dash';
 import { decorate, ITEM_COLUMNS, LIVE_LINK, type ItemRow } from './rows';
+import { holdsWord } from './title-match';
 
 // The Explorer's filters (its lens), checked by the route. Values of one combine with or.
 export type ListFilters = {
@@ -55,9 +67,11 @@ export type ListSpec = ListFilters & {
   // A first page only: also up to this many of the person's own and their teams' live items, the most recently made
   // first (Home's New).
   newest?: number;
+  // A first page only: also Home's dashboard (home-dash.ts), Live Now over the past hour.
+  dash?: boolean;
 };
 
-export type BuiltQuery = { sql: string; args: unknown[] };
+type BuiltQuery = { sql: string; args: unknown[] };
 
 const IN_JSON = 'IN (SELECT value FROM json_each(?))';
 
@@ -147,13 +161,15 @@ export function filterClauses(
   const args: unknown[] = [];
   const allScopes = JSON.stringify(scopesOf(person));
   for (const word of filters.words ?? []) {
-    // `instr`, never a bound LIKE: D1 refuses a LIKE pattern over 50 bytes, and a word may be 200 characters.
-    // `lower` folds ASCII alone, as LIKE did.
+    // `instr`, never a bound LIKE: D1 refuses a LIKE pattern over 50 bytes, and a word may be 200 characters. SQLite's
+    // `lower` folds ASCII alone, so a word with other cased letters is looked for in each spelling (title-match.ts).
+    const title = holdsWord('i.title', word);
+    const folder = holdsWord('f.name', word);
     where.push(
-      `(instr(lower(i.title), lower(?)) > 0
-        OR i.folder_id IN (SELECT f.id FROM folders f WHERE f.scope ${IN_JSON} AND instr(lower(f.name), lower(?)) > 0))`,
+      `(${title.sql}
+        OR i.folder_id IN (SELECT f.id FROM folders f WHERE f.scope ${IN_JSON} AND ${folder.sql}))`,
     );
-    args.push(word, allScopes, word);
+    args.push(title.arg, allScopes, folder.arg);
   }
   if (filters.apps?.length) {
     where.push(`i.app ${IN_JSON}`);
@@ -381,6 +397,7 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
   const withMine = first && (spec.mine ?? 0) > 0;
   const withAny = first && spec.any === true;
   const withNewest = first && (spec.newest ?? 0) > 0;
+  const withDash = first && spec.dash === true;
   // The page, and what Home asks beside it, in one round trip; the items decorated together.
   const statements = [db.prepare(sql).bind(...args)];
   if (withUsed) {
@@ -402,6 +419,16 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
     const newest = buildNewestQuery(person, spec, spec.newest!);
     statements.push(db.prepare(newest.sql).bind(...newest.args));
   }
+  // Home's dashboard: the pins (one app's for an app acting for the person), Live Now and the layout.
+  const dashAt = statements.length;
+  if (withDash) {
+    for (const q of [
+      buildPinsQuery(person, now, person.app),
+      buildLiveNowQuery(person, spec.app, LIVE_NOW_MINUTES, now),
+      buildLayoutQuery(person),
+    ])
+      statements.push(db.prepare(q.sql).bind(...q.args));
+  }
   const answers = await db.batch(statements);
   const [listed, usedRows] = [answers[0], withUsed ? answers[1] : undefined] as [
     D1Result<ItemRow & { sort_at: number }>,
@@ -416,9 +443,11 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
   const last = page[page.length - 1];
   const usedList = usedRows?.results ?? [];
   const newestList = withNewest ? (answers[newestAt] as D1Result<ItemRow>).results : [];
+  const pinRows = withDash ? (answers[dashAt] as D1Result<ItemRow>).results : [];
+  const liveRows = withDash ? (answers[dashAt + 1] as D1Result<LiveNowRow>).results : [];
   const seen = new Set(page.map((r) => r.id));
   const all: ItemRow[] = [...page];
-  for (const r of [...usedList, ...newestList]) {
+  for (const r of [...usedList, ...newestList, ...pinRows, ...liveRows]) {
     if (seen.has(r.id)) continue;
     seen.add(r.id);
     all.push(r);
@@ -451,16 +480,40 @@ export async function listItems(env: Env, person: Person, spec: ListSpec): Promi
   }
   if (withAny) out.any = Boolean((answers[anyAt] as D1Result<{ found: number }>).results[0]?.found);
   if (withNewest) out.newest = newestList.flatMap((r) => byId.get(r.id) ?? []);
+  if (withDash) {
+    // The calls of every item in the answer: one statement after the batch, asked only when there is any.
+    const presence = await liveCallsOf(env, [...byId.keys()], now);
+    const layout = (answers[dashAt + 2] as D1Result<{ layout: string }>).results[0]?.layout;
+    out.dash = {
+      pins: pinRows.flatMap((r) => byId.get(r.id) ?? []),
+      live: liveRows.flatMap((r) => {
+        const item = byId.get(r.id);
+        return item
+          ? [
+              {
+                item,
+                editedAt: r.updated_at,
+                editor: editorOf(r.editor),
+                call: presence[r.id] ?? null,
+              },
+            ]
+          : [];
+      }),
+      calls: presence,
+      layout: layoutOf(layout),
+    };
+  }
   return out;
 }
 
-export type ListAnswer = {
+type ListAnswer = {
   items: Item[];
   nextCursor: string | null;
   mostUsed?: Item[];
   mine?: MineCount;
   any?: boolean;
   newest?: Item[];
+  dash?: HomeDash;
 };
 
 /**

@@ -39,7 +39,7 @@ import {
 import { useFollowPagePanelRequests } from '@/lib/page-panel-request';
 import { AddPageButton } from './AddPageButton';
 import { QuickStyleBarSlot } from './QuickStyleBarSlot';
-import { useQuickStyleBarRoom, useQuickStylePhoneRows } from '@/lib/quick-style-bar-slots';
+import { useQuickStylePhoneRows } from '@/lib/quick-style-bar-slots';
 import {
   previewedBackground,
   setPageBackgroundPreview,
@@ -84,9 +84,6 @@ export function CanvasPages({
   );
   const cogs = useRef(new Map<string, HTMLButtonElement>());
   const mobile = useIsMobileViewport();
-  // The Quick Style bar's room beside the title bar of the one page it sits on (docs/specs/008-canvas/
-  // quick-style-panel.md "Where it sits"): that page's label truncates to what is left.
-  const quickStyleRoom = useQuickStyleBarRoom();
   // On a phone, the Quick Style rows of the page holding the selection, for its Appearance.
   const quickStylePhone = useQuickStylePhoneRows();
   // A phone's Appearance (PageAppearanceButton): each page's look control opened from its sheet, a count per page and
@@ -170,7 +167,6 @@ export function CanvasPages({
           zoom,
           bare,
           mobile,
-          quickStyleRoom,
           quickStylePhone,
         });
         // No "Page n": the page navigator under the page says which it is. A photo page names its
@@ -181,7 +177,7 @@ export function CanvasPages({
         const labelParts = page.name
           ? { name: page.name, rest: label.slice(page.name.length + 3) }
           : { name: '', rest: label };
-        const { locked, choosing, labelled, invite, device, labelRoom } = layout;
+        const { locked, choosing, invite, device, labelRoom } = layout;
         return (
           <PageSheet
             key={page.id}
@@ -275,9 +271,8 @@ export function CanvasPages({
                 {invite && openId !== page.id ? (
                   <LayoutInvite wide={invite === 'wide'} onOpen={() => openLayouts(page.id)} />
                 ) : null}
-                {/* The Quick Style bar's place, just left of the title bar, empty until the bar sits on this page. */}
-                {/* On a phone the bar's rows sit in Appearance; their sheets mount here, headless. */}
-                <QuickStyleBarSlot pageId={page.id} named={labelled} />
+                {/* On a phone the Quick Style rows sit in Appearance; their sheets mount here, headless. */}
+                <QuickStyleBarSlot pageId={page.id} />
                 {/* The page's own controls, one toolbar card (PageTitleBar): the page kind's tools,
                     then the page itself at its corner. */}
                 <PageTitleBar

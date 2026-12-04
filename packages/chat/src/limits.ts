@@ -1,4 +1,4 @@
-// Every bound of a chat app (liveworkspace/docs/specs/023-chat-apps/blueprints/README.md "Constants").
+// Every bound of a chat app (liveworkspace/docs/specs/024-chat-apps/blueprints/README.md "Constants").
 
 /** How far a request's time may be from now, either way: Slack's own advice, and Teams' token skew. */
 export const CHAT_REQUEST_WINDOW_S = 300;

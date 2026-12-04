@@ -56,7 +56,7 @@ const REFUSAL: Record<SetupRefusal, { status: number; message: string }> = {
 };
 
 /** What the reply's failure to hold a structure is called (the dialog: "Could Not Suggest a Structure"). */
-export const NO_STRUCTURE = 'no-structure';
+const NO_STRUCTURE = 'no-structure';
 const NO_STRUCTURE_WORDS = 'Could not suggest a structure. Try again.';
 
 /** Built-in AI's refusals (describe-to-set-up.md "The model"): its kind, status and fixed words. */

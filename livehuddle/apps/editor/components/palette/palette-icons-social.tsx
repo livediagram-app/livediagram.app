@@ -14,13 +14,12 @@ export function NoticeBoardIcon({ size = 14 }: IconSizeProps = {}) {
   );
 }
 
-export function WorldClockIcon({ size = 14 }: IconSizeProps = {}) {
+// The Clock (social-pieces.md "Clock", kind `world-clock`): a round wall clock at ten past ten.
+export function ClockIcon({ size = 14 }: IconSizeProps = {}) {
   return (
     <Glyph size={size} units={24}>
-      <rect x="1.5" y="6" width="21" height="12" rx="4" />
-      <circle cx="8" cy="12" r="3.5" />
-      <circle cx="16" cy="12" r="3.5" />
-      <path d="M8 10.5V12h1.2M16 10.5V12l-1 1" />
+      <circle cx="12" cy="12" r="9.5" />
+      <path d="M12 7v5l-3.5-2M12 12l4-2.5" />
     </Glyph>
   );
 }
@@ -191,6 +190,19 @@ export function VendingMachineIcon({ size = 14 }: IconSizeProps = {}) {
       <rect x="4.5" y="2" width="15" height="20" rx="2" />
       <rect x="7" y="5" width="7" height="10" rx="1" />
       <path d="M16.5 6v1M16.5 9v1M16.5 12v1M7.5 18.5h6" />
+    </Glyph>
+  );
+}
+
+// The Lounge Sofa (docs/specs/009-elements/chair.md "Lounge Sofa"): a plump three-seater, its soft back, rounded arms,
+// a scatter cushion in its corner and short legs, set apart from the office Sofa's trim two-seat glyph.
+export function LoungeSofaIcon({ size = 14 }: IconSizeProps = {}) {
+  return (
+    <Glyph size={size} units={24}>
+      <path d="M4.5 11V8.5a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3V11" />
+      <path d="M2 13.5a2.5 2.5 0 0 1 5 0v1h10v-1a2.5 2.5 0 0 1 5 0V18a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1z" />
+      <path d="M7 11.5c0-2 1-2.8 2.6-2.2l1 .4c.9.4 1 1.4.7 2.3" />
+      <path d="M10 14.5v4M14 14.5v4M4.5 19l-.5 2M19.5 19l.5 2" />
     </Glyph>
   );
 }

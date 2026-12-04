@@ -8,12 +8,12 @@
 // heading the pane beside the sidebar.
 
 import { useCallback, useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
-import { EXPLORER_MAIN } from '../ui/classes';
+import { EXPLORER_MAIN, EXPLORER_PANE } from '../ui/classes';
 import { useItemCount } from '../data/useItemCount';
 import { ToastProvider } from '../ui/Toasts';
 import { LibraryHostProvider } from '../library/context';
 import type { LibraryHostProps } from '../library/types';
-import { explorerPath, type ExplorerView } from '../views';
+import { explorerPath, sameView, type ExplorerView } from '../views';
 import { appHasInbox } from '../inbox-apps';
 import {
   ExplorerProvider,
@@ -29,17 +29,20 @@ import {
   InboxPane,
   ThisBrowserPane,
   InvitesPane,
+  OfflineTrashPane,
   preloadExplorerPanesWhenIdle,
   SectionsDrawer,
   ShapeLibrariesView,
   WalkthroughsView,
 } from './lazy-panes';
 import { ItemsPane } from './ItemsPane';
+import { SpacePage } from './space-tabs/SpacePage';
 import { SearchField } from './SearchField';
+import { HeaderScope } from './HeaderScope';
 import { Sidebar } from './Sidebar';
 import { SectionsBar } from './PhoneSections';
 import { useHeroPresence } from './useHeroPresence';
-import { ArrivedItemContext, useArrivedItem } from './arrived-item';
+import { ContainingFolderProvider } from './containing-folder';
 import { HostExtrasProvider } from './host';
 import { useThisBrowserItems } from './ThisBrowser';
 import { WelcomeProvider } from '../welcome/context';
@@ -61,6 +64,7 @@ export function Explorer({
   imports,
   itemMenu,
   history,
+  spaces,
   teamsHost,
   ...props
 }: ExplorerProps) {
@@ -73,6 +77,7 @@ export function Explorer({
         imports={imports}
         itemMenu={itemMenu}
         history={history}
+        spaces={spaces}
       >
         {/* The page reads the person's teams as it opens: the Invites badge and member counts. */}
         <TeamsProvider
@@ -111,6 +116,8 @@ function ExplorerInner({
   onFilterChange,
   toolbar,
   header,
+  onOpenSearch,
+  onPrepareSearch,
   templateHref,
   heroWords,
   heroHidden: controlledHeroHidden,
@@ -171,7 +178,13 @@ function ExplorerInner({
   // An item's link pointed at or focused: the host fetches ahead what opening it needs (use-intent-prefetch.ts).
   const root = useRef<HTMLDivElement>(null);
   useIntentPrefetch(root, prefetchItem);
-  useArrivedItem(arrivedItem);
+  // What Open Containing Folder would open is on show already: the row is hidden.
+  // Keyed on the view's place, so a host that builds a new view object each render keeps the same function.
+  const here = useCallback(
+    (place: ExplorerView) => sameView(place, view),
+    // oxlint-disable-next-line react/exhaustive-deps -- `view` is read through `viewKey`
+    [viewKey],
+  );
   const renderItemMark = useMemo(
     () => withDriveMarks(hostItemMark, driveMarks),
     [hostItemMark, driveMarks],
@@ -182,8 +195,10 @@ function ExplorerInner({
       allLabel: allLabel ?? 'All',
       showAppFilter: showAppFilter ?? true,
       thisBrowser: thisBrowser ?? null,
+      ...(onOpenSearch ? { openSearch: onOpenSearch } : {}),
+      ...(onPrepareSearch ? { prepareSearch: onPrepareSearch } : {}),
     }),
-    [sidebarLinks, allLabel, showAppFilter, thisBrowser],
+    [sidebarLinks, allLabel, showAppFilter, thisBrowser, onOpenSearch, onPrepareSearch],
   );
   return (
     <ExplorerProvider
@@ -227,57 +242,69 @@ function ExplorerInner({
       >
         <HostExtrasProvider value={extras}>
           <WelcomeProvider welcome={welcome} active={view.kind === 'home'}>
-            <div ref={root} data-explorer="" className="flex min-w-0 flex-1 flex-col">
-              {/* The header and, on a phone, the sections bar under it: one sticky block, so they stay at the top
+            {/* The item an editor's door came from, or Open Containing Folder's, marked in its place. */}
+            <ContainingFolderProvider here={here} arrived={arrivedItem}>
+              <div ref={root} data-explorer="" className="flex min-w-0 flex-1 flex-col">
+                {/* The header and, on a phone, the sections bar under it: one sticky block, so they stay at the top
                   together as the page scrolls, never overlapping, whatever the host's header measures. */}
-              <div data-explorer-top="" className="sticky top-0 z-40 shrink-0">
-                {header ? (
-                  header({ search: heroOnHome ? null : <BarSearch toolbar={toolbar} /> })
-                ) : heroOnHome ? null : (
-                  <div className="flex h-12 shrink-0 items-center border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-700 dark:bg-slate-900/85">
-                    <div className="w-full sm:mx-auto sm:max-w-md">
-                      <BarSearch toolbar={toolbar} />
-                    </div>
-                  </div>
-                )}
-                <SectionsBar open={navOpen} drawerId={drawerId} onOpen={openNav} />
-              </div>
-              <main className={EXPLORER_MAIN}>
-                {/* No box: the tree sits on the page. Hidden on a phone, where the drawer holds it. */}
-                <aside className="hidden w-64 shrink-0 self-start sm:block" aria-label="Sections">
-                  <div className="sticky top-20 px-1 py-1">
-                    <Sidebar />
-                  </div>
-                </aside>
-                {navOpen ? <SectionsDrawer id={drawerId} onClose={closeNav} /> : null}
-                <section className="min-w-0 flex-1">
-                  {/* Home's hero heads the pane, beside the sidebar (owner, 2026-11-24): a band of its own on a
-                      phone, flush to the screen's edges, and a rounded panel from `sm`. */}
-                  {hero.mounted ? (
-                    <div
-                      data-home-hero-fold={hero.open ? 'open' : 'closed'}
-                      inert={!hero.open}
-                      aria-hidden={!hero.open || undefined}
-                      className={`grid transition-[grid-template-rows,opacity,margin] duration-long ease-out motion-reduce:transition-none ${
-                        hero.open
-                          ? '-mx-4 -mt-8 mb-6 grid-rows-[1fr] opacity-100 sm:mx-0 sm:mt-0 sm:mb-8'
-                          : 'grid-rows-[0fr] opacity-0'
-                      }`}
-                    >
-                      <div className="min-h-0 overflow-hidden">
-                        <HeroWithCount templateHref={templateHref} onHide={hideHero} />
+                <div data-explorer-top="" className="sticky top-0 z-40 shrink-0">
+                  {header ? (
+                    header({
+                      search: heroOnHome ? null : <BarSearch toolbar={toolbar} />,
+                      scope: <HeaderScope />,
+                    })
+                  ) : heroOnHome && !extras.showAppFilter ? null : (
+                    // A banner landmark, as a host's header is: the scope toggle beside the box is in one.
+                    <header className="flex h-12 shrink-0 items-center gap-3 border-b border-slate-200 bg-white/85 px-4 backdrop-blur dark:border-slate-700 dark:bg-slate-900/85">
+                      <div className="min-w-0 flex-1 sm:mx-auto sm:max-w-md">
+                        {heroOnHome ? null : <BarSearch toolbar={toolbar} />}
                       </div>
+                      <HeaderScope />
+                    </header>
+                  )}
+                  <SectionsBar open={navOpen} drawerId={drawerId} onOpen={openNav} />
+                </div>
+                <main className={EXPLORER_MAIN}>
+                  {/* No box: the tree sits on the page. Hidden on a phone, where the drawer holds it. It stays on screen
+                    as the pane scrolls: the aside itself is sticky (a sticky child of an aside no taller than it never
+                    sticks), just under the header, no taller than the screen less the header and the bottom bar, and
+                    a long tree scrolls inside it. */}
+                  <aside
+                    className="sticky top-24 hidden max-h-[calc(100dvh-9.5rem)] w-64 shrink-0 self-start overflow-y-auto overscroll-contain [scrollbar-width:thin] sm:block"
+                    aria-label="Sections"
+                  >
+                    <div className="px-1 py-1">
+                      <Sidebar />
                     </div>
-                  ) : null}
-                  <ArrivedItemContext.Provider value={arrivedItem ?? null}>
+                  </aside>
+                  {navOpen ? <SectionsDrawer id={drawerId} onClose={closeNav} /> : null}
+                  <section className={EXPLORER_PANE}>
+                    {/* Home's hero heads the pane, beside the sidebar (owner, 2026-11-24): a band of its own on a
+                      phone, flush to the screen's edges, and a rounded panel from `sm`. */}
+                    {hero.mounted ? (
+                      <div
+                        data-home-hero-fold={hero.open ? 'open' : 'closed'}
+                        inert={!hero.open}
+                        aria-hidden={!hero.open || undefined}
+                        className={`grid transition-[grid-template-rows,opacity,margin] duration-long ease-out motion-reduce:transition-none ${
+                          hero.open
+                            ? '-mx-4 -mt-8 mb-6 grid-rows-[1fr] opacity-100 sm:mx-0 sm:mt-0 sm:mb-8'
+                            : 'grid-rows-[0fr] opacity-0'
+                        }`}
+                      >
+                        <div className="min-h-0 overflow-hidden">
+                          <HeroWithCount templateHref={templateHref} onHide={hideHero} />
+                        </div>
+                      </div>
+                    ) : null}
                     <Pane view={view} hero={heroOnHome} />
-                  </ArrivedItemContext.Provider>
-                </section>
-              </main>
-              {drive && driveMarks.needsReconnect ? (
-                <DriveReconnectBanner workspaceOrigin={drive.workspaceOrigin} />
-              ) : null}
-            </div>
+                  </section>
+                </main>
+                {drive && driveMarks.needsReconnect ? (
+                  <DriveReconnectBanner workspaceOrigin={drive.workspaceOrigin} />
+                ) : null}
+              </div>
+            </ContainingFolderProvider>
           </WelcomeProvider>
           {/* Inside the host's extras: Offline's dialogs run its verbs. */}
           <ExplorerDialogs />
@@ -375,6 +402,8 @@ function HeroWithCount({
   return <HomeHero items={items} kinds={kinds} onHide={onHide} />;
 }
 
+const OFFLINE = { offline: true } as const;
+
 function Pane({ view, hero }: { view: ExplorerView; hero: boolean }) {
   // The other sections' code, fetched once the page is idle so a move to one draws at once (lazy-panes.ts).
   useEffect(() => preloadExplorerPanesWhenIdle(), []);
@@ -385,14 +414,41 @@ function Pane({ view, hero }: { view: ExplorerView; hero: boolean }) {
       return <InboxPane />;
     case 'invites':
       return <InvitesPane />;
+    // A space's Assets tab, one kind at a time, and Offline's own tabs (one-explorer.md "A space's tabs"): the space's
+    // page around them. My Work's and a team's Files and Trash draw theirs in ItemsPane, which counts the list.
     case 'gallery':
-      return <GalleryView />;
     case 'shape-libraries':
-      return <ShapeLibrariesView />;
-    case 'walkthroughs':
-      return <WalkthroughsView />;
+    case 'walkthroughs': {
+      const team = view.team ?? null;
+      return (
+        <SpacePage space={{ team }} tab="assets">
+          {view.kind === 'gallery' ? (
+            <GalleryView team={team} />
+          ) : view.kind === 'shape-libraries' ? (
+            <ShapeLibrariesView team={team} />
+          ) : (
+            <WalkthroughsView team={team} />
+          )}
+        </SpacePage>
+      );
+    }
     case 'offline':
-      return <ThisBrowserPane folder={view.folder ?? null} />;
+      return view.folder ? (
+        <ThisBrowserPane folder={view.folder} />
+      ) : (
+        <SpacePage space={OFFLINE} tab="files">
+          <ThisBrowserPane folder={null} inSpacePage />
+        </SpacePage>
+      );
+    case 'trash':
+      // Offline's Trash is this browser's own; My Work's and a team's are index lists.
+      return view.offline ? (
+        <SpacePage space={OFFLINE} tab="trash">
+          <OfflineTrashPane />
+        </SpacePage>
+      ) : (
+        <ItemsPane view={view} />
+      );
     default:
       return <ItemsPane view={view} />;
   }

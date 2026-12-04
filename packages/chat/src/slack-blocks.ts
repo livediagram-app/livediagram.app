@@ -1,5 +1,5 @@
 // An answer, a preview, a notice and the prompt to connect an account, as Slack blocks
-// (liveworkspace/docs/specs/023-chat-apps/chat-apps.md "The builders", "No outside links"). Every text is escaped and
+// (liveworkspace/docs/specs/024-chat-apps/chat-apps.md "The builders", "No outside links"). Every text is escaped and
 // sent `verbatim`, so nothing in it becomes a mention or a link; the only links are the ones built here from the
 // app's own addresses. Slack's limits hold whatever the input: at most 50 blocks, a section at most 3,000
 // characters, a button's value at most 2,000.

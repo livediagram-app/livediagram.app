@@ -20,7 +20,7 @@ import type { AttendanceSql } from '../../db/tab-attendance';
 import type { SessionAttachment } from '../../room-session';
 
 /** Which of the visit kinds a rule that is on hears now. */
-export type VisitHearing = { arrived: boolean; filled: boolean; emptied: boolean };
+type VisitHearing = { arrived: boolean; filled: boolean; emptied: boolean };
 
 export function visitHearing(engine: ItemEngine): VisitHearing {
   const host = { AUTOMATIONS: engine };
@@ -46,7 +46,7 @@ export function tabOccupied(sql: AttendanceSql, tabId: string): boolean {
 }
 
 /** What a tab's last stretch of company was: who, how many, and for how long. */
-export type VisitStretch = { people: string; count: number; minutes: number };
+type VisitStretch = { people: string; count: number; minutes: number };
 
 type StretchRow = {
   id: number;

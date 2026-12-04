@@ -6,7 +6,7 @@
 // (already invited, the team full) never stops the rest; whatever was refused stays as a chip, with why.
 
 import { forwardRef, useId, useImperativeHandle, useRef, useState } from 'react';
-import { Button, Select } from '@liveworkspace/ui';
+import { Button, Select, isComposingKey } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { teamErrorMessage, type TeamRole } from '../../data/teams';
 import { CloseIcon } from '../../ui/icons';
@@ -146,6 +146,7 @@ export const InviteComposer = forwardRef<
               add(`${text} ${pasted}`);
             }}
             onKeyDown={(e) => {
+              if (isComposingKey(e)) return;
               if (e.key === 'Enter' && text.trim() && chips.length > 0) {
                 e.preventDefault();
                 add(text);

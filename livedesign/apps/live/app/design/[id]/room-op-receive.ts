@@ -1,3 +1,4 @@
+import { parseViewport } from '@liveworkspace/api-schema/viewport';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
 import { setRemoteBesideTab } from '@liveworkspace/workbench/lib/split-presence';
 import type { RoomHandlers } from '@/lib/api-client';
@@ -57,6 +58,7 @@ export function receiveRoomOp(
     op.kind === 'el-delta' ||
     op.kind === 'tab-meta' ||
     op.kind === 'photo' ||
+    op.kind === 'model' ||
     op.kind === 'design-meta'
   ) {
     // A design change from a peer: a whole tab, one element (docs/specs/012-collaboration/realtime-conflict-resolution.md),
@@ -129,11 +131,16 @@ export function receiveRoomOp(
     // Applied straight through rather than batched with the presence
     // flush, a follower's view should track the presenter's hand, and a
     // 10 Hz stream needs no coalescing.
-    setRemoteViewports((prev) => {
-      const next = new Map(prev);
-      next.set(from, { tabId: op.tabId, pan: op.pan, zoom: op.zoom, size: op.size });
-      return next;
-    });
+    // Checked here too (a room from before the gate checked it relays any): a malformed camera is dropped
+    // rather than sending a follower's canvas to a blank view.
+    const seen = parseViewport(op);
+    if (seen) {
+      setRemoteViewports((prev) => {
+        const next = new Map(prev);
+        next.set(from, { tabId: seen.tabId, pan: seen.pan, zoom: seen.zoom, size: seen.size });
+        return next;
+      });
+    }
   } else if (op.kind === 'tab-focus') {
     setRemoteTabFocus((prev) => {
       const next = new Map(prev);

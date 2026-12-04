@@ -103,7 +103,7 @@ function PeopleGroup({
 }
 
 /** The section itself, for its tests: the page's state, the people the editor knows and the presses. */
-export function PageRailReadingView({
+function PageRailReadingView({
   reading,
   people,
   now,

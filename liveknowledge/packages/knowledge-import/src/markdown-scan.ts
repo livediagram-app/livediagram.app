@@ -9,7 +9,7 @@ export type MarkdownToken =
   | { kind: 'title-link'; target: string; label: string | null };
 
 /** What to write in the token's place, or null to keep it as written. */
-export type MarkdownVisitor = (token: MarkdownToken) => string | null;
+type MarkdownVisitor = (token: MarkdownToken) => string | null;
 
 const FENCE = /^ {0,3}(`{3,}|~{3,})/;
 

@@ -10,14 +10,13 @@ import { BoxedElementView } from '@/components/canvas/BoxedElementView';
 
 afterEach(cleanup);
 
-function draw(element: BoxedElement, fontFamily?: string) {
+function draw(element: BoxedElement, fontFamily?: string, isEditing = false) {
   return render(
     <BoxedElementView
       element={element}
       fontFamily={fontFamily}
       isSelected={false}
-      isEditing={false}
-      isPaintMode={false}
+      isEditing={isEditing}
       showHandles={false}
       showAnchors={false}
       onBeginDrag={vi.fn()}
@@ -123,10 +122,17 @@ describe("an element's words", () => {
 
 // docs/specs/008-canvas/3d-view.md "What it shows": a room's name stands on its back wall in the 3D view, so its flat
 // name is marked for space-3d.css to hide there; no other element's label is.
+// docs/specs/009-elements/office.md "The name": a room's name reads on its Room Signs, never on its floor.
 describe("a room's flat name", () => {
-  it('is marked as the floor label a 3D view hides', () => {
+  it('is not drawn on the floor, even for a named room', () => {
     const { container } = draw({ ...shape('room'), label: 'Lounge' });
-    expect(container.querySelector('[data-room-floor-label]')?.textContent).toContain('Lounge');
+    expect(container.querySelector('[data-room-floor-label]')).toBeNull();
+    expect(container.textContent ?? '').not.toContain('Lounge');
+  });
+
+  it('shows only while it is being renamed in place, marked as the floor label a 3D view hides', () => {
+    const { container } = draw({ ...shape('room'), label: 'Lounge' }, undefined, true);
+    expect(container.querySelector('[data-room-floor-label]')).not.toBeNull();
   });
 
   it('leaves other labels unmarked', () => {

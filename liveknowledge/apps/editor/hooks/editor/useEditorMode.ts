@@ -3,7 +3,7 @@
 // handed back beside the mode, so the chrome reads both from one place.
 import { DEFAULT_EDITOR_MODE, type EditorMode } from '@liveknowledge/document';
 
-export type EditorModeState = {
+type EditorModeState = {
   mode: EditorMode;
   canEdit: boolean;
 };

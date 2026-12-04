@@ -1,23 +1,26 @@
 'use client';
 
 // Whether this Space is a call about an item (docs/specs/012-collaboration/calls-from-items.md "In the call"): read once
-// when the Space opens in the cloud, then again after a summary is sent. A Space that is no call answers null and
-// costs that one read. The first answer that is a call says, once a session, what the call is about and that it isn't
-// recorded (livehuddle records nothing).
+// when the Space opens in the cloud, again after a summary is sent or End Call, and again whenever the room says the
+// Space's call changed (a `source-changed` frame with `calls` naming this Space: a call marked, ended or taken over,
+// Work Tracker 1544). A Space that is no call answers null and costs that one read. Each call, once a session, says
+// what it is about and that it isn't recorded (livehuddle records nothing).
 import { useCallback, useEffect, useState } from 'react';
 import type { ShareAccess, SpaceCall } from '@liveworkspace/index-client';
+import { onSourceChanged } from '@liveworkspace/workbench/components/sheet-links/sheet-link-signal';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
 import { useToast } from '@/hooks/ui/useToast';
 
 type Reader = Pick<typeof indexClient, 'spaceCall'>;
 
-const noticeKey = (spaceId: string) => `lh-call-notice:${spaceId}`;
+const noticeKey = (callId: string) => `lh-call-notice:${callId}`;
 
-/** Whether this session already said the call's notice, remembering it now if not. */
-export function firstNotice(spaceId: string): boolean {
+/** Whether this session already said this call's notice, remembering it now if not. Per call, so a later call in the
+ *  same Space says its own item. */
+export function firstNotice(callId: string): boolean {
   try {
-    if (sessionStorage.getItem(noticeKey(spaceId))) return false;
-    sessionStorage.setItem(noticeKey(spaceId), '1');
+    if (sessionStorage.getItem(noticeKey(callId))) return false;
+    sessionStorage.setItem(noticeKey(callId), '1');
   } catch {
     // No session storage (a private window's limits): say it each open.
   }
@@ -47,7 +50,7 @@ export function useSpaceCall(
       .then(({ call }) => {
         if (abort.signal.aborted) return;
         setRead({ spaceId, call });
-        if (call && round === 0 && firstNotice(spaceId)) toast.info(callNotice(call));
+        if (call && firstNotice(call.id)) toast.info(callNotice(call));
       })
       .catch(() => {
         // Offline or refused: no call card; the Space works as ever.
@@ -56,5 +59,13 @@ export function useSpaceCall(
   }, [spaceId, code, reader, round, toast]);
 
   const reread = useCallback(() => setRound((n) => n + 1), []);
+
+  // The room's word that this Space's call changed.
+  useEffect(() => {
+    if (!spaceId) return;
+    return onSourceChanged((signal) => {
+      if (signal.calls && signal.itemId === spaceId) reread();
+    });
+  }, [spaceId, reread]);
   return { call: spaceId && read?.spaceId === spaceId ? read.call : null, reread };
 }

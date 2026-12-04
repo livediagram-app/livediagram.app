@@ -10,11 +10,11 @@ import { marksOf, putMarks } from '../../knowledge/email-marks';
 import type { DocumentEnv } from '../../types';
 import { hearsKnowledge } from './knowledge-events';
 
-export const RULE_REVIEW_MARK = 'rule-review';
+const RULE_REVIEW_MARK = 'rule-review';
 // The mark that says the first check was made.
 const BASELINE_KEY = '';
 
-export type ReviewPage = {
+type ReviewPage = {
   tab: string;
   state: string;
   verifiedAt?: number | undefined;

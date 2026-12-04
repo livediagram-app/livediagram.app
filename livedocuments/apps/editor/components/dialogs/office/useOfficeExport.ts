@@ -8,7 +8,7 @@ import { exportOfficeFile, type OfficeExportFailure } from '@/lib/office-export'
 import type { OfficeFormat } from '@/lib/office-export/summary';
 import { track } from '@/lib/telemetry';
 
-export type OfficePhase =
+type OfficePhase =
   | { kind: 'idle' }
   | { kind: 'making'; progress: number }
   | { kind: 'error'; failure: OfficeExportFailure };

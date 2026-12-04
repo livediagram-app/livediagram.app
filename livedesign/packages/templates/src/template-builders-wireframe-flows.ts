@@ -21,11 +21,7 @@ import {
   type WireframeFlowKind,
 } from './wireframe-flow-data';
 
-export {
-  WIREFRAME_FLOWS,
-  isWireframeFlowKind,
-  type WireframeFlowKind,
-} from './wireframe-flow-data';
+export { WIREFRAME_FLOWS, isWireframeFlowKind } from './wireframe-flow-data';
 
 // The devices whose screens slide in, as a phone's do; a browser's and a laptop's change at once.
 export const FLOW_SLIDE_DEVICES: ReadonlySet<WireframeDeviceId> = new Set([
@@ -38,7 +34,7 @@ export const FLOW_SLIDE_DEVICES: ReadonlySet<WireframeDeviceId> = new Set([
 const BRAND_PLACEHOLDER = 'Your App';
 
 /** A flow's page id for its screen at `index` (as wireframeFlowPages names it). */
-export const flowPageId = (index: number) => `page-${index + 1}`;
+const flowPageId = (index: number) => `page-${index + 1}`;
 
 /** A flow's pages: one wireframe page per screen, in its device, named for the screen. */
 export function wireframeFlowPages(kind: WireframeFlowKind): Page[] {

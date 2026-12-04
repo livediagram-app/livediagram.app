@@ -9,7 +9,6 @@ import {
   type TextAlignX,
   type TextAlignY,
 } from '@liveplanner/project';
-import { Glyph } from '@liveplanner/ui';
 
 import { iconBandClass } from '@liveworkspace/workbench/components/primitives/icon-band';
 
@@ -107,16 +106,6 @@ export function IconPrims({
     </g>
   ) : (
     <>{prims}</>
-  );
-}
-
-// A catalogue glyph as an 18px palette thumbnail (Icons tab, category tiles, favourites) at the
-// chrome weight (docs/specs/004-interface-design/iconography.md).
-export function CatalogIconThumb({ iconId }: { iconId: string }) {
-  return (
-    <Glyph size={18} units={24}>
-      <IconPrims iconId={iconId} />
-    </Glyph>
   );
 }
 

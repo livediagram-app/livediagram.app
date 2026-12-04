@@ -350,7 +350,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
       {
         title: 'AI Editing',
         description:
-          'One setting says how far agents may change pages: Suggest Edits Only, Edit Unverified Pages or Edit Any Page. An agent’s connection still needs the write scope.',
+          'One setting says how far agents may change pages: Suggest Edits Only, Edit Unverified Pages or Edit Any Page. It applies to every connected agent, within its person’s role.',
         art: <AgentsCardArt.AiEditingArt />,
         href: '/help/knowledgebase/suggested-edits/',
       },

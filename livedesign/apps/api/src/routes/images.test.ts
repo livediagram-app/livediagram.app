@@ -508,6 +508,35 @@ describe('handleImages', () => {
     const unused = (query: string, opts: Opts = signedIn) =>
       call('GET', `/api/images/unused?${query}`, opts);
 
+    // A picture only a kept snapshot names is used: the design's own report counts it, which the service leaves out,
+    // and the editor reads only the live tabs, so a revert would bring it back broken (media.md "Unused after a
+    // delete").
+    it('keeps a picture only a kept snapshot of the design names', async () => {
+      mediaImages(media, 'user_ada', ['free', 'kept']);
+      db.sql
+        .prepare(
+          `INSERT INTO snapshots (id, item_id, kind, bytes, chunks, created_at)
+           VALUES ('s1', 'd1', 'manual', 1, 1, 1)`,
+        )
+        .run();
+      db.sql
+        .prepare(`INSERT INTO snapshot_chunks (snapshot_id, seq, data) VALUES ('s1', 0, ?)`)
+        .run(JSON.stringify({ tabs: [{ elements: [{ type: 'image', imageId: 'kept' }] }] }));
+      const res = await unused('d=d1&ids=free,kept');
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ unused: ['free'] });
+    });
+
+    it('makes no offer when the design cannot say what it keeps', async () => {
+      mediaImages(media, 'user_ada', ['free']);
+      const room = { retainedImages: () => Promise.reject(new Error('room down')) };
+      const env = {
+        ...db.env,
+        DESIGN_ROOM: { idFromName: (id: string) => id, get: () => room },
+      } as unknown as Env;
+      expect((await unused('d=d1&ids=free', { ...signedIn, env })).status).toBe(503);
+    });
+
     it("answers the caller's own pictures nothing but the asking design uses, in any app", async () => {
       mediaImages(media, 'user_ada', ['own', 'free', 'elsewhere', 'held']);
       mediaImages(media, 'user_bob', ['theirs']);

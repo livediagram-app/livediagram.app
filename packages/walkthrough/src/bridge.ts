@@ -103,7 +103,7 @@ function quoteAttr(id: string): string {
   return id.replace(/[\u0000-\u001f\u007f]/g, '').replace(/["\\]/g, '\\$&');
 }
 
-export type HiddenLook = 'presenter' | 'viewer';
+type HiddenLook = 'presenter' | 'viewer';
 
 /**
  * The rule that hides elements: for the presenter, faded and dashed so they can still work around them; for a viewer,

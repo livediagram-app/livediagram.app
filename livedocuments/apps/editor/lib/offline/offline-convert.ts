@@ -12,7 +12,6 @@ import { API_BASE, ApiError, apiDelete } from '@/lib/api/core';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
 import { embedTabImages, isDataImageId, tabImageIds } from './offline-images';
 import {
-  offlineCreateDocument,
   offlineDeleteDocument,
   offlinePutRecord,
   type OfflineDocumentRecord,
@@ -174,4 +173,3 @@ export function syncFailureMessage(e: unknown, name?: string | null): string {
 
 // Re-exported for callers that only need to create an offline document from
 // scratch (kept here so conversion + creation share one import site).
-export { offlineCreateDocument };

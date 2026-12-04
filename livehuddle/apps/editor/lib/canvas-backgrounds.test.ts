@@ -8,6 +8,7 @@ import {
 import {
   backgroundPatternTile,
   safeCssColor,
+  spaceFloorLook,
   tabBackgroundStyle,
   worldPatternOrigin,
 } from './canvas-backgrounds';
@@ -118,6 +119,28 @@ describe('backgroundPatternTile', () => {
   it('exports a retired pattern as its floor', () => {
     expect(backgroundPatternTile('grid', '#000')).toEqual(
       backgroundPatternTile('carpet-tiles', '#000'),
+    );
+  });
+});
+
+// The 3D view's ground (docs/specs/008-canvas/3d-view.md "The tab's floor is drawn, not painted") draws what the page
+// floor laid: the same colour under the same tile.
+describe('spaceFloorLook', () => {
+  it('is the colour and tile the page floor laid, for every floor at any strength and size', () => {
+    for (const floor of FLOOR_PATTERNS) {
+      const look = spaceFloorLook(floor, '#ffffff', '#000000', 0.5, 2);
+      const style = tabBackgroundStyle(floor, NO_OFFSET, '#ffffff', '#000000', 0.5, 2);
+      expect(look.colour, floor).toBe(style.backgroundColor);
+      expect(look.tile, floor).toEqual(backgroundPatternTile(floor, '#000000', 0.5, 2, '#ffffff'));
+      expect(`${look.tile!.width}px ${look.tile!.height}px`, floor).toBe(style.backgroundSize);
+    }
+  });
+
+  it('is the faded colour alone for None, as the page floor was', () => {
+    const look = spaceFloorLook('blank', '#336699', '#000000', 0.5);
+    expect(look.tile).toBeNull();
+    expect(look.colour).toBe(
+      tabBackgroundStyle('blank', NO_OFFSET, '#336699', '#000000', 0.5).backgroundColor,
     );
   });
 });

@@ -285,7 +285,7 @@ ONE docked panel ([Panel corner docking](../007-editor/panel-docking.md)) for bo
 on a document: it replaced the separate Comments and Actions panels,
 which crowded the same corner:
 
-- `PanelId` `'collaborate'` in `lib/panel-layout.ts` (replacing the old
+- `PanelId` `'collaborate'` in `livediagram/apps/editor/lib/panel-layout.ts` (replacing the old
   `'comments'` + `'actions'` ids; stored layouts naming those are
   dropped by the normaliser and the merged panel takes its default
   corner), default corner `bottom-right` (only its reset target: it always
@@ -368,7 +368,7 @@ notifyActionAssigned?: boolean; // someone assigns me an action
 
 - Server-side it is one of the shared settings in `@liveworkspace/settings`, kept by liveworkspace
   accounts in the `all` scope, so turning it off in any app turns it off here. The notify dispatcher
-  reads it through `NotificationPrefs` (`apps/api/src/liveworkspace/notification-prefs.ts`).
+  asks accounts for the recipients who have not turned it off (`apps/api/src/liveworkspace/notify.ts`).
 - Client-side it is a switch in Settings › Notifications › Email ([Account settings & email notifications](../014-identity/profile-and-email-notifications.md)),
   **Someone Assigns Me an Action** (`emailSwitch('notifyActionAssigned', ...)` in `settings-catalogue.ts`), gated with
   the others on `emailEnabled`.

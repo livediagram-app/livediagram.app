@@ -3,7 +3,7 @@
 // first page sits"). Typed, not built: building the templates when a Worker starts would cost its first request.
 // first-page.test.ts builds each template and holds these numbers to its first page.
 
-export interface FirstPage {
+interface FirstPage {
   template: string;
   what: string;
   x: number;

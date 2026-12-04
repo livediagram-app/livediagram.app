@@ -7,13 +7,13 @@ Back and a closing card, driven by the tour engine every tour shares ("How a tou
 
 ## Domain language
 
-| Term                   | Means                                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------------------- |
-| **Pages tour**         | This tour, whichever track it runs                                                       |
-| **Track**              | One page kind's steps: the **Wireframe**, **Logo** or **Photo** track                    |
-| **Tour page**          | The page a track runs on: the person's own page of that kind, fixed when the tour starts |
-| **Page Show Me**       | The same track run on demand from a page's panel ([Show Me](show-me.md))                 |
-| **Start Making Pages** | An empty tab's template start, [Template start](start-diagramming.md)                    |
+| Term                | Means                                                                                    |
+| ------------------- | ---------------------------------------------------------------------------------------- |
+| **Pages tour**      | This tour, whichever track it runs                                                       |
+| **Track**           | One page kind's steps: the **Wireframe**, **Logo** or **Photo** track                    |
+| **Tour page**       | The page a track runs on: the person's own page of that kind, fixed when the tour starts |
+| **Page Show Me**    | The same track run on demand from a page's panel ([Show Me](show-me.md))                 |
+| **Start Designing** | An empty tab's template start, [Template start](start-diagramming.md)                    |
 
 ## Where it appears
 
@@ -25,7 +25,7 @@ and the closing card. This tour's part:
   least one of its pages has its kind chosen. The selected element's own tour ([Element tours](element-tours.md))
   takes the button while that element is selected. A tour never starts, prompts or offers itself: until 25 October
   2026 each kind offered itself once ("Getting started with ...?", No / Yes) after a short delay.
-- **Not over Start Making Pages**, nor over the first page's own kind choice ("What Is This Page For?"): the button
+- **Not over Start Designing**, nor over the first page's own kind choice ("What Is This Page For?"): the button
   waits until a template is picked or the panel closed ([Template start](start-diagramming.md) "The tour
   waits"), or the page's kind is chosen.
 - **A press starts the first step** of the tour page's track; there is no welcome card. A press while another tour

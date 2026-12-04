@@ -15,7 +15,9 @@ app serves is its [workbench embed](../011-workbench/workbench.md), opened at th
 - The **host** is the item holding the element; the **target** is the item it shows. Hosts: livediagram, livedocuments,
   livedesign and liveknowledge (their Embed element; liveknowledge's sits in a page's writing) and liveplanner (a
   Dashboard's Embed File card, in a slot), and livehuddle's **Screen** (Work Tracker 1427: a wall screen in a Space
-  that shows a file, [livehuddle's Screen](../../../../livehuddle/docs/specs/009-elements/screen-and-room-sign.md#a-file-on-the-screen)).
+  that shows a file, [livehuddle's Screen](../../../../livehuddle/docs/specs/009-elements/screen-and-room-sign.md#a-file-on-the-screen))
+  and **Plan Board** (a wall board in a Space that shows a liveplanner board, [livehuddle's Plan
+  Board](../../../../livehuddle/docs/specs/009-elements/team-pieces.md#plan-board): plans only, and it keeps no name).
   Targets: livediagram, liveplanner, livedocuments, livedesign and liveknowledge (`LIVE_EMBED_APPS`), the apps that
   serve a workbench frame; a knowledgebase shows its pages, with its page switcher. livehuddle is never a target: it
   serves no workbench frame, and a Space or a call is a place people meet rather than a file to read.
@@ -25,7 +27,10 @@ app serves is its [workbench embed](../011-workbench/workbench.md), opened at th
   Nothing in it is secret, and it opens nothing by itself.
 - The **tab** a host may keep beside it: `liveTab = {id, name}`, the target's tab (or page) the frame opens on, absent
   for the first. A tab that is gone opens the first. livehuddle's Screen sets it from the frame itself ("The frame"
-  below, "Which tab"); the other hosts set none.
+  below, "Which tab"); the Embed element (livediagram, livedocuments, livedesign, liveknowledge) and liveplanner's Dashboard card set it in
+  Embed File and from the tab chip ([Choosing a tab](#choosing-a-tab)).
+- **Fixed** is a flag beside the tab, `liveTabFixed: true`, kept only with a `liveTab`: the frame hides its own tab
+  switcher, so every reader stays on that tab. Absent, readers may move between tabs in the frame.
 - The **snapshot** is what the host keeps beside the link, so the element draws without the target: `liveName` (the
   target's name when it was last seen) and `livePoster` (its picture then, a small raster image).
 - An **embed ticket** is a [workbench ticket](../011-workbench/workbench.md#live-embed-tickets) minted for one reader,
@@ -57,7 +62,9 @@ with you" and **Open in <App>**, and never the target's content.
 ## Making one
 
 livehuddle's Screen chooses its file in its own dialog, **Show on the Screen**, around the same chooser (its spec,
-"Choosing what it shows"); the table below is the Embed File element's hosts.
+"Choosing what it shows"); the table below is the Embed File element's hosts. A host may keep the chooser to some of the target
+apps (`apps`, livehuddle's Plan Board: `liveplanner` alone): Recent, Find a File and a pasted link then offer only
+those, and a pasted link to another app says "That isn't a <kind>" (the host's word).
 
 An Editor of the host (whoever may set an embed's link there) makes a live embed with **Embed File**:
 
@@ -109,6 +116,39 @@ Picking a file writes the link and a fresh snapshot (the target's name and its p
 
 The embed never uses the tab's pass, and the two then live apart: removing the embed leaves the tab, and removing the
 tab (which deletes the pass) leaves the embed, shown to each reader with their own access.
+
+## Choosing a tab
+
+A file of several tabs (a knowledgebase: pages) can be shown at one of them, chosen when it is embedded and changed
+any time after. The Embed element's hosts (livediagram, livedocuments, livedesign, liveknowledge) and liveplanner's
+Dashboard card offer it; the
+tab's words follow the target ("tab", a knowledgebase's "page").
+
+**In Embed File.** Each row has a **Choose a tab** button at its end, a chevron, beside the press that embeds the whole
+file. It opens the row in place to the file's tabs, read once when opened from the target app's
+`GET /api/<items>/:id/tabs` ([one-explorer-contracts.md](one-explorer-contracts.md) "An item's tabs") with the
+person's own token, so only tabs they may see are listed and nothing is read before they ask:
+
+- **Whole file** first ("Opens where it was last left"), then each tab by name, in the file's order.
+- **Readers can switch tabs**, a switch under the list, on: off makes the choice Fixed.
+- One press on a tab embeds the file at that tab (connecting first, as a row's press does). A file of one tab says
+  "This file has one tab" with Whole file alone; a read that fails says "Its tabs could not be read" with Try Again,
+  and Whole file still works. One row is open at a time; its chevron, or Escape inside it, closes it (the dialog stays open, and focus goes back to the chevron).
+
+**On the element: the tab chip.** Once the frame says which tab it shows, the name row gains the tab's name after the
+file's ("Launch deck / Pricing"), and before then the kept tab's name. For whoever can open the target it is a
+button, a menu of the file's tabs (read when the menu opens, as above), the shown one ticked:
+
+- **An Editor** of the host who picks a tab keeps it as the embed's `liveTab` (one undoable change), and every reader's
+  frame opens on it. **Whole file** clears it. **Readers can switch tabs** sets or clears Fixed. On a knowledgebase page,
+  which changes only while it is being edited, that is while editing; reading it, an Editor's chip moves only their own
+  frame, as anyone else's does.
+- **Anyone else** who picks a tab moves only their own frame, for as long as the page is open; a Fixed embed gives them
+  the tab's name alone, never a menu.
+- **A tab that is gone**: the frame opens the first tab, and an Editor sees the chip in amber, "Tab removed", until they
+  choose again. A reader without access sees no tab name at all: the chip shows only once the file has opened for them.
+
+Changing the tab reloads the frame on the new tab with a fresh ticket (`tabId`), as a Screen's does.
 
 ## What a reader sees
 
@@ -184,7 +224,26 @@ selects and pans over it. The frame is sandboxed without top navigation, so it c
 `{tabId, tabName}` once, then `<app>:tab` on every change. A host keeps the latest (only from the frame's own window
 and origin, as every message) and may offer to keep it as the embed's `liveTab`. The tab's id and name reach the host
 page only from a frame minted with the reader's own access, so no tab name reaches anyone who could not open the file.
-A ticket asked with `tabId` opens the frame on that tab.
+A ticket asked with `tabId` opens the frame on that tab. A frame whose file did not load (not found, or an error) says
+nothing: the tab it holds then is a placeholder, not one of the file's, so the host shows no tab name and offers none
+to keep, and the frame shows its own Not Found or error page.
+
+**A fixed tab.** A host showing a Fixed embed adds `tabs=fixed` (`LIVE_EMBED_TABS_PARAM`) to the path, and the
+target's page draws no tab switcher, so its readers stay on the tab the ticket opened. Like `live=1` it is
+presentation only.
+
+**Laid out by its frame.** A host that shows the frame as a face of its own, laid out at a set width and scaled onto
+it (livehuddle's Plan Board and Screen, on a wall or a stand), adds `layout=frame` (`LIVE_EMBED_LAYOUT_PARAM`) to the
+path. The page then picks its layout by its frame's width alone: below 640 px it is a phone, and otherwise it is not,
+even on a touch screen. Without the flag, a short frame on a touch device counts as a phone held sideways, so an
+800 px Plan Board, under 500 px tall, showed liveplanner's phone list instead of its columns. A frame opened large
+(the host's overlay) does not add the flag, so on a phone it keeps the phone's layout. The flag lasts for the page's
+life, through the frame's own navigation, and like `live=1` it changes only the presentation.
+
+**Its theme.** On `hello` the host also sends `<app>:theme` with `colourScheme`, and the frame follows that, not the
+device. A host normally sends its own appearance, so the frame matches the page around it. A host whose face has its
+own fixed look can send that look instead: livehuddle's Plan Board is a whiteboard, white in any light, so its face
+always asks for `light`. Its open-large overlay sends the host's appearance, as every other host does.
 
 **Framed by our apps alone.** A live embed's frame (`/embed/workbench` with `live=1`) is served with
 `Content-Security-Policy: frame-ancestors` naming the apps' own origins in the frame's environment (production's,
@@ -211,7 +270,15 @@ workbench) shows its snapshot and Open only, so two files embedding each other n
 `livePoster` is a `data:image/webp` (or `image/jpeg`) URL of the target's preview, drawn at most
 `LIVE_POSTER_MAX_EDGE` (480) pixels on its longer side and at most `LIVE_POSTER_MAX_CHARS` (60,000) characters, else
 left out. It is drawn in the person's appearance when they chose the file, and choosing the file again draws it
-afresh. Only `data:image/webp`, `data:image/jpeg` and `data:image/png`
+afresh.
+
+**Kept fresh.** A snapshot drawn only when the file was chosen falls behind the file, and exports, embeds off screen or
+over the cap, and Community copies all show it. So when an Editor's frame says hello (the file live for someone who may
+choose it), the host draws the preview again, in that Editor's appearance, at most once per file per page load (two
+embeds of one file share the one read). A picture that differs from the stored one replaces it, outside undo history
+(as a custom colour is), and reaches collaborators as any change does; one that matches writes nothing. Nobody else's
+frame writes: a Participant's, a Viewer's, a link reader's, and a knowledgebase page's while it is read rather than
+edited. An undo past the redraw may bring the earlier picture back, and the next live open draws it again. Only `data:image/webp`, `data:image/jpeg` and `data:image/png`
 are kept; anything else (an SVG, any other URL) is refused by validation, so a poster can never carry a script.
 
 ## Security
@@ -226,7 +293,7 @@ are kept; anything else (an SVG, any other URL) is refused by validation, so a p
 - **No new standing access.** An embed session is a view-level workbench session that lives 30 minutes; it is never
   listed as a pairing, and ending the person's account ends it.
 - **Validation keeps the link and the snapshot narrow.** `liveItem` is exactly `{app, itemId}`, `app` one of
-  `LIVE_EMBED_APPS`; `liveTab` exactly `{id, name}`, the id an id's shape and the name at most 200 characters;
+  `LIVE_EMBED_APPS`; `liveTab` exactly `{id, name}`, the id an id's shape and the name at most 200 characters, `liveTabFixed` only `true`;
   `liveName` is at most 200 characters; `livePoster` is a raster data URL under the cap.
 
 ## Telemetry

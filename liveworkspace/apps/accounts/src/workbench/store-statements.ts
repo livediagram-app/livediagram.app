@@ -18,7 +18,7 @@ import {
 import type { Row } from './store-schema.ts';
 
 // What a ticket or a session is minted for: a pairing's reach, a tab, a role, and when it lapses.
-export type GrantInput = {
+type GrantInput = {
   reach: WorkbenchReach;
   tabId: string | null;
   role: WorkbenchLevel;
@@ -30,7 +30,7 @@ const firstOf = (sql: SqlExec, query: string, ...bindings: unknown[]) =>
   sql.exec(query, ...bindings).toArray()[0] ?? null;
 
 // What a pairing request is opened for: an app, a token, an origin and a scope, and the name it asks for.
-export type PairingRequestInput = {
+type PairingRequestInput = {
   app: string;
   tokenId: string;
   origin: string;

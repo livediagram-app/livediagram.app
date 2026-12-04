@@ -44,7 +44,7 @@ value is the team, not the individual.
   live embeds and live images for wikis and READMEs.
 - Export pages as PDF, PNG, SVG or an animated GIF, articles as Markdown, and
   any tab as JSON to import back.
-- For AI agents and scripts: an MCP server, a CLI (`@livedocuments/cli`) and a
+- For AI agents and scripts: an MCP server, a CLI (`livedocuments`, in the npm package `liveworkspace`) and a
   REST API that read, write and share documents.
 - Hybrid auth: guests get the full feature set keyed to a per-browser id;
   signed-in users (a liveworkspace account) add cross-device sync and account self-delete.

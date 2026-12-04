@@ -379,9 +379,9 @@ export const articles: Article[] = [
     slug: 'what-agents-can-do',
     title: 'What Agents Can Do',
     description:
-      'A new connection reads, searches and suggests. An Editor can allow one to write, as far as AI Editing allows.',
+      "An agent reads, searches and suggests. How far an Editor's agent writes is the Knowledgebase's AI Editing.",
     keywords:
-      'agents permissions scopes read suggest write allow writing stop writing reads suggests edits writes connected agents verified review due protected what an agent sees ai editing suggest edits only edit unverified pages edit any page remove verification',
+      'agents permissions scopes read suggest write reads suggests edits edits unverified pages edits any page connected agents change verified review due protected what an agent sees ai editing suggest edits only edit unverified pages edit any page remove verification',
     ...KNOWLEDGEBASE,
     group: 'Insights',
     ...APPS,
@@ -527,7 +527,7 @@ export const articles: Article[] = [
     description:
       'Read, search, write, import and export a Knowledgebase from a terminal with the liveknowledge command.',
     keywords:
-      'cli command line terminal npm liveknowledge pages search read new suggest write move context gap import export auth login script shell',
+      'cli command line terminal npm npx liveworkspace liveknowledge pages search read new suggest write move context gap import export auth login script shell',
     category: 'Developers',
     categorySlug: 'developers',
     ...APPS,
@@ -581,9 +581,9 @@ export const articles: Article[] = [
     slug: 'an-agent-cannot-write',
     title: 'An Agent Cannot Write',
     description:
-      "Why an agent's write was refused, and whether to allow writing or have it suggest the edit.",
+      "Why an agent's write was refused, and whether to change AI Editing or have it suggest the edit.",
     keywords:
-      'agent cannot write refused forbidden write_page page_verified page_review_due ai_editing_suggest_only ai editing allow writing read-only token scope suggest instead viewer participant',
+      'agent cannot write refused forbidden write_page page_verified page_review_due ai_editing_suggest_only ai editing read-only token scope_needed suggest instead viewer participant',
     category: 'Troubleshooting',
     categorySlug: 'troubleshooting',
     ...APPS,

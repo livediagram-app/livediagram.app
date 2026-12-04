@@ -25,7 +25,7 @@ export const STANDING_KEY = 'planStanding';
 // A held run whose time came while the plan was put away, more than a day before it came back.
 export const WAIT_PUT_AWAY = 'The plan was archived or in the Trash when this run was due';
 
-export type StoredStanding = KeptStanding;
+type StoredStanding = KeptStanding;
 
 export class PlanStanding {
   private stored: StoredStanding | null = null;
@@ -68,7 +68,7 @@ export class PlanStanding {
 }
 
 // Keep `next` when it is newer: stored first, then the room's schedules follow a change of put away.
-export async function applyStanding(room: PlanRoom, next: StoredStanding): Promise<void> {
+async function applyStanding(room: PlanRoom, next: StoredStanding): Promise<void> {
   if (!room.standing.newer(next)) return;
   const was = room.standing.putAway;
   await room.state.storage.put(STANDING_KEY, next);
@@ -130,7 +130,7 @@ export async function takeGrantStanding(
 // copy comes), a held run more than a day past its time is Skipped, and both schedules restore. A time rule's
 // `next_at` stays the moment it waited for, so the wake that follows takes the latest moment missed, a day late at
 // most (automation-time.ts latestMissed), and no other.
-export function resumePlan(room: PlanRoom, now: number): void {
+function resumePlan(room: PlanRoom, now: number): void {
   if (room.schemaReady) {
     const sql = room.state.storage.sql;
     sql.exec('UPDATE item_repeats SET dirty = 1');

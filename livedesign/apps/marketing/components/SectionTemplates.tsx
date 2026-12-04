@@ -1,5 +1,8 @@
 import { SectionTemplates as Band } from '@liveworkspace/marketing-site/components/SectionTemplates';
+import { ctaHref } from '@livedesign/api-schema';
+import { templateCreateHref } from '@livedesign/templates';
 import { TemplateCard } from '@/components/TemplateCard';
+import type { GalleryTemplate } from '@/lib/template-gallery';
 import { sectionTemplates } from '@/lib/section-templates';
 
 // A category page's "Start from a template" band (docs/specs/019-marketing/marketing-site.md "Feature
@@ -8,6 +11,9 @@ import { sectionTemplates } from '@/lib/section-templates';
 // in the editor, so a visitor who has just read about the feature can start on one. It sits on the
 // landing gallery's inset band so it reads apart from the white feature grid above it.
 // The band is @liveworkspace/marketing-site's components/SectionTemplates.tsx.
+// A card here creates its template straight away, counted under Feature.Templates.
+const createHref = (t: GalleryTemplate) => ctaHref(templateCreateHref(t.kind), 'Feature.Templates');
+
 export function SectionTemplates({ sectionId, label }: { sectionId: string; label: string }) {
   return (
     <Band
@@ -15,6 +21,7 @@ export function SectionTemplates({ sectionId, label }: { sectionId: string; labe
       lead="Pick one and it opens with its pages already laid out, ready to make your own."
       templates={sectionTemplates(sectionId)}
       Card={TemplateCard}
+      href={createHref}
     />
   );
 }

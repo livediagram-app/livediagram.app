@@ -23,11 +23,6 @@ export const canonicalElementType = (type: string | null): string =>
 
 export type PaletteTab = keyof typeof PALETTE_TELEMETRY_TYPES;
 
-/** Every kind the palette catalogue lists, across its tabs. */
-export const PALETTE_KINDS: ReadonlySet<string> = new Set(
-  Object.values(PALETTE_TELEMETRY_TYPES).flat(),
-);
-
 // The Theme·Changed types that are not a theme pick, for its Themes chart and ranking
 // (../_shared/look-feel-types.ts says why `Unknown` differs between the apps).
 export const isNonThemePick = nonThemePick(false);

@@ -15,7 +15,7 @@ import { CheckIcon, CopyIcon, LinkIcon, LockIcon, TrashIcon } from '../../ui/ico
 import { CopyMenu } from './CopyMenu';
 import { CodeGlyph, ImageGlyph, MarkdownGlyph, SmallClockGlyph } from './glyphs';
 import { embedSnippet, liveImageHtml, liveImageMarkdown, type ShareHandOver } from './handover';
-import { PassTicket, usePassExit } from './PassTicket';
+import { COMMUNITY_PASS, PassTicket, usePassExit } from './PassTicket';
 import { LIFETIMES, LEVEL_PASS, PASS_BIN, ScopeOptions, type ShareTab } from './parts';
 import type { ShareNotify, ShareTelemetry } from './types';
 
@@ -42,6 +42,7 @@ export function ActivePass({
   onRevoke,
   onRescope,
   legacy = false,
+  community = false,
   app,
 }: {
   link: ShareLink;
@@ -66,6 +67,9 @@ export function ActivePass({
   onRescope: ((tabId: string | null) => void) | null;
   // A level the item's app no longer offers a new pass: it keeps working, and its band says Legacy.
   legacy?: boolean;
+  // A Community post's public link: the post's own address, so it has no Revoke here (that would break the live post;
+  // unpublishing in the Community ends it) and the caller gives it no rescope.
+  community?: boolean;
   // The item's app, for what a pass opens: tabs, or a knowledgebase's pages (scopeWords).
   app?: App;
 }) {
@@ -81,11 +85,14 @@ export function ActivePass({
   const alt = handOver.liveImageAlt ?? `${word} tab`;
   // Each pass's buttons name their pass, so with two passes open a screen reader hears which one it copies or
   // revokes (Work Tracker 1060), as the field already does.
-  const passName = `${LEVEL_PASS[link.level].title} pass link`;
+  const passName = community
+    ? `${COMMUNITY_PASS} link`
+    : `${LEVEL_PASS[link.level].title} pass link`;
   return (
     <PassTicket
       level={link.level}
       legacy={legacy}
+      community={community}
       code={link.code}
       fresh={fresh}
       highlight={highlight}
@@ -116,6 +123,15 @@ export function ActivePass({
       </div>
 
       {link.connection ? <ConnectedFrom connection={link.connection} /> : null}
+      {community ? (
+        <p
+          data-share-community-pass=""
+          className="text-[11px] leading-snug text-slate-600 dark:text-slate-300"
+        >
+          Anyone can open this {word} look-only from its Community post. Unpublish the post to end
+          the link.
+        </p>
+      ) : null}
 
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-600 dark:text-slate-300">
@@ -247,23 +263,25 @@ export function ActivePass({
               ]}
             />
           ) : null}
-          <HoverCard
-            title="Revoke link"
-            description="The link stops working at once for everyone holding it."
-          >
-            <Button
-              variant="none"
-              onClick={(e) => setRevokeAnchor(e.currentTarget)}
-              // Busy while the row works: Revoke's popover hands the keyboard back here (busy-buttons.md).
-              disabled={exit.leaving}
-              busy={busy}
-              aria-label={`Revoke ${passName}`}
-              aria-expanded={revokeAnchor !== null}
-              className={PASS_BIN}
+          {community ? null : (
+            <HoverCard
+              title="Revoke link"
+              description="The link stops working at once for everyone holding it."
             >
-              <TrashIcon />
-            </Button>
-          </HoverCard>
+              <Button
+                variant="none"
+                onClick={(e) => setRevokeAnchor(e.currentTarget)}
+                // Busy while the row works: Revoke's popover hands the keyboard back here (busy-buttons.md).
+                disabled={exit.leaving}
+                busy={busy}
+                aria-label={`Revoke ${passName}`}
+                aria-expanded={revokeAnchor !== null}
+                className={PASS_BIN}
+              >
+                <TrashIcon />
+              </Button>
+            </HoverCard>
+          )}
           {/* Revoking cuts off everyone holding the pass and can't be undone (a new pass is a new address), so it
               asks right beside the bin. */}
           {revokeAnchor ? (

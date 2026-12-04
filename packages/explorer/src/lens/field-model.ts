@@ -62,33 +62,6 @@ export function composeField(tokens: string, draft: string, draftCaret: number):
   return { input: `${tokens} ${draft}`, caret: tokens.length + 1 + draftCaret };
 }
 
-/** Rewrites a string so its complete tokens lead as pills, keeping the caret where it was. */
-export function settleField(input: string, caret: number, context: LensContext): FieldWrite {
-  const parts = splitField(input, context, caret);
-  return composeField(parts.tokens, parts.draft, parts.draftCaret);
-}
-
-/** The draft was edited: a token it completed joins the pills. */
-export function writeDraft(
-  tokens: string,
-  draft: string,
-  draftCaret: number,
-  context: LensContext,
-): FieldWrite {
-  const written = composeField(tokens, draft, draftCaret);
-  return settleField(written.input, written.caret, context);
-}
-
-/** Takes one pill away: every token of its dimension. The draft stays as it is. */
-export function removePill(
-  tokens: string,
-  draft: string,
-  dimension: LensDimension,
-  context: LensContext,
-): string {
-  return composeField(setDimensionValues(tokens, dimension, [], context), draft, 0).input;
-}
-
 /**
  * A chip's choice (explorer-filters.md "The chip row"): a value toggles in or out of its dimension's pill;
  * `null`, the chip's "Any", clears the dimension. The draft stays as it is.

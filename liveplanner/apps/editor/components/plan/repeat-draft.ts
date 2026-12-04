@@ -9,7 +9,7 @@ import {
   type RepeatRule,
 } from '@liveplanner/items';
 
-export interface RepeatDraft {
+interface RepeatDraft {
   every: RepeatEvery;
   days: number[];
   date: number;
@@ -20,7 +20,7 @@ export interface RepeatDraft {
 }
 
 // How far ahead On a date starts, before the person picks their day.
-export const REPEAT_UNTIL_SEED_DAYS = 30;
+const REPEAT_UNTIL_SEED_DAYS = 30;
 
 // The dialog's opening choices: the card's rule, else every week on today's weekday (and the month on today's date).
 export function repeatDraft(rule: RepeatRule | undefined, today: string): RepeatDraft {

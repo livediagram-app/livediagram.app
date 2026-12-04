@@ -17,7 +17,7 @@ import { useDropTarget, useFolderDrag, useItemDrag } from '../drag/drag';
 import { InlineRenameInput } from '../ui/InlineRenameInput';
 import { EllipsisTriggerButton, useRowMenu } from '../ui/RowMenu';
 import { ItemIcon } from '../ui/icons';
-import { relativeSince, useNow } from '../time';
+import { relativeSince, useClock } from '../time';
 import { folderCountLabel } from '../words';
 import { PANE_PREVIEW_BOX, PANE_THUMB_BOX, FolderPreview, PaneCard, PaneRow } from './pane-parts';
 
@@ -62,7 +62,7 @@ export const JumpBackInCard = memo(function JumpBackInCard({ item }: { item: Sho
   const menu = usePaneItemMenu(item);
   const editing = renamingId === item.id;
   const drag = useItemDrag(item, editing);
-  const now = useNow();
+  const now = useClock();
   const name = item.title || `Untitled ${kind.lowerOne}`;
   const commit = (next: string) => {
     setRenamingId(null);
@@ -88,7 +88,7 @@ export const JumpBackInCard = memo(function JumpBackInCard({ item }: { item: Sho
       meta={
         <span className="flex items-center gap-1.5">
           {filter === 'all' ? <AppMark app={item.app} size={12} /> : null}
-          <span className="truncate">{jumpBackInLine(item, now || Date.now())}</span>
+          <span className="truncate">{jumpBackInLine(item, now)}</span>
         </span>
       }
       onActivate={editing ? undefined : () => openItem(item)}
@@ -194,7 +194,7 @@ export const ItemRow = memo(function ItemRow({
   const { openItem, filter, kind, actions, renamingId, setRenamingId, renderItemMark } =
     useExplorer();
   const menu = usePaneItemMenu(item);
-  const now = useNow();
+  const now = useClock();
   const name = item.title || `Untitled ${kind.lowerOne}`;
   // The open item renames on its card on top, never twice.
   const editing = renamingId === item.id && !current;
@@ -225,10 +225,17 @@ export const ItemRow = memo(function ItemRow({
         )
       }
       label={name}
-      meta={`Updated ${relativeSince(item.updatedAt, now || Date.now())}`}
+      meta={`Updated ${relativeSince(item.updatedAt, now)}`}
       current={current}
       onActivate={editing ? undefined : () => openItem(item)}
-      rowProps={{ onContextMenu: menu.onContextMenu, ...drag }}
+      // `data-item-row`: Open Containing Folder finds and marks it (../explorer/containing-folder.tsx).
+      rowProps={
+        {
+          'data-item-row': item.id,
+          onContextMenu: menu.onContextMenu,
+          ...drag,
+        } as React.HTMLAttributes<HTMLLIElement>
+      }
       trailing={editing ? null : menu.trailing}
     />
   );

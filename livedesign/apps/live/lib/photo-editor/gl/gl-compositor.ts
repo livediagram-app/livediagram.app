@@ -25,17 +25,17 @@ type Node = { layer: PhotoLayer; children: Node[] };
 export type ViewRect = { x: number; y: number; width: number; height: number };
 
 /** Pictures the CPU draws for the GPU: a fill, a text layer, a layer with effects. */
-export type ContentSource = (layer: PhotoLayer) => TiledRaster | null;
+type ContentSource = (layer: PhotoLayer) => TiledRaster | null;
 
 // The GPU memory the tile textures may take before the least recently drawn go.
-export const GPU_TILE_BYTES_DESKTOP = 768 * 1024 * 1024;
-export const GPU_TILE_BYTES_COARSE = 192 * 1024 * 1024;
+const GPU_TILE_BYTES_DESKTOP = 768 * 1024 * 1024;
+const GPU_TILE_BYTES_COARSE = 192 * 1024 * 1024;
 
 // What a texture painted over since its upload is marked as, so the next draw uploads it again.
 const STALE = new Uint8ClampedArray(0);
 
 // From this many device px a photo px, the photo's pixels are drawn with hard edges.
-export const HARD_EDGES_FROM = 4;
+const HARD_EDGES_FROM = 4;
 
 // The adjust pass's texture units: its picture on 0, then a unit each for its tables and its mask.
 const ADJUST_UNITS = { table: 1, cube: 2, mask: 3 } as const;

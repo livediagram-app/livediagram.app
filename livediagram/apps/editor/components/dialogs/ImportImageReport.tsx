@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Button } from '@livediagram/ui';
 import { describeImportImageReport, type ImportImageReport as Report } from '@/lib/import-images';
-import type { BoardSceneReport } from '@/lib/board-scene/report';
+import type { BoardSceneReport } from '@livediagram/board-scene/report';
 import { BoardSceneReportList } from './BoardSceneReportList';
 import { explorerHref } from '@liveworkspace/workbench/lib/explorer-href';
 

@@ -16,6 +16,8 @@
   "dependencies": {
     "@livediagram/agent-verbs": "workspace:*",
     "@livediagram/api-schema": "workspace:*",
+    "@livediagram/board-scene": "workspace:*",
+    "@livediagram/drawio-import": "workspace:*",
     "@livediagram/diagram-lint": "workspace:*",
     "@livediagram/document": "workspace:*",
     "@livediagram/templates": "workspace:*",
@@ -26,7 +28,6 @@
     "@liveworkspace/telemetry": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@resvg/resvg-wasm": "^2.6.2",
-    "hono": "^4.13.22",
     "zod": "^4.6.7"
   },
   "devDependencies": {

@@ -99,6 +99,14 @@ const COLUMN_VIEW: FurnitureDrawing = {
 // The car park's bays: three, 76 px apart, each between two painted lines.
 const BAY_LINES = [4, 80, 156, 232] as const;
 
+/**
+ * One car, life size, canvas px across and nose to tail: the same car drives on a Road and stands in a Car Park's bay
+ * (docs/specs/009-elements/venue-pieces.md "Car Park", road.md "Traffic"), so a parked car is never a toy beside a
+ * moving one. Real 3D builds both from it; the Car Park's side drawing is this long.
+ */
+export const CAR_WIDTH = 48;
+export const CAR_LENGTH = 92;
+
 // A parked car's groups: its shadow on the tarmac, and the car itself, which stands up in the 3D view.
 const parked = ([shadow, ...body]: FurniturePart[]): FurnitureGroup[] => [
   { flat: [shadow!] },
@@ -146,7 +154,7 @@ const CAR_PARK_VIEW: FurnitureDrawing = {
     {
       flat: [
         rect('panel', 0, 28, 240, 98, 3, T.tarmac),
-        path('mark', BAY_LINES.map((x) => `M${x} 34h4v86h-4z`).join(''), T.paint),
+        path('mark', BAY_LINES.map((x) => `M${x} 34h4v90h-4z`).join(''), T.paint),
         rect('panel', 0, 18, 240, 11, 2, T.kerb),
         rect('face', 0, 26, 240, 5, 1, T.kerb),
         rect('panel', 98, 40, 44, 6, 3, T.kerb),
@@ -212,28 +220,30 @@ const CAR_PARK_BACK: FurnitureDrawing = {
 // headlight and a tail light, and its two wheels.
 function carSide(cy: number, body: string, deep: string): FurniturePart[] {
   const y = (d: number) => cy + d;
+  // Drawn on an 82 px body from x 12, stretched to CAR_LENGTH from x 4 so it is the road's car side on.
+  const x = (d: number) => Math.round((4 + (d - 12) * (CAR_LENGTH / 82)) * 10) / 10;
   return [
-    ellipse('shadow', 54, y(24), 42, 4),
+    ellipse('shadow', x(54), y(24), 42 * (CAR_LENGTH / 82), 4),
     path(
       'panel',
-      `M30 ${y(-8)}L38 ${y(-24)}Q39 ${y(-26)} 42 ${y(-26)}H68Q71 ${y(-26)} 72 ${y(-24)}L82 ${y(-8)}Z`,
+      `M${x(30)} ${y(-8)}L${x(38)} ${y(-24)}Q${x(39)} ${y(-26)} ${x(42)} ${y(-26)}H${x(68)}Q${x(71)} ${y(-26)} ${x(72)} ${y(-24)}L${x(82)} ${y(-8)}Z`,
       body,
     ),
     path(
       'mark',
-      `M35 ${y(-9)}L41 ${y(-22)}H54V${y(-9)}ZM57 ${y(-9)}V${y(-22)}H69L76 ${y(-9)}Z`,
+      `M${x(35)} ${y(-9)}L${x(41)} ${y(-22)}H${x(54)}V${y(-9)}ZM${x(57)} ${y(-9)}V${y(-22)}H${x(69)}L${x(76)} ${y(-9)}Z`,
       T.glass,
     ),
-    path('glint', `M43 ${y(-12)}L47 ${y(-19)}`),
-    rect('panel', 12, y(-10), 82, 24, 8, body),
-    path('rail', `M55 ${y(-8)}V${y(12)}M16 ${y(6)}H90`),
-    ellipse('mark', 15.5, y(-2), 2.5, 4, T.lamp),
-    rect('mark', 89, y(-5), 4, 7, 1.5, T.live),
-    rect('mark', 60, y(-6), 6, 2.5, 1, deep),
-    ellipse('panel', 31, y(15), 8, 8, T.tyre),
-    ellipse('panel', 76, y(15), 8, 8, T.tyre),
-    ellipse('mark', 31, y(15), 4, 4, T.rim),
-    ellipse('mark', 76, y(15), 4, 4, T.rim),
+    path('glint', `M${x(43)} ${y(-12)}L${x(47)} ${y(-19)}`),
+    rect('panel', 4, y(-10), CAR_LENGTH, 24, 8, body),
+    path('rail', `M${x(55)} ${y(-8)}V${y(12)}M${x(16)} ${y(6)}H${x(90)}`),
+    ellipse('mark', x(15.5), y(-2), 2.5, 4, T.lamp),
+    rect('mark', x(89), y(-5), 4, 7, 1.5, T.live),
+    rect('mark', x(60), y(-6), 6, 2.5, 1, deep),
+    ellipse('panel', x(31), y(15), 8, 8, T.tyre),
+    ellipse('panel', x(76), y(15), 8, 8, T.tyre),
+    ellipse('mark', x(31), y(15), 4, 4, T.rim),
+    ellipse('mark', x(76), y(15), 4, 4, T.rim),
   ];
 }
 

@@ -53,8 +53,9 @@ Under a design's tab, on the api worker ([API app](../015-api/api.md)):
   `[{ id, type, size }]`, then the blobs' bytes back to back in that order. At most 64 blobs and 24 MB a batch; a
   blob at most 10 MB. The client splits larger sets into several batches, two at a time.
 - **Checks**, in order, refusing the whole batch on the first failure: the edit gate (a Viewer, a Participant and a
-  token are refused: 403); the frame is well formed (400 `bad_batch`); each `type` is `image/png`, `image/jpeg` or
-  `image/webp` and its bytes start with that type's magic number (415 `unsupported-type`); each blob's SHA-256
+  token are refused: 403); the frame is well formed (400 `bad_batch`); each `type` is `image/png`, `image/jpeg`,
+  `image/webp` or `model/x-livedesign-mesh` (a model page's imported model, [Model pages](../032-model/model-pages.md)
+  "Importing a file") and its bytes start with that type's magic number (415 `unsupported-type`); each blob's SHA-256
   matches its id (400 `blob_mismatch`); the tab's stored bytes plus the new ones stay within the tab's cap (403
   `photo_full`, with `limit` and `current`), checked again as the refs are written, so two batches sent at once
   never take the tab past its cap together. Another tab's id, to a link confined to one tab, is a 404. A blob already stored is not written again, but its bytes are always
@@ -125,10 +126,21 @@ ids }` (the stack's order) and `{ op: 'preview', blob }`; or `{ kind: 'photo', t
 
 - Daily, in each design's own upkeep (its Durable Object's alarm, `sweepDesignPhotoBlobs` in
   `apps/api/src/db/photo-blobs.ts`): for each tab holding blob refs older than **one day**, the blobs its saved body
-  names now are read from it (`photoBlobIdsOf`: every tile, source and preview of `Tab.photos`), and the tab's other
-  refs older than a day are removed; a ref whose tab is gone is removed. The blobs the design no longer holds at all
+  names now are read from it (`photoBlobIdsOf`: every tile, source and preview of `Tab.photos`; and `modelBlobIdsOf`:
+  every imported model a part of `Tab.models` names), and the tab's other
+  refs older than a day are removed, but for those a kept snapshot names (below); a ref whose tab is gone is removed
+  on the same terms. The blobs the design no longer holds at all
   are released: its markers go, and a blob no design marks any more is deleted from R2 (`releaseBlobs`). A purged
   design releases all of its blobs.
+- **Snapshots keep their blobs.** A kept [snapshot](../013-workspace/snapshots.md) is the design's file, which names
+  its photos' blobs but holds no refs, and a revert puts its tabs back under their own ids. So the sweep keeps every
+  ref, in any tab of the design (a tab deleted since included), to a blob a kept snapshot names, and a revert finds
+  its pixels. Before it drops a ref, a run reads each snapshot no run has read yet, once, and records the blob ids
+  it names that the design holds a ref to (`snapshot_photo_blobs`, `db/photo-blob-snapshots.ts`, the scan
+  `@liveworkspace/api-kit` `snapshot-image-refs.ts` runs for gallery pictures); the record goes with its snapshot,
+  and the blobs only it kept go on the next run past the grace. A run with no ref past the grace reads nothing.
+- **Deleting a tab leaves its refs** for the sweep: a blob is read only through a tab the design still has, so they
+  serve nothing meanwhile, and the sweep releases the ones no kept snapshot names.
 - Bounded: at most 200 tabs a run, resuming the next day; logs `[photo-blobs] sweep` with the counts, and
   `[photo-blobs] release failed` where R2 refuses (bytes kept, never a ref without bytes).
 - The day's grace keeps a blob a session's undo or a save in flight still needs. A session open for longer than a

@@ -13,6 +13,7 @@ import {
 } from './office-geometry';
 import { isLecternShape, lecternArea } from './lectern';
 import { hasSceneBox, isSceneShape, type AvatarSceneElement } from './scene';
+import { AVATAR_SIZE_SCALE } from './size-scale';
 
 // Walk speed in CANVAS px per second. Constant on purpose: an eased
 // glide reads as a camera move, a constant walk reads as a character.
@@ -60,9 +61,24 @@ export const AVATAR_HEARTBEAT_MS = 3000;
 // character, so the two meet rather than overlap.
 const AVATAR_SHOVE_REACH = 46;
 
-export const AVATAR_SPEED = 260;
+// The walking pace at Regular, canvas px a second (avatar-mode.md "Click / tap anywhere"): a person's, about 2 steps a
+// second for a Regular character, whose walk covers 0.95 of its own heights a second. It was 260 until 2026-11-28, a
+// run's pace, and the 3D legs skated to keep up.
+export const AVATAR_SPEED = 170;
+
+/**
+ * The walking pace for a size's scale (canvas px a second): `AVATAR_SPEED` at Regular, with the square root of the
+ * size, as people's walking speed goes with their leg length, so Small steps a little quicker and Tall takes longer
+ * strides at about the same cadence.
+ */
+export function avatarWalkSpeed(scale: number): number {
+  return AVATAR_SPEED * Math.sqrt(Math.max(0.1, scale) / AVATAR_SIZE_SCALE.regular);
+}
+
+/** The fastest walk any size has (Tall's): how far a peer's glide may reach. */
+export const AVATAR_FASTEST_WALK = avatarWalkSpeed(Math.max(...Object.values(AVATAR_SIZE_SCALE)));
 /** How much faster a character runs, Shift held (avatar-mode.md "Running"; DEFAULTS.md). */
-export const AVATAR_RUN_FACTOR = 1.9;
+export const AVATAR_RUN_FACTOR = 1.6;
 
 // Sprite footprint in canvas px at the REGULAR size. The position point is the
 // FEET, so the body is drawn above it and centred on it. The Size choice in the
@@ -399,10 +415,11 @@ export function elementUnderFeet(
     const shape = isSceneShape(el) ? el.shape : null;
     if (shape === 'frame') continue;
     // A fence is not a destination (docs/specs/009-elements/fence.md): walking along one must not ring it.
-    if (shape === 'fence') continue;
+    // Nor is livehuddle's Cubicle Divider (its cubicle-divider.md "How it walks"), which blocks as a fence does.
+    if (shape === 'fence' || shape === 'cubicle-divider') continue;
     // Nor is the office's floor and scenery (docs/specs/009-elements/office.md): a room or a rug is where you
     // stand, and a plant or a bookshelf is walked round.
-    // Nor is a piece on a wall (a notice board, a world clock): walked past, not to.
+    // Nor is a piece on a wall (a notice board, a clock): walked past, not to.
     // Scenery that holds a character (livehuddle's Podium, venue-pieces.md "Speaking from the Podium") is stood at.
     if (
       shape !== null &&
@@ -428,15 +445,16 @@ export function elementUnderFeet(
 }
 
 /**
- * Whether stepping onto a seat piece sits the character down (docs/specs/009-elements/chair.md "Only the
- * chair you are going to"): always when steered there (no click-walk target), and on a click-walk only when the walk's
- * destination is inside that piece, so a walk that crosses a chair on its way somewhere else goes straight through.
+ * Whether stepping onto a seat piece sits the character down (docs/specs/009-elements/chair.md "Only the seat you
+ * pressed", Work Tracker 1562): only on a click-walk whose destination (`target`, where the click landed) is inside
+ * that piece, so the one walk that passes through a packed row to its seat sits only there, and steering (the arrow
+ * keys, the walk stick, a push: no click to aim at) never sits anyone.
  */
 export function sitsOnEntry(
   seat: { x: number; y: number; width: number; height: number },
   target: AvatarPoint | null,
 ): boolean {
-  if (!target) return true;
+  if (!target) return false;
   return (
     target.x >= seat.x &&
     target.x <= seat.x + seat.width &&

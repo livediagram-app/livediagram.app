@@ -45,6 +45,9 @@ export interface Env {
   // The data export's service (liveworkspace/docs/specs/003-accounts/data-export.md "Contracts > The index"): its key
   // here, with which it lists a person's personal items or one team's.
   INDEX_KEY_EXPORT?: string;
+  // The media service (liveworkspace/docs/specs/006-media/media.md "Team galleries"): its key here, with which it asks
+  // which team each item placing a picture is (item-teams.ts).
+  INDEX_KEY_MEDIA?: string;
   // The migration's handoff (migration-handoff.ts), per person. Absent (tests, local), not limited.
   MIGRATION_LIMITER?: RateLimit;
   // Share-password guesses (share-guesses.ts): per visitor's network, and per item whatever the network. Absent

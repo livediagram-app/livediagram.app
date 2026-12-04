@@ -1,4 +1,5 @@
 import { nextOrderIndex } from '@liveworkspace/api-kit/tab-order';
+import type { AgentCommentStamp } from '@liveworkspace/index-app';
 import type {
   ChangesetResponse,
   ChangesetWritten,
@@ -49,7 +50,11 @@ type SubmitArgs = {
   dryRun: boolean;
   author: Author;
   tokenId: string | null;
+  // What an agent's new comments are stamped with (inbox-reading.md "AI comments"); null for a person.
+  agentComments?: AgentCommentStamp | null;
   tokenName?: string | null;
+  // The agent's name for the record (CS49); null for a person.
+  agentName?: string | null;
   frontDoor: FrontDoor;
   // False for a tab-scoped grant, which writes its own tab and never makes one
   // (docs/specs/013-workspace/tab-scoped-share-links.md): its tab gone, a `replace` reads as missing.
@@ -97,6 +102,8 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
       }
     }
     const warnings = [...base.warnings, ...compiled.warnings.map((w) => w.code)];
+    // What a replace drew other than as asked, said back (agent-changesets.md "A replace says what it drew").
+    const notes = compiled.notes?.length ? { notes: compiled.notes } : {};
     const lines = formatResultLines(compiled.results);
     if (args.dryRun) {
       changesetLog('info', '[changeset] dry-run', { ...where, targets: compiled.targets.length });
@@ -112,10 +119,11 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
         results: compiled.results,
         text: [...lines, footer].join('\n'),
         warnings,
+        ...notes,
         lint,
       });
     }
-    const next = withServerRules(compiled.tab, stored, args.author);
+    const next = withServerRules(compiled.tab, stored, args.author, args.agentComments);
     const lint = lintResult(next, where, priorOf(request.body, stored));
     const outcome = await writeChangeset(env, {
       documentId: document.id,
@@ -128,6 +136,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
       author: args.author,
       tokenId: args.tokenId,
       tokenName: args.tokenName ?? null,
+      agentName: args.agentName ?? null,
       summary: request.summary,
       baseRev: request.base?.rev ?? null,
       rebasedOver: base.rebasedOver,
@@ -150,6 +159,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
         results: compiled.results,
         text: [...lines, 'nothing changed'].join('\n'),
         warnings,
+        ...notes,
         lint: null,
       });
     }
@@ -178,6 +188,7 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
       results: compiled.results,
       text: outcome.text,
       warnings,
+      ...notes,
       lint,
     });
   }
@@ -228,6 +239,7 @@ function compile(
       name: body.name ?? 'Tab',
       ...(body.theme ? { themeId: body.theme } : {}),
       ...(body.finish ? { finish: body.finish } : {}),
+      ...(body.font ? { font: body.font } : {}),
       ...(body.sources !== undefined ? { sources: body.sources } : {}),
     });
   }
@@ -260,14 +272,19 @@ function rejected(
 
 // The rules every tab write meets (CS30): migrated elements, a created tab's name capped, Q&A
 // notes kept at their newest, new comments credited to the author whatever the body claimed.
-export function withServerRules(tab: Tab, stored: StoredTab | null, author: Author): Tab {
+function withServerRules(
+  tab: Tab,
+  stored: StoredTab | null,
+  author: Author,
+  agent: AgentCommentStamp | null = null,
+): Tab {
   // Every id a Viewer's copy had hidden, put back from the stored tab (share-roles.md "Ids a Viewer sees").
   const migrated = restoreHiddenPeople(migrateIncomingTab(tab) as Tab, stored?.tab ?? null);
   const previous = stored?.tab.elements ?? [];
   const elements = rewriteCommentAuthors(
     stored ? preferNewerQaAll(previous, migrated.elements) : migrated.elements,
     previous,
-    { id: author.id, name: author.name, color: author.color },
+    { id: author.id, name: author.name, color: author.color, agent },
   );
   const name = stored ? stored.tab.name : capStoredName(migrated.name, null, 'tab');
   return { ...migrated, name, elements };

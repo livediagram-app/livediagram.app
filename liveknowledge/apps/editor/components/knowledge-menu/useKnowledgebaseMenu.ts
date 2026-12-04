@@ -22,7 +22,7 @@ import { openChatApps } from '@/lib/chat-apps/chat-apps-open';
 export type KnowledgeMenuVerb =
   'rename' | 'describe' | 'import' | 'export' | 'publish' | 'ai' | 'aiEditing' | 'chat' | 'delete';
 
-export type KnowledgeMenuRow = { verb: KnowledgeMenuVerb; label: string; run: () => void };
+type KnowledgeMenuRow = { verb: KnowledgeMenuVerb; label: string; run: () => void };
 
 /** The rows, in order; Delete, when offered, is the last and stands under a separator. */
 export function useKnowledgebaseMenu(onRename: (() => void) | undefined): KnowledgeMenuRow[] {
@@ -65,7 +65,7 @@ export function useKnowledgebaseMenu(onRename: (() => void) | undefined): Knowle
     rows.push({ verb: 'publish', label: 'Publish to the Web', run: openPublishing });
   if (editor && manageAi) rows.push({ verb: 'ai', label: 'AI Settings', run: openAiSettings });
   // How far agents may change pages (ai-editing.md): an Editor's in person, not kept Offline.
-  if (editor && ask?.rights.grantAgents)
+  if (editor && ask?.rights.manageAgents)
     rows.push({
       verb: 'aiEditing',
       label: 'AI Editing',

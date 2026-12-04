@@ -7,7 +7,7 @@
 // file gone says so; a failure offers Try Again. The face is pointer-inert but for its few controls, so the canvas
 // drags, selects and pans over it, and the frame takes the pointer only while Use the file is on. Those controls sit
 // above the element, clear of the file's own content, counter-scaled to one size on screen at any zoom.
-import { useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { BrandMark } from '@liveworkspace/brand';
 import { useCanvasZoom } from '../canvas/CanvasZoomContext';
 import { Tooltip, lucideGlyph, onScreenTranslate, useKeepOnScreen } from '@liveworkspace/ui';
@@ -17,11 +17,14 @@ import {
   lucideLock,
   lucideRefreshCw,
 } from '@liveworkspace/icons/lucide';
-import type { LiveItem } from '@liveworkspace/element-model/live-item';
+import type { LiveItem, LiveTab } from '@liveworkspace/element-model/live-item';
 import { liveEmbedItemHref } from './live-embed-target';
+import { freshLivePoster } from './live-poster';
 import { useDeferredAuth } from '../providers/deferred-auth';
 import { RequestAccessButton } from '../request-access/RequestAccessButton';
-import { liveEmbedWords as words, liveNameOr } from './live-embed-words';
+import { liveEmbedWords as words, liveNameOr, tabWordOf } from './live-embed-words';
+import { LiveTabChip } from './LiveTabChip';
+import { useLiveItemTabs } from './live-embed-tabs';
 import { settledWithoutFrame, useLiveEmbedFrame } from './useLiveEmbedFrame';
 import { useLiveEmbedSlot } from './useLiveEmbedSlot';
 
@@ -38,6 +41,13 @@ export type LiveEmbedViewProps = {
   liveItem: LiveItem | undefined;
   liveName: string | undefined;
   livePoster: string | undefined;
+  // The tab kept on the embed and whether readers stay on it (live-embeds.md "Choosing a tab").
+  liveTab?: LiveTab | undefined;
+  liveTabFixed?: boolean | undefined;
+  // An Editor's write of the kept tab (null: the whole file); absent, the chip moves only the reader's own frame.
+  onKeepTab?: ((tab: LiveTab | null, fixed: boolean) => void) | undefined;
+  // An Editor's quiet write of a redrawn snapshot (live-embeds.md "Kept fresh"); absent, nothing is redrawn.
+  onRefreshPoster?: ((poster: string) => void) | undefined;
   // This app's name, as the frame shows its workbench's ("livedocuments").
   hostName: string;
   // An Editor of the host, who chooses the file (a double-click on the element).
@@ -47,6 +57,9 @@ export type LiveEmbedViewProps = {
   // Where Use the file and Open sit: above the element's top left (a canvas, the default), or inside its bottom right
   // (a Dashboard slot, which clips what is outside it and holds its own grip and cog at its top; Work Tracker 1375).
   controlsAt?: 'above' | 'inside';
+  // How an Editor chooses a file for an empty one: a double-click (a canvas), or the host's own button under it (a
+  // Dashboard slot's Choose a File), which the empty face then names no gesture beside.
+  chooseBy?: 'double-click' | 'button';
 };
 
 // Clicks on a control are the control's, never the canvas's select-and-drag.
@@ -63,10 +76,15 @@ export function LiveEmbedView({
   liveItem,
   liveName,
   livePoster,
+  liveTab,
+  liveTabFixed = false,
+  onKeepTab,
+  onRefreshPoster,
   hostName,
   canChoose,
   className = '',
   controlsAt = 'above',
+  chooseBy = 'double-click',
 }: LiveEmbedViewProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -77,7 +95,37 @@ export function LiveEmbedView({
   const nested = useSyncExternalStore(NEVER_CHANGES, isFramed, () => true);
   const host = useSyncExternalStore(NEVER_CHANGES, pageHost, () => null);
   const active = useLiveEmbedSlot(rootRef, !!liveItem && !settled && !nested);
-  const frame = useLiveEmbedFrame({ item: liveItem ?? null, active, hostName, frameRef });
+  // A reader's own move to another tab, for this page only; a new kept tab (or file) sets it aside.
+  const keptKey = `${liveItem?.itemId ?? ''}@${liveTab?.id ?? ''}`;
+  const [own, setOwn] = useState<{ kept: string; tab: LiveTab } | null>(null);
+  const ownTab = own?.kept === keptKey ? own.tab : null;
+  const fixed = !!liveTab && liveTabFixed;
+  const frame = useLiveEmbedFrame({
+    item: liveItem ?? null,
+    active,
+    hostName,
+    frameRef,
+    tabId: ownTab?.id ?? liveTab?.id ?? null,
+    tabsFixed: fixed,
+  });
+  // The tab the frame first opened on, for this kept tab: another one means the kept tab is gone.
+  const [opened, setOpened] = useState<{ key: string; tab: LiveTab } | null>(null);
+  if (frame.state === 'live' && frame.tab && !ownTab && opened?.key !== keptKey)
+    setOpened({ key: keptKey, tab: frame.tab });
+  // A frame that moves off the kept tab by itself while open (someone deleted it) is checked against the file's tabs,
+  // read once each time it leaves, and only for an Editor, the one who can keep another.
+  const away =
+    frame.state === 'live' &&
+    !!liveTab &&
+    !!frame.tab &&
+    frame.tab.id !== liveTab.id &&
+    !ownTab &&
+    canChoose &&
+    !!onKeepTab;
+  const tabsNow = useLiveItemTabs(liveItem ?? null, away);
+  const gone = away && tabsNow.state === 'ready' && !tabsNow.tabs.some((t) => t.id === liveTab?.id);
+  const removed =
+    gone || (!!liveTab && opened?.key === keptKey && opened.tab.id !== liveTab.id && !ownTab);
   // An answer that needs no frame gives the place back.
   const done = settledWithoutFrame(frame);
   if (done !== settled) setSettled(done);
@@ -87,6 +135,17 @@ export function LiveEmbedView({
   const href =
     liveItem && host !== null ? liveEmbedItemHref(liveItem.app, liveItem.itemId, host) : null;
   const noAccess = frame.state === 'no-access';
+  // The tab's name shows once this file's frame has opened for this reader (so they can open it); before that a
+  // reader without access would see it, and a reload after an Editor's change keeps it.
+  const [opener, setOpener] = useState<string | null>(null);
+  const itemKey = liveItem ? `${liveItem.app}:${liveItem.itemId}` : null;
+  if (live && itemKey !== opener) setOpener(itemKey);
+  const canSeeTab = live || (opener !== null && opener === itemKey);
+  useFreshPoster(
+    live && frame.ready && canChoose ? (liveItem ?? null) : null,
+    livePoster,
+    onRefreshPoster,
+  );
   // Signed in, a reader can ask for access from the card itself (request-access.md "On screen").
   const { isSignedIn } = useDeferredAuth();
 
@@ -107,7 +166,27 @@ export function LiveEmbedView({
             name={name}
             live={live && frame.ready}
             loading={frame.state === 'loading' || (live && !frame.ready)}
-          />
+          >
+            {/* The tab, for whoever can open the file: no tab name reaches anyone else. */}
+            {noAccess || frame.state === 'gone' || !canSeeTab ? null : (
+              <LiveTabChip
+                item={liveItem}
+                tabWord={tabWordOf(liveItem.app)}
+                shown={(frame.state === 'live' ? frame.tab : null) ?? ownTab ?? liveTab ?? null}
+                kept={liveTab ?? null}
+                fixed={fixed}
+                removed={removed && canChoose && !!onKeepTab}
+                // An Editor keeps a tab whatever the frame is doing (a reload after a change included), so an open
+                // menu stays theirs; only moving one's own frame waits for it.
+                onKeep={canChoose ? onKeepTab : undefined}
+                onMove={
+                  live && !fixed && !(canChoose && onKeepTab)
+                    ? (tab) => setOwn({ kept: keptKey, tab })
+                    : undefined
+                }
+              />
+            )}
+          </NameBar>
         ) : null}
         <div data-live-embed-body="" className="relative min-h-0 w-full flex-1">
           <Snapshot
@@ -139,7 +218,7 @@ export function LiveEmbedView({
             livePoster ? null : (
               <Centre>
                 <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-200">
-                  {words.emptyTitle(canChoose)}
+                  {words.emptyTitle(canChoose, chooseBy)}
                 </span>
                 <span className="text-[10px] leading-snug text-slate-500 dark:text-slate-400">
                   {words.emptyLine}
@@ -231,6 +310,36 @@ export function LiveEmbedView({
       ) : null}
     </div>
   );
+}
+
+const appearanceNow = (): 'light' | 'dark' =>
+  document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+
+// Kept fresh (live-embeds.md "The snapshot picture"): once an Editor's frame is live, the file's preview is read again
+// (once per file per page load, shared) and written back only when it differs from the stored picture. The latest
+// poster and write are read when the read lands, so a change in between is compared against, never overwritten blindly.
+function useFreshPoster(
+  item: LiveItem | null,
+  poster: string | undefined,
+  write: ((poster: string) => void) | undefined,
+) {
+  const latest = useRef({ poster, write });
+  useEffect(() => {
+    latest.current = { poster, write };
+  });
+  const itemId = item?.itemId ?? null;
+  const canWrite = !!write;
+  useEffect(() => {
+    if (!itemId || !canWrite) return;
+    let current = true;
+    void freshLivePoster(itemId, appearanceNow()).then((next) => {
+      const { poster: now, write: save } = latest.current;
+      if (current && next && next !== now) save?.(next);
+    });
+    return () => {
+      current = false;
+    };
+  }, [itemId, canWrite]);
 }
 
 // Use the file and Open: a row just above the element's top left, outside the file's own content, at one size on
@@ -343,11 +452,14 @@ function NameBar({
   name,
   live,
   loading,
+  children,
 }: {
   app: LiveItem['app'];
   name: string;
   live: boolean;
   loading: boolean;
+  // The tab chip, after the name.
+  children?: ReactNode;
 }) {
   return (
     <div
@@ -355,9 +467,10 @@ function NameBar({
       className="pointer-events-none flex h-6 w-full shrink-0 items-center gap-1.5 border-b border-slate-200 bg-white px-2 dark:border-slate-700 dark:bg-slate-900"
     >
       <BrandMark app={app} className="size-3.5 shrink-0" />
-      <span className="truncate text-[10px] font-semibold text-slate-800 dark:text-slate-100">
+      <span className="min-w-0 truncate text-[10px] font-semibold text-slate-800 dark:text-slate-100">
         {name}
       </span>
+      {children}
       {live ? (
         <span className="flex shrink-0 items-center gap-1 text-[9px] font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
           <span aria-hidden className="size-1.5 rounded-full bg-emerald-500" />

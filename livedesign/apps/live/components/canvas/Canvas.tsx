@@ -11,7 +11,7 @@ import { useDoubleTapZoom } from '@/hooks/canvas/useDoubleTapZoom';
 import { useSmallElementDoubleTap } from '@liveworkspace/workbench/hooks/canvas/useSmallElementDoubleTap';
 import { useRef } from 'react';
 import { useFocusCanvasOnMount } from '@liveworkspace/workbench/hooks/canvas/useFocusCanvasOnMount';
-import { isAnimatedPattern } from '@livedesign/design';
+import { isAnimatedPattern, tabPageKind } from '@livedesign/design';
 import { canvasMainStyle } from './canvas-main-style';
 import { canvasToolOverlays } from './canvas-tool-overlays';
 import { useObservedSize } from '@liveworkspace/workbench/hooks/canvas/useObservedSize';
@@ -32,6 +32,8 @@ import { CanvasSelectionToolbars } from '@/components/canvas/CanvasSelectionTool
 
 import { CanvasChrome } from '@/components/canvas/CanvasChrome';
 import { CanvasWorldLayer } from './CanvasWorldLayer';
+import dynamic from 'next/dynamic';
+import { loadModelStage } from '@/lib/editor-deferred-code';
 import { PageImageAccessProvider } from '@/components/canvas/page-image-access';
 import { canvasGestureNow } from '@liveworkspace/workbench/lib/canvas-gesture';
 import { useCanvasLongTaskLog } from '@liveworkspace/workbench/hooks/canvas/useCanvasLongTaskLog';
@@ -55,6 +57,8 @@ const NO_PAGES: readonly never[] = [];
 
 // The canvas boundary (docs/specs/008-canvas/canvas-performance.md "The canvas re-renders only for what it
 // shows"): memoised, its `on…` props stable, so an editor render that changes nothing it shows stops here.
+
+const ModelStage = dynamic(loadModelStage, { ssr: false });
 export const Canvas = withStableEventProps(CanvasView);
 
 // The canvas is what shows the view (docs/specs/008-canvas/blueprints/viewport-store.md "Inside the
@@ -389,6 +393,12 @@ function CanvasView(props: CanvasProps) {
               setQuickRingOpen={setQuickRingOpen}
               drawDrag={drawDrag}
             />
+
+            {/* A model tab's one model, filling the editor over the board (ModelStage). */}
+            {props.pagesMode?.model?.hasModelPage &&
+            tabPageKind(props.pagesMode.pages) === 'model' ? (
+              <ModelStage pages={props.pagesMode.pages} model={props.pagesMode.model} />
+            ) : null}
 
             {canvasToolOverlays({
               canvasTool,

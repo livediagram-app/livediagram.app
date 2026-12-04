@@ -39,8 +39,12 @@ describe('what turns', () => {
       expect(turnsWithFacing(kind)).toBe(false);
   });
 
+  // A Road is drawn to its size (docs/specs/009-elements/road.md): it turns as a box, with no drawings to pick.
+  // So are the River, the Bridge and the Train Line (water-and-transport.md).
+  const DRAWN_TO_SIZE = new Set(['road', 'river', 'bridge', 'train-line', 'festoon-lights']);
   it('draws every piece that turns from three drawings', () => {
     for (const kind of TURNING_SHAPES) {
+      if (DRAWN_TO_SIZE.has(kind)) continue;
       const art = pieceArt(kind);
       expect(art, kind).not.toBeNull();
       expect(art!.front.parts.length, kind).toBeGreaterThan(0);
@@ -54,6 +58,7 @@ describe('what turns', () => {
   const SAME_BACK = new Set(['bar-stool', 'rug', 'hammock']);
   it('gives every piece that turns a back and a side of its own', () => {
     for (const kind of TURNING_SHAPES) {
+      if (DRAWN_TO_SIZE.has(kind)) continue;
       const art = pieceArt(kind)!;
       if (!SAME_BACK.has(kind)) expect(art.back, `${kind} back`).not.toEqual(art.front);
       if (!ONE_DRAWING.has(kind)) expect(art.side, `${kind} side`).not.toEqual(art.front);
@@ -104,6 +109,20 @@ describe('a turn', () => {
     expect(back.width).toBeCloseTo(sofa.width, 0);
     expect(back.height).toBeCloseTo(sofa.height, 0);
     expect(centre(back).x).toBeCloseTo(centre(sofa).x);
+  });
+
+  // fish-tank.md "Turning" (the owner, 2026-11-30: "why can't I rotate the fish tank"): it turns, its box taking the
+  // side drawing's proportions about its centre on a quarter turn and keeping its own on a half turn.
+  it('turns a Fish Tank four ways', () => {
+    expect(turnsWithFacing('fish-tank')).toBe(true);
+    const tank = createShape('fish-tank', 100, 50);
+    const art = pieceArt('fish-tank')!;
+    const side = turnPiece(tank, 'w');
+    expect(side.chairFacing).toBe('w');
+    expect(side.width / side.height).toBeCloseTo(art.side.width / art.side.height);
+    expect(centre(side).x).toBeCloseTo(centre(tank).x);
+    const back = turnPieceBy(tank, 2);
+    expect(back).toMatchObject({ chairFacing: 's', width: tank.width, height: tank.height });
   });
 
   it('drops a rotation stored before furniture stopped rotating', () => {

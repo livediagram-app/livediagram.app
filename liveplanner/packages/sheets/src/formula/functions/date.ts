@@ -31,7 +31,7 @@ function checkSerial(n: number): Value {
 
 // DATE(y, m, d): months and days past their range roll over (DATE(2026, 13, 1) is January 2027), and years before
 // 1900 count from 1900, as spreadsheets do.
-export function dateSerial(y: number, m: number, d: number): Value {
+function dateSerial(y: number, m: number, d: number): Value {
   let year = Math.trunc(y);
   if (year >= 0 && year < 1900) year += 1900;
   if (year < 0 || year > 9999) return err('#NUM!');

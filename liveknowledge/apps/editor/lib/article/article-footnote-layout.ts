@@ -174,7 +174,7 @@ export function breakAt(doc: PMNode, page: number, pos: number): FootBreak {
   return { page, pos, block: false };
 }
 
-export type FootLayout = {
+type FootLayout = {
   // Whether the breaks moved (the writing's layout changed: what follows is measured again).
   changed: boolean;
   // Each page's text foot above its notes, by page index (layout px from the text area's top).

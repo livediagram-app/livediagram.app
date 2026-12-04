@@ -196,7 +196,7 @@ export const SECTION_PARAM = 'section';
 export { EXPORT_LINK_PARAM } from '@liveworkspace/data-export';
 
 /** The account's notification settings: every notification email's unsubscribe link lands here. */
-export const NOTIFICATIONS_SETTINGS = `/explorer?${SETTINGS_PARAM}=notifications`;
+const NOTIFICATIONS_SETTINGS = `/explorer?${SETTINGS_PARAM}=notifications`;
 
 // The Account section's categories an address can name, by the panel's own category ids (the profile's is `account`).
 // `webhooks` left Settings for each document's own (004-index/webhooks.md): an old link to it opens Profile.
@@ -214,7 +214,7 @@ const ACCOUNT_CATEGORIES: Readonly<Record<string, string>> = {
 
 /** Where the Settings panel opens: the app it is opened for (its side of the switch), the side (`all`, `app`, or null
  *  for this browser's last), and the category, by its id in All (`account:notifications`). */
-export type SettingsOpening = {
+type SettingsOpening = {
   app: AppName | null;
   scope: 'app' | 'all' | null;
   categoryId: string | null;
@@ -278,7 +278,7 @@ export const RETIRED_TARGETS = {
   profile: NOTIFICATIONS_SETTINGS,
 } as const;
 
-export type RetiredView = keyof typeof RETIRED_TARGETS;
+type RetiredView = keyof typeof RETIRED_TARGETS;
 
 /** A retired address's successor, keeping `?from=` so the Explorer still knows the app. */
 export function retiredTarget(view: RetiredView, search: string): string {

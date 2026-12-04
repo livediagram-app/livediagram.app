@@ -12,7 +12,7 @@ import { AUTH_BASE_PATH } from './auth-options.ts';
 import type { Env } from './env.ts';
 import { RESOURCES } from './resources.ts';
 
-export type BearerVerify = (token: string) => Promise<PersonClaims | null>;
+type BearerVerify = (token: string) => Promise<PersonClaims | null>;
 
 // How long a verifier keeps the key set before reading it again (a rotated key lands within this).
 const KEYS_TTL_MS = 5 * 60_000;

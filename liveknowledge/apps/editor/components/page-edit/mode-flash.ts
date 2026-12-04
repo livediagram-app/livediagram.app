@@ -9,7 +9,7 @@ const DOCKED = '[data-contents-sidebar], [data-page-rail="docked"], [data-page-r
 // How long the ripple's last ring takes, with a margin: the backstop that clears it if no animationend comes.
 const RIPPLE_BACKSTOP_MS = 1500;
 
-export type ModeFlash = 'edit' | 'save' | 'cancel';
+type ModeFlash = 'edit' | 'save' | 'cancel';
 
 export type Box = { left: number; top: number; right: number; bottom: number };
 

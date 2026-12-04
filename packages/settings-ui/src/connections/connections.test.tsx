@@ -553,7 +553,7 @@ describe('An item’s connections', () => {
     refuse = (m) => (m === 'listWebhooks' ? 'webhooks_need_editor' : null);
     await render();
     expect(document.body.querySelector('[role=alert]')?.textContent).toContain(
-      'Only people who can edit all of this document can manage its connections.',
+      'Only people who can edit all of this canvas can manage its connections.',
     );
     expect(button('Try Again')).toBeUndefined();
     expect(button('Add Connection')).toBeUndefined();
@@ -574,17 +574,22 @@ describe('An item’s connections', () => {
 
 describe('words', () => {
   it('names each state, failure and delivery', () => {
-    expect(stateOf(HOOK)).toEqual({ label: 'Active', tone: 'live' });
-    expect(stateOf({ ...HOOK, pausedAt: 1, pausedReason: null })).toEqual({
+    expect(stateOf(HOOK, 'livediagram')).toEqual({ label: 'Active', tone: 'live' });
+    expect(stateOf({ ...HOOK, pausedAt: 1, pausedReason: null }, 'livediagram')).toEqual({
       label: 'Paused',
       tone: 'paused',
     });
-    expect(stateOf({ ...HOOK, pausedAt: 1, pausedReason: 'creator_left' })).toMatchObject({
+    expect(
+      stateOf({ ...HOOK, pausedAt: 1, pausedReason: 'creator_left' }, 'livedocuments'),
+    ).toMatchObject({
       label: 'Needs Attention',
       tone: 'warn',
       note: expect.stringContaining('can no longer edit this document'),
     });
-    expect(stateOf({ ...HOOK, pausedAt: 1, pausedReason: 'gone' }).note).toContain(
+    expect(
+      stateOf({ ...HOOK, pausedAt: 1, pausedReason: 'creator_left' }, 'liveplanner').note,
+    ).toContain('can no longer edit this plan');
+    expect(stateOf({ ...HOOK, pausedAt: 1, pausedReason: 'gone' }, 'livediagram').note).toContain(
       'add the connection again',
     );
     expect(failureOf({ status: null, error: null })).toBeNull();
@@ -603,10 +608,35 @@ describe('words', () => {
     expect(deliveryName('automation')).toBe('Automation');
     // A row from before connections (a local database's) reads as its stored type.
     expect(deliveryName('renamed' as never)).toBe('renamed');
-    expect(webhookError('something_new')).toMatch(/Something went wrong/);
-    expect(webhookError('webhook_url_invalid', 'teams')).toContain('logic.azure.com');
-    expect(webhookError('webhook_limit')).toContain('A document can have up to 10 connections');
-    expect(webhookError('offline')).toBe('Couldn’t connect. Check your connection and try again.');
+    expect(webhookError('something_new', 'livediagram')).toMatch(/Something went wrong/);
+    expect(webhookError('webhook_url_invalid', 'livediagram', 'teams')).toContain(
+      'logic.azure.com',
+    );
+    expect(webhookError('webhook_limit', 'livedocuments')).toContain(
+      'A document can have up to 10 connections',
+    );
+    expect(webhookError('offline', 'livediagram')).toBe(
+      'Couldn’t connect. Check your connection and try again.',
+    );
+  });
+
+  it('names the item as its app does in every refusal, never "document" elsewhere', () => {
+    expect(webhookError('webhook_limit', 'liveplanner')).toBe(
+      'A plan can have up to 10 connections. Delete one to add another.',
+    );
+    expect(webhookError('webhooks_need_editor', 'livedesign')).toContain(
+      'edit all of this design can manage',
+    );
+    expect(webhookError('not_found', 'livediagram')).toBe(
+      'This canvas is no longer there, or you can no longer open it.',
+    );
+    for (const app of ['livediagram', 'liveplanner', 'livedesign', 'livehuddle'] as const) {
+      for (const code of ['webhooks_need_editor', 'not_found', 'forbidden', 'webhook_limit'])
+        expect(webhookError(code, app)).not.toContain('document');
+      expect(
+        stateOf({ ...HOOK, pausedAt: 1, pausedReason: 'creator_left' }, app).note,
+      ).not.toContain('document');
+    }
   });
 
   it('binds every call to the document and its link', async () => {

@@ -8,7 +8,7 @@
 // - Items and folders in a team stay with the team, their owner anonymised; those in a team that closed
 //   with the account (one they ran alone, named in `teamIds`) are theirs alone and go too.
 // - Their folders, opens (Recent), use days (Most Used), Shared with me rows, placement
-//   defaults and their own `favourited` events go.
+//   defaults, Home's pins and layout, Notify notices and their own `favourited` events go.
 // - Rows on other people's items that only name them (comment threads they are in, actions assigned to
 //   or by them, events they did or a team's are about, webhook deliveries of what they did) keep
 //   the row but name ANONYMISED_PERSON instead.
@@ -40,7 +40,7 @@ import { webhookDeliveryPurgeStatement, webhookPurgeStatements } from './webhook
 export { ANONYMISED_PERSON };
 
 // Rows per statement.
-export const CHUNK = 500;
+const CHUNK = 500;
 // The teams a request may name: accounts caps how many a person makes; this is a sanity bound.
 const TEAMS_MAX = 200;
 
@@ -52,14 +52,14 @@ export const LINGER_MS = 2 * 60 * 60 * 1000;
 export const FREQUENT_CRON = '*/15 * * * *';
 // Per run of the frequent cron: tombstones tried (one app call each), how long before a failed one is
 // tried again, and how many person purges are looked at.
-export const TOMBSTONES_PER_FREQUENT_RUN = 300;
+const TOMBSTONES_PER_FREQUENT_RUN = 300;
 export const TOMBSTONE_RETRY_AFTER_MS = 60 * 60 * 1000;
 const PURGES_PER_RUN = 20;
 
 // How much one invocation may spend: wall time, and D1 calls (each a subrequest).
 export type Budget = { deadline: number; calls: number };
-export const CALL_BUDGET = { ms: 5_000, calls: 300 };
-export const CRON_BUDGET = { ms: 30_000, calls: 300 };
+const CALL_BUDGET = { ms: 5_000, calls: 300 };
+const CRON_BUDGET = { ms: 30_000, calls: 300 };
 
 export const budgetOf = (limits: { ms: number; calls: number }, now = Date.now()): Budget => ({
   deadline: now + limits.ms,
@@ -239,12 +239,17 @@ function personalStatements(db: Db, person: string): (() => D1PreparedStatement)
         .bind(person, CHUNK),
     byPerson('access_request_tries'),
     byPerson('placement_defaults'),
+    // Home's pins and layout (pins.ts).
+    byPerson('pins'),
+    byPerson('home_layouts'),
     byPerson('collab_form_reads'),
     // The updates on watched pages told to them (updates.ts), and their name on the updates they made.
     byPerson('item_update_people'),
     // Their Inbox read state (inbox-reads.ts).
     byPerson('inbox_reads'),
     byPerson('inbox_read_marks'),
+    // The notices an automation's Notify step left in their Inbox (automation-step-notices.ts), on any item.
+    byPerson('automation_notices'),
     // Calls (item-calls.ts): the invites to them go; the calls they started stay in their items' Meetings, the host
     // anonymised.
     byPerson('item_call_invites'),
@@ -333,7 +338,7 @@ async function anonymiseThreads(db: Db, budget: Budget, person: string): Promise
   }
 }
 
-export type PurgeOutcome = { done: boolean; items: number; purged: string[] };
+type PurgeOutcome = { done: boolean; items: number; purged: string[] };
 
 // One pass over everything the index holds for `person`, within `budget`. Safe to run any number of
 // times; `done` says nothing was left when it stopped.

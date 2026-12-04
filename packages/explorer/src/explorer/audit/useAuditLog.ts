@@ -13,13 +13,14 @@ import {
   type TeamAuditQuery,
 } from '@liveworkspace/index-client';
 import { isAbort } from '../../data/errors';
+import { useChanged } from '../../ui/useChanged';
 
 export type AuditFilter = Omit<TeamAuditQuery, 'limit' | 'cursor'>;
 
 /** Why the first page could not be read: the reader is not (or no longer) an admin, or anything else. */
-export type AuditFailure = 'not_admin' | 'failed';
+type AuditFailure = 'not_admin' | 'failed';
 
-export type AuditLogState = {
+type AuditLogState = {
   events: TeamAuditEvent[];
   loading: boolean;
   error: AuditFailure | null;
@@ -39,7 +40,7 @@ const keyOf = (filter: AuditFilter) =>
 
 export function useAuditLog(client: IndexClient, filter: AuditFilter): AuditLogState {
   const key = keyOf(filter);
-  // The key is the filter's value
+  // oxlint-disable-next-line react/exhaustive-deps -- the key is the filter's value: an equal filter made again keeps the one already read
   const stable = useMemo(() => filter, [key]);
   const [epoch, setEpoch] = useState(0);
   const [page, setPage] = useState<{
@@ -54,10 +55,11 @@ export function useAuditLog(client: IndexClient, filter: AuditFilter): AuditLogS
   });
   const moreRef = useRef<AbortController | null>(null);
 
+  // A new first page drops the last one's Load More state.
+  if (useChanged(client, key, stable, epoch)) setMore({ loading: false, failed: false });
   useEffect(() => {
     const controller = new AbortController();
     moreRef.current?.abort();
-    setMore({ loading: false, failed: false });
     client.teamAudit({ ...stable, limit: TEAM_AUDIT_PAGE }, { signal: controller.signal }).then(
       (res) => setPage({ key, events: res.events, cursor: res.nextCursor, error: null }),
       (e: unknown) => {
@@ -118,7 +120,7 @@ export function useAuditLog(client: IndexClient, filter: AuditFilter): AuditLogS
 /** Files Export CSV joins at most (IDX34): 200,000 rows, the newest first. */
 export const AUDIT_EXPORT_FILES_MAX = 20;
 
-export type AuditExport = { csv: string; rows: number; capped: boolean };
+type AuditExport = { csv: string; rows: number; capped: boolean };
 
 // The text after a file's header line: the next file's rows join the first file's under its header. A header holds
 // no line break of its own, so the first CRLF (or LF) ends it.

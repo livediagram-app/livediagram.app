@@ -50,6 +50,7 @@ categories](../../../../liveworkspace/docs/specs/007-community/community.md#movi
 
 | id           | Label          | For                                                |
 | ------------ | -------------- | -------------------------------------------------- |
+| `printing`   | 3D Printing    | Keyrings, signs, stands and hooks to print.        |
 | `branding`   | Branding       | Logos, wordmarks, emblems and app icons.           |
 | `media`      | Entertainment  | Music, podcast and video players, and galleries.   |
 | `health`     | Health         | Workouts, heart rate and activity on the wrist.    |
@@ -63,7 +64,7 @@ categories](../../../../liveworkspace/docs/specs/007-community/community.md#movi
 | `other`      | Something Else | Anything that fits nowhere above.                  |
 
 The month's most liked posts in each category also show in the editor's template start, after that category's
-templates ([Start Making Pages "From the Community"](../007-editor/start-diagramming.md#from-the-community)).
+templates ([Start Designing "From the Community"](../007-editor/start-diagramming.md#from-the-community)).
 
 ## What a post shows
 

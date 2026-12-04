@@ -7,7 +7,6 @@ import {
   type Element,
 } from '@livehuddle/document';
 import { AVATAR_WIDTH } from '@livehuddle/avatar/walk';
-import { avatarScale } from '@livehuddle/avatar/config';
 import { buildTemplate } from './build-template';
 import { templateFloors } from './template-floors';
 import { templateCategories, templateCategory } from './template-categories';
@@ -31,7 +30,8 @@ const BUILT = TEMPLATES.map((t) => t.kind).filter((k) =>
   ['campus', 'venues', 'games', 'homes'].includes(templateCategory(k) ?? ''),
 );
 // Two Regular characters side by side; a seat catches a character only when its feet step onto it.
-const AISLE = 2 * AVATAR_WIDTH * avatarScale('regular');
+// The width two Regular characters walk at (their collision reach's scale, 1.5), not the larger size they are drawn at.
+const AISLE = 2 * AVATAR_WIDTH * 1.5;
 const ROW_GAP = 16;
 
 const meets = (a: Box, b: Box) =>
@@ -69,7 +69,7 @@ const doorBox = (d: Shape): Box =>
     : d;
 
 // What each site promises on its first tab: a Stage, a bar, a lawn.
-const SITES: Record<string, { stage: boolean; lawn: boolean }> = {
+const SITES: Record<string, { stage: boolean; lawn: boolean; bar?: false }> = {
   'company-campus': { stage: true, lawn: true },
   'conference-venue': { stage: true, lawn: true },
   'startup-hq': { stage: true, lawn: true },
@@ -78,12 +78,16 @@ const SITES: Record<string, { stage: boolean; lawn: boolean }> = {
   'coworking-tower': { stage: false, lawn: false },
   'music-hall': { stage: true, lawn: false },
   'festival-field': { stage: true, lawn: true },
+  'riverside-town': { stage: true, lawn: true },
+  // A ward has no stage and no bar: its Reception has a coffee point, not a bar of bottles (new-space-templates.md
+  // "Hospital").
+  hospital: { stage: false, lawn: true, bar: false },
 };
 
-it('files four Spaces under Campus and four under Venues, and cross-lists the Beach Offsite, the Expo Hall and the Festival Field', () => {
+it('files five Spaces under Campus and five under Venues, and cross-lists the Beach Offsite, the Expo Hall and the Festival Field', () => {
   expect(CAMPUS).toEqual(Object.keys(SITES));
   expect(TEMPLATES.filter((t) => templateCategory(t.kind) === 'campus').map((t) => t.kind)).toEqual(
-    ['company-campus', 'startup-hq', 'school-quad', 'coworking-tower'],
+    ['company-campus', 'startup-hq', 'school-quad', 'coworking-tower', 'riverside-town'],
   );
   expect(templateCategories('beach-offsite')).toEqual(['outdoor', 'campus']);
   expect(templateCategories('expo-hall')).toEqual(['events', 'venues']);
@@ -118,12 +122,12 @@ describe.each(CAMPUS)('the %s campus', (kind: TemplateKind) => {
   const all = shapes(buildTemplate(kind, 0, 0));
   const site = SITES[kind]!;
 
-  it('has three or more named rooms, its Stage, a bar and its lawn', () => {
+  it('has three or more named rooms, its Stage, a bar (but a ward) and its lawn', () => {
     const rooms = all.filter((e) => e.shape === 'room');
     expect(rooms.length).toBeGreaterThanOrEqual(3);
     expect(new Set(rooms.map((r) => r.label)).size).toBe(rooms.length);
     expect(all.filter((e) => e.shape === 'stage')).toHaveLength(site.stage ? 1 : 0);
-    expect(all.some((e) => e.shape === 'bar')).toBe(true);
+    expect(all.some((e) => e.shape === 'bar')).toBe(site.bar ?? true);
     expect(all.filter((e) => e.shape === 'grass')).toHaveLength(site.lawn ? 1 : 0);
   });
 
@@ -133,7 +137,12 @@ describe.each(CAMPUS)('the %s campus', (kind: TemplateKind) => {
     const [directory] = all.filter((e) => e.shape === 'directory');
     const walk = all.find((e) => e.shape === 'avatar-pad')!;
     expect(directory).toBeDefined();
-    const bottom = Math.max(...all.filter((e) => e !== walk).map((e) => e.y + e.height));
+    // The site's own bottom: a street outside the gate (docs/specs/009-elements/road.md) is not the site, nor the Bus
+    // Stop and Food Truck across it (water-and-transport.md).
+    const street = new Set(['road', 'bus-stop', 'food-truck']);
+    const bottom = Math.max(
+      ...all.filter((e) => e !== walk && !street.has(e.shape)).map((e) => e.y + e.height),
+    );
     // Built round (0, 0): the plan's middle is x 0.
     expect(Math.abs(directory!.x + directory!.width / 2)).toBeLessThan(200);
     expect(bottom - (directory!.y + directory!.height)).toBeLessThan(200);
@@ -154,10 +163,22 @@ describe.each(TABS)('the %s site', (_name, kind, els, first) => {
   it('closes every room and gives it exactly one Door on its walls, a path outside it', () => {
     for (const room of rooms) {
       expect(room.roomDoor, room.label).toBe('none');
+      // Its own Door, and a neighbour's on a wall they share (virtual-office-template.md "Laid out for the 3D view":
+      // touching rooms share one wall, so a room opening onto a floor or a lobby that is a room puts its Door on both).
       const own = doors.filter((d) => doorOnRoom(d, room));
-      expect(own, room.label).toHaveLength(1);
+      expect(own.length, room.label).toBeGreaterThanOrEqual(1);
       const box = doorBox(own[0]!);
-      if (lawn) {
+      if (
+        lawn &&
+        paths.some((p) =>
+          meets(p, {
+            x: box.x - 40,
+            y: box.y - 40,
+            width: box.width + 80,
+            height: box.height + 80,
+          }),
+        )
+      ) {
         // Outdoors, the door's footprint, grown 40 px out of the room, reaches a garden path.
         const grown = {
           x: box.x - 40,
@@ -171,16 +192,19 @@ describe.each(TABS)('the %s site', (_name, kind, els, first) => {
         ).toBe(true);
         continue;
       }
-      // Indoors, 160 px of open floor in front of it: no room and no piece of furniture.
+      // Indoors, 160 px of open floor in front of it: no piece of furniture, and no room but the one it opens into.
       const out = outside(box, room, 160);
       for (const piece of all) {
         if (['door', 'room-sign', 'rug'].includes(piece.shape) || piece === room) continue;
+        if (piece.shape === 'room' && meets(piece, box)) continue;
         expect(meets(piece, out), `${room.label}: ${piece.shape} at ${piece.x},${piece.y}`).toBe(
           false,
         );
       }
     }
-    expect(doors).toHaveLength(rooms.length);
+    // A Front Entrance (a hotel's or a tower's porch) has two: its Revolving Door out and its door into the lobby.
+    const porches = rooms.filter((r) => r.label === 'Front Entrance').length;
+    expect(doors).toHaveLength(rooms.length + porches);
   });
 
   it('keeps the first 96 px inside every Door clear of seats and scenery', () => {

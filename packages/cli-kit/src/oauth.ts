@@ -17,7 +17,7 @@ import { EXIT } from './exit-codes';
 import type { CliProduct } from './product';
 
 // What sign-in needs of a product: its command (the pages' title, the hints) and the client it signs in as.
-type Product = Pick<CliProduct, 'name' | 'clientId'>;
+type Product = Pick<CliProduct, 'name' | 'clientId' | 'home'>;
 
 // The authorize session's own life (10 minutes): past it the browser could not finish anyway.
 export const LOGIN_TIMEOUT_MS = 600_000;
@@ -90,7 +90,7 @@ export async function discover(io: CliIo, issuer: string, log: DebugLog): Promis
 }
 
 const page = (product: Product, title: string, body: string) =>
-  `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${product.name} CLI</title><meta name="color-scheme" content="light dark"><style>body{font:16px system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem;line-height:1.5}</style></head><body><h1>${title}</h1><p>${body}</p></body></html>`;
+  `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>${product.home.name} CLI</title><meta name="color-scheme" content="light dark"><style>body{font:16px system-ui,sans-serif;max-width:32rem;margin:4rem auto;padding:0 1rem;line-height:1.5}</style></head><body><h1>${title}</h1><p>${body}</p></body></html>`;
 
 // Rejects after `ms`, cancelling its timer when the race is over.
 function deadline<T>(io: CliIo, ms: number, work: Promise<T>, onTimeout: () => Error): Promise<T> {

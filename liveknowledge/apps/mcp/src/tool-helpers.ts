@@ -11,7 +11,6 @@ export {
   requireToken,
   textResult,
   ToolInputError,
-  viewResult,
   type Extra,
   type StructuredValue,
   type ToolResult,
@@ -19,7 +18,7 @@ export {
 
 // The editor app this MCP server belongs to: its own host on staging
 // (CONSENT_BASE_URL, the editor's origin), liveknowledge.app otherwise.
-export const appBase = (env: Pick<Env, 'CONSENT_BASE_URL'>) =>
+const appBase = (env: Pick<Env, 'CONSENT_BASE_URL'>) =>
   env.CONSENT_BASE_URL ?? 'https://www.liveknowledge.app';
 
 export const deepLink = (env: Pick<Env, 'CONSENT_BASE_URL'>, id: string) =>

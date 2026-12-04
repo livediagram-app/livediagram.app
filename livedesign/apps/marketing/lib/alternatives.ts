@@ -4,7 +4,7 @@ import { SITE_URL } from '@livedesign/ui';
 // livedesign's comparisons, drawn by @liveworkspace/comparisons (packages/comparisons/README.md
 // "livedesign"). The hub, every page, their metadata and the sitemap read this list, so adding a
 // competitor is a one-place change. Bump the date with any change to them.
-const UPDATED = new Date('2026-11-24');
+const UPDATED = new Date('2026-12-02');
 
 const LIST: Alternative[] = [
   {
@@ -73,17 +73,18 @@ const LIST: Alternative[] = [
       'Built-in AI image tools that generate pictures, erase or isolate objects and expand an image past its edges.',
     ],
     usBest: [
-      'Logos, wireframes and photos in one design: each a kind of page, side by side as tabs.',
+      'Logos, wireframes, photos and 3D models in one design: each a kind of page, side by side as tabs.',
       'Logo pages with construction guides, Mirror drawing, 25 logo layouts, a Display Library of 90 free faces for wordmarks, and a Logo Kit: an outlined SVG, PNGs from 16 to 1024 pixels and a favicon in one .zip.',
       'Bring an SVG logo or icon in and it lands as shapes you can recolour and reshape with the Pen, not a flat picture.',
       'Wireframe pages that draw the phone, tablet, laptop, browser or watch round the screen, starting from ready-made screens that arrive already linked, so Prototype clicks straight through them on a desktop or a phone, and Inspect hands every size, gap and colour to whoever builds them.',
       'A layered photo editor on the page: masks, blend modes, adjustments, 44 filters, selection and retouching tools, and PSD in and out.',
+      '3D model pages for things to print: shapes, text, holes and fixings on your printer’s build plate, a print estimate for each colour, and a 3MF or STL for your slicer.',
       'A laser pointer, a spotlight and Zen mode for walking people through a design live, and Walkthroughs to record a narrated tour of it for anyone who missed the call.',
       'Real-time editing with live cursors, comments and assigned actions, for anyone with the link, no account needed.',
-      'An AI assistant connected over MCP can add logo, wireframe and photo pages for you, and in Claude a live view of the design opens beside the answer.',
+      'An AI assistant connected over MCP can add logo, wireframe, photo and 3D model pages for you, and in Claude a live view of the design opens beside the answer.',
       'A Personal or team Library: save any selection once, then drop it into every design.',
       'Turn a review comment into a card in a liveplanner plan, start a livehuddle call about the design, and keep the plan behind it one tab away.',
-      '36 templates to start from, by what you are making: logos, brand boards and marks, clickable app and website wireframes for shopping, travel, social and work, and a photo to edit.',
+      '45 templates to start from, by what you are making: logos, brand boards and marks, clickable app and website wireframes for shopping, travel, social and work, a photo to edit, and 3D models to print, from keyrings to phone stands.',
       'Free and MIT-licensed, with every feature on the free plan.',
     ],
     sections: [

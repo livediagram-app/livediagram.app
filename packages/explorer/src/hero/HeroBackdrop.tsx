@@ -14,7 +14,7 @@ import {
   type HeroBackdropKind,
 } from './hero-theme';
 
-export { heroHeadingFace, type HeroBackdropKind } from './hero-theme';
+export { heroHeadingFace } from './hero-theme';
 
 export function heroBackdropOf(app: App, filter: AppFilter): HeroBackdropKind {
   return filter === 'all' ? 'dots' : APP_BACKDROP[app];
@@ -23,7 +23,9 @@ export function heroBackdropOf(app: App, filter: AppFilter): HeroBackdropKind {
 const LAYER = 'pointer-events-none absolute inset-0';
 // The gap pieces are drawn in the hero's own pixels where it is 1280 wide (a container query: beside the sidebar the
 // hero is narrower, so they wait for a pane that wide): the words end by
-// 792 (24 + the heading's 48rem), the tiles start at 920.
+// 792 (24 + the heading's 48rem), the tiles start at 920. The drawing is pinned to the hero's left, as its words are,
+// and a stamp (the title block, LIVE · 5 HERE) to its bottom right corner, as its tiles are: a wider hero (the pane's
+// whole width on a wide monitor, Work Tracker 1568) moves the tiles and stamps right, never the drawing.
 const XL_ART = 'absolute left-0 top-0 hidden h-[420px] w-[1280px] overflow-visible @[80rem]:block';
 
 export function HeroBackdrop({ kind }: { kind: HeroBackdropKind }) {
@@ -56,11 +58,11 @@ function Lanes() {
       data-hero-backdrop="lanes"
       className={`${LAYER} bg-[color:color-mix(in_oklab,var(--color-brand-50)_60%,white)] dark:bg-slate-900`}
     >
-      <div className="absolute inset-1.5 flex gap-3">
+      <div className="absolute inset-2.5 flex gap-3">
         {LANE_NAMES.map((lane, i) => (
           <div
             key={lane}
-            className={`relative min-w-0 flex-1 rounded-[14px] ${i % 2 ? 'bg-brand-100/60 dark:bg-brand-900/30' : 'bg-brand-100/35 dark:bg-brand-900/15'}`}
+            className={`relative min-w-0 flex-1 rounded-[18px] ${i % 2 ? 'bg-brand-100/60 dark:bg-brand-900/30' : 'bg-brand-100/35 dark:bg-brand-900/15'}`}
           >
             <span className="absolute bottom-3 left-3.5 hidden font-mono text-[11px] uppercase tracking-[0.13em] text-brand-600 md:block dark:text-brand-400">
               {lane}
@@ -68,7 +70,7 @@ function Lanes() {
           </div>
         ))}
       </div>
-      <div className="relative mx-auto h-full max-w-7xl">
+      <div className="relative h-full">
         <svg className={XL_ART}>
           {/* The slot the card will drop into, then the card itself, tilted mid-drag. */}
           <rect
@@ -110,6 +112,8 @@ function Lanes() {
 
 const BLUEPRINT_BG =
   'bg-[color:color-mix(in_oklab,var(--color-brand-50)_60%,white)] dark:bg-[color:color-mix(in_oklab,var(--color-brand-900)_45%,var(--color-slate-950))]';
+// Pieces at the hero's corners sit clear of its 28px radius: crop marks and stamps 16px in, the lanes 10px in with a
+// radius of 18 (28 less the inset) so their curves run with the card's, and the margin rules stop short of the arcs.
 const CROP =
   'absolute size-[22px] fill-none stroke-brand-300 stroke-[1.5] dark:stroke-brand-700/70';
 
@@ -150,19 +154,19 @@ function Blueprint({ id }: { id: string }) {
         </defs>
         <rect width="100%" height="100%" fill={`url(#${major})`} />
       </svg>
-      <svg viewBox="0 0 22 22" className={`${CROP} left-2 top-2`}>
+      <svg viewBox="0 0 22 22" className={`${CROP} left-4 top-4`}>
         <path d="M0 14V0H14" />
       </svg>
-      <svg viewBox="0 0 22 22" className={`${CROP} right-2 top-2`}>
+      <svg viewBox="0 0 22 22" className={`${CROP} right-4 top-4`}>
         <path d="M8 0H22V14" />
       </svg>
-      <svg viewBox="0 0 22 22" className={`${CROP} bottom-2 left-2`}>
+      <svg viewBox="0 0 22 22" className={`${CROP} bottom-4 left-4`}>
         <path d="M0 8V22H14" />
       </svg>
-      <svg viewBox="0 0 22 22" className={`${CROP} bottom-2 right-2`}>
+      <svg viewBox="0 0 22 22" className={`${CROP} bottom-4 right-4`}>
         <path d="M8 22H22V8" />
       </svg>
-      <div className="relative mx-auto h-full max-w-7xl">
+      <div className="relative h-full">
         <svg className={XL_ART}>
           <path
             d="M862 96V324M854 96h16M854 324h16M858 106l4-10 4 10M858 314l4 10 4-10"
@@ -173,7 +177,7 @@ function Blueprint({ id }: { id: string }) {
         </svg>
         {/* A drawing's title block, in the band's own colour so the grid stops at its edge. */}
         <div
-          className={`absolute bottom-3 right-6 hidden h-[22px] w-[300px] items-center border border-brand-300 font-mono text-[10px] tracking-[0.1em] text-brand-600 @4xl:flex dark:border-brand-700/70 dark:text-brand-400 ${BLUEPRINT_BG}`}
+          className={`absolute bottom-4 right-7 hidden h-[22px] w-[300px] items-center border border-brand-300 font-mono text-[10px] tracking-[0.1em] text-brand-600 @4xl:flex dark:border-brand-700/70 dark:text-brand-400 ${BLUEPRINT_BG}`}
         >
           <span className="flex-1 px-2.5">HOME · SHEET 1 OF 1</span>
           <span className="flex h-full w-[104px] items-center justify-end border-l border-brand-300 px-2.5 dark:border-brand-700/70">
@@ -192,7 +196,7 @@ function Typesetter() {
       data-hero-backdrop="typesetter"
       className={`${LAYER} bg-[color:color-mix(in_oklab,var(--color-brand-50)_45%,white)] bg-[linear-gradient(color-mix(in_oklab,var(--color-brand-200)_55%,transparent)_1px,transparent_1px)] bg-[length:100%_8px] bg-[position:0_4px] dark:bg-slate-900 dark:bg-[linear-gradient(color-mix(in_oklab,var(--color-brand-800)_35%,transparent)_1px,transparent_1px)]`}
     >
-      <div className="relative mx-auto h-full max-w-7xl">
+      <div className="relative h-full">
         <svg className={XL_ART}>
           <text
             x="884"
@@ -224,7 +228,7 @@ function Shapes() {
           className="fill-brand-100 dark:fill-brand-900/50"
         />
       </svg>
-      <div className="relative mx-auto h-full max-w-7xl">
+      <div className="relative h-full">
         <svg
           viewBox="0 0 72 40"
           className="absolute left-[32.75rem] top-[1.375rem] hidden h-10 w-[72px] @4xl:block"
@@ -303,9 +307,9 @@ function Tree() {
       data-hero-backdrop="tree"
       className={`${LAYER} bg-[color:color-mix(in_oklab,var(--color-brand-50)_55%,white)] dark:bg-slate-900`}
     >
-      <span className="absolute inset-y-0 left-3 hidden w-px bg-brand-200 sm:block dark:bg-brand-800/50" />
-      <span className="absolute inset-y-0 left-[18px] hidden w-px bg-brand-200 sm:block dark:bg-brand-800/50" />
-      <div className="relative mx-auto h-full max-w-7xl">
+      <span className="absolute inset-y-6 left-3 hidden w-px bg-brand-200 sm:block dark:bg-brand-800/50" />
+      <span className="absolute inset-y-6 left-[18px] hidden w-px bg-brand-200 sm:block dark:bg-brand-800/50" />
+      <div className="relative h-full">
         <svg className={XL_ART} fill="none">
           {/* The page the others sit under. */}
           <rect
@@ -384,7 +388,7 @@ function Huddle() {
       className={`${LAYER} ${HUDDLE_PAPER} bg-[var(--huddle-paper)]`}
     >
       <span className={`absolute inset-0 ${HUDDLE_RINGS}`} />
-      <div className="relative mx-auto h-full max-w-7xl">
+      <div className="relative h-full">
         <svg className={XL_ART}>
           <circle
             cx="858"
@@ -427,7 +431,7 @@ function Huddle() {
           </g>
         </svg>
         {/* Who is in the room, in the band's own colour so the rings stop at its edge. */}
-        <div className="absolute bottom-3 right-6 hidden h-[22px] items-center gap-2 rounded-full border border-brand-300 bg-[var(--huddle-paper)] px-2.5 font-mono text-[10px] tracking-[0.1em] text-brand-600 @4xl:flex dark:border-brand-700/70 dark:text-brand-400">
+        <div className="absolute bottom-4 right-7 hidden h-[22px] items-center gap-2 rounded-full border border-brand-300 bg-[var(--huddle-paper)] px-2.5 font-mono text-[10px] tracking-[0.1em] text-brand-600 @4xl:flex dark:border-brand-700/70 dark:text-brand-400">
           <span className="size-1.5 rounded-full bg-brand-500" />
           <span className="text-optical-line">LIVE · 5 HERE</span>
         </div>

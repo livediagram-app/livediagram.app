@@ -20,11 +20,11 @@ import {
 import type { Env } from '../types';
 
 /** The storage key of the count, `{ day, count }`. */
-export const SETUP_DRAFT_COUNT_KEY = 'setup-drafts';
+const SETUP_DRAFT_COUNT_KEY = 'setup-drafts';
 
 /** What a person's built-in calls are counted for: Describe to Set Up's suggestions, questions, or Describe
  *  Structure's drafts of a page (describe-to-set-up.md "Describe Structure on a page"). */
-export type BuiltInCount = 'setup' | 'ask' | 'structure' | 'diagram';
+type BuiltInCount = 'setup' | 'ask' | 'structure' | 'diagram';
 
 const COUNTS: Readonly<Record<BuiltInCount, { prefix: string; cap: number }>> = {
   setup: { prefix: '~setup-drafts:', cap: SETUP_BUILT_IN_PER_PERSON_PER_DAY },

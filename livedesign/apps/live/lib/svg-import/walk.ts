@@ -69,7 +69,7 @@ export function lineStyleOf(stroke: Partial<LineStyle>): LineStyle {
   };
 }
 
-export type WalkResult =
+type WalkResult =
   | { ok: true; drawn: Drawn[]; report: SvgImportReport; viewport: Viewport }
   | { ok: false; reason: 'too-many-elements' };
 

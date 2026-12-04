@@ -176,7 +176,9 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
   // A photo page's tool categories in their place name themselves the same way (PhotoToolCategories).
   const fittedLabels = useBarLabels(cardRef, {
     enabled: (categoryBar || photoInPlace) && !isMobile,
-    categoriesKey: photoInPlace ? 'photo-tools' : barCategories.map((c) => c.label).join('|'),
+    categoriesKey: photoInPlace
+      ? (props.photoTools?.id ?? 'photo-tools')
+      : barCategories.map((c) => c.label).join('|'),
     scale,
   });
   const leadingRef = useRef<HTMLDivElement>(null);
@@ -206,14 +208,15 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
   const swipe = phoneRow;
   // The Library's button (libraries.md). On a phone it ends the category row and swipes with it, rather than taking
   // room beside Search for good.
-  const libraryButton = libraryTab ? (
-    <ToolbarLibraryButton
-      open={library.open}
-      onToggle={toggleLibrary}
-      icon={libraryTab.icon}
-      description={libraryTab.description}
-    />
-  ) : null;
+  const libraryButton =
+    libraryTab && props.photoTools?.library !== false ? (
+      <ToolbarLibraryButton
+        open={library.open}
+        onToggle={toggleLibrary}
+        icon={libraryTab.icon}
+        description={libraryTab.description}
+      />
+    ) : null;
   const libraryInBar = swipe && categoryBar && !photoInPlace;
   const tileLimit = swipe ? Infinity : stripLimit;
   const categoryTiles = category?.tiles;
@@ -410,7 +413,9 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                 >
                   {
                     <>
-                      <>
+                      {/* A model tab's 3D view covers the board: the pointer is the view's, so it has no selection
+                          mode (docs/specs/032-model/model-pages.md "One model a tab"). */}
+                      {props.photoTools?.id === 'model-tools' ? null : (
                         <PaletteDropdown
                           ariaLabel="Selection mode"
                           open={selectionModeOpen}
@@ -428,7 +433,7 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                           onChange={onCanvasToolChange}
                           options={canvasToolOptions}
                         />
-                      </>
+                      )}
                       {photoInPlace ? (
                         // Glyphs alone while the strip has no room for the names (useBarLabels).
                         <span
@@ -536,7 +541,11 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                     <>
                       {libraryInBar ? null : libraryButton}
                       <div ref={searchButtonRef} className="flex">
-                        <ToolbarSearchButton open={search.open} onToggle={toggleSearch} />
+                        <ToolbarSearchButton
+                          open={search.open}
+                          onToggle={toggleSearch}
+                          label={photoInPlace ? props.photoTools?.searchLabel : undefined}
+                        />
                       </div>
                     </>
                   )}
@@ -584,15 +593,19 @@ export function ToolbarPalette(props: ToolbarPaletteProps) {
                 right={search.right}
                 isMobile={isMobile}
                 scale={scale}
-                label="Search Elements"
+                label={(photoInPlace && props.photoTools?.searchLabel) || 'Search Elements'}
                 dataAttr="data-toolbar-search"
               >
-                <ToolbarSearchPanel
-                  mode={editorMode}
-                  actions={tileActions}
-                  pendingDraw={pendingDraw}
-                  tabElements={props.tabElements ?? []}
-                />
+                {photoInPlace && props.photoTools?.search ? (
+                  props.photoTools.search(() => search.setOpen(false))
+                ) : (
+                  <ToolbarSearchPanel
+                    mode={editorMode}
+                    actions={tileActions}
+                    pendingDraw={pendingDraw}
+                    tabElements={props.tabElements ?? []}
+                  />
+                )}
               </StripPopover>
             ) : null}
             {library.open && libraryTab ? (

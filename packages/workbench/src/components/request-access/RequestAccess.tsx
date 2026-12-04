@@ -8,7 +8,7 @@
 import { takeRequestIntent } from './request-intent';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { ACCESS_REQUEST_NOTE_MAX } from '@liveworkspace/index-client';
-import { Button, TextArea, Tooltip, lucideGlyph } from '@liveworkspace/ui';
+import { Button, TextArea, Tooltip, lucideGlyph, isComposingKey } from '@liveworkspace/ui';
 import { lucideCheck, lucideKey } from '@liveworkspace/icons/lucide';
 import {
   REQUEST_FAILURE_TEXT,
@@ -117,6 +117,10 @@ export function RequestAccess({
             placeholder={`Why you need this ${noun}`}
             onChange={(e) => setNote(e.target.value)}
             onKeyDown={(e) => {
+              if (isComposingKey(e)) {
+                e.stopPropagation();
+                return;
+              }
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
                 e.preventDefault();
                 submit();

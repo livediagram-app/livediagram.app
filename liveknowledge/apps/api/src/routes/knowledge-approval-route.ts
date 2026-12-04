@@ -54,7 +54,7 @@ const refused = (code: ApprovalRefusal) =>
   json({ error: code, message: REFUSALS[code].message }, { status: REFUSALS[code].status });
 
 /** Who is acting, as the rule reads them. A link confined to one page decides nothing for the knowledgebase. */
-export function approvalCallerOf(ctx: DocumentRouteContext, grant: DocumentAccess): ApprovalCaller {
+function approvalCallerOf(ctx: DocumentRouteContext, grant: DocumentAccess): ApprovalCaller {
   const reader = readerOf(ctx);
   const writes = grant.tabScope === null && (grant.role === 'edit' || grant.role === 'participate');
   return {

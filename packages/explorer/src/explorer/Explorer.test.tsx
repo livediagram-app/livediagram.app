@@ -122,7 +122,7 @@ describe('<Explorer>', () => {
     });
     const { onNavigate, unmount } = renderExplorer(
       index,
-      { kind: 'folder', id: 'ft', q: 'road' } as ExplorerView,
+      { kind: 'folder', id: 'ft', q: 'road' },
       { teams: [{ id: 'team1', name: 'Team One' }] },
     );
     await waitFor(() => expect(onNavigate).toHaveBeenCalled());
@@ -293,12 +293,20 @@ describe('<Explorer>', () => {
     expect(screen.queryByRole('button', { name: /^New / })).toBeNull();
   });
 
-  it('groups the Trash by whose it is, with Restore and Delete Forever', async () => {
+  it('lists My Work’s Trash alone, with Restore and Delete Forever', async () => {
     const index = createFakeIndex({
-      items: [makeItem(1, { trashedAt: Date.now(), trashReason: 'deleted' })],
+      items: [
+        makeItem(1, { trashedAt: Date.now(), trashReason: 'deleted' }),
+        makeItem(2, { trashedAt: Date.now(), trashReason: 'deleted', teamId: 'team_1' }),
+      ],
     });
-    renderExplorer(index, { kind: 'trash' });
-    expect(await screen.findByRole('heading', { name: 'Your plans' })).toBeTruthy();
+    renderExplorer(index, { kind: 'trash' }, { teams: [{ id: 'team_1', name: 'Design' }] });
+    expect(await screen.findByRole('heading', { name: 'My Work' })).toBeTruthy();
+    // One space's Trash: the team's item is in the team's, read with My Work's own scope.
+    expect(document.querySelector('[data-trash-row="item-2"]')).toBeNull();
+    expect(index.calls.find((c) => c.method === 'listTrash')?.args[0]).toMatchObject({
+      team: 'personal',
+    });
     expect(screen.getByText(/^Deleted (\d|[A-Z][a-z]{2} \d)/)).toBeTruthy();
     // Its days left as a meter and words, slate while it has time; the band counts it.
     const meter = document.querySelector<HTMLElement>('[data-days-left]')!;
@@ -325,7 +333,7 @@ describe('<Explorer>', () => {
       ],
     });
     renderExplorer(index, { kind: 'trash' });
-    await screen.findByRole('heading', { name: 'Your plans' });
+    await screen.findByRole('heading', { name: 'My Work' });
     const meters = [...document.querySelectorAll<HTMLElement>('[data-days-left]')];
     const of = (n: string) => meters.find((m) => m.closest(`[data-trash-row="item-${n}"]`))!;
     expect(of('1').textContent).toBe('5 days left');
@@ -339,6 +347,10 @@ describe('<Explorer>', () => {
     expect(
       within(document.querySelector<HTMLElement>('[data-trash-group="mine"]')!).getByText('3'),
     ).toBeTruthy();
+    // On a very wide pane the Trash stops at 64rem, so Restore and Delete Forever stay near the name (Work Tracker 1568).
+    expect(
+      document.querySelector('[data-trash-group="mine"]')!.parentElement!.className.split(' '),
+    ).toContain('@[100rem]:max-w-[64rem]');
     // Delete Forever asks first, then deletes for good.
     fireEvent.click(screen.getByRole('button', { name: 'Delete Forever: Item 3' }));
     const confirm = await screen.findByRole('dialog');
@@ -346,7 +358,7 @@ describe('<Explorer>', () => {
     await waitFor(() => expect(index.count('deleteItem')).toBe(1));
   });
 
-  it('empties one Trash group of this app’s items only, the team’s too', async () => {
+  it('empties one space’s Trash of this app’s items only, the team’s too', async () => {
     const at = Date.now();
     const index = createFakeIndex({
       items: [
@@ -354,13 +366,13 @@ describe('<Explorer>', () => {
         makeItem(2, { trashedAt: at, trashReason: 'deleted', teamId: 'team_1' }),
       ],
     });
-    renderExplorer(
+    const { rerender } = renderExplorer(
       index,
       { kind: 'trash' },
       { teams: [{ id: 'team_1', name: 'Design' }], filter: 'app' },
     );
-    await screen.findByRole('heading', { name: 'Design' });
-    fireEvent.click(screen.getByRole('button', { name: 'Empty Trash: Your plans' }));
+    await screen.findByRole('heading', { name: 'My Work' });
+    fireEvent.click(screen.getByRole('button', { name: 'Empty Trash: My Work' }));
     const confirm = screen.getByRole('dialog');
     expect(within(confirm).getByText(/Every plan in your Trash is deleted for good/)).toBeTruthy();
     await act(async () => {
@@ -369,6 +381,19 @@ describe('<Explorer>', () => {
     expect(index.calls.find((c) => c.method === 'emptyTrash')?.args).toEqual([
       { app: 'liveplanner' },
     ]);
+    // The team's own Trash, in its Library.
+    rerender(
+      <Explorer
+        app="liveplanner"
+        client={index.client}
+        view={{ kind: 'trash', team: 'team_1' }}
+        onNavigate={vi.fn()}
+        itemHref={itemHref}
+        onCreate={vi.fn()}
+        teams={[{ id: 'team_1', name: 'Design' }]}
+        filter="app"
+      />,
+    );
     fireEvent.click(await screen.findByRole('button', { name: 'Empty Trash: Design' }));
     expect(screen.getByText(/Design’s Trash is deleted for good, for the whole team/)).toBeTruthy();
     await act(async () => {
@@ -379,6 +404,34 @@ describe('<Explorer>', () => {
     expect(index.calls.filter((c) => c.method === 'emptyTrash')[1]?.args).toEqual([
       { team: 'team_1', app: 'liveplanner' },
     ]);
+  });
+
+  it('draws a team’s Trash as its page’s Trash tab, and is the not-found card for a team the person is not in', async () => {
+    const index = createFakeIndex({
+      items: [makeItem(2, { trashedAt: Date.now(), trashReason: 'deleted', teamId: 'team_1' })],
+    });
+    const teams = [{ id: 'team_1', name: 'Design' }];
+    const { onNavigate, unmount } = renderExplorer(
+      index,
+      { kind: 'trash', team: 'team_1' },
+      { teams },
+    );
+    await waitFor(() => expect(document.querySelector('[data-trash-row="item-2"]')).toBeTruthy());
+    expect(index.calls.find((c) => c.method === 'listTrash')?.args[0]).toMatchObject({
+      team: 'team_1',
+    });
+    // The team's page, on its Trash tab: no Back, the tabs lead to the rest of the team.
+    expect(screen.queryByRole('button', { name: 'Back' })).toBeNull();
+    const trash = await screen.findByRole('tab', { name: 'Trash' });
+    expect(trash.getAttribute('aria-selected')).toBe('true');
+    fireEvent.click(screen.getByRole('tab', { name: /Files/ }));
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'team', id: 'team_1' },
+      '/explorer/team?id=team_1',
+    );
+    unmount();
+    renderExplorer(index, { kind: 'trash', team: 'elsewhere' }, { teams });
+    expect(await screen.findByText('Team not found')).toBeTruthy();
   });
 
   it('shows a Help button where the host has an article for the view', async () => {

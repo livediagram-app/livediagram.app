@@ -14,7 +14,7 @@ import { RetiredPartsDialog } from './RetiredPartsDialog';
 // other apps"): once the page acts as someone (`ownerId`), and only when the set-aside store holds anything and
 // this browser has not said Not Now. At most once per page load. Renders nothing until there is something to offer.
 
-export const RETIRED_PARTS_NOT_NOW_HINT = 'You can move them later from Settings › Account.';
+const RETIRED_PARTS_NOT_NOW_HINT = 'You can move them later from Settings › Account.';
 
 let offeredThisLoad = false;
 
@@ -56,9 +56,4 @@ export function RetiredPartsOffer({
       notNowHint={RETIRED_PARTS_NOT_NOW_HINT}
     />
   );
-}
-
-// Test seam: a fresh page load.
-export function __resetRetiredPartsOffer(): void {
-  offeredThisLoad = false;
 }

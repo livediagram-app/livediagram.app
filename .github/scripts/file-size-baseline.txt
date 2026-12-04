@@ -19,9 +19,7 @@ livedocuments/apps/api/src/openapi/manifest.ts
 livedocuments/apps/editor/components/dialogs/settings/settings-catalogue.ts
 livedocuments/packages/document/src/element-types.ts
 livehuddle/apps/api/src/openapi/manifest.ts
-livehuddle/apps/editor/components/dialogs/settings/settings-catalogue.ts
 livehuddle/packages/avatar/src/furniture-art.ts
-livehuddle/packages/document/src/office-social.ts
 liveknowledge/apps/api/src/openapi/manifest.ts
 liveknowledge/apps/editor/components/dialogs/settings/settings-catalogue.ts
 liveknowledge/packages/document/src/element-types.ts

@@ -27,6 +27,7 @@
     "./png": "./src/png.ts",
     "./product": "./src/product.ts",
     "./profiles": "./src/profiles.ts",
+    "./suite": "./src/suite.ts",
     "./testing/fake-io": "./src/testing/fake-io.ts",
     "./testing/suites/config": "./src/testing/suites/config.ts",
     "./testing/suites/credentials": "./src/testing/suites/credentials.ts",

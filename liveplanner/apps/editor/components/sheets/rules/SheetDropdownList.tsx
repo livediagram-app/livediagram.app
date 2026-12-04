@@ -3,6 +3,7 @@
 // A dropdown cell's option list (docs/specs/029-sheets/data-validation.md "Using a dropdown"): the shared option rows,
 // each option with its colour's dot, the cell's own ticked; over DROPDOWN_SEARCH_FROM options a search field filters
 // them; Clear at the foot empties the cell. Escape closes it and hands the keys back to the grid.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useMemo, useState } from 'react';
 import { CompactEmptyState, NoMatches, TextInput } from '@liveplanner/ui';
 import { DropdownIcon } from '../sheet-icons';
@@ -78,6 +79,7 @@ export function SheetDropdownList({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
+              if (isComposingKey(e)) return;
               if (e.key === 'Enter' && shown[0]) onPick(shown[0].v);
             }}
           />

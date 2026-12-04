@@ -42,7 +42,7 @@ export const publishable = (setup: PlanBoardSetup): boolean =>
   !setup.allCards && !setup.archive && setup.columns.length > 0;
 
 /** A board as the dialog lists it. */
-export function roadmapBoardOf(
+function roadmapBoardOf(
   tab: { id: string; name: string },
   boardId: string,
   setup: PlanBoardSetup,

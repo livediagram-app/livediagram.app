@@ -47,8 +47,10 @@ is hidden never silently refuses every create.
 - **Locked** layers' elements render but behave as locked elements: not selectable, not editable, clicks pass through
   (`lockedLayerElementIds`).
 - **Every new element lands on the active layer**, whatever made it (`stampNewElementLayers`, applied once at the
-  commit boundary). While the active layer is hidden or locked, creating is blocked, as on a locked tab, and a toast
-  says why (`explainCreateBlocked`, `blockedLayerMessage`).
+  commit boundary). A copy keeps its source layer when that is on the tab, unless a paste finds it hidden or locked:
+  then it lands on the active layer, so a paste never adds what you cannot see or touch. A Duplicate (Cmd+D, the menu, quick add, Shift-drag) never adds to one either: a connector, badge or arrow carried with the selection from a hidden or locked layer joins the layer the rest of the copy is on. While the active layer is
+  hidden or locked, creating is blocked, as on a locked tab, and a toast says why (`explainCreateBlocked`,
+  `blockedLayerMessage`).
 - **Smart naming:** a layer still named "Layer N" adopts a label committed on one of its elements
   (`adoptLayerNameFromLabel`, on commit, never mid-typing).
 - **Exactly one layer is active** per tab, session-scoped and never synced (`useLayersState`,
@@ -67,7 +69,10 @@ is hidden never silently refuses every create.
 ## Exports and snapshots
 
 - Image, PDF and SVG exports skip hidden layers, in the render loop and the content bounds, unless the export's
-  Hidden layers row includes them.
+  Hidden layers row includes them. An arrow on a shown layer pinned to an element on a hidden one is still drawn to
+  where that element is, and the bounds reach that end (never the canvas origin).
+- The **Markdown export** skips hidden layers too: their elements, their Plan boards and cards, and every arrow pinned
+  to a hidden element.
 - Every export (SVG, PNG and PDF, snapshots, thumbnails, the MCP preview) paints the bands in the canvas's order.
 - Server-rendered snapshots ([Project SVG snapshots](project-snapshots.md),
   [Live image share link](../013-workspace/live-image-share.md)) skip hidden layers too, through the shared renderer.

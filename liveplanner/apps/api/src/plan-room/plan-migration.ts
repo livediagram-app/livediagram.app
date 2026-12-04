@@ -34,7 +34,7 @@ import type {
 import { tabStatsOfData } from '../db/tab-stats';
 import { sheetRefsOfData } from './plan-content';
 
-export const PLAN_MIGRATION_SHAPE: MigrationRoomShape = {
+const PLAN_MIGRATION_SHAPE: MigrationRoomShape = {
   itemTable: 'plan',
   linkTable: 'plan_tabs',
   itemColumn: 'plan_id',

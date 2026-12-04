@@ -50,7 +50,7 @@ export type MovePointer = {
 
 // What a boxed move reads from the listeners: the gesture, the hook's refs and setters, and what the gesture worked
 // out when it started.
-export type BoxedMoveContext = {
+type BoxedMoveContext = {
   drag: Extract<DragState, { kind: 'boxed' }>;
   depsRef: RefObject<EditorDragDeps>;
   setDrag: Dispatch<SetStateAction<DragState | null>>;
@@ -65,7 +65,7 @@ export type BoxedMoveContext = {
 };
 
 // This move's values, as the move handler worked them out.
-export type BoxedMoveAt = {
+type BoxedMoveAt = {
   activeTab: EditorDragDeps['activeTab'];
   tick: (mapper: (els: Element[]) => Element[]) => void;
   dx: number;
@@ -188,6 +188,7 @@ export function moveBoxedDrag(
         dx,
         dy,
         elements: activeTab.elements,
+        layers: activeTab.layers,
         swap: dupSwapRef.current,
         setSwap: (next) => {
           dupSwapRef.current = next;

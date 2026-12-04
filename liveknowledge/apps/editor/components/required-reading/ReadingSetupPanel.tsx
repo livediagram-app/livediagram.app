@@ -54,7 +54,7 @@ const CHOICES: { value: ReadingAudience; label: string; line: string }[] = [
   { value: 'people', label: 'Chosen People', line: 'Only the people you tick' },
 ];
 
-export type ReadingSetupProps = {
+type ReadingSetupProps = {
   /** The page's audience now; null when it is not required. */
   audience: ReadingAudience | null;
   /** The ids chosen now (Chosen People). */
@@ -67,7 +67,7 @@ export type ReadingSetupProps = {
 };
 
 /** The panel's body, for its tests. */
-export function ReadingSetupBody({
+function ReadingSetupBody({
   titleId,
   audience,
   chosen,

@@ -6,7 +6,7 @@ import { TextSelection, type Command } from 'prosemirror-state';
 import type { Node as PMNode } from 'prosemirror-model';
 import { LONG_SENTENCE_WORDS, sentencesOf } from '@liveknowledge/document';
 
-export type DocRange = { from: number; to: number };
+type DocRange = { from: number; to: number };
 
 // The prose blocks: what `articleReadability` reads as sentences.
 const PROSE = new Set(['paragraph', 'list_item']);

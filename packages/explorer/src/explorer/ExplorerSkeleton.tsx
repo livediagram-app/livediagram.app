@@ -3,7 +3,7 @@
 // a pane of cards under its title, pulsing, laid out exactly as <Explorer> lays out its `main`, so nothing jumps when
 // the real one replaces it. Static: no state, no requests, no effects.
 
-import { CARD_GRID, EXPLORER_MAIN, SKELETON } from '../ui/classes';
+import { CARD_GRID, EXPLORER_MAIN, EXPLORER_PANE, SKELETON } from '../ui/classes';
 
 // The sidebar's groups as the person usually sees them: Overview's four rows, Spaces' My Work and a team, More's two.
 const GROUPS: readonly { title: string; rows: readonly string[] }[] = [
@@ -43,7 +43,7 @@ export function ExplorerSkeleton() {
             </div>
           ))}
         </div>
-        <div aria-hidden className="min-w-0 flex-1">
+        <div aria-hidden className={EXPLORER_PANE}>
           <div className="mb-6 flex items-center gap-2">
             <div className={`h-7 w-40 ${SKELETON}`} />
           </div>

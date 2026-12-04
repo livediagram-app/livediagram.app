@@ -30,7 +30,7 @@ function countOf(app: App, n: number): string {
 }
 
 /** "3 plans and 1 document", "3 plans, 2 designs and 1 document". */
-export function otherAppsPhrase(counts: readonly [App, number][], more: boolean): string {
+function otherAppsPhrase(counts: readonly [App, number][], more: boolean): string {
   const parts = counts.map(([app, n]) => countOf(app, n));
   const list =
     parts.length > 1 ? `${parts.slice(0, -1).join(', ')} and ${parts.at(-1)}` : (parts[0] ?? '');

@@ -7,10 +7,10 @@ Status: shipped. The grammar, matching, suggestion engine and view models live i
 
 Every Explorer list can be narrowed by one **lens**: a single filter state written as one string of words and
 **tokens**. People pick **chips**; experts type tokens like `made-by:ai edited:7d people:me`
-into the top-bar search. Both edit the same string:
+into the Search panel's **Filter This List** ([The field](#the-field)). Both edit the same string:
 
 - Choosing a chip value **writes its token** into the string.
-- Typing a token **lights its chip**.
+- A token typed into Filter This List **lights its chip**.
 
 One string means the lens fits a URL as it is, and a saved view later is that string with a name.
 
@@ -28,19 +28,19 @@ An **aggregate view** lists designs from every place at once: **Recent**, **Sear
 
 ## Views
 
-| View                                                     | Route                                                      | Lens                              |
-| -------------------------------------------------------- | ---------------------------------------------------------- | --------------------------------- |
-| My Work, and each of its folders                         | `/explorer/all`, `/explorer/folder?id=<id>`                | Scoped                            |
-| A team, at its root or in one of its folders             | `/explorer/team?id=<id>`                                   | Scoped                            |
-| Offline                                                  | `/explorer/offline`                                        | Scoped                            |
-| Recent, Search results, Shared With Me                   | `/explorer/recent`, `/explorer/search`, `/explorer/shared` | Aggregate                         |
-| Home, Inbox, Timeline, the Library pages, Trash, Invites | Their own                                                  | None: typing opens Search results |
+| View                                                     | Route                                                      | Lens      |
+| -------------------------------------------------------- | ---------------------------------------------------------- | --------- |
+| My Work, and each of its folders                         | `/explorer/all`, `/explorer/folder?id=<id>`                | Scoped    |
+| A team, at its root or in one of its folders             | `/explorer/team?id=<id>`                                   | Scoped    |
+| Offline                                                  | `/explorer/offline`                                        | Scoped    |
+| Recent, Search results, Shared With Me                   | `/explorer/recent`, `/explorer/search`, `/explorer/shared` | Aggregate |
+| Home, Inbox, Timeline, the Library pages, Trash, Invites | Their own                                                  | None      |
 
 - **Search results** (`/explorer/search`) lists every design the reader can open: their own (My Work and this
   browser), every team's they have joined, and Shared With Me, newest first, with no cap. It has no sidebar row; its
   page title is **Search results**.
-- A view that lists no designs has no lens of its own. Typing into the field there takes the reader to Search
-  results with what they typed, the field keeping focus; the view they left keeps no `q`.
+- A view that lists no designs has no lens of its own; the Search panel's **All Results** opens Search results with
+  the words typed there.
 - **A scoped lens reaches the whole scope.** While a lens is set on a scoped view, the list holds every matching
   design in the scope, its subfolders at any depth included, as one flat list, newest first. Folder rows step
   aside while the lens is set and return when it is cleared. A row from a subfolder names its folder (the
@@ -136,55 +136,22 @@ written where the first stood, or added after the last token; clearing a chip re
 
 ## The field
 
-The top-bar search is the lens field on every Explorer view. It sits in the Explorer header, left of the account
-control; on a desktop (`lg` and up) the header is three columns and the field is **centred** between the brand and
-the account, on every page (each side column grows to its content first, so a narrow desktop never overlaps them);
-below the `sm` breakpoint it takes its own full-width row under the header. Its placeholder reads "Search or
-filter designs". The app-wide search panel (designs, folders, help, settings) stays on the bottom bar's Search.
+The lens has no field of its own (Work Tracker 1574). The header's search box and Home's hero's are launchers of the
+one Search panel ([site.md "Search"](../../../../liveworkspace/docs/specs/010-site/site.md#the-explorer-explorer)):
+they search nothing inline. Words and tokens typed in the panel reach a list through its **More** group:
 
-On Home the field moves into the [hero](explorer-home.md#the-hero), drawn large with New design inside its end,
-and the header draws none. With the hero hidden ([Hiding the banner](explorer-home.md#hiding-the-banner)), Home
-draws the header's field like every other page. It is the same field: the same lens, pills, suggestions and keyboard. Typing in it opens
-Search results; the header's field there takes the focus with the caret after the typed words.
+- **Filter This List by "<words>"**, on a list that takes a lens (My Work, a folder, a team, Recent, Shared With Me,
+  Offline, Search results): the list on screen with `?q=<words>`, read by the same grammar, so
+  `made-by:ai edited:7d` lights those chips. A token the view cannot apply (Space on a scoped view) is muted on its
+  chip and says why.
+- **All Results for "<words>"**, everywhere: Search results with `?q=<words>`.
 
-- Each token renders as a **pill** inside the field: "Edited: Today, Last 7 days", "Space: Acme". The free text
-  follows the pills. A pill that does not apply (a Space pill on a scoped view) is muted and says why.
-- A typed token becomes a pill once it is complete: accepted from the suggestions, or followed by a space.
-
-### Suggestions
-
-Typing in the field offers **suggestions** in a list under it:
-
-- A word that is the start of a dimension key (`op`, `made`, `edited`) offers those **dimensions**, each with its chip
-  label. Accepting one writes `<key>:` and offers its values.
-- A word `<key>:<start>` offers that dimension's **values** whose value or label starts with `<start>`, each with its
-  label: `edited:7d` reads "Last 7 days · Edited"; a team reads by its name. In a comma list only the entry after the
-  last comma is matched, and values already in the list are not offered again.
-- A value that would match nothing on its own, with every other dimension and word of the field kept, is still offered
-  and **marked** "No matches"; it is never hidden.
-- Space and its values are offered on aggregate views only. An empty word offers nothing.
-- Accepting a value writes it into the word (after the list's earlier entries), then a space; the rest of the field is
-  left as it is.
-
-Keyboard:
-
-| Key       | Does                                                                                            |
-| --------- | ----------------------------------------------------------------------------------------------- |
-| Down / Up | Moves through the suggestions; no suggestion is active until one is pressed                     |
-| Enter     | Accepts the active suggestion; with none active, nothing beyond what typing already applied     |
-| Tab       | Accepts the active suggestion; with none active, moves focus on as usual                        |
-| Escape    | Closes the suggestions; the field keeps its text                                                |
-| Backspace | At the start of the text, right after a pill: first selects the pill, a second press removes it |
+The chip row is the lens's control on screen: each chip writes its token, **Clear** empties the lens, and the words
+the lens holds are reported beside it.
 
 ### Accessibility
 
-- The field follows the WAI-ARIA **combobox** pattern: the input has `role="combobox"`, `aria-autocomplete="list"`,
-  `aria-expanded`, `aria-controls` naming the suggestion `listbox`, and `aria-activedescendant` naming the active
-  option. Its label is "Filter designs".
-- Each option's name is its label and dimension, plus "no matches" when marked: "Last 7 days, Edited, no matches".
-- Each pill has an accessible name ("Filter Edited: Today, Last 7 days", plus "not applied: <reason>" when muted)
-  and a **remove** button named "Remove filter Edited: Today, Last 7 days", in the tab order.
-- After the lens changes, a polite **live region** announces the count once typing settles: "12 of 40 designs",
+- After the lens changes, a polite **live region** announces the count once it settles: "12 of 40 designs",
   "40 designs", or "No designs match".
 - Chips sit in a `group` named "Filters". A chip is **multi-select**: a button with `aria-haspopup="listbox"` and
   `aria-expanded`, named "Edited: Today, Last 7 days" when set and "Edited, any" when not, opening a listbox with
@@ -192,15 +159,13 @@ Keyboard:
   first option, "Any", clears every value. **Made by AI**, a dimension of one value, is a toggle button with
   `aria-pressed`.
 - A set chip shows its values as text and each chosen option a check, never by colour alone. Text and focus rings meet WCAG 2.2 AA
-  contrast; every pill, remove button and chip is at least 24 by 24 CSS pixels. Nothing animates under reduced motion.
+  contrast; every chip is at least 24 by 24 CSS pixels. Nothing animates under reduced motion.
 
 ## URL and carry-over
 
 - The lens lives in the view's URL as `?q=<string>`, whitespace collapsed, removed when empty. Every change replaces
-  the current history entry (no entry per keystroke). While typing, the address bar follows the field at most every
-  250 ms (`LENS_URL_WRITE_MS`, a trailing write) and at once when the field loses focus: a write per keystroke ran a
-  held key past Safari's limit of 100 history writes in 10 seconds, which throws. The rows narrow a beat behind the
-  field (a deferred value), so typing never waits on a long list.
+  the current history entry (no entry per keystroke). The lens changes only by a
+  chip, Clear or a link, one write each.
 - Moving between aggregate views **carries** the lens. Entering a scoped view, or a view with no lens, starts with an
   empty lens; each view's URL keeps its own. Back and Forward restore the lens of the entry they land on.
 - The lens is **not** stored: a new session starts unfiltered. Saved views come later.

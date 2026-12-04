@@ -647,22 +647,6 @@ export const SITE_PUBLISHING: MetricStack = {
 
 // ---- Agents' access, for Connections (insights.md "Agents") -------------------------------------------------
 
-export const AGENT_WRITES_ALLOWED = chart(
-  'UI',
-  'Used',
-  'Agent Writes Allowed',
-  'An Editor let a connected agent write pages directly, not only suggest.',
-  { types: ['AgentWriteAllowed'] },
-);
-
-export const AGENT_WRITES_STOPPED = chart(
-  'UI',
-  'Used',
-  'Agent Writes Stopped',
-  'An Editor took back a connected agent’s right to write pages directly.',
-  { types: ['AgentWriteStopped'], rising: 'neutral' },
-);
-
 export const CONTEXT_PAGES_ADDED = chart(
   'UI',
   'Added',
@@ -683,10 +667,8 @@ export const AGENT_ACCESS: MetricStack = {
   stack: true,
   title: 'Agent Access',
   blurb:
-    'What Editors let agents do in a knowledgebase: write pages directly or only suggest, how far AI Editing lets them, and which pages every agent reads first.',
+    'What Editors let agents do in a knowledgebase: how far AI Editing lets them change pages, and which pages every agent reads first.',
   members: [
-    AGENT_WRITES_ALLOWED,
-    AGENT_WRITES_STOPPED,
     AI_EDITING_CHANGED,
     AI_EDIT_UNVERIFIES_TOGGLED,
     CONTEXT_PAGES_ADDED,

@@ -6,7 +6,7 @@
 // and Details rows and the editors' panel, so they never drift. The counts are the index's (`apps` on the folder
 // previews the cards already ask for), counted for folders the person reaches, so nothing hints at what they can't open.
 
-import { useMemo, type CSSProperties } from 'react';
+import { useMemo } from 'react';
 import { BrandGlyph } from '@liveworkspace/brand';
 import { APPS, FOLDER_PREVIEW_COUNT_CAP, type App, type Folder } from '@liveworkspace/index-client';
 import { HoverCard } from '@liveworkspace/ui';
@@ -102,7 +102,7 @@ const TRAY = {
 // A thin ring the colour of the card behind, so overlapping discs read as separate coins.
 const RING = 'ring-[1.5px] ring-white dark:ring-slate-800';
 
-export type BadgeSize = keyof typeof DISC;
+type BadgeSize = keyof typeof DISC;
 
 /** The apps' logos, overlapping, three at most then "+N", naming what is inside on hover, focus or a long press. */
 export function FolderAppBadges({
@@ -135,7 +135,7 @@ export function FolderAppBadges({
           <span
             key={app}
             data-folder-app={app}
-            style={{ color: siteOf(app).accent, zIndex: SHOWN - i } as CSSProperties}
+            style={{ color: siteOf(app).accent, zIndex: SHOWN - i }}
             className={`relative flex shrink-0 items-center justify-center rounded-full bg-white dark:bg-slate-900 ${RING} ${DISC[size]} ${i ? '-ml-1.5' : ''}`}
           >
             <BrandGlyph />

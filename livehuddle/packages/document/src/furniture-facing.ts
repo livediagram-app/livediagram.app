@@ -10,6 +10,9 @@ import { DEFAULT_SEATING_FACING } from '@livehuddle/avatar/seats';
 import { seatsACharacter } from '@livehuddle/avatar/office-geometry';
 import { FURNITURE_ART, isSeatingShape, type FurnitureArt } from './seating';
 import { isGridOfficeShape, isLongTable, longTableArt, OFFICE_ART } from './office';
+import { bedArt } from './office-bed';
+import { TURNING_CARE_KINDS } from './care-kinds';
+import { isTvScreen } from './tv-screen';
 
 /** The facing a number of clockwise quarter turns away, for the editor's turn while placing. */
 export { turnFacing };
@@ -25,7 +28,12 @@ const TURNING_KINDS = [
   'picnic-table',
   'hammock',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
+  // The Bed (docs/specs/009-elements/bed.md) turns as the Sofa does.
+  'bed',
+  // The care pieces (care-pieces.md "Turning"): the Bedside Cabinet, the Privacy Curtain and the Wheelchair.
+  ...TURNING_CARE_KINDS,
   // The pod and the bar.
   'office-pod',
   'bar',
@@ -63,6 +71,8 @@ const TURNING_KINDS = [
   'nap-pod',
   'treadmill',
   'weight-bench',
+  // The Fish Tank (docs/specs/009-elements/fish-tank.md): its doors and strip light are its front.
+  'fish-tank',
   // Venue and wayfinding.
   'podium',
   'car-park',
@@ -70,6 +80,14 @@ const TURNING_KINDS = [
   'stairs',
   'suggestion-box',
   'rug',
+  // The Road (docs/specs/009-elements/road.md) turns as a rug does: its sides swap about its middle.
+  'road',
+  // The River, Bridge and Train Line (water-and-transport.md) turn as the Road does.
+  'river',
+  'bridge',
+  'train-line',
+  // Festoon Lights (outdoor-lights.md) turn as the Road does: run down the canvas instead.
+  'festoon-lights',
 ] as const;
 
 /** A piece of furniture that takes a facing. */
@@ -104,8 +122,16 @@ export function defaultPieceFacing(kind: string): SeatFacing {
   return seatsACharacter(kind) ? DEFAULT_SEATING_FACING[kind] : 'n';
 }
 
-/** The facing a piece is drawn at: its own when it turns, its default when unset, Down for a piece that never turns. */
-export function pieceFacing(el: { shape: string; chairFacing?: SeatFacing }): SeatFacing {
+/**
+ * The facing a piece is drawn at: its own when it turns, its default when unset, Down for a piece that never turns. A
+ * TV, the one Screen that stands free, turns (screen-and-room-sign.md "TV").
+ */
+export function pieceFacing(el: {
+  shape: string;
+  chairFacing?: SeatFacing;
+  variant?: unknown;
+}): SeatFacing {
+  if (isTvScreen(el)) return el.chairFacing ?? 'n';
   if (!turnsWithFacing(el.shape)) return 'n';
   return el.chairFacing ?? defaultPieceFacing(el.shape);
 }
@@ -126,11 +152,24 @@ type Turnable = Rect & {
 export function turnPiece<E extends Turnable>(el: E, to: SeatFacing): E {
   // A rug is a flat pattern drawn to its box, whatever its type (office.md "Rug"): on its side its box's sides swap
   // about its centre, so a Round rug stays a circle and a Runner keeps its length (Work Tracker 628).
-  if (el.shape === 'rug') return turnFlat(el, to);
+  if (
+    el.shape === 'rug' ||
+    el.shape === 'road' ||
+    el.shape === 'river' ||
+    el.shape === 'bridge' ||
+    el.shape === 'train-line' ||
+    el.shape === 'festoon-lights' ||
+    // The TV (screen-and-room-sign.md "TV") turns as a rug does: its drawing is made for its box.
+    isTvScreen(el)
+  )
+    return turnFlat(el, to);
   // A Long Table's drawings are built for its box (office.md "Long Table"), so it turns from its own.
   const art = isLongTable(el)
     ? longTableArt(el.width, el.height, pieceFacing(el))
-    : pieceArt(el.shape);
+    : // A Bed turns from its own type's drawings (bed.md "Turned"), a Double's wider than a Single's.
+      el.shape === 'bed'
+      ? bedArt(el.variant)
+      : pieceArt(el.shape);
   if (!art || !turnsWithFacing(el.shape)) return el;
   return turnWithArt(el, art, pieceFacing(el), to);
 }
@@ -155,6 +194,6 @@ function turnFlat<E extends Turnable>(el: E, to: SeatFacing): E {
 
 /** A piece turned a number of clockwise quarter turns (Rotate Right is +1, Rotate Left -1). */
 export function turnPieceBy<E extends Turnable>(el: E, quarters: number): E {
-  if (!turnsWithFacing(el.shape)) return el;
+  if (!turnsWithFacing(el.shape) && !isTvScreen(el)) return el;
   return turnPiece(el, turnFacing(pieceFacing(el), quarters));
 }

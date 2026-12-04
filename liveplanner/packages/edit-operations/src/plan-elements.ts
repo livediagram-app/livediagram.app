@@ -76,7 +76,7 @@ export function isPlanElementKind(kind: unknown): kind is PlanElementKind {
 }
 
 // The Plan kind of an element, or null for any other element.
-export function planKindOf(el: { type?: unknown; shape?: unknown }): PlanElementKind | null {
+function planKindOf(el: { type?: unknown; shape?: unknown }): PlanElementKind | null {
   return el.type === 'shape' && isPlanElementKind(el.shape) ? el.shape : null;
 }
 

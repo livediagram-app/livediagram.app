@@ -18,7 +18,7 @@ import {
   isBoxed,
   sharesWallsByBox,
   isWallPiece,
-  withAttachedDoors,
+  withRoomContents,
   rectsIntersect,
   snapDoorToWall,
   wallUnder,
@@ -157,7 +157,11 @@ function placeWallPiece(
         const along = sign * step * k;
         const moved = { ...copy, x: source.x + ux * along, y: source.y + uy * along };
         const snapped = snapDoorToWall(moved, elements);
-        if (wallUnder(snapped, elements) && !clashes(snapped, elements, copy.id)) return snapped;
+        // Taken only where it was put: the snap slides one landing on another Door or Window clear of it
+        // (snapDoorToWall), which may be past it on this side when the other side is nearer.
+        const stayed = Math.hypot(snapped.x - moved.x, snapped.y - moved.y) < 2;
+        if (stayed && wallUnder(snapped, elements) && !clashes(snapped, elements, copy.id))
+          return snapped;
       }
     }
   }
@@ -195,14 +199,24 @@ export function groupDuplicateOffset(
   return duplicateOffset(box, elements, ids);
 }
 
-/** Whether a piece has walls Doors and Windows stand on: a Room (a box or a Room Builder room) or a Corridor. */
+/**
+ * Whether a piece's copy brings what is its own (a Room, a box or a Room Builder room, a Corridor, an Office Pod or a
+ * drawn Wall):
+ * the Doors and Windows on its walls and what a move of it carries.
+ */
 export const isWalled = (el: Element): el is ShapeElement =>
-  el.type === 'shape' && (el.shape === 'room' || el.shape === 'corridor');
+  el.type === 'shape' &&
+  (el.shape === 'room' ||
+    el.shape === 'corridor' ||
+    el.shape === 'office-pod' ||
+    // A drawn Wall (room-builder.md "Wall") brings its Doors, Windows and what hangs on it.
+    el.shape === 'wall');
 
 /**
- * A Room's or a Corridor's copies (docs/specs/008-canvas/canvas-and-palette.md "Duplicate", Work Tracker 1452): its
- * copy placed by `placeDuplicate`, and every Door and Window standing on its walls copied by the same move, so each
- * stands on the copy's same wall at the same place, under a fresh id. A copied wall piece that would land on one
+ * A Room's, a Corridor's or an Office Pod's copies (docs/specs/008-canvas/canvas-and-palette.md "Duplicate", Work
+ * Tracker 1452): its copy placed by `placeDuplicate`, and every Door and Window standing on its walls and everything a
+ * move of it carries (office.md "A copy brings them too") copied by the same move, so each stands in the copy at the
+ * same place, under a fresh id. A copied wall piece that would land on one
  * already on the tab (the copy shares the original's wall, where the original's own Door stands) is left out. The
  * room's copy comes first.
  */
@@ -210,7 +224,9 @@ export function duplicateWithWallPieces(
   source: ShapeElement,
   elements: readonly Element[],
 ): Element[] {
-  const ids = withAttachedDoors(elements, new Set([source.id]));
+  // What a move of it takes comes with the copy (office.md "A copy brings them too"): its Doors and Windows, the
+  // furniture on its floor, what hangs on its walls and its signs, never the Grass.
+  const ids = withRoomContents(elements, new Set([source.id]));
   // Its own Doors stick out past its box (a Door straddles its wall), so they never block the copy's spot: the copy's
   // Doors take theirs.
   const box = { x: source.x, y: source.y, width: source.width, height: source.height };

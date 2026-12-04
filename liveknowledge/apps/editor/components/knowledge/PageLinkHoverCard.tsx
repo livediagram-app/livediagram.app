@@ -2,12 +2,19 @@
 
 // A page link's hover card (docs/specs/030-knowledgebase/links-and-embeds.md "Page links"): the page's current
 // title, its verified state and its first lines. Listens on the writing's own element, as the ordinary link's card
-// does; shown after a short dwell, gone when the pointer leaves. It reads nothing from the network: the state comes
+// does; shown after a short dwell of a mouse or pen (never a finger's tap), gone when the pointer leaves, on any press,
+// a scroll or a change of page. It reads nothing from the network: the state comes
 // from the page list, and the first lines from the page's writing when this editor already holds it.
 import { savedArticlesOf } from '@liveknowledge/document';
 import { useEffect, useRef, useState, type RefObject } from 'react';
 import type { EditorView } from 'prosemirror-view';
-import { OVERLAY_MAX_WIDTH, Portal, onScreenTranslate, useKeepOnScreen } from '@liveknowledge/ui';
+import {
+  OVERLAY_MAX_WIDTH,
+  Portal,
+  isHoverPointer,
+  onScreenTranslate,
+  useKeepOnScreen,
+} from '@liveknowledge/ui';
 import type { EditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { firstLines } from '@/lib/knowledge/page-link-pick';
 import { knowledgeSettingsStore } from '@/lib/knowledge-settings/knowledge-settings-store';
@@ -44,18 +51,31 @@ export function PageLinkHoverCard({
     const dom = viewRef.current?.dom;
     if (!dom) return;
     let timer: number | null = null;
+    // Whether a card shows or waits on its dwell, so the window's listeners cost nothing otherwise.
+    let live = false;
     const clear = () => {
       if (timer !== null) window.clearTimeout(timer);
       timer = null;
     };
+    const hide = () => {
+      if (!live) return;
+      live = false;
+      clear();
+      setHover(null);
+    };
     const linkAt = (target: EventTarget | null) =>
       target instanceof Element ? target.closest<HTMLElement>('a.article-page-link') : null;
-    const over = (e: MouseEvent) => {
+    // A tap's own pointerover and its echoes are no hover: a finger only ever opens the page.
+    const over = (e: PointerEvent) => {
       const link = linkAt(e.target);
       const page = link?.dataset.page;
-      if (!link || !page) return;
+      if (!link || !page || !isHoverPointer(e)) return;
       clear();
+      live = true;
       timer = window.setTimeout(() => {
+        timer = null;
+        // The link went while the pointer rested (its page opened, the writing changed): nothing to describe.
+        if (!link.isConnected) return hide();
         const r = link.getBoundingClientRect();
         const tab = store.get().tabs.find((t) => t.id === page);
         setHover({
@@ -76,17 +96,29 @@ export function PageLinkHoverCard({
         });
       }, PAGE_LINK_CARD_DWELL_MS);
     };
-    const out = (e: MouseEvent) => {
-      if (!linkAt(e.target)) return;
-      clear();
-      setHover(null);
+    const out = (e: PointerEvent) => {
+      if (linkAt(e.target)) hide();
     };
-    dom.addEventListener('mouseover', over);
-    dom.addEventListener('mouseout', out);
+    // Any press (one on the link opens its page), a scroll or a change of page ends the card, so it never outlives
+    // the link it describes.
+    let page = store.get().activeId;
+    const unsubscribe = store.subscribe(() => {
+      const now = store.get().activeId;
+      if (now === page) return;
+      page = now;
+      hide();
+    });
+    dom.addEventListener('pointerover', over);
+    dom.addEventListener('pointerout', out);
+    window.addEventListener('pointerdown', hide, true);
+    window.addEventListener('scroll', hide, { capture: true, passive: true });
     return () => {
       clear();
-      dom.removeEventListener('mouseover', over);
-      dom.removeEventListener('mouseout', out);
+      unsubscribe();
+      dom.removeEventListener('pointerover', over);
+      dom.removeEventListener('pointerout', out);
+      window.removeEventListener('pointerdown', hide, true);
+      window.removeEventListener('scroll', hide, { capture: true });
     };
   }, [viewRef, store]);
   if (!hover) return null;

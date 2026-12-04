@@ -36,7 +36,7 @@ export const PM_STATS = [
 
 // The phases run from red (something broke) to green (it healed), so the
 // timeline's colour alone tells you how far through the incident a card is.
-export type Phase = {
+type Phase = {
   name: string;
   icon: string;
   hue: Hue;

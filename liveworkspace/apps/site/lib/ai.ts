@@ -65,12 +65,13 @@ const MAKES: Record<McpApp, string> = {
     'Boards of cards, sheets, forms and dashboards, and it moves the cards and fills in the cells as the work changes.',
   livedocuments:
     'Slide decks, articles and infographics, written up from your notes or from what another app holds.',
-  livedesign: 'App screens, logos and wireframes on artboards, ready to click through and export.',
+  livedesign:
+    'App screens, logos, wireframes and 3D models to print, ready to click through and export.',
   liveknowledge:
     'Pages it searches and reads before it answers, and keeps up to date, so answers come from what your team wrote.',
 };
 
-export type AiApp = { app: ListedApp; makes: string };
+type AiApp = { app: ListedApp; makes: string };
 
 /** The apps the one connection reaches (livehuddle has no MCP), in the site's order, each with what it makes. */
 export function aiApps(): AiApp[] {

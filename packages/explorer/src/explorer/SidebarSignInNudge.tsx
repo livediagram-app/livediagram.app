@@ -24,12 +24,3 @@ export function SidebarSignInNudge({ href }: { href: string }) {
     </a>
   );
 }
-
-/** A team's sidebar badge: how many people are in it, once there is more than the person. */
-export function teamMemberBadge(memberCount: number | undefined): {
-  badge?: number;
-  badgeLabel?: string;
-} {
-  if (memberCount === undefined || memberCount <= 1) return {};
-  return { badge: memberCount, badgeLabel: `${memberCount} members` };
-}

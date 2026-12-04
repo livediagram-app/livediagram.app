@@ -6,7 +6,7 @@
 // beside it (AddFieldPicker: every category under its heading, each kind or variant a tile drawing a sample of its
 // value, its name and its line). A kind whose built-in field the type lacks is tagged Ready to use; every tile, Comments
 // and Votes among them, opens Shape. The arrow keys move between tiles (gallery-keys.ts).
-import { useId, useLayoutEffect, type KeyboardEvent, type RefObject } from 'react';
+import { useEffectEvent, useId, useLayoutEffect, type KeyboardEvent, type RefObject } from 'react';
 import { ITEM_TYPE_CUSTOM_MAX, type ItemFieldId } from '@liveplanner/items';
 import { Chip, NoMatches } from '@liveplanner/ui';
 import {
@@ -39,7 +39,7 @@ const CATEGORY_ICONS: Record<KindCategoryId, React.ReactNode> = {
 };
 
 // A dimmed tile's tooltip (the type holds the most custom fields it can).
-export const AT_CAP_HINT = 'Remove a custom field to add another';
+const AT_CAP_HINT = 'Remove a custom field to add another';
 
 // The tiles the keys move between, and the ones a press would pick.
 const TILES = 'button[data-kind]';
@@ -49,7 +49,7 @@ const PICKABLE = 'button[data-pick]';
 // built-in field left to add).
 type KindState = 'open' | 'dimmed';
 
-export function kindState(
+function kindState(
   kind: PickKind,
   missing: readonly ItemFieldId[],
   canAddCustom: boolean,
@@ -142,12 +142,13 @@ export function AddFieldPicker({
   const sections = categories.filter((c) => c.shown.length > 0);
 
   // Back from Shape: the tile that was picked takes focus (scrolling it into view), then the rail catches up.
-  useLayoutEffect(() => {
+  // Arriving only.
+  const arrive = useEffectEvent(() => {
     if (focusKind)
       listRef.current?.querySelector<HTMLElement>(`[data-kind="${focusKind}"]`)?.focus();
     onArrive?.();
-    // oxlint-disable-next-line react/exhaustive-deps -- arriving only
-  }, []);
+  });
+  useLayoutEffect(() => arrive(), []);
 
   return (
     <GalleryList

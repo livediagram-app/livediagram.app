@@ -9,6 +9,7 @@ import { documentRoom } from '../document-client';
 import { mediaClient, mediaOwner } from '../media';
 import { CORS_HEADERS, json } from '../responses';
 import type { RouteContext } from './context';
+import { clientFor, listItems, refusal } from './index-adapters';
 import { resolveDocumentGrant } from './document-grant';
 
 export async function handleWalkthroughs(ctx: RouteContext): Promise<Response> {
@@ -38,6 +39,17 @@ export async function handleWalkthroughs(ctx: RouteContext): Promise<Response> {
           grant.tab !== null ||
           (post !== null && post.code === grant.shareCode),
       };
+    },
+    // A space's page (`?space=personal` or a team id): its items as the index lists them for the caller, at most
+    // five pages (WALKTHROUGH_SPACE_ITEMS_MAX); a team they are not in is the index's refusal.
+    spaceItems: async (space) => {
+      const client = clientFor(ctx);
+      if (client instanceof Response) return client;
+      try {
+        return (await listItems(client, space)).map((item) => ({ id: item.id, name: item.title }));
+      } catch (err) {
+        return refusal(err);
+      }
     },
     calls: mediaClient(ctx.env)?.walkthroughs ?? null,
     request: ctx.request,

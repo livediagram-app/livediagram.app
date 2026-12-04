@@ -186,74 +186,80 @@ every one is minted as a UUID, a `user_` or `guest_` id, a Clerk id or a hex has
 as malformed. The parts of an item an app names (a tab, the cards' `~cards`, an element, an action) are any 1 to
 128 characters, because the apps' documents take any non-empty id there.
 
-| Call                           | Who                 | Does                                                                                   |
-| ------------------------------ | ------------------- | -------------------------------------------------------------------------------------- |
-| `GET /items`                   | person              | Lists. Filters: `app`, `view` (`all`, `recent`,                                        |
-|                                |                     | `shared`, `trash`, `archived`, `unsorted` (no folder: My Work's and a team's           |
-|                                |                     | roots; the Explorer has no Unsorted view), `search`: every live item the               |
-|                                |                     | person can open, links and their own Archived included), `folder`                      |
-|                                |                     | (`deep=1`: its subfolders too), `team` and the lens's (below). Sorted by               |
-|                                |                     | `updatedAt`, or by `lastOpenedAt` for `recent`. `used=N` (1 to 12, `recent`            |
-|                                |                     | only, first page) adds `mostUsed`: up to N items opened in the last 14 days, ranked by |
-|                                |                     | how many times (ties: opened last first), each with `useOpens` (and                    |
-|                                |                     | `useDays`, and `useHistory`: 14 numbers, the opens on each UTC day of the window,      |
-|                                |                     | the oldest first and today last), in the same response (Most Used on Home). On any     |
-|                                |                     | first page,                                                                            |
-|                                |                     | `mine=N` (1 to 200) adds `mine: {count, more}`, the live items in `app` in             |
-|                                |                     | every space the person is in (their own and each team's; each item once)               |
-|                                |                     | counted up to N (Home's pill), and `any=1` adds `any`, whether                         |
-|                                |                     | they can open anything in `app` (Home's first run): Home's reads in one.               |
-|                                |                     | `newest=N` (1 to 8, any first page) adds `newest`: up to N live items in               |
-|                                |                     | `app` from the person's own space and each team's (never a link's, the                 |
-|                                |                     | Trash or Archived), the most recently made first (`createdAt`, then id),               |
-|                                |                     | Home's New. Each scope walks `items_new_app` (`items_new` without `app`)               |
-|                                |                     | and stops at N, the scopes going in as one `json_each` parameter.                      |
-|                                |                     | Home asks `used=12` and `limit=20` beside `newest=4`: four more most used              |
-|                                |                     | and four more recent rows than it shows, so Most Used and Recent still fill            |
-|                                |                     | once New's items leave them (each item shows once). The cost is those eight            |
-|                                |                     | rows, in the same batch; each statement still stops at its `LIMIT`.                    |
-| `POST /items`                  | person              | `{app, id?, title?, folderId?, teamId?, intent?, source?, agent?}` → 201               |
-|                                |                     | `{item, grant}`. The index makes the id unless the client names the one it             |
-|                                |                     | minted (409 `item_exists` when taken, 409 `item_purging` while a purged item           |
-|                                |                     | of that id still has content in its app); the item's Durable Object                    |
-|                                |                     | starts empty the first time it is opened with a grant. `agent`                         |
-|                                |                     | (`{name, via}`, an API client's create made by an agent) rides on                      |
-|                                |                     | its `created` event (The event log); a malformed one is 400.                           |
-| `GET /items/:id`               | person or link      | `{item, tabId, publicCode}`: the tab a link confines the caller to, and the            |
-|                                |                     | public link's code when that is their only way in (previews.md)                        |
-| `POST /items/lookup`           | person              | `{ids}` (up to 200) → `{items}`: each item `GET /items/:id` would answer               |
-|                                |                     | the person without a share password, in the order asked; the rest left out.            |
-|                                |                     | One request for a page of names (the apps' Image Gallery usage).                       |
-| `PATCH /items/:id`             | editor              | `{title?, folderId?, teamId?}` → `{item}`. Moving into or out of a                     |
-|                                |                     | team needs joined membership.                                                          |
-| `DELETE /items/:id`            | owner / team        | To the Trash; `?permanent=true` purges (below).                                        |
-| `POST /items/:id/restore`      | owner / team        | `{item}`                                                                               |
-| `POST /items/:id/copy`         | anyone who can view | `{title?}` → 201 `{item}`. The index makes the row, then asks the                      |
-|                                |                     | app to copy the content (`POST <app>/api/internal/items/:from/copy-to/:to`),           |
-|                                |                     | naming the row's title, which the copy opens with.                                     |
-| `POST /items/:id/open`         | person or link      | Records an open for Recent, and counts it on the day's row for Most Used               |
-|                                |                     | (`use_days.opens`, kept 14 days). Debounced: at most one write a minute                |
-|                                |                     | per person and item.                                                                   |
-| `POST /items/:id/grant`        | person or link      | `→ {grant, level, tabId, expiresAt, link?}`. A link visitor sends                      |
-|                                |                     | `X-Share-Code` (and `X-Share-Password` when set). `link` is the grant's `link` claim:  |
-|                                |                     | the code a link's access came through, sent or not, so an editor reopening the item by |
-|                                |                     | its own address opens it as that link's visitor ("Grants"). Its refusal for a password |
-|                                |                     | asked of a person who sent no code names the link: `401 {error: "password_required",   |
-|                                |                     | link}` (only the code, which that person opened it by; "Reopened without the code").   |
-|                                |                     | Its `404` to a person with no access and no code names the item's least live link,     |
-|                                |                     | `{error: "not_found", link}`, when it has one ("Opened by its editor address").        |
-| `POST /items/:id/archive`      | owner               | To its owner's Archived (below) → `{item}`.                                            |
-| `GET /trash` / `DELETE /trash` | person              | List, empty (`?team=`; `?app=` empties that app's items only).                         |
+| Call                           | Who                 | Does                                                                                                                                                                                                       |
+| ------------------------------ | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /items`                   | person              | Lists. Filters: `app`, `view` (`all`, `recent`,                                                                                                                                                            |
+|                                |                     | `shared`, `trash`, `archived`, `unsorted` (no folder: My Work's and a team's                                                                                                                               |
+|                                |                     | roots; the Explorer has no Unsorted view), `search`: every live item the                                                                                                                                   |
+|                                |                     | person can open, links and their own Archived included), `folder`                                                                                                                                          |
+|                                |                     | (`deep=1`: its subfolders too), `team` and the lens's (below). Sorted by                                                                                                                                   |
+|                                |                     | `updatedAt`, or by `lastOpenedAt` for `recent`. `used=N` (1 to 12, `recent`                                                                                                                                |
+|                                |                     | only, first page) adds `mostUsed`: up to N items opened in the last 14 days, ranked by                                                                                                                     |
+|                                |                     | how many times (ties: opened last first), each with `useOpens` (and                                                                                                                                        |
+|                                |                     | `useDays`, and `useHistory`: 14 numbers, the opens on each UTC day of the window,                                                                                                                          |
+|                                |                     | the oldest first and today last), in the same response (Most Used on Home). On any                                                                                                                         |
+|                                |                     | first page,                                                                                                                                                                                                |
+|                                |                     | `mine=N` (1 to 200) adds `mine: {count, more}`, the live items in `app` in                                                                                                                                 |
+|                                |                     | every space the person is in (their own and each team's; each item once)                                                                                                                                   |
+|                                |                     | counted up to N (Home's pill), and `any=1` adds `any`, whether                                                                                                                                             |
+|                                |                     | they can open anything in `app` (Home's first run): Home's reads in one.                                                                                                                                   |
+|                                |                     | `newest=N` (1 to 8, any first page) adds `newest`: up to N live items in                                                                                                                                   |
+|                                |                     | `app` from the person's own space and each team's (never a link's, the                                                                                                                                     |
+|                                |                     | Trash or Archived), the most recently made first (`createdAt`, then id),                                                                                                                                   |
+|                                |                     | Home's New. Each scope walks `items_new_app` (`items_new` without `app`)                                                                                                                                   |
+|                                |                     | and stops at N, the scopes going in as one `json_each` parameter.                                                                                                                                          |
+|                                |                     | Home asks `used=12` and `limit=20` beside `newest=4`: four more most used                                                                                                                                  |
+|                                |                     | and four more recent rows than it shows, so Most Used and Recent still fill                                                                                                                                |
+|                                |                     | once New's items leave them (each item shows once). The cost is those eight                                                                                                                                |
+|                                |                     | rows, in the same batch; each statement still stops at its `LIMIT`.                                                                                                                                        |
+|                                |                     | `dash=1` (any first page) adds `dash`, Home's dashboard: the person's pins, Live Now over the past hour, the saved layout and the live calls of the answer's items ([Home's dashboard](#homes-dashboard)). |
+| `POST /items`                  | person              | `{app, id?, title?, folderId?, teamId?, intent?, source?, agent?}` → 201                                                                                                                                   |
+|                                |                     | `{item, grant}`. The index makes the id unless the client names the one it                                                                                                                                 |
+|                                |                     | minted (409 `item_exists` when taken, 409 `item_purging` while a purged item                                                                                                                               |
+|                                |                     | of that id still has content in its app); the item's Durable Object                                                                                                                                        |
+|                                |                     | starts empty the first time it is opened with a grant. `agent`                                                                                                                                             |
+|                                |                     | (`{name, via}`, an API client's create made by an agent) rides on                                                                                                                                          |
+|                                |                     | its `created` event (The event log); a malformed one is 400.                                                                                                                                               |
+| `GET /items/:id`               | person or link      | `{item, tabId, publicCode}`: the tab a link confines the caller to, and the                                                                                                                                |
+|                                |                     | public link's code when that is their only way in (previews.md)                                                                                                                                            |
+| `POST /items/lookup`           | person              | `{ids}` (up to 200) → `{items}`: each item `GET /items/:id` would answer                                                                                                                                   |
+|                                |                     | the person without a share password, in the order asked; the rest left out.                                                                                                                                |
+|                                |                     | One request for a page of names (the apps' Image Gallery usage).                                                                                                                                           |
+| `PATCH /items/:id`             | editor              | `{title?, folderId?, teamId?}` → `{item}`. Moving into or out of a                                                                                                                                         |
+|                                |                     | team needs joined membership. A link confined to one tab renames nothing (`403`):                                                                                                                          |
+|                                |                     | the item's name is its structure, as in every app.                                                                                                                                                         |
+| `DELETE /items/:id`            | owner / team        | To the Trash; `?permanent=true` purges (below). `&from=trash`: only from the Trash.                                                                                                                        |
+| `POST /items/:id/restore`      | owner / team        | `{item}`; also for a live item, unless `?from=trash` ("The Trash's doors").                                                                                                                                |
+| `POST /items/:id/copy`         | anyone who can view | `{title?}` → 201 `{item}`. The index makes the row, then asks the                                                                                                                                          |
+|                                |                     | app to copy the content (`POST <app>/api/internal/items/:from/copy-to/:to`),                                                                                                                               |
+|                                |                     | naming the row's title, which the copy opens with.                                                                                                                                                         |
+| `POST /items/:id/open`         | person or link      | Records an open for Recent, and counts it on the day's row for Most Used                                                                                                                                   |
+|                                |                     | (`use_days.opens`, kept 14 days). Debounced: at most one write a minute                                                                                                                                    |
+|                                |                     | per person and item.                                                                                                                                                                                       |
+| `POST /items/:id/grant`        | person or link      | `→ {grant, level, tabId, expiresAt, link?}`. A link visitor sends                                                                                                                                          |
+|                                |                     | `X-Share-Code` (and `X-Share-Password` when set). `link` is the grant's `link` claim:                                                                                                                      |
+|                                |                     | the code a link's access came through, sent or not, so an editor reopening the item by                                                                                                                     |
+|                                |                     | its own address opens it as that link's visitor ("Grants"). Its refusal for a password                                                                                                                     |
+|                                |                     | asked of a person who sent no code names the link: `401 {error: "password_required",                                                                                                                       |
+|                                |                     | link}` (only the code, which that person opened it by; "Reopened without the code").                                                                                                                       |
+|                                |                     | Its `404` to a person with no access and no code names the item's least live link,                                                                                                                         |
+|                                |                     | `{error: "not_found", link}`, when it has one ("Opened by its editor address").                                                                                                                            |
+| `POST /items/:id/archive`      | owner               | To its owner's Archived (below) → `{item}`.                                                                                                                                                                |
+| `GET /trash` / `DELETE /trash` | person              | List, empty (`?team=`; `?app=` empties that app's items only).                                                                                                                                             |
 
 **The lens's filters**, on `GET /items` and `GET /shared` (the Explorer's filter field and chips): `q`, words
-(at most 16), each in the title or the item's folder's name, taken literally; `apps`, the apps the items open in
+(at most 16), each in the title or the item's folder's name, taken literally, case ignored in every script that has
+one: a word matches a title written in small letters, in capitals or with a capital first letter ("école" finds
+"École" and "ÉCOLE", "москва" finds "Москва"), though accents are not folded (`titleSpellings`); `apps`, the apps the items open in
 (with `app` as well, both must hold); `source` (`ai`: made by an AI tool
 through MCP); `since`, changed at or after (epoch ms); `owner`, `me` or `others`; `intent`, the creation intent's
 last word (`plan:board:kanban` is `kanban`); `modes`, the mode the item's app last reported in its summary
 (`summary.mode`, livediagram's `diagram`, `draw` or `workshop`; an item that never pushed a summary has none and
 matches no mode), each value matching `INTENT_WORD`; and `space`, `mine`, `shared` (reached through a link) or
 `team:<id>` of a joined team (403 otherwise). A filter's values are a comma list of at most 8, combined with or;
-filters combine with and. Anything else is 400 `invalid_query`.
+filters combine with and. Anything else is 400 `invalid_query`. What a person types is never refused for its
+length: `@liveworkspace/index-client` asks for its first 16 distinct words in at most 200 characters
+(`indexSearchText`), so a pasted sentence or long title narrows by its first words (the rest only narrowed further).
 
 **A create that resumes.** An editor makes a new item in two steps under ids it minted: `POST /items` here, then
 the content in its own api with the grant that answered. When the second step fails, the editor's Retry sends the
@@ -263,6 +269,20 @@ item through `createOrResumeItem` (`@liveworkspace/index-client`): on that one a
 title the create asked for, so the content's create carries on. Any other refusal, a grant below `edit` or no grant
 at all, throws the index's error as before. The index itself changes nothing: an id taken by someone else still
 never gives its taker a way in.
+
+**The Trash's doors.** The Explorer's and the editors' restore is idempotent: a second click, or the Drive mirror
+restoring what is already back, answers `{item}` unchanged. Each app's REST Trash doors (`POST /api/trash/:id/restore`,
+`DELETE /api/trash/:id`) and the MCP and CLI verbs over them speak for the Trash alone, so they ask with
+`from=trash`: the index then answers `409 not_trashed` for an item that is not in the Trash, restoring and purging
+nothing, rather than a restore that changed nothing or a purge of a live item (`@liveworkspace/index-client`
+`restoreItem` and `deleteItem`, `fromTrash`). The other way, each app's delete door for API clients
+(`DELETE /api/<collection>/:id`, the MCP's `delete_<noun>`) asks with `from=live`: an item already in the Trash is
+`410 trashed` and keeps its purge date, rather than a 204 an agent reads as a fresh 30 days.
+
+- [x] TD1: a restore or a permanent delete asked `from=trash` of a live item answers `409 not_trashed` and changes
+      nothing; without it a restore of a live item still answers `{item}`.
+- [x] TD2: a delete asked `from=live` of an item already in the Trash answers `410 trashed` and leaves `trashedAt`
+      as it was; without it the delete still answers `204`.
 
 **Purging.** A permanent delete, the daily sweep of items in the Trash for 30 days, or closing an account
 (below) removes the index rows and asks the app to drop the content (`DELETE <app>/api/internal/items/:id`,
@@ -311,7 +331,10 @@ closed to opening and editing until it is moved out ([blueprints/archive.md](blu
   owner's preview (`006-media/previews.md`) still draws.
 - `PATCH /items/:id` with only `title` renames it in place. Naming `folderId` or `teamId` moves it out: `archivedAt`
   is cleared and it lands in My Work (its root or a folder) or in a team the owner has joined, its scope following.
-  It starts fresh there: no Recent, no links.
+  It starts fresh there: no Recent, no links. An app's unarchive door (`POST /api/<collection>/:id/unarchive`, the
+  MCP's `unarchive_<noun>` and the CLI's `unarchive`) asks with `?from=archived`: an item that is not archived is
+  `409 not_archived` and nothing moves, so a live item is never taken out of its team and folder under the word
+  "unarchived".
 - `DELETE /items/:id` sends it to the Trash as any item, keeping `archivedAt`; the Trash lists and empties the
   person's archive scope with their own, and a restore puts it back in Archived. The empty clean-up passes archived
   items by. A collab push for one is accepted and dropped (`204`), so its Inbox stays empty; a summary push is kept,
@@ -365,6 +388,80 @@ index nothing while it runs).
   their next open is admitted by its grant as usual.
   A malformed body is `400`; a handler that throws is `503`, which the index logs as not delivered.
 
+**An item's name.** The index tells an item's app each time the item is renamed at the index, so the name the app
+keeps in its own content (the one its editor shows, and its browser tab) is the Explorer's (Work Tracker 1567).
+Before, a rename on the Explorer page, of a row in the editor's Explorer panel, or of a copy just made reached the
+index alone: the editor kept the old name, and a copy renamed after Make a Copy opened under its copy's name while the
+Explorer listed the new one.
+
+- After the batch of a `PATCH /items/:id` that changes the title, the index calls
+  `POST <app>/api/internal/items/:id/title` with the app's key, off its request's path (`waitUntil`): `{title}`, the
+  title as stored. A move alone, and a rename to the title it already holds, tell nothing.
+- **The app takes it.** Its room compares the name with the one it keeps (capped as the app caps every stored name,
+  `capStoredName`) and writes it when it differs, on a started item and on a copy not opened yet alike (the copy's
+  first open keeps the name it holds, so a copy renamed before anyone opens it opens under the new name). The item's
+  last save stays. When the name changed on a started item, the app's worker sends the room the item's meta op
+  (`document-meta`, `design-meta`, `project-meta`) as an agent's rename does, so every open editor, and a
+  collaborator's, shows the new name and its tab title straight away; a name it already held relays nothing. The
+  editor's own rename, which writes the room and the index itself, comes back as a name the room holds: nothing
+  more happens.
+- **Retried once, then dropped.** A call that can't be delivered is tried once more about a second later, as the
+  standing is, but only while the row still holds that title (a newer rename tells its own, so a late retry never
+  puts the app back on the older name). A call still undelivered is logged (`[index] title not delivered`) and
+  dropped; the item keeps its old name in the editor until its next rename.
+- Every app's door is `@liveworkspace/index-app` `handleInternalItems` (the `renamed` handler), and each room's write
+  is `takeItemTitle` in the same package; the body's type and parser are `@liveworkspace/index-client`
+  `item-title.ts`. An app without the handler answers `200 {ok: true}` and does nothing. A malformed or blank title
+  is `400`; a handler that throws is `503`, which the index retries once.
+
+### Home's dashboard
+
+What Home's dashboard keeps and reads (one-explorer.md "[Home's dashboard](one-explorer.md#homes-dashboard)"). The
+shapes and limits are `@liveworkspace/index-client`'s `home-dash.ts`.
+
+- **`dash=1` on Home's items read** (first page, Live Now over the past hour; any other value 400 `invalid_dash`; the Drive mirror and
+  the data export get 400 `invalid_query`, as for `any`) adds
+  `dash: {pins, live, calls, layout}` in the same request:
+  - `pins`: the person's pins they can still open, in their order, each a full `Item` (at most `PINS_MAX`, 6). Reach
+    is Search's: their own items, their teams', and items reached through a live link they opened; nothing in the
+    Trash or Archived. An app acting for a person sees its own app's pins only.
+  - `live`: Live Now, `[{item, editedAt, editor, call}]`, the live items in the person's own space and each team's
+    (never a link's, never Archived), in `app` when asked, whose `updatedAt` is within the last M minutes, the latest
+    first, at most `LIVE_NOW_MAX` (12). `editor` is the actor of the item's newest `edited` event (`{id, name}`, id null
+    once their account is closed), or null with none. Each scope walks `items_live_app` (`items_live`) newest first
+    and stops at 12; the scopes go in as one `json_each` parameter.
+  - `calls`: `{[itemId]: {people, names, link}}` for every item in the answer (the page, `mostUsed`, `newest`, the
+    pins and Live Now) with a live call about it or in it (a call's Space): as `GET /items/:id/calls` answers it,
+    `link` the call's Participant link. One statement over those ids (at most about 60), on `item_calls_item` and
+    `item_calls_space`.
+  - `layout`: the person's saved layout (`{main, side}`, `normaliseHomeLayout`), or null for none.
+    The statements ride in the page's batch; `calls` is one more statement after it, asked only when the answer holds
+    any item.
+- **`GET /pins`** → `{pins}`, as `dash.pins`: for an item's menu away from Home.
+- **`PUT /pins/:itemId`** `{replace?}` → 204: pins the item last. Already pinned: 204, nothing changes. 404 for an
+  item the person doesn't reach or one in the Trash (the same answer as a missing one), 409 `archived` for one in
+  their Archived. With six pinned already and no `replace`: the stored pins the person can no longer open (a team
+  left, a lapsed link, the Trash, Archived) are dropped first, and only if all six still open is it 409 `pins_full`
+  (`{error, pins: [ids]}`), so hidden pins never block a new one. `replace` (an item pinned now) unpins that one and
+  puts this one in its place, both in one batch; a `replace` not pinned is appended when there is room, and 409
+  `pins_full` when there is none. Any item the person can open can be pinned, whatever their level.
+- **`DELETE /pins/:itemId`** → 204, pinned or not.
+- **`PUT /pins`** `{order: [ids]}` → 204: the pins in that order (ids not pinned are ignored, pins not named keep
+  their place after the named ones). At most `PINS_MAX` ids, else 400 `invalid_order`.
+- **`PUT /home-layout`** `{main, side}` → 204: each of the four movable widgets exactly once across the two, and the
+  widgets the person added (`cards`, `folder:<folderId>`, `knowledge:<itemId>`; at most one My Cards, four folders and
+  four knowledgebases, none twice), each id at most 64 characters (`isHomeLayout`), else 400 `invalid_layout`. An
+  added widget's folder or knowledgebase is checked when it is read, not when the layout is saved. **`DELETE /home-layout`** → 204: back to the default.
+- **Stored** in `pins (person_id, item_id, position, pinned_at)`, primary key `(person_id, item_id)`, the item's row
+  cascading, read by `pins_person (person_id, position)`, and a trigger refusing a seventh row for one person
+  (`pins_full`) whatever writes it; and `home_layouts (person_id, layout, updated_at)`. Migration
+  `0039_home_dashboard.sql`, which only adds tables.
+- **Guests** have pins as anyone does (the index knows them). The Explorer keeps a guest's layout in their browser;
+  the index would keep one sent for a guest like anyone's. **Signing up** moves a guest's pins to the account
+  (`merge`: the account's own first, then the guest's, up to six), and a layout the account has none of.
+- **Closing an account** deletes its pins and layout with the rest of the person's rows.
+- **Agents.** The MCP and CLI have no pin or layout verbs: pins are a person's Home, not their work.
+
 ## Closing an account
 
 When a liveworkspace account closes, accounts tells the index (`POST /internal/purge-person`
@@ -376,7 +473,8 @@ holds for that person:
   Shared with me rows and comment and action rows.
 - **Deleted**: their folders, opens (Recent), use
   days (Most Used), Shared with me rows, placement defaults, their calendar feeds ([Calendar feeds](#calendar-feeds)),
-  the suggested edits waiting on them by name on other people's items ([Inbox](#inbox)),
+  the suggested edits waiting on them by name on other people's items ([Inbox](#inbox)), the notices an
+  automation's Notify step left in their Inbox, on anyone's items,
   their own old `favourited` events (what is left of Favourites, removed,
   [one-explorer.md "Favourites removed"](one-explorer.md#favourites-removed)), and the guests merged into them
   (`person_aliases`, [Becoming an account](#guests)), so no grant names those keys again (a copy stays only for
@@ -475,14 +573,8 @@ updatedAt}`; 409 `folder_exists`, `cycle`. Deleting moves children (folders and 
   (an app acting for a person: its own only), counting at most 1000 items per folder in all; an app with none is left
   out, so `{}` is a folder with no items at any depth (the folder badges, one-explorer.md "What a folder holds, at a
   glance").
-- `GET /spaces/previews?app=`: what Home's Spaces tiles show of each space the person is in
-  ([one-explorer.md "Spaces, on Home"](one-explorer.md#spaces-on-home)): `{spaces: [{teamId, itemCount, items}]}`,
-  their own (`teamId: null`) first, then each team their token names (at most 50) in its order, each with its 4
-  newest live items (of `app`, when given) and a count that stops at 1000. One batch of two statements whatever the
-  number of teams: the scopes go in as one `json_each` parameter (no `UNION`, two bound parameters at most), and each
-  space is one walk of `items_live` (`items_live_app` with `app`), its count stopping at the cap. A team made since
-  the token was minted is left out until the token is renewed; the Explorer shows it as holding nothing yet. An app
-  acting for a person sees its own items only; the Drive mirror and the data export cannot reach it (404).
+- `GET /spaces/previews` is no longer read (Home's Spaces panel is gone, one-explorer.md "Home's layout", 2026-12-01). It
+  keeps answering for pages loaded before the dashboard shipped, and goes in a later release.
 - `PUT/DELETE /recent-hidden/:itemId`: Hide from Recent and Show in Recent: the person's own; a hidden item
   leaves their `view=recent` and Most Used, and says `hiddenFromRecent: true` everywhere else. A `PUT` for an item
   the person doesn't reach (not theirs, not their team's, no live link they opened) is 404, the same answer as a
@@ -530,7 +622,9 @@ level, tabId, expiry, expiresAt, createdAt, public}`. Managing them needs the ow
   offering it) keeps working, opens at its level and can be rescoped to another tab. A public link is always `view`,
   outside the table. The shared Share dialog reads the same table for the item's app: its role picker's card names the
   chosen level (the default at first) and unfolds only the other offered levels, never the chosen one again (owner,
-  2026-11-19), and a pass whose level is no longer offered reads "Viewer (Legacy)".
+  2026-11-19), and a pass whose level is no longer offered reads "Viewer (Legacy)". A public link is not a pass anyone was
+  given: its band reads "Community Post" in the Public pink with the globe (never "Viewer"), it notes that unpublishing
+  the post ends it, and it offers no Revoke and no tab choice, since either would break or reshape the live post.
   Each level's card carries a one-line blurb, the same for every app (`LEVEL_PASS` in
   `packages/explorer/src/dialogs/share/parts.tsx`) unless the app words it its own way (`APP_LEVEL_BLURBS`, keyed
   by app and level, read for the item's app): livehuddle's Participant reads "Walks, talks and uses the pieces; adds

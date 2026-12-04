@@ -7,8 +7,8 @@ import { useSession } from '@/lib/session';
 // asks the person to sign up, and each offers the way on instead. Until the page knows, the signed-out words show,
 // right for most visitors. Both states have the same lines and buttons, so the swap moves nothing below them.
 
-export const SIGN_UP_HREF = '/sign-up?return=%2F';
-export const EXPLORER_HREF = '/explorer';
+const SIGN_UP_HREF = '/sign-up?return=%2F';
+const EXPLORER_HREF = '/explorer';
 
 const signedIn = (state: string) => state === 'in';
 

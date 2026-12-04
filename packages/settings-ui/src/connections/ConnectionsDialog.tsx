@@ -1,7 +1,7 @@
 'use client';
 
 import { useId } from 'react';
-import { Dialog } from '@liveworkspace/ui';
+import { Dialog, Tooltip } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
 import { webhooksHeroArt } from '@liveworkspace/ui/dialog-hero-art/webhooks';
 import type { App, IndexClient, ShareAccess } from '@liveworkspace/index-client';
@@ -49,7 +49,11 @@ export function ConnectionsDialog({
         art={webhooksHeroArt}
         titleId={titleId}
         // A long name is cut short; the whole of it shows on hover.
-        title={<span title={heading}>{heading}</span>}
+        title={
+          <Tooltip label={heading}>
+            <span>{heading}</span>
+          </Tooltip>
+        }
         onClose={onClose}
       />
       <div className="flex min-h-0 flex-1 flex-col">

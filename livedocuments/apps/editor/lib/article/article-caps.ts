@@ -13,12 +13,7 @@ import {
 import type { ArticleCap } from './article-caps-notice';
 
 // The notice and its toast live in the light module the editor imports as it mounts.
-export {
-  ARTICLE_CAP_NOTICE,
-  announceArticleCap,
-  setArticleCapsToast,
-  type ArticleCap,
-} from './article-caps-notice';
+export { ARTICLE_CAP_NOTICE, announceArticleCap, setArticleCapsToast } from './article-caps-notice';
 
 const isCell = (n: PMNode) => n.type.name === 'table_cell' || n.type.name === 'table_header';
 

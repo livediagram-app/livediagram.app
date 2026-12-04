@@ -10,7 +10,6 @@ export {
   BACK,
   type FlowCopy,
   type FlowLinks,
-  type FlowScreen,
   type WireframeFlow,
   type WireframeFlowKind,
 } from './wireframe-flow-kit';

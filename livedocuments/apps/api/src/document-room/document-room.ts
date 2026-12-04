@@ -36,8 +36,8 @@ import type { DocumentEnv, Env, ServerMessage } from '../types';
 import { type LoggedOp } from '../document-room-rules';
 import { ROOM_ELEMENT_RULES } from '../room-element-rules';
 import { createRoomElementGate } from '@liveworkspace/api-kit/room-element-ops';
-import { answerInternal, type InternalRoom } from '../room-internal';
-import { readSessionAttachment, verifiedSessionOf, type SessionAttachment } from '../room-session';
+import { type InternalRoom } from '../room-internal';
+import { readSessionAttachment, type SessionAttachment } from '../room-session';
 import { documentHasTab } from '../db/tabs';
 import {
   documentShares,
@@ -51,6 +51,7 @@ import {
   readDocumentOutline,
   type DocumentCopy,
   type DocumentOutline,
+  takeDocumentTitle,
 } from './document-content';
 import type { CommunityListing, CopySource } from '../document-client';
 import type { Copier } from '@liveworkspace/index-app';
@@ -83,6 +84,7 @@ import {
   addConnectedTab,
   removeConnectedTab,
   servesImage,
+  retainedImagesOf,
   exportCopy,
   revokeCodes,
   joined,
@@ -90,14 +92,19 @@ import {
   anonymise,
   receiveShares,
 } from './document-room-doors';
-import { nextGrantDue, checkGrants, renewGrant, acceptSession } from './document-room-grants';
+import { renewGrant, acceptSession, roomFetch } from './document-room-grants';
+import { checkGrants, nextGrantDue } from '@liveworkspace/index-app/room/sessions/grants';
+import { broadcastSystemOp, restoreOrder } from '@liveworkspace/index-app/room/sessions/order';
 import {
-  ORDER_STATE_KEY,
-  sendToPresence,
-  broadcast,
-  broadcastSystemOp,
+  broadcastPresence,
+  dropSession,
+  roomPeople,
+} from '@liveworkspace/index-app/room/sessions/presence';
+import {
+  broadcastFramed,
   closeAllReverted,
-} from './document-room-sockets';
+  sendToPresenceFramed,
+} from '@liveworkspace/index-app/room/sessions/sockets';
 import { webSocketMessage } from './document-room-frames';
 import type { SourceChange } from '@liveworkspace/index-client';
 import {
@@ -106,7 +113,7 @@ import {
   roomParticipantWrites,
   roomInternal,
 } from './document-room-wiring';
-import { dropSession, roomPeople, broadcastPresence } from './document-room-presence';
+import { FRAME_RULES } from './document-room-presence';
 import type { ItemStanding } from '@liveworkspace/index-client';
 import {
   incomingItemHook,
@@ -118,14 +125,14 @@ import {
   type ItemStandingKeeper,
   type StandingGrant,
 } from '@liveworkspace/automations/room';
+import { runRoomAutomations } from '@liveworkspace/automations/room';
 import {
   automationDoors,
   newCollabWatch,
   newDocumentAutomations,
   newStanding,
-  runDocumentAutomations,
 } from './automations/document-automations';
-import { LinkChanges, turnAwayStaleLinkJoin } from '@liveworkspace/api-kit/room-link-changes';
+import { LinkChanges } from '@liveworkspace/api-kit/room-link-changes';
 import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 
 // One SQLite-backed Durable Object per document id (docs/specs/015-api/api.md "Storage" and "Realtime model"). It
@@ -169,7 +176,6 @@ import type { IsOwnId } from '@liveworkspace/api-kit/hidden-people';
 
 // How long the outbox waits after a write before it pushes, the least gap between two pushes, and the retry after a
 // failed one: @liveworkspace/index-app's (outbox.ts), the same for every app's items.
-export { FLUSH_IDLE_MS, FLUSH_MIN_GAP_MS } from '@liveworkspace/index-app';
 export { MAINTENANCE_EVERY_MS } from './document-room-content';
 
 // The collaboration ledger: this product's pure module (collab-ledger.ts) on the shared store
@@ -277,7 +283,7 @@ export class DocumentRoom extends DurableObject<Env> {
   // Blueprint SR2: a Participant's writes, one at a time per document.
   private tabWriteQueue: Promise<unknown> = Promise.resolve();
   // The surface the api worker's internal endpoints act on (room-internal.ts).
-  private readonly internal: InternalRoom;
+  readonly internal: InternalRoom;
   // A Participant's text (docs/specs/013-workspace/share-roles.md), see room-participant.ts.
   participantWrites: RoomParticipantWrites;
   // The document's owner and team, kept from every grant the room is handed (a socket's ticket, a renewal, an API
@@ -320,7 +326,7 @@ export class DocumentRoom extends DurableObject<Env> {
           COLLAB: this.collab,
           DOCUMENT_ROOM: localNamespace(this, env.DOCUMENT_ROOM),
           ROOM_PEOPLE: () => roomPeople(this),
-          SNAPSHOT_REVERTED: () => closeAllReverted(this),
+          SNAPSHOT_REVERTED: () => closeAllReverted(this, this.ledger),
         }
       : undefined;
     this.tier = roomTier({
@@ -360,14 +366,7 @@ export class DocumentRoom extends DurableObject<Env> {
     // the constructor, so without this gate a socket could be handed the
     // freshly-minted field values above and defeat the whole point.
     void state.blockConcurrencyWhile(async () => {
-      const saved = await state.storage.get<{ epoch: string; seq: number }>(ORDER_STATE_KEY);
-      if (saved) {
-        this.epoch = saved.epoch;
-        this.seq = saved.seq;
-      } else {
-        // First instantiation for this document: adopt the random epoch above.
-        await state.storage.put(ORDER_STATE_KEY, { epoch: this.epoch, seq: this.seq });
-      }
+      await restoreOrder(this);
       for (const r of await this.agents.restore()) agentPresenceLog('expired', r);
       this.standing.restore(await state.storage.get(this.standing.key));
       restoreContentState(this, await state.storage.get<number>(MAINTENANCE_KEY));
@@ -456,6 +455,10 @@ export class DocumentRoom extends DurableObject<Env> {
     return servesImage(this, documentId, imageId, onlyTabId);
   }
 
+  retainedImages(documentId: string, ids: string[]): Promise<string[]> {
+    return retainedImagesOf(this, documentId, ids);
+  }
+
   exportCopy(
     documentId: string,
     onlyTabId: string | null,
@@ -467,6 +470,12 @@ export class DocumentRoom extends DurableObject<Env> {
   async importCopy(documentId: string, copy: DocumentCopy): Promise<void> {
     this.bindDocument(documentId);
     await importDocumentCopy(this.requireEnv(), documentId, copy);
+  }
+
+  // The index's new name for the document (the title door): taken when it holds another; the name written, or null.
+  async takeTitle(documentId: string, title: string): Promise<string | null> {
+    this.bindDocument(documentId);
+    return takeDocumentTitle(this.requireEnv(), documentId, title);
   }
 
   // An old livediagram.app document's livedocuments part (the migration door, document-migration.ts): one
@@ -601,46 +610,8 @@ export class DocumentRoom extends DurableObject<Env> {
 
   // The room's own doors: its internal endpoints (room-internal.ts) and the WebSocket upgrade. Takes what a
   // stub's fetch takes, so the worker's relays (room-client.ts) call it the same way here as through a stub.
-  override async fetch(input: Request | string, init?: RequestInit): Promise<Response> {
-    const request = typeof input === 'string' || init ? new Request(input, init) : input;
-    const url = new URL(request.url);
-    const internal = await answerInternal(this.internal, request, url);
-    if (internal) return internal;
-    if (request.headers.get('Upgrade') !== 'websocket') {
-      return new Response('Expected WebSocket', { status: 426 });
-    }
-    const pair = new WebSocketPair();
-    // WebSocketPair is a 2-property record keyed `0`/`1`. The "client"
-    // side is returned to the connecting peer; the "server" side is
-    // owned by this Durable Object.
-    const client = pair[0];
-    const server = pair[1];
-    // Server-resolved facts (set by the api worker before forwarding the upgrade): room-session.ts.
-    const v = verifiedSessionOf(request);
-    // A grant signed before its link last changed (a rescope or revoke this socket's join raced) joins as nothing:
-    // closed at once, access changed, so its editor reloads into what the link opens now.
-    if (turnAwayStaleLinkJoin(this.linkChanges, v.shareCode, request, server))
-      return new Response(null, { status: 101, webSocket: client });
-    this.acceptSession(
-      server,
-      v.verifiedRole,
-      v.tabScope,
-      v.shareCode,
-      v.personTag,
-      v.workbenchPairing,
-      v.documentId,
-      v.grantExp ?? null,
-      v.account === true,
-      v.collabKey ?? null,
-      v.reactionPerson ?? null,
-      v.apiToken ?? null,
-    );
-    if (v.documentId) {
-      this.bindDocument(v.documentId);
-      if (v.head) await this.takeHead(v.head);
-    }
-    this.armAlarm();
-    return new Response(null, { status: 101, webSocket: client });
+  override fetch(input: Request | string, init?: RequestInit): Promise<Response> {
+    return roomFetch(this, input, init);
   }
 
   renewGrant(ws: WebSocket, ticket: unknown): Promise<void> {
@@ -691,11 +662,11 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   sendToPresence(presenceId: string, payload: ServerMessage, except?: WebSocket): void {
-    sendToPresence(this, presenceId, payload, except);
+    sendToPresenceFramed(this, FRAME_RULES, presenceId, payload, except);
   }
 
   broadcast(payload: ServerMessage, except?: WebSocket): void {
-    broadcast(this, payload, except);
+    broadcastFramed(this, FRAME_RULES, payload, except);
   }
 
   purge(documentId?: string): Promise<void> {
@@ -760,7 +731,7 @@ export class DocumentRoom extends DurableObject<Env> {
     if (this.communityAt !== null && this.communityAt <= now) await checkCommunity(this, now);
     if (this.maintenanceAt !== null && this.maintenanceAt <= now) await maintain(this, now);
     // The document's rules, after the drain that may have queued their comment triggers. Never throws.
-    await runDocumentAutomations(this, Date.now());
+    await runRoomAutomations(this, Date.now());
     this.armAlarm();
   }
 

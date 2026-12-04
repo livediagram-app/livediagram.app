@@ -5,9 +5,6 @@ import {
   doorOnRoom,
   doorParts,
   doorsFollowRooms,
-  DOOR_REACH,
-  isNextToDoor,
-  toggledDoor,
   hasBuiltInDoorway,
   isOutlinedRoom,
   isRoomOutline,
@@ -57,7 +54,8 @@ describe('createOutlinedRoom', () => {
     expect(r.width).toBe(200 + ROOM_WALL);
     expect(r.aspectLocked).toBe(true);
     expect(r.roomDoor).toBe('none');
-    expect(r.label).toBe('Room');
+    // Unnamed, as every new room (office.md "The name").
+    expect(r.label).toBe('');
     expect(isOutlinedRoom(r)).toBe(true);
     expect(isValidElement(r)).toBe(true);
     const pts = roomOutlinePoints(r as ShapeElement & { roomOutline: { x: number; y: number }[] });
@@ -233,34 +231,6 @@ describe('drawing', () => {
     expect(doorParts(8, 24).jambs[0]!.w).toBe(2);
     // Closed, the leaf lies across the opening from the same hinge, as long as it stood.
     expect(p.shut).toEqual({ x: p.leaf.x, y: p.leaf.y - 1.5, w: p.leaf.h, h: 3 });
-  });
-});
-
-// docs/specs/009-elements/room-builder.md "Opening and closing".
-describe('opening and closing a door', () => {
-  // A door across x 100..196 on the line y 0.
-  const door = { ...createShape('door', 100, -12), width: 96, height: 24 };
-
-  it('is next to a character within DOOR_REACH of its opening, on either side', () => {
-    expect(isNextToDoor({ x: 148, y: DOOR_REACH }, door)).toBe(true);
-    expect(isNextToDoor({ x: 148, y: -DOOR_REACH }, door)).toBe(true);
-    expect(isNextToDoor({ x: 148, y: DOOR_REACH + 1 }, door)).toBe(false);
-    // Past its end, measured to the end of the opening.
-    expect(isNextToDoor({ x: 196 + 30, y: 30 }, door)).toBe(true);
-    expect(isNextToDoor({ x: 196 + 40, y: 40 }, door)).toBe(false);
-    // Only a door is a door; a zero-width one is its one point.
-    expect(isNextToDoor({ x: 148, y: 0 }, { ...door, shape: 'chair' })).toBe(false);
-    expect(isNextToDoor({ x: 100, y: 10 }, { ...door, width: 0 })).toBe(true);
-  });
-
-  it('turns open to closed and back, an open door storing nothing', () => {
-    const shut = toggledDoor(door);
-    expect(shut.doorClosed).toBe(true);
-    const open = toggledDoor(shut);
-    expect('doorClosed' in open).toBe(false);
-    expect(open).toEqual(door);
-    expect(isValidElement(shut)).toBe(true);
-    expect(isValidElement({ ...door, doorClosed: 'yes' })).toBe(false);
   });
 });
 
@@ -491,5 +461,33 @@ describe('a turned room', () => {
   it('takes no turned floor for a room too small to stand in', () => {
     const tiny = { ...upright, width: 4, height: 4, rotation: 30 };
     expect(roomZones([tiny])).toEqual([]);
+  });
+});
+
+// QA 2026-11-29: a Window snapped straight over a Door stood in its doorway.
+describe('a door or a window snaps clear of the others on its wall', () => {
+  const room = {
+    ...createShape('room', 0, 0),
+    id: 'room',
+    width: 600,
+    height: 300,
+  } as ShapeElement;
+  const door = snapDoorToWall({ ...createShape('door', 250, 0), id: 'door' }, [room]);
+  const centreX = (el: ShapeElement) => el.x + el.width / 2;
+
+  it('slides a window dropped on a door to the nearer side of it', () => {
+    const win = { ...createShape('window', 0, 0), id: 'win' } as ShapeElement;
+    const dropped = { ...win, x: centreX(door) + 10 - win.width / 2, y: 0 };
+    const snapped = snapDoorToWall(dropped, [room, door]);
+    expect(Math.abs(centreX(snapped) - centreX(door))).toBeGreaterThanOrEqual(
+      (door.width + win.width) / 2,
+    );
+    expect(centreX(snapped)).toBeGreaterThan(centreX(door));
+  });
+
+  it('leaves one already clear where it is', () => {
+    const win = { ...createShape('window', 0, 0), id: 'win' } as ShapeElement;
+    const dropped = { ...win, x: 450, y: 0 };
+    expect(centreX(snapDoorToWall(dropped, [room, door]))).toBeCloseTo(450 + win.width / 2);
   });
 });

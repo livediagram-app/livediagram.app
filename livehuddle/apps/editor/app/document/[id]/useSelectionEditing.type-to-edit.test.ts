@@ -33,8 +33,11 @@ function setup(
     } as Element,
   ];
   const commit = (fn: (els: Element[]) => Element[]) => {
+    const next = fn(elements);
+    // As the history does: a commit that changes nothing is no step.
+    if (JSON.stringify(next) === JSON.stringify(elements)) return;
     past.push(elements);
-    elements = fn(elements);
+    elements = next;
   };
   const discardLastStep = vi.fn(() => {
     elements = past.pop() ?? elements;
@@ -45,8 +48,6 @@ function setup(
     return useSelectionEditing({
       readSelection: () => ({ selectedId: null, multiSelectedIds: new Set() }) as never,
       isReadOnly: false,
-      formatSourceId: null,
-      formatToolActive: false,
       documentName: 'My document',
       tabs: [tab],
       activeTab: tab,
@@ -54,10 +55,8 @@ function setup(
       commit,
       discardLastStep,
       tickTabs: vi.fn(),
-      applyFormatFromSource: vi.fn(),
       lockedByOther: () => false,
       set: {
-        setFormatSourceId: vi.fn(),
         setSelectedId: vi.fn(),
         setEditingId,
         setEditCursorAtEnd: vi.fn(),
@@ -147,6 +146,26 @@ describe('type-to-edit, then Escape', () => {
     s.hook.rerender();
     s.hook.result.current.cancelEdit();
     expect(s.element().richText).toEqual([{ text: 'Bold', bold: true }]);
+  });
+
+  it('takes back no earlier edit when the key matches a one-character label, which is no step', () => {
+    const s = setup('A');
+    // The person's previous edit, its own step.
+    s.widen();
+    s.hook.rerender();
+    s.hook.result.current.typeIntoSelected(s.id, 'A');
+    s.hook.rerender();
+    s.hook.result.current.cancelEdit();
+    expect(s.discardLastStep).not.toHaveBeenCalled();
+    expect(s.label()).toBe('A');
+    expect(s.element().width).toBe(320);
+    s.hook.result.current.typeIntoSelected(s.id, 'A');
+    s.hook.rerender();
+    s.hook.result.current.commitLabel(s.id, 'AB');
+    s.hook.rerender();
+    expect(s.discardLastStep).not.toHaveBeenCalled();
+    expect(s.label()).toBe('AB');
+    expect(s.element().width).toBe(320);
   });
 
   it('a double-click edit cancelled with Escape changes nothing', () => {

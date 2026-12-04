@@ -106,7 +106,8 @@ describe('GlassRoomView', () => {
     ).container;
     expect(c.querySelectorAll('[data-glass-walls]')).toHaveLength(1);
     expect(c.querySelector('[aria-label="Glass room"]')).not.toBeNull();
-    expect(c.querySelector('[aria-label="Room, Room"]')).not.toBeNull();
+    // A new room arrives unnamed (office.md "The name").
+    expect(c.querySelector('[aria-label="Room"]')).not.toBeNull();
   });
 });
 

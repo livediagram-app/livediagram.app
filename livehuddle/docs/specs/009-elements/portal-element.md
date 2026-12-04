@@ -30,7 +30,7 @@ Right-click a portal → **Portal**:
 
 - **Name**: a text field, committed on blur / Enter.
 - **Leads to**: a grid of every OTHER portal in the document, this tab's first; a portal on another tab is labelled `Name · Tab`. The current target is marked active, and picking it again unlinks.
-- **Create Portal**: always offered, and the only option for the first portal in a document: it drops a second portal beside this one, already linked both ways, and selects it so you can drag it where you want.
+- **Create Portal**: always offered, and the only option for the first portal in a document: it drops a second portal beside this one, already linked both ways, closes the settings and selects it so you can drag it where you want.
 
 **A link is two-way.** Whatever you can step into, you can step back out of. Writing one side writes the other, and any third portal still claiming either end is released: a portal leads to exactly one place. Resolution also honours an **incoming** link, so a one-sided pairing written by an import, an older diagram, or the API still returns you.
 
@@ -48,6 +48,10 @@ Pressing a linked portal does up to three things:
 - The portal it just came OUT of is **ignored until the character steps off it**. Without that, a pair bounces the traveller back and forth forever.
 
 **Dragging a portal never travels.** The press fires on a click and stays silent once the pointer has moved further than a wobble (`usePressWithoutDrag`), because a portal is an element as well as a control.
+
+## A tab not opened yet
+
+A Space loads only the tab you open; the others load as you visit them ([Per-tab storage](../006-document/per-tab-storage.md)). A portal whose partner is on a tab not loaded yet would read as unlinked, and walking into it would do nothing (QA 2026-11-30: after a reload the Ground Floor's portal to Level 2 was a dead ring). So when the open tab holds a portal whose partner no loaded tab has, the tabs not loaded yet are fetched at once, as a lift fetches its floors ([Elevator](elevator.md) "Floors not opened yet"), and the portal is live a moment later (`portalsNeedOtherTabs`, apps/editor/lib/portals.ts). Opening a portal's **Portal** settings fetches them too, so **Leads to** lists every floor's portals, not only the floors visited.
 
 ## Unlinked portals are inert and say so
 

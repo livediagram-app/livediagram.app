@@ -1,6 +1,6 @@
 // The template catalogue's categories (docs/specs/008-canvas/canvas-and-palette.md "Template categories"): the kind of
-// place a Space is, Campus, Events, Games Rooms, Homes, Office, Outdoor, Recreation and Venues, each holding two to seven
-// of the thirty-two Spaces
+// place a Space is, Campus, Events, Games Rooms, Homes, Office, Outdoor, Recreation and Venues, each holding three to
+// nine of the forty-one Spaces
 // (docs/specs/007-editor/templates-by-mode.md "The catalogue"). Every template but the blank has exactly one primary category and may be cross-listed in others where
 // people would genuinely look for it. Read by Start a Space, the marketing gallery and the agents' catalogue. Pure
 // data plus three lookups; a Record over every non-blank kind, so a new template does not compile until it has a home.
@@ -122,6 +122,16 @@ const TEMPLATE_CATEGORY: Record<Exclude<TemplateKind, 'blank-session'>, Template
   'hackathon-hall': 'events',
   'art-gallery': 'events',
   'wellness-studio': 'recreation',
+  // The seven the immersive pass added (docs/specs/012-collaboration/new-space-templates.md).
+  'sprint-studio': 'office',
+  'onboarding-centre': 'office',
+  'networking-mixer': 'events',
+  'celebration-hall': 'recreation',
+  'riverside-town': 'campus',
+  'mountain-lodge': 'outdoor',
+  'career-fair': 'events',
+  // A hospital is a building of rooms with beds to host a team in, as the hotel is (new-space-templates.md "Hospital").
+  hospital: 'venues',
 };
 
 // Cross-listing: the other categories a template is also shown in, where someone would genuinely look for it there.
@@ -137,6 +147,13 @@ export const TEMPLATE_ALSO_IN: Readonly<
   'expo-hall': ['venues'],
   // A festival is held in a field under an open sky, so it is looked for among the Outdoor Spaces too.
   'festival-field': ['outdoor'],
+  // A party is an event as much as time out (new-space-templates.md).
+  'celebration-hall': ['events'],
+  // A town is open air round its streets, so it is looked for among the Outdoor Spaces too.
+  'riverside-town': ['outdoor'],
+  // An offsite lodge, and a careers day, are what a venue hosts.
+  'mountain-lodge': ['venues'],
+  'career-fair': ['venues'],
 };
 
 /** A template's primary category; null for the blank, which is in none. */

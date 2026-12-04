@@ -21,7 +21,7 @@ export type ConnectStatus =
   | { kind: 'failed' }
   | { kind: 'connected'; agent: KnowledgeAgent };
 
-export type ConnectCheck = {
+type ConnectCheck = {
   status: ConnectStatus;
   /** The connections of the last good read; null before one. */
   agents: readonly KnowledgeAgent[] | null;

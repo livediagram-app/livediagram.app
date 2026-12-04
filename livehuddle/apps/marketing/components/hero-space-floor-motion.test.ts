@@ -33,6 +33,8 @@ import {
   stillChanges,
   stillKeysOf,
   timelineOf,
+  STRIDE_PERIOD_S,
+  WALK_FRAMES,
 } from './hero-space-floor-motion';
 
 // docs/specs/019-marketing/marketing-site.md "Hero": the copy stays clear, the groups talk in turn, the loop closes,
@@ -450,17 +452,18 @@ describe('the hero floor’s loop', () => {
 describe('the hero floor’s stills', () => {
   const jo = FLOOR_STAGES[0]!.cast.find((w) => w.name === 'Jo')!;
 
-  it('strides between the walk’s two frames and swings a wave', () => {
+  it('strides through the walk’s Real 3D frames in order and swings a wave', () => {
     const changes = stillChanges(jo);
     const walking = changes.filter((c) => c.still.startsWith('walk-left'));
-    expect(walking.map((c) => c.still).slice(0, 3)).toEqual([
-      'walk-left-0',
-      'walk-left-1',
+    expect(walking.map((c) => c.still).slice(0, WALK_FRAMES + 1)).toEqual([
+      ...Array.from({ length: WALK_FRAMES }, (_, i) => `walk-left-${i}`),
       'walk-left-0',
     ]);
+    // One stride's frames take one stride's time: the feet stay planted at the hero's stroll.
+    expect(walking[WALK_FRAMES]!.at - walking[0]!.at).toBeCloseTo(STRIDE_PERIOD_S, 5);
     expect(changes.some((c) => c.still === 'wave-1')).toBe(true);
     expect(stillKeysOf(jo)).toEqual(
-      expect.arrayContaining(['wave-0', 'wave-1', 'stand-up', 'walk-right-1']),
+      expect.arrayContaining(['wave-0', 'wave-1', 'stand-up', `walk-right-${WALK_FRAMES - 1}`]),
     );
   });
 

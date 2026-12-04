@@ -6,7 +6,7 @@
 import { accountApi } from './account-api';
 
 /** The query parameter the invitation email's link carries. */
-export const INVITE_PARAM = 'invite';
+const INVITE_PARAM = 'invite';
 
 /** Where the tab keeps the invited address until a form takes it. */
 export const INVITED_ADDRESS_KEY = 'liveworkspace:invited-address';

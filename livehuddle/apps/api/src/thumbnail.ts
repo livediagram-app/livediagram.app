@@ -39,12 +39,12 @@ import type { DocumentEnv } from './types';
 const IMAGE_EMBED_BUDGET_BYTES = 3 * 1024 * 1024;
 
 // The canvas fields a drawing needs.
-export type DrawSubject = { id: string; name: string };
+type DrawSubject = { id: string; name: string };
 
 // `defer` hands the count stamp (below) to a waitUntil, so the drawing goes out as soon as it is drawn.
 // `appearance` is the reader's (docs/specs/006-document/document-snapshots.md "In the viewer's half"): the tab is drawn
 // as a person in it sees it on opening it. Absent, it is drawn as stored (the live image, the share card).
-export type DrawOptions = {
+type DrawOptions = {
   defer?: (write: Promise<unknown>) => void;
   appearance?: Appearance | null;
 };

@@ -5,7 +5,7 @@
 // Drive folder liveworkspace can't see (that mark instead of the cloud). Only items the service mirrors carry
 // either: it answers marks for the person's own work alone. And, while Google refuses the stored grant, a quiet
 // banner with Reconnect.
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Tooltip } from '@liveworkspace/ui';
 import { ToastCard, ToastNotice } from '@liveworkspace/ui/toast';
 import { driveConnectUrl, withCloudSyncOpen } from '@liveworkspace/drive/client';
@@ -13,14 +13,15 @@ import type { DriveMarkState } from '@liveworkspace/drive';
 import type { RenderItemMark } from '../types';
 import { Glyph } from '../ui/icons';
 import type { DriveMarks } from './useDriveMarks';
+import { useBrowserValue } from '../ui/useChanged';
 
-export const DRIVE_MARK_LABEL: Record<DriveMarkState, string> = {
+const DRIVE_MARK_LABEL: Record<DriveMarkState, string> = {
   synced: 'Synced to Google Drive',
   waiting: 'Waiting to sync to Google Drive',
   syncing: 'Syncing to Google Drive…',
   failed: 'Couldn’t sync to Google Drive. Trying again automatically.',
 };
-export const DRIVE_NOTICE_LABEL = 'Moved to a Drive folder liveworkspace can’t see.';
+const DRIVE_NOTICE_LABEL = 'Moved to a Drive folder liveworkspace can’t see.';
 
 // Lucide's cloud glyphs (cloud-check, cloud-upload, cloud-sync, cloud-alert), on their 24-unit grid, split into the
 // cloud, which stays as quiet as the metadata beside it, and the symbol on it, which alone takes a colour.
@@ -55,7 +56,7 @@ const FOLDER_LOCK = [
   'M20 17v-2a2 2 0 1 0-4 0v2',
 ] as const;
 
-export function DriveSyncMark({ state }: { state: DriveMarkState }) {
+function DriveSyncMark({ state }: { state: DriveMarkState }) {
   const label = DRIVE_MARK_LABEL[state];
   return (
     <Tooltip label={label}>
@@ -79,7 +80,7 @@ export function DriveSyncMark({ state }: { state: DriveMarkState }) {
   );
 }
 
-export function DriveNoticeMark() {
+function DriveNoticeMark() {
   return (
     <Tooltip label={DRIVE_NOTICE_LABEL}>
       <span
@@ -152,9 +153,9 @@ export function DriveReconnectBanner({
   settingsParam?: string;
 }) {
   // Read after the first paint, so a prerendered page and the browser agree.
-  const [dismissed, setDismissed] = useState(true);
-  useEffect(() => setDismissed(readDismissed()), []);
-  if (dismissed) return null;
+  const stored = useBrowserValue(readDismissed, true);
+  const [closed, setDismissed] = useState(false);
+  if (stored || closed) return null;
   const dismiss = () => {
     try {
       sessionStorage.setItem(DISMISS_KEY, '1');

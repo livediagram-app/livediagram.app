@@ -110,7 +110,7 @@ describe('PUT knowledge-settings', () => {
     ).toEqual({ s: null });
   });
 
-  it('is an Editor’s in person, or a token’s that was granted write', async () => {
+  it('is an Editor’s in person, or an Editor’s full token’s', async () => {
     const kit = await knowledgeKit({}, undefined, SUGGESTS);
     expect((await set(kit, 180, 'agent')).status).toBe(200);
     expect(await periodOf(kit)).toBe(180);
@@ -122,7 +122,6 @@ describe('PUT knowledge-settings', () => {
     'link',
     'page-link',
     'stranger',
-    'agent-stored',
     'agent-read-only',
     'participant-agent',
     'viewer-agent',
@@ -321,7 +320,7 @@ describe('GET knowledge-settings/preview', () => {
     'link',
     'page-link',
     'stranger',
-    'agent-stored',
+    'agent-read-only',
     'viewer-agent',
   ] as const)('is refused for %s', async (who) => {
     const kit = await knowledgeKit({}, undefined, SUGGESTS);

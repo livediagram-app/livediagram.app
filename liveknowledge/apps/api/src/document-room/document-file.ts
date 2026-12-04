@@ -20,8 +20,8 @@ import {
   type KnowledgeStyle,
 } from '@liveknowledge/document';
 import { APP_FILE_FORMATS } from '@liveworkspace/drive/formats';
-import { storedTabConnection, tabConnectionOf, type ExportResult } from '@liveworkspace/index-app';
-import { MAX_DECK_LEN, MAX_TAB_BYTES, byteLength, logTabRefused } from '../limits';
+import type { ExportResult } from '@liveworkspace/index-app';
+import { MAX_DECK_LEN } from '../limits';
 import { capStoredName } from '../names';
 import { drawnCountWithWriting } from '../tab-writing';
 import type { DocumentEnv } from '../types';
@@ -34,63 +34,55 @@ import {
   type ContentTabRow,
   type DocumentCopy,
 } from './document-content';
-
-export const DOCUMENT_FILE_FORMAT = APP_FILE_FORMATS.liveknowledge;
+import {
+  copiedRulesOf,
+  envelopeTabOfRow,
+  exportRoomFile,
+  readFileTabs,
+} from '@liveworkspace/index-app/room/storage/file';
+const DOCUMENT_FILE_FORMAT = APP_FILE_FORMATS.liveknowledge;
 
 // ---------- Export ------------------------------------------------------------------------------------------------
 
 // One stored tab as the envelope carries it: its body as every tab read migrates it, its id and name, and its folder
 // when it is in one. The row's own bookkeeping (revision, order, save time) stays behind: the order is the array's.
-function envelopeTabOf(row: ContentTabRow): EnvelopeTab {
-  const body = migrateStoredTab(JSON.parse(row.data) as Omit<Tab, 'id' | 'name'>) as Omit<
-    Tab,
-    'id' | 'name'
-  > & { folder?: unknown };
-  const { folder: _stale, ...rest } = body;
-  // A chart linked to a liveplanner sheet travels with its last values and no link (docs/specs/009-elements/
-  // pie-chart.md "Charts linked to a liveplanner sheet"): the file freezes them, and names no plan.
-  if (Array.isArray(rest.elements)) rest.elements = withoutSheetSources(rest.elements);
-  // A connected tab's connection travels as exactly `{ id, app, itemId }` (connected-tabs.md "Copies carry nothing").
-  const connection = storedTabConnection(row.connection);
-  return {
-    ...rest,
-    id: row.id,
-    name: row.name,
-    ...(row.folder ? { folder: row.folder } : {}),
-    ...(connection ? { connection } : {}),
-  };
-}
+const envelopeTabOf = (row: ContentTabRow): EnvelopeTab =>
+  envelopeTabOfRow<EnvelopeTab>(row, {
+    migrate: (body) => migrateStoredTab(body as Omit<Tab, 'id' | 'name'>),
+    // A chart linked to a liveplanner sheet travels with its last values and no link (docs/specs/009-elements/
+    // pie-chart.md "Charts linked to a liveplanner sheet"): the file freezes them, and names no plan.
+    elements: (elements) => withoutSheetSources(elements as Tab['elements']),
+    folderColour: false,
+  });
 
 // The file, or `unchanged` when the caller already holds this last save, or `not_found` for a document not started.
-export async function exportDocumentFile(
+export function exportDocumentFile(
   env: DocumentEnv,
   documentId: string,
   ifVersion: number | null,
 ): Promise<ExportResult> {
-  const { meta, savedAt, presentation } = await readDocumentHead(env, documentId);
-  const knowledgeSettings = meta?.knowledgeSettings;
-  if (!meta) return { status: 'not_found' };
-  if (ifVersion === savedAt) return { status: 'unchanged', version: savedAt };
-  const tabs = (await readContentTabRows(env, documentId, null)).map(envelopeTabOf);
-  return {
-    status: 'ok',
-    body: documentToEnvelopeText(
-      {
-        id: documentId,
-        name: meta.name,
-        presentation,
-        knowledgeSettings,
-        knowledgeStyle: meta.knowledgeStyle,
-        // The knowledgebase's rules ride its file (@liveworkspace/automations/room rules-file.ts): each one's body
-        // and whether it was on.
-        automations: hostRulesForFile(env),
-      },
-      tabs,
-      savedAt,
-    ),
+  return exportRoomFile({
+    head: () => readDocumentHead(env, documentId),
+    ifVersion,
+    rows: () => readContentTabRows(env, documentId, null),
+    tab: envelopeTabOf,
+    body: (meta, tabs, { savedAt, presentation }) =>
+      documentToEnvelopeText(
+        {
+          id: documentId,
+          name: meta.name,
+          presentation,
+          knowledgeSettings: meta.knowledgeSettings,
+          knowledgeStyle: meta.knowledgeStyle,
+          // The knowledgebase's rules ride its file (@liveworkspace/automations/room rules-file.ts): each one's body
+          // and whether it was on.
+          automations: hostRulesForFile(env),
+        },
+        tabs,
+        savedAt,
+      ),
     contentType: DOCUMENT_FILE_FORMAT.mimeType,
-    version: savedAt,
-  };
+  });
 }
 
 // ---------- Import ------------------------------------------------------------------------------------------------
@@ -106,20 +98,8 @@ export type DocumentFileContent = {
   copy: DocumentCopy;
 };
 
-export type DocumentFileRead =
+type DocumentFileRead =
   { ok: true; content: DocumentFileContent } | { ok: false; failure: 'invalid_file' | 'too_large' };
-
-// The fields a tab read adds beside the body (tab-row.ts rowToTab), which a file the CLI wrote carries; the body
-// is stored without them.
-// A connected tab's `connection` is its own column, read with tabConnectionOf, never stored in the body.
-const ROW_FIELDS = [
-  'documentId',
-  'orderIndex',
-  'updatedAt',
-  'rev',
-  'folder',
-  'connection',
-] as const;
 
 // Read a file's text as a new document's content: another kind, an unreadable envelope or a malformed tab is
 // `invalid_file`; a tab past the tab cap, or a deck past its cap, `too_large` (docs/specs/015-api/api.md "Tab size").
@@ -137,40 +117,24 @@ export function readDocumentFile(text: string, opts: { keepIds?: boolean } = {})
         tabIds: null,
       }
     : copyDocumentEnvelope(parsed.envelope);
-  const filed = parsed.envelope.document.automations;
-  const automations: CopiedRules | null =
-    tabIds && filed && filed.length > 0 ? { rules: filed, tabs: [...tabIds] } : null;
-  const knowledgeSettings = parsed.envelope.document.knowledgeSettings;
-  const knowledgeStyle = parsed.envelope.document.knowledgeStyle;
+  const automations: CopiedRules | null = copiedRulesOf(
+    tabIds,
+    parsed.envelope.document.automations,
+  );
   if (presentation !== null && presentation.length > MAX_DECK_LEN) {
     return { ok: false, failure: 'too_large' };
   }
-  const copied: DocumentCopy['tabs'] = [];
-  for (const [index, incoming] of tabs.entries()) {
-    const tab = migrateIncomingTab(incoming);
-    if (!isValidTab(tab)) return { ok: false, failure: 'invalid_file' };
-    const folder = typeof incoming.folder === 'string' ? incoming.folder.trim() || null : null;
-    const body: Record<string, unknown> = { ...tab };
-    const { id, name } = tab;
-    delete body.id;
-    delete body.name;
-    for (const field of ROW_FIELDS) delete body[field];
-    const data = JSON.stringify(body);
-    const bytes = byteLength(data);
-    if (bytes > MAX_TAB_BYTES) {
-      logTabRefused('drive-import', id, bytes);
-      return { ok: false, failure: 'too_large' };
-    }
-    copied.push({
-      id,
-      name: capStoredName(name, null, 'tab') || 'Untitled',
-      orderIndex: index,
-      folder,
-      data,
-      elementCount: drawnCountWithWriting(tab),
-      connection: tabConnectionOf(incoming) ?? null,
-    });
-  }
+  const knowledgeSettings = parsed.envelope.document.knowledgeSettings;
+  const knowledgeStyle = parsed.envelope.document.knowledgeStyle;
+  const read = readFileTabs(tabs, {
+    migrate: migrateIncomingTab,
+    isValid: isValidTab,
+    folderColour: false,
+    name: (name) => capStoredName(name, null, 'tab'),
+    elementCount: drawnCountWithWriting,
+  });
+  if (!read.ok) return read;
+  const copied: DocumentCopy['tabs'] = read.tabs;
   return {
     ok: true,
     content: {

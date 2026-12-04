@@ -43,7 +43,7 @@ All `POST /app/items/:kb/<route>` with liveknowledge's app key; `:kb` must be a 
   scope, connected to it or in its folder, then to those `lookupItems` grants the person (owner, team member, or a
   link they opened). Never a connection's pass. A guest id is refused.
 - `knowledge-likely {personId, teams, words, exclude}`: live items of `:kb`'s scope in a source app whose title holds
-  any of the words (`instr` on the lowered title, never a bound `LIKE`: D1 refuses a pattern over 50 bytes, and a
+  any of the words (`instr` on the lowered title, each word's spellings as the list filter's `titleSpellings`, never a bound `LIKE`: D1 refuses a pattern over 50 bytes, and a
   Chinese or Japanese question's one word of up to 40 letters is up to 120; at most `KNOWLEDGE_LIKELY_WORDS_MAX` (8)
   words), not excluded, at most 20 candidates, kept
   to the person's own access, the first `KNOWLEDGE_LIKELY_MAX` (3) answered.
@@ -51,7 +51,7 @@ All `POST /app/items/:kb/<route>` with liveknowledge's app key; `:kb` must be a 
 ## Keeping in step
 
 - A summary push whose `updatedAt` moves, for an item of a source app, runs `signalKnowledgeSources` in `waitUntil`;
-  trash runs it with `gone: true`.
+  trash runs it with `gone: true`, and a restore of a trashed item without it (`afterRestored`, `items/trash.ts`).
 - `knowledgeWatchers`: liveknowledge hosts of a confirmed connection to the item, plus team knowledgebases of the
   item's scope whose summary `knowledgeFolder` is the item's folder or an ancestor (up to 8 levels), at most
   `KNOWLEDGE_WATCHERS_MAX` (20). Each is told by `POST /api/internal/items/:kb/knowledge-source-changed`

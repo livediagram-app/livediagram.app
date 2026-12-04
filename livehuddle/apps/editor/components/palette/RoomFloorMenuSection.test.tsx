@@ -27,8 +27,11 @@ function showSection(target: ShapeElement | undefined) {
   return { onSetFloor, onSetFloorColour };
 }
 
+// A type's tile by its caption, a colour's swatch by its name.
 const tile = (name: string) =>
-  screen.getAllByRole('button').find((b) => b.textContent?.trim() === name)!;
+  screen
+    .getAllByRole('button')
+    .find((b) => b.textContent?.trim() === name || b.getAttribute('aria-label') === name)!;
 
 describe('a room’s Floor', () => {
   it('offers every floor type, Floorboards chosen on a room that stores none', () => {
@@ -44,8 +47,25 @@ describe('a room’s Floor', () => {
     const { onSetFloorColour } = showSection(room({ floor: 'tiles', fillColor: '#A3ADB8' }));
     expect(tile('Tiles').getAttribute('aria-pressed')).toBe('true');
     expect(tile('Slate').getAttribute('aria-pressed')).toBe('true');
+    // The heading names the colour chosen.
+    expect(screen.getByRole('group', { name: 'Floor colour' }).textContent).toContain('Slate');
     fireEvent.click(tile('Walnut'));
     expect(onSetFloorColour).toHaveBeenLastCalledWith('#a2764e');
+  });
+
+  // Large enough to see (owner, 2026-11-27): each type a picture in the room's colour, three to a page.
+  it('draws each type as a picture in the room’s colour, paged three at a time', () => {
+    showSection(room({ fillColor: '#41597a', floor: 'concrete' }));
+    const pictures = [...document.querySelectorAll('[data-floor-picture]')];
+    expect(pictures.map((p) => p.getAttribute('data-floor-picture'))).toEqual([
+      'boards',
+      'tiles',
+      'carpet',
+      'stone',
+      'concrete',
+    ]);
+    expect(pictures[0]!.querySelector('rect')!.getAttribute('fill')).toBe('#41597a');
+    expect(screen.getByRole('group', { name: 'Floor types page 2 of 2' })).toBeTruthy();
   });
 
   it('draws with no target', () => {

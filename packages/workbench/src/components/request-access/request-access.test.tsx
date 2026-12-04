@@ -158,6 +158,11 @@ describe('on the Not Found card', () => {
   it('cancels with Escape or Cancel, focus back on Request Access', () => {
     render(<RequestAccess itemId="p1" noun="plan" />);
     open();
+    // An input method composing a word keeps its Enter and Escape: nothing sent, the note stays.
+    fireEvent.keyDown(note(), { key: 'Escape', isComposing: true });
+    fireEvent.keyDown(note(), { key: 'Enter', metaKey: true, keyCode: 229 });
+    expect(screen.getByRole('textbox')).toBeTruthy();
+    expect(requestAccess).not.toHaveBeenCalled();
     fireEvent.keyDown(note(), { key: 'Escape' });
     expect(screen.queryByRole('textbox')).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Request Access' }));

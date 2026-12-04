@@ -15,7 +15,7 @@ export type SnapBand = { left: number; right: number; top: number; bottom: numbe
 
 // A zoom this close above a page's fit counts as the fit: a pinch that ends a hair past it is a
 // page seen whole, not a zoom in.
-export const SNAP_FIT_TOLERANCE = 1.02;
+const SNAP_FIT_TOLERANCE = 1.02;
 // From a page seen whole, a pan of this share of the band's width toward a neighbour turns to it.
 export const SNAP_SWIPE_FRACTION = 0.2;
 // A flick turns the page sooner: the content moving at least this fast (screen px per ms) as the
@@ -26,7 +26,7 @@ export const SNAP_FLICK_MIN_PX = 24;
 // an article page read on a phone never moves when the finger lets go.
 export const SNAP_EDGE_ROOM = READING_TOP_ROOM;
 
-export type PageSnap = {
+type PageSnap = {
   pageId: string;
   frame: SnapFrame;
   // The page turned by a short pan or flick rather than lying under the view's middle.

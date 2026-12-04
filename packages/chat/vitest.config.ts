@@ -1,6 +1,6 @@
 import { defineProject } from '@liveworkspace/vitest-config';
 
-// Every app's chat app checks its requests with this package (liveworkspace/docs/specs/023-chat-apps): every line
+// Every app's chat app checks its requests with this package (liveworkspace/docs/specs/024-chat-apps): every line
 // and branch is covered.
 export default defineProject({
   test: {

@@ -17,6 +17,7 @@ import { OFFICE_RESTROOM_ART, RESTROOM_TONES } from './office-restroom';
 import { RESTROOM_LAYOUT, RESTROOM_SIGN, roomPresetCompanions } from './room-presets';
 import { applyShapeVariant, RESTROOM_VARIANT } from './shape-variants';
 import { withDoorPiece } from './room-builder';
+import { mountedFace } from './wall-mounted';
 import { isValidElement } from './validate';
 import type { ShapeElement } from './index';
 
@@ -276,7 +277,7 @@ describe('the Restroom preset', () => {
     expect(withDoorPiece(room())).toHaveLength(2);
   });
 
-  it('keeps every piece inside the room, clear of the doorway, and the sign by the door outside', () => {
+  it('keeps every piece inside the room, clear of the doorway, and the sign inside on a standing wall', () => {
     const r = room();
     const [, door, ...rest] = withDoorPiece(r, RESTROOM_VARIANT) as ShapeElement[];
     const sign = rest.pop()!;
@@ -290,10 +291,22 @@ describe('the Restroom preset', () => {
     }
     expect(door!.x + door!.width / 2).toBeCloseTo(r.x + r.width / 2, 0);
     expect(sign.width).toBe(RESTROOM_SIGN.width);
-    expect(sign.x).toBeGreaterThanOrEqual(r.x + r.width / 2 + ROOM_DOOR_WIDTH / 2);
-    expect(sign.y).toBe(r.y + r.height + RESTROOM_SIGN.gap);
-    // Within the 64 px a sign reaches for its room (screen-and-room-sign.md "A piece's room").
-    expect(sign.y + sign.height / 2 - (r.y + r.height)).toBeLessThan(64);
+    // Inside the room, on its right wall (which Edit keeps up), never the front wall Edit cuts down
+    // (screen-and-room-sign.md "It hangs inside").
+    expect(sign.x).toBeGreaterThan(r.x + r.width / 2 + ROOM_DOOR_WIDTH / 2);
+    expect(sign.x + sign.width).toBeLessThan(r.x + r.width);
+    expect(sign.y + sign.height).toBeLessThan(r.y + r.height);
+    const face = mountedFace(sign, [r, door!, ...rest, sign]);
+    expect(face).toMatchObject({ vertical: true, dir: -1 });
+    // Clear of every other piece of the preset.
+    for (const p of rest)
+      expect(
+        sign.x < p.x + p.width &&
+          sign.x + sign.width > p.x &&
+          sign.y < p.y + p.height &&
+          sign.y + sign.height > p.y,
+        p.shape,
+      ).toBe(false);
   });
 
   it('draws its pieces in the room’s stroke when it has one', () => {

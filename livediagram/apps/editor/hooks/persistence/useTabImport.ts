@@ -14,13 +14,18 @@ import {
   type Element,
   type Tab,
 } from '@livediagram/document';
-import type { BoardScene } from '@/lib/board-scene/scene';
-import type { DrawioInput } from '@/lib/drawio/import';
+import type { BoardScene } from '@livediagram/board-scene/scene';
+import type { DrawioInput } from '@livediagram/drawio-import/import';
 import type { VisioImportResult } from '@/lib/visio/import';
-import { VISIO_MAX_FILE_BYTES, VISIO_TAB_FILE_ACCEPT } from '@/lib/visio/limits';
-import { IMPORT_FILE_ACCEPT, type ImportFileFormat } from '@/lib/import-file-types';
-import { BPMN_MAX_FILE_BYTES } from '@/lib/bpmn/limits';
-import { INFRA_FILE_MAX_BYTES, INFRA_TOO_LARGE } from '@/lib/infra-import';
+import { VISIO_MAX_FILE_BYTES } from '@/lib/visio/limits';
+import {
+  IMPORT_FILE_ACCEPT,
+  IMPORT_FILE_BINARY,
+  IMPORT_FILE_MAX_BYTES,
+  importFileTooLarge,
+  type ImportFileFormat,
+} from '@/lib/import-file-types';
+import { INFRA_TOO_LARGE } from '@/lib/infra-import';
 import { useInfraImport } from './useInfraImport';
 import { mergeImportedTab } from '@/lib/import-merge';
 import { mermaidImportOutcome } from '@/lib/text-import-report';
@@ -152,7 +157,7 @@ export function useTabImport({
   ): Promise<ImportOutcome> => {
     const [{ extractExcalidrawScene }, { sceneFromExcalidrawText }] = await Promise.all([
       import('@/lib/excalidraw-embedded'),
-      import('@/lib/excalidraw-read'),
+      import('@livediagram/board-scene/excalidraw/read-text'),
     ]);
     const extracted = await extractExcalidrawScene(input);
     if (!extracted.ok) return { status: 'error', error: extracted.error };
@@ -182,8 +187,8 @@ export function useTabImport({
   ): Promise<ImportOutcome> => {
     const [{ applyDrawioPages }, { attachDrawioImages }, { drawioOutcome }] = await Promise.all([
       import('./drawio-apply'),
-      import('@/lib/drawio/images'),
-      import('@/lib/drawio/report'),
+      import('@livediagram/drawio-import/images'),
+      import('@/lib/drawio/outcome'),
     ]);
     const result = await read((index) => (index === 0 ? activeId : crypto.randomUUID()));
     if (!result.ok) return { status: 'error', error: result.error };
@@ -220,7 +225,7 @@ export function useTabImport({
   const importDrawioInput = (input: DrawioInput, onProgress?: ImportProgressListener) =>
     importPages(
       async (tabIdForPage) =>
-        (await import('@/lib/drawio/import')).importDrawio(input, { tabIdForPage }),
+        (await import('@livediagram/drawio-import/import')).importDrawio(input, { tabIdForPage }),
       'Drawio',
       onProgress,
     );
@@ -368,28 +373,22 @@ export function useTabImport({
     if (active?.locked) {
       return { status: 'error', error: 'This tab is locked. Unlock it before importing.' };
     }
-    if (format === 'visio') {
-      if (dropped) return importVisioFile(dropped, onProgress);
-      const { pickTabFile } = await import('@/lib/import-tab');
-      const picked = await pickTabFile(VISIO_TAB_FILE_ACCEPT, { binary: true });
-      return picked ? importVisioFile(picked.file, onProgress) : { status: 'cancelled' };
-    }
-    const accept = IMPORT_FILE_ACCEPT[format];
+    if (format === 'visio' && dropped) return importVisioFile(dropped, onProgress);
     const { pickTabFile } = await import('@/lib/import-tab');
-    // An infrastructure file past its cap is refused unread (infrastructure-import.md "Limits").
-    const picked = await pickTabFile(
-      accept,
-      format === 'infra'
-        ? { maxBytes: INFRA_FILE_MAX_BYTES }
-        : format === 'bpmn'
-          ? { maxBytes: BPMN_MAX_FILE_BYTES }
-          : {},
-    );
+    // Every format's file past its cap is refused unread (README.md "File types"), and a binary-capable one is read
+    // once, as bytes, by its importer.
+    const binary = IMPORT_FILE_BINARY.has(format);
+    const picked = await pickTabFile(IMPORT_FILE_ACCEPT[format], {
+      maxBytes: IMPORT_FILE_MAX_BYTES[format],
+      ...(binary ? { binary } : {}),
+    });
     if (!picked) return { status: 'cancelled' };
-    // A .bpmn past its cap is refused unread (bpmn-import.md "Reading the file").
-    if (picked.tooBig && format === 'bpmn')
-      return { status: 'error', error: 'This file is too large to import (the limit is 5 MB).' };
-    if (picked.tooBig) return { status: 'error', error: INFRA_TOO_LARGE };
+    if (picked.tooBig)
+      return {
+        status: 'error',
+        error: format === 'infra' ? INFRA_TOO_LARGE : importFileTooLarge(format),
+      };
+    if (format === 'visio') return importVisioFile(picked.file, onProgress);
     // A .drawio.png is binary, so draw.io reads the bytes.
     if (format === 'drawio') {
       return importDrawioInput(

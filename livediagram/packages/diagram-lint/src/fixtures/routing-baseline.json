@@ -20,14 +20,14 @@
     "extent": "934×1020"
   },
   "graph-flow-13-bus": {
-    "shared": 3814,
+    "shared": 1304,
     "crossed": 0,
-    "strikes": 1,
+    "strikes": 0,
     "kinks": 0,
-    "crossings": 3,
+    "crossings": 2,
     "behind": 0,
     "collisions": 0,
-    "extent": "1876×1084"
+    "extent": "2134×950"
   },
   "graph-flow-13": {
     "shared": 1440,
@@ -57,7 +57,7 @@
     "crossings": 0,
     "behind": 0,
     "collisions": 0,
-    "extent": "1218×2326"
+    "extent": "1231×2326"
   },
   "graph-flow-9": {
     "shared": 0,
@@ -67,14 +67,14 @@
     "crossings": 0,
     "behind": 0,
     "collisions": 0,
-    "extent": "2761×328"
+    "extent": "1514×460"
   },
   "graph-lanes-12": {
     "shared": 0,
     "crossed": 0,
     "strikes": 0,
     "kinks": 0,
-    "crossings": 2,
+    "crossings": 0,
     "behind": 0,
     "collisions": 0,
     "extent": "3044×1140"
@@ -84,7 +84,7 @@
     "crossed": 0,
     "strikes": 0,
     "kinks": 0,
-    "crossings": 5,
+    "crossings": 3,
     "behind": 0,
     "collisions": 0,
     "extent": "2587×974"
@@ -104,7 +104,7 @@
     "crossed": 0,
     "strikes": 0,
     "kinks": 0,
-    "crossings": 2,
+    "crossings": 0,
     "behind": 0,
     "collisions": 0,
     "extent": "3027×974"
@@ -127,7 +127,7 @@
     "crossings": 0,
     "behind": 0,
     "collisions": 0,
-    "extent": "2216×1714"
+    "extent": "2217×1715"
   },
   "graph-storm-24": {
     "shared": 0,
@@ -137,7 +137,7 @@
     "crossings": 0,
     "behind": 0,
     "collisions": 0,
-    "extent": "2216×1954"
+    "extent": "2217×1956"
   },
   "graph-storm-25": {
     "shared": 0,
@@ -147,7 +147,7 @@
     "crossings": 0,
     "behind": 0,
     "collisions": 0,
-    "extent": "2316×1954"
+    "extent": "2317×1956"
   },
   "graph-tree-17": {
     "shared": 951,
@@ -254,19 +254,19 @@
     "crossed": 0,
     "strikes": 0,
     "kinks": 0,
-    "crossings": 0,
+    "crossings": 1,
     "behind": 0,
     "collisions": 0,
-    "extent": "2465×252"
+    "extent": "1316×450"
   },
   "mermaid-statediagram-2": {
     "shared": 0,
     "crossed": 0,
     "strikes": 0,
     "kinks": 0,
-    "crossings": 0,
+    "crossings": 1,
     "behind": 0,
     "collisions": 0,
-    "extent": "578×1278"
+    "extent": "734×704"
   }
 }

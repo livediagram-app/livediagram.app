@@ -10,7 +10,7 @@
 //   pnpm --filter @livediagram/live exec tsx scripts/drawio-route-goldens.mts \
 //     --drawio /path/to/squashfs-root/drawio [--out <dir>] [fixture.drawio | /abs/file.drawio ...]
 //
-// Writes <out>/<file>.json, by default lib/drawio/__fixtures__/routes/. A file named by an absolute
+// Writes <out>/<file>.json, by default packages/drawio-import/src/__fixtures__/routes/. A file named by an absolute
 // path (an uncompressed draw.io file of your own) is read where it is; keep its goldens outside
 // the repo with --out. Needs `xvfb-run` for the headless export.
 
@@ -21,7 +21,7 @@ import { basename, dirname, isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const fixtures = join(here, '..', 'lib', 'drawio', '__fixtures__');
+const fixtures = join(here, '..', '..', '..', 'packages', 'drawio-import', 'src', '__fixtures__');
 const DEFAULT_FIXTURES = [
   'routes.drawio',
   'flowchart.drawio',

@@ -25,7 +25,6 @@ export const TEXT_HUG_MAX_WIDTH = 480;
 // The leading, the px and the measure's shape, which the label editor's hug measurer reads too (one copy in the
 // workbench, liveworkspace/docs/specs/011-workbench/label-editor.md).
 export {
-  TEXT_HUG_LEADING,
   textHugFontPx,
   type BlockSize,
   type MeasureTextBlock,

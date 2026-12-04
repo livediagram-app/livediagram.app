@@ -1,10 +1,10 @@
 import { useCanvasViewKey } from '@liveworkspace/workbench/hooks/canvas/useViewportStore';
 import type { RefObject } from 'react';
 import { dropsAtOwnSize, ROOM_WALL } from '@livehuddle/document';
-import { POLYGON_CLOSE_PX } from '@/components/canvas/useCanvasPolygonGesture';
 import type { PendingDraw } from '@/lib/draw-mode';
 import { drawnDragBox } from '@/lib/draw-commit';
 import { useCanvasClientOrigin } from '@liveworkspace/workbench/hooks/canvas/useCanvasClientOrigin';
+import { real3DScreenAt } from '@/lib/real-3d/real-3d-pick';
 
 type CanvasDrawPreviewProps = {
   drawDrag: { startX: number; startY: number; currentX: number; currentY: number } | null;
@@ -28,8 +28,9 @@ export function CanvasDrawPreview({
   mainSize,
 }: CanvasDrawPreviewProps) {
   const { viewportZoom, viewKey } = useCanvasViewKey(mainSize);
-  // The Room Builder (docs/specs/009-elements/room-builder.md) previews its walls, at wall thickness.
-  const roomWalls = pendingDraw?.type === 'room-walls';
+  // The Room Builder (docs/specs/009-elements/room-builder.md) previews its walls, at wall thickness, and the Wall tool
+  // (room-builder.md "The Wall tool") its one wall: its start and the rubber band to its end.
+  const roomWalls = pendingDraw?.type === 'room-walls' || pendingDraw?.type === 'wall-line';
   const showsPolygon = roomWalls && polygonVertices.length > 0;
   // A placed piece has no box to draw: it previews itself (PlacementPreview, docs/specs/010-palette/palette-drag-ghost.md
   // "Placed pieces preview themselves").
@@ -49,18 +50,27 @@ export function CanvasDrawPreview({
         ? (() => {
             const rect = origin;
             if (!rect) return null;
-            const toClient = (p: { x: number; y: number }) => ({
-              x: rect.left + p.x * viewportZoom,
-              y: rect.top + p.y * viewportZoom,
-            });
+            // In Real 3D the corners lie on the scene's floor, where they were pressed (QA 2026-11-29: the draft was
+            // drawn on the flat plan, far from the corners placed).
+            const toClient = (p: { x: number; y: number }) =>
+              real3DScreenAt(p.x, p.y) ?? {
+                x: rect.left + p.x * viewportZoom,
+                y: rect.top + p.y * viewportZoom,
+              };
+            // A wall's thickness on screen: one canvas px at the first corner, as the scene draws it there.
+            const at = toClient(polygonVertices[0]!);
+            const step = toClient({ x: polygonVertices[0]!.x + 1, y: polygonVertices[0]!.y });
+            const wallPx = ROOM_WALL * (Math.hypot(step.x - at.x, step.y - at.y) || viewportZoom);
             const pts = polygonVertices.map(toClient);
             const cursor = polygonCursor ? toClient(polygonCursor) : null;
             const first = polygonVertices[0]!;
+            // The gesture snaps the band to the start corner when a press there closes the room
+            // (useCanvasPolygonGesture's onStartCorner).
             const nearStart =
-              polygonCursor &&
+              !!polygonCursor &&
               polygonVertices.length >= 3 &&
-              Math.hypot(polygonCursor.x - first.x, polygonCursor.y - first.y) <=
-                POLYGON_CLOSE_PX / viewportZoom;
+              polygonCursor.x === first.x &&
+              polygonCursor.y === first.y;
             const d =
               pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ') +
               (cursor
@@ -77,10 +87,10 @@ export function CanvasDrawPreview({
                   fill="none"
                   stroke="var(--color-brand-500)"
                   strokeOpacity={0.3}
-                  strokeWidth={ROOM_WALL * viewportZoom}
+                  strokeWidth={wallPx}
                   strokeLinejoin="miter"
                 />
-                {pts.length >= 2 && !nearStart ? (
+                {pts.length >= 2 && !nearStart && pendingDraw?.type === 'room-walls' ? (
                   <path
                     d={`M ${cursor?.x ?? pts[pts.length - 1]!.x} ${cursor?.y ?? pts[pts.length - 1]!.y} L ${pts[0]!.x} ${pts[0]!.y}`}
                     fill="none"
@@ -130,6 +140,28 @@ export function CanvasDrawPreview({
               drawDrag.currentX,
               drawDrag.currentY,
             );
+            // In Real 3D the box lies on the scene's floor: its four corners as the camera sees them.
+            const corners = [
+              real3DScreenAt(box.x, box.y),
+              real3DScreenAt(box.x + box.width, box.y),
+              real3DScreenAt(box.x + box.width, box.y + box.height),
+              real3DScreenAt(box.x, box.y + box.height),
+            ];
+            if (corners.every(Boolean))
+              return (
+                <svg
+                  aria-hidden
+                  className="pointer-events-none fixed inset-0 z-[var(--z-chrome)] h-screen w-screen"
+                >
+                  <polygon
+                    points={corners.map((c) => `${c!.x},${c!.y}`).join(' ')}
+                    fill="var(--color-brand-500)"
+                    fillOpacity={0.1}
+                    stroke="var(--color-brand-500)"
+                    strokeDasharray="4 4"
+                  />
+                </svg>
+              );
             const widthPx = Math.max(box.width * viewportZoom, 1);
             const heightPx = Math.max(box.height * viewportZoom, 1);
             // Every box draws to size as a dashed rect: a shape's own art arrives when it lands. The diagram shapes'

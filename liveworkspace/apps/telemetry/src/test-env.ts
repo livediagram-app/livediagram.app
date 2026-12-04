@@ -17,7 +17,7 @@ export type Row = {
   ts: number;
 };
 
-export type CountRow = {
+type CountRow = {
   app: string;
   day: string;
   category: string;
@@ -26,7 +26,7 @@ export type CountRow = {
   count: number;
 };
 
-export type TestEnv = Env & {
+type TestEnv = Env & {
   raw: DatabaseSync;
   readonly rows: Row[];
   readonly counts: CountRow[];

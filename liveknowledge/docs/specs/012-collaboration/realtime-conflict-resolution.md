@@ -123,6 +123,13 @@ schema.
   online or the tab to be shown again and starts a fresh round then, so an
   outage longer than the attempts (a laptop asleep, wifi gone a while) does not
   end live collaboration for the rest of the session.
+- **Offline drops the socket at once.** When the browser says it is offline (the `offline` event), an open
+  room socket is ended as a drop there and then, without waiting for the keepalive. A socket whose network is gone
+  still reads as open for up to half a minute (the keepalive's 20 seconds idle and 10 seconds unanswered), and every
+  change made in that window was sent into it and reached nobody: not the room, its ledger or any peer. Ended at
+  once, those changes go to the outbox instead and are sent once on the reconnect. While the browser stays offline
+  the client spends no reconnect attempts (each would only fail): it waits, and the `online` event starts a fresh
+  round.
 - **A ticket mint that gets no answer opens no socket.** Each reconnect mints a fresh room ticket first. When
   that mint never reaches the api (no response after its own retries, or a 5xx or 429 each time), the client
   spends one reconnect attempt and waits out the backoff, without opening a socket. A socket with no ticket
@@ -227,7 +234,10 @@ the editor until a reload, and nothing says so. The client therefore checks its 
    what is on screen, so a restored snapshot already holds the peer's change:
    undoing takes back your own edits alone, never a collaborator's element or a
    tab they added, and the resulting element ops are broadcast as yours. A
-   resync's re-read content replaces only what is on screen.
+   resync's re-read content replaces only what is on screen. A peer's arrow
+   attached to an element your undo takes back (the box you added) stays, its
+   end freed where it was drawn (`freeDanglingEnds`, `@liveworkspace/element-model/arrow-free-ends`),
+   never naming an element that is gone.
    A snapshot takes the ops when it is restored, not when they arrive: the history keeps the peer ops in
    arrival order (`@liveworkspace/workbench/lib/remote-op-log`) and the log position each snapshot was
    taken at, and Undo, Redo or a cancelled gesture applies only the ops that snapshot lacks, in order, which

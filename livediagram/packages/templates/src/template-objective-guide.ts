@@ -28,7 +28,7 @@ const FORMULA_GUIDE: Record<FormulaPart, { asks: string; why: string }> = {
   why: { asks: 'the reason it matters to you', why: 'This is what gets you through a hard week.' },
 };
 
-export const SMART = [
+const SMART = [
   'Specific: a stranger could picture done',
   'Measurable: a number or a thing to show',
   'Achievable: a stretch, not a fantasy',

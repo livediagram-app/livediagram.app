@@ -11,7 +11,7 @@ import {
   WEBHOOK_VALUE_PREFIX,
   webhookPathOf,
 } from '@liveworkspace/automations';
-import { Button, FIELD_INVALID } from '@liveworkspace/ui';
+import { Button, FIELD_INVALID, isComposingKey } from '@liveworkspace/ui';
 
 export function WebhookPathForm({
   onInsert,
@@ -45,6 +45,10 @@ export function WebhookPathForm({
         aria-describedby={`${id}-hint`}
         onChange={(e) => setPath(e.target.value)}
         onKeyDown={(e) => {
+          if (isComposingKey(e)) {
+            e.stopPropagation();
+            return;
+          }
           if (e.key === 'Enter') {
             e.preventDefault();
             insert();

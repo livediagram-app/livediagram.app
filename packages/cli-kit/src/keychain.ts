@@ -27,7 +27,7 @@ type Store = {
   erase(profile: string): Promise<void>;
 };
 
-// `service` names the product's entries: its command ('livediagram').
+// `service` names the entries: the suite's command ('liveworkspace'), one sign-in for every app.
 function storeFor(io: CliIo, service: string): Store | null {
   const run = async (command: string, args: readonly string[], input = '') => {
     const result = await io.runTool(command, args, input);

@@ -53,7 +53,7 @@ export const DESCRIBE_FORM_EXAMPLES: readonly DescribeExample[] = [
   },
 ];
 
-export const DESCRIBE_FORM_PLACEHOLDER =
+const DESCRIBE_FORM_PLACEHOLDER =
   'An event RSVP asking for name, email, whether they’re coming, dietary needs and how many guests they’ll bring';
 export const DESCRIBE_FORM_FAILED = 'That didn’t work. Check your connection and try again.';
 export const DESCRIBE_FORM_SIGN_IN =

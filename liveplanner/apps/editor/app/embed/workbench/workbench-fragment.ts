@@ -10,7 +10,7 @@ type Address = Pick<Location, 'hash' | 'pathname' | 'search'>;
 type AddressHistory = Pick<History, 'replaceState'>;
 
 // What the address asks for: its scope, and the project scope's project (`?d=`).
-export type WorkbenchAddress = { scope: WorkbenchScope; projectId: string | null };
+type WorkbenchAddress = { scope: WorkbenchScope; projectId: string | null };
 
 const PROJECT_PAGE = '/embed/workbench';
 

@@ -5,9 +5,6 @@ import {
   RINGS_PER_ORIGIN,
   RIPPLE_ORIGINS,
 } from '@liveworkspace/workbench/lib/animated-pattern-still';
-import { renderTabToSvg } from './export-tab';
-import { lookPreviewSvg, lookPreviewTab } from './look-preview';
-import { TAB_LOOKS } from './tab-looks';
 
 const box = { x: -32, y: -32, w: 614, h: 164 };
 
@@ -37,31 +34,5 @@ describe('animatedPatternStill', () => {
     for (const p of ['grid', 'blank', 'flow', 'drift', 'ribbons'] as const) {
       expect(animatedPatternStill(p, '#000', box, 'x')).toBeNull();
     }
-  });
-});
-
-describe('lookPreviewSvg', () => {
-  // docs/specs/011-theme/canvas-and-theme-dialog.md "Looks": a card shows what the tab will, motion backdrops included.
-  it('shows the still of every look with an animated backdrop, over the paper and under the boxes', () => {
-    // No look in the catalogue wears an animated backdrop now; a look made with one still draws its still.
-    const animated = (['aurora', 'ripple'] as const).map((pattern) => ({
-      ...TAB_LOOKS[1]!,
-      pattern,
-    }));
-    for (const look of animated) {
-      const svg = lookPreviewSvg(look);
-      const still = svg.indexOf('<circle ');
-      expect(still, look.id).toBeGreaterThan(svg.indexOf('<rect '));
-      // The first box: an element's group, carrying the look's font when it has one.
-      expect(still, look.id).toBeLessThan(svg.search(/<g(?: font-family="[^"]*")?><rect /));
-    }
-  });
-
-  it('keeps a static look exactly as the exporter draws it', () => {
-    const look = TAB_LOOKS.find((l) => l.pattern === 'grid')!;
-    const exported = renderTabToSvg(lookPreviewTab(look))
-      .split('lvd-export-bg')
-      .join(`lvd-look-${look.id}-bg`);
-    expect(lookPreviewSvg(look)).toBe(exported);
   });
 });

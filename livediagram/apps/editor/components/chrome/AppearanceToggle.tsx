@@ -22,7 +22,14 @@ const DESCRIPTION: Record<AppearanceSetting, string> = {
   system: 'The editor chrome follows your device setting.',
 };
 
-export function AppearanceToggle({ labelled = false }: { labelled?: boolean }) {
+// `padded`: the labelled buttons' padding with no label, so it sits evenly beside them (chrome-button CHROME_CLUSTER).
+export function AppearanceToggle({
+  labelled = false,
+  padded = false,
+}: {
+  labelled?: boolean;
+  padded?: boolean;
+}) {
   const { setting, cycle } = useAppearance();
   return (
     <HoverCard
@@ -33,7 +40,7 @@ export function AppearanceToggle({ labelled = false }: { labelled?: boolean }) {
         type="button"
         onClick={cycle}
         aria-label={appearanceToggleName(setting)}
-        className={labelled ? `${CHROME_BTN} ${CHROME_BTN_LABELLED}` : CHROME_BTN}
+        className={labelled || padded ? `${CHROME_BTN} ${CHROME_BTN_LABELLED}` : CHROME_BTN}
       >
         <AppearanceIcon setting={setting} />
         <ChromeLabel show={labelled}>{APPEARANCE_LABEL[setting]}</ChromeLabel>

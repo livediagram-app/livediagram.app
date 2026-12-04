@@ -79,4 +79,17 @@ describe('ChipField', () => {
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.queryByText('None')).toBeNull();
   });
+
+  it.each([
+    ['isComposing', { isComposing: true }],
+    ['keyCode 229', { keyCode: 229 }],
+  ])('leaves Enter to an input method that is composing (%s)', (_, ime) => {
+    render(<Harness />);
+    fireEvent.change(field(), { target: { value: 'かな' } });
+    fireEvent.keyDown(field(), { key: 'Enter', ...ime });
+    expect(chips()).toBe('');
+    expect(field().value).toBe('かな');
+    fireEvent.keyDown(field(), { key: 'Enter' });
+    expect(chips()).toBe('かな');
+  });
 });

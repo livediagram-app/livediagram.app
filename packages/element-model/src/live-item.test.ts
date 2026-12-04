@@ -2,6 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { firstFieldIssue } from '@liveworkspace/model-core/validate-primitives';
 import {
   LIVE_EMBED_CHECKS,
+  LIVE_EMBED_ELEMENT_CHECKS,
+  LIVE_TAB_FIXED_CHECK,
+  isLiveTabFixed,
   LIVE_NAME_MAX,
   LIVE_POSTER_MAX_CHARS,
   isLiveEmbedApp,
@@ -99,5 +102,30 @@ describe('a live embed tab', () => {
     expect(isLiveTab(['tab-1', 'x'])).toBe(false);
     expect(LIVE_TAB_CHECK.valid({ id: 'a', name: 'b' })).toBe(true);
     expect(LIVE_TAB_CHECK.field).toBe('liveTab');
+  });
+});
+
+describe('an Embed element’s tab and Fixed (live-embeds.md "Choosing a tab")', () => {
+  it('keeps Fixed to true alone', () => {
+    expect(isLiveTabFixed(true)).toBe(true);
+    for (const v of [false, 'true', 1, null]) expect(isLiveTabFixed(v)).toBe(false);
+    expect(LIVE_TAB_FIXED_CHECK.field).toBe('liveTabFixed');
+  });
+
+  it('checks the link, snapshot, tab and Fixed together for the Embed element', () => {
+    const fields = LIVE_EMBED_ELEMENT_CHECKS.map((c) => c.field);
+    expect(fields).toEqual(['liveItem', 'liveName', 'livePoster', 'liveTab', 'liveTabFixed']);
+    expect(
+      firstFieldIssue(
+        { liveTab: { id: 't1', name: 'Pricing' }, liveTabFixed: true },
+        LIVE_EMBED_ELEMENT_CHECKS,
+      ),
+    ).toBeNull();
+    expect(
+      firstFieldIssue({ liveTab: { id: 't 1', name: 'x' } }, LIVE_EMBED_ELEMENT_CHECKS)?.field,
+    ).toBe('liveTab');
+    expect(firstFieldIssue({ liveTabFixed: false }, LIVE_EMBED_ELEMENT_CHECKS)?.field).toBe(
+      'liveTabFixed',
+    );
   });
 });

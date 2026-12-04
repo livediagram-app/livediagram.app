@@ -25,8 +25,8 @@ vi.mock('@/components/dialogs/TabOrganiseDialogs', () => ({
 
 // livehuddle's tab menu (liveworkspace/docs/specs/022-interface-design/action-parity.md "The tab menu"): the shared
 // menu with this app's words, its toolbar spread evenly (a space's tabs have no lock), and its own rows, Attendance
-// (docs/specs/012-collaboration/tab-attendance.md "Where it shows") and Send Stickies to Plan
-// (docs/specs/013-workspace/send-to-plan.md). An Editor's menu gains the Attendance row, a Participant's tab menu
+// (docs/specs/012-collaboration/tab-attendance.md "Where it shows"); Send Stickies to Plan went with the
+// sticky notes (docs/specs/002-project-scope/not-in-livehuddle.md "The Write category"). An Editor's menu gains the Attendance row, a Participant's tab menu
 // (otherwise closed to them) opens with that row alone, and a Viewer gets neither the row nor the menu.
 
 type Props = ComponentProps<typeof TabMenu>;
@@ -88,14 +88,45 @@ describe('the tab menu', () => {
     expect(onCopyTo).toHaveBeenCalledWith('s2');
   });
 
-  it('sends the stickies to a plan from a row after Export, and closes', () => {
-    const onSendStickies = vi.fn();
+  it('has no Send Stickies to Plan row', () => {
+    render(<TabMenu {...props()} />);
+    expect(labels().slice(-2)).toEqual(['Export', 'Clear']);
+    expect(screen.queryByRole('button', { name: 'Send Stickies to Plan' })).toBeNull();
+  });
+});
+
+// Space Settings (docs/specs/011-theme/space-settings.md "Where it opens", "Share roles"): an Editor's row, in the
+// menu's own group before Attendance; a read-only menu (a Participant's) and a Viewer's never show it.
+describe('Space Settings in the tab menu', () => {
+  it('sits in an Editor’s own group, opens the screen and closes the menu', () => {
+    const onOpenSpaceSettings = vi.fn();
     const onClose = vi.fn();
-    render(<TabMenu {...props({ onSendStickies, onClose })} />);
-    expect(labels().slice(-3)).toEqual(['Export', 'Send Stickies to Plan', 'Clear']);
-    fireEvent.click(screen.getByRole('button', { name: 'Send Stickies to Plan' }));
-    expect(onSendStickies).toHaveBeenCalledOnce();
+    render(<TabMenu {...props({ onOpenSpaceSettings, onClose, onOpenAttendance: vi.fn() })} />);
+    expect(labels().slice(4, 8)).toEqual([
+      'Add to Another Space',
+      'Space Settings',
+      'Attendance',
+      'Import',
+    ]);
+    fireEvent.click(screen.getByRole('button', { name: 'Space Settings' }));
+    expect(onOpenSpaceSettings).toHaveBeenCalledTimes(1);
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('is absent without the handler (a Participant or a Viewer) and from a read-only menu', () => {
+    render(<TabMenu {...props()} />);
+    expect(screen.queryByRole('button', { name: 'Space Settings' })).toBeNull();
+    cleanup();
+    render(
+      <TabMenu
+        {...props({
+          onOpenSpaceSettings: vi.fn(),
+          onOpenAttendance: vi.fn(),
+          attendanceOnly: true,
+        })}
+      />,
+    );
+    expect(labels()).toEqual(['Attendance']);
   });
 });
 
@@ -168,5 +199,13 @@ describe('the tab pill of a read-only session', () => {
     expect(screen.queryByRole('button', { name: 'Tab menu' })).toBeNull();
     fireEvent.contextMenu(container.firstElementChild as HTMLElement);
     expect(c.setMenuFor).not.toHaveBeenCalled();
+  });
+});
+
+// docs/specs/002-project-scope/not-in-livehuddle.md "Element locking, again": no menu offers Unlock All Elements.
+describe('Unlock All Elements', () => {
+  it('is gone from the menu', () => {
+    render(<TabMenu {...props()} />);
+    expect(screen.queryByRole('button', { name: /Unlock/ })).toBeNull();
   });
 });

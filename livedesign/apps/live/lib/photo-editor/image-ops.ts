@@ -274,7 +274,7 @@ export function coverPlan(
 export type RegionResample = (region: Raster, plan: ResizePlan, out: Rect) => Promise<Raster>;
 
 /** A tile's Bicubic resample in the photo worker (on the page where a worker cannot start). */
-export const workerRegionResample: RegionResample = async (region, plan, out) => {
+const workerRegionResample: RegionResample = async (region, plan, out) => {
   const res = await photoWorkers().run({ kind: 'resize-region', region, plan, out }).result;
   if (res.kind !== 'resize') throw new Error('resize failed');
   return res.raster;

@@ -94,12 +94,11 @@ const OPEN_INK = 'text-slate-900 dark:text-white';
 const OFF_INK = 'text-slate-400 dark:text-slate-400/60';
 
 // Why Ask, Insights and Connect are off in a knowledgebase kept Offline: each needs the room on the server.
-export const OFFLINE_VIEW_WHY =
+const OFFLINE_VIEW_WHY =
   'This knowledgebase is kept in this browser. Ask, Insights and Connect require your content to be synced to our servers.';
 
 // A view this knowledgebase can't open while it is kept Offline: everything but Pages.
-export const offlineOff = (view: KnowledgeView, offline: boolean): boolean =>
-  offline && view !== 'pages';
+const offlineOff = (view: KnowledgeView, offline: boolean): boolean => offline && view !== 'pages';
 
 // A phone's row (page-surface.md "The footer"): the open tab keeps its short name (and Connect's X), every other tab
 // is its icon in a 44 px square, so the row fits beside the notification list and More from 320 px up. Under 360 px

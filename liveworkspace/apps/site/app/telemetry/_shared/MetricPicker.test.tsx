@@ -74,3 +74,29 @@ describe('MetricPicker', () => {
     expect(first).not.toHaveBeenCalledWith(METRICS[0]);
   });
 });
+
+// docs/specs/004-interface-design/design-principles.md "A key that confirms a word is the input method's".
+describe('MetricPicker and an input method', () => {
+  it('leaves Enter to an input method that is composing a word', async () => {
+    const host = document.body.appendChild(document.createElement('div'));
+    root = createRoot(host);
+    const onSelect = vi.fn();
+    render(onSelect);
+    await typeQuery('element');
+    const input = document.querySelector('input')!;
+    const key = (init: KeyboardEventInit, keyCode = 13) =>
+      act(() => {
+        const e = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...init });
+        // jsdom takes no keyCode in the init; Safari's confirming Enter carries 229.
+        Object.defineProperty(e, 'keyCode', { value: keyCode });
+        input.dispatchEvent(e);
+      });
+    // Typing clears the chosen metric; only what Enter picks matters here.
+    onSelect.mockClear();
+    key({ key: 'Enter', isComposing: true });
+    key({ key: 'Enter' }, 229);
+    expect(onSelect).not.toHaveBeenCalled();
+    key({ key: 'Enter' });
+    expect(onSelect).toHaveBeenCalledWith(METRICS[0]);
+  });
+});

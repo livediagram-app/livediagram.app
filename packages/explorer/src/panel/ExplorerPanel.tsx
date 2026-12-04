@@ -3,8 +3,9 @@
 // The editor's floating Explorer panel, drawn as liveplanner's was before it moved onto the index
 // (components/panels/Explorer.tsx with its explorer-panel/ and explorer-tree/ parts): the open item's card with the
 // host's notice under it, then a rail of sections beside a pane (a row of chips over the pane when stacked). The
-// pane names its section in full, offers New Folder (an icon) in a space, and shows Home's Most Used and Recent, the Inbox, a
-// space's folders and items, Offline or the Trash. Only where the data comes from changed: it
+// pane names its section in full, offers New Folder and the space's Library (icons) in a space, and shows Home's Most
+// Used and Recent, the Inbox, a space's folders and items or its Library (its pages and its Trash), or Offline. Only
+// where the data comes from changed: it
 // shares the full Explorer's data layer, so a rename or a move shows here at once and every list is one request a
 // page, read only while its section is shown.
 
@@ -19,19 +20,20 @@ import type { ExplorerAccounts } from '../data/accounts';
 import {
   useThisBrowserFolders,
   useThisBrowserItems,
+  useThisBrowserTrashed,
   type ThisBrowserHost,
 } from '../explorer/ThisBrowser';
 import { ToastProvider } from '../ui/Toasts';
-import { LibraryHostProvider, useLibraryHost } from '../library/context';
+import { LibraryHostProvider } from '../library/context';
 import type { LibraryHostProps } from '../library/types';
 import { useLatest } from '../ui/useLatest';
 import { useReturnCount } from '../data/useReturnToTab';
-import type { ExplorerView } from '../views';
+import { sameView, type ExplorerView } from '../views';
+import { ContainingFolderProvider } from '../explorer/containing-folder';
 import type { TeamsHost } from '../data/teams';
 import { TeamsProvider, useTeams } from '../teams/context';
 import type { AppFilter } from '../words';
 
-export { folderCountLabel } from '../words';
 import type {
   ItemHref,
   LinkComponent,
@@ -165,6 +167,7 @@ export function ExplorerPanel({
   imports,
   itemMenu,
   history,
+  spaces,
   teamsHost,
   thisBrowser = null,
   accounts = null,
@@ -184,6 +187,7 @@ export function ExplorerPanel({
           imports={imports}
           itemMenu={itemMenu}
           history={history}
+          spaces={spaces}
         >
           <TeamsProvider
             host={teamsHost}
@@ -245,12 +249,11 @@ function PanelInner({
   // Back on the page while the panel shows: the pane's lists read again, quietly, as the Current card does, so a rename
   // made in another tab shows on its row with no reopening (one-explorer.md, Work Tracker 1461).
   const returns = useReturnCount(open);
-  const { gallery, shapeLibraries, walkthroughs } = useLibraryHost();
-  const library = Boolean(gallery || shapeLibraries || walkthroughs);
   const { host: localHost, live: thisBrowserLive } = useThisBrowserItems();
   const offlineCount = thisBrowserLive.length;
-  // The rail shows Offline while it holds a live item or a local folder, as the sidebar does.
+  // The rail shows Offline while it holds a live item, a local folder or something in its Trash, as the sidebar does.
   const localFolders = useThisBrowserFolders(localHost ? app : null).length;
+  const localTrashed = useThisBrowserTrashed();
   // The open item when it is kept only in this browser (the editor says so, or the index has none for it): its card
   // comes from Offline, or from the editor's title while the list has not heard of it yet.
   const localCurrent = useLocalCurrent(
@@ -281,14 +284,11 @@ function PanelInner({
   const groups = useMemo(
     () =>
       panelSectionGroups(teams, {
-        library,
-        thisBrowser: offlineCount > 0 || localFolders > 0,
+        thisBrowser: offlineCount > 0 || localFolders > 0 || localTrashed > 0,
         inbox: appHasInbox(app),
       }),
-    [teams, library, offlineCount, localFolders, app],
+    [teams, offlineCount, localFolders, localTrashed, app],
   );
-  // The Library's tab, held here so a menu's Shape Libraries opens on it.
-  const [libraryTab, setLibraryTab] = useState<LibraryTab>('gallery');
   const [section, pickSection] = usePanelSection(app, groups, { homeOnOpen: sheet, open });
   // The folder open in the pane, for the section it was opened in: another section starts at its root.
   const [openFolder, setOpenFolder] = useState<{ section: string; id: string | null }>({
@@ -296,14 +296,19 @@ function PanelInner({
     id: null,
   });
   const folderId = openFolder.section === sectionKey(section) ? openFolder.id : null;
+  // The space's Library open in the pane, on its tab, for the section it was opened in (one-explorer.md "The editor's
+  // panel"): another section starts at its place.
+  const [openLibrary, setOpenLibrary] = useState<{ section: string; tab: LibraryTab } | null>(null);
+  const library = openLibrary?.section === sectionKey(section) ? openLibrary.tab : null;
   const [filter, setFilter] = useState<AppFilter>(initialFilter);
 
   // The pane's view, which the shared menus read and navigate (a folder's Open).
-  const view = paneView(section, folderId);
+  const view = paneView(section, folderId, library);
   const pick = useCallback(
     (next: PanelSection) => {
       pickSection(next);
       setOpenFolder({ section: sectionKey(next), id: null });
+      setOpenLibrary(null);
     },
     [pickSection],
   );
@@ -316,9 +321,22 @@ function PanelInner({
       }
       pickSection(at.section);
       setOpenFolder({ section: sectionKey(at.section), id: at.folderId });
-      if (at.libraryTab) setLibraryTab(at.libraryTab);
+      setOpenLibrary(
+        at.libraryTab ? { section: sectionKey(at.section), tab: at.libraryTab } : null,
+      );
     },
     [pickSection, onOpenExplorer],
+  );
+  // Open Containing Folder opens a place in the pane: hidden where the pane shows it already. A place is read as the
+  // pane would draw it, so Offline's local folders are its one list.
+  const here = useCallback(
+    (place: ExplorerView) => {
+      const at = sectionOfView(place);
+      return (
+        at !== null && sameView(paneView(at.section, at.folderId, at.libraryTab ?? null), view)
+      );
+    },
+    [view],
   );
 
   const openId = currentId ?? current?.id ?? null;
@@ -370,53 +388,60 @@ function PanelInner({
       onOrganise={onOrganise}
       returns={returns}
     >
-      <div
-        data-explorer-panel=""
-        className={`flex min-h-0 flex-col ${stacked && !sheet ? '' : 'flex-1'}`}
-      >
-        {/* On a phone's sheet the card and the rail and pane scroll as one, over the pinned footer. Elsewhere this
-            box is `contents`, adding nothing to the layout. */}
+      <ContainingFolderProvider here={here} root="[data-explorer-panel]">
         <div
-          data-explorer-sheet-scroll={sheet ? '' : undefined}
-          className={
-            sheet
-              ? 'scrollbar-slim flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain'
-              : 'contents'
-          }
+          data-explorer-panel=""
+          className={`flex min-h-0 flex-col ${stacked && !sheet ? '' : 'flex-1'}`}
         >
-          {/* Stacked (a phone, the narrow corner panel) the current card spans the top; beside a rail it heads the
-              rail instead (owner, 2026-11-16), so the pane keeps the panel's height. */}
-          <div className="flex flex-col gap-2 px-2.5 pb-2.5 pt-1 empty:hidden">
-            {stacked ? currentCard : null}
-            {notice}
-          </div>
-          {/* A rule under that top block only when it holds something: with nothing above, the popover header's own
-              rule is the one line. */}
+          {/* On a phone's sheet the card and the rail and pane scroll as one, over the pinned footer. Elsewhere this
+            box is `contents`, adding nothing to the layout. */}
           <div
-            data-panel-body={layout}
-            className={`flex [:not(:empty)+&]:border-t border-slate-200 dark:border-slate-700/70 ${PANEL_BODY[layout]}`}
+            data-explorer-sheet-scroll={sheet ? '' : undefined}
+            className={
+              sheet
+                ? 'scrollbar-slim flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain'
+                : 'contents'
+            }
           >
-            <Rail
-              groups={groups}
-              selected={section}
-              onPick={pick}
-              phone={stacked}
-              offlineCount={offlineCount}
-              top={stacked ? undefined : currentCard}
-            />
-            <Pane
-              section={section}
-              folderId={folderId}
-              onOpenFolder={(id) => setOpenFolder({ section: sectionKey(section), id })}
-              currentId={current?.id ?? currentId}
-              onOpenExplorer={onOpenExplorer}
-              libraryTab={libraryTab}
-              setLibraryTab={setLibraryTab}
-            />
+            {/* Stacked (a phone, the narrow corner panel) the current card spans the top; beside a rail it heads the
+              rail instead (owner, 2026-11-16), so the pane keeps the panel's height. */}
+            <div className="flex flex-col gap-2 px-2.5 pb-2.5 pt-1 empty:hidden">
+              {stacked ? currentCard : null}
+              {notice}
+            </div>
+            {/* A rule under that top block only when it holds something: with nothing above, the popover header's own
+              rule is the one line. */}
+            <div
+              data-panel-body={layout}
+              className={`flex [:not(:empty)+&]:border-t border-slate-200 dark:border-slate-700/70 ${PANEL_BODY[layout]}`}
+            >
+              <Rail
+                groups={groups}
+                selected={section}
+                onPick={pick}
+                phone={stacked}
+                offlineCount={offlineCount}
+                top={stacked ? undefined : currentCard}
+              />
+              <Pane
+                section={section}
+                folderId={folderId}
+                onOpenFolder={(id) => {
+                  setOpenFolder({ section: sectionKey(section), id });
+                  setOpenLibrary(null);
+                }}
+                currentId={current?.id ?? currentId}
+                onOpenExplorer={onOpenExplorer}
+                library={library}
+                onLibrary={(tab) =>
+                  setOpenLibrary(tab ? { section: sectionKey(section), tab } : null)
+                }
+              />
+            </div>
           </div>
+          {footer}
         </div>
-        {footer}
-      </div>
+      </ContainingFolderProvider>
       <ExplorerDialogs />
     </ExplorerProvider>
   );

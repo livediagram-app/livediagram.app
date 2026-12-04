@@ -12,8 +12,12 @@ describe('behaviour shapes', () => {
   });
 
   it('gives the shared menu to a kind with settings behind it', () => {
-    expect(carriesSharedSettingsMenu('mode-button')).toBe(true);
+    expect(carriesSharedSettingsMenu('portal')).toBe(true);
     expect(carriesSharedSettingsMenu('chair')).toBe(false);
+  });
+
+  it('gives the Avatar Button no menu: with one mode it has nothing to set', () => {
+    expect(carriesSharedSettingsMenu('mode-button')).toBe(false);
   });
 
   it('gives Bring Focus no menu at all', () => {

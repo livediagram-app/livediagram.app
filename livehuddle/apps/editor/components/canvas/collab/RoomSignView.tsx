@@ -15,6 +15,7 @@ import { HoverCard } from '@livehuddle/ui';
 import { usePressWithoutDrag } from '@liveworkspace/workbench/hooks/ui/usePressWithoutDrag';
 import { useKnocker, useMeetingLive, type SignLive } from '@/lib/office/meeting-live';
 import { useKnockedRecently, useMinuteClock } from './room-sign-clock';
+import { RoomSignFaces, RoomSignTag, signNameRight } from './RoomSignFaces';
 
 const A = ROOM_SIGN_ART;
 const FREE: SignLive = {
@@ -73,6 +74,8 @@ export function RoomSignView({
     canKnock && !knocked && roomId ? () => knocker?.(roomId) : undefined,
   );
   const tone = ROOM_SIGN_TONES[live.status];
+  // Who's inside, on the door (screen-and-room-sign.md "Who's inside, on the door"): none on a free room.
+  const inside = live.status === 'free' ? [] : live.people;
   const scale = (v: number, of: number) => `${(v / of) * 100}%`;
   // Type sized to the plaque's width, so a sign resized larger keeps its proportions.
   const type = (px: number) => `${(px / A.plaque.w) * 100}cqw`;
@@ -128,7 +131,7 @@ export function RoomSignView({
           className="absolute truncate font-semibold leading-none"
           style={{
             left: scale(A.name.x, A.plaque.w),
-            right: scale(14, A.plaque.w),
+            right: scale(signNameRight(inside.length), A.plaque.w),
             top: scale(A.name.y - A.name.size + 2, A.plaque.h),
             fontSize: type(A.name.size),
             color: t.ink,
@@ -174,6 +177,8 @@ export function RoomSignView({
           </span>
         ) : null}
       </div>
+      <RoomSignFaces people={inside} />
+      {live.near ? <RoomSignTag people={inside} /> : null}
       {canKnock ? (
         <HoverCard
           title={knocked ? 'Knocked' : `Knock on ${live.name}`}

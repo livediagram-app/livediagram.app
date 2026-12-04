@@ -38,6 +38,12 @@ team takes effect when the person's token is next minted.
 back `{ deleted }`: those of the ids, up to 100 a call, whose team is deleted (`deletedAt` set). A live team and an
 id that is no team are left out, so the service never deletes for a team that still stands.
 
+**Who is a team's member, for the media service.** Its one-off move of pictures from before team galleries
+([../006-media/media.md](../006-media/media.md) "Team galleries") asks `POST /api/account/media/team-members {pairs}`
+(the same key) with up to 100 `{ team, person }` pairs, and gets back `{ members }`: the pairs whose person is a
+joined member of a team that is not deleted. Invited, left and removed people are left out, so a picture moves into
+a team only for its member.
+
 | Who may                                                            | Admin                                      | Member |
 | ------------------------------------------------------------------ | ------------------------------------------ | ------ |
 | See the team, its members and invitations                          | ✓                                          | ✓      |
@@ -135,7 +141,8 @@ Worker's hourly cron (`17 * * * *`, `sweepInvitations` in `src/teams.ts`):
    carries a fresh decline token. A reminder waits for the [send window](#the-send-window) of the
    account at the invited address (London's for an address with no account), so it goes in the first
    run inside it. At most 100 per stage a run; a failed send is tried again in the next run inside the
-   window, three times at most (`reminderAttempts`).
+   window, three times at most for each reminder (`reminderAttempts`). A reminder that gave up never
+   stops a later one: the next reminder gets its own three tries.
 
 Reminders stop the moment the row is no longer `invited`. An admin [resending it](#invitations) starts it over:
 its clock starts again and its reminders run again from there.
@@ -260,7 +267,8 @@ doesn't stop without warning (`src/token-expiry.ts`, the email in `src/email.ts`
 message, so it can't be turned off.
 
 - **The email**, "Your liveworkspace API token expires soon", names the token and the day it
-  expires, says what stops working when it lapses, and gives the three steps: make a fresh token,
+  expires, that day in the owner's own time zone (the [send window](#the-send-window)'s, London's when no zone
+  is known), so it is the day Settings shows them; says what stops working when it lapses, and gives the three steps: make a fresh token,
   update whatever uses the old one, revoke the old one. Its button, "Manage your tokens", goes to
   `<BASE_URL>/explorer?settings=tokens` (the Settings panel on API Tokens). Tokens last six months, and this is the only reminder sent for each.
 - **Sending.** The hourly cron (`17 * * * *`) picks the live tokens (not revoked, not expired) that

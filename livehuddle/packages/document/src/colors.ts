@@ -25,7 +25,13 @@ import {
 } from './office-garden';
 import { POND_FILL, POND_FILL_DARK } from './office-social';
 import { POOL_FILL, POOL_FILL_DARK } from './office-venue';
+import { ROAD_FILL, ROAD_FILL_DARK } from './road-fill';
+import { RIVER_FILL, RIVER_FILL_DARK } from './river-fill';
 import { isSeatingShape } from './seating';
+import { GATHERING_KINDS } from './gathering-kinds';
+import { TEAM_UTILITY_KINDS } from './team-utility-kinds';
+import { CARE_KINDS } from './care-kinds';
+import { WHITEBOARD_KINDS } from './whiteboard-kinds';
 
 // Per-type default padding bucket (was beside the Padding type).
 export function defaultPadding(element: BoxedElement): Padding {
@@ -77,22 +83,31 @@ const FLOOR_FILLS: Record<
   | 'rug'
   | 'stage'
   | 'garden-path'
+  | 'road'
   | 'grass'
   | 'door'
   | 'window'
+  | 'wall'
   | 'pond'
+  | 'river'
   | 'swimming-pool',
   readonly [string, string]
 > = {
   // A pond's water (docs/specs/009-elements/social-pieces.md "Pond").
   pond: [POND_FILL, POND_FILL_DARK],
+  // A river's water (docs/specs/009-elements/water-and-transport.md "River").
+  river: [RIVER_FILL, RIVER_FILL_DARK],
   // A swimming pool's water (docs/specs/009-elements/venue-pieces.md "Swimming Pool").
   'swimming-pool': [POOL_FILL, POOL_FILL_DARK],
   // A door paints the gap it cuts in a wall in the room's floor (docs/specs/009-elements/room-builder.md "Door").
   door: [ROOM_FLOOR, '#292524'],
   // A window's frame is the wall's band in the room's floor (room-builder.md "Window").
   window: [ROOM_FLOOR, '#292524'],
+  // A Wall carries the floor of the room it was drawn from (room-builder.md "Wall"), for a Door's gap in it.
+  wall: [ROOM_FLOOR, '#292524'],
   'garden-path': [GARDEN_PATH_FILL, GARDEN_PATH_FILL_DARK],
+  // A road's asphalt (docs/specs/009-elements/road.md).
+  road: [ROAD_FILL, ROAD_FILL_DARK],
   grass: [GRASS_FILL, GRASS_FILL_DARK],
   room: [ROOM_FLOOR, '#292524'],
   // A corridor's floor is a room's (docs/specs/009-elements/corridor.md).
@@ -123,10 +138,13 @@ function behaviourSkin(
     kind === 'rug' ||
     kind === 'stage' ||
     kind === 'garden-path' ||
+    kind === 'road' ||
     kind === 'grass' ||
     kind === 'door' ||
     kind === 'window' ||
+    kind === 'wall' ||
     kind === 'pond' ||
+    kind === 'river' ||
     kind === 'swimming-pool'
   ) {
     const fill = FLOOR_FILLS[kind][surface === 'dark' ? 1 : 0];
@@ -405,6 +423,7 @@ export const SELF_PAINTING_SHAPES = new Set<string>([
   'outdoor-plant',
   'tree',
   'garden-path',
+  'road',
   'grass',
   'garden-fence',
   // The social pieces (docs/specs/009-elements/social-pieces.md). Each draws itself.
@@ -421,17 +440,24 @@ export const SELF_PAINTING_SHAPES = new Set<string>([
   'garden-umbrella',
   'fountain',
   'pond',
+  'river',
+  'bridge',
+  'train-line',
+  'bus-stop',
+  'food-truck',
   'pool-table',
   'foosball-table',
   'dartboard',
   'vending-machine',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
   'printer',
   'copier',
   'lockers',
   'coat-rack',
   'umbrella-stand',
+  'fish-tank',
   'kitchen-counter',
   'kitchen-sink',
   'fridge',
@@ -440,6 +466,18 @@ export const SELF_PAINTING_SHAPES = new Set<string>([
   'toilet-cubicle',
   'washbasin',
   'hand-dryer',
+  'floor-lamp',
+  'table-lamp',
+  'desk-lamp',
+  'street-lamp',
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  'lamppost',
+  'festoon-lights',
+  'bollard-light',
+  'lantern',
+  'garden-torch',
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  'cubicle-divider',
   'pillar',
   'column',
   'car-park',
@@ -456,11 +494,21 @@ export const SELF_PAINTING_SHAPES = new Set<string>([
   'hot-desk',
   'pet-bed',
   'reception-desk',
+  // The Bed (docs/specs/009-elements/bed.md).
+  'bed',
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  ...CARE_KINDS,
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall',
   'suggestion-box',
   'signpost',
   'photo-wall',
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md).
+  ...GATHERING_KINDS,
+  ...TEAM_UTILITY_KINDS,
+  // The Whiteboards (docs/specs/009-elements/whiteboard.md).
+  ...WHITEBOARD_KINDS,
+  'poster',
   // The Directory and the Elevator (docs/specs/009-elements/directory.md, elevator.md) draw themselves.
   'directory',
   'elevator',
@@ -476,6 +524,8 @@ export const SELF_PAINTING_SHAPES = new Set<string>([
   'door',
   // A Window (room-builder.md "Window") draws its frame, pane and light.
   'window',
+  // A Wall (room-builder.md "Wall") draws its plaster or glass run.
+  'wall',
   // Web components (docs/specs/009-elements/web-components-and-no-groups.md) that lay out their own surfaces: an accent bar
   // (banner, header), a row of cards, circles and connectors. A callout is
   // NOT here: its card is an ordinary bordered box with content inside.

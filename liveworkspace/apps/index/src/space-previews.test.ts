@@ -1,11 +1,10 @@
-// Space previews (Home's Spaces tiles): the person's own space then each team's, each its newest few items and its
+// Space previews (Home's old Spaces tiles, kept for pages loaded before the dashboard): the person's own space then each team's, each its newest few items and its
 // count, by app, in one batch that never scans the items table, and within budget for 51 spaces of 1,200 items each.
-import type { SpacePreview } from '@liveworkspace/index-client';
 import type { SQLInputValue } from 'node:sqlite';
 import { describe, expect, it } from 'vitest';
 import { cpuBudgetMs, cpuMsOfAsync } from '@liveworkspace/vitest-config/cpu-time';
 import type { Person } from './auth';
-import { spacePreviewQueries } from './space-previews';
+import { spacePreviewQueries, type SpacePreview } from './space-previews';
 import { body, call, h, makeItem, person, useHarness } from './test-support';
 
 useHarness();

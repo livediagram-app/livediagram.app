@@ -1,12 +1,11 @@
 // User-Interface-category illustrations (liveworkspace/docs/specs/017-help/help-centre.md): where the editor's
 // panels and fixed controls sit (the top corner cards, the bottom bar with its tabs and quick controls, the
-// bottom-right corner cluster), the selection toolbars, the element menu and the Map. Labels are the editor's own
+// bottom-right corner cluster), the selection toolbars and the element menu. Labels are the editor's own
 // (apps/editor: TabBar, ChromeControls, CanvasChrome, ZoomMenu, SelectionPopover, MultiSelectionToolbar,
 // EditorContextMenu); the chrome is ./editor-chrome and the floor ./space-furniture.
 
 import type { ReactNode } from 'react';
 import { Label, Panel, Scene, SelectionBox } from '@liveworkspace/help-site/art/primitives';
-import { PainterGlyph } from './palette-modes-parts';
 import { GLYPH, DotsGlyph, IconButton } from './user-interface-chrome';
 import {
   BAR_H,
@@ -23,55 +22,14 @@ import { PixelCharacter } from './pixel-character';
 
 // --- Scenes ------------------------------------------------------------------
 
-/** The Map panel, top-left at (x, y), 120 by 84: its title with help and minimise, a miniature of the floor and
- *  the green box of what you see. */
-export function MapPanel({ x, y }: { x: number; y: number }) {
-  const room = (rx: number, ry: number, w: number, h: number) => (
-    <rect
-      x={x + rx}
-      y={y + ry}
-      width={w}
-      height={h}
-      className="fill-amber-50 stroke-stone-300 help-art-as-drawn"
-      strokeWidth={0.75}
-    />
-  );
-  return (
-    <g>
-      <Panel x={x} y={y} w={120} h={84} title="MAP" />
-      <Label x={x + 96} y={y + 11.5} size={8.5} tone="muted" anchor="middle">
-        ?
-      </Label>
-      <path d={`M${x + 106} ${y + 11} h6`} className="stroke-slate-400" strokeWidth={1} />
-      <rect x={x + 6} y={y + 27} width={108} height={51} rx={3} className="fill-slate-100" />
-      {room(14, 32, 26, 16)}
-      {room(44, 32, 30, 16)}
-      {room(78, 32, 26, 16)}
-      {room(14, 56, 26, 16)}
-      {room(44, 56, 30, 16)}
-      {room(78, 56, 26, 16)}
-      <rect
-        x={x + 36}
-        y={y + 44}
-        width={44}
-        height={22}
-        rx={2}
-        className="fill-brand-500/15 stroke-brand-500"
-        strokeWidth={1.2}
-      />
-    </g>
-  );
-}
-
 /** The whole frame at a glance: the logo and menu cards top-left, the strip across the top, Share and Sign In
- *  top-right, the Map bottom-left, the corner cluster bottom-right and the bottom bar under it all. */
+ *  top-right, the corner cluster bottom-right and the bottom bar under it all. */
 export function PanelLayout() {
   return (
     <Scene w={520} h={300}>
       <OfficeFloor x={150} y={52} />
       <PixelCharacter fx={330} fy={180} px={1.6} shirt="violet" />
       <TopRow w={520} />
-      <MapPanel x={8} y={184} />
       <CornerCluster x={350} y={244} />
       <BottomBar y={300 - BAR_H} w={520} tabs={['Virtual Office']} />
     </Scene>
@@ -213,20 +171,43 @@ export function ZoomControls() {
 }
 
 /** The selection toolbar an Editor sees over one selected element, its top-left corner at (x, y), 34 tall: More,
- *  Add text, Duplicate, Format Painter, Bring to front, Send to back and Delete (Add Comment is in the More
- *  menu). `formatOn` draws Format Painter pressed, as while its brush is loaded. */
+ *  Duplicate and Delete (no text, turn, stacking or Format Painter buttons, not-in-livehuddle.md "Element looks,
+ *  layers, opacity and rotation", "Format Painter and Clear Styles"). */
 export function SelectionToolbar({
   x,
   y,
-  formatOn = false,
+  turns = false,
 }: {
   x: number;
   y: number;
-  formatOn?: boolean;
+  turns?: boolean;
 }) {
-  const buttons: { key: string; glyph: ReactNode }[] = [
-    { key: 'more', glyph: <DotsGlyph x={0} y={0} /> },
-    { key: 'text', glyph: <path d="M-5 -5 h10 M0 -5 v10" {...GLYPH} /> },
+  const buttons = selectionToolbarButtons(turns);
+  return (
+    <Panel x={x} y={y} w={8 + buttons.length * 30} h={34}>
+      {buttons.map((b, i) => (
+        <IconButton key={b.key} x={x + 6 + i * 30} y={y + 5}>
+          {b.glyph}
+        </IconButton>
+      ))}
+    </Panel>
+  );
+}
+
+/** The selection toolbar's buttons, as SelectionPopover orders them: Rotate Left and Rotate Right on a piece that
+ *  turns, then Duplicate, Lock and Delete, and More last. */
+function selectionToolbarButtons(turns: boolean): { key: string; glyph: ReactNode }[] {
+  const rotate = (key: string, sweep: 0 | 1) => ({
+    key,
+    glyph: (
+      <g>
+        <path d={sweep ? 'M4 -3 A5 5 0 1 0 5 2' : 'M-4 -3 A5 5 0 1 1 -5 2'} {...GLYPH} />
+        <path d={sweep ? 'M4 -7 v4 h-4' : 'M-4 -7 v4 h4'} {...GLYPH} />
+      </g>
+    ),
+  });
+  return [
+    ...(turns ? [rotate('rotate-left', 0), rotate('rotate-right', 1)] : []),
     {
       key: 'dup',
       glyph: (
@@ -236,36 +217,24 @@ export function SelectionToolbar({
         </g>
       ),
     },
-    { key: 'format', glyph: <PainterGlyph on={formatOn} /> },
-    { key: 'front', glyph: <path d="M0 5 V-5 M-4 -1 L0 -5 L4 -1" {...GLYPH} /> },
-    { key: 'back', glyph: <path d="M0 -5 V5 M-4 1 L0 5 L4 1" {...GLYPH} /> },
+    {
+      key: 'lock',
+      glyph: (
+        <g>
+          <rect x={-4.5} y={-1} width={9} height={7} rx={1.5} {...GLYPH} />
+          <path d="M-2.5 -1 v-2.5 a2.5 2.5 0 0 1 5 0 v2.5" {...GLYPH} />
+        </g>
+      ),
+    },
     { key: 'delete', glyph: <path d="M-5 -4 h10 M-3 -4 v9 h6 v-9 M-1.5 -6 h3" {...GLYPH} /> },
+    { key: 'more', glyph: <DotsGlyph x={0} y={0} /> },
   ];
-  return (
-    <Panel x={x} y={y} w={selectionToolbarWidth()} h={34}>
-      {buttons.map((b, i) => (
-        <IconButton
-          key={b.key}
-          x={x + 6 + i * 30}
-          y={y + 5}
-          tone={b.key === 'format' && formatOn ? 'brand' : 'plain'}
-        >
-          {b.glyph}
-        </IconButton>
-      ))}
-    </Panel>
-  );
 }
 
-/** The width `SelectionToolbar` draws at: its seven buttons, 30 apart. */
-function selectionToolbarWidth(): number {
-  return 8 + 7 * 30;
-}
-
-/** One selected sofa with its toolbar above: the "Selected Sofa" caption, then the selection toolbar, Format
- *  Painter among its buttons. */
+/** One selected sofa with its toolbar above: the "Selected Sofa" caption, then the selection toolbar. */
 export function ContextualToolbar() {
-  const tx = 92;
+  // Centred over the sofa (x 166 to 214): six buttons, 188 wide.
+  const tx = 96;
   const ty = 30;
   return (
     <Scene w={420} h={190}>
@@ -276,25 +245,29 @@ export function ContextualToolbar() {
       <Label x={tx + 2} y={ty - 10} size={10} weight={600} tone="muted">
         Selected Sofa
       </Label>
-      <SelectionToolbar x={tx} y={ty} />
+      <SelectionToolbar x={tx} y={ty} turns />
     </Scene>
   );
 }
 
-/** A marquee selection of two desks and a plant, with the multi-select toolbar: More, Filter Selection,
- *  Duplicate, Export and Delete. */
+/** A marquee selection of two desks and a plant, with the multi-select toolbar: Filter Selection, Rotate Left and
+ *  Rotate Right (the desks turn), Duplicate, Export, Lock, Delete and More. */
 export function MultiSelectToolbar() {
-  const tx = 132;
+  const tx = 50;
   const ty = 30;
   const buttons: ReactNode[] = [
-    <DotsGlyph key="more" x={0} y={0} />,
     <path key="filter" d="M-6 -5 h12 l-5 5 v5 l-2 -1 v-4 Z" {...GLYPH} />,
+    ...selectionToolbarButtons(true)
+      .slice(0, 2)
+      .map((b) => <g key={b.key}>{b.glyph}</g>),
     <g key="dup">
       <rect x={-5} y={-5} width={8} height={8} rx={1.5} {...GLYPH} />
       <rect x={-2} y={-2} width={8} height={8} rx={1.5} {...GLYPH} />
     </g>,
     <path key="export" d="M0 3 V-6 M-4 -2 L0 -6 L4 -2 M-6 3 v3 h12 v-3" {...GLYPH} />,
-    <path key="delete" d="M-5 -4 h10 M-3 -4 v9 h6 v-9 M-1.5 -6 h3" {...GLYPH} />,
+    ...selectionToolbarButtons(false)
+      .slice(1)
+      .map((b) => <g key={b.key}>{b.glyph}</g>),
   ];
   return (
     <Scene w={420} h={200}>
@@ -317,15 +290,12 @@ export function MultiSelectToolbar() {
   );
 }
 
-/** The element menu for a sofa, as EditorContextMenu draws it: the quick bar across the top with Clear Styles'
- *  eraser at its right, then the collapsible sections, Arrange first, then Size, Rotation and the Appearance
- *  flyout. */
+/** The element menu for a sofa, as EditorContextMenu draws it: Size and the row named for the sofa, which opens its
+ *  settings. No quick bar, Arrange, Rotation or Appearance (livehuddle docs/specs/002-project-scope/not-in-livehuddle.md). */
 export function ElementContextMenu() {
   const sections: { label: string; flyout?: boolean }[] = [
-    { label: 'Arrange' },
     { label: 'Size' },
-    { label: 'Rotation' },
-    { label: 'Appearance', flyout: true },
+    { label: 'Sofa', flyout: true },
   ];
   const mx = 214;
   const my = 16;
@@ -350,7 +320,7 @@ export function ElementContextMenu() {
         />
         {sections.map((sec, i) => {
           const ry = my + bar + 5 + i * 25;
-          const on = sec.label === 'Appearance';
+          const on = sec.label === 'Sofa';
           return (
             <g key={sec.label}>
               {on && (
@@ -380,18 +350,6 @@ export function ElementContextMenu() {
           );
         })}
       </Panel>
-    </Scene>
-  );
-}
-
-/** The bottom-left Map: the floor in miniature with the green box of what you see, beside the floor itself. */
-export function Minimap() {
-  return (
-    <Scene w={420} h={200}>
-      <g transform="translate(150 20) scale(0.85)">
-        <OfficeFloor x={0} y={0} />
-      </g>
-      <MapPanel x={12} y={104} />
     </Scene>
   );
 }

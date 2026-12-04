@@ -3,8 +3,6 @@
 export const DAY_MS = 86_400_000;
 // Checks, days and closed incidents are kept this long (liveworkspace/docs/specs/009-status/status.md).
 export const RETENTION_DAYS = 90;
-export const RETENTION_MS = RETENTION_DAYS * DAY_MS;
-
 // A Worker waits on at most six answers at a time; more would queue inside fetch and be timed while queued.
 export const PROBE_CONCURRENCY = 6;
 

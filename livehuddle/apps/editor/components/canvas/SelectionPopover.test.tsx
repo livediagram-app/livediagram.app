@@ -67,35 +67,6 @@ describe('SelectionPopover', () => {
 });
 
 // docs/specs/008-canvas/canvas-and-palette.md "Format painter": its one way in, beside Duplicate.
-describe('SelectionPopover Format Painter', () => {
-  it('sits right after Duplicate and starts the painter', () => {
-    setTouch(false);
-    const onFormatPainter = vi.fn();
-    render(
-      <SelectionPopover
-        bounds={BOUNDS}
-        canvasOffset={{ x: 0, y: 0 }}
-        zoom={1}
-        title="Selected Square"
-        onDelete={() => {}}
-        onDuplicate={() => {}}
-        onFormatPainter={onFormatPainter}
-        onOpenContextMenu={() => {}}
-      />,
-    );
-    const names = screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'));
-    expect(names.indexOf('Format Painter')).toBe(names.indexOf('Duplicate') + 1);
-    fireEvent.click(screen.getByRole('button', { name: 'Format Painter' }));
-    expect(onFormatPainter).toHaveBeenCalledTimes(1);
-  });
-
-  it('shows no Format Painter without a handler (read-only)', () => {
-    setTouch(false);
-    renderSingle();
-    expect(screen.queryByRole('button', { name: 'Format Painter' })).toBeNull();
-  });
-});
-
 describe('MultiSelectionToolbar', () => {
   it.each([false, true])('shows More and the bin, touch %s', (touch) => {
     setTouch(touch);
@@ -123,22 +94,57 @@ describe('SelectionPopover tap areas', () => {
   });
 });
 
-// docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab Locking": neither toolbar offers a lock, and
-// Delete is always live.
+// docs/specs/002-project-scope/not-in-livehuddle.md "Element locking, again": no toolbar offers Lock.
 describe('no Lock on the selection toolbars', () => {
-  it('shows no Lock button and a live Delete on one element', () => {
+  it('shows no Lock on one element or a multi-selection', () => {
     setTouch(false);
     renderSingle();
     expect(screen.queryByRole('button', { name: /lock/i })).toBeNull();
-    expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Delete' }).disabled).toBe(false);
-  });
-
-  it('shows no Lock button and a live Delete on a multi-selection', () => {
-    setTouch(false);
+    cleanup();
     renderMulti();
     expect(screen.queryByRole('button', { name: /lock/i })).toBeNull();
-    expect(
-      screen.getByRole<HTMLButtonElement>('button', { name: 'Delete selected elements' }).disabled,
-    ).toBe(false);
+  });
+});
+
+// Held under the pointer (canvas-and-palette.md "Selection popover"): a Rotate that reshapes the piece leaves the
+// toolbar where it was until the pointer leaves it.
+describe('the toolbar under the pointer', () => {
+  afterEach(cleanup);
+  const at = (bounds: typeof BOUNDS) => (
+    <SelectionPopover
+      bounds={bounds}
+      canvasOffset={{ x: 0, y: 0 }}
+      zoom={1}
+      title="Selected Chair"
+      onTurn={() => {}}
+      onDelete={() => {}}
+    />
+  );
+  const place = () => {
+    const group = screen.getByRole('toolbar').parentElement!;
+    return `${group.style.left}|${group.style.top}|${group.style.transform}`;
+  };
+
+  it('stays put while the pointer is on it, and catches up once it leaves', () => {
+    setTouch(false);
+    const { rerender } = render(at(BOUNDS));
+    const before = place();
+    fireEvent.pointerEnter(screen.getByRole('toolbar'), { pointerType: 'mouse' });
+    rerender(at({ ...BOUNDS, x: 400, width: 40, height: 90 }));
+    expect(place()).toBe(before);
+    fireEvent.pointerLeave(screen.getByRole('toolbar'), { pointerType: 'mouse' });
+    expect(place()).not.toBe(before);
+  });
+
+  it('keeps a touch-held toolbar until a press lands elsewhere', () => {
+    setTouch(true);
+    const { rerender } = render(at(BOUNDS));
+    const before = place();
+    fireEvent.pointerEnter(screen.getByRole('toolbar'), { pointerType: 'touch' });
+    fireEvent.pointerLeave(screen.getByRole('toolbar'), { pointerType: 'touch' });
+    rerender(at({ ...BOUNDS, x: 400 }));
+    expect(place()).toBe(before);
+    fireEvent.pointerDown(document.body);
+    expect(place()).not.toBe(before);
   });
 });

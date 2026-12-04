@@ -3,13 +3,13 @@ import type { PlannedPage } from '@liveknowledge/knowledge-import';
 import { PagesIcon } from '@/components/page-tree/page-tree-icons';
 
 /** Pages listed before the rest are counted ("and 312 more"). */
-export const PLAN_PREVIEW_ROWS = 12;
+const PLAN_PREVIEW_ROWS = 12;
 // The deepest indent drawn: deeper pages line up there, so a narrow dialog still shows their names.
 const MAX_INDENT_LEVELS = 6;
 
 /** The first rows of a plan in tree order, each with its depth (0 at the top). One pass: a page's parent comes
  *  before it, so its depth is its parent's plus one. */
-export function planPreviewRows(
+function planPreviewRows(
   pages: readonly PlannedPage[],
   limit = PLAN_PREVIEW_ROWS,
 ): { key: string; title: string; depth: number }[] {

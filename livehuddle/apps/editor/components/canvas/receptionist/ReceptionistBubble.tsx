@@ -52,6 +52,16 @@ const PAN_TRIES = 3;
 // frames: the 3D camera eases after a pan in DOM writes React never sees. Never more than SETTLE_MAX frames (2 s).
 const SETTLE_STILL = 8;
 const SETTLE_MAX = 120;
+// The scale the 3D card may wear to read at its own size: the camera's depth runs about 0.5 to 2 at the walk's zooms.
+const FIT_RANGE = [0.25, 4] as const;
+// How far (screen px) the card must clear the room over his head before it leaves its place under his feet or beside
+// him: its whole height is measured a few px apart capped and uncapped, and without the slack a card whose height sat
+// right at the room flipped place on every pass ("Maximum update depth exceeded" on a Community link, whose bar takes
+// the canvas's top).
+const SWITCH_SLACK = 12;
+// The most places one layout input may set in a row before the card keeps the place it has: a backstop, so no measure
+// can loop the layout effect. Each animation frame (the settle loop) gets a fresh run.
+const MAX_PASSES = 8;
 
 /** The controls on screen his card keeps clear of (keep-clear.ts): each one's box, skipping any not laid out. */
 function keepClearBoxes(): ScreenBox[] {
@@ -65,7 +75,7 @@ function keepClearBoxes(): ScreenBox[] {
 }
 
 /** His opening line: the welcome, a returning person's hello by their first name, Ask Receptionist, the bell, or goodbye. */
-export function receptionistLine(
+function receptionistLine(
   reason: 'welcome' | 'back' | 'ask' | 'farewell' | 'bell',
   name: string | null,
 ): string {
@@ -208,6 +218,15 @@ export function ReceptionistBubble({
   const viewport = useViewportStoreIfAny();
   // The pans this opening has made (PAN_TRIES at most), reset as it opens.
   const pans = useRef(0);
+  // The places set in a row by this card's own passes (MAX_PASSES), and whether the render now laying out was one.
+  const passes = useRef(0);
+  const selfSet = useRef(false);
+  const settle = (next: typeof place) => {
+    if (passes.current >= MAX_PASSES) return;
+    passes.current += 1;
+    selfSet.current = true;
+    setPlace(next);
+  };
   function placeCard() {
     const el = card.current;
     const list = scroller.current;
@@ -217,21 +236,34 @@ export function ReceptionistBubble({
     if (r.width === 0) return;
     // In the 3D view the camera's depth scales the card too: it is scaled back to read at its own size, as flat, so it
     // never grows past a phone's sides as he comes nearer, and the screen px below are its own px again.
-    const depth = in3D && el.offsetWidth > 0 ? r.width / el.offsetWidth : 1;
-    const nextFit = in3D ? fit / depth : 1;
+    // Only the card over his head wears the fit (its transform's scale): under his feet (a flat view's place, left over
+    // as the 3D view turns on) it wears none, so the depth it measures there would scale the fit again on every pass,
+    // never settling ("Maximum update depth exceeded" on a phone's load). There the pass goes on to put it over his
+    // head, and the next pass fits it. Held within FIT_RANGE, so no measure can run it away.
+    const depth = in3D && !below && el.offsetWidth > 0 ? r.width / el.offsetWidth : 1;
+    const nextFit = in3D
+      ? below
+        ? fit
+        : Math.min(FIT_RANGE[1], Math.max(FIT_RANGE[0], fit / depth))
+      : 1;
     if (Math.abs(nextFit - fit) > 0.02 * fit) {
-      setPlace({ ...place, fit: nextFit });
+      settle({ ...place, fit: nextFit });
       return;
     }
     const box = el.closest('[data-canvas-root]')?.getBoundingClientRect();
     // The canvas, and never past the window (a phone's canvas can run wider than its screen).
     const minX = Math.max(box?.left ?? 0, 0) + EDGE;
     const maxX = Math.min(box?.right ?? window.innerWidth, window.innerWidth) - EDGE;
-    const left = r.left - nudge;
-    const right = r.right - nudge;
+    // The nudge and the lift move the card inside its scaled box, so one of their px is `k` px on screen (the zoom,
+    // the fit and, in the 3D view, the camera's depth): measured and set through it, or the place a pass undoes is not
+    // the place the last one set, and a lift a pixel off every pass never settled ("Maximum update depth exceeded" as a
+    // guest's view swung into 3D, QA 2026-11-30).
+    const k = el.offsetWidth > 0 ? r.width / el.offsetWidth : 1;
+    const left = r.left - nudge * k;
+    const right = r.right - nudge * k;
     // Where the card would stand with no lift (it is moved down only beside him, below).
-    const rTop = r.top - lift;
-    const rBottom = r.bottom - lift;
+    const rTop = r.top - lift * k;
+    const rBottom = r.bottom - lift * k;
     const inside = left < minX ? minX - left : right > maxX ? maxX - right : 0;
     // Where his head and feet are on screen, from wherever the card sits now.
     const tall = (feet.y - head.y) * zoom;
@@ -274,7 +306,9 @@ export function ReceptionistBubble({
     const underTop = feetY + UNDER_FEET;
     const under = { left, right, top: underTop, bottom: underTop + Math.min(natural, roomBelow) };
     const underClear = keep.length === 0 || clearNudge(under, inside, keep, minX, maxX) !== null;
-    const nextBelow = !in3D && natural > roomAbove + 1 && roomBelow > roomAbove && underClear;
+    // Once under his feet it stays there until the card fits over his head with SWITCH_SLACK to spare.
+    const overRoom = (stay: boolean) => natural > roomAbove + (stay ? -SWITCH_SLACK : 1);
+    const nextBelow = !in3D && overRoom(below) && roomBelow > roomAbove && underClear;
     const room = nextBelow ? roomBelow : roomAbove;
     // In 3D with too little room over his head for the whole card, it stands beside him instead, on the side with
     // more room, level with his head and kept between the top and bottom edges, its tail dropped (receptionist.md "His
@@ -282,11 +316,11 @@ export function ReceptionistBubble({
     const headX = (left + right) / 2;
     const roomLeft = headX - SIDE_GAP - minX;
     const roomRight = maxX - headX - SIDE_GAP;
-    const nextBeside = in3D && natural > roomAbove + 1 && Math.max(roomLeft, roomRight) >= r.width;
+    const nextBeside = in3D && overRoom(beside) && Math.max(roomLeft, roomRight) >= r.width;
     const sideH = Math.min(natural, bottom - top);
     const sideNudge = (roomRight >= roomLeft ? 1 : -1) * (r.width / 2 + SIDE_GAP);
     const sideTop = Math.min(Math.max(headY - sideH / 2, top), bottom - sideH);
-    const nextLift = nextBeside ? Math.round(sideTop - (rBottom - sideH)) : 0;
+    const nextLift = nextBeside ? Math.round((sideTop - (rBottom - sideH)) / k) : 0;
     const fitH = nextBeside
       ? sideH < natural
         ? Math.max(MIN_LIST_H, Math.floor(sideH - frame))
@@ -301,7 +335,7 @@ export function ReceptionistBubble({
     const whole = { left, right, top: cardTop, bottom: cardTop + (nextBeside ? sideH : natural) };
     const base = nextBeside ? sideNudge : inside;
     const sideways = keep.length > 0 ? clearNudge(whole, base, keep, minX, maxX) : base;
-    const nextNudge = sideways ?? base;
+    const nextNudge = (sideways ?? base) / k;
     const trim =
       sideways === null && !nextBelow && !nextBeside
         ? clearTrim({ ...whole, left: left + inside, right: right + inside }, keep)
@@ -313,10 +347,10 @@ export function ReceptionistBubble({
       nextBelow !== below ||
       Math.abs(r.width - width) > 0.5 ||
       nextMaxH !== maxH ||
-      nextLift !== lift ||
+      Math.abs(nextLift - lift) > 1 ||
       nextBeside !== beside
     )
-      setPlace({
+      settle({
         fit,
         nudge: nextNudge,
         below: nextBelow,
@@ -335,6 +369,9 @@ export function ReceptionistBubble({
     if (open) pans.current = 0;
   }, [open]);
   useLayoutEffect(() => {
+    // A render this card's own pass did not cause is a new layout input: the passes start again.
+    if (!selfSet.current) passes.current = 0;
+    selfSet.current = false;
     placeAgain.current = placeCard;
     placeCard();
   });
@@ -350,6 +387,7 @@ export function ReceptionistBubble({
     let last = '';
     const tick = () => {
       frame = 0;
+      passes.current = 0;
       placeAgain.current();
       const b = card.current?.getBoundingClientRect();
       const now = b ? `${Math.round(b.left)} ${Math.round(b.top)} ${Math.round(b.width)}` : '';

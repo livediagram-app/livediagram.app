@@ -17,7 +17,9 @@
 // there alike, over liveworkspace's account API (createTeamsHost with accountFetch).
 //
 // Under it all, the bottom bar the apps' Explorers had (ExplorerBottomBar.tsx): Search, which opens the Search panel
-// (loaded only when first wanted), Settings and Appearance.
+// (loaded only when first wanted), Settings and Appearance. The header's and Home's hero's search boxes open the same
+// panel (Work Tracker 1574), and the header holds the scope toggle beside the account menu (Work Tracker 1571), kept
+// for the tab (lib/explorer/scope.ts).
 
 import Link from 'next/link';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -37,6 +39,9 @@ import {
   createTeamsHost,
   Explorer,
   ExplorerSkeleton,
+  holdSearchFocus,
+  searchClosed,
+  searchMoreFor,
   viewFromLocation,
   type AppFilter,
   type ExplorerView,
@@ -114,6 +119,7 @@ import { useItemArrival } from './useItemArrival';
 import { ExplorerUnreachable } from './ExplorerUnreachable';
 import { useExplorerIdentity } from './useExplorerIdentity';
 import { takeInviteFromAddress } from '@/lib/invited-address';
+import { readScope, writeScope } from '@/lib/explorer/scope';
 
 // The Search panel and its entries: fetched when Search is pointed at or pressed, never with the page.
 const loadSearch = () => import('./ExplorerSearch');
@@ -207,8 +213,19 @@ export function ExplorerShell() {
 
   // In no app (liveworkspace.app reached from no app), every app's work shows; New makes the last app's kind.
   const app: AppName = arrived.app ?? stay?.lastApp ?? FALLBACK_APP;
-  const [filter, setFilter] = useState<AppFilter | null>(null);
-  const shownFilter: AppFilter = filter ?? (arrived.app ? 'app' : 'all');
+  // The header's scope toggle: what this tab last chose for the app (read once the app is known, so a reload keeps
+  // it with no flash of the other), else the app's own items; in no app, every app's.
+  const [filter, setFilterState] = useState<AppFilter | null>(null);
+  const kept = useMemo(() => (arrived.app ? readScope(arrived.app) : null), [arrived.app]);
+  const shownFilter: AppFilter = arrived.app ? (filter ?? kept ?? 'app') : 'all';
+  const arrivedApp = arrived.app;
+  const setFilter = useCallback(
+    (next: AppFilter) => {
+      setFilterState(next);
+      if (arrivedApp) writeScope(arrivedApp, next);
+    },
+    [arrivedApp],
+  );
   // Every event counts for the app the page shows, or liveworkspace.app for All Apps. Set as the page renders, so
   // the Explorer's first reports (its effects run before this component's) already count for the right one.
   setExplorerSender(app, shownFilter);
@@ -343,12 +360,23 @@ export function ExplorerShell() {
     replace: replaceTo,
   });
 
-  // The Search panel: the bottom bar's Search, or Cmd/Ctrl+K or Cmd/Ctrl+. (not while typing or in a dialog).
+  // The Search panel: the bottom bar's Search, the header's and the hero's search boxes, or Cmd/Ctrl+K or Cmd/Ctrl+.
+  // (not while typing or in a dialog). The boxes hold the focus themselves; the bar's button has a stand-in field take
+  // it inside the tap, so iOS raises its keyboard and the panel's field takes it on (holdSearchFocus).
   const [searchOpen, setSearchOpen] = useState(false);
-  const closeSearch = useCallback(() => setSearchOpen(false), []);
+  const closeSearch = useCallback(() => {
+    setSearchOpen(false);
+    searchClosed();
+  }, []);
   const openSearch = useCallback(() => setSearchOpen(true), []);
+  const tapSearch = useCallback(() => {
+    holdSearchFocus();
+    setSearchOpen(true);
+  }, []);
   const prepareSearch = useCallback(() => void loadSearch(), []);
   useSearchShortcut(openSearch);
+  // Its More group: All Results for the words, and Filter This List on a list that takes a filter.
+  const searchMore = useMemo(() => searchMoreFor(view), [view]);
   // A result: the Explorer's own addresses move inside the page, anything else (an item, a settings page) loads.
   const openResult = useCallback(
     (href: string) => {
@@ -371,8 +399,8 @@ export function ExplorerShell() {
     closeSettings,
   } = useExplorerSettingsPanel({ arrived, host, identity, signedIn, ready, searchParams, router });
   const header = useCallback(
-    ({ search }: { search: ReactNode }) => (
-      <ExplorerHeader app={arrived.app} search={search} settings={settingsControl} />
+    ({ search, scope }: { search: ReactNode; scope: ReactNode }) => (
+      <ExplorerHeader app={arrived.app} search={search} scope={scope} settings={settingsControl} />
     ),
     [arrived.app, settingsControl],
   );
@@ -419,6 +447,8 @@ export function ExplorerShell() {
             filter={shownFilter}
             onFilterChange={setFilter}
             header={header}
+            onOpenSearch={openSearch}
+            onPrepareSearch={prepareSearch}
             helpHref={helpHref}
             trashedOnArrival={trashed}
             archivedOnArrival={archived}
@@ -440,6 +470,7 @@ export function ExplorerShell() {
             gallery={library.gallery}
             shapeLibraries={library.shapeLibraries}
             walkthroughs={library.walkthroughs}
+            spaces={library.spaces}
             imports={imports}
             itemMenu={itemMenu}
             heroHidden={settings.heroHidden}
@@ -460,7 +491,7 @@ export function ExplorerShell() {
         )}
         <ExplorerBottomBar
           appName={arrived.app ? siteOfApp(arrived.app).name : null}
-          onOpenSearch={openSearch}
+          onOpenSearch={tapSearch}
           onPrepareSearch={prepareSearch}
           settingsHref={null}
           onOpenSettings={hasSettings ? openSettings : undefined}
@@ -495,6 +526,7 @@ export function ExplorerShell() {
               itemHref={itemHref}
               teams={teams}
               renderAppLogo={renderAppLogo}
+              moreFor={searchMore}
               helpApp={arrived.app}
               signedIn={signedIn}
               onOpen={openResult}

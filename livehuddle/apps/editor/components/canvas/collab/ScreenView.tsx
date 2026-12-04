@@ -15,9 +15,9 @@ import {
   type ShapeElement,
 } from '@livehuddle/document';
 import { lucidePlay } from '@liveworkspace/icons/lucide';
-import { HoverCard, lucideGlyph } from '@livehuddle/ui';
+import { HoverCard, lucideGlyph, WorkspaceMark } from '@livehuddle/ui';
 import { setCallMaximised, useCallMedia } from '@/lib/calls/calls-store';
-import { useMeetingLive } from '@/lib/office/meeting-live';
+import { useMeetingLive, useRoomWalker } from '@/lib/office/meeting-live';
 import { usePressWithoutDrag } from '@liveworkspace/workbench/hooks/ui/usePressWithoutDrag';
 import { track } from '@/lib/telemetry';
 import { MediaVideo, mediaTitle } from '@/components/calls/MediaBubble';
@@ -53,11 +53,14 @@ export function ScreenGlyph({ size = 14, className }: { size?: number; className
   );
 }
 
-// Who in the Screen's room is sharing and received here (the nearest the Screen), and whether you stand in it.
+// Who in the Screen's room is sharing and received here (the nearest the Screen), and whether its file may go live
+// for you: you stand in its room, or you are not walking at all (screen-and-room-sign.md "Live while you are in its
+// room, or not walking").
 function useScreenRoom(id: string) {
   const live = useMeetingLive(id);
   const media = useCallMedia();
-  if (!live || !('inside' in live)) return { share: null, inRoom: false };
+  const walking = useRoomWalker() !== null;
+  if (!live || !('inside' in live)) return { share: null, inRoom: !walking };
   let share: { id: string; name: string | null; stream: MediaStream } | null = null;
   for (const p of live.inside) {
     const stream = media.get(p.id)?.screen;
@@ -66,7 +69,7 @@ function useScreenRoom(id: string) {
       break;
     }
   }
-  return { share, inRoom: live.inside.some((p) => p.id === SELF_MEDIA_ID) };
+  return { share, inRoom: !walking || live.inside.some((p) => p.id === SELF_MEDIA_ID) };
 }
 
 const preloadOverlay = () => void ScreenFileOverlayPanel.preload();
@@ -134,7 +137,7 @@ export function ScreenView({ element, animClass }: { element: ShapeElement; anim
           </span>
         </>
       ) : file ? (
-        <ScreenFileFace file={file} inRoom={inRoom} paused={reading} />
+        <ScreenFileFace file={file} inRoom={inRoom} paused={reading} elementId={element.id} />
       ) : video ? (
         <>
           {video.posterUrl ? (
@@ -161,13 +164,27 @@ export function ScreenView({ element, animClass }: { element: ShapeElement; anim
           </span>
         </>
       ) : (
+        // The idle face (screen-and-room-sign.md "The idle face"): liveworkspace's logo on the glass, still on the
+        // flat canvas, in a soft glow. Real 3D turns it (idle-screens.ts).
         <span
-          className="absolute inset-0 flex flex-col items-center justify-center gap-1"
-          style={{ color: A.tones.ink }}
+          data-screen-idle-logo=""
+          className="absolute inset-0 flex flex-col items-center justify-center"
+          style={{
+            gap: cq(6),
+            background:
+              'radial-gradient(ellipse 42% 52% at 50% 42%, rgba(148,163,184,0.26), transparent 70%)',
+          }}
         >
-          <ScreenGlyph size={20} className="opacity-60" />
-          <span className="font-medium tracking-wide opacity-80" style={{ fontSize: cq(10) }}>
-            {SCREEN_IDLE_TEXT}
+          {/* Its dark palette whatever the page's appearance: it sits on the screen's dark glass. */}
+          <span className="block" style={{ width: cq(44), height: cq(44) }}>
+            <WorkspaceMark className="dark block h-full w-full" />
+          </span>
+          <span
+            aria-hidden
+            className="font-semibold tracking-tight"
+            style={{ fontSize: cq(15), lineHeight: 1, color: '#f1f5f9' }}
+          >
+            <span style={{ color: '#94a3b8' }}>live</span>workspace
           </span>
         </span>
       )}

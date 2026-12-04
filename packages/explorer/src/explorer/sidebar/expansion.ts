@@ -9,12 +9,13 @@ import type { Folder } from '@liveworkspace/index-client';
 
 export const EXPANDED_KEY = 'liveworkspace:explorer-expanded';
 export const MY_WORK = 'my-work';
-export const LIBRARY = 'library';
 export const teamKey = (teamId: string) => `team:${teamId}`;
 // Offline's space row (one-explorer.md "Offline, a Space").
 export const LOCAL_ROW_KEY = 'this-browser';
+// (The `library:<space>` keys of the Library rows that stood in each space until December 2026, and the one global
+// Library's `library` key before them, are left alone in storage: nothing draws them.)
 
-// A space's own row: My Work, a team, Offline. Folders and the Library are not spaces.
+// A space's own row: My Work, a team, Offline. Folders are not spaces.
 export const isSpaceKey = (key: string) =>
   key === MY_WORK || key === LOCAL_ROW_KEY || key.startsWith('team:');
 

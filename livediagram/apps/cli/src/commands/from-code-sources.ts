@@ -13,7 +13,7 @@ import { CliError, formatError, type CliFailure } from '../output/cli-error';
 import { failureOf } from '../output/failure-of';
 import { updateFromCode } from './from-code-update';
 
-export type LinkSource = { files: string[]; doc: string; tab: string; env?: string };
+type LinkSource = { files: string[]; doc: string; tab: string; env?: string };
 
 const ENTRY_KEYS = ['files', 'tab', 'env'];
 

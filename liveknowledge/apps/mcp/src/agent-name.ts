@@ -5,14 +5,7 @@
 // the handshake's name and names each api call by it.
 import { AGENT_NAME_HEADER, CLIENT_HEADER } from '@liveknowledge/api-schema';
 
-export {
-  AGENT_NAME_MAX_CHARS,
-  AGENT_NAME_TTL_SECONDS,
-  HANDSHAKE_MAX_BYTES,
-  agentNameOf,
-  clientNameFor,
-  rememberClientName,
-} from '@liveworkspace/mcp-kit/agent-name';
+export { clientNameFor } from '@liveworkspace/mcp-kit/agent-name';
 
 export { AGENT_NAME_HEADER };
 

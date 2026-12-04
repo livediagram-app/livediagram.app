@@ -123,7 +123,7 @@ export async function renderTabToCanvas(
   const labels = arrowLabelPass(tab.elements, {
     fontFamilyOf: (a) => arrowLabelFontStack(a, tab.font, tab.finish),
   });
-  const bounds = opts.crop ?? (frame ? frame.bounds : contentBounds(els, labels));
+  const bounds = opts.crop ?? (frame ? frame.bounds : contentBounds(els, labels, tab.elements));
   const pad = frame || opts.crop ? 0 : EXPORT_PADDING;
   const draw = bounds;
   // 2x for crisp output, lowered so no side passes the largest canvas every browser draws (a Fit to

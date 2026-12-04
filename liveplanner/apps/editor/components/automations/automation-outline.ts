@@ -75,7 +75,7 @@ const questionNames = (tab: Tab): string[] => {
 };
 
 /** The Form tabs and the boards with their saved filters, from the plan's tabs. */
-export function tabsOutline(tabs: readonly Tab[]): {
+function tabsOutline(tabs: readonly Tab[]): {
   forms: OutlineForm[];
   boards: OutlineBoard[];
 } {

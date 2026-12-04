@@ -310,7 +310,7 @@ export async function endAccountsSession(
   }
 }
 
-export interface EndSessionUrlOptions {
+interface EndSessionUrlOptions {
   accountsUrl: string;
   clientId: string;
   // Where the browser lands afterwards: an address on the origin of one of the client's registered redirect URIs.

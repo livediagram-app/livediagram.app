@@ -14,12 +14,19 @@ import {
   chipLabelIssue,
   elementValidationIssue,
   getBuiltInTheme,
+  graphOverviewNote,
+  graphTurnNote,
   invertElementOps,
   isValidTab,
   landWorkshopArrivals,
   normaliseElements,
   resolveGraphInput,
   retiredCreateRefusal,
+  tabFontOf,
+  seeThroughOverlaps,
+  anchorsClearOfBoxes,
+  labelsOffLines,
+  widenToLabels,
   withNewButtonModes,
   type Element,
   type GraphInput,
@@ -42,7 +49,10 @@ type Source = 'graph' | 'mermaid' | 'template' | 'elements';
 const SOURCES: readonly Source[] = ['graph', 'mermaid', 'template', 'elements'];
 
 // What one source builds: the new elements, and for a tab that does not exist yet, the whole tab.
-type Built = { elements: Element[]; tab: (tabId: string, name: string) => Tab } | EditRejection;
+// `notes`: what the drawing did other than as asked (a direction turned), said back on the answer.
+type Built =
+  | { elements: Element[]; tab: (tabId: string, name: string) => Tab; notes?: string[] }
+  | EditRejection;
 
 const invalidBody = (detail: string, hint?: string): EditRejection => ({
   code: 'invalid_value',
@@ -55,15 +65,21 @@ const invalidBody = (detail: string, hint?: string): EditRejection => ({
 // unresolved, so a replace drew every toned node plain.
 function fromGraph(graph: GraphInput, themeId: string | undefined): Built {
   const tab = (tabId: string, name: string) => buildGraphTab(tabId, name, graph, themeId);
-  return { elements: tab('graph', 'graph').elements, tab };
+  const { elements } = tab('graph', 'graph');
+  // Drawn the other way because that crosses clearly fewer lines (graph-turn.ts): known once laid out, never again.
+  const turned = graphTurnNote(graph);
+  // Too dense to read at its opening zoom: says so, and how to split it (graph-overview-hint.ts).
+  const notes = [turned, graphOverviewNote(graph, elements)].filter((n): n is string => n !== null);
+  return { elements, tab, ...(notes.length ? { notes } : {}) };
 }
 
 function fromElements(
   raw: unknown,
   layout: 'auto' | 'preserve' | undefined,
   themeId: string | undefined,
-  kept: ReadonlySet<string>,
+  before: ReadonlyMap<string, Element>,
 ): Built {
+  const kept = new Set(before.keys());
   if (!Array.isArray(raw)) return invalidBody('elements: expected an array of elements');
   // Elements the tab already holds keep their own look; only new ones take a raw element's defaults.
   const normalised = normaliseElements(raw, { kept }) as unknown[];
@@ -85,21 +101,65 @@ function fromElements(
   // A new Selection Mode button with no mode hands out the new default, never the retired Avatar one an absent
   // mode once meant (docs/specs/009-elements/mode-button.md).
   const valid = withNewButtonModes(normalised as Element[], kept);
-  const coerced = valid.map((el) =>
+  // A box narrower than its longest word or its heading is widened, the room made beside it, so no word breaks and no
+  // heading wraps out of its tab (docs/specs/015-api/mcp-server.md §4.7 "Labels are kept whole").
+  // An element the tab held is left at its size only as it was left: one this replace resized, relabelled or restyled
+  // is fitted as a new one is (run 13's "Public subnets" boundary, sent 260 wide where its carried `md` heading needed
+  // more, drew as "Public subnets (2").
+  const byId = new Map(valid.map((el) => [el.id, el]));
+  // A new circle crossing another is drawn see-through, as a Venn's sets are (run b02).
+  const asLeft = new Set([...kept].filter((id) => leftAsItWas(byId, before, id)));
+  // A new or changed angled line behind a box takes the sides that keep it clear, and its label, where another line
+  // strikes it, slides along its line to a clear spot (§4.7 "A label keeps off
+  // other lines", run b06); a line the tab held as it was keeps its label where it was.
+  const lines = new Set(
+    valid.filter((el) => el.type === 'arrow' && !asLeft.has(el.id)).map((el) => el.id),
+  );
+  const fitted = labelsOffLines(
+    anchorsClearOfBoxes(
+      seeThroughOverlaps(
+        widenToLabels(valid, asLeft),
+        new Set(valid.filter((el) => !kept.has(el.id)).map((el) => el.id)),
+      ),
+      lines,
+    ),
+    { only: lines },
+  );
+  const coerced = fitted.map((el) =>
     el.type === 'shape' ? { ...el, shape: coerceShapeKind(el.shape) } : el,
   );
   return {
     elements: buildTab('elements', 'elements', coerced, layout, themeId).elements,
-    tab: (tabId, name) => buildTab(tabId, name, valid, layout, themeId),
+    tab: (tabId, name) => buildTab(tabId, name, fitted, layout, themeId),
   };
+}
+
+const SIZING = [
+  'width',
+  'height',
+  'label',
+  'textSize',
+  'textBold',
+  'iconId',
+  'shape',
+  'padding',
+] as const;
+function leftAsItWas(
+  elements: ReadonlyMap<string, Element>,
+  before: ReadonlyMap<string, Element>,
+  id: string,
+): boolean {
+  const now = elements.get(id) as Record<string, unknown> | undefined;
+  const was = before.get(id) as Record<string, unknown> | undefined;
+  return !!now && !!was && SIZING.every((k) => now[k] === was[k]);
 }
 
 function build(
   body: ReplaceBody,
   source: Source,
   themeId: string | undefined,
-  // The ids the tab already holds.
-  kept: ReadonlySet<string> = new Set(),
+  // The elements the tab already holds, by id.
+  before: ReadonlyMap<string, Element> = new Map(),
 ): Built {
   switch (source) {
     case 'graph': {
@@ -130,7 +190,7 @@ function build(
     }
     case 'elements': {
       const { elements, layout } = body as { elements: unknown; layout?: 'auto' | 'preserve' };
-      return fromElements(elements, layout, themeId, kept);
+      return fromElements(elements, layout, themeId, before);
     }
   }
 }
@@ -151,7 +211,11 @@ function nextTab(
 ): Tab {
   if (!tab) {
     const made = built.tab(options.tabId, options.name);
-    return options.finish ? { ...made, finish: options.finish } : made;
+    return {
+      ...made,
+      ...(options.finish ? { finish: options.finish } : {}),
+      ...(options.font && tabFontOf(options.font) ? { font: options.font } : {}),
+    };
   }
   return { ...tab, elements: landWorkshopArrivals(tab, built.elements, 'replace') };
 }
@@ -174,7 +238,7 @@ export function applyReplace(
   if (typeof source !== 'string') return refuse(source);
   const themeId = options.themeId ?? options.theme?.id ?? tab?.theme;
   if (themeId !== undefined && !isBuiltInTheme(themeId)) log('[edit-ops] theme-fallback', {});
-  const built = build(body, source, themeId, new Set(tab?.elements.map((el) => el.id) ?? []));
+  const built = build(body, source, themeId, new Map(tab?.elements.map((el) => [el.id, el]) ?? []));
   if ('code' in built) return refuse(built);
   const drawn = nextTab(tab, built, options);
   // The record is the replace's alone: one it brings, or none (diagram-sources.md "Writing the record").
@@ -211,5 +275,6 @@ export function applyReplace(
     warnings: [],
     targets: [],
     createdIds,
+    ...(built.notes ? { notes: built.notes } : {}),
   };
 }

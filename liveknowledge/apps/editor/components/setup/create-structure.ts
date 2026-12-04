@@ -14,7 +14,7 @@ export const UNTITLED_KNOWLEDGEBASE = 'Untitled Knowledgebase';
 export const isUntitled = (name: string | null | undefined): boolean =>
   !name?.trim() || name.trim() === UNTITLED_KNOWLEDGEBASE;
 
-export type CreateStructureArgs = {
+type CreateStructureArgs = {
   chrome: EditorChromeStore;
   documentId: string;
   pages: readonly ReviewPage[];

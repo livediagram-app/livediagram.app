@@ -55,7 +55,15 @@ export function usePageContents({
     onWent,
   });
   // A photo page's thumbnail is its picture (its preview), as the canvas and the exports show it.
-  const photoHrefs = usePhotoThumbHrefs(view.photo, contents.drawnIds);
+  const photoOnly = usePhotoThumbHrefs(view.photo, contents.drawnIds);
+  // A model page's thumbnail is its picture too (useModelEditor draws one for each).
+  const previews = view.model?.previews;
+  const photoHrefs = useMemo(() => {
+    if (!previews || !Object.keys(previews).length) return photoOnly;
+    const all = new Map(photoOnly);
+    for (const [id, url] of Object.entries(previews)) all.set(id, url);
+    return all;
+  }, [photoOnly, previews]);
   const thumbs = usePageThumbnails(tab, contents.drawnIds, settleMs, photoHrefs);
   return { ...contents, thumbs };
 }

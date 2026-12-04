@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 
 // The Insights dashboard (docs/specs/030-knowledgebase/blueprints/insights-ui.md "The dashboard"): the four topic
-// tiles, their figures, previews and marks; a tile opening its page by the address, Back and the BackBar; a reload at
+// tiles, their figures, previews and marks; a tile opening its page by the address, Back and the header's way back (the
+// dashboard where it was left); AI Editing read live into the agents' chips and "may write"; a reload at
 // a topic and at a filter; Needs Attention's figure tiles pressed and unpressed; the caps and Show All; Most Read and
 // Not Read on their pages.
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
@@ -9,7 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { KnowledgeOverviewResponse, KnowledgeQuestion } from '@liveknowledge/api-schema';
 import type { AskRights } from '@/lib/knowledge-ask/ask-rights';
 import { knowledgeSettingsStore } from '@/lib/knowledge-settings/knowledge-settings-store';
-import { resetInsightsTopic } from '@/lib/knowledge-ask/insights-topic';
+import { backToInsightsDashboard, resetInsightsTopic } from '@/lib/knowledge-ask/insights-topic';
 import { resetKnowledgeViewTrail } from '@/lib/knowledge-ask/knowledge-view';
 import { track } from '@/lib/telemetry';
 import { InsightsDashboard, type DashboardActions } from './InsightsDashboard';
@@ -67,7 +68,7 @@ const RIGHTS: AskRights = {
   resolve: true,
   acceptSuggestions: true,
   context: true,
-  grantAgents: true,
+  manageAgents: true,
   emailOwners: true,
 };
 
@@ -84,7 +85,17 @@ const SUGGESTION = {
   createdAt: 1,
 };
 
+// The knowledgebase drawn, under Edit Unverified Pages unless a test sets another level.
+const KB = 'kb-dash';
+const aiEditingIs = (level: 'suggest' | 'unverified' | 'any') =>
+  knowledgeSettingsStore.setAiEditing(KB, { level, unverifies: false });
+beforeEach(() => {
+  aiEditingIs('unverified');
+});
+
 function draw(data = overview(), rights = RIGHTS) {
+  // The period the read says, as the live store holds it for an open knowledgebase.
+  knowledgeSettingsStore.set(KB, data.reviewEvery);
   const actions = Object.fromEntries(
     [
       'openPage',
@@ -99,16 +110,14 @@ function draw(data = overview(), rights = RIGHTS) {
       'remindOwners',
       'addContext',
       'removeContext',
-      'askWrite',
     ].map((name) => [name, vi.fn()]),
   ) as unknown as DashboardActions & Record<string, ReturnType<typeof vi.fn>>;
   render(
     <div data-insights="">
       <InsightsDashboard
         overview={data}
+        documentId={KB}
         rights={rights}
-        agents={data.agents}
-        agentsBusy={new Set()}
         busy={new Set()}
         drafting={null}
         canEmailOwners={false}
@@ -281,6 +290,13 @@ describe('the dashboard', () => {
       'CLI1 read',
       'Always in Context: 1 page4,410 of 8,000 tokens',
     ]);
+    // Under Suggest Edits Only no agent writes, whatever its role (Work Tracker 1542), and the figure follows at once.
+    act(() => {
+      aiEditingIs('suggest');
+    });
+    expect(
+      within(topicTile('agents')).getByText('connected in 30 days, all read and suggest'),
+    ).toBeTruthy();
     cleanup();
     draw(overview({ agents: [] }));
     expect(within(topicTile('agents')).getByText('No agents connected yet')).toBeTruthy();
@@ -297,10 +313,12 @@ describe('the dashboard', () => {
 });
 
 describe('opening a topic', () => {
-  it('opens its page as a new entry, focused, with the BackBar, and Back returns to the dashboard', async () => {
+  it('opens its page as a new entry, focused, and the way back returns to the dashboard where it was left', async () => {
     const scrolled = vi.fn();
     Element.prototype.scrollTo = scrolled;
     draw();
+    const scroller = document.querySelector<HTMLElement>('[data-insights]')!;
+    scroller.scrollTop = 240;
     const length = window.history.length;
     fireEvent.click(screen.getByRole('button', { name: 'Open Page Health' }));
     expect(window.location.search).toBe('?view=insights&topic=health');
@@ -310,11 +328,15 @@ describe('opening a topic', () => {
     expect(scrolled).toHaveBeenCalledWith({ top: 0 });
     expect(region('Knowledge Health')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Open Reading' })).toBeNull();
-    const back = screen.getByRole('button', { name: /^Insights/ });
-    expect(back.textContent).toBe('InsightsPage Health');
-    fireEvent.click(back);
+    // No way back in the page: it is the header's (InsightsView), and the cards start at the top.
+    expect(region('Insights, Page Health').firstElementChild?.tagName).not.toBe('NAV');
+    expect(screen.queryByRole('button', { name: /^Insights/ })).toBeNull();
+    act(() => backToInsightsDashboard());
     await vi.waitFor(() => expect(window.location.search).toBe('?view=insights'));
     expect(await screen.findByRole('button', { name: 'Open Reading' })).toBeTruthy();
+    // Where it was left, the topic's tile focused.
+    expect(scrolled).toHaveBeenLastCalledWith({ top: 240 });
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Open Page Health' }));
   });
 
   it('opens Needs Attention at a count’s filter', () => {
@@ -344,8 +366,12 @@ describe('opening a topic', () => {
     expect(region('Always in Context')).toBeTruthy();
     expect(region('What an Agent Sees')).toBeTruthy();
     const length = window.history.length;
-    fireEvent.click(screen.getByRole('button', { name: /^Insights/ }));
+    const scrolled = vi.fn();
+    Element.prototype.scrollTo = scrolled;
+    act(() => backToInsightsDashboard());
     expect(window.location.search).toBe('?view=insights');
+    // Nothing was left: the dashboard starts at the top.
+    expect(scrolled).toHaveBeenLastCalledWith({ top: 0 });
     expect(window.history.length).toBe(length);
     expect(screen.getByRole('button', { name: 'Open Agents' })).toBeTruthy();
   });
@@ -547,8 +573,6 @@ it('follows a change of the Review Period at once, from the live settings store,
       overview={read()}
       documentId="kb-live"
       rights={RIGHTS}
-      agents={data.agents}
-      agentsBusy={new Set()}
       busy={new Set()}
       drafting={null}
       canEmailOwners={false}

@@ -1,8 +1,8 @@
 // The knowledgebase's settings over REST (docs/specs/030-knowledgebase/verification.md "The Review Period"):
 //   GET  /api/documents/<id>/knowledge-settings                    the Review Period (every role)
 //   PUT  /api/documents/<id>/knowledge-settings   { reviewEvery?, aiEditing?, aiEditUnverifies? }
-//                                                                  set them (Editor: in person, or a token granted
-//                                                                  `write` for the period; AI Editing in person only,
+//                                                                  set them (Editor: in person, or an Editor's full
+//                                                                  token for the period; AI Editing in person only,
 //                                                                  docs/specs/030-knowledgebase/ai-editing.md)
 //   GET  /api/documents/<id>/knowledge-settings/preview?reviewEvery=
 //                                                                  how many pages would be Review Due (Editor)

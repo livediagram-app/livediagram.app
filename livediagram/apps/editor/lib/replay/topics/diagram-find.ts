@@ -15,7 +15,7 @@ import { boxedShape, carried, tileMoved, type Tile } from './shared';
 // canvas, then again with another word. Typing only filters the panel; the carried shape is drawn by the replay, as a
 // drop of that tile makes it (a Cylinder for "database", a Diamond for "decision").
 
-export const CHAPTERS: readonly Chapter[] = [
+const CHAPTERS: readonly Chapter[] = [
   {
     id: 'find-search',
     name: 'Search',
@@ -42,11 +42,11 @@ export const CHAPTERS: readonly Chapter[] = [
   },
 ];
 
-export const SEARCH = { press: 1200, type: [1900, 3600] } as const;
-export const DROP = { drag: [700, 2600] } as const;
-export const AGAIN = { clear: 900, type: [1300, 3000], drag: [3900, 5800] } as const;
+const SEARCH = { press: 1200, type: [1900, 3600] } as const;
+const DROP = { drag: [700, 2600] } as const;
+const AGAIN = { clear: 900, type: [1300, 3000], drag: [3900, 5800] } as const;
 
-export const FIND_IDS = { db: 'wib-find-db', decision: 'wib-find-decision' } as const;
+const FIND_IDS = { db: 'wib-find-db', decision: 'wib-find-decision' } as const;
 const WORDS = { first: 'database', second: 'decision' } as const;
 
 const PANEL = '[data-toolbar-search]';
@@ -61,7 +61,7 @@ const result = (caption: string): CursorTarget => ({
 const CYLINDER = result('Database');
 const DIAMOND = result('Decision');
 
-export type FindLayout = {
+type FindLayout = {
   readonly db: ShapeElement;
   readonly decision: ShapeElement;
   // Where each result tile was on the canvas, read until its carry starts.

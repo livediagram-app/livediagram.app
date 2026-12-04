@@ -1,9 +1,10 @@
+import { revokeLinkSessions } from '@liveworkspace/index-app/room/sessions/door';
 import { AGENT_HEADERS } from '../changesets/front-door';
 import {
-  openRoomSockets,
   recordItemEditor,
   type ConnectedTabOutcome,
   type DisconnectedTabOutcome,
+  type ExportCommentsResult,
   type ExportQuery,
   type ExportResult,
   putAwayGate,
@@ -12,8 +13,8 @@ import {
 import type { ConnectedTabWrite, SourceChange } from '@liveworkspace/index-client';
 import { tellSourceChanged } from '@liveworkspace/index-app';
 import { documentHasTab } from '../db/tabs';
-import { documentPlacesImage } from '../db/image-refs';
-import { documentMayServeImage } from '../db/image-grants';
+import { documentPlacesImage, retainedImages } from '../db/image-refs';
+import { documentMayServeImage, grantOwnImages as grantOwnImagesIn } from '../db/image-grants';
 import { notifyDocumentJoin } from '../email/notifications';
 import { mentionThenOwner } from '../email/mention-then-owner';
 import { actionNotices, type NoticeDocument } from '../liveworkspace/action-notices';
@@ -39,11 +40,14 @@ import { writePlanTab, type PlanTabOutcome, type PlanTabWrite } from './plan-dia
 import { documentShares, type ShareAnswer, type ShareMessage } from './tab-shares';
 import { answerDocumentRequest, isDocumentCreate, type RouteIdentity } from './document-route';
 import { communityOf } from './room-community';
-import { closeAllIfTrashed } from './room-sockets';
+import { closeAllIfTrashed } from '@liveworkspace/index-app/room/sessions/sockets';
 import type { AccessLevel } from '@livediagram/api-schema';
 import { getParticipant } from '../liveworkspace/profiles';
 import { SOMEONE, hearsEvent, queueEvent, roleOfLevel } from '@liveworkspace/automations/room';
 import type { DocumentRoom } from './document-room';
+import { exportDocumentFile, importDocumentFile, type DocumentFileImport } from './document-file';
+import { exportDocumentComments } from './document-comments';
+import { takeDocumentTitle } from './document-content';
 import { PUT_AWAY_ANSWERS } from '../responses';
 
 // The bodies of what the worker asks of a document (document-room.ts "RPC", document-client.ts): the class keeps
@@ -225,6 +229,18 @@ export async function servesImage(
   return documentMayServeImage(env, documentId, imageId);
 }
 
+// Of `ids`, those a kept snapshot of the canvas still names (db/image-refs.ts retainedImages): the unused offer's
+// check of what only the room knows. An id nothing has written holds none.
+export async function retainedImagesOf(
+  room: DocumentRoom,
+  documentId: string,
+  ids: string[],
+): Promise<string[]> {
+  room.bindDocument(documentId);
+  if (ids.length === 0 || !room.hasSchema()) return [];
+  return retainedImages(room.requireEnv(), documentId, ids);
+}
+
 // The source side of a copy, for whoever copies (the index names them and the link they came through): anyone
 // but the owner takes the comments as the tab read serves them to them; a copy through the canvas's open
 // Community post's link takes it without its comments or the people on its actions (docs/specs/025-community/
@@ -259,25 +275,18 @@ export async function exportCopy(
 
 // Share links the index revoked or rescoped: each one's sessions hear it and end now. `rescoped`: they reload
 // into what the link opens now.
-export async function revokeCodes(
+export function revokeCodes(
   room: DocumentRoom,
   documentId: string,
   codes: string[],
   reason: 'revoked' | 'rescoped',
 ): Promise<number> {
   room.bindDocument(documentId);
-  let closed = 0;
-  for (const code of codes) {
-    // Noted first, so a socket whose join is still on its way is turned away as it lands.
-    room.linkChanges.note(code);
-    const op = { kind: reason === 'rescoped' ? 'share-rescoped' : 'share-revoked', code };
-    const before = openRoomSockets(room.state.getWebSockets()).length;
-    room.broadcastSystemOp(op);
-    room.closeSessionsOfChangedLink(op);
-    await room.clearAgentsFor(op);
-    closed += before - openRoomSockets(room.state.getWebSockets()).length;
-  }
-  return closed;
+  return revokeLinkSessions(room, codes, reason, {
+    broadcastSystemOp: (op) => room.broadcastSystemOp(op),
+    closeSessionsOfChangedLink: (op) => room.closeSessionsOfChangedLink(op),
+    clearAgentsFor: (op) => room.clearAgentsFor(op),
+  });
 }
 
 // The canvas went to the Trash at the index (its standing door, internal-items.ts), wherever it was trashed: the
@@ -426,4 +435,68 @@ export function sourceChanged(room: DocumentRoom, documentId: string, change: So
     documentId,
     change,
   );
+}
+
+export async function hasTab(
+  room: DocumentRoom,
+  documentId: string,
+  tabId: string,
+): Promise<boolean> {
+  room.bindDocument(documentId);
+  return documentHasTab(room.requireEnv(), documentId, tabId);
+}
+
+export async function grantOwnImages(
+  room: DocumentRoom,
+  documentId: string,
+  ids: string[],
+  personId: string,
+): Promise<number> {
+  room.bindDocument(documentId);
+  return grantOwnImagesIn(room.requireEnv(), ids, personId, Date.now());
+}
+
+// The export door's `file` format (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The apps", document-file.ts): the
+// canvas's whole envelope, its last save as the version, unread when the caller holds that save.
+export async function exportFile(
+  room: DocumentRoom,
+  documentId: string,
+  query: ExportQuery,
+): Promise<ExportResult> {
+  room.bindDocument(documentId);
+  if (!room.hasSchema()) return { status: 'not_found' };
+  return exportDocumentFile(room.requireEnv(), documentId, query.ifVersion);
+}
+
+// The export door's `comments` format (liveworkspace/docs/specs/003-accounts/data-export.md "The apps' doors",
+// document-comments.ts): every thread in the canvas with its real authors, for the data export. A canvas never
+// started is not found, and asking does not start it.
+export async function exportComments(
+  room: DocumentRoom,
+  documentId: string,
+): Promise<ExportCommentsResult> {
+  room.bindDocument(documentId);
+  if (!room.hasSchema()) return { status: 'not_found' };
+  return exportDocumentComments(room.requireEnv(), documentId);
+}
+
+// A new canvas from a Drive file (routes/internal-file.ts read it): its tabs land as a copy's do, and it starts as
+// its owner's.
+export async function importFile(
+  room: DocumentRoom,
+  documentId: string,
+  file: DocumentFileImport,
+): Promise<void> {
+  room.bindDocument(documentId);
+  await importDocumentFile(room.requireEnv(), documentId, file);
+}
+
+// The index's new name for the canvas (the title door, Work Tracker 1567): taken when it holds another.
+export function takeTitle(
+  room: DocumentRoom,
+  documentId: string,
+  title: string,
+): Promise<string | null> {
+  room.bindDocument(documentId);
+  return takeDocumentTitle(room.requireEnv(), documentId, title);
 }

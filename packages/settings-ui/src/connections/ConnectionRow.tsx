@@ -3,7 +3,7 @@
 import { useRef, useState, type ReactNode } from 'react';
 import { Button, Chip, ConfirmPopover, Tooltip, TrashIcon } from '@liveworkspace/ui';
 import { AccordionSection } from '../AccordionSection';
-import type { Webhook, WebhookDelivery, WebhookKind } from '@liveworkspace/index-client';
+import type { App, Webhook, WebhookDelivery, WebhookKind } from '@liveworkspace/index-client';
 import { BUTTON, ErrorNote } from '../account-panels/account-ui';
 import { useDocumentWebhooks } from './host';
 import { Deliveries } from './Deliveries';
@@ -87,7 +87,7 @@ function Note({
 }
 
 // What a test's result says, by where the connection posts.
-function TestNote({ kind, result }: { kind: WebhookKind; result: TestResult }) {
+function TestNote({ kind, app, result }: { kind: WebhookKind; app: App; result: TestResult }) {
   switch (result.state) {
     case 'sending':
       return (
@@ -117,7 +117,7 @@ function TestNote({ kind, result }: { kind: WebhookKind; result: TestResult }) {
         </Note>
       );
     case 'refused':
-      return <ErrorNote>{webhookError(result.error, kind)}</ErrorNote>;
+      return <ErrorNote>{webhookError(result.error, app, kind)}</ErrorNote>;
   }
 }
 
@@ -136,7 +136,7 @@ export function ConnectionRow({
   onChanged: (webhook: Webhook) => void;
   onDeleted: () => Promise<void>;
 }) {
-  const { api } = useDocumentWebhooks();
+  const { api, app } = useDocumentWebhooks();
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
@@ -147,7 +147,7 @@ export function ConnectionRow({
   const deleteRef = useRef<HTMLButtonElement>(null);
   const pauseRef = useRef<HTMLButtonElement>(null);
   const test = useSendTest(webhook.id, setDeliveries);
-  const state = stateOf(webhook);
+  const state = stateOf(webhook, app);
   const paused = webhook.pausedAt !== null;
   const kind = KINDS[webhook.kind];
 
@@ -286,20 +286,20 @@ export function ConnectionRow({
           </Note>
         ) : null}
         {test.result ? (
-          <TestNote kind={webhook.kind} result={test.result} />
+          <TestNote kind={webhook.kind} app={app} result={test.result} />
         ) : fresh && !paused ? (
           <Note tone="emerald" icon={<DeliveredGlyph />}>
             Added. Send a test to check it reaches{' '}
             {webhook.kind === 'json' ? 'your service' : 'your channel'}.
           </Note>
         ) : null}
-        {error ? <ErrorNote>{webhookError(error, webhook.kind)}</ErrorNote> : null}
+        {error ? <ErrorNote>{webhookError(error, app, webhook.kind)}</ErrorNote> : null}
 
         <div className="-mb-2 border-t border-slate-100 pt-1 dark:border-slate-700/70">
           <AccordionSection title="Recent Deliveries" open={open} onToggle={toggleDeliveries}>
             {deliveriesError && deliveries === null ? (
               <div className="flex flex-col items-start gap-2 py-1">
-                <ErrorNote>{webhookError(deliveriesError, webhook.kind)}</ErrorNote>
+                <ErrorNote>{webhookError(deliveriesError, app, webhook.kind)}</ErrorNote>
                 <button
                   type="button"
                   className={BUTTON.secondary}

@@ -5,10 +5,11 @@ import {
   createIndexClient,
   INDEX_READ_TIMEOUT_MS,
   IndexError,
+  indexSearchText,
   queryString,
   retryAfterMsOf,
 } from './client';
-import { APP_KINDS, APPS, levelAtLeast } from './constants';
+import { APP_KINDS, APPS, levelAtLeast, SEARCH_MAX, SEARCH_WORDS_MAX } from './constants';
 
 type Seen = { url: string; method: string; headers: Headers; body: unknown };
 
@@ -99,6 +100,11 @@ describe('createIndexClient', () => {
     await client.extendShareLink('CODE');
     await client.emptyTrash({ team: 'team-1' });
     await client.recordOpen('i1');
+    await client.deleteItem('i1', { permanent: true, fromTrash: true });
+    await client.deleteItem('i1', { fromLive: true });
+    await client.restoreItem('i1', { fromTrash: true });
+    await client.restoreItem('i1');
+    await client.updateItem('i1', { folderId: null }, { fromArchived: true });
     expect(seen.map((s) => `${s.method} ${s.url}`)).toEqual([
       'POST http://localhost:8793/api/index/items',
       'PATCH http://localhost:8793/api/index/items/i%2F1',
@@ -109,6 +115,11 @@ describe('createIndexClient', () => {
       'POST http://localhost:8793/api/index/share/CODE/extend',
       'DELETE http://localhost:8793/api/index/trash?team=team-1',
       'POST http://localhost:8793/api/index/items/i1/open',
+      'DELETE http://localhost:8793/api/index/items/i1?permanent=true&from=trash',
+      'DELETE http://localhost:8793/api/index/items/i1?from=live',
+      'POST http://localhost:8793/api/index/items/i1/restore?from=trash',
+      'POST http://localhost:8793/api/index/items/i1/restore',
+      'PATCH http://localhost:8793/api/index/items/i1?from=archived',
     ]);
     expect(seen[0]!.body).toEqual({ app: 'livedesign', title: 'Logo' });
     expect(seen[0]!.headers.get('Content-Type')).toBe('application/json');
@@ -301,6 +312,28 @@ describe('createIndexClient reads', () => {
     ).rejects.toMatchObject({ name: 'AbortError' });
     // The caller's signal, bounded by the read's time limit (boundedSignal).
     expect(signals[1]?.aborted).toBe(true);
+  });
+
+  it('asks a search cut to what the index takes, never one it refuses', async () => {
+    // A pasted sentence of 20 words, and a pasted title over SEARCH_MAX characters: the index answers either 400.
+    const { seen, doFetch } = fakeFetch(() => Response.json({ items: [], nextCursor: null }));
+    const client = createIndexClient({ getToken: () => null, fetch: doFetch });
+    const sentence = Array.from({ length: 20 }, (_, i) => `w${i}`).join(' ');
+    await client.listItems({ view: 'search', q: sentence });
+    await client.listShared({ q: `  ${'long '.repeat(30)}title ${'x'.repeat(300)}` });
+    const asked = seen.map((s) => new URL(s.url, 'http://x').searchParams.get('q')!);
+    expect(asked[0]!.split(' ')).toEqual(sentence.split(' ').slice(0, SEARCH_WORDS_MAX));
+    // Repeats count once, as the index counts them; a word that would cross the cap is left out whole.
+    expect(asked[1]).toBe('long title');
+    for (const q of asked) expect(q.length).toBeLessThanOrEqual(SEARCH_MAX);
+  });
+
+  it('cuts one word past the cap, never inside a surrogate pair', () => {
+    expect(indexSearchText('a'.repeat(SEARCH_MAX + 5))).toHaveLength(SEARCH_MAX);
+    const emoji = `${'a'.repeat(SEARCH_MAX - 1)}\u{1F600}`;
+    expect(indexSearchText(emoji)).toBe('a'.repeat(SEARCH_MAX - 1));
+    expect(indexSearchText('  ')).toBe('');
+    expect(indexSearchText(' Road  map ')).toBe('Road map');
   });
 
   it('rejects a read cancelled after its headers came, never resolving null', async () => {
@@ -691,5 +724,15 @@ describe('keepCallSpace', () => {
     await client.keepCallSpace('lh_room');
     expect(seen).toEqual([expect.objectContaining({ method: 'POST' })]);
     expect(seen[0]!.url.endsWith('/items/lh_room/call/keep')).toBe(true);
+  });
+});
+
+describe('endSpaceCall', () => {
+  it("posts End Call to the Space's end door", async () => {
+    const { seen, doFetch } = fakeFetch(() => new Response(null, { status: 204 }));
+    const client = createIndexClient({ getToken: () => 'tok', fetch: doFetch });
+    await client.endSpaceCall('lh_room');
+    expect(seen).toEqual([expect.objectContaining({ method: 'POST' })]);
+    expect(seen[0]!.url.endsWith('/items/lh_room/call/end')).toBe(true);
   });
 });

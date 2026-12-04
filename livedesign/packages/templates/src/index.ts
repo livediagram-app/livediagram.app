@@ -16,6 +16,12 @@ export {
 } from './popular';
 export { isUntitledDesignName, UNTITLED_DESIGN_NAME } from './legacy-untitled';
 export * from './template-layers';
+export {
+  MODEL_TEMPLATE_KINDS,
+  isModelTemplate,
+  modelTemplateParts,
+  type ModelTemplateKind,
+} from './model-templates';
 export { buildTemplate, templateTabs, type TemplateTabDef } from './build-template';
 export {
   WIREFRAME_FLOWS,

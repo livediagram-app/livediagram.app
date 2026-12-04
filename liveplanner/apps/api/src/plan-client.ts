@@ -59,7 +59,7 @@ export type CommunityListing = CommunityShareInfo;
 // The plan's Community post's link as the doors read it: its code, and whether it opens the plan now.
 export type CommunityLink = { code: string; open: boolean };
 
-export type PlanRoomClient = {
+type PlanRoomClient = {
   // The tabs (no bodies) and type catalogue a project read carries.
   outline(): Promise<PlanOutline>;
   // One API request about this plan, answered inside its Durable Object by the same handlers as before
@@ -103,6 +103,8 @@ export type PlanRoomClient = {
     copyId?: string | null,
   ): Promise<CopySource | null>;
   importCopy(copy: PlanCopy): Promise<void>;
+  // The index's new name (the title door): the name written, or null when it held that name already.
+  takeTitle(title: string): Promise<string | null>;
   // An old livediagram.app document's part, written with its own times (the migration door, docs/migration.md).
   importMigrated(payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   // The plan is gone for good: end every session and drop everything it stored.
@@ -195,6 +197,7 @@ export function planRoom(env: Pick<Env, 'PLAN_ROOM'>, planId: string): PlanRoomC
     exportCopy: (onlyTabId, copier, copyId) =>
       room.exportCopy(planId, onlyTabId, copier, copyId ?? null),
     importCopy: (copy) => room.importCopy(planId, copy),
+    takeTitle: (title) => room.takeTitle(planId, title),
     importMigrated: (payload) => room.importMigrated(planId, payload),
     purge: () => room.purge(planId),
     revokeCodes: (codes, reason) => room.revokeCodes(planId, codes, reason),
@@ -231,7 +234,7 @@ export function planRoom(env: Pick<Env, 'PLAN_ROOM'>, planId: string): PlanRoomC
 }
 
 // The PlanRoom RPC surface, by the plan id each call names (the room checks it is its own).
-export type PlanRoomRpc = {
+type PlanRoomRpc = {
   outline(planId: string): Promise<PlanOutline>;
   route(planId: string, request: Request, identity: RouteIdentity): Promise<Response>;
   exportImage(planId: string, query: ExportQuery): Promise<ExportResult>;
@@ -261,6 +264,7 @@ export type PlanRoomRpc = {
     copyId?: string | null,
   ): Promise<CopySource | null>;
   importCopy(planId: string, copy: PlanCopy): Promise<void>;
+  takeTitle(planId: string, title: string): Promise<string | null>;
   importMigrated(planId: string, payload: MigrationRoomPayload): Promise<MigrationDoorAnswer>;
   purge(planId: string): Promise<void>;
   revokeCodes(planId: string, codes: string[], reason?: 'revoked' | 'rescoped'): Promise<number>;

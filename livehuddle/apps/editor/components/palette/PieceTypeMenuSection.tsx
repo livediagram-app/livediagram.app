@@ -17,6 +17,9 @@ const HINT: Record<string, string> = {
   rug: 'It keeps its colour and where it lies; each type has its own size.',
   corridor: 'It keeps its turn and where it stands; each shape has its own size.',
   'meeting-table': 'It keeps its facing and where it stands. A Long Table seats sixteen.',
+  screen:
+    'It keeps what it shows; each size has its own box. A wall size hangs on the nearest wall, a TV stands on the floor.',
+  poster: 'It keeps its picture and its spot on the wall; the picture is fitted to the new frame.',
 };
 
 export function PieceTypeMenuSection({

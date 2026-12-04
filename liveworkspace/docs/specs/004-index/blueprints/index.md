@@ -49,7 +49,7 @@ the tables, configuration, logs and tests. Each feature has its own file:
 5. An app acting for a person: on `items`, `trash`, `shared`, `inbox` (one segment) the query's `app` is
    forced to that app.
 6. The Drive mirror reaches only `items`, `trash` and `folders`, never `items/:id/share*` (`404`).
-7. `share/:code…`, `items…`, then the person routes (`folders`, `recent-hidden`,
+7. `share/:code…`, `items…`, then the person routes (`folders`, `recent-hidden`, `pins`, `home-layout`,
    `placement-defaults`, `shared`, `inbox`, `trash`), each `401` without a person.
 8. After the answer, the people whose personal items or folders changed are signalled to Drive (`waitUntil`).
 
@@ -135,7 +135,7 @@ is `{}`).
 | `/items`, `/items/lookup`, `/items/:id`, `/items/:id/{restore,copy,open,grant}`                                                        | GET, POST, PATCH, DELETE      | [items.md](items.md)                         |
 | `/items/:id/history`                                                                                                                   | GET                           | [events.md](events.md)                       |
 | `/folders`, `/folders/:id`, `/folders/previews`                                                                                        | GET, POST, PATCH, DELETE      | [items.md](items.md)                         |
-| `/spaces/previews`                                                                                                                     | GET                           | [items.md](items.md)                         |
+| `/pins`, `/pins/:itemId`, `/home-layout`                                                                                               | GET, PUT, DELETE              | [items.md](items.md)                         |
 | `/recent-hidden/:itemId`                                                                                                               | GET, PUT, DELETE              | [items.md](items.md)                         |
 | `/items/:id/share`, `/items/:id/share-password`, `/share/:code`, `/share/:code/extend`, `/shared`, `/shared/:itemId`                   | GET, POST, PUT, PATCH, DELETE | [sharing.md](sharing.md)                     |
 | `/inbox`                                                                                                                               | GET                           | [inbox.md](inbox.md)                         |
@@ -312,7 +312,8 @@ a notice queue's two lines are literals in its own file, written by `notice-queu
 | `liveworkspace/apps/index/src/share-fallback.ts`    | An item's editor address opened by someone with no access (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Opened by its editor address"): the grant's refusal names the item's least live link          |
 | `liveworkspace/apps/index/src/share-guesses.ts`     | Share-password guesses (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Sharing and access"): each try at an item's password that this isolate hasn't already found right is…                            |
 | `liveworkspace/apps/index/src/sharing.ts`           | Sharing (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Sharing and access"): share links, the share password, what a link opens, and Shared with me                                                    |
-| `liveworkspace/apps/index/src/space-previews.ts`    | What Home's Spaces tiles show of each space the person is in (`GET /spaces/previews`): its newest few items and how many it holds                                                                                      |
+| `liveworkspace/apps/index/src/home-dash.ts`         | Home's dashboard on the items read (`dash`): the pins, Live Now, the layout and the answer's live calls                                                                                                                |
+| `liveworkspace/apps/index/src/pins.ts`              | Home's pins and layout: `GET`/`PUT /pins`, `PUT`/`DELETE /pins/:itemId`, `PUT`/`DELETE /home-layout`                                                                                                                   |
 | `liveworkspace/apps/index/src/event-key.ts`         | The person part of an event id made per person: a one-way key, never their id                                                                                                                                          |
 | `liveworkspace/apps/index/src/events.ts`            | The event log (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "The event log"): recording, kept 30 days, the daily sweep                                                                                 |
 | `liveworkspace/apps/index/src/event-push.ts`        | What apps (`edited`) and accounts (team events) report to the event log                                                                                                                                                |
@@ -422,7 +423,7 @@ One D1 database (`INDEX_DB`). Each table's indexes, and what writes and reads it
 it: items, folders, opens and use days in [items.md](items.md); links, passwords and Shared with me in
 [sharing.md](sharing.md); the collab tables in [inbox.md](inbox.md); the event log in [events.md](events.md);
 tombstones, purges and notices in [trash.md](trash.md); placement defaults in [default-folders.md](default-folders.md);
-person merges and aliases in [guest-merge.md](guest-merge.md); `drive_people` above. Foreign keys to `items` cascade, so a purged
+person merges and aliases in [guest-merge.md](guest-merge.md); pins and Home layouts in [items.md](items.md); `drive_people` above. Foreign keys to `items` cascade, so a purged
 item takes every row about it.
 
 Migrations, in order:
@@ -455,6 +456,17 @@ Migrations, in order:
 - `0026_items_liveknowledge.sql`
 - `0027_collab_suggestions.sql` (a tab's suggested edits for the Inbox, Work Tracker 1362)
 - `0028_item_updates.sql` (updates on watched pages for the Inbox, Work Tracker 1340)
+- `0029_automation_steps.sql`
+- `0030_plan_sends.sql`
+- `0031_item_calls.sql`
+- `0032_diagram_sends.sql`
+- `0033_item_calls_spaces.sql`
+- `0034_knowledge_sends.sql`
+- `0035_linked_tabs.sql`
+- `0036_item_calls_made.sql`
+- `0037_inbox_ai_reads.sql`
+- `0038_action_due.sql`
+- `0039_home_dashboard.sql` (Home's pins and layout; only adds tables)
 
 | Table                  | Columns                                                                                                                                                                                                                                                                 | Created in                                       |
 | ---------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
@@ -469,6 +481,7 @@ Migrations, in order:
 | `drive_people`         | `person_id`, `since`                                                                                                                                                                                                                                                    | `0005_drive_people.sql`                          |
 | `events`               | `id`, `app`, `item_id`, `actor_id`, `actor_name`, `type`, `title`, `detail`, `occurred_at`                                                                                                                                                                              | `0017_events.sql` (from 0001)                    |
 | `folders`              | `id`, `name`, `parent_id`, `owner_id`, `team_id`, `scope`, `created_at`, `updated_at`                                                                                                                                                                                   | `0001_index.sql`                                 |
+| `home_layouts`         | `person_id`, `layout`, `updated_at` (0039)                                                                                                                                                                                                                              | `0039_home_dashboard.sql`                        |
 | `items`                | `id`, `app`, `kind`, `owner_id`, `team_id`, `scope`, `folder_id`, `title`, `source`, `intent`, `summary`, `created_at`, `updated_at`, `trashed_at`, `trash_reason`, `empty_swept_for`                                                                                   | `0001_index.sql`                                 |
 | `opens`                | `person_id`, `item_id`, `last_opened_at`, `hidden`                                                                                                                                                                                                                      | `0001_index.sql`                                 |
 | `person_aliases`       | `guest_id`, `person_id`, `merged_at`                                                                                                                                                                                                                                    | `0021_person_aliases.sql`                        |
@@ -477,6 +490,7 @@ Migrations, in order:
 | `person_notice_guests` | `person_id`, `guest_id`                                                                                                                                                                                                                                                 | `0024_person_notice_guests.sql`                  |
 | `person_purges`        | `person_id`, `team_ids`, `requested_at`, `finished_at`, `runs`                                                                                                                                                                                                          | `0001_index.sql`                                 |
 | `placement_defaults`   | `person_id`, `default_key`, `folder_id`, `updated_at`                                                                                                                                                                                                                   | `0001_index.sql`                                 |
+| `pins`                 | `person_id`, `item_id`, `position`, `pinned_at` (0039)                                                                                                                                                                                                                  | `0039_home_dashboard.sql`                        |
 | `purge_tombstones`     | `item_id`, `app`, `created_at`, `attempts`, `last_attempt_at`, `last_error`                                                                                                                                                                                             | `0001_index.sql`                                 |
 | `share_links`          | `code`, `item_id`, `level`, `tab_id`, `expiry`, `expires_at`, `created_at`, `public`                                                                                                                                                                                    | `0001_index.sql`                                 |
 | `share_passwords`      | `item_id`, `hash`, `updated_at`                                                                                                                                                                                                                                         | `0001_index.sql`                                 |

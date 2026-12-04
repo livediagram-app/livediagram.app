@@ -39,7 +39,7 @@ export function sortLibrary<T extends { id: string; title: string; updatedAt: nu
   return keyed.map((k) => k.item);
 }
 
-export const LIBRARY_SORT_KEY = 'liveworkspace:team-library-sort';
+const LIBRARY_SORT_KEY = 'liveworkspace:team-library-sort';
 
 export function readLibrarySort(): LibrarySort {
   return readStored(LIBRARY_SORT_KEY) === 'name' ? 'name' : 'updated';

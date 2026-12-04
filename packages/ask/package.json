@@ -12,7 +12,9 @@
     "./tools-item": "./src/ui/ask-tools-item.tsx",
     "./use-ask-tool": "./src/ui/use-ask-tool.ts",
     "./citation-chip": "./src/ui/CitationChip.tsx",
-    "./composer": "./src/ui/composer.ts"
+    "./composer": "./src/ui/composer.ts",
+    "./ai-turns": "./src/ui/ai-turns.ts",
+    "./ai-turn-views": "./src/ui/ai-turn-views.ts"
   },
   "scripts": {
     "lint": "oxlint",

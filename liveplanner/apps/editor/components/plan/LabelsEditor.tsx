@@ -6,6 +6,7 @@
 // names no label. So the plan's labels are reused rather than retyped a little differently: text that differs from
 // a plan label only by case takes the plan's spelling. The menu is drawn over the page (AnchoredPopover, focus left
 // in the field), so the side column never clips it.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import {
   ITEM_LABEL_MAX,
@@ -23,7 +24,7 @@ import { LabelMenu } from './LabelMenu';
 type Save = (value: ItemFieldValue | undefined) => void | boolean | Promise<boolean>;
 
 // The menu's least width: a few chips to a row, however narrow the field.
-export const LABEL_MENU_MIN_PX = 280;
+const LABEL_MENU_MIN_PX = 280;
 
 const NO_USES: readonly LabelUse[] = [];
 
@@ -99,6 +100,7 @@ export function LabelsEditor({
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (isComposingKey(e)) return;
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
       if (!open) return setOpen(true);

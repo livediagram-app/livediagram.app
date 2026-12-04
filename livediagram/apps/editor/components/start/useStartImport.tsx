@@ -25,7 +25,7 @@ const MsWhiteboardImportDialog = dynamic(
   { ssr: false },
 );
 
-export const ONE_BOARD_PER_TAB =
+const ONE_BOARD_PER_TAB =
   'Only one board goes into a tab. Import the others into tabs of their own.';
 
 type Open = 'choose' | StartImportSourceId | null;

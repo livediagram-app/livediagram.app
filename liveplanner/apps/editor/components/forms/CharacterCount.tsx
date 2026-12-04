@@ -3,7 +3,7 @@
 // since the box stops taking keys there and cuts a paste short without a word.
 
 // The share of its limit an answer reaches before the count shows. Safe range 0.5..0.95.
-export const COUNT_FROM = 0.8;
+const COUNT_FROM = 0.8;
 
 const count = (n: number) => n.toLocaleString('en-GB');
 

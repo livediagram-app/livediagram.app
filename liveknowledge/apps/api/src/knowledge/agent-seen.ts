@@ -1,10 +1,9 @@
 // The connections a knowledgebase has seen (docs/specs/030-knowledgebase/insights.md "Connected agents"):
-// `agent_seen`, one row an API token that called a knowledge route here. It is what lets Connected Agents show a
-// connection's real scopes and lets an Editor grant one `write`: the reads (`page_reads`) are counted under the
-// agent's name alone, and the grant is kept by the token's id (agent-grants.ts).
+// `agent_seen`, one row an API token that called a knowledge route here. It is what lets Connected Agents show what a
+// connection may do (its token's kind and its person's role: agent-access.ts); the reads (`page_reads`) are counted
+// under the agent's name alone.
 //
-// The row holds the token's id, never the token: the id is what the platform shows its owner in Settings and what
-// `PUT agents/<token>/scopes` takes. It is written at most once an hour a token (`AGENT_SEEN_WRITE_GAP_MS`) unless
+// The row holds the token's id, never the token, and the id never leaves the room. It is written at most once an hour a token (`AGENT_SEEN_WRITE_GAP_MS`) unless
 // what it says changed, so a busy agent costs one statement a request and a write an hour.
 import {
   agentScopesFor,
@@ -14,14 +13,13 @@ import {
 import { AGENT_SEEN_DAYS, stableHash } from '@liveknowledge/knowledge';
 import type { FrontDoor } from '../changesets/front-door';
 import type { DocumentEnv } from '../types';
-import { scopesOfText } from './agent-grants';
 import { knowledgeDb } from './knowledge-db';
 
 const DAY_MS = 86_400_000;
 /** The least time between two writes of an unchanged row. Safe range: a minute to a day. */
-export const AGENT_SEEN_WRITE_GAP_MS = 3_600_000;
+const AGENT_SEEN_WRITE_GAP_MS = 3_600_000;
 /** The most connections Connected Agents lists, the latest seen first. */
-export const AGENTS_LISTED = 50;
+const AGENTS_LISTED = 50;
 
 type Exec = (query: string) => unknown;
 type ShareRole = 'edit' | 'participate' | 'view';
@@ -38,7 +36,7 @@ export function agentSeenSchemaStep(exec: Exec): void {
 export const doorOf = (door: FrontDoor): KnowledgeAgentDoor =>
   door === 'Mcp' ? 'mcp' : door === 'Cli' ? 'cli' : 'token';
 
-export type SeenNote = {
+type SeenNote = {
   tokenId: string;
   name: string;
   door: KnowledgeAgentDoor;
@@ -78,11 +76,9 @@ export async function noteAgentSeen(
 export type SeenAgent = {
   /** The row's id for a client: a hash of the token's id. */
   id: string;
-  tokenId: string;
   name: string;
   door: KnowledgeAgentDoor;
   scopes: AgentScope[];
-  canHoldWrite: boolean;
   lastSeenAt: number;
 };
 
@@ -93,37 +89,28 @@ type SeenRow = {
   readOnly: number;
   personRole: string;
   lastSeen: number;
-  scopes: string | null;
 };
 
 const roleOf = (v: string): ShareRole => (v === 'edit' || v === 'participate' ? v : 'view');
 
 /** The connections seen in the last `AGENT_SEEN_DAYS` days, the latest first, each with what it holds now: one
- *  read of at most `AGENTS_LISTED` rows, the grant joined by its key. */
+ *  read of at most `AGENTS_LISTED` rows. */
 export async function seenAgents(env: DocumentEnv, now = Date.now()): Promise<SeenAgent[]> {
   const { results } = await knowledgeDb(env)
     .prepare(
       `SELECT s.token_id AS tokenId, s.name AS name, s.door AS door, s.read_only AS readOnly,
-              s.person_role AS personRole, s.last_seen AS lastSeen, g.scopes AS scopes
-         FROM agent_seen s LEFT JOIN agent_grants g ON g.token_id = s.token_id
+              s.person_role AS personRole, s.last_seen AS lastSeen
+         FROM agent_seen s
         WHERE s.last_seen > ? ORDER BY s.last_seen DESC, s.token_id ASC LIMIT ${AGENTS_LISTED}`,
     )
     .bind(now - AGENT_SEEN_DAYS * DAY_MS)
     .all<SeenRow>();
   return (results ?? []).map((row) => {
-    const readOnly = row.readOnly === 1;
-    const role = roleOf(row.personRole);
     return {
       id: stableHash('agent', row.tokenId),
-      tokenId: row.tokenId,
       name: row.name,
       door: row.door === 'mcp' || row.door === 'cli' ? row.door : 'token',
-      scopes: agentScopesFor({
-        readOnly,
-        role,
-        granted: row.scopes === null ? null : scopesOfText(row.scopes),
-      }),
-      canHoldWrite: !readOnly && role === 'edit',
+      scopes: agentScopesFor({ readOnly: row.readOnly === 1, role: roleOf(row.personRole) }),
       lastSeenAt: row.lastSeen,
     };
   });

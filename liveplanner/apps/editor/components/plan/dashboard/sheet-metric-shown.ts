@@ -15,7 +15,6 @@ import type { SheetRead } from './useSheetReader';
 import type { SheetMetricShown } from '@liveplanner/plan-art';
 
 // Its shape is shared with the figure's picture in an image export.
-export type { SheetMetricShown };
 
 // What the card shows of its source now, or why it shows nothing.
 export function sheetMetricShown(

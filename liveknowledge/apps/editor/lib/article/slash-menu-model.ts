@@ -5,7 +5,7 @@
 import { SLASH_GROUPS, SLASH_ITEMS, type SlashItem } from './article-slash-items';
 import { matchSlash } from './slash-match';
 
-export type SlashEntry = { item: SlashItem; marks: readonly number[] };
+type SlashEntry = { item: SlashItem; marks: readonly number[] };
 export type SlashSection = { name: string; entries: readonly SlashEntry[] };
 
 /** The sections in order and their entries flattened (the keys' order, an option's index into it), with the index

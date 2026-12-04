@@ -112,6 +112,7 @@ export function recordAdd(db: SqliteD1, n: Element, createdAt = Date.now()): num
     createdTab: false,
     revertOf: null,
     createdAt,
+    agentName: null,
   };
   const ops: ElementOp[] = [{ kind: 'add', element: n, at: elements.length - 1 }];
   db.sql

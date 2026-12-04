@@ -257,6 +257,16 @@ export function graftLiveTabState(from: Tab[], onto: Tab[]): Tab[] {
         const { pieceTimer: _drop, ...rest } = next;
         next = liveEl.pieceTimer ? { ...rest, pieceTimer: liveEl.pieceTimer } : rest;
       }
+      // A gathering piece's play likewise (gathering-pieces.md "The wire"): an undo never takes back a move or a burst.
+      if (
+        next.type === 'shape' &&
+        liveEl?.type === 'shape' &&
+        next.piecePlay !== liveEl.piecePlay
+      ) {
+        changed = true;
+        const { piecePlay: _drop, ...rest } = next;
+        next = liveEl.piecePlay ? { ...rest, piecePlay: liveEl.piecePlay } : rest;
+      }
       // An Arcade Machine's High Scores likewise: a posted score is the room's, never one person's to undo.
       if (
         next.type === 'shape' &&
@@ -266,6 +276,17 @@ export function graftLiveTabState(from: Tab[], onto: Tab[]): Tab[] {
         changed = true;
         const { arcadeScores: _drop, ...rest } = next;
         next = liveEl.arcadeScores ? { ...rest, arcadeScores: liveEl.arcadeScores } : rest;
+      }
+      // A Whiteboard's marks likewise (whiteboard.md "How a change travels"): an undo of a move never takes a stroke
+      // back; the board's own Undo erases your own last mark as a delta.
+      if (
+        next.type === 'shape' &&
+        liveEl?.type === 'shape' &&
+        next.whiteboardMarks !== liveEl.whiteboardMarks
+      ) {
+        changed = true;
+        const { whiteboardMarks: _drop, ...rest } = next;
+        next = liveEl.whiteboardMarks ? { ...rest, whiteboardMarks: liveEl.whiteboardMarks } : rest;
       }
       return next;
     });

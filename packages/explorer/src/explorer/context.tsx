@@ -9,6 +9,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useInsertionEffect,
   useMemo,
   useRef,
   useState,
@@ -18,6 +19,7 @@ import type { App, IndexClient, Item } from '@liveworkspace/index-client';
 import { createItemOverlay, type ItemOverlay } from '../data/overlay';
 import { useFolderStore, type FolderStore } from '../data/useFolders';
 import { DragProvider } from '../drag/store';
+import { PinsProvider } from './home/pins';
 import type { ThisBrowserItem } from '../this-browser';
 import {
   useItemActions,
@@ -34,7 +36,7 @@ import {
 } from '../defaults/usePlacementDefaults';
 import { useToast, type ToastApi } from '../ui/Toasts';
 import { createExpansion, type Expansion } from './sidebar/expansion';
-import type { LensOption, LensSubject, LensTelemetryType } from '../lens';
+import type { LensOption, LensTelemetryType } from '../lens';
 import {
   explorerPath,
   lensViewOf,
@@ -107,7 +109,7 @@ export type DialogTarget =
   | { kind: 'delete-local-folder'; folderId: string }
   | null;
 
-export type ExplorerContextValue = {
+type ExplorerContextValue = {
   app: App;
   client: IndexClient;
   filter: AppFilter;
@@ -169,9 +171,6 @@ export type ExplorerContextValue = {
   lensModes: readonly LensOption[];
   // A facet of the lens gained a value (`Explorer / Selected / <Facet>`).
   onLensSelected?: (type: LensTelemetryType) => void;
-  // The rows the list on screen holds, as the lens reads them, when it is loaded whole (null while pages
-  // remain): the field marks a suggestion that would match none. Written by the list, read by the field.
-  lensSubjects: { current: readonly LensSubject[] | null };
   // Which sidebar rows are open: shared by every sidebar on the page and opened by what makes a folder.
   expansion: Expansion;
   // The folder on screen, once its list is in (FolderShown), for the host.
@@ -191,7 +190,7 @@ export type FolderShown = { folderId: string; name: string | null; itemCount: nu
 export type NavigateOptions = { replace?: boolean };
 
 /** Where a move lands: from one aggregate list to another (Recent to Shared With Me) the lens comes along. */
-export function carryLens(from: ExplorerView, to: ExplorerView): ExplorerView {
+function carryLens(from: ExplorerView, to: ExplorerView): ExplorerView {
   if (from.kind === to.kind) return to;
   if (lensViewOf(from.kind) !== 'aggregate' || lensViewOf(to.kind) !== 'aggregate') return to;
   if (to.kind === 'search' || viewLens(to) !== '') return to;
@@ -220,12 +219,11 @@ export function archivedIdOf(href: string): string | null {
     : null;
 }
 
-export function DefaultLink({
+function DefaultLink({
   href,
   className,
   children,
   onClick,
-  title,
   'aria-label': ariaLabel,
   'aria-describedby': describedBy,
 }: LinkProps) {
@@ -234,7 +232,6 @@ export function DefaultLink({
       href={href}
       className={className}
       onClick={onClick}
-      title={title}
       aria-label={ariaLabel}
       aria-describedby={describedBy}
     >
@@ -402,8 +399,9 @@ export function ExplorerProvider({
   const viewHref = useCallback((v: ExplorerView) => explorerPath(v, basePath), [basePath]);
   // Read when moving, so `navigate` stays the same function across lens writes.
   const viewRef = useRef(view);
-  viewRef.current = view;
-  const lensSubjects = useRef<readonly LensSubject[] | null>(null);
+  useInsertionEffect(() => {
+    viewRef.current = view;
+  });
   const navigate = useCallback(
     (v: ExplorerView, options?: NavigateOptions) => {
       const to = carryLens(viewRef.current, v);
@@ -487,7 +485,6 @@ export function ExplorerProvider({
       lensTemplates,
       lensModes,
       onLensSelected,
-      lensSubjects,
       expansion,
       onFolderShown,
       hostArchived,
@@ -542,7 +539,9 @@ export function ExplorerProvider({
   );
   return (
     <Ctx.Provider value={value}>
-      <DragProvider>{children}</DragProvider>
+      <PinsProvider client={client} toast={toast}>
+        <DragProvider>{children}</DragProvider>
+      </PinsProvider>
     </Ctx.Provider>
   );
 }

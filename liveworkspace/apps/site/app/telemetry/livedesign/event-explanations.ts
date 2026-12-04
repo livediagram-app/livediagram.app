@@ -187,6 +187,13 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Used|AskAiCopy': 'Someone copied an Ask AI answer.',
   'UI|Changed|AskAiBuiltIn': 'Someone switched Ask AI to built-in AI.',
   'UI|Changed|AskAiKey': 'Someone switched Ask AI to their own AI key.',
+  'UI|Opened|ModelAi': 'Someone opened Ask AI on a 3D model tab.',
+  'UI|Used|ModelAi':
+    'Someone asked Ask AI a question, or told it what to change, on a 3D model tab.',
+  'UI|Ran|ModelAi': 'The AI was asked for an answer about a 3D model.',
+  'UI|Undone|ModelAi':
+    'Someone took back a change Ask AI made to a 3D model, with the Undo under its turn.',
+  'Element|Used|ModelAi': 'Ask AI changed a 3D model for someone, as one edit they can undo.',
   'UI|Opened|Automations': 'Someone opened the Automations screen from the Tools menu.',
   'UI|Opened|AutomationsOffline':
     'Someone opened Automations on a design kept Offline, which asks them to sync it first.',
@@ -1990,6 +1997,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'UI|Moved': "Someone dragged something to a new position in the editor's interface.",
   'UI|Opened':
     "Someone opened a dialog, panel, popover, or menu somewhere in the editor. A lowercase, hyphenated type is a help-centre article's address: someone clicked a help link, or a Help result in search, to read it.",
+  'UI|Ran': 'Something in the editor was run for someone, such as an AI asked for an answer.',
   'UI|Removed': 'Someone removed something in the editor, such as a slide.',
   'UI|Searched':
     'Someone typed into a search box inside a palette tab (Icons, Technology or Stickers), narrowing it to matching tiles. Counted once per tab visit, on the first keystroke.',
@@ -1997,6 +2005,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
     'Someone picked an option from a dropdown, or clicked through on a banner, somewhere in the editor.',
   'UI|Started': 'Someone started a presentation or the welcome tour.',
   'UI|Toggled': 'Someone turned an editor setting on or off.',
+  'UI|Undone': 'Someone took back something they had done in the editor, such as a change AI made.',
   'UI|Used': 'Someone used a wizard-skipping entry point into a new design, or accepted an offer.',
   'UI|Declined': 'Someone turned down an offer the editor made them.',
   'UI|View': 'The welcome tour advanced to (or back to) a particular stage.',

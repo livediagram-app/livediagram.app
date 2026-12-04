@@ -15,4 +15,7 @@ export type ImageSummary = {
   // The tool that uploaded it (`mcp`, an AI assistant; `cli`), absent for a person's own upload
   // (liveworkspace/docs/specs/006-media/media.md "Uploaded by a tool").
   source?: 'mcp' | 'cli';
+  // The team whose gallery it is in, on a picker's list for a team's item (liveworkspace/docs/specs/006-media/media.md
+  // "Team galleries"); absent for the person's own.
+  team?: { id: string; name: string };
 };

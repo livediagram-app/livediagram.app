@@ -313,7 +313,9 @@ export function TabStrip<T extends { id: string; folderColor?: string }>({
               renderTab(run.tab)
             ) : (
               <TabFolderGroup
-                key={`folder:${run.name}`}
+                // Keyed by its first tab, not its name: a rename (the chip's, or the Organise dialog's folder editor)
+                // keeps the group and its tabs mounted, so a member's open tab menu stays on the dialog it shows.
+                key={`folder:${run.tabs[0]?.id ?? run.name}`}
                 name={run.name}
                 tabs={run.tabs}
                 activeId={activeId}

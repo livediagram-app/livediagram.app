@@ -58,6 +58,20 @@ describe('BackBar as the way back', () => {
     expect(back).toHaveBeenCalledTimes(1);
   });
 
+  it('reads its label and chip as separate words, and its label alone without a chip', () => {
+    render(
+      <>
+        <BackBar label="All Formats" current="PNG" onClick={() => {}} />
+        <BackBar label="Tab Style" onClick={() => {}} />
+      </>,
+    );
+    expect(screen.getByRole('button', { name: 'All Formats, PNG' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'All FormatsPNG' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Tab Style' }).hasAttribute('aria-label')).toBe(
+      false,
+    );
+  });
+
   it('does not fire while disabled', () => {
     const back = vi.fn();
     render(<BackBar label="All Formats" onClick={back} disabled />);

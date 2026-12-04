@@ -19,7 +19,15 @@
 // Arriving from an editor's notice (`?at=<row key>`, inbox-notices.md) chooses that row once it is listed, and while
 // the list is on screen its rows count as read for the notices (./inbox/useInboxArrival).
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useInsertionEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { Select, useMediaQuery } from '@liveworkspace/ui';
 import { readStored, writeStored } from '../ui/storage';
@@ -38,6 +46,7 @@ import {
   INBOX_FILTER_LABEL,
   INBOX_FILTER_TELEMETRY,
   isInboxFilter,
+  isEntryUnread,
   shownFilters,
   type InboxBucket,
   type InboxEntry,
@@ -47,31 +56,21 @@ import { useInboxAt, useListedSeen } from './inbox/useInboxArrival';
 import { PaneHeader } from './PaneHeader';
 import { HeaderIconButton } from '../ui/HeaderIconButton';
 import { CheckAllIcon } from '../ui/icons';
-import { isInboxRowUnread, type InboxReadState } from '@liveworkspace/index-client';
 import { readOf } from './inbox/inbox-keys';
-import { useNow } from '../time';
+import type { InboxReadState } from '@liveworkspace/index-client';
+import { useClock } from '../time';
+import { useChanged } from '../ui/useChanged';
 
 export const INBOX_FILTER_KEY = 'liveworkspace:explorer-inbox-filter';
 const filterKey = (viewerId: string | null) => `${INBOX_FILTER_KEY}:${viewerId ?? 'guest'}`;
 
 /** Below this the page shows the list alone and the pane in its place (Tailwind's `md`). */
-export const INBOX_STACKED_QUERY = '(max-width: 767px)';
+const INBOX_STACKED_QUERY = '(max-width: 767px)';
 
 /** How long a row is shown in the pane before it reads as read (inbox-reading.md): a glance on the way past isn't. */
 export const READ_AFTER_MS = 1_000;
 
-const isUnread = (e: InboxEntry, read: InboxReadState | undefined, viewerId: string | null) => {
-  // A thread whose latest comment is the reader's own (a reply sent from here or from its app) has nothing new for them.
-  if (
-    (e.kind === 'Thread' || e.kind === 'CardThread') &&
-    viewerId &&
-    e.row.latestAuthorId === viewerId &&
-    !e.row.latestAgent
-  )
-    return false;
-  const { key, at } = readOf(e);
-  return isInboxRowUnread(key, at, read);
-};
+const isUnread = isEntryUnread;
 
 function readFilter(viewerId: string | null): InboxFilter {
   const saved = readStored(filterKey(viewerId));
@@ -103,7 +102,9 @@ export function InboxPane({
   // `Activity / Opened` once per visit, through the host's hook as it is when the Inbox opens: not per read
   // (returning to the tab re-reads, which is not a visit), nor when the filter or the host's props change.
   const telemetry = useRef(onTelemetry);
-  telemetry.current = onTelemetry;
+  useInsertionEffect(() => {
+    telemetry.current = onTelemetry;
+  });
   useEffect(() => {
     telemetry.current?.('Opened');
   }, []);
@@ -219,9 +220,11 @@ export function InboxPane({
   // A row marked unread by hand stays unread while it is on show: the timer reads it only once it is chosen again.
   const [keptUnread, setKeptUnread] = useState<string | null>(null);
   const pickedKey = picked?.key ?? null;
-  useEffect(() => setKeptUnread(null), [pickedKey]);
+  if (useChanged(pickedKey)) setKeptUnread(null);
   const toRead = useRef(shownRead);
-  toRead.current = shownRead;
+  useInsertionEffect(() => {
+    toRead.current = shownRead;
+  });
   useEffect(() => {
     if (!readKey || readKey === keptUnread) return;
     const timer = setTimeout(() => {
@@ -476,12 +479,13 @@ export function InboxPane({
       );
     } else {
       body = (
-        <div className="grid h-[calc(100dvh-11rem)] min-h-[32rem] grid-cols-[22rem_minmax(0,1fr)] overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
+        <div className="grid h-[calc(100dvh-11rem)] min-h-[32rem] grid-cols-[22rem_minmax(0,1fr)] overflow-hidden @[90rem]:grid-cols-[26rem_minmax(0,1fr)] rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800">
           <div className="flex min-h-0 flex-col border-r border-slate-200 dark:border-slate-700">
             {list}
           </div>
           <div data-inbox-pane="beside" className="min-h-0 overflow-y-auto px-8 py-6">
-            {pane}
+            {/* A readable measure however wide the pane: the message's lines stop at about 80 characters. */}
+            <div className="mx-auto w-full max-w-3xl">{pane}</div>
           </div>
         </div>
       );
@@ -493,7 +497,7 @@ export function InboxPane({
       {compact || paneStands ? null : (
         <PaneHeader
           title="Inbox"
-          showFilter={false}
+
           actions={
             <span className="flex min-w-0 shrink-0 items-center gap-1">
               {inboxHost?.headerActions?.map((a) => (
@@ -532,8 +536,8 @@ function Rows({
   read: InboxReadState | undefined;
   onPick: (key: string) => void;
 }) {
-  const now = useNow();
-  const edges = bucketEdges(now || Date.now());
+  const now = useClock();
+  const edges = bucketEdges(now);
   const out: React.ReactNode[] = [];
   let last: InboxBucket | null = null;
   visible.forEach((e, i) => {

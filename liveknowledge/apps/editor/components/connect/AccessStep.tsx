@@ -2,10 +2,11 @@
 
 // Approve and Choose Access (docs/specs/030-knowledgebase/mcp-connect.md "The view" 3): what the app's sign-in page
 // asks, then the three things a connection may do here, each with whether this person's connection gets it, and
-// how writing is allowed. Presentation only: the api is the rule.
+// what decides writing: the knowledgebase's AI Editing, which an Editor opens from here. Presentation only: the api is
+// the rule.
 import type { ReactNode } from 'react';
 import { Button } from '@liveknowledge/ui';
-import { AllowWritingIcon, ReadsIcon, SuggestionIcon } from '@/components/insights/insights-icons';
+import { WriteIcon, ReadsIcon, SuggestionIcon } from '@/components/insights/insights-icons';
 import { INSIGHTS_MUTED } from '@/components/insights/InsightsSection';
 import {
   accessRows,
@@ -18,7 +19,7 @@ import {
 const ROW_ICON: Record<AccessKey, ReactNode> = {
   read: <ReadsIcon />,
   suggest: <SuggestionIcon />,
-  write: <AllowWritingIcon />,
+  write: <WriteIcon />,
 };
 
 const CHIP = 'inline-flex shrink-0 items-center rounded-full px-2 py-0.5 text-xs font-medium';
@@ -28,12 +29,12 @@ const NOT_YET = 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-2
 export function AccessStep({
   role,
   name,
-  onOpenAgents,
+  onOpenAiEditing,
 }: {
   role: ConnectRole;
   // The knowledgebase's name, as the app should be told it.
   name: string;
-  onOpenAgents: () => void;
+  onOpenAiEditing: () => void;
 }) {
   const text = `text-[13px] leading-5 ${INSIGHTS_MUTED}`;
   return (
@@ -82,10 +83,10 @@ export function AccessStep({
           <Button
             variant="secondary"
             size="xs"
-            onClick={onOpenAgents}
+            onClick={onOpenAiEditing}
             className="w-fit shrink-0 cursor-pointer phone:min-h-11"
           >
-            Open Connected Agents
+            Open AI Editing
           </Button>
         ) : null}
       </div>

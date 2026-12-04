@@ -239,6 +239,40 @@ describe('paste', () => {
     expect(h.view.result.current.c.marquee).toBeNull();
   });
 
+  it('pastes a cut a second time as a copy, never erasing the cells under it', async () => {
+    const h = await harness();
+    h.type(ID, 0, 0, '5');
+    h.type(ID, 2, 1, 'keep me');
+    h.select(range(0, 0));
+    const dt = transfer();
+    act(() => h.view.result.current.clip.onCut(event(dt)));
+    h.select(range(4, 2));
+    act(() => h.view.result.current.clip.onPaste(event(dt)));
+    // The clipboard still holds the cut: Cmd+V again over a filled cell.
+    h.select(range(2, 1));
+    act(() => h.view.result.current.clip.onPaste(event(dt)));
+    h.view.rerender();
+    expect([h.value(0, 0), h.value(4, 2), h.value(2, 1)]).toEqual([null, 5, 5]);
+  });
+
+  it('moves a fresh cut of the same cells again', async () => {
+    const h = await harness();
+    h.type(ID, 0, 0, '5');
+    h.select(range(0, 0));
+    const first = transfer();
+    act(() => h.view.result.current.clip.onCut(event(first)));
+    h.select(range(1, 0));
+    act(() => h.view.result.current.clip.onPaste(event(first)));
+    h.type(ID, 0, 0, '5');
+    h.select(range(0, 0));
+    const second = transfer();
+    act(() => h.view.result.current.clip.onCut(event(second)));
+    h.select(range(3, 0));
+    act(() => h.view.result.current.clip.onPaste(event(second)));
+    h.view.rerender();
+    expect([h.value(0, 0), h.value(1, 0), h.value(3, 0)]).toEqual([null, 5, 5]);
+  });
+
   it('pastes the kept copy when only its text arrived (a browser that dropped the custom type)', async () => {
     const h = await harness();
     h.type(ID, 0, 0, '1');

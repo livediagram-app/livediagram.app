@@ -97,6 +97,23 @@ describe('the expiring-token warning', () => {
     );
   });
 
+  it("names the day it lapses in the owner's own zone, London's when theirs isn't known", async () => {
+    // 02:00 UTC on 28 October: the evening of the 27th in New York, already the 28th in London.
+    const lapses = Date.UTC(2026, 9, 28, 2);
+    addUser(sql, { id: 'user_cy', email: 'cy@example.com' });
+    sql.prepare('UPDATE "user" SET timeZone = ? WHERE id = ?').run('America/New_York', 'user_cy');
+    addToken('cy', 'user_cy', lapses, 'Deploy');
+    addToken('ada', 'user_ada', lapses, 'Deploy');
+    await sweepExpiringTokens(db, env, send, NOW);
+    const byTo = new Map(sent.map((e) => [e.to, e.text]));
+    expect(byTo.get('cy@example.com')).toMatch(
+      /^Your API token Deploy expires on October 27, 2026\./,
+    );
+    expect(byTo.get('ada@example.com')).toMatch(
+      /^Your API token Deploy expires on October 28, 2026\./,
+    );
+  });
+
   it('leaves out an owner without a verified address', async () => {
     addToken('bea', 'user_bea', NOW + DAY);
     expect(await sweepExpiringTokens(db, env, send, NOW)).toEqual({ sent: 0, failed: 0 });

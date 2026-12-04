@@ -115,7 +115,7 @@ ColourPicker({
   (= `CUSTOM_COLOURS_MAX`). Never reads elements. `useDocumentColours(offered?)` memoises on the
   editor's `tabs`, the active tab id and the joined `offered`; with no editor context, `[]`. `ColourPicker` also leaves
   out of Custom Colours any colour another group offers.
-- `stableColours(shown, next, max)` (`components/colour/colour-options.ts`): colours in `next` not in `shown` go
+- `stableColours(shown, next, max)` (`../packages/workbench/src/components/colour/colour-options.ts`): colours in `next` not in `shown` go
   first, then `shown` in its order, capped at `max`; returns `shown` itself when nothing is new. `ColourPicker` holds
   `shown` in state from mount (the in-force colour first, then `yours`) and re-derives it each render, frozen while
   the custom editor is open so its live preview adds nothing until **Use**. Unmounting (closing) resets it.
@@ -181,7 +181,6 @@ Picks are reported by each surface's own write path (`track('Element', 'Changed'
 | custom colours kept and listed                            | `../packages/element-model/src/custom-colours.test.ts`, `apps/editor/lib/document-colours.test.ts`      |
 | no new pickers: no colour well, editor only in the picker | `apps/editor/components/colour/one-picker.test.ts`                                                      |
 | element menu rows                                         | `components/palette/context-menu-input-rows.test.tsx`                                                   |
-| Quick Style rows, More colours, keys                      | components/canvas/QuickStylePanel.test.tsx, `hooks/canvas/useQuickStyle.test.tsx`                       |
 | Draw marker picker                                        | `livediagram/apps/editor/components/canvas/whiteboard/ColourPicker.test.tsx`, `WhiteboardDock.test.tsx` |
 | colour wells                                              | `components/palette/colour-wells.test.tsx`                                                              |
 | rows fit, e2e                                             | e2e/quick-style-swatch-rows.spec.ts, quick-style-panel.spec.ts, `quick-style-mixed.spec.ts`             |

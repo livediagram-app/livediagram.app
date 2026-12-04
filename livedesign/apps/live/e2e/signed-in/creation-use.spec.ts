@@ -41,17 +41,17 @@ async function apiCreate(
   expect(res.status(), `create ${name}`).toBe(201);
 }
 
-// Home shows each item once, in the first of New, Most Used and Recent it qualifies for
-// (liveworkspace/docs/specs/004-index/one-explorer.md "Each item shows once"), so a just-made design is in New. Four
-// newer ones, made with markUsed: false (never a use), take New's four places, so where the earlier ones land shows
-// whether making them was a use.
+// Home shows each item once (liveworkspace/docs/specs/004-index/one-explorer.md "Each item shows once"): Continue takes
+// the latest activity. Four newer ones, made with markUsed: false (never a use), are later, so Continue is one of
+// them and the earlier ones are in Recent (or Most Used), whose cards say whether each was opened or made.
 async function fillNew(page: Page, headers: Record<string, string>): Promise<void> {
   for (let i = 1; i <= 4; i++) await apiCreate(page, headers, `Newer ${i}`, { markUsed: false });
 }
 
-// Home's opened designs: Most Used's rows, and the opened rows of Recent's timeline (New's are its made rows).
+// Home's opened designs: Most Used's rows, and the Continue and Recent cards that say Opened (`data-activity`).
+// Names match exactly: Continue's button is a second link, "Continue <name>".
 const homeOpened = (page: Page) =>
-  page.locator('[data-home-section="most-used"] li, [data-timeline-event="opened"]');
+  page.locator('[data-home-section="most-used"] [data-item-card], [data-activity="opened"]');
 
 test('an API client’s design is in Home’s Most Used or Recent unless it says markUsed: false', async ({
   page,
@@ -63,9 +63,13 @@ test('an API client’s design is in Home’s Most Used or Recent unless it says
   await fillNew(page, headers);
 
   await page.goto('/explorer/home');
-  await expect(homeOpened(page).getByRole('link', { name: 'Made by a script' })).toBeVisible({
+  await expect(
+    homeOpened(page).getByRole('link', { name: 'Made by a script', exact: true }),
+  ).toBeVisible({
     timeout: 30_000,
   });
-  await expect(homeOpened(page).getByRole('link', { name: 'One of a batch' })).toHaveCount(0);
+  await expect(
+    homeOpened(page).getByRole('link', { name: 'One of a batch', exact: true }),
+  ).toHaveCount(0);
   expectNoPageErrors(pageErrors);
 });

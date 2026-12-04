@@ -102,7 +102,9 @@ migrations/0029_automation_steps.sql
 - The grant is `mintGrant` for the author at the access's level and tab; the call is `callAppJson` with
   `X-Index-Grant`, `APP_CALL_TIMEOUT_MS`.
 - Notices: each person named must reach the source item (`loadItem` at view), at most 10 a step; their rows show in
-  `GET /inbox` as `notices` (newest 50, 30 days), each `{ id, app, itemId, itemTitle, rule, text, at }`.
+  `GET /inbox` as `notices` (newest 50, 30 days, on items the person still reaches), each `{ id, app, itemId, itemTitle, rule, text, at }`. A closed
+  account's rows go with the rest of what the index keeps for them (account-purge.ts, one-explorer-contracts.md
+  "Closing an account").
 
 ## The door (`@liveworkspace/index-app`, src/automation-step-door.ts)
 
@@ -121,7 +123,7 @@ automationTarget?: (itemId: string, grant: GrantClaims) => Promise<AutomationTar
 | ------------- | ------------ | -------------------------------------------------------------------------------- |
 | liveplanner   | `plan_card`  | the room's card create (as Email to Board makes one): one op, the author's stamp |
 | liveknowledge | `kb_page`    | create_page's path (`newPageFromMarkdown`, `upsertTabAtRev`, `notePageWrite`)    |
-| livehuddle    | `space_post` | an agent changeset's element add: one sticky on the tab                          |
+| livehuddle    | `space_post` | an agent changeset's element update: one note on the tab's first Notice Board    |
 | livedocuments | `doc_tab`    | `addTemplateTab` (Add a Tab from a Template's own)                               |
 | livediagram   | `doc_tab`    | `addTemplateTab`                                                                 |
 

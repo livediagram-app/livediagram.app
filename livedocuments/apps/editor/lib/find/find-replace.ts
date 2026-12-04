@@ -111,7 +111,7 @@ function replaceInElement(
   return el;
 }
 
-export type ReplaceOutcome = { tab: Tab; count: number; held: number };
+type ReplaceOutcome = { tab: Tab; count: number; held: number };
 
 /** The tab with `matches` (of `targets`, found on this tab) swapped for `by`, held ones left as they are. `refit` is
  *  given every changed element (a text box that sizes to its words fits its new ones). The same tab when nothing

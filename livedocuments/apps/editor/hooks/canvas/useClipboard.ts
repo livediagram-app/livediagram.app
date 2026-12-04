@@ -43,6 +43,7 @@ import {
   parseElementsPayload,
   stripIdentity,
 } from '@/lib/clipboard-payload';
+import { offShutLayers } from '@/lib/shut-layers';
 import { pasteTranslation } from '@/lib/paste-placement';
 import { addImageFileForDocument } from '@/lib/upload-image';
 import { track } from '@/lib/telemetry';
@@ -230,7 +231,8 @@ export function useClipboard(deps: ClipboardDeps) {
     const merged = [...activeTab.elements.filter((el) => !clipIds.has(el.id)), ...copied];
     // An uncopied end stays pinned only to what is on this tab, never to a clipboard element that did not land.
     const onTab = new Set(activeTab.elements.map((el) => el.id));
-    const { newElements } = duplicateElements(merged, clipIds, dx, dy, onTab);
+    const { newElements: copies } = duplicateElements(merged, clipIds, dx, dy, onTab);
+    const newElements = offShutLayers(copies, activeTab.layers);
     if (newElements.length === 0) return;
     commit((els) => [...els, ...newElements]);
     if (newElements.length === 1) {

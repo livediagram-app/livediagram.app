@@ -7,7 +7,7 @@ import {
   excalidrawFileIdentity,
   readExcalidrawBoardFiles,
 } from './excalidraw-board-file';
-import { excalidrawBuilder, excalidrawText } from './excalidraw-fixtures';
+import { excalidrawBuilder, excalidrawText } from '@livediagram/board-scene/excalidraw/fixtures';
 import { importBoardsAsDocuments, type NewBoardDocument } from './board-scene-import';
 
 // docs/specs/020-import-export/excalidraw-import-export.md "Import as new documents": each picked

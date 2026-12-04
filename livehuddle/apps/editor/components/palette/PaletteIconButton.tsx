@@ -42,11 +42,6 @@ export function PaletteTintProvider({
   return <PaletteTintContext.Provider value={tint}>{children}</PaletteTintContext.Provider>;
 }
 
-/** The theme tint the palette is drawn in; undefined on the Default theme. */
-export function usePaletteTint(): PaletteTint | undefined {
-  return useContext(PaletteTintContext);
-}
-
 type TileHint = 'tooltip' | 'hover-card';
 
 // The hint a palette tile carries when its caller does not choose one.

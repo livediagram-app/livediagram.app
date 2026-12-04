@@ -14,12 +14,3 @@ export function useOpenKnowledgeTier(): KnowledgeTierInfo | null {
     () => null,
   );
 }
-
-/** The tier of the open knowledgebase, re-read when its load says something new. */
-export function useKnowledgeTier(documentId: string | null | undefined): KnowledgeTierInfo | null {
-  return useSyncExternalStore(
-    subscribe,
-    () => knowledgeTierOf(documentId),
-    () => null,
-  );
-}

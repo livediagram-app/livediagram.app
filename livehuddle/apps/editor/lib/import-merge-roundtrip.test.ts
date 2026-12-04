@@ -15,7 +15,8 @@ describe('export -> import round trip', () => {
       elements: [
         {
           id: 'n1',
-          type: 'sticky',
+          type: 'shape',
+          shape: 'room',
           x: 0,
           y: 0,
           width: 200,
@@ -28,12 +29,26 @@ describe('export -> import round trip', () => {
 
   const plainTab = (): Tab => ({ id: 'dest', name: 'Tab 1', elements: [] });
 
-  it('lands the notes and drops the retired layer fields', () => {
+  it('lands the elements and drops the retired layer fields', () => {
     const parsed = parseImportedTab(tabToJsonText(board()));
     if (!parsed.ok) throw new Error('parse failed');
     const merged = mergeImportedTab(plainTab(), parsed.tab);
     expect(merged.elements.map((el) => el.id)).toEqual(['n1']);
     expect('layers' in merged).toBe(false);
     expect('layerId' in merged.elements[0]!).toBe(false);
+  });
+
+  it('keeps the tab’s finish, backdrop speed and Custom Colours', () => {
+    const styled = {
+      ...board(),
+      finish: 'sketch',
+      backgroundAnimationSpeed: 2,
+      customColours: ['#abcdef'],
+    } as unknown as Tab;
+    const parsed = parseImportedTab(tabToJsonText(styled));
+    if (!parsed.ok) throw new Error('parse failed');
+    const merged = mergeImportedTab(plainTab(), parsed.tab);
+    for (const key of ['finish', 'backgroundAnimationSpeed', 'customColours'] as const)
+      expect(merged[key], key).toEqual(styled[key]);
   });
 });

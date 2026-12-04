@@ -77,9 +77,9 @@ export function deployGroups(deploys, tier) {
 /**
  * Where Pro is on (liveworkspace/docs/specs/019-subscription/subscription.md "The flag"): the one switch for our own
  * deploys. Every wrangler.toml keeps `PRO_ENABLED = "false"`, so a fork's deploy stays off; ours add the Worker var
- * and the pages' build var here. Staging only, until production's billing is set up.
+ * and the pages' build var here. On in both since 2026-11-30.
  */
-export const PRO_ON = { staging: true, production: false };
+export const PRO_ON = { staging: true, production: true };
 
 /** wrangler's `--env`: staging's `[env.staging]` blocks; production is the top-level config. */
 const envFlag = (environment) => (environment === 'staging' ? ['--env', 'staging'] : []);

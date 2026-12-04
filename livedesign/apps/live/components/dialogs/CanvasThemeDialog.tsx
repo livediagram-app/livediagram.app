@@ -38,7 +38,7 @@ export function CanvasThemeDialog({
   const options = pages.keepElementColours ? { keepElementColours: true } : undefined;
   const summary = useMemo(
     () =>
-      pages.kind === 'photo'
+      pages.kind === 'photo' || pages.kind === 'model'
         ? 'Around the pages'
         : newPageBackgroundLabel(
             pages.newPageBackground,

@@ -14,6 +14,7 @@
 // document has many tabs.
 
 import { useRef, type ReactNode } from 'react';
+import { useLiveEmbedTabsFixed } from '@liveworkspace/workbench/components/live-embed/useLiveEmbedTabsFixed';
 import { MenuIcon, useClickOutside, Glyph, useMenu, useMenuButton } from '@livediagram/ui';
 import type { Tab } from '@livediagram/document';
 
@@ -47,6 +48,8 @@ type EmbedChromeProps = {
 };
 
 export function EmbedChrome({ tabs, activeId, onSelectTab, shareCode }: EmbedChromeProps) {
+  // A live embed's Fixed tab (live-embeds.md "A fixed tab"): no switcher, so its readers stay on the host's tab.
+  const tabsFixed = useLiveEmbedTabsFixed();
   const openUrl = shareCode ? `/document/shared?s=${encodeURIComponent(shareCode)}` : null;
   // A menu button (docs/specs/004-interface-design/menus.md); Escape and the keys come from the hooks.
   const {
@@ -78,7 +81,7 @@ export function EmbedChrome({ tabs, activeId, onSelectTab, shareCode }: EmbedChr
           <span className="text-optical-line">Open in livediagram</span>
         </a>
       ) : null}
-      {tabs.length > 1 ? (
+      {tabs.length > 1 && !tabsFixed ? (
         <div ref={menuRef} className="pointer-events-auto relative">
           <button
             ref={setTrigger}

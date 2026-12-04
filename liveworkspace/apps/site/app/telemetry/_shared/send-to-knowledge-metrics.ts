@@ -6,7 +6,7 @@
 
 import type { Metric, MetricStack } from './metric-series';
 
-export const SEND_TO_KNOWLEDGE_OPENED: Metric = {
+const SEND_TO_KNOWLEDGE_OPENED: Metric = {
   category: 'UI',
   action: 'Opened',
   type: 'SendToKnowledge',
@@ -14,7 +14,7 @@ export const SEND_TO_KNOWLEDGE_OPENED: Metric = {
   blurb: 'The Send to Knowledge Base picker opened, from a selection or an element menu.',
 };
 
-export const SEND_TO_KNOWLEDGE_WRITTEN: Metric = {
+const SEND_TO_KNOWLEDGE_WRITTEN: Metric = {
   category: 'UI',
   action: 'Used',
   type: 'SendToKnowledge',
@@ -22,7 +22,7 @@ export const SEND_TO_KNOWLEDGE_WRITTEN: Metric = {
   blurb: 'An AI summary written for the preview. Read against the sections inserted.',
 };
 
-export const SEND_TO_KNOWLEDGE_SENT: Metric = {
+const SEND_TO_KNOWLEDGE_SENT: Metric = {
   category: 'UI',
   action: 'Created',
   type: 'SendToKnowledge',
@@ -30,7 +30,7 @@ export const SEND_TO_KNOWLEDGE_SENT: Metric = {
   blurb: 'A section inserted on a liveknowledge page, with or without a summary.',
 };
 
-export const SEND_TO_KNOWLEDGE_REFUSED: Metric = {
+const SEND_TO_KNOWLEDGE_REFUSED: Metric = {
   category: 'UI',
   action: 'Refused',
   type: 'SendToKnowledge',
@@ -40,7 +40,7 @@ export const SEND_TO_KNOWLEDGE_REFUSED: Metric = {
   rising: 'bad',
 };
 
-export const SENT_KNOWLEDGE_OPENED: Metric = {
+const SENT_KNOWLEDGE_OPENED: Metric = {
   category: 'UI',
   action: 'Opened',
   type: 'SentKnowledge',

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { stageTop, type Element } from '@livehuddle/document';
 import { buildTemplate } from './build-template';
 import { buildHotelRooftop } from './template-builders-hotel';
-import type { TemplateKind } from './templates';
+import { TEMPLATES, type TemplateKind } from './templates';
 
 type Shape = Extract<Element, { type: 'shape' }>;
 const shapesOf = (els: readonly Element[]) => els.filter((e): e is Shape => e.type === 'shape');
@@ -55,10 +55,37 @@ describe('the venue pieces in the templates', () => {
   it('parks cars and bikes by the Company Campus gate, and bikes by the Startup HQ’s', () => {
     const campus = build('company-campus');
     expect(count(campus, 'car-park')).toBe(2);
-    expect(count(campus, 'bike-rack')).toBe(1);
+    expect(count(campus, 'bike-rack')).toBe(2);
     // The car parks side by side, one row.
     const [a, b] = campus.filter((e) => e.shape === 'car-park');
     expect(a!.y).toBe(b!.y);
     expect(count(build('startup-hq'), 'bike-rack')).toBe(1);
+  });
+
+  // QA 2026-12-01: a Street Lamp stood in a Car Park's bays in the Company Campus and the Festival Field.
+  it('keeps every piece out of every Car Park’s bays, and out of the joint between two side by side', () => {
+    const GROUND = new Set(['grass', 'garden-path', 'road', 'rug']);
+    const overlaps = (a: Shape, b: { x: number; y: number; width: number; height: number }) =>
+      a.x < b.x + b.width && a.x + a.width > b.x && a.y < b.y + b.height && a.y + a.height > b.y;
+    let parks = 0;
+    for (const { kind } of TEMPLATES) {
+      const els = build(kind);
+      const carParks = els.filter((e) => e.shape === 'car-park');
+      parks += carParks.length;
+      // A Car Park's box, and the gap to another beside it in the same row (under a bay's width: one strip).
+      const zones = carParks.map((p) => ({ x: p.x, y: p.y, width: p.width, height: p.height }));
+      for (const a of carParks)
+        for (const b of carParks) {
+          const gap = b.x - (a.x + a.width);
+          if (a !== b && a.y === b.y && gap > 0 && gap < 100)
+            zones.push({ x: a.x + a.width, y: a.y, width: gap, height: a.height });
+        }
+      for (const el of els) {
+        if (el.shape === 'car-park' || GROUND.has(el.shape)) continue;
+        for (const z of zones) expect(overlaps(el, z), `${kind}: ${el.shape} ${el.id}`).toBe(false);
+      }
+    }
+    // The Company Campus's two, the Festival Field's and the Riverside Town's.
+    expect(parks).toBeGreaterThanOrEqual(4);
   });
 });

@@ -4,7 +4,7 @@
 // header, the overview card with its activity bars, a person's disc and the loading skeletons.
 
 import type { Item, ItemEvent } from '@liveworkspace/index-client';
-import { Chip, PictureDisc } from '@liveworkspace/ui';
+import { Chip, HoverCard, PictureDisc, Tooltip } from '@liveworkspace/ui';
 import { createContext, useContext, useMemo } from 'react';
 import { DAY_MONTH, DAY_MONTH_YEAR } from '@liveworkspace/ui/date-format';
 import { usePersonPicture } from '../data/usePeople';
@@ -48,7 +48,11 @@ export function HistoryHeader({
     <HeroDialogHeader
       art={historyHeroArt}
       titleId={titleId}
-      title={<span title={title}>{title}</span>}
+      title={
+        <Tooltip label={title}>
+          <span>{title}</span>
+        </Tooltip>
+      }
       subtitle={
         <span className="flex min-w-0 items-center gap-1.5">
           <span>History</span>
@@ -100,9 +104,9 @@ export function SummaryStrip({
               <dt className="sr-only">Created</dt>
               <dd>
                 Created{' '}
-                <time dateTime={iso(item.createdAt)} title={fullDate(item.createdAt)}>
-                  {fullDate(item.createdAt)}
-                </time>
+                <HoverCard title={fullDate(item.createdAt)}>
+                  <time dateTime={iso(item.createdAt)}>{fullDate(item.createdAt)}</time>
+                </HoverCard>
               </dd>
               <span aria-hidden>·</span>
               <dt className="sr-only">Events</dt>
@@ -112,9 +116,9 @@ export function SummaryStrip({
               <dt className="sr-only">Last changed</dt>
               <dd className="truncate text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                 Changed{' '}
-                <time dateTime={iso(item.updatedAt)} title={fullDate(item.updatedAt)}>
-                  {relativeSince(item.updatedAt, now)}
-                </time>
+                <HoverCard title={fullDate(item.updatedAt)}>
+                  <time dateTime={iso(item.updatedAt)}>{relativeSince(item.updatedAt, now)}</time>
+                </HoverCard>
               </dd>
             </div>
           </dl>
@@ -126,10 +130,12 @@ export function SummaryStrip({
                 {people.slice(0, PEOPLE_SHOWN).map((e) => {
                   const name = viewerId && e.actorId === viewerId ? 'You' : personName(e);
                   return (
-                    <span key={e.actorId} title={name} className="relative flex hover:z-10">
-                      <PersonAvatar event={e} viewerId={viewerId} size={26} ring />
-                      <span className="sr-only">{name}</span>
-                    </span>
+                    <Tooltip label={name}>
+                      <span key={e.actorId} className="relative flex hover:z-10">
+                        <PersonAvatar event={e} viewerId={viewerId} size={26} ring />
+                        <span className="sr-only">{name}</span>
+                      </span>
+                    </Tooltip>
                   );
                 })}
               </span>
@@ -166,19 +172,25 @@ function ActivityBars({ days }: { days: readonly ActivityDay[] }) {
         {days.map((d, i) => {
           const words = `${i === last ? 'Today' : DAY_MONTH.format(d.at)}: ${d.count === 1 ? '1 event' : `${d.count} events`}`;
           return (
-            <li key={d.key} title={words} className="flex h-full flex-1 items-end">
-              <span className="sr-only">{words}</span>
-              <span
-                aria-hidden
-                className={`block w-full rounded-[3px] transition-[height] duration-short ${
-                  d.count === 0
-                    ? 'bg-slate-200/80 dark:bg-slate-700/70'
-                    : i === last
-                      ? 'bg-brand-600 dark:bg-brand-400'
-                      : 'bg-brand-300 dark:bg-brand-500/60'
-                }`}
-                style={{ height: d.count === 0 ? 3 : `${Math.max(18, (d.count / max) * 100)}%` }}
-              />
+            <li key={d.key} className="flex h-full flex-1">
+              <Tooltip label={words}>
+                <span className="flex h-full w-full items-end">
+                  <span className="sr-only">{words}</span>
+                  <span
+                    aria-hidden
+                    className={`block w-full rounded-[3px] transition-[height] duration-short ${
+                      d.count === 0
+                        ? 'bg-slate-200/80 dark:bg-slate-700/70'
+                        : i === last
+                          ? 'bg-brand-600 dark:bg-brand-400'
+                          : 'bg-brand-300 dark:bg-brand-500/60'
+                    }`}
+                    style={{
+                      height: d.count === 0 ? 3 : `${Math.max(18, (d.count / max) * 100)}%`,
+                    }}
+                  />
+                </span>
+              </Tooltip>
             </li>
           );
         })}

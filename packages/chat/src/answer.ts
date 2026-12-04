@@ -1,4 +1,4 @@
-// What an app hands the builders (liveworkspace/docs/specs/023-chat-apps/chat-apps.md "The builders"): an answer
+// What an app hands the builders (liveworkspace/docs/specs/024-chat-apps/chat-apps.md "The builders"): an answer
 // with its citation numbers, its sources and their trust, what it did not cover and what answered; and a link's
 // preview. Plain data in the app's own words: the builders add only the chat's markup.
 

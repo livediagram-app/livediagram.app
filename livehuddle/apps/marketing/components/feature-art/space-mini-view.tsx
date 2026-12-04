@@ -6,14 +6,21 @@ import { HeadFront } from '@livehuddle/avatar/components/avatar-sprite-head';
 import { SKIN_DARK } from '@livehuddle/avatar/components/avatar-sprite-palette';
 import type { AvatarConfig } from '@livehuddle/avatar/config';
 import { Frame } from '@liveworkspace/marketing-site/components/feature-art/shared';
-import { TEAM_POD } from '../hero-space-cast';
 import { PANEL, STRONG, BODY, SUBTLE, Close, Button } from './space-panel-parts';
-import { at } from './space-shot';
+import { at } from './card-delay';
 
-const look = (name: string): { config: AvatarConfig; colour: string } => {
-  const member = TEAM_POD.cast.find((m) => m.name === name)!;
-  return { config: member.config, colour: member.colour };
+// The two in the Mini View's rows, each in their colour and look.
+const PEOPLE: Record<'Priya' | 'Sam', { config: AvatarConfig; colour: string }> = {
+  Priya: {
+    colour: '#ec4899',
+    config: { gender: 'female', clothing: 'jumper', hair: 'bob', size: 'regular' },
+  },
+  Sam: {
+    colour: '#0ea5e9',
+    config: { gender: 'male', clothing: 'hoodie', hair: 'short', size: 'regular' },
+  },
 };
+const look = (name: 'Priya' | 'Sam') => PEOPLE[name];
 
 /** A row's bust (MiniViewRow's MiniBust): the sprite's front head over shoulders in the person's colour, in a circle. */
 function Bust({
@@ -24,7 +31,7 @@ function Bust({
 }: {
   x: number;
   y: number;
-  name: string;
+  name: 'Priya' | 'Sam';
   speaking?: boolean;
 }) {
   const { config, colour } = look(name);

@@ -5,7 +5,7 @@
 // for the caller to hold to REGEX_BACKTRACK_MAX. Pure.
 
 /** The shape of a pattern that sets its cost: its open-ended repeats, and how deep repeats nest (1 when none do). */
-export type RegexShape = { repeats: number; height: number };
+type RegexShape = { repeats: number; height: number };
 
 // A `{n,m}` past this many is as good as open-ended for the cost.
 const WIDE_RANGE = 10;

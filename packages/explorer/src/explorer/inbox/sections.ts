@@ -19,6 +19,7 @@ import type {
   InboxUpdate,
   UpdateKind,
 } from '@liveworkspace/index-client';
+import { isInboxRowUnread, type InboxReadState } from '@liveworkspace/index-client';
 import type { Located } from '../../types';
 
 export {
@@ -26,12 +27,13 @@ export {
   inboxCount,
   inboxSections,
   inboxTotal,
+  ownLatestComment,
   threadNeedsYou,
   threadReason,
   type InboxReason,
   type InboxSections,
 } from './inbox-count';
-import type { InboxReason, InboxSections } from './inbox-count';
+import { ownLatestComment, type InboxReason, type InboxSections } from './inbox-count';
 
 // ---------- Why a row is here ----------------------------------------------------------------------------------
 
@@ -57,7 +59,7 @@ export const AUTOMATION_REASON: InboxReason = { kind: 'automation', label: 'Auto
 /** A suggested edit's reason. */
 export const SUGGESTION_REASON: InboxReason = { kind: 'suggestion', label: 'Suggested an edit' };
 /** Each update kind's word, as a row's status says it. */
-export const UPDATE_KIND_LABEL: Record<UpdateKind, string> = {
+const UPDATE_KIND_LABEL: Record<UpdateKind, string> = {
   saved: 'Edited',
   review_due: 'Verification Lapsed',
   approved: 'Approved',
@@ -83,19 +85,6 @@ export const formReason = (unseen: number): InboxReason => ({
 //
 // Each entry carries what the row, the reading pane, the filters and the keyboard need, worked out once per read
 // rather than per render.
-
-/** What a row is, as the telemetry names it (`Activity·Selected`). */
-export type InboxEntryKind =
-  | 'Action'
-  | 'Card'
-  | 'Thread'
-  | 'CardThread'
-  | 'FormResponses'
-  | 'AccessRequest'
-  | 'Suggestion'
-  | 'Update'
-  | 'CallInvite'
-  | 'AutomationNotice';
 
 export type InboxActionEntry = {
   key: string;
@@ -214,7 +203,7 @@ export function isInboxFilter(v: unknown): v is InboxFilter {
   return typeof v === 'string' && (INBOX_FILTERS as readonly string[]).includes(v);
 }
 
-export function entryFilter(e: InboxEntry): Exclude<InboxFilter, 'all'> {
+function entryFilter(e: InboxEntry): Exclude<InboxFilter, 'all'> {
   switch (e.kind) {
     case 'Action':
     case 'Card':
@@ -257,7 +246,6 @@ export function shownFilters(
 
 export {
   actionKey,
-  formKey,
   requestKey,
   settledOf,
   suggestionKey,
@@ -266,18 +254,31 @@ export {
   callKey,
   noticeKey,
   withoutSettled,
-  type InboxSettled,
 } from './inbox-keys';
 import {
   actionKey,
   callKey,
   formKey,
   noticeKey,
+  readOf,
   requestKey,
   suggestionKey,
   threadKey,
   updateKey,
 } from './inbox-keys';
+
+/** Whether a row is unread for the reader (inbox-reading.md "Read and unread"): a thread whose latest comment is the
+ *  reader's own (a reply sent from here or from its app) has nothing new for them. */
+export function isEntryUnread(
+  e: InboxEntry,
+  read: InboxReadState | undefined,
+  viewerId: string | null,
+): boolean {
+  if ((e.kind === 'Thread' || e.kind === 'CardThread') && ownLatestComment(e.row, viewerId))
+    return false;
+  const { key, at } = readOf(e);
+  return isInboxRowUnread(key, at, read);
+}
 
 /** Every row, newest first: one pass to build, one sort. */
 export function inboxEntries(s: InboxSections): InboxEntry[] {

@@ -105,7 +105,7 @@ export function withTabCover<T extends Tab>(tab: T, cover: TabCover | undefined)
   return { ...tab, cover };
 }
 
-export type CoverWriter = (cover: TabCover | undefined) => void;
+type CoverWriter = (cover: TabCover | undefined) => void;
 
 /** The writer of the open page's cover: one commit, which saves it and tells the room. */
 export function useSetPageCover(): CoverWriter {

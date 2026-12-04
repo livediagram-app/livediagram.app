@@ -84,7 +84,7 @@ type Asked = {
   n: number;
 };
 
-export type TeamRequestsRead = {
+type TeamRequestsRead = {
   /** By team: how many members asked lately, and the newest few. A team nobody asked is absent. */
   byTeam: Map<OwnerScope, TeamRequests>;
   /** By team: when `account` themself asked today. */
@@ -92,7 +92,7 @@ export type TeamRequestsRead = {
 };
 
 /** Whose requests `/me` reads: the teams the caller is an admin of, and the ones they are a member of. */
-export type RequestTeams = { admin: readonly OwnerScope[]; member: readonly OwnerScope[] };
+type RequestTeams = { admin: readonly OwnerScope[]; member: readonly OwnerScope[] };
 
 /**
  * The two statements `/me` reads requests with, for its one batch: for the teams the caller is an admin of, each

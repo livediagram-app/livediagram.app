@@ -14,7 +14,7 @@ export const PRODUCTS = [
   'liveknowledge',
 ] as const;
 
-export type GuardTarget = {
+type GuardTarget = {
   name: string;
   root: string;
   /** The source folders under `root`, relative to it. */

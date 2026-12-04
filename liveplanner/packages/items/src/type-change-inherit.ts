@@ -39,7 +39,7 @@ export function withBase(
 }
 
 // What an `add` or `set` may change only on a type that inherits from none, as the change names them.
-export interface InheritedPartsInput {
+interface InheritedPartsInput {
   statuses?: unknown;
   defaultStatus?: unknown;
   display?: unknown;

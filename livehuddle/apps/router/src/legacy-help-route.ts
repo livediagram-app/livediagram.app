@@ -174,7 +174,7 @@ const LEGACY_HELP_ARTICLES: Readonly<Record<string, string>> = {
   'palette/quick-add-on-hover': 'user-interface/settings',
   'palette/icons': 'palette/stickers',
   // Element and Tab Locking left livehuddle (docs/specs/002-project-scope/not-in-livehuddle.md "Element and Tab
-  // Locking").
+  // Locking"; element locking again on 2026-11-30, "Element locking, again").
   'canvas/locking': 'canvas/selecting-and-grouping',
   'tabs/locking-tabs': 'tabs/using-tabs',
   // Image and Link card left livehuddle (docs/specs/002-project-scope/not-in-livehuddle.md "Media: Image and Link card").

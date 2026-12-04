@@ -63,7 +63,7 @@ export function isMock(env: ProviderEnv): boolean {
 }
 
 /** Whether Stripe is the provider: BILLING_PROVIDER names it and it has everything it needs (./stripe/config.ts). */
-export function isStripe(env: ProviderEnv): boolean {
+function isStripe(env: ProviderEnv): boolean {
   return named(env) === STRIPE && stripeConfig(env) !== null;
 }
 

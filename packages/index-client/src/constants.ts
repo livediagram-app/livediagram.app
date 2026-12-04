@@ -45,10 +45,6 @@ export const FOLDER_PREVIEW_IDS_MAX = 60;
 export const FOLDER_PREVIEW_ITEMS = 4;
 export const FOLDER_PREVIEW_COUNT_CAP = 1000;
 
-// Home's Spaces tiles (`GET /spaces/previews`): the person's own space and at most this many teams (a token's
-// `teams` claim holds no more), each with as many newest items and as capped a count as a folder card's.
-export const SPACE_PREVIEW_TEAMS_MAX = 50;
-
 // Many items looked up at once (`POST /items/lookup`): at most this many ids a request.
 export const ITEM_LOOKUP_IDS_MAX = 200;
 
@@ -145,6 +141,11 @@ export const INTENT_WORD = /^[a-z0-9-]{1,32}$/;
 export const ITEM_OWNERS = ['me', 'others'] as const;
 export type ItemOwner = (typeof ITEM_OWNERS)[number];
 
+// Emptying a Trash (`DELETE /trash`) purges at most this many items a call; a caller asks again while a call purged
+// this many (`emptyWholeTrash`), so a Trash of any size empties at one press.
+export const EMPTY_TRASH_MAX = 1000;
+// How many calls `emptyWholeTrash` makes at most: a bound on one press, far past any Trash a person keeps.
+export const EMPTY_TRASH_ROUNDS_MAX = 50;
 // Items stay in the Trash this long before the daily sweep purges them.
 export const TRASH_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 // An item with nothing in it (its summary's `hasContent` is false, or it never pushed one) and unchanged this long
@@ -459,6 +460,12 @@ export const INDEX_ERRORS = [
   'archived',
   'not_owner',
   'trashed',
+  // The Trash's doors (one-explorer-contracts.md "The Trash's doors"): a restore or a purge asked with
+  // `from=trash` of an item that is not in the Trash.
+  'not_trashed',
+  // An app's unarchive door (one-explorer-contracts.md "Archived"): a move asked with `from=archived` of an item
+  // that is not archived.
+  'not_archived',
   'copy_failed',
   'grants_unavailable',
   // Too many a minute: the migration's handoff, and share-password guesses (429 with Retry-After). Then the
@@ -494,6 +501,16 @@ export const INDEX_ERRORS = [
   'summary_refused',
   'write_up_refused',
   'cannot_invite',
+  // A call in a Calls Space that is over (the room drops its mark on it), and End Call asked of a call that isn't in
+  // one (item-calls.md "Your Calls Space").
+  'call_ended',
+  'not_calls_space',
+  // Home's dashboard (one-explorer-contracts.md "Home's dashboard"): a `dash` that is not 1, a seventh pin (409,
+  // with the pins), a pins order or a layout malformed.
+  'invalid_dash',
+  'pins_full',
+  'invalid_order',
+  'invalid_layout',
 ] as const;
 export type IndexErrorCode = (typeof INDEX_ERRORS)[number];
 

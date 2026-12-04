@@ -12,8 +12,6 @@ import { applyHidden, elementIdAt, onHideableSurface } from './bridge';
 const PICKING_ATTR = 'data-walkthrough-picking';
 const PICKING_CSS = `[${PICKING_ATTR}],[${PICKING_ATTR}] *{cursor:crosshair !important}`;
 
-export type HiddenState = ReturnType<typeof useHidden>;
-
 const NO_MARKS: readonly string[] = [];
 
 // `marks` are the host's hideable marks beside the canvas's elements, and `canHide` whether the tab showing has

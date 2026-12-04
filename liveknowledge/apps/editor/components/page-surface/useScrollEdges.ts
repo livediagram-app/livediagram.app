@@ -7,12 +7,12 @@
 // keystroke.
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-export type ScrollEdges = { left: boolean; right: boolean };
+type ScrollEdges = { left: boolean; right: boolean };
 const NONE: ScrollEdges = { left: false, right: false };
 // A sub-pixel of scroll range is rounding, not content.
 const SLACK_PX = 1;
 /** How much of the row's width one press pages by. */
-export const SCROLL_PAGE_SHARE = 0.7;
+const SCROLL_PAGE_SHARE = 0.7;
 
 /** The edges with more past them, for a scroll box. Pure, for the hook and its test. */
 export function scrollEdgesOf(box: {

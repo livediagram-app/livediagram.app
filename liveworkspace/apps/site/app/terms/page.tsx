@@ -180,15 +180,21 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          Some features use AI to answer, summarise or draft. They run only when you use them, and
-          the <a href="/privacy#ai-features">Privacy Policy</a> says what each one sends and to
-          whom.
+          Some features use AI to answer, summarise, draft or change what you are making (a 3D
+          model). They run only when you use them, and the{' '}
+          <a href="/privacy#ai-features">Privacy Policy</a> says what each one sends and to whom.
         </p>
         <ul>
           <li>
             <strong>Check what it writes.</strong> AI output can be wrong, incomplete or similar to
             what it gives others. You are responsible for reviewing it and for how you use it, and
             for having the right to use what you ask it about.
+          </li>
+          <li>
+            <strong>Check before you print.</strong> A 3D model, whoever or whatever made it, and
+            its print estimate are guides: sizes, fits, strength, time, filament and cost can differ
+            on your printer. You are responsible for checking a model before printing it and for
+            what you make and how it is used.
           </li>
           <li>
             <strong>Built-in AI</strong> comes with daily limits, which may change, and is provided

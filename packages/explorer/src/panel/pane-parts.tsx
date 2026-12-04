@@ -4,7 +4,7 @@
 // one row, one section heading, one thumbnail size, one icon tile, one skeleton and one empty state, so every
 // section reads as the same surface whatever it lists.
 import type { KeyboardEvent, ReactNode } from 'react';
-import { Chip, EmptyState, Button } from '@liveworkspace/ui';
+import { Button, Chip, EmptyState, Tooltip } from '@liveworkspace/ui';
 
 // A row's thumbnail box: the item's snapshot at the pane's size, framed like a little page.
 export const PANE_THUMB_BOX =
@@ -72,7 +72,7 @@ export function PaneList({ label, children }: { label?: string; children: ReactN
 // Preview cards (folders, Home's Most Used and Recent), compact so more fit in a row: two across in a narrow pane (a phone's sheet),
 // three from 24rem (a tablet, a wide phone), four from 38rem (every desktop popover), with a touch more air between
 // them there. They cascade in as the rows do.
-export const PANE_GRID =
+const PANE_GRID =
   'lvd-cascade grid grid-cols-2 gap-2 @sm:grid-cols-3 @[44rem]:grid-cols-4 @[44rem]:gap-x-3 @[44rem]:gap-y-3.5';
 
 // `fullRows`: how many the grid holds at four across, so two and three across end on a full row too. Eight (two rows
@@ -203,7 +203,7 @@ export function PaneRow({
 
 // A leading tile for what has no thumbnail: a folder, an event, a trashed project. Each tone a soft gradient with a
 // hairline of its own colour, so tiles read as a family at a glance.
-export type PaneTone = 'slate' | 'brand' | 'amber' | 'emerald' | 'sky' | 'violet' | 'rose';
+type PaneTone = 'slate' | 'brand' | 'amber' | 'emerald' | 'sky' | 'violet' | 'rose';
 const TONES: Record<PaneTone, string> = {
   slate:
     'from-slate-50 to-slate-100 text-slate-500 ring-slate-200/80 dark:from-slate-800 dark:to-slate-800/60 dark:text-slate-300 dark:ring-slate-700',
@@ -324,7 +324,7 @@ export function PaneCard({
         </div>
       )}
       {trailing ? (
-        <span className="absolute right-1.5 top-1.5 flex items-center gap-1 rounded-md bg-white/90 shadow-sm backdrop-blur transition pointer-fine:opacity-0 pointer-fine:group-hover:opacity-100 pointer-fine:focus-within:opacity-100 pointer-fine:has-[[aria-expanded=true]]:opacity-100 dark:bg-slate-900/80">
+        <span className="absolute right-1.5 top-1.5 flex items-center gap-1 rounded-md bg-white/90 shadow-sm backdrop-blur transition [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:group-hover:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:focus-within:opacity-100 [@media(hover:hover)_and_(pointer:fine)]:has-[[aria-expanded=true]]:opacity-100 dark:bg-slate-900/80">
           {trailing}
         </span>
       ) : null}
@@ -378,19 +378,20 @@ export function PaneIconButton({
   children: ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-white text-slate-500 ring-1 ring-slate-200 shadow-sm transition focus-visible:outline-2 focus-visible:outline-brand-500 pointer-coarse:h-11 pointer-coarse:w-11 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700 [&_svg]:h-4 [&_svg]:w-4 ${
-        tone === 'danger'
-          ? 'hover:bg-rose-50 hover:text-rose-600 hover:ring-rose-200 dark:hover:bg-rose-500/15 dark:hover:text-rose-300 dark:hover:ring-rose-400/40'
-          : 'hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200 dark:hover:bg-brand-500/15 dark:hover:text-brand-200 dark:hover:ring-brand-400/40'
-      }`}
-    >
-      {children}
-    </button>
+    <Tooltip label={label}>
+      <button
+        type="button"
+        aria-label={label}
+        onClick={onClick}
+        className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-white text-slate-500 ring-1 ring-slate-200 shadow-sm transition focus-visible:outline-2 focus-visible:outline-brand-500 pointer-coarse:h-11 pointer-coarse:w-11 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-700 [&_svg]:h-4 [&_svg]:w-4 ${
+          tone === 'danger'
+            ? 'hover:bg-rose-50 hover:text-rose-600 hover:ring-rose-200 dark:hover:bg-rose-500/15 dark:hover:text-rose-300 dark:hover:ring-rose-400/40'
+            : 'hover:bg-brand-50 hover:text-brand-700 hover:ring-brand-200 dark:hover:bg-brand-500/15 dark:hover:text-brand-200 dark:hover:ring-brand-400/40'
+        }`}
+      >
+        {children}
+      </button>
+    </Tooltip>
   );
 }
 

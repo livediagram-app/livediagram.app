@@ -63,6 +63,9 @@ export class ItemTier {
   // The standing counts this room has told the service for its owner, by `<meter>:<item>`: what moves with the item
   // when its owner changes.
   private readonly counted = new Map<string, { meter: ItemMeter; item: string; used: number }>();
+  // What this room last told the service of each count, by `<meter>:<item>`, zeros too, for the owner it was told
+  // for: a settle that would tell the same again asks nothing.
+  private readonly lastTold = new Map<string, { owner: OwnerScope; used: number }>();
   private readonly deps: ItemTierDeps;
 
   constructor(deps: ItemTierDeps) {
@@ -259,8 +262,32 @@ export class ItemTier {
     this.deps.defer(client.countItem({ owner, meter, item, used }));
   }
 
+  /**
+   * The item's standing counts told again, so a count the service missed heals (019 "Meters": "Counts heal"): an
+   * item nobody has changed since Pro was switched on, or a count lost on the way. Each is told as `recount` tells
+   * it (in the background, never refused), skipped where this room last told the same number to the same owner, so
+   * a room calls it on every join and in its daily upkeep for at most one call a meter a wake. Nothing with Pro off,
+   * for a guest's item and for one that is nobody's. Never throws: the limits' read answers its last, or Free.
+   */
+  async settle(item: string, counts: Partial<Record<ItemMeter, number>>): Promise<void> {
+    const client = this.client;
+    if (!client?.enabled || this.payer().kind !== 'owner') return;
+    if (!this.fresh()) await this.refresh();
+    // Fresh, for an owner's item, is read for that owner.
+    const owner = this.owner!;
+    for (const meter of Object.keys(counts) as ItemMeter[]) {
+      const used = counts[meter];
+      if (used === undefined || !Number.isFinite(used) || used < 0) continue;
+      const last = this.lastTold.get(`${meter}:${item}`);
+      if (last && last.owner === owner && last.used === used) continue;
+      this.recount(meter, item, used);
+    }
+  }
+
   private remember(meter: ItemMeter, item: string, used: number): void {
     const key = `${meter}:${item}`;
+    // Only ever called with an owner read (count and recount ask nothing without one).
+    this.lastTold.set(key, { owner: this.owner!, used });
     if (used === 0) this.counted.delete(key);
     else this.counted.set(key, { meter, item, used });
   }

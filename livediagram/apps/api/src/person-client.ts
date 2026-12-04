@@ -5,7 +5,7 @@ import type { ShapeLibrary, ShapeLibraryItem } from '@livediagram/api-schema';
 import type { LibraryRecord, NewShapeLibrary } from './person-store/shape-library-store';
 import type { Env } from './types';
 
-export type PersonStoreClient = {
+type PersonStoreClient = {
   shapeLibraries(): Promise<ShapeLibrary[]>;
   shapeLibrary(id: string): Promise<ShapeLibrary | null>;
   createShapeLibrary(lib: NewShapeLibrary, cap: number): Promise<ShapeLibrary | 'cap' | 'exists'>;

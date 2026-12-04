@@ -30,13 +30,13 @@ export const isLaidKind = (kind: PageKind): kind is LaidKind =>
 
 // What the model may write: the layout's id, the slots' words (a page's texts are short), and a written page's
 // Markdown. On built-in AI its own cap (2,000) holds whatever these say.
-export const CHOOSE_MAX_TOKENS = 1_000;
+const CHOOSE_MAX_TOKENS = 1_000;
 export const FILL_MAX_TOKENS = 2_000;
-export const WRITE_MAX_TOKENS = 2_000;
+const WRITE_MAX_TOKENS = 2_000;
 // The longest a slot's words, a title, a subtitle and a written page's Markdown are kept.
 export const SLOT_TEXT_MAX = 400;
 export const HEADING_MAX = 160;
-export const WRITING_MAX = 12_000;
+const WRITING_MAX = 12_000;
 // The most of a reply read: a 2,000-token reply is about 8,000 characters.
 const REPLY_READ_MAX = 16_000;
 
@@ -172,7 +172,7 @@ export function chooseLayoutRequest(kind: LaidKind, prompt: string): ModelReques
   };
 }
 
-export type ChoiceRead = { layout: CatalogueEntry } | { offTopic: true } | { unreadable: true };
+type ChoiceRead = { layout: CatalogueEntry } | { offTopic: true } | { unreadable: true };
 
 export const replyObject = (text: string) => readAiReply(text.slice(0, REPLY_READ_MAX));
 
@@ -263,7 +263,7 @@ const dropped = (line: string) => {
   return t.startsWith('![') || t.startsWith('<') || t.startsWith('[zone') || t.trim() === '---';
 };
 
-export type WritingRead =
+type WritingRead =
   { markdown: string; placeholders: number } | { offTopic: true } | { unreadable: true };
 
 /** The written page as the Markdown write_article reads: front matter of its title and subtitle, then its body. */

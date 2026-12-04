@@ -8,7 +8,7 @@
 // picks.
 
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { Button, Chip, useMediaQuery } from '@liveworkspace/ui';
+import { Button, Chip, useMediaQuery, isComposingKey } from '@liveworkspace/ui';
 import { HeroDialogHeader, type HeroArt } from '@liveworkspace/ui/dialog-hero';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { SearchInput } from '@liveworkspace/workbench/components/primitives/SearchInput';
@@ -145,6 +145,7 @@ export function TilePicker<K extends string>({
     list[next]?.focus();
   };
   const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (isComposingKey(e)) return;
     if (e.key === 'ArrowDown') {
       e.preventDefault();
       tiles()[0]?.focus();

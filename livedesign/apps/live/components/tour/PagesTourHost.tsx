@@ -43,6 +43,7 @@ const EYEBROW: Record<PageKind, string> = {
   logo: 'Logo tour',
   wireframe: 'Wireframe tour',
   photo: 'Photo tour',
+  model: '3D Model tour',
 };
 
 // Orchestrates the Pages tour (docs/specs/007-editor/pages-tour.md). Mounted once in EditorView beside TourHost.
@@ -75,7 +76,7 @@ export function PagesTourHost() {
   }, [active]);
 
   const inPages = ctx.editorMode.mode === 'pages';
-  // Start Making Pages on screen holds the offer until a template is picked or the panel closed: the pages it points
+  // Start Designing on screen holds the offer until a template is picked or the panel closed: the pages it points
   // at are hidden while it is open (docs/specs/007-editor/start-diagramming.md "The tours wait").
   const startPanelOpen = useStartPanelOpen();
   const canWork =
@@ -89,7 +90,11 @@ export function PagesTourHost() {
   // Read through pagesOf, as the canvas reads them, so a malformed stored entry is skipped rather than throwing;
   // a tab that stores no pages has no page to tour.
   const stored = ctx.activeTab.pages;
-  const pages = Array.isArray(stored) && stored.length > 0 ? pagesOf(ctx.activeTab) : [];
+  // A 3D model page has no tour: its tools explain themselves, and Get Started stays out of the model's way.
+  const pages =
+    Array.isArray(stored) && stored.length > 0
+      ? pagesOf(ctx.activeTab).filter((p) => p.kind !== 'model')
+      : [];
   // A page whose kind is chosen: the first page's own kind choice is no page to tour yet.
   const anyChosen = pages.some((p) => !!p.kind);
   // Taken: every kind chosen on the tab is in the synced record its Settings rows read, so the button leaves until

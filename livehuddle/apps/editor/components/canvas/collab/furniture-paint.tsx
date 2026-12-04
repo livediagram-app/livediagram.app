@@ -27,7 +27,7 @@ import {
 type Shade = { role: 'panel' | 'face'; color: string; index: number };
 
 /** One drawing's light: the id its gradients are written under and each material's gradient. */
-export type FurnitureLight = { prefix: string; shades: Map<string, Shade> };
+type FurnitureLight = { prefix: string; shades: Map<string, Shade> };
 
 export function useFurnitureLight(parts: readonly FurniturePart[], seat: string): FurnitureLight {
   const prefix = `fl${useId().replace(/[^a-zA-Z0-9]/g, '')}`;

@@ -49,3 +49,13 @@ describe('floorsFirst', () => {
     }
   });
 });
+
+// docs/specs/002-project-scope/not-in-livehuddle.md "Element locking, again": no template ships a locked piece.
+describe('templates without locks', () => {
+  it('builds every template with nothing locked, its Grass included', () => {
+    for (const t of TEMPLATES) {
+      for (const el of buildTemplate(t.kind, 0, 0))
+        expect('locked' in el, `${t.kind} ${el.id}`).toBe(false);
+    }
+  });
+});

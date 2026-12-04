@@ -16,7 +16,17 @@ const square = {
   width: 120,
   height: 80,
 };
-const text = { id: 'tx', type: 'text', x: 0, y: 200, width: 200, height: 40, label: 'Title' };
+// A labelled piece a Space still holds (a text is dropped: not-in-livehuddle.md "The Write category").
+const text = {
+  id: 'tx',
+  type: 'shape',
+  shape: 'desk',
+  x: 0,
+  y: 200,
+  width: 200,
+  height: 40,
+  label: 'Title',
+};
 const board = {
   id: 'pb',
   type: 'shape',
@@ -132,6 +142,18 @@ describe('dropRetiredPlan', () => {
 describe('isRetiredPlanElement', () => {
   it('names the four Plan shapes and nothing else', () => {
     for (const el of [board, card, view, sheet]) expect(isRetiredPlanElement(el)).toBe(true);
+    const bare = {
+      id: 'b2',
+      type: 'shape',
+      shape: 'plan-board',
+      x: 0,
+      y: 0,
+      width: 400,
+      height: 300,
+    };
+    // On a tab that was Plan's, even a board without Plan's columns was Plan's; elsewhere it is the team Plan Board.
+    expect(isRetiredPlanElement(bare, true)).toBe(true);
+    expect(isRetiredPlanElement(bare)).toBe(false);
     for (const el of [
       square,
       text,
@@ -139,6 +161,8 @@ describe('isRetiredPlanElement', () => {
       null,
       'plan-board',
       { type: 'text', shape: 'plan-board' },
+      // The team Plan Board (team-pieces.md) shares the kind but carries no `planBoard`: it stays.
+      { id: 'tpb', type: 'shape', shape: 'plan-board', x: 0, y: 0, width: 320, height: 200 },
     ]) {
       expect(isRetiredPlanElement(el)).toBe(false);
     }

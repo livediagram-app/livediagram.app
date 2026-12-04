@@ -39,8 +39,6 @@ function setup(el: Element, editingId: string | null = null, documentName = 'My 
     useSelectionEditing({
       readSelection: () => ({ selectedId: null, multiSelectedIds: new Set() }) as never,
       isReadOnly: false,
-      formatSourceId: null,
-      formatToolActive: false,
       documentName,
       tabs: [tab],
       activeTab: tab,
@@ -50,10 +48,8 @@ function setup(el: Element, editingId: string | null = null, documentName = 'My 
       },
       discardLastStep: vi.fn(),
       tickTabs,
-      applyFormatFromSource: vi.fn(),
       lockedByOther: () => false,
       set: {
-        setFormatSourceId: vi.fn(),
         setSelectedId,
         setEditingId,
         setEditCursorAtEnd: vi.fn(),
@@ -162,17 +158,6 @@ describe('the first label names the tab and the space only when it changed', () 
     s.result.current.commitLabel('room', 'Boardroom');
     expect(s.setDocumentName).not.toHaveBeenCalled();
     expect(s.tickTabs).not.toHaveBeenCalled();
-  });
-});
-
-// A tab or element saved locked before locking left (not-in-livehuddle.md "Element and Tab Locking") opens its label
-// editor like any other.
-describe('an element saved locked', () => {
-  it('opens its label editor', () => {
-    const square = { ...createSticky(0, 0), locked: true } as Element;
-    const open = setup(square);
-    open.editing.beginEdit(square.id);
-    expect(open.setEditingId).toHaveBeenCalledWith(square.id);
   });
 });
 

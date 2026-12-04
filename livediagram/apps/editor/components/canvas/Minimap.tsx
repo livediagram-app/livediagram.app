@@ -197,7 +197,7 @@ export function minimapBuild(
   return minimapPicture(boundsOfPoints(corners), `${svgShadowDefs(elements)}${markup.join('')}`);
 }
 // An element as the Map draws it: its label left out (docs/specs/008-canvas/minimap.md "What it shows").
-export function withoutLabel(el: Element): Element {
+function withoutLabel(el: Element): Element {
   if (!('label' in el) && !('richText' in el)) return el;
   const {
     label: _label,

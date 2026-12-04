@@ -44,10 +44,11 @@ import {
   IN_APP_COPY_ELSEWHERE,
   stripIdentity,
 } from '@/lib/clipboard-payload';
+import { offShutLayers } from '@/lib/shut-layers';
 import { landPastedCopies, pasteTranslation } from '@/lib/paste-placement';
 import { addImageFileForDocument } from '@/lib/upload-image';
 import { DROP_NOT_A_SCENE, isExcalidrawFileCandidate } from '@/lib/excalidraw-paste';
-import type { BoardScene } from '@/lib/board-scene/scene';
+import type { BoardScene } from '@livediagram/board-scene/scene';
 import { track } from '@/lib/telemetry';
 import { trackDuplicated } from '@/lib/element-telemetry';
 import type { useToast } from '@/hooks/ui/useToast';
@@ -251,7 +252,8 @@ export function useClipboard(deps: ClipboardDeps) {
     const merged = [...activeTab.elements.filter((el) => !clipIds.has(el.id)), ...pasting];
     // An uncopied end stays pinned only to what is on this tab, never to a clipboard element that did not land.
     const onTab = new Set(activeTab.elements.map((el) => el.id));
-    const { newElements } = duplicateElements(merged, clipIds, dx, dy, onTab);
+    const { newElements: copies } = duplicateElements(merged, clipIds, dx, dy, onTab);
+    const newElements = offShutLayers(copies, activeTab.layers);
     if (newElements.length === 0) return;
     const copyIds = new Set(newElements.map((el) => el.id));
     commit((els) => landPastedCopies([...els, ...newElements], copyIds, atPointer));
@@ -309,7 +311,8 @@ export function useClipboard(deps: ClipboardDeps) {
   const pasteExcalidrawText = async (text: string) => {
     if (!insertBoardScene) return;
     if (refuseCreate()) return;
-    const { sceneFromExcalidrawText } = await import('@/lib/excalidraw-read');
+    const { sceneFromExcalidrawText } =
+      await import('@livediagram/board-scene/excalidraw/read-text');
     const read = sceneFromExcalidrawText(text);
     if (!read.ok) {
       toast.error(read.error);

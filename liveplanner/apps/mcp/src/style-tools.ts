@@ -20,7 +20,7 @@ const FONT_IDS = PLANNER_FONTS.map((f) => f.id);
 type Styled = { tabId: string; name: string; rev: number | null };
 
 /** The style asked for, or why it is refused: at least one part, each an id the catalogues hold. */
-export function styleOf(args: {
+function styleOf(args: {
   theme?: string;
   finish?: ChangesetStyleBody['finish'];
   font?: string;
@@ -57,8 +57,9 @@ export function registerStyleTool(server: McpServer, env: Env): void {
       token,
       `/projects/${encodeURIComponent(args.projectId)}`,
     );
-    // A tab by its id, or by its name when one tab alone has it; every tab when none is named.
-    let tabs = project.tabs;
+    // A tab by its id, or by its name when one tab alone has it; every tab the caller reaches when none is named (a
+    // tab outside a tab-scoped grant answers 404, so it is left out, as the other products' restyle tools do).
+    let tabs = project.tabs.filter((t) => !t.outOfScope);
     if (args.tabId !== undefined) {
       const id = tabIdNamed(project.tabs, args.tabId) ?? args.tabId;
       tabs = project.tabs.filter((t) => t.id === id);

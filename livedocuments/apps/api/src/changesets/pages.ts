@@ -5,14 +5,12 @@
 // saves and relayed; the pages, mode and writing ride the same batch. Then the room hears what an
 // editor's own edit sends. A lost race repeats once from the read.
 import {
-  tabArticleOps,
   type HeldParagraph,
   type PagesAnswer,
   type PagesRefusal,
   type PagesRequest,
-  type RoomOp,
 } from '@livedocuments/api-schema';
-import { diffToElementOps, pageStepsOf, plural, type Tab } from '@livedocuments/document';
+import { diffToElementOps, plural } from '@livedocuments/document';
 import {
   applyArticleWrite,
   applyPageChanges,
@@ -21,14 +19,13 @@ import {
   pageSummaries,
   pagesTextsLeftOut,
 } from '@livedocuments/edit-operations';
-import { agentVersionStatement, isTabRevStale, lastChangesetRev, upsertTabAtRev } from '../db';
-import { TabTooLargeError } from '../limits';
+import { lastChangesetRev } from '../db';
 import { readRoomHolds, relayPages } from '../room-client';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import { heldArticleTargets, heldMessage } from './held-paragraphs';
 import { readStoredTab } from './stored-tab';
+import { pagesRoomOps, writeTabAtRev } from './tab-fields';
 import { SUBMIT_ATTEMPTS, withServerRules } from './submit';
-import { queueAgentChanged } from '../document-room/automations/version-events';
 import { writeChangeset, type Author } from './write';
 
 type PagesArgs = {
@@ -54,36 +51,6 @@ const refused = (status: number, refusal: PagesRefusal): PagesResult => {
   const { code, ...rest } = refusal;
   return { status, body: { error: code, ...rest } };
 };
-
-// The tab fields an editor's `tab-meta` patch carries for pages: absent ones are cleared.
-// The tab's page design too: change_pages' tab_design sets it (docs/specs/011-theme/page-designs.md "Agents").
-const PAGE_FIELDS = ['pages', 'pageOrientation', 'pageDesign'] as const;
-
-/** The ops an editor's own edit would send for the same change, minus the elements (the changeset
- *  carries those). */
-export function pagesRoomOps(before: Tab, after: Tab): RoomOp[] {
-  const ops: RoomOp[] = [];
-  const patch: Record<string, unknown> = {};
-  const clear: string[] = [];
-  for (const key of PAGE_FIELDS) {
-    if (before[key] === after[key]) continue;
-    if (after[key] === undefined) clear.push(key);
-    else patch[key] = after[key];
-  }
-  // The pages' steps too, so an editor applies the change over its own pages by id and keeps a page it added
-  // meanwhile (docs/specs/012-collaboration/collab-race-hardening.md "Pages").
-  const pageSteps = 'pages' in patch ? pageStepsOf(before, after) : [];
-  if (Object.keys(patch).length || clear.length)
-    ops.push({
-      kind: 'tab-meta',
-      tabId: after.id,
-      patch: patch,
-      ...(clear.length ? { clear: clear } : {}),
-      ...(pageSteps.length ? { pageSteps } : {}),
-    });
-  ops.push(...tabArticleOps(before, after, { grow: true }));
-  return ops;
-}
 
 export async function submitPages(args: PagesArgs): Promise<PagesResult> {
   const { env, document, tabId, request } = args;
@@ -155,34 +122,21 @@ export async function submitPages(args: PagesArgs): Promise<PagesResult> {
       rev = written.kind === 'written' ? written.written.rev : stored.rev;
       changesetId = written.kind === 'written' ? written.written.id : null;
     } else {
-      try {
-        // An agent's page change starts its burst's version too (docs/specs/006-document/version-history.md), kept
-        // first as its own statement: the page write is its own batch.
-        if (args.tokenId) {
-          await agentVersionStatement(env, {
-            tabId,
-            tokenId: args.tokenId,
-            author: args.author,
-            now: Date.now(),
-          }).run();
-        }
-        rev = await upsertTabAtRev(env, document.id, next, stored.orderIndex, stored.rev);
-        // Agent Made Changes for a write no changeset records (writeChangeset queues its own).
-        if (args.tokenId)
-          queueAgentChanged(env, {
-            key: `pages:${tabId}:${rev}`,
-            tab: tabId,
-            author: args.author,
-            tokenName: args.tokenName ?? null,
-          });
-      } catch (err) {
-        if (err instanceof TabTooLargeError) return tooLarge();
-        if (isTabRevStale(err)) {
-          console.warn('[pages-agent] stale-retry', { ...where, attempt });
-          continue;
-        }
-        throw err;
+      const w = await writeTabAtRev(env, {
+        documentId: document.id,
+        tabId,
+        stored,
+        next,
+        author: args.author,
+        tokenId: args.tokenId,
+        tokenName: args.tokenName ?? null,
+      });
+      if (w.kind === 'too_large') return tooLarge();
+      if (w.kind === 'stale') {
+        console.warn('[pages-agent] stale-retry', { ...where, attempt });
+        continue;
       }
+      rev = w.rev;
     }
     // Awaited, bounded per op by ROOM_RELAY_TIMEOUT_MS; a room that misses one is logged and never
     // fails the write.

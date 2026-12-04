@@ -68,6 +68,12 @@ describe('parseChangesetRequest', () => {
       finish: 'sketch',
     });
     expect(replace({ elements: [], finish: 'glossy' })).toBe('invalid_body');
+    expect(replace({ elements: [], font: 'caveat' })).toEqual({
+      kind: 'replace',
+      replace: { elements: [] },
+      font: 'caveat',
+    });
+    expect(replace({ elements: [], font: 'comic-sans' })).toBe('invalid_body');
   });
 
   // agent-changesets.md "A style restyles an existing tab".

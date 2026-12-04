@@ -1,0 +1,78 @@
+{
+  "style": "c4",
+  "title": "Container Diagram: Internet Banking System",
+  "subtitle": "The deployable applications and data stores that make up the system.",
+  "nodes": [
+    {
+      "id": "customer",
+      "label": "Personal Banking Customer",
+      "c4Kind": "person",
+      "description": "A customer of the bank with personal bank accounts."
+    },
+    {
+      "id": "web",
+      "label": "Web Application",
+      "c4Kind": "container",
+      "tech": "Java, Spring MVC",
+      "description": "Delivers the static content and the SPA."
+    },
+    {
+      "id": "spa",
+      "label": "Single-Page Application",
+      "c4Kind": "container",
+      "tech": "TypeScript, Angular",
+      "description": "Banking features in the customer's browser."
+    },
+    {
+      "id": "mobile",
+      "label": "Mobile App",
+      "c4Kind": "container",
+      "tech": "Xamarin",
+      "description": "Banking features on a mobile device."
+    },
+    {
+      "id": "api",
+      "label": "API Application",
+      "c4Kind": "container",
+      "tech": "Java, Spring Boot",
+      "description": "Provides banking functionality via a JSON/HTTPS API."
+    },
+    {
+      "id": "db",
+      "label": "Database",
+      "c4Kind": "database",
+      "tech": "Oracle Database",
+      "description": "Stores credentials, access logs and user registration."
+    },
+    {
+      "id": "core",
+      "label": "Mainframe Banking System",
+      "c4Kind": "external",
+      "description": "Stores all core banking data."
+    },
+    {
+      "id": "email",
+      "label": "E-mail System",
+      "c4Kind": "external",
+      "description": "Internal Microsoft Exchange system."
+    }
+  ],
+  "groups": [
+    {
+      "id": "boundary",
+      "label": "Internet Banking System",
+      "members": ["web", "spa", "mobile", "api", "db"]
+    }
+  ],
+  "edges": [
+    { "from": "customer", "to": "web", "label": "Visits \u00b7 HTTPS" },
+    { "from": "customer", "to": "spa", "label": "Views balances and pays \u00b7 " },
+    { "from": "customer", "to": "mobile", "label": "Views balances and pays \u00b7 " },
+    { "from": "web", "to": "spa", "label": "Delivers to the browser \u00b7 " },
+    { "from": "spa", "to": "api", "label": "Makes API calls \u00b7 JSON/HTTPS" },
+    { "from": "mobile", "to": "api", "label": "Makes API calls \u00b7 JSON/HTTPS" },
+    { "from": "api", "to": "db", "label": "Reads and writes \u00b7 JDBC" },
+    { "from": "api", "to": "core", "label": "Makes API calls \u00b7 XML/HTTPS" },
+    { "from": "api", "to": "email", "label": "Sends e-mail \u00b7 SMTP" }
+  ]
+}

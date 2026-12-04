@@ -6,12 +6,6 @@ import { shortDate } from '@/lib/knowledge/page-trust';
 
 type TreePage = { id: string; name: string; parent?: string };
 
-/** "Engineering / Release Process": the page's ancestors and the page, or the title alone for a page that has gone. */
-export function pagePathText(pages: readonly TreePage[], tab: string, title: string): string {
-  const { parents, name } = pagePath(pages, tab, title);
-  return [...parents, name].join(' / ');
-}
-
 /** The page's ancestors' names and its own, for a breadcrumb that shortens the parents and never the page. */
 export function pagePath(
   pages: readonly TreePage[],

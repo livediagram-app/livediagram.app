@@ -21,8 +21,7 @@ export type PushWindow = {
   localStorage?: Storage;
 };
 
-const browserWindow = (): PushWindow | null =>
-  typeof window === 'undefined' ? null : (window as unknown as PushWindow);
+const browserWindow = (): PushWindow | null => (typeof window === 'undefined' ? null : window);
 
 /** An iPhone or iPad, including an iPad that says it is a Mac. */
 export function isAppleMobile(w: PushWindow): boolean {
@@ -31,7 +30,7 @@ export function isAppleMobile(w: PushWindow): boolean {
 }
 
 /** Opened from the Home Screen (or as an installed app). */
-export function isInstalled(w: PushWindow): boolean {
+function isInstalled(w: PushWindow): boolean {
   return (
     w.navigator.standalone === true || w.matchMedia?.('(display-mode: standalone)').matches === true
   );
@@ -73,7 +72,7 @@ export async function currentSubscription(
   }
 }
 
-export type SubscribeResult =
+type SubscribeResult =
   | { ok: true; subscription: PushSubscription }
   | { ok: false; reason: 'blocked' | 'dismissed' | 'failed' };
 
@@ -111,7 +110,7 @@ export async function subscribeThisBrowser(
 // Which of the listed devices is this browser: its id and endpoint, kept per site so the list can mark This Device.
 const THIS_DEVICE_KEY = 'liveworkspace:push-device:v1';
 
-export type ThisDevice = { id: string; endpoint: string };
+type ThisDevice = { id: string; endpoint: string };
 
 export function readThisDevice(w: PushWindow | null = browserWindow()): ThisDevice | null {
   try {

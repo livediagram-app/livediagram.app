@@ -45,7 +45,7 @@ export function localPartId(callerId: string, seed: string): string {
 }
 
 // Where an app opens one of its items, from the site list (@liveworkspace/sites): the editor's link to the part.
-export function partUrl(app: MigrationApp, id: string, tabId: string | null = null): string {
+function partUrl(app: MigrationApp, id: string, tabId: string | null = null): string {
   const items = APP_ITEMS[app];
   const site = APP_SITES.find((s) => s.id === items.site)!;
   const tab = tabId ? `#t=${encodeURIComponent(tabId)}` : '';
@@ -55,7 +55,7 @@ export function partUrl(app: MigrationApp, id: string, tabId: string | null = nu
 // livediagram's side of the split, for one caller. `imageOwner` answers null for every image: a browser's own
 // record is no proof of whose an image is, so a part claims no owner and no grant for any (the target app asks the
 // media service, and serves only its owner's own), and nobody can make a part serve an image they could not.
-export function localPartsHooks(callerId: string): SplitHooks {
+function localPartsHooks(callerId: string): SplitHooks {
   return {
     newId: (seed) => localPartId(callerId, seed),
     ownerOf: () => callerId,
@@ -66,7 +66,7 @@ export function localPartsHooks(callerId: string): SplitHooks {
   };
 }
 
-export type HandoffOutcome = 'landed' | 'failed';
+type HandoffOutcome = 'landed' | 'failed';
 
 // One part to the index as the caller (the delegated mode, livediagram's key): it makes the item and calls that app's
 // migration door with its INDEX_KEY. A part already made (409 `item_exists`, a retry) has landed.
@@ -102,7 +102,7 @@ export async function handOffPart(
   return 'failed';
 }
 
-export type LocalPartsResult =
+type LocalPartsResult =
   | { status: 200; body: LocalPartsAnswer }
   // Some parts did not land: what did, so nothing is dropped from the browser.
   | { status: 502; body: { error: 'handoff_failed'; parts: Part[] } };

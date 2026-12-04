@@ -56,6 +56,57 @@ export function UmbrellaStandIcon({ size = 14 }: IconSizeProps = {}) {
   );
 }
 
+// The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md): a fabric panel with a seam, on two feet.
+export function CubicleDividerIcon({ size = 14 }: IconSizeProps = {}) {
+  return (
+    <Glyph size={size} units={24}>
+      <rect x="2.5" y="5" width="19" height="12" rx="1.5" />
+      <path d="M5 11h14M6.5 17v3M17.5 17v3M4 20.5h5M15 20.5h5" />
+    </Glyph>
+  );
+}
+
+// The Fish Tank (docs/specs/009-elements/fish-tank.md): a tank on a stand, a fish in it.
+export function FishTankIcon({ size = 14 }: IconSizeProps = {}) {
+  return (
+    <Glyph size={size} units={24}>
+      <rect x="2.5" y="3" width="19" height="11" rx="1" />
+      <rect x="3.5" y="14" width="17" height="7" rx="1" />
+      <path d="M12 14v7M7 21v1.5M17 21v1.5" />
+      <path d="M8 9c1.5-1.8 4-1.8 5.5 0-1.5 1.8-4 1.8-5.5 0zM13.5 9l2-1.3v2.6z" />
+    </Glyph>
+  );
+}
+
+// --- Lamps (docs/specs/009-elements/office-amenities.md "Lamps") ----------------------------------------------------
+
+export function FloorLampIcon({ size = 14 }: IconSizeProps = {}) {
+  return (
+    <Glyph size={size} units={24}>
+      <path d="M8.5 2.5h7l2 6.5h-11z" />
+      <path d="M12 9v11M8.5 21.5c0-1.2 1.5-1.8 3.5-1.8s3.5.6 3.5 1.8z" />
+    </Glyph>
+  );
+}
+
+export function TableLampIcon({ size = 14 }: IconSizeProps = {}) {
+  return (
+    <Glyph size={size} units={24}>
+      <path d="M8.5 3h7L19 11H5z" />
+      <path d="M12 11v2.5M9 21.5c-1.5-1-2-2.6-2-4C7 15 9.2 13.5 12 13.5s5 1.5 5 4c0 1.4-.5 3-2 4z" />
+    </Glyph>
+  );
+}
+
+export function DeskLampIcon({ size = 14 }: IconSizeProps = {}) {
+  return (
+    <Glyph size={size} units={24}>
+      <path d="M4 21.5h9M8.5 21.5L5.5 12l9-5" />
+      <path d="M13.5 5.5l5.5-1.5 2 6.5-6.5 2.5z" />
+    </Glyph>
+  );
+}
+
 // --- Kitchen --------------------------------------------------------------------------------------------------------
 
 export function KitchenCounterIcon({ size = 14 }: IconSizeProps = {}) {

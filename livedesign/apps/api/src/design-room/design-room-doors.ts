@@ -1,13 +1,10 @@
 // The bodies of the room's RPC doors (design-room.ts) that do more than one read: what the worker asks of a design
 // (its routes, the Community post, the export door, copies, share links, a closed account). Each takes the room.
+import { revokeLinkSessions } from '@liveworkspace/index-app/room/sessions/door';
 import { AGENT_HEADERS } from '../changesets/front-door';
-import {
-  openRoomSockets,
-  recordItemEditor,
-  putAwayGate,
-  itemAgentOf,
-} from '@liveworkspace/index-app';
+import { recordItemEditor, putAwayGate, itemAgentOf } from '@liveworkspace/index-app';
 import { designServesImage } from '../db/image-grants';
+import { retainedImages } from '../db/image-refs';
 import { designHasTab } from '../db/tabs';
 import { drawDesign } from '../thumbnail';
 import type { ExportCommentsResult, ExportQuery, ExportResult } from '@liveworkspace/index-app';
@@ -41,8 +38,9 @@ import { ensureSchema, noteWrite } from './design-room-content';
 import type { AccessLevel } from '@livedesign/api-schema';
 import { getParticipant } from '../accounts/profiles';
 import { SOMEONE, hearsEvent, queueEvent, roleOfLevel } from '@liveworkspace/automations/room';
-import { closeSessionsOfChangedLink, sequenceMutation } from './design-room-sockets';
-import { clearAgentsFor } from './design-room-presence';
+import { sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
+import { closeSessionsOfChangedLink } from '@liveworkspace/index-app/room/sessions/sockets';
+import { clearAgentsFor } from '@liveworkspace/index-app/room/sessions/presence';
 import { PUT_AWAY_ANSWERS } from '../responses';
 
 // What the export door answers a drawing as.
@@ -115,7 +113,7 @@ export async function communityOf(
 }
 
 // The post when `code` is its link and it opens the design now; null otherwise.
-export async function openPost(
+async function openPost(
   room: DesignRoom,
   designId: string,
   code: string,
@@ -262,6 +260,18 @@ export async function servesImage(
   return designServesImage(room.requireEnv(), designId, imageId, onlyTabId);
 }
 
+// Of `ids`, those a kept snapshot of the design still names (db/image-refs.ts retainedImages): the unused offer's
+// check of what only the room knows. An id nothing has written holds none.
+export async function retainedImagesOf(
+  room: DesignRoom,
+  designId: string,
+  ids: string[],
+): Promise<string[]> {
+  room.bindDesign(designId);
+  if (ids.length === 0 || !room.storedSchema()) return [];
+  return retainedImages(room.requireEnv(), designId, ids);
+}
+
 // The source side of a copy, for whoever copies (design-content.ts exportDesignCopy): anyone but the owner takes
 // the comments as the tab read serves them to them; a copy through the design's open Community post's link takes it
 // without its comments or the people on its actions (docs/specs/025-community/community.md). `community` says
@@ -292,25 +302,18 @@ export async function exportCopy(
 }
 
 // Share links the index revoked: each one's sessions hear it and end now, as the worker's own revoke does.
-export async function revokeCodes(
+export function revokeCodes(
   room: DesignRoom,
   designId: string,
   codes: string[],
   reason: 'revoked' | 'rescoped' = 'revoked',
 ): Promise<number> {
   room.bindDesign(designId);
-  let closed = 0;
-  for (const code of codes) {
-    // Noted first, so a socket whose join is still on its way is turned away as it lands.
-    room.linkChanges.note(code);
-    const op = { kind: reason === 'rescoped' ? 'share-rescoped' : 'share-revoked', code };
-    const before = openRoomSockets(room.state.getWebSockets()).length;
-    room.broadcastSystemOp(op);
-    closeSessionsOfChangedLink(room, op);
-    await clearAgentsFor(room, op);
-    closed += before - openRoomSockets(room.state.getWebSockets()).length;
-  }
-  return closed;
+  return revokeLinkSessions(room, codes, reason, {
+    broadcastSystemOp: (op) => room.broadcastSystemOp(op),
+    closeSessionsOfChangedLink: (op) => closeSessionsOfChangedLink(room, op),
+    clearAgentsFor: (op) => clearAgentsFor(room, op),
+  });
 }
 
 // Someone opened the design through a share link for the first time: the owner hears of it (email/notifications.ts

@@ -8,7 +8,12 @@ products have no `.github/` folders of their own. Each product's own spec descri
 A run checks, tests and builds only what a change reaches. `.github/scripts/ci-plan.mjs` asks
 Turborepo (`turbo ls --affected`) which workspaces the change touched, plus every workspace that
 depends on one of them: a change to `packages/ui` reaches every product's editor, and a lockfile
-change reaches the workspaces whose dependencies moved. It then groups them by product:
+change reaches the workspaces whose dependencies moved. The Plan jobs check out the whole history
+without old file contents (`filter: blob:none`): the diff needs commits and trees only, and fetching
+every blob of every branch took a minute a run and outran the jobs' 5-minute limit when GitHub was slow.
+Every job's `pnpm install` (the `setup` and `e2e-setup` actions) gets 3 minutes and one retry, since a
+stalled package download has no timeout of its own.
+`ci-plan.mjs` then groups the workspaces by product:
 
 | Group         | Folders                       | Editor (sharded)        |
 | ------------- | ----------------------------- | ----------------------- |
@@ -221,8 +226,10 @@ always()`, seen in the probe) and fails on the `cancelled` jobs it needs, so a r
   MCP Registry, signed in with the repository's GitHub OIDC token, which proves the `io.github.livediagram-app`
   namespace; no secret.
 
-CI publishes no CLI: the CLIs' npm publishing happens outside CI. Each product's CLI builds and
-packs on every run that reaches it (Build).
+- **The CLI** (`liveworkspace` on npm, the workspace `@liveworkspace/cli`, liveworkspace/docs/specs/023-cli/cli.md): every app's commands ship in one npm
+  package. CI builds and packs it (`npm pack --dry-run`, in the platform's Build) on every run that reaches it, and
+  a change to any app's `apps/cli` reaches it through turbo's graph. Deploy Production publishes it: see
+  [Deploys](#deploys).
 
 ## Speed budgets
 
@@ -649,8 +656,7 @@ The Workers among them build and deploy, and the rest are left as they are; a he
 are never among them, even with **all**, and neither is a held Worker (`HELD_WORKERS` in `ci-plan.mjs`, none
 today; a held Worker is still linted, typechecked, tested and built like any other). A binding to a Worker that is
 not deployed fails the deploy of the Worker that names it, so a new Worker's service bindings in other Workers stay
-commented out until it has deployed once (production's `SUBSCRIPTION` binding in each api's and media's
-`wrangler.toml`, today; staging's is on). A Worker none of whose
+commented out until it has deployed once (none today). A Worker none of whose
 files or dependencies changed is never rebuilt or redeployed. A change to `.github/` or the Prettier
 config alone deploys nothing. The record is written only when every Worker in the deploy succeeded, so a
 failed one is retried by the next deploy. With no record yet, everything deploys.
@@ -672,6 +678,15 @@ failed one is retried by the next deploy. With no record yet, everything deploys
   job never fails the run: it writes a warning and the summary says the record is missing. The next
   deploy then plans from the older record and redeploys a little more, which is safe. Reading the
   record is different: a deploy that can't read it stops before deploying anything.
+
+**The CLI.** Once every tier has deployed, Deploy Production's **Publish the CLI** job
+(`.github/scripts/cli-release.mjs`) builds the `liveworkspace` package at the version npm holds as `latest` and compares
+every file with that version's tarball (the build is deterministic, so the same source gives the same bytes). The
+same files publish nothing; any difference publishes the next patch. A version in `liveworkspace/apps/cli/package.json`
+above npm's (a minor or major step made in a pull request) publishes as written. npm trusted publishing proves the
+job by GitHub's OIDC token (`id-token: write`, npm 11.5.1 or later), so there is no npm secret, and each release
+carries provenance. Staging publishes nothing. A rollback to a commit before the one CLI publishes nothing; a rollback
+after it publishes that commit's CLI as the next patch, so the CLI on npm matches the APIs it talks to.
 
 **Order.** Three tiers, each waiting for the one before: first each product's api and every
 liveworkspace Worker but the site (with D1, migrations apply before the code: `wrangler d1 migrations
@@ -734,7 +749,7 @@ per Worker for its deploy's retries (below), with 15 minutes for any one command
 **What a deploy writes.** Code and plain vars: a static site's build (with its build id and its
 product's hosted build vars, and on staging the staging one MCP's address), built from full history for the help centre, whose sitemap dates each article by its last commit, and a product api's
 hosted vars (`apps/api/hosted-vars.json`, checked on the live deployment afterwards). Where Pro is on (`PRO_ON` in
-`deploy-group.mjs`: staging, not production), every Worker deploys with `--var PRO_ENABLED:true` and every site builds
+`deploy-group.mjs`: staging and production), every Worker deploys with `--var PRO_ENABLED:true` and every site builds
 with `NEXT_PUBLIC_PRO_ENABLED=true`, over each `wrangler.toml`'s `"false"`, which a fork's deploy keeps. Secrets are not
 written: each Worker's were set on it with `wrangler secret put` and survive a deploy. The only
 credential is the repository secret **`CLOUDFLARE_API_TOKEN`**: a token for the liveworkspace account

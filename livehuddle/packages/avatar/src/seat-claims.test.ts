@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   BESIDE_GAP,
   besideBox,
+  changesSeat,
   claimBeats,
   claimOf,
   newSeatClaim,
@@ -107,8 +108,13 @@ describe('seatOnArrival', () => {
     });
   });
 
-  it("skips a taken cushion for the sofa's free one", () => {
+  // Work Tracker 1562: a taken seat can't be chosen, and is never swapped for the free one.
+  it('stops beside the sofa when the cushion chosen is taken, its other one still free', () => {
     expect(seatOnArrival(sofa, { x: 0, y: 40 }, [sitter('s', 0, 1)])).toEqual({
+      stopAt: { x: -BESIDE_GAP, y: 40 },
+    });
+    // The free cushion, chosen, still sits you.
+    expect(seatOnArrival(sofa, { x: 0, y: 40 }, [sitter('s', 0, 1)], right)).toEqual({
       sit: { x: right!.x, y: right!.y, facing: 'down', index: 1 },
     });
   });
@@ -164,24 +170,35 @@ describe('seatOnArrival with a click to aim at', () => {
     });
   });
 
-  it('sits a taken seat’s clicker on the free seat nearest the click; a full piece stops beside, by the feet', () => {
+  // Work Tracker 1562 (chair.md "A taken seat can't be chosen"): the clicked seat taken stops you beside the piece,
+  // whatever seats are free elsewhere on it.
+  it('stops a taken seat’s clicker beside the piece, never on another seat; a full piece the same', () => {
     const { first, last } = ends(bench);
     const seats = seatPoints(bench);
     const aim = { x: last.x, y: last.y };
     const arrival = seatOnArrival(bench, { x: first.x, y: first.y }, [sitter('b', last.i, 1)], aim);
-    expect(arrival).toHaveProperty('sit');
-    const chosen = 'sit' in arrival ? arrival.sit.index : -1;
-    expect(chosen).not.toBe(last.i);
-    // No other free seat lies nearer the click.
-    for (const [i, s] of seats.entries())
-      if (i !== last.i)
-        expect(Math.hypot(s.x - aim.x, s.y - aim.y)).toBeGreaterThanOrEqual(
-          Math.hypot(seats[chosen]!.x - aim.x, seats[chosen]!.y - aim.y),
-        );
+    expect(arrival).toHaveProperty('stopAt');
+    expect(arrival).not.toHaveProperty('sit');
     const full = seats.map((_, i) => sitter('b', i, 1));
     expect(seatOnArrival(bench, { x: 2, y: 30 }, full, aim)).toEqual({
       stopAt: { x: -BESIDE_GAP, y: 30 },
     });
+  });
+});
+
+// chair.md "Changing seats" (Work Tracker 1562).
+describe('changesSeat', () => {
+  const onLeft = newSeatClaim(0, 1, 0.5, 2);
+  it('picks the other cushion of the sofa you sit on, and keeps the one you hold', () => {
+    expect(changesSeat(sofa, right!, onLeft, left!)).toBe(true);
+    expect(changesSeat(sofa, { x: left!.x + 3, y: left!.y }, onLeft, left!)).toBe(false);
+  });
+  it('reads an older claim (none) as the seat nearest the feet', () => {
+    expect(changesSeat(sofa, right!, null, left!)).toBe(true);
+    expect(changesSeat(sofa, left!, null, left!)).toBe(false);
+  });
+  it('never changes on a one-seat piece', () => {
+    expect(changesSeat(chair, { x: 60, y: 70 }, newSeatClaim(0), { x: 32, y: 40 })).toBe(false);
   });
 });
 

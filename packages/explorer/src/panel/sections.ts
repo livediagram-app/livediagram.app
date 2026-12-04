@@ -14,12 +14,16 @@ export type PanelSection =
   | { kind: 'mine' }
   | { kind: 'team'; id: string }
   | { kind: 'offline' }
-  | { kind: 'library' }
-  | { kind: 'archived' }
-  | { kind: 'trash' };
+  | { kind: 'archived' };
 
-/** The Library section's tabs, each one of its pages. */
-export type LibraryTab = 'gallery' | 'shape-libraries' | 'walkthroughs';
+/** A space section: My Work, a team or Offline, each with its own Library (one-explorer.md "A space's tabs"). */
+export type SpaceSection = Extract<PanelSection, { kind: 'mine' | 'team' | 'offline' }>;
+
+export const isSpaceSection = (s: PanelSection): s is SpaceSection =>
+  s.kind === 'mine' || s.kind === 'team' || s.kind === 'offline';
+
+/** A space's Library's tabs, each one of its pages, its Trash last. */
+export type LibraryTab = 'gallery' | 'shape-libraries' | 'walkthroughs' | 'trash';
 
 export type PanelSectionGroup = { id: 'overview' | 'spaces' | 'more'; sections: PanelSection[] };
 
@@ -32,16 +36,9 @@ export const SECTION_GROUP_TITLES = {
 export const sectionKey = (s: PanelSection): string =>
   s.kind === 'team' ? `team:${s.id}` : s.kind;
 
-const SIMPLE = [
-  'home',
-  'inbox',
-  'shared',
-  'mine',
-  'offline',
-  'library',
-  'archived',
-  'trash',
-] as const;
+// The old Library and Trash entries are gone (each space has its own, Work Tracker 1551): a remembered pick of one
+// opens Home.
+const SIMPLE = ['home', 'inbox', 'shared', 'mine', 'offline', 'archived'] as const;
 
 export function sectionFromKey(key: string | null | undefined): PanelSection | null {
   if (!key) return null;
@@ -52,15 +49,11 @@ export function sectionFromKey(key: string | null | undefined): PanelSection | n
 }
 
 /** The rail's entries: the sidebar's three groups, each team under Spaces and Offline after them while this
- *  browser keeps any of the app's items or a local folder, the Library while the host keeps one, and the Inbox
- *  unless the app has none (appHasInbox). A remembered Inbox then opens Home (resolveSection). */
+ *  browser keeps any of the app's items, a local folder or something in its Trash, and the Inbox unless the app has
+ *  none (appHasInbox). A remembered Inbox then opens Home (resolveSection). Each space's Library is in its pane. */
 export function panelSectionGroups(
   teams: readonly TeamRef[],
-  {
-    library = false,
-    thisBrowser = false,
-    inbox = true,
-  }: { library?: boolean; thisBrowser?: boolean; inbox?: boolean } = {},
+  { thisBrowser = false, inbox = true }: { thisBrowser?: boolean; inbox?: boolean } = {},
 ): PanelSectionGroup[] {
   return [
     {
@@ -82,12 +75,8 @@ export function panelSectionGroups(
     },
     {
       id: 'more',
-      // The sidebar's Library, in its order (Recent is Home's Recent here).
-      sections: [
-        ...(library ? [{ kind: 'library' as const }] : []),
-        { kind: 'archived' },
-        { kind: 'trash' },
-      ],
+      // The sidebar's More (Recent is Home's Recent here).
+      sections: [{ kind: 'archived' }],
     },
   ];
 }
@@ -106,12 +95,8 @@ export function sectionLabel(s: PanelSection, teamName: (id: string) => string |
       return teamName(s.id) ?? 'Team';
     case 'offline':
       return SIDEBAR_LABELS.thisBrowser;
-    case 'library':
-      return SIDEBAR_LABELS.library;
     case 'archived':
       return SIDEBAR_LABELS.archived;
-    case 'trash':
-      return SIDEBAR_LABELS.trash;
   }
 }
 

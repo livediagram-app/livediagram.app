@@ -1,7 +1,7 @@
 // Entering and leaving Avatar mode (useAvatarWalk.ts, docs/specs/008-canvas/avatar-mode.md): where the character
 // appears, what leaving resets, and the route grid built ahead in idle time. Called by useAvatarWalk in its place.
 
-import { useEffect, useEffectEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { mergePose, type AvatarPose } from '../pose';
 import type { DrinkKind } from '../office-geometry';
 import type { AvatarSceneElement } from '../scene';
@@ -9,7 +9,7 @@ import { fenceReachFor, type FenceSegment } from '../collision';
 import { freeSpawnPoint, spawnBody, spawnHalfWidth } from '../spawn-point';
 import { avatarScale, type AvatarConfig } from '../config';
 import { NO_KEYS_HELD, type AvatarHeldKeys } from './useAvatarKeys';
-import { padEntry } from '../pad';
+import { freePadSpot, padEntry, type AvatarPadBox } from '../pad';
 import type { SeatClaim } from '../seat-claims';
 import { avatarBindings } from '../bindings';
 import type { NavGrid } from '../pathing';
@@ -20,6 +20,15 @@ import type { AvatarSnapshot, HeldDrink, PlayingReaction, WalkRects } from './av
 
 /** How long a travel's landing stays the entry's start (a tab switch re-entering the walk soon after). */
 const ARRIVAL_FRESH_MS = 4000;
+/** How long a walk on to a tab still loading waits for its pieces before it stays where it arrived. */
+const TAB_LOAD_WAIT_MS = 5000;
+
+/**
+ * How long after landing on the pad the character waves hello (docs/specs/009-elements/avatar-pad.md "A wave on
+ * arrival"): once the 3D arrival's overview has held and its zoom is settling on the character (arrival-intro.ts,
+ * 500 ms hold and 1400 ms zoom), so the wave is seen close up.
+ */
+export const PAD_WAVE_DELAY_MS = 1600;
 
 export function useAvatarWalkEntry<E extends AvatarSceneElement>({
   active,
@@ -34,6 +43,7 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
   jumpVyRef,
   waveStartRef,
   reactionRef,
+  wakeRef,
   publishedLookRef,
   onPresence,
   seatedRef,
@@ -50,10 +60,13 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
   spawnPadRef,
   spawnAtRef,
   arrivalRef,
+  resumeKey,
   elements,
   setViewportOffset,
   follow,
   navGrid,
+  readOthers,
+  walkAsideRef,
 }: {
   active: boolean;
   setSeatedOn: Dispatch<SetStateAction<string | null>>;
@@ -67,6 +80,8 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
   jumpVyRef: RefObject<number>;
   waveStartRef: RefObject<number | null>;
   reactionRef: RefObject<PlayingReaction | null>;
+  /** Wakes the walk loop, so a reaction started from here plays. */
+  wakeRef?: RefObject<() => void>;
   publishedLookRef: RefObject<string | null>;
   onPresence?: (snapshot: AvatarSnapshot | null) => void;
   seatedRef: RefObject<string | null>;
@@ -83,10 +98,13 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
   spawnPadRef?: React.MutableRefObject<string | null>;
   spawnAtRef?: React.MutableRefObject<AvatarPoint | null>;
   arrivalRef?: React.MutableRefObject<{ at: AvatarPoint; when: number } | null>;
+  resumeKey?: string | undefined;
   elements: readonly E[];
   setViewportOffset: (offset: AvatarPoint) => void;
   follow: (at: AvatarPoint, r: WalkRects) => void;
   navGrid: () => NavGrid | null;
+  readOthers?: () => readonly AvatarPoint[];
+  walkAsideRef?: RefObject<(to: AvatarPoint) => void>;
 }) {
   // Entry: spawn at the viewport centre, or keep the remembered spot when it
   // is still on screen (so a quick detour to Select doesn't teleport the
@@ -99,6 +117,41 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
   // vacates the chair, like disconnecting does. What render shows of that is
   // reset while rendering, keyed on `active`; the loop's refs and the
   // publish to peers are reset by the effect below.
+  // The hello wave waiting to play after landing on the pad, cancelled by leaving the mode.
+  const waveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const cancelWave = () => {
+    if (waveTimerRef.current !== null) clearTimeout(waveTimerRef.current);
+    waveTimerRef.current = null;
+  };
+  // Waves hello once the view has come to it, unless it has already set off, sat down or started another move.
+  const waveOnLanding = (at: AvatarPoint, pad?: AvatarPadBox) => {
+    cancelWave();
+    waveTimerRef.current = setTimeout(() => {
+      waveTimerRef.current = null;
+      const now = posRef.current;
+      if (!activeRef.current || reactionRef.current || seatedRef.current) return;
+      if (!now || now.x !== at.x || now.y !== at.y) return;
+      // Somebody's presence came in after we landed and they stand right here (a guest's list of who is on the tab
+      // arrives a moment after the pad does): step off beside them first, then wave (avatar-pad.md "Somebody on the pad
+      // already").
+      if (pad && readOthers) {
+        const to = freePadSpot(pad, readOthers());
+        if (to.x !== at.x || to.y !== at.y) {
+          walkAsideRef?.current(to);
+          waveOnLanding(to);
+          return;
+        }
+      }
+      reactionRef.current = { kind: 'wave', startedAt: performance.now() };
+      wakeRef?.current();
+    }, PAD_WAVE_DELAY_MS);
+  };
+  useEffect(() => cancelWave, []);
+  // The key the character was last left on (avatar-mode.md "Where it appears on entry"): a detour to Edit and back on
+  // the same tab resumes there.
+  const leftOnRef = useRef<string | undefined>(undefined);
+  // When an entry found the tab with no pieces yet (performance.now()), else 0: the arrival runs again as they come.
+  const awaitingRef = useRef(0);
   const [wasActive, setWasActive] = useState(active);
   if (active !== wasActive) {
     setWasActive(active);
@@ -110,6 +163,9 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
   }
   const enterOrLeave = useEffectEvent((isActive: boolean) => {
     if (!isActive) {
+      if (activeRef.current) leftOnRef.current = resumeKey;
+      awaitingRef.current = 0;
+      cancelWave();
       // Nothing drawn: the walk, hop, wave and reaction end with the mode, and the spot stays in the ref.
       poseStore.set((prev) =>
         mergePose(prev, { pos: null, walking: false, lift: 0, wave: null, pose: null }),
@@ -130,6 +186,7 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
       return;
     }
     activeRef.current = true;
+    awaitingRef.current = 0;
     // The remembered spot shows again; the entry below may move it.
     if (posRef.current) setPos(posRef.current);
     const r = rects();
@@ -165,17 +222,36 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
       if (spawnAtRef) spawnAtRef.current = null;
       posRef.current = arrival.at;
       setPos(arrival.at);
+      waveOnLanding(arrival.at);
       return;
     }
     // An Avatar Pad on the tab (docs/specs/009-elements/avatar-pad.md "Starting on the pad") is the board's
     // entrance: it wins over the button and the remembered spot, and the view comes to it when it is off screen.
     const pressedPad = spawnPadRef?.current ?? null;
     if (spawnPadRef) spawnPadRef.current = null;
+    // Back from a detour to Edit on the same tab: the character carries on where it was left while that is on screen
+    // (the owner, 2026-11-30: popping into Edit to move a chair must not send you back to reception). A press on a
+    // pad or a button is a fresh instruction and still wins.
+    const left = leftOnRef.current;
+    leftOnRef.current = undefined;
+    const kept = posRef.current;
+    if (
+      !pressedPad &&
+      !spawnAtRef?.current &&
+      resumeKey !== undefined &&
+      left === resumeKey &&
+      kept &&
+      onScreen(kept)
+    ) {
+      if (freeSpawnPoint(kept, fences, reach, body, half) !== kept) place(kept);
+      return;
+    }
     const pressed = pressedPad ? elements.filter((el) => el.id === pressedPad) : [];
     const entry = padEntry(pressed.length > 0 ? pressed : elements, centre, onScreen);
     if (entry) {
       if (spawnAtRef) spawnAtRef.current = null;
-      place(entry.feet);
+      // Beside whoever stands on it already, never on top of them.
+      place(readOthers ? freePadSpot(entry.pad, readOthers()) : entry.feet);
       if (entry.recentre && r) {
         setViewportOffset(
           viewportOffsetCentredOn(
@@ -184,6 +260,7 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
           ),
         );
       }
+      waveOnLanding(posRef.current!, entry.pad);
       avatarBindings.track('Canvas', 'Used', 'AvatarPadArrival');
       return;
     }
@@ -199,6 +276,10 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
       if (r) follow(posRef.current!, r);
       return;
     }
+    // Nothing on the tab yet and nothing asked for (a share link or a reload walking before its pieces arrive): it
+    // stands in the middle for now and arrives again as they come, so it still lands on the pad (QA 2026-11-30: a guest
+    // opening Level 2 stood in a meeting room). A button's spot, or a pad placed later, never moves it.
+    awaitingRef.current = elements.length === 0 ? performance.now() : 0;
     if (!centre) return;
     const current = posRef.current;
     if (!(current && onScreen(current))) place(centre);
@@ -208,6 +289,31 @@ export function useAvatarWalkEntry<E extends AvatarSceneElement>({
   useEffect(() => {
     enterOrLeave(active);
   }, [active]);
+  // Walking on to another tab (the tab bar, a tab link; avatar-mode.md "Changing tab") is a fresh arrival there: the
+  // spot on the tab you left could be inside a wall or a chair here, so the character arrives as any entry does (its
+  // Avatar Pad, else the middle of the view). A travel's landing (a lift, the stairs) still wins, as it arrives with
+  // the switch.
+  // A tab still loading has no pieces yet: the arrival runs again as they come, so it still lands on the pad.
+  const keyRef = useRef(resumeKey);
+  const arriveOnNewTab = useEffectEvent(() => {
+    if (!activeRef.current) return;
+    enterOrLeave(false);
+    leftOnRef.current = undefined;
+    posRef.current = null;
+    enterOrLeave(true);
+  });
+  useEffect(() => {
+    if (keyRef.current === resumeKey) return;
+    keyRef.current = resumeKey;
+    arriveOnNewTab();
+  }, [resumeKey]);
+  const loaded = elements.length > 0;
+  useEffect(() => {
+    const since = awaitingRef.current;
+    if (!loaded || since === 0) return;
+    awaitingRef.current = 0;
+    if (performance.now() - since < TAB_LOAD_WAIT_MS) arriveOnNewTab();
+  }, [loaded]);
   // Build the route grid while the browser is idle after the walls change (docs/specs/008-canvas/avatar-mode.md
   // "Finding the way"), so the next click routes at once: ~13 ms on a 100-room board, once per change, never per frame.
   const prebuild = useEffectEvent(() => {

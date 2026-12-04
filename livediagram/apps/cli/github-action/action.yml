@@ -12,8 +12,8 @@ inputs:
     description: The token that commits the pictures and writes the comment.
     default: ${{ github.token }}
   cli-version:
-    description: The @livediagram/cli version that runs link review.
-    default: '0.3.0'
+    description: The version of the liveworkspace npm package whose livediagram command runs link review.
+    default: '0.4.0'
   base:
     description: The commit the pull request is compared with.
     default: ${{ github.event.pull_request.base.sha }}

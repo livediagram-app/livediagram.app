@@ -49,7 +49,9 @@ threshold, excludeId)` (`geometry-snapping.ts`) compute the dots + the nearest
   connection; `snapToArrowPoint` skips the dragged arrow and any arrow already
   attached to it (no two-arrow cycle).
 - Cascade rules mirror pinned: duplicating remaps the connection to the copied
-  target when present (`factories.ts`); deleting a target arrow cascade-deletes
+  target when present (`duplicate.ts`), else keeps it on the original only when
+  that is on the tab the copy lands on (a paste onto another tab drops an arrow
+  whose target arrow did not land); deleting a target arrow cascade-deletes
   the arrows attached to it (`arrowReferencesAny`).
 - Reveal distance (perpendicular) shows the dots; a tighter threshold connects.
   Drag-snap lives in `apps/editor/hooks/canvas/useEditorDrag.ts`.

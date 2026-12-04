@@ -7,7 +7,7 @@ import { PHOTO_BATCH_BLOBS, PHOTO_BATCH_BYTES } from '@livedesign/photo-engine';
 import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { blobsHeld, uploadBlobs, type PhotoBlobScope } from './blob-client';
 
-export type UploadState = 'idle' | 'uploading' | 'failed';
+type UploadState = 'idle' | 'uploading' | 'failed';
 
 export type UploadTransport = {
   held: (tabId: string, ids: readonly string[]) => Promise<Set<string>>;

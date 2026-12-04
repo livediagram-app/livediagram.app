@@ -130,7 +130,7 @@ async function recipientsOf(env: Env, row: ItemRow): Promise<string[]> {
 }
 
 /** Records the request when the item is there, live, and not already reached by the person; tells its managers. */
-export async function recordRequest(
+async function recordRequest(
   ctx: RouteContext,
   id: string,
   person: Person,

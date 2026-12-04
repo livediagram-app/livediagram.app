@@ -16,7 +16,7 @@ import { BackLinkGlyph, BrokenScreenLinkGlyph } from './screen-link-glyphs';
 
 // The arrows' stroke and the canvas-coloured edge under it (screen px).
 export const FLOW_STROKE_PX = 2;
-export const FLOW_HALO_PX = 6;
+const FLOW_HALO_PX = 6;
 
 const BRAND = 'stroke-brand-500';
 const BROKEN = 'stroke-rose-600 dark:stroke-rose-400';

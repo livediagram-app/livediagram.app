@@ -41,7 +41,7 @@ const IMAGE_EMBED_BUDGET_BYTES = 3 * 1024 * 1024;
 
 // The document fields a drawing needs. `knowledgeStyle` is the Knowledgebase Style every page is drawn in
 // (docs/specs/030-knowledgebase/page-surface.md "Knowledgebase Style"); absent is the Everyday look.
-export type DrawSubject = { id: string; name: string; knowledgeStyle?: KnowledgeStyle };
+type DrawSubject = { id: string; name: string; knowledgeStyle?: KnowledgeStyle };
 
 // The first tab (or `tabId`) drawn, or null when there is nothing to draw: no tab, an empty or unparseable one.
 // `community`: a Community visitor's drawing (docs/specs/025-community/community.md "Viewing a post's document"),

@@ -37,7 +37,7 @@ export const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
 // Longer names are cut to this on the way in; it keeps a name from swamping the apps' layouts.
 export const NAME_MAX_LENGTH = 80;
 
-export interface AuthConfig {
+interface AuthConfig {
   baseUrl: string;
   secret: string;
   resources: string[];
@@ -292,7 +292,7 @@ export function idTokenPicture(idToken: string): string | null {
 // sign-in page sends back as the signed `oauth_query` (the provider checks its signature before the
 // endpoint runs). An email code sign-up carries it in its own request; a Google one carries it across
 // the trip to Google in the provider's server context. Null for a sign-up on liveworkspace.app itself.
-export async function signUpClientId(): Promise<string | null> {
+async function signUpClientId(): Promise<string | null> {
   const query =
     (await getOAuthProviderState().catch(() => null))?.query ??
     (await getOAuthState().catch(() => null))?.serverContext?.query;

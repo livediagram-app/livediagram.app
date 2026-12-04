@@ -51,9 +51,9 @@ export type MarkdownFolderResult = {
 };
 
 /** How many pages are read ahead of the one being written. */
-export const PAGE_READS_AT_ONCE = 4;
+const PAGE_READS_AT_ONCE = 4;
 /** The folder pictures are written to, at the zip's root. */
-export const PICTURES_FOLDER = 'pictures';
+const PICTURES_FOLDER = 'pictures';
 
 const EXTENSIONS: Readonly<Record<string, string>> = {
   'image/png': 'png',

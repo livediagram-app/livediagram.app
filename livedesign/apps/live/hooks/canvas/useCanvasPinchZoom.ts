@@ -117,6 +117,8 @@ export function useCanvasPinchZoom(deps: Deps): Api {
       if (e.touches.length !== 2) return;
       const canvasEl = depsRef.current.canvasMainRef.current;
       if (!canvasEl || !canvasEl.contains(e.target as Node)) return;
+      // A model page's viewport pinches its own camera.
+      if ((e.target as Element | null)?.closest?.('[data-own-wheel]')) return;
       // Prevent the pointer events that would otherwise fire for these
       // touches and trigger a pan / select gesture simultaneously.
       e.preventDefault();
@@ -204,6 +206,9 @@ export function useCanvasPinchZoom(deps: Deps): Api {
       // their own scroll — don't hijack their wheel to pan/zoom the canvas
       // (the canvas pointer handlers guard the same way).
       if ((e.target as Element | null)?.closest?.('[data-floating-panel]')) return;
+      // A surface with a camera of its own (a model page's viewport, docs/specs/032-model/model-pages.md "The
+      // viewport") takes every wheel, a pinch included.
+      if ((e.target as Element | null)?.closest?.('[data-own-wheel]')) return;
       // An element that scrolls sideways itself (the Gantt chart's timeline, data-own-wheel-x) keeps a
       // sideways or Shift wheel; a plain vertical wheel over it still pans the canvas.
       if (
@@ -220,6 +225,12 @@ export function useCanvasPinchZoom(deps: Deps): Api {
       if (e.ctrlKey || e.metaKey || (e.altKey && zoomCeilingRaised())) {
         e.preventDefault();
         noteWheel('zoom');
+        // A pan still waiting for its frame lands first: flushed after the zoom, it would write back an offset
+        // worked out before the zoom, dropping the zoom's focal shift and jumping the board.
+        if (panRaf !== null) {
+          cancelAnimationFrame(panRaf);
+          flushPan();
+        }
         const { zoom: viewportZoom, offset: viewportOffset } = depsRef.current.viewport.get();
         // deltaY > 0 = pinch-close / scroll-down = zoom out; < 0 = zoom in.
         const factor = Math.exp(-e.deltaY / 200);

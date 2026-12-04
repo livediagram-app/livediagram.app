@@ -341,3 +341,38 @@ knownItemOwnerScope(grant))`, the grant being the request's when it is this item
 
 Cost: with Pro off, nothing. With Pro on, a list, take or revert adds one entitlement read (cached 60 s per owner
 per isolate); a list or take on a tier with an age limit adds one two-statement batch.
+
+## Pictures a snapshot holds
+
+- **SN41 the record.** Spec "Pictures a snapshot holds". `@liveworkspace/api-kit` `snapshot-image-refs.ts`
+  (`snapshotImagesSchema`, `createSnapshotImageReaders`), beside `version-image-refs.ts`, which counts the named
+  versions. Each app's schema step runs `SNAPSHOT_SCHEMA` (SN31) and then `snapshotImagesSchema(outbox, item)`:
+  `snapshot_images (snapshot_id PRIMARY KEY, item_id, image_ids)` WITHOUT ROWID, one row per scanned snapshot of the
+  item's own (`item_id` the item's id; a scoped save point is never scanned here), `image_ids` a JSON array (`[]` for
+  none). `snapshot_images_gone` (AFTER DELETE ON `snapshots`) deletes the snapshot's row, whichever path deleted it
+  (a take's prune, a delete, an age drop); `outbox_snapshot_images_gone` (AFTER DELETE ON `snapshot_images` WHEN
+  `image_ids <> '[]'`) keys the item's `images` push in its outbox. The step's last statement keys that push once for
+  an item already holding a snapshot, so a room's first wake after it reports what older snapshots name.
+- **SN42 the scan.** `scanSnapshotImages(env, itemId)` runs at the top of each app's images push: one id-only read
+  of the item's snapshots with no row (none: nothing more is read); then the app's finder (`finderOf(env, itemId)`;
+  null when nothing in the item can be a picture, and every unscanned snapshot is recorded `[]` unread); then each
+  unscanned snapshot, `SNAPSHOT_SCAN_CHUNKS` (8) chunks per query, at most 8 x 1.8 MB in memory, each chunk searched
+  with the previous one's last `SNAPSHOT_SCAN_OVERLAP` (512) characters before it, so an id a chunk boundary cuts is
+  found. `ELEMENT_IMAGE_FINDER` skips a chunk without `"imageId"` text and reads every id under that key
+  (`imageRefIdsFromText`). A row is written only while its snapshot exists. `keptSnapshotImageIds(env, itemId)`
+  answers the recorded ids, distinct and sorted. Each app's push sends its own set, then these, deduplicated, under
+  its cap; grants are its own set's alone. Measured on node:sqlite (`snapshot-image-refs.test.ts`): five snapshots of
+  a 13 MB document (22 chunks each) take about 50 ms of CPU to read the first time, naming pictures or not; a push
+  after that reads no chunk (about 0.1 ms).
+- **SN43 liveplanner's finder.** The ids the plan holds a grant for (`card_image_grants`) or last reported
+  (`media_refs`); each token of id characters (`[A-Za-z0-9_-]+`) in the file that is one of them counts. No candidate,
+  no read.
+- **SN44 the unused offer.** `GET /api/images/unused?d=` (media.md "Unused after a delete") in livediagram,
+  livedocuments, livedesign and livehuddle asks the item's room, only when the service answered some id unused,
+  `retainedImages(ids)`: the room scans its unscanned snapshots (SN42) and answers which of `ids` a kept snapshot, or
+  in livedocuments a kept version, names (`retainedImageIdsAmong` in `snapshot-image-refs.ts`); an item with no schema
+  answers none. The route drops those (`withoutRetained`, `@liveworkspace/media` `unused.ts`).
+- **SN45 another store's record.** `snapshotRecordSchema(table)` makes a record table of the same shape and its
+  `<table>_gone` trigger, with no outbox key; `createSnapshotImageReaders(db, finderOf, table)` scans into it.
+  `snapshotImagesSchema` is `snapshotRecordSchema('snapshot_images')` plus its outbox trigger and first-wake key.
+  livedesign keeps its photo blobs in `snapshot_photo_blobs` this way (its `031-photo/photo-store.md` "Retention").

@@ -7,6 +7,7 @@
 // after it (the column picker: an existing status, or a new one); delete its status, first asking where its cards
 // go when it has any. Each change is one element edit, made as it happens. Escape or an outside press closes it;
 // on a phone it is a sheet.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   isDoneColumn,
@@ -264,6 +265,7 @@ export function PlanColumnPopover({
           autoFocus={selectName || !mobile}
           onFocus={selectName ? (e) => e.currentTarget.select() : undefined}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter') e.currentTarget.blur();
           }}
           onChange={() => setRenameClash(null)}

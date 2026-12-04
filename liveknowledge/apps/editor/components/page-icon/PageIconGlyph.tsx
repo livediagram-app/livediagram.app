@@ -6,7 +6,7 @@ import type { TabIcon } from '@liveknowledge/document';
 import { Glyph } from '@liveknowledge/ui';
 import { IconPrims } from '@liveworkspace/workbench/components/primitives/icon-glyph';
 
-export const EMOJI_FONT =
+const EMOJI_FONT =
   "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', system-ui, sans-serif";
 
 export const PageIconGlyph = memo(function PageIconGlyph({

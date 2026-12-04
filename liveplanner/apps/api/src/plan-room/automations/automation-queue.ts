@@ -19,11 +19,7 @@ import {
 } from '@liveplanner/items';
 import type { PlanEnv } from '../../types';
 import type { RunnerDeps } from './automation-runner';
-import {
-  AutomationSchedule as Schedule,
-  ItemAutomations,
-  type AutomationsHook as Hook,
-} from '@liveworkspace/automations/room';
+import { AutomationSchedule as Schedule, ItemAutomations } from '@liveworkspace/automations/room';
 import { PLAN_RULES, type AutomationLimits, type Sql } from './automation-store';
 import type { CrossAppChain } from '@liveworkspace/automations/cross-app';
 
@@ -48,12 +44,8 @@ export type HistorySource = {
   via?: 'github';
 };
 
-// What a plan's writes ask of its Automations: the kinds its rules hear (the hot-path check), and a wake once
-// events are queued (with how many the queue had no room for).
-export type AutomationsHook = Hook<AutomationEventKind>;
-
 // A write's role when its caller named none: from the history tag.
-export function roleOfTag(tag: ItemHistoryTag | undefined): AutomationRole {
+function roleOfTag(tag: ItemHistoryTag | undefined): AutomationRole {
   if (tag === 'ai') return 'agent';
   if (tag === 'automation' || tag === 'automation_github') return 'automation';
   return tag === 'form' || tag === 'repeat' ? 'system' : 'editor';

@@ -67,14 +67,14 @@ export const SLIDE_SPEEDS: readonly { id: SlideSpeed; label: string; ms: number 
   { id: 'slow', label: 'Slow', ms: 620 },
 ];
 
-export const SLIDE_ZOOMS: readonly { id: SlideZoom; label: string; hint: string }[] = [
+const SLIDE_ZOOMS: readonly { id: SlideZoom; label: string; hint: string }[] = [
   { id: 'fill', label: 'Fill Screen', hint: 'A small slide is blown up to fill the screen' },
   { id: 'actual', label: 'Actual Size', hint: 'Never zoom past 100%, however small the slide' },
 ];
 
 // Off, then the intervals an unattended deck in a room actually wants. Paired
 // with Loop, this is the "leave it running on the wall" setup.
-export const AUTO_ADVANCE_CHOICES: readonly { seconds: number; label: string }[] = [
+const AUTO_ADVANCE_CHOICES: readonly { seconds: number; label: string }[] = [
   { seconds: 0, label: 'Off' },
   { seconds: 5, label: '5s' },
   { seconds: 10, label: '10s' },
@@ -135,7 +135,7 @@ function parsePresentationConfig(raw: unknown): PresentationConfig {
 }
 
 /** The presenter config this browser kept before it followed the account: read once, as the first stored value. */
-export function loadPresentationConfig(): PresentationConfig {
+function loadPresentationConfig(): PresentationConfig {
   const raw = readLocalStorageSafe(KEY);
   if (!raw) return DEFAULT_PRESENTATION_CONFIG;
   try {

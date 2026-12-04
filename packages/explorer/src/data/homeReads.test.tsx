@@ -2,7 +2,7 @@
 // count and the first-run question are one items request; Shared With You Recently and the sidebar's Shared With Me
 // count are one page of Shared. The folding itself (homeReads.ts): one request per tick and scope, every asker
 // answered, cancelled only once every asker lets go, and the old reads when the index answers no fold.
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { LIST_LIMIT_MAX, type IndexClient } from '@liveworkspace/index-client';
 import { Explorer } from '../explorer/Explorer';
@@ -36,7 +36,7 @@ function seeded() {
 }
 
 describe('Home’s requests', () => {
-  it('ask each distinct list once: one items read and one Shared page', async () => {
+  it('ask each distinct list once: one items read with the dashboard in it, and the sidebar Shared page', async () => {
     const index = seeded();
     render(
       <Explorer
@@ -51,15 +51,14 @@ describe('Home’s requests', () => {
       />,
     );
     expect(await screen.findByRole('link', { name: '3 plans' })).toBeTruthy();
-    await screen.findByRole('heading', { name: 'Shared With You Recently' });
-    await waitFor(() => expect(index.count('spacePreviews')).toBe(1));
+    await screen.findByRole('heading', { name: /^Pinned/ });
+    await screen.findByRole('heading', { name: /^Continue/ });
 
     const counts: Record<string, number> = {};
     for (const c of index.calls) counts[c.method] = (counts[c.method] ?? 0) + 1;
     expect(counts).toEqual({
       listItems: 1,
       listShared: 1,
-      spacePreviews: 1,
       listFolders: 1,
       listPlacementDefaults: 1,
       inbox: 1,
@@ -67,22 +66,19 @@ describe('Home’s requests', () => {
     const items = index.calls.find((c) => c.method === 'listItems')!.args[0];
     expect(items).toEqual({
       view: 'recent',
-      limit: 20,
+      limit: 36,
       used: 12,
       mine: LIST_LIMIT_MAX,
       any: true,
       newest: 4,
+      dash: true,
       app: 'liveplanner',
     });
-    // The sidebar's count page (100), of which Home shows its four.
+    // The sidebar's count page: Home reads nothing of Shared any more.
     expect(index.calls.find((c) => c.method === 'listShared')!.args[0]).toEqual({
       limit: 100,
       app: 'liveplanner',
     });
-    const section = screen
-      .getByRole('heading', { name: 'Shared With You Recently' })
-      .closest('section')!;
-    expect(section.querySelectorAll('[data-item-id]').length).toBeLessThanOrEqual(4);
   });
 });
 
@@ -153,7 +149,7 @@ describe('the folding', () => {
         const { mine: _m, any: _a, ...rest } = await index.client.listItems(q, o);
         return rest;
       },
-    } as IndexClient;
+    };
     const [mine, any] = await Promise.all([
       readMineCount(bare, 'liveplanner', 'app', 200),
       readRecentForHome(bare, 'liveplanner', 'app', { limit: 8, used: 4 }).then(() =>

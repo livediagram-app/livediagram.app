@@ -20,7 +20,7 @@ move the audience to the pointer.
 
 A new **`viewport` RoomOp**: `{ kind: 'viewport', tabId, pan: {x, y}, zoom, size?: {width, height} }`. `size` is the sender's canvas, read by [Bring Focus](bring-focus.md) to judge whether a peer is already looking at a point, and by Follow Me to keep the presenter's centre in the middle of a follower's canvas of another size (the offset that centres a point depends on the canvas size, so a raw pan copied onto a smaller or larger canvas lands the point off-centre). A peer that sends no `size` is followed by its raw pan.
 
-A `viewport` is presence from any share level, so it is checked (`parseViewport`, `@livehuddle/api-schema`) where the room relays it and again where a screen applies it: a `tabId` of 1 to 128 characters, a finite `pan`, and a finite `zoom` above 0. One that fails reaches nobody, so a malformed camera never sends a follower's canvas to a blank view. A `size` that is not two positive sides up to 100,000 px is left out, read as unknown.
+A `viewport` is presence from any share level, so it is checked (`parseViewport`, `@liveworkspace/api-schema/viewport`, one copy for every product) where the room relays it and again where a screen applies it: a `tabId` of 1 to 128 characters, a finite `pan`, and a finite `zoom` above 0. One that fails reaches nobody, so a malformed camera never sends a follower's canvas to a blank view or stops their editor. A `size` that is not two positive sides up to 100,000 px is left out, read as unknown.
 
 Ephemeral presence exactly like `cursor` / `laser` / `avatar`: throttled, never
 logged, never ordered (no `seq`), never replayed to a reconnecting client.
@@ -70,7 +70,7 @@ recognise itself in a peer's message.
   Alex next moved.
 - While following, a pill reads **"Following Alex"** with a **Stop**.
 - **Any canvas gesture of your own breaks it, instantly and silently**: pan,
-  zoom, pinch, arrow keys, fit-to-screen, the minimap ([Minimap](../008-canvas/minimap.md)). Grabbing the
+  zoom, pinch, arrow keys, fit-to-screen. Grabbing the
   canvas IS the statement that you want your own view back, and a follow that
   survives it would be a fight the user cannot win. No confirmation, no toast:
   it ends the moment you move, and the pill going away says so.

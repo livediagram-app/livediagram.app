@@ -252,3 +252,40 @@ function clearPath(
     (b) => b.id !== src.id && b.id !== dst.id && (hits(start, corner, b) || hits(corner, end, b)),
   );
 }
+
+/**
+ * Two or more lines from one step to the same next step (a decision's "Yes" and "No: add them first" both onward):
+ * drawn on its point they ran side by side, doubled. The first keeps the point; each other leaves by a free side
+ * across the flow and enters the next step by that same side, an elbow round beside the pair.
+ */
+export function parallelSides(elements: Element[], axis: 'TB' | 'LR'): Element[] {
+  const sides: [Anchor, Anchor] = axis === 'TB' ? ['e', 'w'] : ['s', 'n'];
+  const used = new Set<string>();
+  for (const el of elements)
+    if (el.type === 'arrow')
+      for (const end of [el.from, el.to])
+        if (end.kind === 'pinned') used.add(`${end.elementId}:${end.anchor}`);
+  const seen = new Set<string>();
+  const moved = new Map<string, Anchor>();
+  for (const el of elements) {
+    if (el.type !== 'arrow') continue;
+    const [from, to] = [pinned(el.from), pinned(el.to)];
+    if (!from || !to || from === to) continue;
+    const key = `${from}->${to}`;
+    if (!seen.has(key)) {
+      seen.add(key);
+      continue;
+    }
+    const side = sides.find((s) => !used.has(`${from}:${s}`) && !used.has(`${to}:${s}`));
+    if (!side) continue;
+    used.add(`${from}:${side}`).add(`${to}:${side}`);
+    moved.set(el.id, side);
+  }
+  if (moved.size === 0) return elements;
+  return elements.map((el) => {
+    const side = el.type === 'arrow' ? moved.get(el.id) : undefined;
+    return side && el.type === 'arrow' && el.from.kind === 'pinned' && el.to.kind === 'pinned'
+      ? { ...el, from: { ...el.from, anchor: side }, to: { ...el.to, anchor: side } }
+      : el;
+  });
+}

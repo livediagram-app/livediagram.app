@@ -8,7 +8,7 @@ import type { TemplateKind } from '@livedesign/templates';
 import { templateOf } from './start-template-items';
 import type { StartPanelCard } from '@liveworkspace/workbench/components/start/StartCard';
 
-export function TemplatePicture({ kind }: { kind: TemplateKind }) {
+function TemplatePicture({ kind }: { kind: TemplateKind }) {
   return (
     <span className="preview-art-tile flex h-full w-full items-center justify-center rounded-lg bg-slate-50 [&>svg]:h-full [&>svg]:w-auto">
       <TemplatePreview kind={kind} />

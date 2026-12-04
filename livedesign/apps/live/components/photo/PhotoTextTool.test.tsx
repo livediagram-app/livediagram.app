@@ -105,6 +105,13 @@ describe('the photo Text tool through the canvas pointer path', () => {
     expect(photoTools.get().tool).toBe('text');
     const typed = h.s.layer(made!.id);
     expect(typed?.layerKind === 'text' && typed.text.text).toBe('Hi b');
+    // An input method's Escape drops its word and its Enter picks one (design-principles.md): the field stays.
+    fireEvent.keyDown(field, { key: 'Escape', isComposing: true });
+    fireEvent.keyDown(field, { key: 'Enter', ctrlKey: true, keyCode: 229 });
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(document.querySelector('textarea')).toBe(field);
     // Escape ends it, the layer kept under its words.
     fireEvent.keyDown(field, { key: 'Escape' });
     await act(async () => {

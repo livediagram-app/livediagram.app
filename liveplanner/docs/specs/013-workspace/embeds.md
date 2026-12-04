@@ -16,6 +16,7 @@ The embed route mounts the same editor page component with an `embed` flag. The 
 - **Hides all chrome**: header, TabBar, every floating panel (the same gates zen mode uses, [Zen mode](../007-editor/zen-mode.md)). What remains: the canvas (pan / zoom / pinch), the ZoomControls dock (without the zen toggle), and the two embed affordances below. An embed draws no element indicators ([Element indicators](../008-canvas/element-indicators.md)): they are editor chrome. A view-role embed's selection toolbar also has no Add Comment button (a reader there has no comments panel to open); comment pins and comment panels are content and stay.
 - **Defaults to the Hand (pan) tool** on every viewport (`useCanvasTool({ defaultPan })`): an embed is read-first even when editable, so a drag on empty canvas pans rather than starting a marquee. Editable embeds still select / edit by clicking elements, and tool shortcuts work as usual.
 - **Suppresses the visitor identity screen.** A "what's your name" card inside a README iframe is wrong; embed sessions keep their default guest identity silently, and a visitor with none yet never leaves for one: the guest handoff would take the frame to `/auth/guest`, which refuses to be framed, so the frame would show the browser's "refused to connect" page. It opens as a link visitor instead, whose share code is enough ([Guests](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md#guests)). They still join the realtime room like any view-role visitor, so embedded projects **live-update** as the project is edited (the room's whole-tab ops; [API app](../015-api/api.md)). If the WebSocket can't connect, the embed simply shows the fetch-time content, which is the existing degradation path.
+- **Keeps its own address.** The share view (`/project/shared?s=<code>`) puts the plan's address (`/project/<id>?s=<code>`) in the bar once it opens; an embed's frame stays on `/embed?s=<code>`, since only `/embed` may be framed and a frame restored at the editor's address (Back to the host page, a reload) would show the browser's "refused to connect" page.
 - Renders, bottom-left, an **"Open in liveplanner" badge** linking to the full share view (`/project/shared?s=<code>`, new tab; the acquisition loop) and, only when the project has more than one tab, an **embed tab switcher**. The switcher is a compact hamburger button showing the current tab's name; tapping it opens a dropdown **above** listing the tabs. A fixed-width button (rather than a horizontal pill row) keeps the chrome from stretching across the canvas and colliding with the bottom-right ZoomControls dock when a project has many tabs.
 
 The share-password gate ([Share password](share-password.md)) renders inside the iframe exactly as it does on the share view. The password is kept for the tab's session, so a visitor enters it once per visit, which is acceptable for a password-protected artifact. NotFound (revoked code) and the API-error card render minimal versions inside the frame, without the app header or Explorer.
@@ -71,7 +72,8 @@ the slot in place of an element.
   it fills the slot with an empty embed (`{ type: 'embed' }`) and opens the **Embed File** dialog at once: the role
   (Editor, Participant, Viewer, as Connect File asks it), this plan's connected files, the person's Recent in the five
   apps and a field for a pasted share link. Picking writes `liveItem`, `liveName` and `livePoster` on the slot's
-  content, one undo step (`Plan · Changed · DashboardContent`, `Element · Added · LiveEmbed`). The slot's Slot Settings
+  content (and `liveTab`, `liveTabFixed` when a tab was chosen), one undo step (`Plan · Changed · DashboardContent`,
+  `Element · Added · LiveEmbed`). The slot's Slot Settings
   offer **Change File**, and a double-click on the embed opens the dialog too. Only an Editor chooses.
 - **The role.** The embed is read-only whatever the role. A file the person may share and this plan is not yet
   connected to is first connected one way at the role, as Connect File does: a connected tab at the end of the tab bar,
@@ -80,6 +82,12 @@ the slot in place of an element.
   file live with the reader's own access, or its snapshot made unreadable with **Open in <App>** for anyone who cannot
   open it (a Participant, a Viewer, a guest and a link's reader alike, when the file is not theirs to open), or "No
   file chosen yet" before one is chosen. **Use the file** and **Open** sit on the embed's top row.
+- **A tab.** A file of several tabs is embedded whole or at one tab, chosen in Embed File's **Choose a tab** and changed
+  after from the tab chip on the embed's name row, as on the canvas apps ([Choosing a
+  tab](../../../../liveworkspace/docs/specs/004-index/live-embeds.md#choosing-a-tab)): an Editor's pick is kept on the
+  slot (one undo step), anyone else's moves only their own frame, and a Fixed tab keeps every reader on it.
+- **A fresh snapshot.** An Editor's live frame redraws the slot's `livePoster` when the file has changed, outside undo
+  history ([Kept fresh](../../../../liveworkspace/docs/specs/004-index/live-embeds.md#the-snapshot-picture)).
 - **Limits.** At most three frames are live in the page at once, and none off screen, as for every host.
 - **Exports** (image, PDF) draw the snapshot. A Community copy drops `liveItem` and keeps the snapshot.
 

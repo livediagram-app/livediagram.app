@@ -12,10 +12,7 @@ import type { Env } from '../types';
 export type MentionedComment = { mentions?: readonly CommentMention[] };
 
 /** Whether every one of these new comments @-mentions `ownerId`. None at all is false: nothing to cover. */
-export function everyMentionsOwner(
-  comments: readonly MentionedComment[],
-  ownerId: string,
-): boolean {
+function everyMentionsOwner(comments: readonly MentionedComment[], ownerId: string): boolean {
   return (
     comments.length > 0 &&
     comments.every((c) => c.mentions?.some((m) => m.userId === ownerId) === true)

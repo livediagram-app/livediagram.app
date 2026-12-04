@@ -19,7 +19,7 @@ import { json, methodNotAllowed } from '../responses';
 import type { PlanRouteContext } from './context';
 import { itemCaller } from './item-route-kit';
 
-export type FlowQuery = { days: number; types: ReadonlySet<string> | null };
+type FlowQuery = { days: number; types: ReadonlySet<string> | null };
 
 const refused = (error: string, status = 400) => json({ error }, { status });
 

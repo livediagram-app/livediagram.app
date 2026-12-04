@@ -136,7 +136,10 @@ export function cornerCardCompact(wideWidth: number): boolean {
 /** How far in from the editor's right edge the strip must stop to keep its gap from the top-right corner card, in
  *  screen px; 0 with no card over this editor. Measured in the browser only (the strip's layout effects). */
 export function cornerCardClear(viewWidth: number, viewLeft: number): number {
-  const card = document.querySelector<HTMLElement>('[data-corner-actions]');
+  // The corner's row (an app's own card beside it included), else the card alone.
+  const card =
+    document.querySelector<HTMLElement>('[data-corner-row]') ??
+    document.querySelector<HTMLElement>('[data-corner-actions]');
   if (!card) return 0;
   const box = card.getBoundingClientRect();
   // The card stands over the editor at the window's right edge (in a split, the right pane): elsewhere, nothing to

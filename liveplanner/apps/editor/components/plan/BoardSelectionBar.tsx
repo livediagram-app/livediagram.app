@@ -50,9 +50,6 @@ import {
   PriorityMenu,
   SetFieldMenu,
 } from './SelectionBarMenus';
-
-// The board width from which each action's name shows beside its icon.
-export const SELECTION_BAR_LABELS_PX = 560;
 const MENU_PX = 248;
 
 const MoveIcon = lucideGlyph(lucideMoveRight, 16);

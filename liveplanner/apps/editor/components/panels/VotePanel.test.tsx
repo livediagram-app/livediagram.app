@@ -65,12 +65,12 @@ describe('VotePanel dots left', () => {
     votesPerPerson: 3,
     votes: { a: ['me'] },
   };
-  const panel = (readOnly: boolean, canVote: boolean) =>
+  const panel = (readOnly: boolean, canVote: boolean, vote = casting, participantCount = 2) =>
     render(
       <VotePanel
-        vote={casting}
+        vote={vote}
         elements={[]}
-        participantCount={2}
+        participantCount={participantCount}
         results={[]}
         reviewIndex={null}
         onJumpToResult={() => {}}
@@ -97,5 +97,27 @@ describe('VotePanel dots left', () => {
   it('shows a Viewer none', () => {
     panel(true, false);
     expect(screen.queryByText(/dots left/)).toBeNull();
+  });
+
+  // docs/specs/012-collaboration/session-tools.md: turnout answers "is everyone done".
+  it('says who still holds dots, and that everyone has voted only once they are all spent', () => {
+    panel(false, true, casting, 1);
+    expect(screen.getByText('0 of 1 finished')).toBeTruthy();
+    expect(screen.getByText('1 person has dots left')).toBeTruthy();
+    expect(screen.queryByText('Everyone here has voted')).toBeNull();
+    cleanup();
+    panel(false, true, { ...casting, votes: { a: ['me'], b: ['me', 'me'] } }, 1);
+    expect(screen.getByText('Everyone here has voted')).toBeTruthy();
+  });
+
+  // docs/specs/012-collaboration/session-tools.md "Who runs a vote": only the host ends it, no facilitator besides.
+  it('tells a non-host that only the person who started the vote can end it', () => {
+    panel(false, true);
+    expect(screen.getByText('Only the person who started this vote can end it.')).toBeTruthy();
+  });
+
+  it('still counts people who have not started first', () => {
+    panel(false, true, casting, 3);
+    expect(screen.getByText('2 people haven’t voted yet')).toBeTruthy();
   });
 });

@@ -35,7 +35,9 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Styling Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    // Not livehuddle: its element menus have no Appearance or Rotation (livehuddle docs/specs/002-project-scope/
+    // not-in-livehuddle.md "Element looks, layers, opacity and rotation").
+    apps: ['livediagram', 'livedocuments', 'livedesign'],
   },
   {
     slug: 'element-indicators',
@@ -59,7 +61,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Styling Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign'],
   },
   {
     slug: 'follow-along',
@@ -81,7 +83,14 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Layers and Locking',
-    apps: ['livediagram', 'livedocuments', 'livedesign'],
+    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    byApp: {
+      livehuddle: {
+        group: 'Basics',
+        description:
+          'Keep grass and other big pieces in place: clicks pass through them to the canvas.',
+      },
+    },
   },
   {
     slug: 'layers',
@@ -168,12 +177,20 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Styling Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    // Not livehuddle: its element menus have no Appearance or Rotation (livehuddle docs/specs/002-project-scope/
+    // not-in-livehuddle.md "Element looks, layers, opacity and rotation").
+    apps: ['livediagram', 'livedocuments', 'livedesign'],
   },
   {
     slug: 'selecting-and-grouping',
     title: 'Selecting Many Elements',
     description: 'Marquee, multi-select, and the format painter.',
+    byApp: {
+      livehuddle: {
+        description:
+          'Select many pieces at once with a marquee or Shift-click, and act on them together.',
+      },
+    },
     keywords: 'multi select marquee group ungroup lasso rubber band combine several many',
     category: 'Canvas',
     categorySlug: 'canvas',
@@ -200,7 +217,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Styling Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign'],
   },
   {
     slug: 'size',
@@ -245,7 +262,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Text and Notes',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign'],
   },
   {
     slug: 'choosing-fonts',
@@ -255,7 +272,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas/text-and-fonts',
     parentSlug: 'text-and-fonts',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign'],
   },
   {
     slug: 'formatting-label-text',
@@ -266,7 +283,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas/text-and-fonts',
     parentSlug: 'text-and-fonts',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign'],
   },
   {
     slug: 'the-canvas',
@@ -297,7 +314,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas/the-canvas',
     parentSlug: 'the-canvas',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign'],
     byApp: {
       livedocuments: {
         description: 'Set the background new pages start on, and the canvas around them.',
@@ -326,7 +343,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas',
     group: 'Styling Elements',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign'],
   },
   {
     slug: 'changing-theme',
@@ -337,7 +354,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas/themes',
     parentSlug: 'themes',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign'],
   },
   {
     slug: 'multicolour-themes',
@@ -347,7 +364,7 @@ export const articles: Article[] = [
     category: 'Canvas',
     categorySlug: 'canvas/themes',
     parentSlug: 'themes',
-    apps: ['livediagram', 'livedocuments', 'livedesign', 'livehuddle'],
+    apps: ['livediagram', 'livedocuments', 'livedesign'],
   },
   {
     slug: 'undo',

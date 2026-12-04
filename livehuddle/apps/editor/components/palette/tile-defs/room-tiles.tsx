@@ -24,7 +24,8 @@ import {
 import { SignpostIcon } from '../palette-icons-team';
 import { HotDeskIcon, StandingDeskIcon } from '../palette-icons-workday';
 import { PodiumIcon, StageCurtainsIcon } from '../palette-icons-venue';
-import { BeanBagIcon, ReadingNookIcon } from '../palette-icons-social';
+import { BeanBagIcon, LoungeSofaIcon, ReadingNookIcon } from '../palette-icons-social';
+import { BED_TILE } from '../palette-bed-presets';
 import { Glyph } from '@livehuddle/ui';
 import { TILE_GLYPH_PX, type PaletteTileDef } from './types';
 
@@ -82,7 +83,7 @@ export const ROOM_TILES: PaletteTileDef[] = [
     // somebody interacts with it — here by walking an Avatar-mode character
     // into it rather than by pressing it.
     id: 'tools:chair',
-    tileGroup: 'seating',
+    tileGroup: 'office',
     blurb: 'A chair for Avatars to sit in',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -98,8 +99,8 @@ export const ROOM_TILES: PaletteTileDef[] = [
     // Desk (docs/specs/009-elements/chair.md "Desk and sofa"): a chair pulled up to a desk with a
     // computer on it; whoever sits faces the screen.
     id: 'tools:desk',
-    tileGroup: 'seating',
-    blurb: 'A desk with a computer for an Avatar to sit at',
+    tileGroup: 'office',
+    blurb: 'A desk and computer to sit at',
     section: 'tools',
     toolGroup: 'behaviour',
     label: 'Add Desk',
@@ -113,7 +114,7 @@ export const ROOM_TILES: PaletteTileDef[] = [
   {
     // Sofa (docs/specs/009-elements/chair.md "Desk and sofa"): two seats side by side.
     id: 'tools:sofa',
-    tileGroup: 'seating',
+    tileGroup: 'office',
     blurb: 'A two-seater sofa for Avatars',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -125,6 +126,8 @@ export const ROOM_TILES: PaletteTileDef[] = [
     action: { type: 'shape', kind: 'sofa' },
     icon: <SofaIcon size={TILE_GLYPH_PX} />,
   },
+  // Bed (docs/specs/009-elements/bed.md): after the Sofa, with its Single and Double.
+  BED_TILE,
   {
     // Fence (docs/specs/009-elements/fence.md): Avatar-mode characters cannot walk through one.
     id: 'tools:fence',
@@ -267,6 +270,25 @@ export const ROOM_TILES: PaletteTileDef[] = [
     icon: <RoomBuilderIcon size={TILE_GLYPH_PX} />,
   },
   {
+    // The Wall tool (docs/specs/009-elements/room-builder.md "Wall"): one wall from an existing wall, to split a room.
+    id: 'tools:wall-line',
+    tileGroup: 'rooms',
+    blurb: 'Split a room with a wall',
+    section: 'tools',
+    toolGroup: 'behaviour',
+    label: 'Wall',
+    caption: 'Wall',
+    description:
+      'Draw one wall, a partition inside a room: press on a wall, then click where the new wall ends. It runs square to that wall or at 45 degrees, and snaps onto the wall it ends on. Hold Cmd or Ctrl to run it freely.',
+    filled: true,
+    action: { type: 'wall-line' },
+    icon: (
+      <Glyph size={TILE_GLYPH_PX} units={24}>
+        <path d="M3 4h18M12 4v16" strokeWidth={3} />
+      </Glyph>
+    ),
+  },
+  {
     // The Corridor (docs/specs/009-elements/corridor.md): a passage between rooms, its types as presets.
     id: 'tools:corridor',
     tileGroup: 'rooms',
@@ -325,7 +347,7 @@ export const ROOM_TILES: PaletteTileDef[] = [
   {
     // Stage (docs/specs/009-elements/office.md "Stage", docs/specs/012-collaboration/meeting-rooms-and-stage.md).
     id: 'tools:stage',
-    tileGroup: 'rooms',
+    tileGroup: 'venues',
     blurb: 'A platform the whole tab hears',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -340,7 +362,7 @@ export const ROOM_TILES: PaletteTileDef[] = [
   {
     // Venue pieces (docs/specs/009-elements/venue-pieces.md).
     id: 'tools:stage-curtains',
-    tileGroup: 'rooms',
+    tileGroup: 'venues',
     blurb: 'Velvet drapes to frame a stage',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -355,7 +377,7 @@ export const ROOM_TILES: PaletteTileDef[] = [
   {
     // Venue pieces (docs/specs/009-elements/venue-pieces.md).
     id: 'tools:podium',
-    tileGroup: 'rooms',
+    tileGroup: 'venues',
     blurb: 'A lectern to speak from',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -370,7 +392,7 @@ export const ROOM_TILES: PaletteTileDef[] = [
   {
     // Meeting Table (docs/specs/009-elements/office.md).
     id: 'tools:meeting-table',
-    tileGroup: 'seating',
+    tileGroup: 'office',
     blurb: 'A table with six seats round it',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -386,7 +408,7 @@ export const ROOM_TILES: PaletteTileDef[] = [
     // The Long Table (docs/specs/009-elements/office.md "Long Table"): the Meeting Table's `long` type, its own tile
     // beside it rather than only inside the Boardroom preset.
     id: 'tools:long-table',
-    tileGroup: 'seating',
+    tileGroup: 'office',
     blurb: 'A boardroom table for sixteen',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -399,9 +421,25 @@ export const ROOM_TILES: PaletteTileDef[] = [
     icon: <LongTableIcon size={TILE_GLYPH_PX} />,
   },
   {
+    // Lounge Sofa (docs/specs/009-elements/chair.md "Lounge Sofa"): Home's comfier three-seater, apart from the
+    // office's Sofa.
+    id: 'tools:lounge-sofa',
+    tileGroup: 'home',
+    blurb: 'A plush, comfy sofa for three',
+    section: 'tools',
+    toolGroup: 'behaviour',
+    label: 'Add Lounge Sofa',
+    caption: 'Lounge Sofa',
+    description:
+      'A deep, cushioned three-seater for a home lounge: walk your character in and it sinks into the nearest cushion, room for three.',
+    filled: true,
+    action: { type: 'shape', kind: 'lounge-sofa' },
+    icon: <LoungeSofaIcon size={TILE_GLYPH_PX} />,
+  },
+  {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:bean-bag',
-    tileGroup: 'seating',
+    tileGroup: 'home',
     blurb: 'A slouchy seat for one',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -415,7 +453,7 @@ export const ROOM_TILES: PaletteTileDef[] = [
   {
     // Social pieces (docs/specs/009-elements/social-pieces.md).
     id: 'tools:reading-nook',
-    tileGroup: 'seating',
+    tileGroup: 'home',
     blurb: 'An armchair, a lamp and books',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -430,7 +468,7 @@ export const ROOM_TILES: PaletteTileDef[] = [
   {
     // Workday pieces (docs/specs/009-elements/workday-pieces.md).
     id: 'tools:hot-desk',
-    tileGroup: 'seating',
+    tileGroup: 'office',
     blurb: 'Your name while you sit',
     section: 'tools',
     toolGroup: 'behaviour',
@@ -444,7 +482,7 @@ export const ROOM_TILES: PaletteTileDef[] = [
   {
     // Workday pieces (docs/specs/009-elements/workday-pieces.md).
     id: 'tools:standing-desk',
-    tileGroup: 'seating',
+    tileGroup: 'office',
     blurb: 'Work on your feet',
     section: 'tools',
     toolGroup: 'behaviour',

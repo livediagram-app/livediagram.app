@@ -20,7 +20,7 @@ export type FormTourApi = {
   preview: (on: boolean) => void;
 };
 
-export type FormTourStep = TourStepOf<FormTourApi>;
+type FormTourStep = TourStepOf<FormTourApi>;
 
 const question = (api: FormTourApi, inner = '') => {
   const id = api.questionId();

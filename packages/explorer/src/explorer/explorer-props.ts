@@ -80,11 +80,17 @@ export type ExplorerProps = {
   /** Controlled filter; uncontrolled (remembered per app in this browser) when omitted. */
   filter?: AppFilter;
   onFilterChange?: (filter: AppFilter) => void;
-  /** Rendered beside the search field (the host's own controls). */
+  /** Rendered beside the search box (the host's own controls). */
   toolbar?: ReactNode;
-  /** The host's top bar, given the search field to set in it (null while Home's hero holds the field).
-   *  Without it the Explorer draws a slim bar of its own with the field in the middle. */
-  header?: (parts: { search: ReactNode }) => ReactNode;
+  /** The host's top bar, given the search box to set in it (null while Home's hero holds the box) and the scope
+   *  toggle to set beside its account menu (null where `showAppFilter` is false): the one place the scope changes.
+   *  Without it the Explorer draws a slim bar of its own with both. */
+  header?: (parts: { search: ReactNode; scope: ReactNode }) => ReactNode;
+  /** Opens the host's Search panel: the header's and the hero's search boxes are launchers of it (Work Tracker 1574).
+   *  Without it neither box is drawn. */
+  onOpenSearch?: () => void;
+  /** Fetches the Search panel's code ahead, as a search box is pointed at or focused. */
+  onPrepareSearch?: () => void;
   /** Where Home's hero starts a kind of work: the app's New route with the template (`/new?template=`), or null for
    *  no link. By default the host app's own `/new?template=<template>` on this origin, and another app's on that
    *  app's site. */
@@ -137,7 +143,7 @@ export type ExplorerProps = {
   thisBrowser?: ThisBrowserHost | null;
   /** The filter's every-app choice, "All" by default ("All apps" where the Explorer is no one app's). */
   allLabel?: string;
-  /** Whether the "<app> | All" switch shows. False where the Explorer is in no app (liveworkspace.app reached from
+  /** Whether the header's "<app> | All" scope toggle shows. False where the Explorer is in no app (liveworkspace.app reached from
    *  no app): `filter` stays the host's, and there is no app to switch to. Shown when omitted. */
   showAppFilter?: boolean;
   /** A sentence said once on arrival, as a toast (why the person was sent here: a revoked link, say). */

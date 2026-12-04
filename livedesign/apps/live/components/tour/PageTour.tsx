@@ -107,6 +107,7 @@ export const PAGE_TOUR_HELP: Record<PageKind, { article: HelpArticleKey }> = {
   logo: { article: 'logoPages' },
   wireframe: { article: 'wireframePages' },
   photo: { article: 'photoPages' },
+  model: { article: 'modelPages' },
 };
 
 export function PageTourStage({ tour, kind }: { tour: TourEngine<PageTourApi>; kind: PageKind }) {

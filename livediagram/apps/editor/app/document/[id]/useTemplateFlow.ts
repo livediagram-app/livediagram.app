@@ -1,10 +1,11 @@
 import type { Dispatch, SetStateAction } from 'react';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { track, titleCaseType } from '@/lib/telemetry';
 import { getTheme, recolourElementsForTheme } from '@/lib/themes';
 import type { TemplateKind } from '@livediagram/templates';
 import { templateTabName } from '@/lib/template-tab-name';
 import type { Participant } from '@/lib/identity';
-import { landTemplateOnTab } from './template-tab-set';
+import { landTemplateOnTab, tabTakesTemplate } from './template-tab-set';
 import {
   clearTabExamples,
   keepTabExamples,
@@ -74,6 +75,8 @@ export function useTemplateFlow(opts: {
     putToolDown,
     appendSlides,
   } = opts;
+  // The tabs as the editor holds them when a pick's builders have loaded (chooseTemplate).
+  const tabsNow = useLatest(tabs);
 
   // The visitor name prompt: Join keeps the name typed (or the one they had), Cancel the one they had.
   const confirmIdentity = (name: string) => {
@@ -107,12 +110,6 @@ export function useTemplateFlow(opts: {
       templateExampleText,
       untitledNameForTemplate,
     } = await import('@/lib/template-builders');
-    // The first tab's template names a document still on a default name ("Untitled Flowchart",
-    // docs/specs/007-editor/templates-by-mode.md "The document's name"); a name someone gave it stays.
-    if (tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {
-      const named = untitledNameForTemplate(kind);
-      if (named !== documentName) nameDocument(named);
-    }
     const centre = getViewportCenter();
     const rawElements = buildTemplate(kind, centre.x, centre.y);
     // Painted in the tab's own theme: a start picks no theme, so the template lands in the colours the tab already
@@ -132,6 +129,11 @@ export function useTemplateFlow(opts: {
     const opensIn = templateOpensIn(overrides);
     // Re-checked inside the commit (landTemplateOnTab): the tab may have gained a collaborator's
     // element while the builders loaded, and the scaffold must never replace it.
+    // Decided before the commit, on the tabs as the editor holds them now (docs/specs/003-system-architecture/
+    // react-state-and-effects.md "A handler decides before it commits"): a collaborator's work that came while the
+    // builders loaded means the pick lands nothing, so it names nothing and nothing follows it. The commit re-checks
+    // the tabs it applies to all the same.
+    if (!tabTakesTemplate(tabsNow.current, activeId)) return;
     commitTabs((ts) =>
       landTemplateOnTab(ts, activeId, (active) => {
         // Any template but a blank one names the tab after itself (docs/specs/007-editor/templates-by-mode.md "The
@@ -147,6 +149,12 @@ export function useTemplateFlow(opts: {
         };
       }),
     );
+    // The first tab's template names a document still on a default name ("Untitled Flowchart",
+    // docs/specs/007-editor/templates-by-mode.md "The document's name"); a name someone gave it stays.
+    if (tabs[0]?.id === activeId && isDefaultDocumentName(documentName)) {
+      const named = untitledNameForTemplate(kind);
+      if (named !== documentName) nameDocument(named);
+    }
     // A presented template runs as slides in its talk order, after whatever the deck already shows
     // (docs/specs/012-collaboration/presentation-mode.md "Decks a template seeds").
     if (activeTab) {

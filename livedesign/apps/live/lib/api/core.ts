@@ -4,14 +4,7 @@
 // share-password cache prefix, plus the envelope types only this editor's calls read. The per-domain call
 // collections import from here; callers go through the lib/api-client.ts barrel.
 import type { ShareRestriction } from '@liveworkspace/workbench/lib/share-restriction';
-import type {
-  ApiToken,
-  CommunityShareInfo,
-  LiveDoc,
-  Folder,
-  ShareLink,
-  ShareRole,
-} from '@livedesign/api-schema';
+import type { CommunityShareInfo, LiveDoc, ShareRole } from '@livedesign/api-schema';
 import { DESIGN_FORMAT_HEADER, BUILD_ID_HEADER } from '@livedesign/api-schema';
 import { noteServerBuild, noteServerDesignFormat } from '../server-release';
 import { stampTabKind, type Tab } from '@livedesign/design';
@@ -176,39 +169,6 @@ export function expectOkVoid(res: Response, action: string): Promise<void> {
 export function apiDelete(url: string, ownerId: string, opts: ApiDeleteOptions): Promise<void> {
   return core.apiDelete(url, ownerId, opts);
 }
-
-// Envelope shapes the API wraps payloads in. The canonical inner
-// types come from `@livedesign/api-schema`, as do the envelopes the
-// MCP server reads too (DesignResponse, TabResponse, ...); the ones
-// below are the editor-only glue for `expectOk` to destructure.
-export type FolderResponse = { folder: Folder };
-export type FoldersResponse = { folders: Folder[] };
-export type TokensResponse = { tokens: ApiToken[] };
-// POST /api/tokens returns the one-time plaintext secret alongside the new
-// token's public metadata (the secret is never retrievable again).
-export type CreateTokenResponse = {
-  token: string;
-  id: string;
-  name: string | null;
-  expiresAt: number;
-};
-// The share-links list doubles as the owner's read of the design's
-// share password (docs/specs/013-workspace/share-password.md): owner-only endpoint, so it's safe in the
-// clear. `password` is null when the design has no password.
-// The share password itself is never returned, only whether one is set: the
-// api keeps a hash (docs/specs/013-workspace/share-password.md).
-export type ShareLinksResponse = { links: ShareLink[]; passwordSet: boolean };
-export type SharePasswordResponse = { passwordSet: boolean };
-// GET /api/participants/<id>. `null` when you ask for your own id before you have saved a profile
-// (docs/specs/015-api/api.md); another absent id is a 404.
-export type ParticipantResponse = {
-  participant: {
-    id: string;
-    name: string;
-    color: string;
-    createdAt: number;
-  } | null;
-};
 
 // Result of resolving a share code (docs/specs/013-workspace/share-password.md). A protected design
 // returns `passwordRequired` instead of the design until the visitor

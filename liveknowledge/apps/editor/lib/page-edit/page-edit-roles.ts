@@ -2,7 +2,7 @@
 // roles"): an Editor of the knowledgebase, the page loaded and holding writing of its own. A Participant, a Viewer and
 // a link visitor read; the room drops their draft frames too (room-op-gate.ts). Pure.
 
-export type PageEditAccess = {
+type PageEditAccess = {
   // The session cannot change the document at all (a Viewer, a view link, a Community visitor).
   isReadOnly: boolean;
   // A Participant: comments and answers, never a page's writing.

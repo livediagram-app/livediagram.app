@@ -498,7 +498,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
       properties: { folderId: { type: ['string', 'null'] }, teamId: { type: ['string', 'null'] } },
     },
     responseSchema: wrap('design', 'DesignSummary'),
-    statuses: [200, 400, 401, 403, 404],
+    statuses: [200, 400, 401, 403, 404, 409],
   },
   {
     method: 'GET',
@@ -1449,6 +1449,18 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     statuses: [200, 400, 401, 403, 405, 422, 429, 503],
   },
   {
+    method: 'POST',
+    path: '/model-ai',
+    segment: 'model-ai',
+    tag: 'Designs',
+    summary:
+      'Model AI: a question about a model page, or something to build or change on it (up to 1,000 characters), answered from the model the editor sends (its plate, surface and parts, at most 40,000 characters of JSON): words, and for an Editor of the design at most one change, the whole parts list (and plate or surface) read as `change_pages`’ `model` op reads it. Nothing is saved: the editor makes the change. Signed in only; runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI, one of the 30 questions a day Ask AI counts.',
+    auth: 'account',
+    requestSchema: ref('ModelAiRequest'),
+    responseSchema: ref('ModelAiResponse'),
+    statuses: [200, 400, 401, 403, 404, 405, 413, 422, 429, 502, 503],
+  },
+  {
     method: 'GET',
     path: '/preferences',
     segment: 'preferences',
@@ -1498,7 +1510,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     auth: 'guest-or-account',
     tokenUsable: true,
     responseSchema: wrap('design', 'Design'),
-    statuses: [200, 400, 401, 404],
+    statuses: [200, 400, 401, 404, 409],
   },
   {
     method: 'DELETE',
@@ -1508,7 +1520,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     summary: 'Delete a design in the Trash for good.',
     auth: 'guest-or-account',
     tokenUsable: true,
-    statuses: [204, 400, 401, 404],
+    statuses: [204, 400, 401, 404, 409],
   },
 
   // ---- Account ----

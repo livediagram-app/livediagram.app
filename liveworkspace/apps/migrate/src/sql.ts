@@ -20,7 +20,7 @@ import { join } from 'node:path';
 export type Db = 'accounts' | 'index' | 'media' | 'community';
 export const DBS: readonly Db[] = ['accounts', 'index', 'media', 'community'];
 
-export type SqlValue = string | number | boolean | null | { raw: string };
+type SqlValue = string | number | boolean | null | { raw: string };
 
 /** A value as a SQLite literal. Strings are quoted with their quotes doubled; numbers must be finite. */
 export function literal(value: SqlValue): string {
@@ -43,12 +43,10 @@ export interface LedgerView {
   ): string | undefined;
 }
 
-export const EMPTY_LEDGER: LedgerView = { version: () => undefined };
-
 /** One ledger row the apply step records once the statement that wrote it has run. */
 export type LedgerEntry = [table: string, key: string, version: string];
 
-export type RowSpec = {
+type RowSpec = {
   table: string;
   /** The ledger key: the row's old id (or its natural key joined with `|`). */
   key: string;
@@ -70,10 +68,10 @@ export type RowSpec = {
 
 // D1 takes statements up to 100 KB, and SQLite a VALUES list up to 500 rows: batches stay well inside both.
 export const BATCH_ROWS = 100;
-export const BATCH_BYTES = 90_000;
+const BATCH_BYTES = 90_000;
 // A chunk file stays a few MB, so one `wrangler d1 execute --file` is quick to retry.
-export const CHUNK_STATEMENTS = 5_000;
-export const CHUNK_BYTES = 6_000_000;
+const CHUNK_STATEMENTS = 5_000;
+const CHUNK_BYTES = 6_000_000;
 
 type Batch = {
   head: string;

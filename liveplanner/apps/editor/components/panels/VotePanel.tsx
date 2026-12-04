@@ -163,7 +163,7 @@ export function VotePanel({
           <p className="text-[10px] leading-snug text-slate-500 dark:text-slate-400">
             {vote.revealed
               ? 'The host is walking through the results.'
-              : 'Only the person who started this vote, or the facilitator, can end it.'}
+              : 'Only the person who started this vote can end it.'}
           </p>
         ) : (
           <div className="flex items-center gap-1">
@@ -278,6 +278,8 @@ function VoteTurnout({ vote, participantCount }: { vote: TabVote; participantCou
   // Someone in the room who hasn't cast a single dot yet. Clamped: a
   // participant can leave mid-vote leaving more voters than people.
   const notStarted = Math.max(0, participantCount - started);
+  // Everyone has started but someone still holds dots: not done yet, so never "Everyone here has voted".
+  const stillVoting = started - finished;
   const dotsCast = spends.reduce((a, b) => a + b, 0);
   const dotsTotal = Math.max(participantCount, started) * budget;
 
@@ -333,7 +335,9 @@ function VoteTurnout({ vote, participantCount }: { vote: TabVote; participantCou
           ? `${notStarted} ${notStarted === 1 ? 'person hasn’t' : 'people haven’t'} voted yet`
           : started === 0
             ? 'No dots cast yet'
-            : 'Everyone here has voted'}
+            : stillVoting > 0
+              ? `${stillVoting} ${stillVoting === 1 ? 'person has' : 'people have'} dots left`
+              : 'Everyone here has voted'}
       </p>
     </>
   );

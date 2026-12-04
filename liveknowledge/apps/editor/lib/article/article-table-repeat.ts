@@ -14,7 +14,7 @@ const S = articleSchema;
 // break is never left to the browser alone, which would put the row there without its header.
 export const REPEAT_SLACK = 1;
 
-export type RepeatInput = {
+type RepeatInput = {
   // A page's text height, and the first row's top in the column it starts in (layout px).
   columnHeight: number;
   firstTop: number;
@@ -82,7 +82,7 @@ export function keepsHeader({
 
 /** Each table's rows (by id) that a repeated header row goes before; the header row's own id first when the whole
  *  table starts the next page (keepsHeader). */
-export type RepeatBreaks = ReadonlyMap<string, readonly string[]>;
+type RepeatBreaks = ReadonlyMap<string, readonly string[]>;
 
 export const repeatHeaderKey = new PluginKey<RepeatBreaks>('article-table-repeat');
 

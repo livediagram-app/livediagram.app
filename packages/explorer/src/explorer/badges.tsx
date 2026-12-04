@@ -181,22 +181,23 @@ export function ArchivedBadge({ item }: { item: Pick<Item, 'archivedAt'> }) {
 
 export function FolderChip({ label, onOpen }: { label: string; onOpen: () => void }) {
   return (
-    <button
-      type="button"
-      title={label}
-      onClick={(e: MouseEvent) => {
-        // The row is a link to the item; this goes to the folder instead.
-        e.preventDefault();
-        e.stopPropagation();
-        onOpen();
-      }}
-      className="inline-flex max-w-[10rem] items-center gap-1 rounded px-1 py-0.5 text-[11px] text-slate-500 transition hover:bg-slate-100 hover:text-slate-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-300"
-    >
-      <span className="shrink-0 [&_svg]:h-3 [&_svg]:w-3">
-        <FolderOutlineIcon />
-      </span>
-      <span className="truncate">{label}</span>
-    </button>
+    <Tooltip label={label}>
+      <button
+        type="button"
+        onClick={(e: MouseEvent) => {
+          // The row is a link to the item; this goes to the folder instead.
+          e.preventDefault();
+          e.stopPropagation();
+          onOpen();
+        }}
+        className="inline-flex max-w-[10rem] items-center gap-1 rounded px-1 py-0.5 text-[11px] text-slate-500 transition hover:bg-slate-100 hover:text-slate-600 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-300"
+      >
+        <span className="shrink-0 [&_svg]:h-3 [&_svg]:w-3">
+          <FolderOutlineIcon />
+        </span>
+        <span className="truncate">{label}</span>
+      </button>
+    </Tooltip>
   );
 }
 
@@ -209,14 +210,15 @@ export const AppMark = memo(function AppMark({ app, size = 16 }: { app: App; siz
   const site = siteOf(app);
   const word = kindWords(app).one;
   return (
-    <span
-      data-app-mark={app}
-      title={`${word} in ${site.name}`}
-      className="inline-flex shrink-0 items-center justify-center"
-      style={{ width: size, height: size, color: site.accent }}
-    >
-      <BrandGlyph className="size-full" />
-      <span className="sr-only">{`${word} in ${site.name}`}</span>
-    </span>
+    <Tooltip label={`${word} in ${site.name}`}>
+      <span
+        data-app-mark={app}
+        className="inline-flex shrink-0 items-center justify-center"
+        style={{ width: size, height: size, color: site.accent }}
+      >
+        <BrandGlyph className="size-full" />
+        <span className="sr-only">{`${word} in ${site.name}`}</span>
+      </span>
+    </Tooltip>
   );
 });

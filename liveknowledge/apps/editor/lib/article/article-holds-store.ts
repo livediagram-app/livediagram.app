@@ -22,7 +22,7 @@ export type ArticleHoldSpot = { blockId: string; row?: string; col?: string };
 
 /** Our hold: claimed and waiting on the room (`pending`), or the room's answer is in (`granted`). `seq` tells one
  *  claim from the next. */
-export type LocalArticleHold = {
+type LocalArticleHold = {
   seq: number;
   flow: string;
   spot: ArticleHoldSpot;

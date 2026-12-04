@@ -7,6 +7,7 @@ import {
   type CallTrackLocator,
   type GameEventOp,
   type GameInputOp,
+  type BoardInkOp,
   type VoiceLevel,
 } from '@livehuddle/api-schema';
 import type { CallsCaller } from '@/lib/api/calls';
@@ -65,6 +66,8 @@ export type CallSignal =
       track: CallTrackLocator | null;
       video?: CallTrackLocator | null;
       screen?: CallTrackLocator | null;
+      videoStarting?: true;
+      screenStarting?: true;
     }
   | HandSignal
   | { kind: 'avatar-let-speak'; targetId: string; on: boolean }
@@ -80,7 +83,9 @@ export type CallSignal =
   | { kind: 'avatar-bell'; deskId: string }
   // A game at a piece: a player's paddle, or a moment of the game (docs/specs/009-elements/social-pieces.md "The wire").
   | Omit<GameInputOp, 'tabId'>
-  | Omit<GameEventOp, 'tabId'>;
+  | Omit<GameEventOp, 'tabId'>
+  // A Whiteboard's live ink (docs/specs/009-elements/whiteboard.md "How a change travels").
+  | Omit<BoardInkOp, 'tabId'>;
 
 /**
  * Where everyone stands, as the canvas sees it: your feet, every other walker's on your tab, the visible area, the

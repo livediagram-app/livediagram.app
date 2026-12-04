@@ -8,7 +8,6 @@ export {
   WAIT_RULE_CHANGED,
   holdRun,
   runWaits,
-  stopWaits,
 } from '@liveworkspace/automations/room';
 
 export const WAIT_FULL = waitFullWords('plan');

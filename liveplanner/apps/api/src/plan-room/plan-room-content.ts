@@ -1,7 +1,7 @@
 // The plan's content state for its room (plan-room.ts): the schema on first use, the write notes that arm the
 // outbox, the drains to the index and to shared tabs' holders, the daily upkeep, the Community post's checks and
 // the purge. Each takes the room it acts for.
-import { leaveRuleCount } from '@liveworkspace/automations/room';
+import { leaveRuleCount, settleRuleCount } from '@liveworkspace/automations/room';
 import { leaveGithub } from './github/github-room';
 import { markPurged, refuseIfPurged } from './plan-room-purged';
 import {
@@ -216,6 +216,8 @@ export async function maintain(room: PlanRoom, now: number): Promise<void> {
     if (held > 0) console.info('[items] import.swept', { planId, cards: held });
     // With Pro on, the plan's roadmaps as its owner's count should hold them (roadmap/roadmap-gauge.ts).
     await syncPlanRoadmaps(env, planId);
+    // With Pro on, its rules as its owner's count should hold them (019 "Meters": counts heal).
+    await settleRuleCount(room.tier, planId, room.automations.store);
   } catch (error) {
     console.warn('[plan-room] upkeep failed', { planId, error: String(error) });
   }
@@ -223,7 +225,7 @@ export async function maintain(room: PlanRoom, now: number): Promise<void> {
 
 // The ledger's share of the upkeep: an entry nobody has touched for 30 days goes (room-ledger-store.ts). It never
 // stops the rest of the upkeep.
-export async function keepLedger(room: PlanRoom, now: number): Promise<void> {
+async function keepLedger(room: PlanRoom, now: number): Promise<void> {
   try {
     const kept = await room.ledger.upkeep({ now, seq: room.seq, tabs: storedTabIds(room) });
     if (kept.dropped > 0 || kept.stamped > 0) console.info('[ledger] upkeep', kept);
@@ -233,7 +235,7 @@ export async function keepLedger(room: PlanRoom, now: number): Promise<void> {
 }
 
 // The ids of the tabs this room stores, or null when it can't say (no schema yet, or no tabs).
-export function storedTabIds(room: PlanRoom): ReadonlySet<string> | null {
+function storedTabIds(room: PlanRoom): ReadonlySet<string> | null {
   const sql = room.state.storage.sql;
   if (!sql || !(room.schemaReady || hasPlanSchema((q) => sql.exec(q)))) return null;
   const ids = new Set(
@@ -247,7 +249,7 @@ export function storedTabIds(room: PlanRoom): ReadonlySet<string> | null {
 
 // A plan going for good tells the other holders of its shared tabs it left, so their copies stop counting it.
 // Best effort: a holder that misses this hears `gone` the next time it sends here, and drops it then.
-export async function leaveShares(room: PlanRoom): Promise<void> {
+async function leaveShares(room: PlanRoom): Promise<void> {
   const env = room.roomEnv;
   const planId = room.planId;
   const sql = room.state.storage.sql;
@@ -356,7 +358,7 @@ export async function runRepeats(room: PlanRoom, now: number): Promise<void> {
 }
 
 // The pictures last reported for this plan (image-refs.ts `media_refs`), null when none were or it has no schema.
-export function lastSentImages(room: PlanRoom): string | null {
+function lastSentImages(room: PlanRoom): string | null {
   try {
     const sql = room.state.storage.sql;
     if (!room.schemaReady && !hasPlanSchema((q) => sql.exec(q))) return null;

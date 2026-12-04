@@ -1,0 +1,46 @@
+{
+  "title": "Insurance claim handling",
+  "subtitle": "Customer, Claims Handler and Assessor lanes with a fraud check gateway and a 14-day response SLA timer",
+  "style": "lanes",
+  "direction": "right",
+  "groups": [
+    { "id": "cust", "label": "Customer", "members": ["start", "submit", "receive", "end"] },
+    {
+      "id": "handler",
+      "label": "Claims Handler",
+      "members": ["register", "fraud", "decline", "request", "timer", "escalate", "review", "pay"]
+    },
+    { "id": "assessor", "label": "Assessor", "members": ["assess"] }
+  ],
+  "nodes": [
+    { "id": "start", "label": "Loss occurs", "shape": "circle" },
+    { "id": "submit", "label": "Submit claim" },
+    { "id": "register", "label": "Register claim & acknowledge" },
+    { "id": "fraud", "label": "Fraud check?", "shape": "diamond" },
+    { "id": "decline", "label": "Decline / refer to fraud unit", "tone": "muted" },
+    { "id": "request", "label": "Request assessment" },
+    { "id": "timer", "label": "14-day response SLA timer", "shape": "circle", "tone": "soft" },
+    { "id": "escalate", "label": "Escalate to supervisor", "tone": "muted" },
+    { "id": "assess", "label": "Inspect damage & submit report" },
+    { "id": "review", "label": "Review report & decide" },
+    { "id": "pay", "label": "Settle claim & notify customer" },
+    { "id": "receive", "label": "Receive decision / payout" },
+    { "id": "end", "label": "Claim closed", "shape": "final-state" }
+  ],
+  "edges": [
+    { "from": "start", "to": "submit" },
+    { "from": "submit", "to": "register" },
+    { "from": "register", "to": "fraud" },
+    { "from": "fraud", "to": "decline", "label": "Suspicious" },
+    { "from": "fraud", "to": "request", "label": "Clear" },
+    { "from": "request", "to": "assess" },
+    { "from": "request", "to": "timer", "line": "dashed", "label": "starts SLA" },
+    { "from": "timer", "to": "escalate", "line": "dashed", "label": "14 days elapsed" },
+    { "from": "escalate", "to": "assess", "line": "dashed" },
+    { "from": "assess", "to": "review" },
+    { "from": "review", "to": "pay" },
+    { "from": "pay", "to": "receive" },
+    { "from": "decline", "to": "receive" },
+    { "from": "receive", "to": "end" }
+  ]
+}

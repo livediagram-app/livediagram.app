@@ -12,7 +12,7 @@ import {
 import { labelFontPx, type Element, type TextSize } from '@livedesign/design';
 
 /** The px a text's words draw at: its size, scaled. */
-export function textPxOf(el: SlotElement): number {
+function textPxOf(el: SlotElement): number {
   const { textSize, textScale } = el as { textSize?: TextSize; textScale?: unknown };
   return labelFontPx(textSize) * (typeof textScale === 'number' ? textScale : 1);
 }

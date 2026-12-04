@@ -118,6 +118,12 @@ export function useCategoryBar<C extends { id: string }>(
   // but it turns see-through and lets presses pass (`dragActive`), so a drop on the canvas it covers lands there.
   const dragging = useRef(false);
   const [dragActive, setDragActive] = useState(false);
+  // A tile carried by the pointer rather than dragged by the browser (a piece that turns, lib/palette-carry.ts) still
+  // bubbles the dragstart it cancels up to the flyout, but no dragend ever follows it: the carry ends on the release
+  // instead. So the release ends the drag too, or the flyout stayed faded over the canvas after the piece landed. A
+  // browser drag cancels the press's pointer as it starts (pointercancel), so its release is never heard here.
+  const stopReleaseWatch = useRef<(() => void) | null>(null);
+  useEffect(() => () => stopReleaseWatch.current?.(), []);
   const close = (refocus: boolean) => {
     clearTimer();
     popover.setOpen(false);
@@ -166,8 +172,25 @@ export function useCategoryBar<C extends { id: string }>(
       clearTimer();
       dragging.current = true;
       setDragActive(true);
+      stopReleaseWatch.current?.();
+      // Only ever heard mid-drag: every end of a drag (this release, a dragend, the next dragstart) takes the watch off.
+      const released = () => {
+        stopReleaseWatch.current?.();
+        dragging.current = false;
+        setDragActive(false);
+        close(false);
+      };
+      window.addEventListener('pointerup', released, true);
+      window.addEventListener('pointercancel', stop, true);
+      function stop() {
+        window.removeEventListener('pointerup', released, true);
+        window.removeEventListener('pointercancel', stop, true);
+        stopReleaseWatch.current = null;
+      }
+      stopReleaseWatch.current = stop;
     },
     dragEnded: () => {
+      stopReleaseWatch.current?.();
       dragging.current = false;
       setDragActive(false);
       close(false);

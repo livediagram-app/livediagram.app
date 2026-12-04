@@ -45,9 +45,17 @@ export const metadata = helpMetadata({
 
 <AppNote app="livehuddle">
   The **zoom controls** sit at the end of the cluster in the bottom-right corner of the canvas,
-  after Undo and Redo and the **Theme & Canvas** button (or the **3D View** switch while you walk),
-  and govern how close you are to what is on it. The infinite canvas can hold far more than one
-  screenful, so zoom is how you move between the detail and the big picture.
+  after Undo and Redo, and govern how close you are to what is on it. The infinite canvas can hold
+  far more than one screenful, so zoom is how you move between the detail and the big picture.
+</AppNote>
+
+<AppNote app="livehuddle">
+  On a computer the zoom buttons are one round **view dial**: **up** zooms in and **down** zooms
+  out (hold to keep going), **left** and **right** turn the [3D view](/help/selection-modes/avatar-mode/3d-view/)'s
+  camera a quarter turn, and its middle shows the zoom. While you walk, zoom and a pinch work about
+  your character, and **Fit** brings you back to 180% with your character in the middle instead of
+  framing the whole tab. On a phone the cluster keeps its buttons, with **Turn Left** and **Turn
+  Right**.
 </AppNote>
 
 <AppNote app="liveplanner">
@@ -56,13 +64,17 @@ export const metadata = helpMetadata({
   or smaller. Boards, Dashboards and Forms fit their tab, so those tabs have no zoom controls.
 </AppNote>
 
-<Figure app="livediagram"
+<Figure
+  app="livediagram"
   caption="The zoom cluster: step out, the current level, step in, with the preset popover open above."
 >
   <ZoomControls />
 </Figure>
 
-<Figure app="livedesign" caption="The zoom card: step out, the current level, step in, with the preset popover open above.">
+<Figure
+  app="livedesign"
+  caption="The zoom card: step out, the current level, step in, with the preset popover open above."
+>
   <DesignZoomControls />
 </Figure>
 <Figure

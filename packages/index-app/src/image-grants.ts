@@ -18,6 +18,21 @@
 
 import { editedOf, type SqlExec } from './outbox';
 
+// A team's gallery as the media service names it (@liveworkspace/media team-gallery.ts; media.md "Team galleries"):
+// its pictures are the team's, so an item of that team serves them as an owner's own item serves theirs.
+const TEAM_OWNER = 'team:';
+const teamOfOwner = (owner: string): string | null =>
+  owner.startsWith(TEAM_OWNER) && owner.length > TEAM_OWNER.length
+    ? owner.slice(TEAM_OWNER.length)
+    : null;
+
+/** Whether `owner` is the item's own: its owner's media name, or its team's gallery. */
+function ownsItem(owner: string, itemOwner: string | null, item: ImageGrantItem): boolean {
+  if (owner === '') return false;
+  if (owner === itemOwner) return true;
+  return item.teamId !== null && teamOfOwner(owner) === item.teamId;
+}
+
 // The two tables, in the item's SQLite. Idempotent.
 export const IMAGE_GRANT_SCHEMA: readonly string[] = [
   `CREATE TABLE IF NOT EXISTS image_owners (
@@ -166,7 +181,8 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
   }
 
   // Of `ids` (owners known), those whose owner is entitled here right now: an editor since the last push, or a
-  // joined teammate. The team is read only when there is someone else's image to judge.
+  // joined teammate; a team's picture (another team's than the item's), while an editor since the last push is one
+  // of that team's joined members. The teams are read only when there is someone else's image to judge.
   async function entitled(
     item: ImageGrantItem,
     ids: readonly string[],
@@ -178,10 +194,28 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
       editorsOf(editorKeys),
       item.teamId ? joinedMembersOf(item.teamId) : Promise.resolve(new Set<string>()),
     ]);
-    return ids.filter((id) => {
-      const owner = owners.get(id)!;
-      return editors.has(owner) || members.has(owner);
-    });
+    // Each other team whose picture is here, asked once: is any editor since the last push one of its people?
+    const teamsOf = new Map<string, Promise<boolean>>();
+    const editorIn = (teamId: string) => {
+      let answer = teamsOf.get(teamId);
+      if (!answer) {
+        answer =
+          editors.size === 0
+            ? Promise.resolve(false)
+            : joinedMembersOf(teamId).then((people) => [...editors].some((e) => people.has(e)));
+        teamsOf.set(teamId, answer);
+      }
+      return answer;
+    };
+    const verdicts = await Promise.all(
+      ids.map(async (id) => {
+        const owner = owners.get(id)!;
+        if (editors.has(owner) || members.has(owner)) return true;
+        const team = teamOfOwner(owner);
+        return team !== null && (await editorIn(team));
+      }),
+    );
+    return ids.filter((_, i) => verdicts[i]);
   }
 
   return {
@@ -204,7 +238,7 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
       const others: string[] = [];
       for (const id of ids) {
         const owner = owners.get(id) ?? '';
-        if (granted.has(id) || (owner !== '' && owner === itemOwner)) servable.add(id);
+        if (granted.has(id) || ownsItem(owner, itemOwner, item)) servable.add(id);
         else if (owner !== '') others.push(id);
       }
       for (const id of await entitled(item, others, owners, editorKeys)) servable.add(id);
@@ -231,7 +265,7 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
       const itemOwner = item.ownerId ? await deps.mediaOwnerOf(item.ownerId) : null;
       const foreign = open.filter((id) => {
         const owner = owners.get(id) ?? '';
-        return owner !== '' && owner !== itemOwner;
+        return owner !== '' && !ownsItem(owner, itemOwner, item);
       });
       const grants = await entitled(item, foreign, owners, editorKeys);
       await grantImages(sql, grants, at);
@@ -240,9 +274,9 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
 
     /**
      * A Participant's placement claim (@liveworkspace/media placement-claims.ts): grant each of `ids` that
-     * `personId` uploaded. The app has checked they may add to the item; an id of anyone else's, or one the
-     * service does not know, is left alone. A grant on an image the item does not place serves nothing until it
-     * does. Answers how many it granted.
+     * `personId` uploaded, or that is the gallery of a team they are a joined member of. The app has checked they
+     * may add to the item; an id of anyone else's, or one the service does not know, is left alone. A grant on an
+     * image the item does not place serves nothing until it does. Answers how many it granted.
      */
     async grantOwn(
       sql: ImageGrantSql,
@@ -255,10 +289,15 @@ export function createImageGrants(deps: ImageGrantDeps, options: ImageGrantOptio
         imageOwners(sql, ids),
         deps.mediaOwnerOf(personId),
       ]);
-      const own = ids.filter((id) => {
-        const owner = owners.get(id) ?? '';
-        return owner !== '' && owner === person;
-      });
+      const theirs = await Promise.all(
+        ids.map(async (id) => {
+          const owner = owners.get(id) ?? '';
+          if (owner !== '' && owner === person) return true;
+          const team = teamOfOwner(owner);
+          return team !== null && (await joinedMembersOf(team)).has(person);
+        }),
+      );
+      const own = ids.filter((_, i) => theirs[i]);
       await grantImages(sql, own, at);
       return own.length;
     },

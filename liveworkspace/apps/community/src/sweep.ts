@@ -44,7 +44,7 @@ export async function claimSweepBatch(
 }
 
 // Where each post's document stands, as the app's door answers it, or null when it did not answer well.
-export async function askAppStates(
+async function askAppStates(
   env: Env,
   app: CommunityApp,
   rows: SweepRow[],
@@ -91,7 +91,7 @@ const changes = (row: SweepRow, state: SweepState): boolean =>
 
 // The answers as one sync, and the whole batch stamped checked, in one D1 batch. Answers how many posts it removed or
 // changed the state of.
-export async function applySweep(
+async function applySweep(
   env: Env,
   app: CommunityApp,
   rows: SweepRow[],

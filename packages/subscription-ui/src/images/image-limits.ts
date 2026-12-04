@@ -133,9 +133,10 @@ export function imageLimitSentence(refusal: ImageLimitRefusal): string {
 }
 
 /**
- * The query an editor's upload carries: the item the picture is for, so the app's api can read its owner's tier
- * beside the uploader's (media.md "Who pays"). Only with Pro on; with it off the upload's address is as it was.
+ * The query an editor's upload carries: the item the picture is for, so the app's api can put it in the item's
+ * team's gallery (media.md "Team galleries") and, with Pro on, read the item owner's tier beside the uploader's
+ * (media.md "Who pays"). Sent whether Pro is on or off.
  */
 export function imageUploadQuery(itemId: string | null | undefined): string {
-  return proOn() && itemId ? `?d=${encodeURIComponent(itemId)}` : '';
+  return itemId ? `?d=${encodeURIComponent(itemId)}` : '';
 }

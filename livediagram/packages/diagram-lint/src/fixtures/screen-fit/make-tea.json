@@ -1,0 +1,117 @@
+{
+  "graph": {
+    "title": "Making a cup of tea",
+    "nodes": [
+      {
+        "id": "s",
+        "label": "Start",
+        "shape": "stadium"
+      },
+      {
+        "id": "fill",
+        "label": "Fill the kettle"
+      },
+      {
+        "id": "boil",
+        "label": "Boil the water"
+      },
+      {
+        "id": "warm",
+        "label": "Warm the pot"
+      },
+      {
+        "id": "bag",
+        "label": "Add a tea bag"
+      },
+      {
+        "id": "pour",
+        "label": "Pour the water"
+      },
+      {
+        "id": "steep",
+        "label": "Steep for 3 to 5 minutes"
+      },
+      {
+        "id": "strong",
+        "label": "Strong enough?",
+        "shape": "diamond"
+      },
+      {
+        "id": "remove",
+        "label": "Remove the bag"
+      },
+      {
+        "id": "milk",
+        "label": "Milk?",
+        "shape": "diamond"
+      },
+      {
+        "id": "add",
+        "label": "Add milk"
+      },
+      {
+        "id": "serve",
+        "label": "Serve",
+        "shape": "stadium"
+      }
+    ],
+    "edges": [
+      {
+        "from": "s",
+        "to": "fill"
+      },
+      {
+        "from": "fill",
+        "to": "boil"
+      },
+      {
+        "from": "boil",
+        "to": "warm"
+      },
+      {
+        "from": "warm",
+        "to": "bag"
+      },
+      {
+        "from": "bag",
+        "to": "pour"
+      },
+      {
+        "from": "pour",
+        "to": "steep"
+      },
+      {
+        "from": "steep",
+        "to": "strong"
+      },
+      {
+        "from": "strong",
+        "to": "remove",
+        "label": "yes"
+      },
+      {
+        "from": "strong",
+        "to": "steep",
+        "label": "no"
+      },
+      {
+        "from": "remove",
+        "to": "milk"
+      },
+      {
+        "from": "milk",
+        "to": "add",
+        "label": "yes"
+      },
+      {
+        "from": "milk",
+        "to": "serve",
+        "label": "no"
+      },
+      {
+        "from": "add",
+        "to": "serve"
+      }
+    ]
+  }
+}

@@ -54,7 +54,7 @@ export function useEditorShortcuts(
     setMultiSelectedIds,
     setSelectedId,
   } = selectionSlice;
-  const { hydrated, projectId, selfParticipant, tabs } = projectSlice;
+  const { hydrated, projectId, selfParticipant, tabs, projectNotFound, loadError } = projectSlice;
   const { dialogs, panelLayout, shortcutsEnabled } = dialogsSlice;
   const { isReadOnly, participant, projectName, projectTrashed, sessionRole, toast } =
     collaborationSlice;
@@ -92,6 +92,7 @@ export function useEditorShortcuts(
     editingId,
     setEditingId,
     activeTab,
+    layerLockedIds: layersState.layerLockedIds,
     commit,
     setSelectedId,
     setMultiSelectedIds,
@@ -188,6 +189,7 @@ export function useEditorShortcuts(
   useWorkbenchMessages({
     workbench,
     hydrated,
+    failed: projectNotFound || loadError,
     projectId,
     projectName,
     tabs,

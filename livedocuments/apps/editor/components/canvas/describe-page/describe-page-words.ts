@@ -4,7 +4,7 @@
 import type { PageKind } from '@livedocuments/document';
 import type { DescribeExample } from '@liveworkspace/automations-ui/DescribePrompt';
 
-export type DescribePageWords = {
+type DescribePageWords = {
   // "Describe a Slide": the dialog's title and the button's name.
   title: string;
   // "Make Slide": the dialog's button.

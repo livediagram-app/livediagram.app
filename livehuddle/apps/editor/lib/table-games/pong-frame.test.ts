@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { PING_PONG_TOP, PING_PONG_TOP_SIDE } from '@livehuddle/document';
-import { framePointerAxis, paddleKey, paddleLength, pongFrame } from './pong-frame';
+import {
+  framePointerAxis,
+  PANEL_TABLE,
+  paddleKey,
+  paddleLength,
+  panelPongFrame,
+  pongFrame,
+} from './pong-frame';
 
 // docs/specs/009-elements/furniture-facing.md "Live faces", social-pieces.md "Controls": the game on a turned table.
 
@@ -72,5 +79,31 @@ describe('paddleKey', () => {
       expect(paddleKey({ key }, 'x'), key).toBe(0);
     for (const mod of ['metaKey', 'ctrlKey', 'altKey'])
       expect(paddleKey({ key: 'a', [mod]: true }, 'x'), mod).toBe(0);
+  });
+});
+
+describe('panelPongFrame', () => {
+  it('lays the table across the panel, the left seat on the left, a margin all round', () => {
+    const f = panelPongFrame();
+    expect(f.across).toBe('y');
+    expect(f.at(0, 0)).toEqual({ x: PANEL_TABLE.x, y: PANEL_TABLE.y });
+    expect(f.at(1, 1)).toEqual({
+      x: PANEL_TABLE.x + PANEL_TABLE.w,
+      y: PANEL_TABLE.y + PANEL_TABLE.h,
+    });
+    expect(f.grid).toEqual({
+      width: PANEL_TABLE.w + 2 * PANEL_TABLE.x,
+      height: PANEL_TABLE.h + 2 * PANEL_TABLE.y,
+    });
+    // About a real table's 274 by 152.5.
+    expect(PANEL_TABLE.w / PANEL_TABLE.h).toBeCloseTo(274 / 152.5, 1);
+  });
+
+  it('reads the pointer’s height over the panel’s table as the paddle', () => {
+    const f = panelPongFrame();
+    const box = { left: 0, top: 0, width: f.grid.width * 2, height: f.grid.height * 2 };
+    expect(framePointerAxis(f, { clientX: 0, clientY: PANEL_TABLE.y * 2 }, box)).toBeCloseTo(0);
+    const mid = (PANEL_TABLE.y + PANEL_TABLE.h / 2) * 2;
+    expect(framePointerAxis(f, { clientX: 0, clientY: mid }, box)).toBeCloseTo(0.5);
   });
 });

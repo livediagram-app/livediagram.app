@@ -19,10 +19,10 @@ import type { InboxEntry, InboxSuggestionEntry } from './sections';
 import { suggestionOffered } from './suggestion-answer';
 
 type Verb = 'accept' | 'dismiss';
-export type SuggestionFailureKind = 'editor' | 'stale' | Verb;
+type SuggestionFailureKind = 'editor' | 'stale' | Verb;
 
 /** Why a press failed, from what the app answered. */
-export function suggestionFailureOf(e: unknown, verb: Verb): SuggestionFailureKind {
+function suggestionFailureOf(e: unknown, verb: Verb): SuggestionFailureKind {
   if (e instanceof InboxActionError) {
     if (e.status === 403) return 'editor';
     if (e.status === 409 && e.code === 'suggestion_stale') return 'stale';
@@ -35,7 +35,7 @@ export function suggestionFailureOf(e: unknown, verb: Verb): SuggestionFailureKi
 const isAlreadyAnswered = (e: unknown) =>
   e instanceof InboxActionError && e.status === 404 && e.code === 'suggestion_not_found';
 
-export type SuggestionAnswer = {
+type SuggestionAnswer = {
   /** Accept and Dismiss are offered on this page: the host's actions carry both out for this row. */
   offered: boolean;
   busy: Verb | null;
@@ -46,7 +46,7 @@ export type SuggestionAnswer = {
 
 /** Accepting and dismissing one suggested edit. Any other row on show (the pane is one component patched in place)
  *  does nothing. */
-export function useSuggestionAnswer({
+function useSuggestionAnswer({
   entry,
   actions,
   onGone,
@@ -105,7 +105,7 @@ export function useSuggestionAnswer({
 
 /** What the pane says when a press fails: the app's 403 (not an Editor), its 409 `suggestion_stale` (the passage
  *  changed since), or anything else. */
-export function suggestionFailureText(f: SuggestionFailureKind): string {
+function suggestionFailureText(f: SuggestionFailureKind): string {
   switch (f) {
     case 'editor':
       return 'Only an Editor can accept or dismiss this.';
@@ -119,7 +119,7 @@ export function suggestionFailureText(f: SuggestionFailureKind): string {
 }
 
 /** Accept (e) and Dismiss, for the pane's verbs row. */
-export function SuggestionVerbs({
+function SuggestionVerbs({
   entry,
   answer,
 }: {
@@ -165,7 +165,7 @@ export function SuggestionVerbs({
 }
 
 /** Why the last press failed, under the verbs. */
-export function SuggestionFailure({ answer }: { answer: SuggestionAnswer }) {
+function SuggestionFailure({ answer }: { answer: SuggestionAnswer }) {
   if (!answer.failed) return null;
   return (
     <p

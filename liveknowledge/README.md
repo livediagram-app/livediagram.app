@@ -31,7 +31,7 @@ marketing/   off-site copy + media for listings and promotion (see docs/specs/01
 - **Help** at `/help` is liveknowledge's scope of liveworkspace's one help centre (`liveworkspace/apps/help`), which the router forwards to.
 - **MCP** is a package holding the document tools that liveworkspace's one MCP Worker (`mcp.liveworkspace.app`) runs and serves to AI clients (Claude and other MCP hosts) over OAuth. liveknowledge has no MCP Worker of its own; its old own address is a custom domain on the one MCP for connections made before.
 - **Router** stitches marketing, the editor, the API and liveworkspace's help centre under one hostname.
-- **CLI** (`apps/cli`) is `liveknowledge`, the command line agents and scripts read and change documents with, published on npm as `@liveknowledge/cli`. It also opens a document inside a developer tool ([CLI](docs/specs/015-api/cli.md), [Workbench embeds](docs/specs/013-workspace/workbench-embeds.md)).
+- **CLI** (`apps/cli`) is `liveknowledge`, the command line agents and scripts read and change documents with, one of the commands of the npm package `liveworkspace` ([One CLI](../liveworkspace/docs/specs/023-cli/cli.md)). It also opens a document inside a developer tool ([CLI](docs/specs/015-api/cli.md), [Workbench embeds](docs/specs/013-workspace/workbench-embeds.md)).
 
 The whole stack runs on Cloudflare Workers (Static Assets for the Next.js apps). There's no Node-hosted backend, no SSR, no Next.js API routes.
 

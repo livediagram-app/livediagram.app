@@ -2,14 +2,14 @@
 // colours are absolute, a scene's are light-reference. On a dark board the author's near-white ink
 // is the board's ink, and a stroke in the board's own colour was never visible.
 import { hexOklch } from '@livediagram/document';
-import type { SceneAppearance, SceneColour } from '@/lib/board-scene/scene';
+import type { SceneAppearance, SceneColour } from '@livediagram/board-scene/scene';
 
 // Real backgrounds: #1f1f1f is L 0.24, #e1e1e1 0.91, white 1.
 const DARK_BACKGROUND_MAX_LIGHTNESS = 0.5;
 // Whiteboard's dark-board ink #ebebeb is L 0.94.
 const INK_MIN_LIGHTNESS_ON_DARK = 0.8;
 // Near-neutral, as the landing's ink rule.
-export const INK_MAX_CHROMA = 0.04;
+const INK_MAX_CHROMA = 0.04;
 // OKLab distance below which a line disappears into its board (#000000 on #1f1f1f is 0.24 apart
 // in lightness, yet Whiteboard draws black as #1f1f1f, so black counts as the board colour).
 const INVISIBLE_DISTANCE = 0.03;

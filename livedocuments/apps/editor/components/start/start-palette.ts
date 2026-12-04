@@ -26,7 +26,7 @@ export type StartPalette = {
 };
 
 // The tab's own colours, each absent when the theme has none.
-export type StartOwnColours = {
+type StartOwnColours = {
   fill?: string | null;
   stroke?: string | null;
   text?: string | null;

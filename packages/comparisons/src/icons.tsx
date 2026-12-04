@@ -178,12 +178,6 @@ export const MapIcon = lucide(
     <path d="M9 3.236v15" />
   </>,
 );
-export const VideoIcon = lucide(
-  <>
-    <path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" />
-    <rect x={2} y={6} width={14} height={12} rx={2} />
-  </>,
-);
 export const ArmchairIcon = lucide(
   <>
     <path d="M19 9V6a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2v3" />

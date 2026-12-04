@@ -13,7 +13,7 @@ export const noContent = () => new Response(null, { status: 204 });
 
 // The app a browser page belongs to, by its Origin: one of an app's own sites, or, in development, a
 // localhost page (which may speak for any app). Null for any other page.
-export function originApp(request: Request, env: Env): CommunityApp | 'localhost' | null {
+function originApp(request: Request, env: Env): CommunityApp | 'localhost' | null {
   const origin = request.headers.get('Origin');
   if (!origin) return null;
   const app = communityAppOfOrigin(origin);

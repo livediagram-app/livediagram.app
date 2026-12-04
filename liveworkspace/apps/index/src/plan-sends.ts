@@ -59,7 +59,7 @@ const PLAN_APP = 'liveplanner' as const;
 const COLUMN_MAX = 120;
 const NAME_MAX = 120;
 
-export type SendRow = {
+type SendRow = {
   id: string;
   source_id: string;
   ref: string;

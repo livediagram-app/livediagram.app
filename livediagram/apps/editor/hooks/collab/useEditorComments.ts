@@ -128,8 +128,13 @@ export function useEditorComments(deps: EditorCommentsDeps): EditorCommentsApi {
       },
       mentions,
     );
-    if (mentions?.length) deps.onMentioned?.(text, mentions);
     const tabId = deps.activeTabId;
+    // The people named are told once the comment is kept (docs/specs/012-collaboration/comment-mentions.md "The
+    // email"): at once for an Editor, whose autosave carries it, and only once the server took it otherwise, so a
+    // refused comment emails nobody.
+    const mentioned = () => {
+      if (mentions?.length) deps.onMentioned?.(text, mentions);
+    };
     // Adding a comment unresolves a resolved thread (applyElementDelta):
     // the new message is itself a signal the conversation isn't done.
     deps.applyElementDelta(elementId, { kind: 'comment-add', comment }, tabId);
@@ -138,6 +143,7 @@ export function useEditorComments(deps: EditorCommentsDeps): EditorCommentsApi {
         .then((created) => {
           if (created?.id) replaceCommentId(elementId, comment.id, created.id, tabId);
           track('Comment', 'Added');
+          mentioned();
         })
         .catch((err: unknown) => {
           // A comment the server refused goes again, like a refused resolve (PR36): the room
@@ -154,6 +160,7 @@ export function useEditorComments(deps: EditorCommentsDeps): EditorCommentsApi {
       // Owners / editors persist through the tab autosave, the same path
       // as every element edit, so the local add is the event.
       track('Comment', 'Added');
+      mentioned();
     }
     return comment.id;
   };

@@ -24,7 +24,7 @@ import { writeRefusalMessage } from './sheet-store-messages';
 import type { Entry, Inverse, SheetStoreDeps } from './sheet-store-types';
 
 let widCounter = 0;
-export const newWid = () => `w${Date.now().toString(36)}${(widCounter++).toString(36)}`;
+const newWid = () => `w${Date.now().toString(36)}${(widCounter++).toString(36)}`;
 
 export function keysOf(write: SheetWrite): string[] | undefined {
   if (write.kind !== 'cells') return undefined;
@@ -32,7 +32,7 @@ export function keysOf(write: SheetWrite): string[] | undefined {
 }
 
 // One sheet's write in a change, split into its parts, each with its write id and queue order.
-export type PlannedWrite = {
+type PlannedWrite = {
   sheetId: string;
   write: SheetWrite;
   parts: SheetWrite[];

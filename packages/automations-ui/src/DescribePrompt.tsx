@@ -8,7 +8,7 @@
 // (WorkbenchAiSource). One copy, so every dialog asks alike.
 
 import { forwardRef, useId, type ReactNode } from 'react';
-import { Button, TextArea } from '@liveworkspace/ui';
+import { Button, TextArea, isComposingKey } from '@liveworkspace/ui';
 import { Callout } from '@liveworkspace/ui/callout';
 import { VoiceInputButton, VoiceInputNote, useVoiceInput } from '@liveworkspace/ui/voice-input';
 
@@ -100,6 +100,7 @@ export const DescribePrompt = forwardRef<
           placeholder={voice.placeholder(placeholder)}
           onChange={(e) => onText(e.target.value)}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) return;
             if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) {
               e.preventDefault();
               onSubmit();

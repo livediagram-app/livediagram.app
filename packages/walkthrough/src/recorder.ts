@@ -46,7 +46,7 @@ export type Recording = {
   cancel: () => void;
 };
 
-export type RecordingOptions = {
+type RecordingOptions = {
   stream: MediaStream;
   camera: boolean;
   /** The video bit rate, where the recording may run longer than the full rate fits in one upload

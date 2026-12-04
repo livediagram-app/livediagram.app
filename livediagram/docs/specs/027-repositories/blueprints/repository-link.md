@@ -961,10 +961,10 @@ Environment: none new. `LIVEDIAGRAM_DEBUG`, `XDG_CACHE_HOME` and the profile var
 
 ## Assets and external resources
 
-| Asset             | Source                        | Licence                | Path                                                                                              |
-| ----------------- | ----------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------- |
-| `smol-toml` 1.9.0 | npm (latest, confirmed)       | BSD-3-Clause           | bundled into `apps/cli/dist/livediagram.mjs`; its notice in `THIRD_PARTY_LICENSES` by `build.mjs` |
-| Golden fixtures   | written by the tests' authors | MIT (the repository's) | `apps/cli/src/link/__fixtures__/`                                                                 |
+| Asset             | Source                        | Licence                | Path                                                                                                           |
+| ----------------- | ----------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `smol-toml` 1.9.0 | npm (latest, confirmed)       | BSD-3-Clause           | bundled into `liveworkspace/apps/cli/dist`; its notice in `THIRD_PARTY_LICENSES` by that package's `build.mjs` |
+| Golden fixtures   | written by the tests' authors | MIT (the repository's) | `apps/cli/src/link/__fixtures__/`                                                                              |
 
 ## Not in this slice
 

@@ -17,8 +17,7 @@
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/index-client": "workspace:^",
     "@liveworkspace/model-core": "workspace:*",
-    "@liveworkspace/page-background": "workspace:*",
-    "perfect-freehand": "^1.2.3"
+    "@liveworkspace/page-background": "workspace:*"
   },
   "scripts": {
     "lint": "oxlint",

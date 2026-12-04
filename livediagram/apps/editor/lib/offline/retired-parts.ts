@@ -46,7 +46,7 @@ export function localPartsBody(
 }
 
 // What settling a document did to its record kept Offline.
-export type RetiredPartsSettled = 'written' | 'deleted' | 'missing';
+type RetiredPartsSettled = 'written' | 'deleted' | 'missing';
 
 function request<T>(req: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {

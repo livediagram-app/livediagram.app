@@ -24,21 +24,6 @@ export const ELEMENT_TOUR_KINDS = [
 
 export type ElementTourKind = (typeof ELEMENT_TOUR_KINDS)[number];
 
-// What each toured kind's offer and Settings row call its element, in a sentence ("a Sankey diagram").
-export const ELEMENT_TOUR_NAMES: Record<ElementTourKind, string> = {
-  sankey: 'Sankey diagram',
-  'layer-stack': 'layer stack',
-  pyramid: 'pyramid',
-  funnel: 'funnel',
-  cycle: 'cycle',
-  hub: 'hub and spoke',
-  onion: 'onion',
-  chevrons: 'chevron process',
-  timeline: 'timeline',
-  chart: 'chart',
-  stack: 'stack',
-};
-
 // The toured kind an element is, or null when its type has no tour.
 export function elementTourKindOf(el: Element | null | undefined): ElementTourKind | null {
   if (el?.type !== 'shape') return null;

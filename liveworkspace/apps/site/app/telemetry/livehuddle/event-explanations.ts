@@ -174,6 +174,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone turned on the 3D view while walking, tilting the Space back with its walls standing up.',
   'Canvas|Used|Space3DTurn':
     "Someone turned the 3D view's camera a quarter, left or right, to see the Space from another side.",
+  'Canvas|Used|WalkStick':
+    'Someone on a phone or a tablet steered their character with the on-screen walk stick. Which way, how far and for how long are never recorded.',
   'Canvas|Used|WaterCooler':
     'Someone walked their Avatar-mode character up to a water cooler and took a cup of water.',
   'Canvas|Used|CoffeeMachine':
@@ -189,6 +191,20 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Two people sitting at a Ping-Pong Table played a game to its end; the left player's screen counts it.",
   'Canvas|Used|Arcade':
     "Someone played a run of Moon Mail on an Arcade Machine, to Game Over or closing its panel mid-run; the player's screen counts it.",
+  'Canvas|Used|Chess':
+    'Two people at a Chess Table played a game of chess to its end (checkmate, stalemate or a resignation); the screen whose move ended it counts it.',
+  'Canvas|Used|Draughts':
+    'Two people at a Chess Table played a game of draughts to its end; the screen whose move ended it counts it.',
+  'Canvas|Used|Celebrate':
+    'Balloons in a Space burst into confetti, set off by three people gathering round them or a press of Celebrate; the sending screen counts it.',
+  'Canvas|Used|Karaoke':
+    'Someone holding a Karaoke Mic started a song. Never the song or its lyrics.',
+  'Canvas|Used|WaterGarden': 'Someone watered a Team Garden in a Space.',
+  'Element|Changed|Balloons':
+    'An editor set the message a bunch of Balloons shows when they burst.',
+  'Canvas|Used|Whiteboard':
+    'Someone drew, wrote or erased on a Whiteboard in a Space; counted once when they closed its drawing view.',
+  'Canvas|Used|WhiteboardExport': 'Someone downloaded a Whiteboard as a PNG picture.',
   'Canvas|Used|Door': 'Someone swung a Door in a Space open or shut.',
   'Canvas|Used|ScreenOpen':
     'Someone opened a Screen in a meeting room large, to read what it shows.',
@@ -681,7 +697,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Element|Linked|Document': 'Someone linked an element to another document.',
   'Element|Linked|Tab': 'Someone linked an element to another tab.',
   'Element|Linked|Url': 'Someone linked an element to a web address.',
-  'Element|Locked|': "An element's lock was turned on (no edits allowed).",
+  'Element|Locked|Selection':
+    'Someone locked the selected elements in place, so the pointer passes through them to the canvas.',
   'Element|Removed|Vote':
     'Someone retracted one of their dots from a dot vote. Counted only when a dot actually came off.',
   'Element|Reordered|Back': 'Someone sent an element to the back of the stack.',
@@ -707,7 +724,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Element|Ungrouped|':
     'A group was disbanded back into individual elements (before groups were removed).',
   'Element|Unlinked|': 'Someone cleared the link off an element.',
-  'Element|Unlocked|': "An element's lock was turned off (edits resume).",
+  'Element|Unlocked|All': 'Someone unlocked every locked element on the tab at once.',
+  'Element|Unlocked|Single': 'Someone unlocked one locked element from its Locked element menu.',
   'Element|Used|BringFocus':
     "Someone asked everyone else in the room to jump to this element's spot on the canvas.",
   'Element|Used|ReactionPad':
@@ -1011,6 +1029,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     "Someone picked a look in Tab Look & Feel, setting the tab's theme, finish, font and canvas pattern at once.",
   'Tab|Changed|SeasonalLook':
     "Someone picked a seasonal look (New Year, Easter, Halloween or Christmas) behind the Seasonal toggle in Tab Style, setting the tab's theme, finish, font and canvas pattern at once.",
+  'Tab|Changed|SpaceSettingsAllTabs':
+    "Someone pressed Copy to All Tabs in Space Settings, putting the open tab's floor, weather and night and day on every tab.",
   'Tab|Changed|AllTabs':
     "Someone pressed Apply to All Tabs in Tab Style, putting the open tab's style on every other tab at once.",
   'Tab|Changed|Finish':
@@ -1157,6 +1177,8 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone added a tile to their Favourites in the shape palette. No longer recorded: the palette opens on Popular, a fixed pick.',
   'UI|Added|Slide':
     'Someone added a slide to the Slide Deck: either a fresh slide built from the current selection, or a duplicate of an existing one.',
+  'UI|Changed|AvatarBuild':
+    "Someone changed the Avatar-mode character's build (Skinny to Large), in the avatar palette's Build menu. Never which.",
   'UI|Changed|AvatarClothing':
     "Someone changed the Avatar-mode character's clothing, in the Avatar panel.",
   'UI|Changed|AvatarGender':
@@ -1164,6 +1186,8 @@ export const EXACT: Readonly<Record<string, string>> = {
   'UI|Changed|AvatarHair': "Someone changed the Avatar-mode character's hair, in the Avatar panel.",
   'UI|Changed|AvatarHairColour':
     "Someone changed the Avatar-mode character's hair colour, in the avatar palette's Hair menu. Never which.",
+  'UI|Changed|AvatarSkin':
+    "Someone changed the Avatar-mode character's skin tone, in the avatar palette's Skin menu. Never which.",
   'UI|Changed|AvatarStatus':
     'Someone set or cleared their status in Avatar mode (Available, Focusing, In a Meeting or Away). Never which.',
   'UI|Changed|AvatarRandomised':
@@ -1510,8 +1534,6 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone opened the help article about API tokens, from a help link or a search result.',
   'UI|Opened|changing-theme':
     "Someone opened the help article about changing a tab's theme, from the Theme tab of the look-and-feel dialog or a search result.",
-  'UI|Opened|choosing-fonts':
-    'Someone opened the help article about choosing fonts, from the Font tab of the look-and-feel dialog or a search result.',
   'UI|Opened|connect-ai-mcp':
     'Someone opened the help article about connecting AI tools to the editor, from the AI panel or a search result.',
   'UI|Opened|image-gallery':
@@ -1657,6 +1679,14 @@ export const EXACT: Readonly<Record<string, string>> = {
     'Someone hid the Audio Proximity Ring, the ring showing where people can hear them while they talk, in Settings > Collaborate.',
   'UI|Toggled|HearingRingOn':
     'Someone turned the Audio Proximity Ring back on, in Settings > Collaborate.',
+  'UI|Toggled|WildlifeOff':
+    'Someone turned off Wildlife in Settings > Appearance, so no birds, pigeons, butterflies or ducks appear in their Spaces.',
+  'UI|Toggled|WildlifeOn':
+    'Someone turned Wildlife back on in Settings > Appearance: birds, pigeons, butterflies and ducks out of doors again.',
+  'UI|Toggled|AlwaysDaylightOn':
+    'Someone turned on Always Daylight in Settings > Appearance, keeping Spaces in daylight whatever the hour.',
+  'UI|Toggled|AlwaysDaylightOff':
+    'Someone turned Always Daylight off in Settings > Appearance, so Spaces follow their clock through evening and night again.',
   'UI|Toggled|AutoOpenExplorerOff':
     'Someone turned off Automatically Open Explorer in Settings > Explorer, so the homepage shows again when they open it.',
   'UI|Toggled|AutoOpenExplorerOn':

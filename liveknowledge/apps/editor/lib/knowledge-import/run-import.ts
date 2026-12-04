@@ -63,7 +63,7 @@ export type RunImportArgs = {
 export type RunImportResult = ImportWriteResult & { documentId: string };
 
 /** The telemetry type of each source (docs/specs/017-telemetry/telemetry.md): a closed token, never content. */
-export const IMPORT_TELEMETRY: Record<ImportSource, string> = {
+const IMPORT_TELEMETRY: Record<ImportSource, string> = {
   'markdown-folder': 'MarkdownFolder',
   notion: 'Notion',
   confluence: 'Confluence',

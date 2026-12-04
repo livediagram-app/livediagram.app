@@ -60,7 +60,11 @@ export async function handleDocumentIndexRoutes(ctx: RouteContext): Promise<Resp
       const offline =
         readDocumentConversion(request.headers.get(DOCUMENT_CONVERSION_HEADER)) === 'offline';
       const permanent = offline || ['1', 'true'].includes(url.searchParams.get('permanent') ?? '');
-      await client.deleteItem(id, offline ? { permanent, reason: 'offline' } : { permanent });
+      // To the Trash, an API client hears 410 for one already there (its purge clock is not restarted).
+      await client.deleteItem(
+        id,
+        offline ? { permanent, reason: 'offline' } : { permanent, fromLive: !permanent },
+      );
       return noContent();
     }
     const body = await readOptionalBody(request);

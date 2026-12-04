@@ -2,7 +2,7 @@
 import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { drawioFileDates, drawioFileTitle, drawioLibraryTitle, readDrawioFiles } from './files';
-import { fixtureBytes } from './test-support';
+import { fixtureBytes } from '@livediagram/drawio-import/test-support';
 import { onePage, shape } from '@/lib/visio/test-support';
 import { visioRefusalMessage } from '@/lib/visio/refusals';
 

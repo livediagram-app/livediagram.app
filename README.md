@@ -11,7 +11,7 @@ liveworkspace/   the platform: the liveworkspace.app site, the one help centre e
 livediagram/     livediagram.app
 liveplanner/     liveplanner.app
 livedocuments/   livedocuments.app: articles, slides and infographics
-livedesign/      livedesign.app: logos, wireframes and photos
+livedesign/      livedesign.app: logos, wireframes, photos and 3D models
 livehuddle/      livehuddle.app: meeting in Spaces (avatars, rooms, calls), forked from livediagram in-tree
 liveknowledge/   liveknowledge.app: a team knowledgebase, for people and for AI, forked from livedocuments in-tree
 docs/            how this repo is laid out, CI and deploys, and the move from the historical livediagram.app

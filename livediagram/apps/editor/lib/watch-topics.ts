@@ -7,7 +7,7 @@ import { CURRICULUM } from '@/lib/replay/curriculum';
 // synced `watchTopics` list of topic ids, written as a topic is picked. The older `tourSeen` (the first Watch It Built,
 // one replay) counts as The Basics taken; the stepped Draw and Workshop tours' flags count as nothing.
 
-export const BASICS_ID = 'diagram-basics';
+const BASICS_ID = 'diagram-basics';
 
 export function topicTaken(prefs: UserPreferences | null | undefined, id: string): boolean {
   if ((prefs?.watchTopics ?? []).includes(id)) return true;

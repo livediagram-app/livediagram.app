@@ -1,5 +1,4 @@
 import { useButtonLabelsSetting } from '@liveworkspace/workbench/hooks/ui/useDockNames';
-import { sendAllStickies } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
 import dynamic from 'next/dynamic';
 import { MenuErrorBoundary } from '@/components/primitives/AreaErrorBoundary';
 import { useState, type ReactNode } from 'react';
@@ -44,7 +43,7 @@ export type CanvasMenuActions = {
 
 // Where the canvas right-click / footer-button menu should open. `openUp`
 // grows it upward from y (footer button) rather than down from the cursor.
-export type CanvasMenuTarget = { x: number; y: number; openUp?: boolean };
+type CanvasMenuTarget = { x: number; y: number; openUp?: boolean };
 
 type TabBarProps = {
   // Optional callback that pops the user-preferences dialog
@@ -73,7 +72,7 @@ type TabBarProps = {
   onRemoveTabFromFolder: (tabId: string) => void;
   // Set a folder's colour on every member (null: Automatic), from the Organise dialog's colour button.
   onSetFolderColour: (folderName: string, colour: string | null) => void;
-  onRenameFolder: (oldName: string, newName: string) => void;
+  onRenameFolder: (oldName: string, newName: string, colour?: string | null) => void;
   // True when the active tab has at least one element. Used to enable
   // / disable the "Clear content" menu item — disabled on empty tabs
   // so the option is still discoverable but doesn't no-op.
@@ -145,6 +144,9 @@ type TabBarProps = {
   // that may see it (`can.seeAttendance`) on a document with a room. A read-only session's tab menu then opens with
   // this one row.
   onOpenAttendance?: (tabId: string) => void;
+  // Open Space Settings (docs/specs/011-theme/space-settings.md "Where it opens") for the open tab: given only to an
+  // Editor's session; absent, the tab menu has no Space Settings row.
+  onOpenSpaceSettings?: () => void;
 };
 
 export function TabBar({
@@ -177,6 +179,7 @@ export function TabBar({
   followerCount,
   onOpenCollaborators,
   onOpenAttendance,
+  onOpenSpaceSettings,
   onOpenSettings,
   onOpenSearch,
   canvasMenu,
@@ -229,12 +232,12 @@ export function TabBar({
           close();
         }
       : undefined,
+    // Space Settings: the menu closes itself on the press.
+    onOpenSpaceSettings,
     // A read-only session (a Participant, a tab-scoped link) gets the Attendance row alone.
     attendanceOnly: readOnly,
     canDelete: tabs.length > 1,
     canClearContent: activeTabHasContent,
-    // Send to Plan's Send All (docs/specs/013-workspace/send-to-plan.md), for every role that may send.
-    onSendStickies: sendAllStickies(tab.id, tab.elements),
     selfId,
     otherDocuments,
     folders,
@@ -245,6 +248,9 @@ export function TabBar({
     },
     // The dialog stays open: a colour never moves the tab.
     onSetFolderColour,
+    // The folder editor (Edit on a folder's row) renames it, and may set its colour in the same commit; the dialog stays
+    // open on the renamed folder.
+    onRenameFolder,
     onRemoveFromFolder: () => {
       onRemoveTabFromFolder(tab.id);
       close();

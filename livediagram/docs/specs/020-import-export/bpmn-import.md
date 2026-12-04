@@ -73,7 +73,7 @@ name is its own label.
 
 A flow pins to the elements its `sourceRef` and `targetRef` name when both are drawn, each end on the anchor nearest
 its first or last waypoint on the side the route leaves through, and bends through the waypoints between (the
-draw.io importer's route helpers, `lib/drawio/arrow-route.ts`). An end whose element is not drawn stays free at its
+draw.io importer's route helpers, `packages/drawio-import/src/arrow-route.ts`). An end whose element is not drawn stays free at its
 waypoint. A flow with fewer than two waypoints is skipped and counted.
 
 ## The report

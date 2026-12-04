@@ -11,8 +11,8 @@
 
 import { readFileSync } from 'node:fs';
 import { isValidElement, type Element } from '@livediagram/document';
-import { landBoardScene, type BoardSceneProfile } from '../lib/board-scene/land';
-import { sceneFromExcalidrawText } from '../lib/excalidraw-read';
+import { landBoardScene, type BoardSceneProfile } from '@livediagram/board-scene/land';
+import { sceneFromExcalidrawText } from '@livediagram/board-scene/excalidraw/read-text';
 
 const countBy = <T,>(items: T[], key: (t: T) => string) => {
   const out: Record<string, number> = {};

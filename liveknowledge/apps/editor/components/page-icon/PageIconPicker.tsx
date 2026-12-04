@@ -5,6 +5,7 @@
 // page has an icon, the Emoji and Icons tabs, a search field that takes the focus, and the grid, Recent first. A pick
 // sets the icon and closes it. The emoji list is its own chunk, fetched when the picker first opens; the Icons tab
 // uses the line-art catalogue's chunk (lib/icon-registry.ts), fetched when that tab is shown.
+import { isComposingKey } from '@liveworkspace/ui';
 import {
   memo,
   useCallback,
@@ -112,7 +113,7 @@ export function emojiSections(c: Catalogue, query: string, recent: readonly TabI
   ];
 }
 
-export function iconSections(query: string, recent: readonly TabIcon[]): Section[] {
+function iconSections(query: string, recent: readonly TabIcon[]): Section[] {
   const words = query.toLowerCase().trim().split(/\s+/).filter(Boolean);
   if (words.length)
     return [
@@ -241,7 +242,7 @@ export const PickerGrid = memo(function PickerGrid({
   );
 });
 
-export type PageIconPickerState = {
+type PageIconPickerState = {
   open: boolean;
   anchor: HTMLElement | null;
   openFrom: (el: HTMLElement) => void;
@@ -339,6 +340,7 @@ function PickerBody({
   };
   const body = useRef<HTMLDivElement>(null);
   const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (isComposingKey(e)) return;
     const first = body.current?.querySelector<HTMLElement>('[data-choice-at="0"]');
     if (e.key === 'ArrowDown' && first) {
       e.preventDefault();

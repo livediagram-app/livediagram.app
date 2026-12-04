@@ -23,7 +23,7 @@ import { penLabel } from '@/lib/whiteboard-prefs';
 import type { DockFlyoutKind } from './useDockFlyout';
 import { DOCK_ICON_PX, PenGlyph, TextGlyph } from './whiteboard-icons';
 
-export type DrawingToolSpec = {
+type DrawingToolSpec = {
   label: string;
   shortcut?: string;
   icon: ReactNode;

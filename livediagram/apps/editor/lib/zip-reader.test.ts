@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { writeZip } from './zip-writer-fixture';
-import { ByteBudget } from './inflate';
+import { ByteBudget } from '@livediagram/drawio-import/inflate-bytes';
 import { listZip, readZipEntry } from './zip-reader';
 
 const text = (bytes: Uint8Array) => new TextDecoder().decode(bytes);

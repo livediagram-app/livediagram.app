@@ -13,6 +13,7 @@ export const POPULAR_BY_MODE: Readonly<Record<PopularChoice, readonly TemplateKi
     'wireframe-website',
     'wireframe-dashboard',
     'photo-edit',
+    'blank-model',
   ],
   pages: [
     'logo-design',
@@ -20,6 +21,7 @@ export const POPULAR_BY_MODE: Readonly<Record<PopularChoice, readonly TemplateKi
     'wireframe-website',
     'wireframe-dashboard',
     'photo-edit',
+    'blank-model',
   ],
 };
 

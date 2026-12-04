@@ -19,9 +19,9 @@ export type Payload =
   | { kind: 'item'; item: Item }
   | { kind: 'folder'; folder: Folder }
   | { kind: 'local'; item: ThisBrowserItem };
-export type DragKind = Payload['kind'];
+type DragKind = Payload['kind'];
 
-export type DragStore = {
+type DragStore = {
   get: () => Payload | null;
   set: (payload: Payload | null) => void;
   subscribe: (listener: () => void) => () => void;
@@ -68,6 +68,12 @@ export function useDragStore(): DragStore {
 }
 
 const NO_KIND = () => null;
+
+/** The drag in progress in this Explorer itself, if any (a Trash asks whose it is). */
+export function useDragPayload(): Payload | null {
+  const store = useDragStore();
+  return useSyncExternalStore(store.subscribe, store.get, NO_KIND);
+}
 
 /** What is being dragged in this Explorer right now, if anything. */
 export function useDragging(): DragKind | null {

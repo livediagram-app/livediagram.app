@@ -214,6 +214,38 @@ const OWN_KEYWORDS: Readonly<Record<TemplateKind, readonly string[]>> = {
     'class',
     'homework',
   ],
+  certificate: [
+    'certificate',
+    'award',
+    'diploma',
+    'achievement',
+    'completion',
+    'appreciation',
+    'recognition',
+    'employee of the month',
+    'print',
+  ],
+  invitation: [
+    'invitation',
+    'invite',
+    'birthday',
+    'party',
+    'rsvp',
+    'dinner',
+    'wedding',
+    'save the date',
+    'card',
+  ],
+  'restaurant-menu': [
+    'menu',
+    'restaurant',
+    'cafe',
+    'bistro',
+    'food',
+    'drinks',
+    'price list',
+    'print',
+  ],
 };
 
 /** The words a template is searched by. */

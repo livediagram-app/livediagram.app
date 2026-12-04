@@ -52,7 +52,7 @@ export function useFlowChart({ plan, settings }: Pick<PlanViewProps, 'plan' | 's
   return { days, flow, types };
 }
 
-export function flowTitle(view: FlowView, days: number): string {
+function flowTitle(view: FlowView, days: number): string {
   return `${PLAN_VISUALISATION_LABELS[view]} · Last ${days} Days`;
 }
 
@@ -180,7 +180,7 @@ export function FlowFrame({
 
 // What the frame shows: loading until the cards and the flow are in, the empty state for Offline, a failed read,
 // outside a plan or nothing to draw, else the chart.
-export function flowFrameState(
+function flowFrameState(
   plan: PlanContextValue | undefined,
   flow: PlanFlow,
   hasData: boolean,

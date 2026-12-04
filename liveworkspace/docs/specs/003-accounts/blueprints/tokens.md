@@ -61,7 +61,8 @@ A secret passes `isApiTokenFormat` when it has either prefix and more than 24 ch
 
 1. `sweepExpiringTokens` (hourly): up to 100 live, unwarned tokens expiring within 7 days whose owner's address is
    verified and whose owner is inside the send window (`u.timeZone`, [email.md](email.md) "The send window"),
-   soonest first (`api_token_expiry_warning_idx`). Sent one at a time; a failure is logged and left for the next run;
+   soonest first (`api_token_expiry_warning_idx`). The email names the expiry day in `u.timeZone` (the send
+   window's default zone when it is null), read in the same query. Sent one at a time; a failure is logged and left for the next run;
    those that went stamped `expiryWarnedAt` in one update; each counted `Email·Sent·TokenExpiring` under the
    owner's sign-up app. Logged `[tokens] expiry warnings { sent, failed }`.
 

@@ -8,7 +8,7 @@
 // or the header's free space, both counted), so a mode never flips back and forth.
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 
-export type ChipsMode = 'named' | 'compact' | 'none';
+type ChipsMode = 'named' | 'compact' | 'none';
 
 // The header's gap between the chips and what follows them (its `gap-3`).
 export const CHIPS_GAP_PX = 12;

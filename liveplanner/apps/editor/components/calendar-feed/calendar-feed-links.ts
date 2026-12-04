@@ -2,7 +2,7 @@
 // dialog"; blueprint calendar-feed.md "Interfaces and contracts"). Pure.
 
 // Google Calendar's add-by-address page: it subscribes to the `webcal:` address in `cid`.
-export const GOOGLE_SUBSCRIBE_BASE = 'https://calendar.google.com/calendar/r?cid=';
+const GOOGLE_SUBSCRIBE_BASE = 'https://calendar.google.com/calendar/r?cid=';
 
 /** The full link from the path the api answers (`/api/calendar/…`), on the api's own origin. */
 export function feedUrlOf(path: string, apiBase: string, here: string): string {

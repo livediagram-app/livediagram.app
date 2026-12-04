@@ -51,6 +51,8 @@ const TEMPLATE_MODES: Partial<Record<TemplateKind, EditorMode>> = {
   'business-model-canvas': 'workshop',
   'stakeholder-map': 'workshop',
   'value-proposition-canvas': 'workshop',
+  'lean-canvas': 'workshop',
+  'five-forces': 'workshop',
   'opportunity-solution-tree': 'workshop',
   'user-persona': 'workshop',
   // Sticky-note boards a group fills in together (docs/specs/007-editor/templates-by-mode.md "A template's mode"):

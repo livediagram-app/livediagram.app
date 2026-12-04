@@ -13,8 +13,8 @@ import { creditsResetWords } from '@/lib/knowledge-credits';
 import { providerWords } from './provider-words';
 
 /** What the person can do next: open AI Settings, ask the same question again, or nothing but wait or reword. */
-export type AskNextStep = 'ai-settings' | 'ask-again' | 'none';
-export type AskFailureWords = { title: string; text: string; step: AskNextStep };
+type AskNextStep = 'ai-settings' | 'ask-again' | 'none';
+type AskFailureWords = { title: string; text: string; step: AskNextStep };
 
 const count = (n: number) => n.toLocaleString('en');
 

@@ -8,6 +8,7 @@ import { createTabShares } from '@liveworkspace/index-app';
 import type { SharedTabsSummary } from '@livedesign/api-schema';
 import type { Tab } from '@livedesign/design';
 import { photoBlobIdsOf } from '@livedesign/photo-engine';
+import { modelBlobIdsOf } from '@livedesign/model-engine';
 import { imageRefIdsFromData } from '@liveworkspace/api-kit/image-refs';
 import { imageRefReplaceStatements } from '../db/image-refs';
 import { componentRefReplaceFromData } from '../db/components';
@@ -22,10 +23,11 @@ export type { ShareAnswer, ShareMessage, SharedTabCopy } from '@liveworkspace/in
 
 type ShareExtra = { images?: unknown; photos?: unknown; components?: unknown };
 
-// The photo blobs a body's photo layers name.
+// The blobs a body names: its photo layers' pictures and its model pages' meshes.
 function photoIdsOfData(data: string): string[] {
   try {
-    return [...photoBlobIdsOf(JSON.parse(data) as { photos?: unknown })];
+    const tab = JSON.parse(data) as { photos?: unknown; models?: unknown };
+    return [...photoBlobIdsOf(tab), ...modelBlobIdsOf(tab)];
   } catch {
     return [];
   }

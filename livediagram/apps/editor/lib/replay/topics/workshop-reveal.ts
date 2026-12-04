@@ -41,7 +41,7 @@ export const DEMO_IDS = {
 } as const;
 
 // The tiles, by their buttons' labels (palette-tile-defs.tsx tools:reaction-confetti, tools:reveal).
-export const TILES = { pad: 'Add Confetti Pad', cover: 'Add Reveal Zone' } as const;
+const TILES = { pad: 'Add Confetti Pad', cover: 'Add Reveal Zone' } as const;
 
 // Session's rail (session-category.tsx SESSION_GROUP_IDS): Tools first, React third.
 const SESSION = 'session tools';
@@ -52,7 +52,7 @@ export const COVER = { open: 900, group: 1600, pick: 2400, drag: [3300, 5200] } 
 
 const CARRIES: readonly Carry[] = [{ tile: TILES.pad, chapter: 0, at: REACT.carry[0] }];
 
-export type RevealLayout = TileMemory & {
+type RevealLayout = TileMemory & {
   readonly pad: ShapeElement;
   readonly answers: readonly StickyElement[];
   readonly cover: ShapeElement;

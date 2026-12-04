@@ -30,7 +30,7 @@ function personWords(event: ItemEvent, viewerId: string | null): string {
   return 'a teammate';
 }
 
-export type EventWords = {
+type EventWords = {
   // The detail after who did it ("Was “Q3”", "To Launches"), or null for none.
   detail: string | null;
   // Free text quoted beneath: a comment's words, an action's name.

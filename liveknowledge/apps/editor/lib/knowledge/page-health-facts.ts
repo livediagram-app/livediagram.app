@@ -17,7 +17,7 @@ import { pageWords } from './reading-time';
 
 /** The saved writing's shape: its words' band, its headings, and its links to pages the knowledgebase no longer
  *  has. */
-export type PageShape = { band: WordBand; headings: number; brokenLinks: number };
+type PageShape = { band: WordBand; headings: number; brokenLinks: number };
 
 const EMPTY: PageShape = { band: 'empty', headings: 0, brokenLinks: 0 };
 

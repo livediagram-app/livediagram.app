@@ -41,7 +41,7 @@ export const MAKE_COMPONENT_REFUSAL: Record<MakeComponentRefusal, string> = {
   missing_main: 'A selected instance has no component to draw',
 };
 
-export type ComponentActions = {
+type ComponentActions = {
   canEdit: boolean;
   /** Why Make Component may not run on these ids, or null when it may. */
   makeRefusal: (ids: ReadonlySet<string>) => MakeComponentRefusal | null;

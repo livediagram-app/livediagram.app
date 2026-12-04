@@ -96,9 +96,6 @@ export function bannerInset(canvas: Box, stack: Box | null): number {
 const COVER_PAD_PX = 12;
 // The room the header's content keeps from the menu and the strip.
 const BAND_GAP_PX = 12;
-// The least room the band needs for a title (its widgets truncating) between the menu and the strip; and the room the
-// header's own controls (a Gantt's scale and window, Restore, the cog) are given before they are measured.
-export const BAND_MID_MIN_PX = 140;
 export const BAND_RIGHT_MIN_PX = 280;
 // Hysteresis on that room: a band already laid out keeps it down to BAND_MID_MIN_PX, but one that is not needs this much
 // more to come. The header's controls (and so the room judged) differ a little with and without the band; without a

@@ -9,9 +9,11 @@ import type { Element } from '@livehuddle/document';
 import type { PadArrival } from '@livehuddle/avatar/pad';
 import type { AvatarPoint } from '@livehuddle/avatar/walk';
 import { buildNavGrid } from '@livehuddle/avatar/pathing';
-import { fenceReachFor, fenceSegments, shutDoorLines } from '@livehuddle/avatar/collision';
+import { useModelFootprintsOn } from '@livehuddle/avatar/hooks/useModelFootprintsOn';
+import { fenceReachFor } from '@livehuddle/avatar/collision';
 import {
   nearestRoomSpot,
+  receptionistWalls,
   receptionistWorld,
   type ReceptionistWorld,
 } from '@/lib/receptionist/receptionist-day';
@@ -48,7 +50,7 @@ const NO_DETOUR: { padId: string | null; detour: ReceptionistDetour | null } = {
   detour: null,
 };
 
-export type ReceptionistView = {
+type ReceptionistView = {
   world: ReceptionistWorld;
   pose: ReceptionistPose;
   /** An ask he has not set off on yet: the render that opens his bubble still draws him where his day had him. */
@@ -60,12 +62,17 @@ function useReceptionistWorld(
   active: boolean,
   elements: readonly Element[],
 ): ReceptionistWorld | null {
+  // Turned pieces block where their 3D models stand while the 3D view draws (office-geometry.ts setModelFootprints),
+  // as the walk's own fences do (useAvatarWalk), so his routes go round the models you see. Seats are solid to him as
+  // to people (receptionistWalls).
+  const model = useModelFootprintsOn();
   return useMemo(() => {
     if (!active) return null;
-    const fences = fenceSegments(elements);
-    const grid = buildNavGrid(fences, fenceReachFor(1), shutDoorLines(elements));
+    const fences = receptionistWalls(elements);
+    const grid = buildNavGrid(fences, fenceReachFor(1));
     return receptionistWorld(elements, grid, fences);
-  }, [active, elements]);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- `model` changes what receptionistWalls reads
+  }, [active, elements, model]);
 }
 
 export function useReceptionist({

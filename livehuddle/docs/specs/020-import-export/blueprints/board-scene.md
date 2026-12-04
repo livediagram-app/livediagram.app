@@ -11,21 +11,21 @@ Scope, by file:
 
 | File                                                                      | Role                                                                                              |
 | ------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `../livediagram/apps/editor/lib/board-scene/scene.ts`                     | The contract: scene types only                                                                    |
-| `../livediagram/apps/editor/lib/board-scene/colour.ts`                    | `createColourResolver`, fields per role, `resolveFill`, `resolveStickyFill`, the colour constants |
-| `../livediagram/apps/editor/lib/board-scene/context.ts`                   | `LandContext`: the memoised resolver and the landing's own rules (`LANDING_RULES`)                |
-| `../livediagram/apps/editor/lib/board-scene/common.ts`                    | rotation, lock, safe link, opacity; `limitPoints`, `turnPoints`, `endsMeet`                       |
-| `../livediagram/apps/editor/lib/board-scene/test-scenes.ts`               | Typed scene builders for tests (synthesised content)                                              |
-| `../livediagram/apps/editor/lib/board-scene/width.ts`                     | `markerWidthPx`, `borderStrokeOf`, `arrowWidthPx`                                                 |
-| `../livediagram/apps/editor/lib/board-scene/text.ts`                      | `textBoxFields`, `labelFields`, the font table                                                    |
-| `../livediagram/apps/editor/lib/board-scene/land-marks.ts`                | ink, polyline (whiteboard profile)                                                                |
-| `../livediagram/apps/editor/lib/board-scene/land-boxes.ts`                | shape, text, sticky, image, frame as a boundary (whiteboard profile)                              |
-| `../livediagram/apps/editor/lib/board-scene/land-connectors.ts`           | connector and headed polyline to an arrow (both profiles)                                         |
-| `../livediagram/apps/editor/lib/board-scene/land-diagram.ts`              | the diagram profile's per-kind mapping                                                            |
-| `../livediagram/apps/editor/lib/board-scene/placement.ts`                 | `sceneBounds`, `placementOffset`                                                                  |
-| `../livediagram/apps/editor/lib/board-scene/report.ts`                    | `BoardSceneReport`, `mergeNotes`, the copy per landed kind                                        |
-| `../livediagram/apps/editor/lib/board-scene/land.ts`                      | `landBoardScene`: validation, limits, ordering, ids, tab patch, logging                           |
-| `../livediagram/apps/editor/lib/board-scene/attach.ts`                    | `sceneImageSource`: a `SceneAsset` as an `ImportImageSource`                                      |
+| `../livediagram/packages/board-scene/src/scene.ts`                        | The contract: scene types only                                                                    |
+| `../livediagram/packages/board-scene/src/colour.ts`                       | `createColourResolver`, fields per role, `resolveFill`, `resolveStickyFill`, the colour constants |
+| `../livediagram/packages/board-scene/src/context.ts`                      | `LandContext`: the memoised resolver and the landing's own rules (`LANDING_RULES`)                |
+| `../livediagram/packages/board-scene/src/common.ts`                       | rotation, lock, safe link, opacity; `limitPoints`, `turnPoints`, `endsMeet`                       |
+| `../livediagram/packages/board-scene/src/test-scenes.ts`                  | Typed scene builders for tests (synthesised content)                                              |
+| `../livediagram/packages/board-scene/src/width.ts`                        | `markerWidthPx`, `borderStrokeOf`, `arrowWidthPx`                                                 |
+| `../livediagram/packages/board-scene/src/text.ts`                         | `textBoxFields`, `labelFields`, the font table                                                    |
+| `../livediagram/packages/board-scene/src/land-marks.ts`                   | ink, polyline (whiteboard profile)                                                                |
+| `../livediagram/packages/board-scene/src/land-boxes.ts`                   | shape, text, sticky, image, frame as a boundary (whiteboard profile)                              |
+| `../livediagram/packages/board-scene/src/land-connectors.ts`              | connector and headed polyline to an arrow (both profiles)                                         |
+| `../livediagram/packages/board-scene/src/land-diagram.ts`                 | the diagram profile's per-kind mapping                                                            |
+| `../livediagram/packages/board-scene/src/placement.ts`                    | `sceneBounds`, `placementOffset`                                                                  |
+| `../livediagram/packages/board-scene/src/report.ts`                       | `BoardSceneReport`, `mergeNotes`, the copy per landed kind                                        |
+| `../livediagram/packages/board-scene/src/land.ts`                         | `landBoardScene`: validation, limits, ordering, ids, tab patch, logging                           |
+| `../livediagram/packages/board-scene/src/attach.ts`                       | `sceneImageSource`: a `SceneAsset` as an `ImportImageSource`                                      |
 | `../livediagram/apps/editor/hooks/canvas/useBoardSceneInsert.ts`          | Paste / drop: land at a point, images, one commit, select, notice state                           |
 | `../livediagram/apps/editor/lib/board-scene-import.ts`                    | `importBoardsAsDocuments`, `finishLanding`: the new-document target, editor-free                  |
 | `../livediagram/apps/editor/hooks/persistence/useBoardSceneImport.ts`     | Import commit paths: replace-tab, new-document                                                    |
@@ -38,7 +38,7 @@ Scope, by file:
 | `../livediagram/apps/editor/components/dialogs/BoardSceneReportList.tsx`  | The report's rows, shared by the notice and the Import dialog                                     |
 | `packages/document/src/element-types.ts`, `arrow-types.ts`, `validate.ts` | `penTextColour` on text, shape, sticky and arrow; `penColour` on path                             |
 | `../packages/element-model/src/pen-colours.ts`                            | `hexOklch` for the colour rules                                                                   |
-| `packages/document/src/stock-colours.ts`                                  | `resolveStockColours` draws `penTextColour`                                                       |
+| `../packages/element-model/src/stock-colours.ts`                          | `resolveStockColours` draws `penTextColour`                                                       |
 | `packages/document/src/snap-colours.ts`                                   | `snappableCustomColours` reads text, path and arrow colours too                                   |
 
 ## Domain and naming
@@ -289,7 +289,7 @@ hold." }` (the number is `MAX_ELEMENTS_PER_TAB`), logged `[board-scene] rejected
 2. Drop unusable items into the skipped rule "Elements without a size were skipped": a non-finite
    coordinate anywhere, a point item with no points (a connector or polyline with fewer than two),
    a boxed item with width or height `<= 0`. Then drop the rest that fail `withinImportReach`
-   (`../livediagram/apps/editor/lib/import-coords.ts`: every point, or x, y, width and height, within
+   (`../livediagram/packages/board-scene/src/import-coords.ts`: every point, or x, y, width and height, within
    `IMPORT_COORD_MAX` of zero) into the skipped rule "Elements too far off the board were skipped".
 3. Placement offset; land per profile; merge notes (parser notes then landing notes, by rule and
    kind); count `landed` per scene kind of the items that produced an element.
@@ -338,7 +338,7 @@ Returns `{ insertScene(scene, at?), notice, dismissNotice }`; composed in `useEd
 - `importBoardsAsDocuments(scenes, { ownerId, offline, folderId?, onProgress?, onDocumentsCreated?,
 createDocument?, createImageSession?, hugText? })` (`../livediagram/apps/editor/lib/board-scene-import.ts`, no editor
   state, so the Explorer page calls it directly): per scene, `boardDocumentDates(scene, now)` and
-  `boardDocumentName(scene, createdAt)` (`../livediagram/apps/editor/lib/board-scene/board-document.ts`), the landing
+  `boardDocumentName(scene, createdAt)` (`../livediagram/packages/board-scene/src/board-document.ts`), the landing
   (`whiteboard` / `origin`), `finishLanding` (images through a session made with `{ ownerId,
 documentId: null, offline }`, progress per board: `BoardImportProgress` `{ board, boards, done,
 total }`; the text hug), then `createDocument({ id, name, tabs: [tab], folderId?, createdAt?,
@@ -484,12 +484,12 @@ progress is an inline info card with no close. Never steals focus; it enters as 
 | text hug of landed boxes                                                         | `../livediagram/apps/editor/lib/board-scene-hug.test.ts`                                                                                       |
 | quick style on a mixed whiteboard selection, dark mode                           | `apps/editor/e2e/quick-style-mixed.spec.ts`                                                                                                    |
 | insert: one commit, selection, images, notice, point                             | `../livediagram/apps/editor/hooks/canvas/useBoardSceneInsert.test.ts` (fakes)                                                                  |
-| board document name and dates                                                    | `../livediagram/apps/editor/lib/board-scene/board-document.test.ts`                                                                            |
+| board document name and dates                                                    | `../livediagram/packages/board-scene/src/board-document.test.ts`                                                                               |
 | document dates rule; the worker's create with dates (real schema)                | `packages/api-schema/src/document-dates.test.ts`, `apps/api/src/routes/document-create-dates.test.ts`, `apps/api/src/routes/documents.test.ts` |
 | result view lists new documents and failures                                     | `../livediagram/apps/editor/components/dialogs/ImportImageReport.test.tsx`                                                                     |
 | landed ink within the codec's guarantee, points and pressures                    | `land-marks.test.ts` "landed ink precision"                                                                                                    |
-| compact output: boxes, arrow ends and bends, a stroke left as packed             | `../livediagram/apps/editor/lib/board-scene/compact.test.ts`                                                                                   |
-| a large synthetic board lands packed, under 8 bytes a point                      | `../livediagram/apps/editor/lib/board-scene/land.test.ts` "a large board"                                                                      |
+| compact output: boxes, arrow ends and bends, a stroke left as packed             | `../livediagram/packages/board-scene/src/compact.test.ts`                                                                                      |
+| a large synthetic board lands packed, under 8 bytes a point                      | `../livediagram/packages/board-scene/src/land.test.ts` "a large board"                                                                         |
 | a 413 on create is "This board is too big for one canvas", logged, the rest land | `../livediagram/apps/editor/lib/board-scene-import.test.ts`                                                                                    |
 | new documents outside the editor: folder, offline, own maker                     | `../livediagram/apps/editor/lib/board-scene-import.test.ts`                                                                                    |
 | import: replace-tab, new documents (cloud and offline), failures                 | `../livediagram/apps/editor/hooks/persistence/useBoardSceneImport.test.ts` (fakes)                                                             |

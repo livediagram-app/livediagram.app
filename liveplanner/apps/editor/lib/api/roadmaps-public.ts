@@ -6,7 +6,7 @@ import { API_BASE } from '@liveworkspace/workbench/lib/api/base';
 const roadmapUrl = (planId: string, code: string, door = '') =>
   `${API_BASE}/roadmaps/${encodeURIComponent(planId)}/${encodeURIComponent(code)}${door ? `/${door}` : ''}`;
 
-export type RoadmapLoad =
+type RoadmapLoad =
   | { kind: 'ok'; data: PublicRoadmap }
   | { kind: 'not_found' }
   // The per-network read limit (429): how long its window has left, from the answer's Retry-After.
@@ -16,7 +16,7 @@ export type RoadmapLoad =
 // The limiter's window when the answer does not say (FORM_RATE_LIMITER's period), and the bounds a Retry-After is held
 // to, so a strange header neither hammers the api nor leaves the page waiting for ever
 // (docs/specs/026-plan/public-roadmap.md "States").
-export const ROADMAP_RETRY_DEFAULT_S = 60;
+const ROADMAP_RETRY_DEFAULT_S = 60;
 const RETRY_MIN_S = 5;
 const RETRY_MAX_S = 300;
 

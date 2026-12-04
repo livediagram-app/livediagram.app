@@ -53,7 +53,7 @@ const REFUSAL: Record<DiagramDraftRefusal, { status: number; message: string }> 
 };
 
 /** What a reply with no box that reads is called. */
-export const NO_DIAGRAM = 'no-diagram';
+const NO_DIAGRAM = 'no-diagram';
 const NO_DIAGRAM_WORDS =
   "The AI couldn't find a diagram in these words. Try other words, or pick a kind.";
 

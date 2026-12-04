@@ -43,7 +43,7 @@ const svg = (size: number, children: React.ReactNode) => (
     {children}
   </Glyph>
 );
-export const UpGlyph = ({ size = 12 }: Glyph) => svg(size, <path d="M3.5 10 8 5.5l4.5 4.5" />);
+const UpGlyph = ({ size = 12 }: Glyph) => svg(size, <path d="M3.5 10 8 5.5l4.5 4.5" />);
 export const CheckGlyph = ({ size = 12 }: Glyph) => svg(size, <path d="m3.5 8.5 3 3 6-7" />);
 export const TrashGlyph = ({ size = 12 }: Glyph) =>
   svg(size, <path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.6 8.5h5.8l.6-8.5" />);
@@ -390,7 +390,7 @@ export function EmptyRows({
 }
 
 // A four-point sparkle: something new is wanted here.
-export const SparkGlyph = ({ size = 12 }: Glyph) =>
+const SparkGlyph = ({ size = 12 }: Glyph) =>
   svg(
     size,
     <>

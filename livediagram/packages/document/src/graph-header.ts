@@ -30,6 +30,10 @@ const KEY_GAP = 72;
 const KEY_PAD = 20;
 const KEY_ROW_H = 52;
 const KEY_ICON_W = 56;
+// The room a key in a corner of the drawing keeps from every box and line.
+const KEY_CLEAR = 32;
+// The step a key's spot is sought in along each edge.
+const KEY_STEP = 20;
 
 // What each shape kind means in a key, in the order a key lists them, with its miniature's height: a flowchart's
 // ISO 5807 meanings, and the plainer ones a diagram of systems reads by. A graph's own `key` names override either.
@@ -75,7 +79,7 @@ export function withHeaderAndKey(
 ): Element[] {
   const boxes = elements.filter(isBoxed);
   if (boxes.length === 0) return elements;
-  const block = drawingRect(elements, boxes);
+  const { block, pieces } = drawingRect(elements, boxes);
   const added: Element[] = [];
   const title = opts.title?.trim();
   const subtitle = opts.subtitle?.trim();
@@ -83,7 +87,7 @@ export function withHeaderAndKey(
     const given = typeof opts.key === 'object' ? opts.key : {};
     const meaning = (kind: string, fallback: string) =>
       given[kind]?.trim() || (opts.flowchart ? fallback : (SYSTEM_MEANING[kind] ?? fallback));
-    added.push(...keyCard(boxes, block, meaning, opts.makeId));
+    added.push(...keyCard(boxes, block, pieces, meaning, opts.makeId));
   }
   const right = Math.max(block.x + block.width, ...added.filter(isBoxed).map((b) => b.x + b.width));
   const width = Math.max(HEADER_MIN_W, right - block.x);
@@ -128,26 +132,63 @@ export function withHeaderAndKey(
 
 // The drawing the header and key clear: its boxes and every line as drawn. A cycle's arcs round the outside of its
 // top stop rose past the boxes, and the heading above the boxes alone sat across them.
+// `pieces` are what the drawing covers: each box, and each leg of each line (a key may sit in a corner no leg crosses).
 function drawingRect(elements: Element[], boxes: BoxedElement[]) {
   const index = elementIndexFor(elements);
-  const rects: { x: number; y: number; width: number; height: number }[] = [...boxes];
+  const pieces: Rect[] = [...boxes];
   for (const el of elements) {
     if (el.type !== 'arrow') continue;
     const pts = arrowPolyline(el, index);
-    const xs = pts.map((p) => p.x);
-    const ys = pts.map((p) => p.y);
-    const x = Math.min(...xs);
-    const y = Math.min(...ys);
-    rects.push({ x, y, width: Math.max(...xs) - x, height: Math.max(...ys) - y });
+    for (let i = 1; i < pts.length; i++) {
+      const [a, b] = [pts[i - 1]!, pts[i]!];
+      const x = Math.min(a.x, b.x);
+      const y = Math.min(a.y, b.y);
+      pieces.push({ x, y, width: Math.abs(a.x - b.x), height: Math.abs(a.y - b.y) });
+    }
   }
-  return unionRects(rects)!;
+  return { block: unionRects(pieces)!, pieces };
+}
+
+type Rect = { x: number; y: number; width: number; height: number };
+
+// Where a key `height` tall goes: against an edge of the drawing where nothing drawn comes within KEY_CLEAR of it
+// (the top right first, then down the right edge, along the foot, up the left and along the top), so it adds nothing
+// to the drawing's size; else beside the drawing, level with its top, as the template has it.
+export function keySpot(
+  block: Rect,
+  pieces: readonly Rect[],
+  height: number,
+): { x: number; y: number } {
+  const [right, bottom] = [block.x + block.width, block.y + block.height];
+  // Down the right edge, then leftward along the foot, up the left edge and along the top: the first clear spot.
+  const along = (from: number, to: number) => {
+    const n = Math.max(1, Math.ceil(Math.abs(to - from) / KEY_STEP));
+    return Array.from({ length: n + 1 }, (_, i) => from + ((to - from) * i) / n);
+  };
+  const corners = [
+    ...along(block.y, bottom - height).map((y) => ({ x: right - KEY_W, y })),
+    ...along(right - KEY_W, block.x).map((x) => ({ x, y: bottom - height })),
+    ...along(bottom - height, block.y).map((y) => ({ x: block.x, y })),
+    ...along(block.x, right - KEY_W).map((x) => ({ x, y: block.y })),
+  ];
+  const clear = (c: { x: number; y: number }) =>
+    pieces.every(
+      (p) =>
+        p.x > c.x + KEY_W + KEY_CLEAR ||
+        p.x + p.width < c.x - KEY_CLEAR ||
+        p.y > c.y + height + KEY_CLEAR ||
+        p.y + p.height < c.y - KEY_CLEAR,
+    );
+  const fits = block.width >= KEY_W + 2 * KEY_CLEAR && block.height >= height + 2 * KEY_CLEAR;
+  return (fits && corners.find(clear)) || { x: right + KEY_GAP, y: block.y };
 }
 
 // The key: a frame level with the drawing's top, one row per shape kind the drawing uses, each a miniature
 // in the tone the drawing gives that kind most.
 function keyCard(
   boxes: BoxedElement[],
-  block: { x: number; y: number; width: number },
+  block: Rect,
+  pieces: readonly Rect[],
   meaning: (kind: string, fallback: string) => string,
   makeId?: () => string,
 ): Element[] {
@@ -171,9 +212,8 @@ function keyCard(
           .sort((a, b) => b.n - a.n)[0]?.row ?? null)
       : null;
   if (rows.length + (mutedKind ? 1 : 0) < 2) return [];
-  const x = block.x + block.width + KEY_GAP;
-  const top = block.y;
   const height = KEY_PAD + 40 + (rows.length + (mutedKind ? 1 : 0)) * KEY_ROW_H + KEY_PAD - 12;
+  const { x, y: top } = keySpot(block, pieces, height);
   // A frame titled "Key", so the key moves as one (a frame carries its members), in the editor or by an edit.
   const out: Element[] = [
     {

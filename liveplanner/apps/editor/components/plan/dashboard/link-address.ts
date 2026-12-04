@@ -7,7 +7,7 @@ export const LINK_ADDRESS_PROBLEM = 'Enter a web address, an email (mailto:) or 
 
 type TabLike = { id: string; name: string };
 
-export type LinkTarget = { tabId: string } | { url: string } | { problem: string };
+type LinkTarget = { tabId: string } | { url: string } | { problem: string };
 
 // The link `address` names: the tab picked from the list (`pickedTabId`, while the field still shows its name), a tab
 // whose name it is (any case), else the site.

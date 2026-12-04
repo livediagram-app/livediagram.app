@@ -12,7 +12,7 @@ export const metadata = helpMetadata({
 <ArticleLayout
   path="palette/virtual-office"
   title="Virtual Office"
-  description="Rooms, corridors, doors, a stage, an office pod, a phone booth, a nap pod, a reception desk with a bell, hot and standing desks, a meeting table, a long table, bean bags and a reading nook, a treadmill, a weight bench, an office dog, a bar, a garden, a play corner, a vending machine, a kitchenette, a restroom, a printer and lockers, a notice board, a calendar wall, a suggestion box, a team photo wall, a signpost, plants, shelves, drinks and rugs: everything a team needs to walk round an office together."
+  description="Rooms, corridors, doors, a stage, an office pod, a phone booth, a nap pod, a cubicle divider, a reception desk with a bell, hot and standing desks, beds, a meeting table, a long table, bean bags and a reading nook, a treadmill, a weight bench, an office dog, a bar, a garden, a road with passing cars, a river and bridge, a train line, a bus stop, a food truck, a play corner, a vending machine, a kitchenette, a restroom, a printer and lockers, a notice board, boards showing a canvas, plan, document, design or knowledgebase live, a calendar wall, a suggestion box, a team photo wall, posters, a signpost, plants, shelves, drinks and rugs: everything a team needs to walk round an office together."
   categoryTitle="Palette"
   categorySlug="palette"
   subArticles={getSubArticles("virtual-office")}
@@ -22,11 +22,11 @@ These pieces turn a space into an office your team walks round in [Avatar mode](
 
 Every piece with a front turns to face down, left, up or right, so a sofa can face into the room from a side wall: see [Turning Furniture](/help/palette/virtual-office/turning-furniture/).
 
-They're spread over the palette's Space categories, all [meeting elements](/help/palette/behaviour/): the Room, Room Builder, Corridor, Door, Window, Stage, Stage Curtains, Podium, Office Pod, Phone Booth, Nap Pod, Reception Desk, Rug, Pillar and Column in **Rooms**, the Meeting Table, Long Table, Bean Bag, Reading Nook, Hot Desk and Standing Desk in **Seats**, the Plant, Bookshelf, Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Water Cooler, Coffee Machine, Vending Machine, Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle, Restroom, Toilet Cubicle, Washbasin and Hand Dryer in **Perks** (under **Office**, **Kitchen** and **Restroom**), the Screen, Room Sign, Notice Board, World Clock, Calendar Wall, Suggestion Box, Team Photo Wall, Timer and Stopwatch in **Meet**, the Signpost in **Travel**, the Bar, Bar Stool, Drinks Cabinet, Drinks Fridge, Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard, Treadmill, Weight Bench, Jukebox, Fireplace and Pet Bed in **Play** (under **Bar**, **Games**, **Gym** and **Lounge**), and the Outdoor Plant, Tree, Grass, Garden Path, Garden Fence, Bench, Picnic Table, Hammock, Garden Umbrella, Fountain, Pond, Swimming Pool, Campfire, Car Park and Bike Rack in **Garden** (under **Plants**, **Paths and Fences**, **Furniture**, **Features** and **Parking**). Like all furniture, every piece is drawn standing up, the way you'd see it walking in.
+They're spread over the palette's Space categories, all [meeting elements](/help/palette/behaviour/): the Room, Room Builder, Wall, Corridor, Door, Window and Rug in **Rooms**, the Meeting Table, Long Table, Hot Desk, Standing Desk, Reception Desk, Office Pod, Phone Booth, Nap Pod, Cubicle Divider, Plant, Bookshelf, Desk Lamp, Focus Light, Printer, Copier, Lockers, Coat Rack, Umbrella Stand, Water Cooler, Coffee Machine and Vending Machine in **Office** (under **Desks**, **Pods**, **Equipment** and **Breakout**), the Bean Bag, Reading Nook, Bed, Fireplace, Floor Lamp, Table Lamp, Fish Tank, Pet Bed, Kitchen Counter, Kitchen Sink, Fridge, Microwave, Kettle, Restroom, Toilet Cubicle, Washbasin, Hand Dryer, Treadmill, Weight Bench, Hospital Bed, Bedside Cabinet, Privacy Curtain, Drip Stand and Wheelchair in **Home** (under **Lounge**, **Kitchen**, **Bathroom**, **Gym** and **Care**), the Stage, Stage Curtains, Podium, Pillar and Column in **Venues**, the Screen, Room Sign, Notice Board, the Diagram Board, Plan Board, Docs Board, Design Board and Knowledge Board, Clock, Calendar Wall, Suggestion Box, Team Photo Wall, Poster, Timer and Stopwatch in **Meet**, the Signpost in **Travel**, the Bar, Bar Stool, Drinks Cabinet, Drinks Fridge, Jukebox and Karaoke Mic in **Bar**, the Ping-Pong Table, Pool Table, Foosball Table, Arcade Machine, Dartboard, Chess Table and Balloons in **Fun**, and the Outdoor Plant, Tree, Team Garden, Grass, Garden Path, Bridge, Garden Fence, Street Lamp, Lamppost, Festoon Lights, Bollard Light, Lantern, Garden Torch, Bench, Picnic Table, Hammock, Garden Umbrella, Fountain, Pond, River, Swimming Pool and Campfire in **Garden** (under **Plants**, **Paths**, **Lights**, **Furniture** and **Features**), and the Road, Train Line, Train Platform, Bus Stop, Food Truck, Car Park and Bike Rack in **Street** (under **Transport** and **Parking**). Like all furniture, every piece is drawn standing up, the way you'd see it walking in.
 
 ## Room
 
-Four walls round a floor, with a doorway and the room's name on its back wall.
+Four walls round a floor, with a doorway. A new room has no name. Give it one in its **Room name** setting, and use **Add Room Sign** there to show the name on a [Room Sign](/help/palette/room-sign/) on whichever wall you like.
 
 - **Walls block**: characters walk round a room and in through its doorway, never through a wall.
 - **The doorway** is a Door piece that comes standing in the middle of the front wall. Click it to select it and drag it along the walls, or press Delete for a closed room you can only reach through a [Portal](/help/palette/tools/portals/). A room made before Doors keeps a built-in doorway: right-click it and open **Room** to move it to the **Top**, **Right**, **Bottom** or **Left** wall, or choose **None**.
@@ -37,13 +37,15 @@ Four walls round a floor, with a doorway and the room's name on its back wall.
 - **Room types**: click the Room in **Rooms** and its types open beside it: rooms of different shapes and sizes, all empty for you to furnish. There is a **Small Room**, a roomier **Room**, a **Large Room** and a **Long Room**, an **L-Shaped Room**, a **Hexagon Room**, an **Octagon Room**, a **Cut Corner Room** and a **Glass Room** whose walls everyone outside sees through. Each comes with its doorway already in a wall. The shaped ones are drawn rooms, so they resize in proportion like one you draw yourself.
 
 - **Glass walls**: right-click any room, open **Room** and choose **Solid** or **Glass** under **Walls**. Through glass walls everyone sees who's in the meeting without walking in. They still block walking, and the room is still private: nobody outside hears a word, however close they stand to the glass.
+- **Paint and wallpaper**: with **Solid** walls chosen, pick a **Paint** colour and a **Wallpaper** (Stripes, Damask, Wood Panel or Brick) under **Walls**. The inside of the room's walls takes them, on the canvas, in 3D and in an export. Glass walls show neither, and switching back to Solid brings them back.
 
-## Room Builder and Door
+## Room Builder, Wall and Door
 
 When four walls won't do, draw your own room: an L-shaped open plan, a kitchen with a corner cut off, a reception with a slanted front.
 
 - **Room Builder**: pick it in **Rooms**, then click to place each corner. Every wall snaps to 45 degrees from the last corner (hold **Cmd** or **Ctrl** to place a corner freely). Click the first corner, double-click, or press **Enter** to close the room. **Backspace** takes the last corner back and **Escape** starts again. On a phone, tap to place corners and tap the first one to close.
 - The room you draw is a Room like any other: its name, its floor colour, walls characters walk round (sliding along a slanted one), and a call of its own. It resizes in proportion, so slanted walls stay at 45 degrees.
+- **Wall**: to split a room, pick **Wall** in **Rooms**, press on one of the room's walls (a corridor's or another Wall's works too), then click where the new wall ends. It runs straight in from the wall you pressed, square to it or at 45 degrees (hold **Cmd** or **Ctrl** to run it freely), and snaps onto the wall it ends on. You can also press and drag, letting go where it ends. **Escape** lets go of the start. On a phone, tap the wall, then tap where it ends. The new wall takes the room's look (glass in a glass room), blocks walking, stands up in 3D, and takes doors, windows and anything you hang on a wall, on either side. It's still one room and one call. Moving the room carries the wall with it.
 - **Door**: drag a Door onto any wall, of a drawn room, a plain one or a corridor, and it snaps on and turns to the wall's angle, a slanted wall included. Characters walk through it; drag it along the wall to move it. A room takes as many doors as you like, and moving the room carries them with it.
 - **Door types**: click the Door in **Rooms** and pick the **Door**, a wider **Double Door**, a glass **Sliding Door** or a **Revolving Door**. Each opens and shuts the same way, and moves when it does. To change a placed door, right-click it and pick another under **Type**: it stays on its wall, and a type too wide for that wall is greyed out. Select several doors (or rugs, corridors or tables) and right-click one to change them all at once.
 - **Window**: drag a Window onto any wall, of a room or a corridor, and it snaps on like a door and turns to face in, with a patch of light on the floor inside (sunlight on a light tab, moonlight on a dark one). The wall still blocks walking: characters slide past a window, never through it. Moving or resizing the room carries its windows with it.
@@ -60,15 +62,36 @@ A raised platform for an all-hands. Whoever stands on it is heard by everyone on
 
 A table with six chairs round it. Walk your character in and it sits on the free seat nearest where you clicked (or, steering with the arrow keys, where you came in), facing the table. The people sitting there show in a pill above it.
 
-The **Long Table** beside it in **Seats** is a boardroom table for sixteen: drag it wider for more chairs, narrower for fewer. To swap one for the other, right-click the table and pick under **Type**.
+The **Long Table** beside it in **Office** is a boardroom table for sixteen: drag it wider for more chairs, narrower for fewer. To swap one for the other, right-click the table and pick under **Type**.
 
 ## Plant and Bookshelf
 
 Scenery that makes an office feel lived in. Characters walk round a plant's pot and along the front of a bookshelf, never through them.
 
+## Floor Lamp, Table Lamp and Desk Lamp
+
+Warm light for a reading corner, a reception or a desk. A tall brass **Floor Lamp** with a drum shade stands on the floor, and characters walk round its base. A **Table Lamp** with a ceramic base and an angled **Desk Lamp** stand on a desk or a table: place one over the desk's top and characters walk past it. Each shade glows warm and throws a soft pool of light round its foot. Every lamp really lights after dark: its shade glows, a warm halo shines round it and a clear pool of light falls on the floor or the desk (see [3D View](/help/selection-modes/avatar-mode/3d-view/)).
+
+## Outdoor Lights
+
+For outside, **Garden** has a **Lights** group:
+
+- A cast-iron **Street Lamp** for a path, a road or a car park, its lantern lit from the evening on, throwing a wide warm pool on the ground.
+- A green heritage **Lamppost** with a round globe at each end of its crossbar, the widest pool of all.
+- **Festoon Lights**: a string of warm bulbs sagging between two slim poles. Drag it longer for more bulbs, or turn it to run the other way; characters walk under it.
+- A low **Bollard Light** with a glowing band, for lining a path or a drive.
+- A **Lantern** with a candle inside, for a step or the edge of a pond.
+- A bamboo **Garden Torch** with a flame, for a beach or a party.
+
+By day they stand unlit; from the evening on each one glows and lights the ground round it. The Lantern's candle and the Garden Torch's flame flicker gently (steady with reduced motion on). Characters walk round their bases.
+
 ## Printer, Copier, Lockers, Coat Rack and Umbrella Stand
 
 The everyday kit of an office floor: a desktop **Printer** with a page in its tray, a floor-standing **Copier**, a bank of **Lockers**, a **Coat Rack** with a coat and a scarf on its hooks and an **Umbrella Stand** by the door. Characters walk round their bases.
+
+## Fish Tank
+
+A lit aquarium on a wooden stand, in **Home** under **Lounge**. Four bright fish swim back and forth in it, bubbles rise from the sand and the plants sway; everyone in the Space sees the same fish at the same moment. Characters walk round its stand. It [turns](/help/palette/virtual-office/turning-furniture/) like other furniture, its doors and strip light at the front. With reduced motion on, the fish hang still.
 
 ## Water Cooler and Coffee Machine
 
@@ -96,7 +119,7 @@ Structure for a big hall or a lobby: a plain square **Pillar**, or a classical s
 
 ## Swimming Pool, Car Park and Bike Rack
 
-A **Swimming Pool** with lanes and a ladder, for a hotel roof or a beach. Stretch it to any size; characters stop at the water's edge and walk round on its deck. A **Car Park** is three bays with two cars parked (place a few side by side for a longer row), and a **Bike Rack** two stands with a bike locked to each, for where people arrive at a campus. Characters walk round them.
+A **Swimming Pool** with lanes and a ladder, for a hotel roof or a beach. Stretch it to any size; characters stop at the water's edge and walk round on its deck. A **Car Park** is three bays with two life-size cars parked, the same size as the cars driving on a Road (place a few side by side for a longer row), and a **Bike Rack** two stands with a bike locked to each, for where people arrive at a campus. Characters walk round them.
 
 ## Bean Bag and Reading Nook
 
@@ -116,6 +139,26 @@ A booth for one, for a call of your own. Sit in it and you step out of the room'
 ## Nap Pod
 
 A cocoon lounger for a quiet moment. Walk in and your character lies back; while you rest, everyone sees your status as **Focusing**. Get up and it goes back to what it was.
+
+## Cubicle Divider
+
+A free-standing fabric screen on two small feet, about shoulder height, so you still see heads over it. Run a few between desks to give each one a corner of its own: place them end to end, or in an L or a U round a desk. Stretch one along its length to any run, and turn it (**R**) to run the other way. Characters can't walk through it; they walk round its ends. Recolour its fabric from the fill colour.
+
+## Bed
+
+A bed for a suite, a bedroom or a cabin: a wooden frame and headboard, a pillow and a blue duvet. Pick a **Single**, a **Double** or a **Hospital** bed when you place it, or change it later from its right-click menu. Walk onto it and your character lies down, head on the pillow: one on a Single or a Hospital bed, two side by side on a Double. Any move gets you up. Unlike the Nap Pod, it doesn't change your status. Stand it with its headboard against a wall; turn it to lie along a side wall. It's an indoor piece.
+
+## Care pieces
+
+The kit a ward or a care home has, in **Home**'s **Care** group:
+
+- **Hospital Bed**: a bed raised on castors, with steel side rails and a pale blue blanket. It's the Bed's **Hospital** type, so you lie on it the same way, and you can switch any bed to it from its right-click menu.
+- **Bedside Cabinet**: a small cabinet with a drawer, a cupboard and a jug of water on top, to stand beside a bed.
+- **Privacy Curtain**: a curtain on a wheeled rail. Turn it to run along a bed and screen it off; characters walk round its ends.
+- **Drip Stand**: a pole on castors with a bag of fluid and a pump, for the head of a bed.
+- **Wheelchair**: one to leave waiting in a reception or a corridor. It's for show: nobody sits in it.
+
+Characters walk round each one. They're indoor pieces, and the **Hospital** template uses them all.
 
 ## Reception Desk
 
@@ -137,13 +180,20 @@ These work like the water cooler: walk up to one and your character gets a **jui
 ## Garden
 
 - **Outdoor Plant** and **Tree**: characters walk round the planter and the trunk, and pass in front of a tree's leaves.
+- **Team Garden**: a raised planter bed that grows as your team spends time in the space, from seeds to sprouts, seedlings, buds and flowers over days. Anyone taking part can press **Water** to give it a boost, at most every ten minutes. Left alone for a week it wilts a little, and the next visit perks it up. A viewer's time isn't counted.
 - **Garden Path**: stepping stones that lie on the ground under everything. Stretch it to any length; the stones stay round.
+- **Road**: a two-lane street for outside your site, with a car driving by now and then, one way in each lane. Stretch it to any length and turn it to run down the page. Characters cross it freely; the cars are scenery and never get in the way. A road inside a room has no traffic, and with reduced motion on no cars drive.
 - **Grass**: a patch of lawn that lies on the ground under everything, like the path. Stretch it to any width and height to lay out a lawn or a park; characters walk across it.
 - **Garden Fence**: a low picket fence that blocks walking just like a [fence](/help/palette/fences/).
 - **Bench**, **Picnic Table** and **Hammock**: walk onto one to sit. A bench seats two side by side, a picnic table six facing the table, a hammock one.
 - **Garden Umbrella**: a striped parasol to stand beside or over a picnic table. Only its base gets in the way.
-- **Fountain** and **Pond**: water you walk round. Stretch a pond to any size.
-- **Campfire**: a fire in a ring of stones to gather round.
+- **Fountain** and **Pond**: water you walk round. Stretch a pond to any size. In 3D the fountain's water runs: a jet rises, the bowl spills and ripples spread across the basin.
+- **River**: flowing water between grassy banks, with glints drifting downstream and now and then a leaf floating by. Stretch it to any length and turn it to run down the page. Characters walk along its banks, never on the water.
+- **Bridge**: a wooden footbridge. Lay it across a river from bank to bank and characters walk over the water on it; lay it over a road or a train line and it stands high, with steps up at each end, so the traffic passes under.
+- **Train Line** and **Train Platform**: railway tracks on sleepers, the platform with a yellow edge along one side. Every few minutes a short train passes through, the same moment for everyone. Where a road or a garden path crosses the line, crossing lights blink as a train goes by.
+- **Bus Stop**: a shelter with a sign. Put it beside a road and now and then a bus pulls in, opens its doors for a few seconds and drives on.
+- **Food Truck**: a parked truck that opens its hatch at lunchtime, 11:30 to 14:00 on your own clock, its menu board lit. Walk up while it's open for a drink.
+- **Campfire**: a fire in a ring of stones to gather round. After dark it lights the ground and the people round it with a warm, flickering glow, as a Fireplace lights the floor in front of its hearth.
 
 ## Little Surprises
 
@@ -156,9 +206,42 @@ A cork board for the wall. Click **Notes** on it (or click the board while you'r
 - **Editors** and **participants** pin notes and unpin their own. Editors can unpin any note.
 - **Viewers** read the notes.
 
-## World Clock
+## Boards
 
-A wall clock with a dial for each time zone. A new clock shows your own time. Right-click it and open **World Clock** to add up to six zones, such as London or New York, each with its own label; the clock shows the first three. It moves on once a minute.
+A board on the wall that shows one file from one of the apps, live: the **Boards** group in **Meet** holds one for each app.
+
+- **Diagram Board**: a livediagram canvas.
+- **Plan Board**: a liveplanner plan, its columns and the titles of its cards.
+- **Docs Board**: a livedocuments document.
+- **Design Board**: a livedesign design.
+- **Knowledge Board**: a liveknowledge knowledgebase.
+
+Every board hangs on a wall, like a [Screen](/help/palette/screen/). Click a board's tile to pick a size: **Small**, **Medium**, **Large** or **Wall**; the tile itself places a Medium. Right-click a placed board and open **Type** to change its size where it hangs, or drag its corner to any size in between. It keeps its shape as you drag.
+
+Until a file is chosen, the board shows its app's logo, as an idle Screen shows the liveworkspace one.
+
+### Choosing a File
+
+An Editor clicks a board that has no file yet, while walking (in 2D or 3D) or building, to open its dialog (on a Diagram Board, its title is **Show on the Diagram Board**). Right-clicking the board and pressing **Choose** in its section (**Diagram Board**, **Plan Board** and so on) opens the same dialog, also once a file is chosen. Paste a share link, find a file or pick a recent one: the list holds that app's files only. **Clear** takes the file off, and **Open in livediagram** (or the board's own app) opens it in its app.
+
+In the dialog, **New Canvas** (**New Plan**, **New Document**, **New Design**, **New Knowledgebase**) opens the app in a new browser tab to make one, filed in this Space's own folder or team. Come back to the Space and it's at the top of the list to choose.
+
+Click a board to open its file large, read-only, with a link to open it in its app. An Editor can also press **Show This Tab on the Diagram Board** there (**Show This Board on the Plan Board**, **Show This Page on the Design Board** and so on) to keep that tab on the wall for everyone.
+
+### Who Sees What
+
+Each person sees the file with their own access to it. Someone who can't open it sees a locked board (**Locked Plan** on a Plan Board), and never its name or anything in it. The board keeps no name of the file, so nothing of it is saved in the Space.
+
+- **Editors** place, move, resize and delete a board, and choose, change and clear its file.
+- **Participants** and **viewers** see it, if they can open the file, and open it large. Walking up to a board with no file, they're told an Editor chooses what it shows.
+
+### Old Whiteboards
+
+The drawing **Whiteboard** and **Easel Whiteboard** are no longer in the palette. One in a Space made before keeps working as it was: walk up and press **Draw** to sketch on it together, and **Download PNG** saves it as a picture. The templates now place Diagram Boards where they had whiteboards.
+
+## Clock
+
+A round wall clock with an hour hand and a minute hand. Everyone who looks at it sees their own local time, so it's right wherever your team is, and there's nothing to set. It moves on once a minute. Clocks placed before it became a plain clock (it was the World Clock, with a dial per time zone) now show one face at your own time too.
 
 ## Calendar Wall
 
@@ -166,6 +249,12 @@ A month planner for the wall. It shows this month on your own clock, with today 
 
 - **Editors** and **participants** pin notes and unpin their own. Editors can unpin any note.
 - **Viewers** read the notes.
+
+## Focus Light
+
+A small light for a desk. It glows red while whoever sits at that desk is Focusing, in a Meeting, Busy or on Do Not Disturb, green while they're free, and stays off while nobody sits there or they're Away, at Lunch or on a Break. Place it on a desk and it follows the [status](/help/selection-modes/avatar-mode/) of the person sitting there. Point at it to see who and why. A Hot Desk shows the same colour as a small dot on its card, without a light.
+
+- **Editors** place and move it. Everyone sees it.
 
 ## Suggestion Box
 
@@ -181,11 +270,15 @@ The notes stay with the Space, never in the box itself, so they don't travel wit
 
 A wall of eight picture frames showing the people in the Space right now, you first, each as the character they walk as. Rest on a frame to see who it is. With more than eight people, the last frame shows how many more. Empty frames wait for people to arrive; the wall never lists anyone who isn't here.
 
+## Poster
+
+A picture frame for the wall, in **Meet**. Drop it in a room and it hangs on the nearest wall, at eye height; drag it along to move it, or drag its corners to make it bigger, wider or taller. A new poster is empty. To give it a picture, double-click it while editing, or select it and press **Choose Picture** on its toolbar (it's also under **Picture** in its **More** menu). The picture window is the one images use: **Upload** a file, pick one from your **Gallery**, or **Search** openly licensed pictures. Choose again to change it, or **Remove Picture** to empty the frame. Only Editors choose a poster's picture; everyone else sees it as they walk by.
+
 ## Signpost
 
 A wooden signpost in **Travel** whose arrows name the three rooms, office pods or stages nearest to it, each pointing the way. Click an arrow to walk there (it starts walking for you if you aren't already). While walking, a click anywhere on the signpost takes the top arrow. With no rooms on the tab yet, its arrows stay blank.
 
-## Play
+## Bar and Fun
 
 - **Jukebox**: plays background music to everyone standing in its room (or near it, outside a room). Right-click it and open **Jukebox** to paste a link to an audio stream. Nobody hears anything until they press **Play** on the jukebox once; after that, **Mute** on the jukebox or **Jukebox Music** under **Status** on the avatar palette turns it off for you.
 - **Ping-Pong Table**: a real game of table tennis for two. Sit at each end (walk into the table near that end) and a game starts by itself: the board above the table reads **Ready**, then the left player serves. Move your paddle by moving the mouse over the table, dragging a finger on it, or holding **W** and **S** (or **Up** and **Down**); on a table turned onto its side, **A** and **D** (or **Left** and **Right**). Where the ball meets your paddle sets its angle, and every hit speeds it up a little. First to 11 wins, by two clear points; service changes every two points. Everyone on the tab sees the ball, both paddles and the score in each player's colour, and the winner's name for five seconds before the next game starts. Standing up (Left, Right or a click elsewhere) ends the game. Editors and participants play; a viewer can sit at the table but only watches. With reduced motion turned on you see the score but no ball, so you can't play.
@@ -193,6 +286,9 @@ A wooden signpost in **Travel** whose arrows name the three rooms, office pods o
 - **Arcade Machine**: a glowing cabinet with a game of its own, **Moon Mail**. Walk up to it and it asks you to insert a coin; then press the cabinet, or **Enter** or **Space**, and the game opens in a panel over the canvas, just for you. Your mail ship circles a small moon on its own, a little faster every second; you only choose its orbit. Hop out with **Up** or **W** and in with **Down** or **S** (on a phone, tap outside your ship's orbit to hop out and inside it to hop in) to fly through the letters and miss the space rocks. Every five letters in a row raise your streak, up to five times the points, and a rock costs one of your three shields and your streak. **P** or **Space** pauses, and the game pauses by itself when you switch tabs or windows. When the last shield goes, a score good enough for the machine's **High Scores** (its ten best, shared by everyone in the space) is posted under your name, and the panel tells you where it landed. Once someone has scored, the coin bubble also shows the machine's best score and who set it. Editors and participants play; a viewer sees the High Scores but doesn't play. An editor can empty the table: right-click the machine, open **High Scores**, and choose **Clear High Scores**. A copy of the machine starts with an empty table. With reduced motion turned on the game still plays, without the twinkling, gliding and flashing.
 - **Dartboard**: a board with three darts in it, to hang on a wall. Characters walk past it.
 - **Fireplace**: a fire with a flicker, to gather round in a lounge.
+- **Chess Table**: a games table with a stool at each end. Sit down and the board opens: the left seat plays White (Dark in draughts) and moves first. Press one of your pieces to see where it can go, then press a marked square; only legal moves are offered. Your first move claims your side, so you can stand up for a coffee and come back. **Resign** ends the game, and **New Chess** or **New Draughts** starts another once it's over, before anyone moves, or after ten minutes with no move. Press the pill over the table to watch any game from anywhere on the tab. Editors and participants play; a viewer watches.
+- **Karaoke Mic**: a microphone on a stand. Click it to stand at it, and your voice carries three times as far, as from a podium. Press **Sing**, pick a song (all of them in the public domain) or paste your own lyrics, then **Start**: the nearest Screen shows the lyrics for everyone, a line at a time. **Stop**, or walking off the mic, ends it. A viewer can hold the mic but doesn't set lyrics.
+- **Balloons**: a bunch of balloons tied to a gift. When three people gather round them, or someone presses **Celebrate**, they burst into confetti for everyone and show their message. An editor sets the message with **Message** (say, **Happy Birthday Sam!**). With reduced motion on, the message shows without the confetti.
 - **Treadmill** and **Weight Bench**: walk onto the treadmill and its belt runs, or sit at the bench to lift. While you do, your status shows **On a Break**.
 - **Pet Bed**: a dog bed, and the office dog that goes with it. It naps in its bed and now and then trots round its room, the same way on every screen. Click it to pat it. With reduced motion on, it stays asleep in its bed.
 
@@ -204,7 +300,7 @@ A rug on the floor, in any colour you like, to mark out a lounge or a reception.
 
 ## Who can do what
 
-- **Editors** place, move, rename and recolour every piece, draw rooms with the Room Builder, place doors, set a room's doorway, choose who speaks from a stage, set a world clock's zones and a jukebox's music.
+- **Editors** place, move, rename and recolour every piece, draw rooms with the Room Builder and walls with the Wall, place doors, set a room's doorway, choose who speaks from a stage and set a jukebox's music.
 - **Everyone** walking in Avatar mode, including someone on a view-only link, walks through doors, sits at tables, in pods and on stools, takes drinks, reads the notice board and hears the jukebox.
 
 </ArticleLayout>

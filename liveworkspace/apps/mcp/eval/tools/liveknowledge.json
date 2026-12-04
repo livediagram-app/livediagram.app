@@ -261,7 +261,7 @@
   {
     "name": "write_page",
     "title": "Write a page directly",
-    "description": "Replace a page’s whole writing with Markdown, or append to it, at once and without a person’s review. Only for a connection with the write scope, and only as far as the knowledgebase’s AI Editing allows (get_context’s ai_editing and ai_editing_allows): \"suggest\" refuses every write, \"unverified\" refuses a verified page or one whose review is due, \"any\" takes every page. Where it is refused, use suggest_edit. read_page first and send the whole page back, since \"replace\" drops what the Markdown leaves out.",
+    "description": "Replace a page’s whole writing with Markdown, or append to it, at once and without a person’s review. Only for an Editor’s connection, and only as far as the knowledgebase’s AI Editing allows (get_context’s ai_editing and ai_editing_allows): \"suggest\" refuses every write, \"unverified\" refuses a verified page or one whose review is due, \"any\" takes every page. Where it is refused, use suggest_edit. read_page first and send the whole page back, since \"replace\" drops what the Markdown leaves out.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -433,7 +433,7 @@
   {
     "name": "move_page",
     "title": "Move a page",
-    "description": "Move a page, with the pages under it, to another parent or to the top level, in front of a named sibling or last. Links to the page keep working and no writing changes. With the suggest scope it moves a page when the page and every page under it are never-verified (the drafts create_page makes); a verified or review-due page, or one with such a page under it, needs the write scope. A page never moves under itself or one of its own subpages.",
+    "description": "Move a page, with the pages under it, to another parent or to the top level, in front of a named sibling or last. Links to the page keep working and no writing changes. With the suggest scope it moves a page when the page and every page under it are never-verified (the drafts create_page makes); a verified or review-due page, or one with such a page under it, needs the write scope (an Editor’s connection). A page never moves under itself or one of its own subpages.",
     "inputSchema": {
       "type": "object",
       "properties": {

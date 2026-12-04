@@ -9,7 +9,7 @@
 
 import { useMemo, useState, type ReactNode } from 'react';
 import { FOLDER_NAME_MAX } from '@liveworkspace/index-client';
-import { BackBar, Button } from '@liveworkspace/ui';
+import { BackBar, Button, isComposingKey } from '@liveworkspace/ui';
 import { compareNames } from '../data/name-order';
 import { TEAM_CREATE_UNCONFIRMED, teamErrorMessage } from '../data/teams';
 import {
@@ -28,6 +28,8 @@ import {
 } from '../ui/icons';
 
 export type PickerFolder = { id: string; name: string; parentId: string | null };
+
+const NO_FOLDERS: PickerFolder[] = [];
 export type PickerTeam = {
   id: string;
   name: string;
@@ -67,7 +69,7 @@ const PERSONAL = 'personal';
 const NO_SPACES: readonly PlacementSpace[] = [];
 
 // The longest team name accounts keep (liveworkspace/apps/accounts teams.ts TEAM_NAME_MAX_LENGTH).
-export const TEAM_NAME_MAX = 80;
+const TEAM_NAME_MAX = 80;
 
 function pathTo(byId: Map<string, PickerFolder>, id: string | null): PickerFolder[] {
   const path: PickerFolder[] = [];
@@ -128,8 +130,11 @@ export function PlacementBrowser({
       ? null
       : (chosen.teamId ?? (showPersonal ? PERSONAL : hasOverview ? null : (teams[0]?.id ?? null))),
   );
-  const spaceFolders =
-    space === PERSONAL ? folders : (teams.find((t) => t.id === space)?.folders ?? []);
+  const spaceFolders = useMemo(
+    () =>
+      space === PERSONAL ? folders : (teams.find((t) => t.id === space)?.folders ?? NO_FOLDERS),
+    [space, folders, teams],
+  );
   const byId = useMemo(() => new Map(spaceFolders.map((f) => [f.id, f])), [spaceFolders]);
   const [openId, setOpenId] = useState<string | null>(() => {
     const parent = chosen.folderId ? byId.get(chosen.folderId)?.parentId : null;
@@ -476,6 +481,10 @@ function NameField({
         maxLength={maxLength}
         onChange={(e) => setName(e.target.value)}
         onKeyDown={(e) => {
+          if (isComposingKey(e)) {
+            e.stopPropagation();
+            return;
+          }
           if (e.key === 'Escape') {
             e.preventDefault();
             e.stopPropagation();

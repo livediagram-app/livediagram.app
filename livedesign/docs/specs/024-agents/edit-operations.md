@@ -29,6 +29,9 @@ editing an existing tab use the same operations; a full rebuild uses `replace`. 
 
 - **`replace`** is the other changeset body: a whole tab from `template` or `elements`, exactly
   as the MCP takes them ([MCP server](../015-api/mcp-server.md) §4.3). It is still a changeset: previewed, based,
+  On a tab that exists, a `template` lands as the editor's start lands it: the tab keeps its id, name and theme, and
+  takes the template's elements and its pages and look, the tab's old pages going with its elements. An open editor
+  sees them at once, as it sees an agent's page change; reverting the changeset takes back its elements only.
   attributed and revertable.
 - **Ids** given with `id=` name the new element, so later operations in the same changeset can refer to it. An id is
   a slug id (`^[a-z][a-z0-9_-]{0,23}$`, as [Design views](design-views.md#refs) defines it). Without one, a new

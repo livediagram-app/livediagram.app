@@ -259,10 +259,10 @@ every joined team, searched and capped there, newest saved first, beside `GET /a
 Before, it read every library whole (`GET /api/teams/:id/library` for each team, at most 1,000 designs each)
 and matched here: the index's search finds what that missed past the 1,000th. The teams' names are best-effort:
 a teams failure names a team's design by its team id, never an error. Input: optional `query`, each word found
-in the name or the folder's name (ASCII case-insensitive; a design whose name holds the query as typed still
-matches, and so now does one holding its words apart or in its folder's name), `limit`. A query with a
-non-ASCII character, which the index would fold differently, or one the index refuses (over 200 characters or
-16 words), is matched as before: the whole sweep, the name containing the query in any case. Returns a compact list:
+in the name or the folder's name (case ignored as the index ignores it, accents kept; a design whose name holds the query as typed still
+matches, and so now does one holding its words apart or in its folder's name), `limit`. A query the
+index refuses (over 200 characters or 16 words) is matched over the whole sweep instead, the name holding
+every word in any case. Returns a compact list:
 `{ id, name, updatedAt, library, url }` where `library` is `personal` or the
 team's name and `url` is the `livedesign.app` deep link to open it. **No image
 here**, kept lightweight so the model can scan many results cheaply, then
@@ -502,6 +502,11 @@ code is `@liveworkspace/agent-verbs`'s `packages/agent-verbs/src/images/remove.t
   is kept and answered `in_use` with `usedIn: [{ id, name, app }]`. `force: true` removes it anyway; every element
   that placed it then shows a broken picture until someone picks another, and the result still names where it was
   used.
+- **Never a picture it could not check, or a Library item holds.** The usage also answers the pictures a Library item
+  holds (`library`) and those whose uses could not be checked (`unchecked`, or `unknown: true` for all of them, when
+  the media service or the index could not answer), as the Gallery reads them ("In Library", "Couldn't check").
+  Either is kept the same way, `in_use` with `reason: "library"` or `reason: "unchecked"` and an empty `usedIn`,
+  unless forced: a Library item would show a broken picture, and an unchecked one may be placed.
 - **The delete.** `DELETE /api/images/:id` as the caller, the route the Gallery's own delete uses; the service
   removes the row, then the bytes. A picture gone between the read and the delete answers `not_found`. There is no
   Trash for pictures.
@@ -678,7 +683,7 @@ and every team Trash they have joined.
 - **`restore_design`**: `{ designId }`. Restores it to its folder, or
   the root of its space when that folder is gone, and returns `{ restored, id, name, url }`.
   A 404 (not in the Trash, or not the user's) becomes a model-correctable error
-  pointing at `list_trash`.
+  pointing at `list_trash`, and a 409 (`not_trashed`: it is live) one saying nothing was restored.
 
 ### 4.9b `archive_design` and `unarchive_design`
 
@@ -694,7 +699,8 @@ index as the caller; `@liveworkspace/index-app` `archive-doors.ts`). Both are de
   `restore_design`), and one already archived answers as it is. Each refusal is a model-correctable error.
 - **`unarchive_design`**: `{ designId, folderId?, teamId? }`. Write. Moves it out: to the top of the personal
   library by default, or into the folder named (a team's folder with that `teamId`), or the top of the team named.
-  Returns `{ unarchived, id, name, library, url }`, `library` as `find_designs` names it.
+  Returns `{ unarchived, id, name, library, url }`, `library` as `find_designs` names it. A design that is not archived is refused 409
+  `not_archived` and stays where it is.
 - **`find_designs` with `archived: true`** lists only the user's archived designs (`GET /api/designs?team=all&archived=1`,
   the index's `view=archived`), each marked `archived: true`. Without it, an archived design is never listed.
 - While archived, every tool that opens or changes the design (`read_design`, `update_design` and the rest) is
@@ -1055,7 +1061,7 @@ helpers are `@liveworkspace/mcp-kit`'s, the same for every product, so each find
 **Listing copy** (for the submission form):
 
 - **Server name:** livedesign
-- **One-liner:** Make logos, wireframes and photo edits on livedesign from a chat.
+- **One-liner:** Make logos, wireframes, photo edits and 3D models on livedesign from a chat.
 - **Description:** livedesign is a free design tool for logos, wireframes, mock-ups and photo edits, live for everyone on a design. Connect it and Claude can find your designs, read a page as text or a picture, make a design or a page from a template or a description, change its elements and components, answer comment threads, share a link and tidy your library. Every change appears live for anyone with the design open.
 - **Categories:** Design; Productivity
 - **Server URL:** `https://mcp.liveworkspace.app/mcp`
@@ -1179,7 +1185,7 @@ as they can be without saying less.
   still matches) and none we know shows one to a model, so the nested detail was bytes every session paid for and
   nobody read: a form's whole question format, about 6.7 KB, was listed again under each of four tools.
 - **A byte budget.** `apps/mcp/src/tool-list-budget.test.ts` lists the tools through a real MCP client, compacts the
-  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (100,000); a tool that grows past it fails CI,
+  answer as `/mcp` does and holds it to `TOOL_LIST_BUDGET_BYTES` (101,000 since 3D model pages, Work Tracker 1575); a tool that grows past it fails CI,
   where it can be trimmed or the budget raised on purpose. Measured on the compacted answer, in characters of its JSON: 129,584 before
   the element format moved and output schemas went shallow (2026-11-21), 93,104 after.
 - **A tab by its name.** Where a tool reads a tab (`read_design`, `update_design` and the tools that load a tab the same

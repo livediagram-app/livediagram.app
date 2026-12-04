@@ -10,7 +10,7 @@ import type { PublishedRoadmap } from '@liveplanner/api-schema';
 import { readRoadmaps } from './roadmap-client';
 import type { RoadmapScope } from './roadmap-gate';
 
-export type RoadmapsOnBoards = {
+type RoadmapsOnBoards = {
   byBoard: ReadonlyMap<string, PublishedRoadmap> | null;
   want: () => void;
   // The dialog's list of published roadmaps, every time it changes.

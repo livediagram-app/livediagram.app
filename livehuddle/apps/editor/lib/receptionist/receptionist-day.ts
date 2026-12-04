@@ -19,8 +19,8 @@ import {
   type Element,
 } from '@livehuddle/document';
 import { drinkFrom, roomInterior, type DrinkKind } from '@livehuddle/avatar/office-geometry';
-import { findWalkPath, type NavGrid } from '@livehuddle/avatar/pathing';
-import { fenceSegments, type FenceSegment } from '@livehuddle/avatar/collision';
+import { findWalkRoute, type NavGrid } from '@livehuddle/avatar/pathing';
+import { fenceSegments, seatSolidSegments, type FenceSegment } from '@livehuddle/avatar/collision';
 import { avatarScale } from '@livehuddle/avatar/config';
 import { freeSpawnPoint, spawnBody, spawnHalfWidth } from '@livehuddle/avatar/spawn-point';
 import type { AvatarFacing } from '@livehuddle/avatar/walk';
@@ -38,7 +38,7 @@ export const RECEPTIONIST_HOME_EVERY = 4;
 /** How many draws one floor spot takes in a turned or drawn room's floor polygon before it counts as a miss. */
 const POLYGON_DRAWS = 6;
 /** How many floor spots a leg tries before he goes home instead. */
-export const RECEPTIONIST_TRIES = 12;
+const RECEPTIONIST_TRIES = 12;
 /** How long a greeting keeps him by the pad once he gets there. */
 export const RECEPTIONIST_GREET_MS = 10_000;
 /** How far beside the pad's edge he stands, and how far in front of a piece. */
@@ -50,8 +50,6 @@ const ROOM_FRONT = 36;
 const RECEPTIONIST_INSET = 40;
 /** The share of legs spent at a piece rather than on the open floor, when his area has pieces to visit. */
 const PIECE_SHARE = 0.7;
-/** The flourishes he does on the open floor. */
-const FLOURISHES: readonly AvatarReactionKind[] = ['dance', 'spin', 'cheer', 'jumping-jacks'];
 
 type Box = { x: number; y: number; width: number; height: number };
 export type Point = { x: number; y: number };
@@ -132,16 +130,17 @@ function remember<K, V>(map: Map<K, V>, key: K, value: V): V {
   return value;
 }
 
-/** The route from `from` to `to` round the walls, or null when it cannot get there (the route ends elsewhere). */
+/**
+ * The route from `from` to `to` round the walls, or null when it cannot get there: `to` in a piece's footprint or a
+ * wall's reach, behind walls, or past the search's cap (findWalkRoute), never a straight line through them.
+ */
 export function receptionistRoute(grid: NavGrid | null, from: Point, to: Point): Point[] | null {
   const owner = grid ?? NO_GRID;
   let cache = routeCache.get(owner);
   if (!cache) routeCache.set(owner, (cache = new Map<string, Point[] | null>()));
   const key = `${from.x},${from.y}>${to.x},${to.y}`;
   if (cache.has(key)) return cache.get(key)!;
-  const route = findWalkPath(grid, from, to);
-  const end = route[route.length - 1]!;
-  return remember(cache, key, Math.hypot(end.x - to.x, end.y - to.y) < 1 ? route : null);
+  return remember(cache, key, findWalkRoute(grid, from, to));
 }
 
 /** Whether a stop is one he keeps to: inside his area, and within RECEPTIONIST_RADIUS of walking from his pad. */
@@ -149,6 +148,17 @@ function reachable(world: Pick<ReceptionistWorld, 'area' | 'grid' | 'home'>, at:
   if (!inArea(world.area, at)) return false;
   const route = receptionistRoute(world.grid, world.home.at, at);
   return route !== null && routeLength(world.home.at, route) <= RECEPTIONIST_RADIUS;
+}
+
+/**
+ * What the Receptionist walks round, as people do (docs/specs/008-canvas/receptionist.md "His day"): the walk's walls
+ * and footprints (fenceSegments) and every seat's box (seatSolidSegments, docs/specs/009-elements/chair.md "Seats are
+ * solid"). He never sits, so no seat is ever open to him.
+ */
+export function receptionistWalls(elements: readonly Element[]): FenceSegment[] {
+  const walls = fenceSegments(elements);
+  const seats = seatSolidSegments(elements);
+  return seats.length > 0 ? walls.concat(seats) : walls;
 }
 
 /** The first Avatar Pad in the tab's elements: the Receptionist's pad. */
@@ -160,8 +170,8 @@ export function receptionistPad(
 }
 
 /**
- * The Receptionist's world on this tab, or null when it has no Avatar Pad or he was asked to leave it. `grid` is the walk's route grid for these walls (null
- * when nothing blocks), `fences` their segments (worked out from the elements when not given). His area is the
+ * The Receptionist's world on this tab, or null when it has no Avatar Pad or he was asked to leave it. `grid` is the route grid for these walls (null
+ * when nothing blocks), `fences` their segments (receptionistWalls, worked out from the elements when not given). His area is the
  * innermost Room whose floor holds the pad's middle, else a circle round it.
  */
 export function receptionistWorld(
@@ -213,7 +223,7 @@ export function receptionistWorld(
   // He stands beside the pad's right edge, level with its middle, facing down the canvas toward whoever arrives;
   // never in a pool's or a pond's water or under it, where a person entering would not appear either (Work Tracker 800,
   // freeSpawnPoint at his size).
-  const walls = fences ?? fenceSegments(elements);
+  const walls = fences ?? receptionistWalls(elements);
   const scale = avatarScale(RECEPTIONIST_LOOK.size);
   const body = spawnBody(scale);
   // Half his width clear beside water too: a pool just past the pad's edge has him step back from its coping.
@@ -314,8 +324,8 @@ function stopOfLeg(world: ReceptionistWorld, n: number): ReceptionistStop {
   for (let i = 0; i < RECEPTIONIST_TRIES; i += 1) {
     const at = floorSpot(world.area, next);
     if (!at || !reachable(world, at)) continue;
-    const flourish = FLOURISHES[Math.floor(next() * FLOURISHES.length)]!;
-    return { at, activity: 'flourish', face: 'down', flourish };
+    // He stands and looks round the room (receptionist.md "His stops"): the front desk plays no reaction.
+    return { at, activity: 'flourish', face: 'down' };
   }
   return world.home;
 }

@@ -1,8 +1,8 @@
 'use client';
 
 // The Explorer's header on liveworkspace.app (liveworkspace/docs/specs/010-site/site.md "The Explorer"): the shared
-// `liveworkspace | app` header (AppPageHeader.tsx), with the search field in the middle (on Home the hero holds it
-// instead). Search, Settings and Appearance are on the bottom bar (ExplorerBottomBar.tsx). Either way the account
+// `liveworkspace | app` header (AppPageHeader.tsx), with the search box in the middle (on Home the hero holds it
+// instead) and the scope toggle beside the account menu (Work Tracker 1571; none in no app). Search, Settings and Appearance are on the bottom bar (ExplorerBottomBar.tsx). Either way the account
 // menu's Settings opens the Explorer's own Settings panel in place (`settings`).
 //
 // The logo's site switcher keeps the person on the Explorer: each site's row opens that site's Explorer at the same
@@ -17,10 +17,13 @@ import { AppPageHeader } from '@/components/AppPageHeader';
 export function ExplorerHeader({
   app,
   search,
+  scope = null,
   settings = null,
 }: {
   app: AppName | null;
   search: ReactNode;
+  // This app's items or every app's (@liveworkspace/explorer's HeaderScope), beside the account control.
+  scope?: ReactNode;
   // The Explorer's Settings panel, for whoever has settings here (null: a guest on liveworkspace.app has none).
   settings?: SettingsControl | null;
 }) {
@@ -32,10 +35,13 @@ export function ExplorerHeader({
     <AppPageHeader
       app={app}
       center={search}
+      end={scope}
       hrefFor={hrefFor}
       settings={settings}
       // ExplorerShell has SiteSubscription around the whole page.
       subscribed
+      // The Explorer fills the window, so its header does too.
+      wide
       marker="explorer"
     />
   );

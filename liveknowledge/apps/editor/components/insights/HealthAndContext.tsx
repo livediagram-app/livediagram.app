@@ -24,7 +24,7 @@ import { AddIcon, ContextIcon, DismissIcon, HealthIcon, RemindIcon } from './ins
 import { INSIGHTS_MUTED, InsightsSection } from './InsightsSection';
 import { useShowAll } from './useShowAll';
 
-export const CONTEXT_CAP = 5;
+const CONTEXT_CAP = 5;
 
 // Light theme: dark, mid, light. Dark theme: light, mid, dark. Each neighbour is a clear step of lightness apart.
 export const HEALTH_FILL: Record<HealthPart['key'], string> = {

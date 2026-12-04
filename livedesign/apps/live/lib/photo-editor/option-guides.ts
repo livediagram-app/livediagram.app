@@ -4,7 +4,7 @@
 // (tool-option-fields); a key with no guide shows its name alone.
 import { BLEND_MODE_GROUPS } from '@livedesign/photo-engine';
 
-export type OptionGuide = {
+type OptionGuide = {
   // What the option does, in a line.
   blurb: string;
   // A slider's one-press values, in its readout's units (a percent option's in percent).
@@ -205,7 +205,7 @@ export const CHOICE_BLURBS: Readonly<Record<string, Readonly<Record<string, stri
 };
 
 // The section names a long choice is shown in, in order (the blend modes' families).
-export const BLEND_SECTION_NAMES = [
+const BLEND_SECTION_NAMES = [
   'Normal',
   'Darken',
   'Lighten',

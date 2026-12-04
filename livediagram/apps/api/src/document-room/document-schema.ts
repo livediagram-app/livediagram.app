@@ -24,6 +24,8 @@ import {
   tabFolderColourStep,
   tabSharesSchema,
 } from '@liveworkspace/index-app';
+import { snapshotImagesSchema } from '@liveworkspace/api-kit/snapshot-image-refs';
+import { SNAPSHOT_SCHEMA } from '@liveworkspace/snapshots/server';
 
 // Elements live in one JSON row per tab (`tabs.data`), capped at MAX_TAB_BYTES (limits.ts), under the 2 MB a
 // Durable Object SQLite row or string may hold. Chunking a tab's body over rows (or a row per element) is the
@@ -356,6 +358,28 @@ const V18 = COLLAB_SEEN_SCHEMA_STEP;
 // the steps before it, never among the engine's own.
 const V19 = automationSchemaStep('wake');
 
+// Step 20: the pictures each kept snapshot names, so the media service's sweep keeps them while a revert can
+// bring them back (liveworkspace/docs/specs/014-snapshots/snapshots.md "Pictures a snapshot holds"; blueprint SN41).
+// The snapshots' own tables first, as their store makes them; filled by the push, never on a take.
+const V20 =
+  SNAPSHOT_SCHEMA +
+  snapshotImagesSchema(
+    { table: 'outbox', itemColumn: 'document_id' },
+    { table: 'document', key: 'id' },
+  );
+
+// Step 21: the agent's name on an agent's changeset (docs/specs/024-agents/agent-changesets.md "Who it credits",
+// blueprint CS49), so a list credits "Claude for Ana". Asks before the ALTER, so a rerun is safe; rows already there
+// read as their person, as before.
+const V21 = (exec: Exec) => {
+  const have = new Set(
+    exec('PRAGMA table_info(agent_changesets)')
+      .toArray()
+      .map((c) => String(c.name)),
+  );
+  if (!have.has('agent_name')) exec('ALTER TABLE agent_changesets ADD COLUMN agent_name TEXT NULL');
+};
+
 const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   V1,
   V2,
@@ -368,6 +392,8 @@ const STEPS: readonly (string | ((exec: Exec) => void))[] = [
   ...AUTOMATION_STEPS,
   V18,
   V19,
+  V20,
+  V21,
 ];
 
 export const DOCUMENT_SCHEMA_VERSION = STEPS.length;

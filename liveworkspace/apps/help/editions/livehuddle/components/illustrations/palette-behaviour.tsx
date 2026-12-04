@@ -49,16 +49,19 @@ function AvatarGlyph() {
 
 // --- Scenes ----------------------------------------------------------------
 
-/** The meeting elements' part of the strip, in its order: **Rooms**, **Seats**, **Perks**, **Play**, **Garden** and
- *  **Meet**, then **Travel** set apart by a divider; one of them open (the first named in `lit`, else Travel) with its
+/** The meeting elements' part of the strip, in its order: **Rooms**, **Office**, **Home**, **Bar**, **Garden**,
+ *  **Street** and **Venues**, then **Fun**, **Meet** and **Travel** after a divider; one of them open (the first named in `lit`, else Travel) with its
  *  elements in the flyout under it. */
 export function MeetingCategories({ lit = [] }: { lit?: readonly string[] }) {
   const categories: { label: string; item: StripItem }[] = [
     { label: 'Rooms', item: 'rooms' },
-    { label: 'Seats', item: 'seats' },
-    { label: 'Perks', item: 'perks' },
-    { label: 'Play', item: 'play' },
+    { label: 'Office', item: 'office' },
+    { label: 'Home', item: 'home' },
+    { label: 'Bar', item: 'bar' },
     { label: 'Garden', item: 'garden' },
+    { label: 'Street', item: 'street' },
+    { label: 'Venues', item: 'venues' },
+    { label: 'Fun', item: 'fun' },
     { label: 'Meet', item: 'meet' },
     { label: 'Travel', item: 'travel' },
   ];

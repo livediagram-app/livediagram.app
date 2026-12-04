@@ -12,7 +12,6 @@ import { CARD_BODY, CardHeading } from './card-parts';
 import { useSlotDraft } from './useSlotDraft';
 
 // What the count reads, and whether it has passed: shared with the card's picture in an image export.
-export { keyDateCount };
 
 const longDate = (day: string) =>
   new Date(`${day}T12:00:00`).toLocaleDateString(undefined, {

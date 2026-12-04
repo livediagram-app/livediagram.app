@@ -20,7 +20,7 @@ import type { SheetActions } from './useSheetActions';
 import type { useSheetClipboard } from './useSheetClipboard';
 import type { useSheetPointer } from './useSheetPointer';
 
-export type SheetGridKeys = {
+type SheetGridKeys = {
   c: SheetController;
   actions: SheetActions;
   pointer: ReturnType<typeof useSheetPointer>;

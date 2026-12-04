@@ -13,7 +13,12 @@ import {
   type EditOperation,
   type ReplaceBody,
 } from '@livedocuments/edit-operations';
-import { isFinish, isRecord, ELEMENT_FINGERPRINT_LENGTH, type Finish } from '@livedocuments/document';
+import {
+  isFinish,
+  isRecord,
+  ELEMENT_FINGERPRINT_LENGTH,
+  type Finish,
+} from '@livedocuments/document';
 
 // A changeset request as the route receives it (docs/specs/024-agents/blueprints/agent-changesets.md
 // "Interfaces and contracts"), checked member by member before anything is read. Pure.
@@ -35,9 +40,9 @@ export type ParsedChangeset = {
   summary: string | null;
 };
 
-export type Refusal = { status: number; body: Record<string, unknown> };
+type Refusal = { status: number; body: Record<string, unknown> };
 
-export type ParseResult = { ok: true; value: ParsedChangeset } | { ok: false; refusal: Refusal };
+type ParseResult = { ok: true; value: ParsedChangeset } | { ok: false; refusal: Refusal };
 
 const REPLACE_SOURCES = ['template', 'elements'] as const;
 const FINGERPRINT = new RegExp(`^[0-9a-f]{${ELEMENT_FINGERPRINT_LENGTH}}$`);

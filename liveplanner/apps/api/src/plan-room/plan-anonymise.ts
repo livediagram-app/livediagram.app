@@ -246,6 +246,10 @@ export async function anonymisePlan(
     db
       .prepare(`UPDATE plan SET owner_id = ?1 WHERE id = ?2 AND ${isAnySql('owner_id', '?3')}`)
       .bind(ANONYMISED_PERSON, planId, idList),
+    // Their once-only email claims (@liveworkspace/index-app notify-claims.ts) name them as the sender, and the plan
+    // remembers them among the editors it has seen (plan-cards-push.ts known_people), by raw id: both go.
+    db.prepare(`DELETE FROM notify_claims WHERE ${isAnySql('sender')}`).bind(idList),
+    db.prepare(`DELETE FROM known_people WHERE ${isAnySql('person_id')}`).bind(idList),
   );
   const results = await db.batch(writes);
   // The snapshots they took here (liveworkspace/docs/specs/014-snapshots "When an account closes", Work Tracker 1310):

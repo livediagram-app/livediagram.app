@@ -235,8 +235,8 @@ describe('delete_document', () => {
   it.each([
     [409, true, 'keeps at least one page'],
     [404, true, 'list_pages lists its pages'],
-    [403, true, 'needs the write scope'],
-    [403, false, 'needs the write scope'],
+    [403, true, 'deleting is for an Editor’s connection'],
+    [403, false, 'deleting is for an Editor’s connection'],
     [410, false, 'already in the Trash'],
     [404, false, 'find_documents'],
   ])('says why a %i was refused (a page: %s)', async (status, page, words) => {
@@ -301,6 +301,13 @@ describe('the other knowledgebase tools', () => {
     });
     const none = await missing.call('restore_document', { documentId: 'd1' });
     expect(none.text).toContain('That knowledgebase is not in the Trash');
+    const live = await connect({
+      'POST /trash/d2/restore': () => new Response('{"error":"not_trashed"}', { status: 409 }),
+    });
+    const already = await live.call('restore_document', { documentId: 'd2' });
+    expect(already.text).toBe(
+      'That knowledgebase is not in the Trash, so nothing was restored: it is already live.',
+    );
   });
 
   it('list_templates answers the catalogue', async () => {

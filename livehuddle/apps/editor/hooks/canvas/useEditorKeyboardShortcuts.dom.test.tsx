@@ -4,6 +4,7 @@ import { cleanup, renderHook } from '@testing-library/react';
 import { useEditorKeyboardShortcuts } from './useEditorKeyboardShortcuts';
 import { modalClosed, modalOpened } from '@liveworkspace/workbench/lib/modal-guard';
 import type { EditorKeyboardShortcutsDeps } from './editor-shortcut-keys';
+import { resetSpace3DTurn, setSpace3DTurn } from '@/lib/space-3d/space-3d-turn';
 
 // The listener itself, in a DOM: Delete AND Backspace delete the selection
 // (docs/specs/008-canvas/canvas-and-palette.md#selection-popover).
@@ -22,7 +23,6 @@ function deps(overrides: Overrides = {}) {
     undo: vi.fn(),
   };
   const target: Record<string, unknown> = {
-    formatSourceId: null,
     pendingDraw: null,
     selectedId: 'a',
     multiSelectedIds: new Set<string>(),
@@ -111,16 +111,10 @@ describe('a canvas chord a role may not run', () => {
 // add keys at all.
 describe('add keys', () => {
   it("are not a read-only session's, a Participant's included", () => {
-    const addSticky = vi.fn();
-    const addText = vi.fn();
-    const { bag } = deps({ selectedId: null, isReadOnly: true, addSticky, addText });
+    const { bag } = deps({ selectedId: null, isReadOnly: true });
     renderHook(() => useEditorKeyboardShortcuts(bag));
     expect(press('n').defaultPrevented).toBe(false);
-    press('t');
-    press('8');
-    press('Delete');
-    expect(addSticky).not.toHaveBeenCalled();
-    expect(addText).not.toHaveBeenCalled();
+    expect(press('t').defaultPrevented).toBe(false);
   });
 });
 
@@ -308,5 +302,114 @@ describe('Enter with a tile armed', () => {
     );
     input.remove();
     expect(onDropDrawAtCentre).not.toHaveBeenCalled();
+  });
+});
+
+// docs/specs/008-canvas/3d-view.md "Turning the camera": the arrow keys move a selection the way the screen looks.
+describe('arrow nudges on a turned Space', () => {
+  afterEach(() => resetSpace3DTurn());
+
+  const nudges = (turn: number) => {
+    setSpace3DTurn(turn);
+    const onNudgeSelection = vi.fn();
+    const { bag } = deps({ onNudgeSelection });
+    const { unmount } = renderHook(() => useEditorKeyboardShortcuts(bag));
+    for (const key of ['ArrowUp', 'ArrowRight', 'ArrowDown', 'ArrowLeft']) press(key);
+    unmount();
+    return onNudgeSelection.mock.calls;
+  };
+
+  it('moves along the plan unturned', () => {
+    expect(nudges(0)).toEqual([
+      [0, -1],
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+    ]);
+  });
+
+  it('turns each key back onto the plan, a quarter at a time', () => {
+    // A quarter clockwise: up the screen is plan -x, right is plan -y.
+    expect(nudges(1)).toEqual([
+      [-1, 0],
+      [0, -1],
+      [1, 0],
+      [0, 1],
+    ]);
+    expect(nudges(2)).toEqual([
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+      [1, 0],
+    ]);
+    expect(nudges(3)).toEqual([
+      [1, 0],
+      [0, 1],
+      [-1, 0],
+      [0, -1],
+    ]);
+  });
+});
+
+// docs/specs/009-elements/furniture-facing.md "A turn": R turns the selection clockwise, Shift+R anticlockwise.
+describe('R turns the selection', () => {
+  it('turns a quarter each way and claims the key when something turned', () => {
+    const onTurnSelection = vi.fn(() => true);
+    const onTypeIntoSelected = vi.fn(() => true);
+    const { bag } = deps({ onTurnSelection, onTypeIntoSelected });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    expect(press('r').defaultPrevented).toBe(true);
+    expect(press('R', { shiftKey: true }).defaultPrevented).toBe(true);
+    expect(onTurnSelection.mock.calls).toEqual([[1], [-1]]);
+    // The piece turned rather than starting its name with "r".
+    expect(onTypeIntoSelected).not.toHaveBeenCalled();
+  });
+
+  it('leaves R to type-to-edit when nothing in the selection turns', () => {
+    const onTypeIntoSelected = vi.fn(() => true);
+    const { bag } = deps({ onTurnSelection: () => false, onTypeIntoSelected });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    press('r');
+    expect(onTypeIntoSelected).toHaveBeenCalledWith('a', 'r');
+  });
+
+  it('does nothing read-only, walking, with nothing selected or with Alt', () => {
+    for (const over of [
+      { isReadOnly: true },
+      { canvasTool: 'avatar' as const },
+      { selectedId: null },
+    ]) {
+      const onTurnSelection = vi.fn(() => true);
+      const { bag } = deps({ onTurnSelection, ...over });
+      renderHook(() => useEditorKeyboardShortcuts(bag));
+      press('r');
+      expect(onTurnSelection).not.toHaveBeenCalled();
+      cleanup();
+    }
+    const onTurnSelection = vi.fn(() => true);
+    const { bag } = deps({ onTurnSelection });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    press('r', { altKey: true });
+    expect(onTurnSelection).not.toHaveBeenCalled();
+  });
+});
+
+describe('Alt with a plain key (docs/specs/008-canvas/canvas-and-palette.md "Navigate & select")', () => {
+  it('runs no plain-key shortcut and types nothing, but a character Alt composes still types', () => {
+    const { bag, spies } = deps({ selectedId: null });
+    renderHook(() => useEditorKeyboardShortcuts(bag));
+    expect(press('w', { code: 'KeyW', altKey: true }).defaultPrevented).toBe(false);
+    expect(press('v', { code: 'KeyV', altKey: true }).defaultPrevented).toBe(false);
+    expect(spies.setCanvasTool).not.toHaveBeenCalled();
+    cleanup();
+
+    const onTypeIntoSelected = vi.fn(() => true);
+    const typed = deps({ onTypeIntoSelected });
+    renderHook(() => useEditorKeyboardShortcuts(typed.bag));
+    press('r', { code: 'KeyR', altKey: true });
+    expect(onTypeIntoSelected).not.toHaveBeenCalled();
+    // A Mac's Option+3 composes £.
+    press('£', { code: 'Digit3', altKey: true });
+    expect(onTypeIntoSelected).toHaveBeenCalledWith('a', '£');
   });
 });

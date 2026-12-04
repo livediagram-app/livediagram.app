@@ -23,7 +23,7 @@ const VideoOffIcon = lucideGlyph(lucideVideoOff, 16);
 const HeadphonesGlyph = lucideGlyph(lucideHeadphones, 16);
 
 /** What the microphone shows: the indicator's four states, plus a listener's. */
-export type MicIndicator = 'live' | 'nobody-near' | 'muted' | 'blocked' | 'closed' | 'listening';
+type MicIndicator = 'live' | 'nobody-near' | 'muted' | 'blocked' | 'closed' | 'listening';
 
 export function micIndicator(self: CallSelf): MicIndicator {
   if (!self.canSpeak) return 'listening';

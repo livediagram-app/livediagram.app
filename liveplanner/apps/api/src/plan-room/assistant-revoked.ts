@@ -22,7 +22,7 @@ import type { PlanEnv } from '../types';
 // Cards one write hands back at most.
 export const REVOKE_WRITE_BATCH = 100;
 
-export type RevokeOutcome = { forgotten: boolean; cards: number };
+type RevokeOutcome = { forgotten: boolean; cards: number };
 
 // The ids of the plan's cards whose Assignee is this assistant: one pass over the plan's own rows, parsing only those
 // whose text holds the id.

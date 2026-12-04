@@ -39,8 +39,11 @@ describe('facings', () => {
       // The social pieces' fixed seats (docs/specs/009-elements/social-pieces.md).
       'ping-pong-table': 'n',
       bench: 'n',
+      'lounge-sofa': 'n',
       'picnic-table': 'n',
       podium: 'n',
+      'chess-table': 'n',
+      'karaoke-mic': 'n',
       hammock: 'n',
       'bean-bag': 'n',
       'reading-nook': 'n',
@@ -51,6 +54,7 @@ describe('facings', () => {
       'phone-booth': 'n',
       'standing-desk': 's',
       'hot-desk': 's',
+      bed: 'n',
     });
     expect(seatingFacing({ shape: 'desk' })).toBe('s');
     expect(seatingFacing({ shape: 'desk', chairFacing: 'e' })).toBe('e');

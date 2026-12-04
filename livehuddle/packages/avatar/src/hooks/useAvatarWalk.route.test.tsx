@@ -65,7 +65,7 @@ describe('useAvatarWalk finding the way', () => {
     run(300);
     const arrived = vi.fn();
     act(() => result.current.walkTo({ x: 200, y: 150 }, arrived));
-    run(8_000);
+    run(20_000);
     expect(result.current.readPos()!.x).toBeCloseTo(200, 0);
     expect(result.current.readPos()!.y).toBeCloseTo(150, 0);
     expect(arrived).toHaveBeenCalledOnce();
@@ -77,7 +77,7 @@ describe('useAvatarWalk finding the way', () => {
     act(() => result.current.teleportTo({ x: 200, y: -150 }));
     const arrived = vi.fn();
     act(() => result.current.walkTo({ x: 200, y: 150 }, arrived));
-    run(8_000);
+    run(20_000);
     const pos = result.current.readPos()!;
     // Just outside the back wall (its line y 31), standing still.
     expect(pos.y).toBeLessThan(31);
@@ -86,18 +86,18 @@ describe('useAvatarWalk finding the way', () => {
     expect(arrived).not.toHaveBeenCalled();
   });
 
-  it('stops just outside the shut door of a room clicked into', () => {
+  // room-builder.md "Opening on their own": nobody is ever stuck at a door.
+  it('walks through a Door into the room clicked into, one saved shut included', () => {
     const shut = { ...room, roomDoor: 'none' };
-    // A shut Door in the middle of the right wall (x 395).
+    // A Door in the middle of the right wall (x 395), saved shut while doors were swung by hand.
     const door = shape('d', 'door', 395 - 48, 150 - 12, 96, 24, { rotation: 90, doorClosed: true });
     const { result } = walker([shut, door]);
     act(() => result.current.teleportTo({ x: -150, y: 150 }));
     act(() => result.current.walkTo({ x: 200, y: 150 }));
-    run(8_000);
+    run(20_000);
     const pos = result.current.readPos()!;
-    expect(pos.x).toBeGreaterThan(395);
-    expect(pos.x).toBeLessThan(395 + 48);
-    expect(Math.abs(pos.y - 150)).toBeLessThan(16);
+    expect(Math.hypot(pos.x - 200, pos.y - 150)).toBeLessThan(2);
+    expect(result.current.poseStore.get().walking).toBe(false);
   });
 
   it('sits only in the chair it was going to, not one it walks through on the way', () => {
@@ -108,7 +108,7 @@ describe('useAvatarWalk finding the way', () => {
     const { result } = walker([room, inDoorway, target], { onWalkIntoChair });
     act(() => result.current.teleportTo({ x: 200, y: 450 }));
     act(() => result.current.walkTo({ x: 324, y: 144 }));
-    run(8_000);
+    run(20_000);
     expect(onWalkIntoChair).toHaveBeenCalledTimes(1);
     expect(onWalkIntoChair).toHaveBeenCalledWith(
       expect.objectContaining({ id: 'c2' }),

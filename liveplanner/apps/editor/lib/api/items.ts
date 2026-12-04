@@ -85,7 +85,7 @@ function itemsUrl(scope: ItemsScope, rest = '', confirm = false): string {
 
 // A read's cards, and the states of the pull requests they link for a plan connected to GitHub
 // (docs/specs/026-plan/github-pull-requests.md "Pull request state on cards"); absent for none.
-export type FetchedItems = ItemStoreState & { pullRequests?: PullRequestStatus[] };
+type FetchedItems = ItemStoreState & { pullRequests?: PullRequestStatus[] };
 
 export async function fetchItems(scope: ItemsScope): Promise<FetchedItems> {
   if (await isOfflineId(scope.projectId)) return offlineFetchItems(scope.projectId);

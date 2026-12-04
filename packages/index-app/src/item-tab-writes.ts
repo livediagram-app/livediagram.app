@@ -326,11 +326,17 @@ export function itemTabWrites<Env, Tab extends WritableTab, Stats extends { elem
   // become exactly `tabs`, in their order and folders (with each folder's colour), with their own ids. Every one is written as a save writes it, in
   // one batch, so each revision moves forward (a draft kept over an older one is never replayed) and its stats and
   // reference indexes follow; a tab the item holds that `tabs` lacks is then removed as a tab delete removes it. A
-  // tab's connection column is left as it is. Answers how many were written and removed.
+  // tab still held keeps its connection column as it is; one coming back takes the `connection` it held. Answers how
+  // many were written and removed.
   async function replaceTabs(
     env: Env,
     itemId: string,
-    tabs: readonly { tab: Tab; folder: string | null; folderColor?: string | null }[],
+    tabs: readonly {
+      tab: Tab;
+      folder: string | null;
+      folderColor?: string | null;
+      connection?: TabConnection | null;
+    }[],
     now = Date.now(),
   ): Promise<{ written: number; removed: number }> {
     const d1 = db(env);
@@ -338,12 +344,19 @@ export function itemTabWrites<Env, Tab extends WritableTab, Stats extends { elem
       .prepare(`SELECT tab_id FROM ${links} WHERE ${key} = ?`)
       .bind(itemId)
       .all<{ tab_id: string }>();
+    const heldIds = new Set((held.results ?? []).map((r) => r.tab_id));
     const keep = new Set(tabs.map((t) => t.tab.id));
-    const statements = tabs.flatMap(({ tab, folder, folderColor }, orderIndex) => [
+    const statements = tabs.flatMap(({ tab, folder, folderColor, connection }, orderIndex) => [
       ...tabWriteStatements(env, itemId, tab, orderIndex, { advance: true }, now),
       d1
         .prepare(`UPDATE ${links} SET folder = ?, folder_color = ? WHERE ${key} = ? AND tab_id = ?`)
         .bind(folder, folder ? (folderColor ?? null) : null, itemId, tab.id),
+      // A connected tab removed since comes back connected (snapshots.md "Revert"): its connection ended with its
+      // removal, so it offers Connect Again rather than reading as an empty tab. A tab still held keeps the
+      // connection it holds now, so a Connect Again made since is never undone and its pass never left tabless.
+      ...(connection && !heldIds.has(tab.id)
+        ? [tabConnectionStatement(d1, tab.id, connection)]
+        : []),
     ]);
     if (statements.length > 0) await d1.batch(statements);
     let removed = 0;

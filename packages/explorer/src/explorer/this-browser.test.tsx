@@ -25,6 +25,7 @@ import type { ExplorerView } from '../views';
 import { Explorer } from './Explorer';
 import type { ThisBrowserHost } from './ThisBrowser';
 import { cpuBudgetMs, cpuMsOf } from '@liveworkspace/vitest-config/cpu-time';
+import { hintOf } from '../test/hint';
 
 const local = (n: number, extra: Partial<ThisBrowserItem> = {}): ThisBrowserItem => ({
   id: `local-${n}`,
@@ -216,7 +217,7 @@ describe('Offline in the Explorer', () => {
     const when = await screen.findByText('Changed 3 hours ago');
     expect(when.tagName).toBe('TIME');
     expect(when.getAttribute('dateTime')).toBe(new Date(at).toISOString());
-    expect(when.getAttribute('title')).toBe(
+    expect(await hintOf(when)).toBe(
       new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(at),
     );
   });
@@ -287,12 +288,48 @@ describe('Offline in the Explorer', () => {
     expect(onNavigate).not.toHaveBeenCalled();
   });
 
-  it('groups the trashed ones in the Trash', async () => {
-    page({ kind: 'trash' }, host([local(1), local(2, { trashedAt: Date.now() })]));
+  it('lists the trashed ones in Offline’s own Trash, and none in My Work’s', async () => {
+    const kept = host([local(1), local(2, { trashedAt: Date.now() })]);
+    page({ kind: 'trash', offline: true }, kept);
     const group = await screen.findByRole('region', { name: 'Offline' });
     const links = within(group).getAllByRole('link');
     expect(links.map((a) => a.getAttribute('href'))).toEqual(['/project/local-2']);
     expect(group.textContent).toContain('30 days left');
+    cleanup();
+    page({ kind: 'trash' }, kept);
+    expect(await screen.findByText('Nothing in the Trash right now')).toBeTruthy();
+    expect(screen.queryByRole('region', { name: 'Offline' })).toBeNull();
+  });
+
+  it('keeps Offline in the sidebar while only its Trash holds something, its Trash a tab of its page', async () => {
+    const onNavigate = vi.fn();
+    render(
+      <Explorer
+        app="liveplanner"
+        client={createFakeIndex().client}
+        view={{ kind: 'offline' }}
+        onNavigate={onNavigate}
+        itemHref={(item) => `/project/${item.id}`}
+        onCreate={() => {}}
+        viewerId="user_me"
+        heroHidden
+        thisBrowser={host([local(2, { trashedAt: Date.now() })])}
+      />,
+    );
+    const nav = within(screen.getByRole('navigation', { name: 'Sections' }));
+    const offline = await nav.findByRole('treeitem', { name: /^Offline/ });
+    expect(within(offline).queryByRole('treeitem', { name: 'Trash' })).toBeNull();
+    // Offline keeps no pictures of its own: Files and Trash alone.
+    expect(screen.getAllByRole('tab').map((t) => t.getAttribute('data-space-tab'))).toEqual([
+      'files',
+      'trash',
+    ]);
+    expect(screen.getByRole('heading', { level: 1, name: 'Offline' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('tab', { name: 'Trash' }));
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'trash', offline: true },
+      '/explorer/trash?space=offline',
+    );
   });
 
   it('is no first run while something is kept in this browser', async () => {
@@ -328,10 +365,10 @@ describe('Offline in the Explorer', () => {
     await waitFor(() =>
       expect(document.querySelectorAll('[data-this-browser-card]').length).toBeGreaterThan(0),
     );
-    // Recent's timeline, the index's and this browser's opened rows merged by last open.
-    const recent = document.querySelector('[data-home-section="recent"]')!;
-    const cards = [...recent.querySelectorAll('[data-timeline-event="opened"] [data-item-card]')];
-    expect(cards.map((c) => c.getAttribute('data-item-card'))).toEqual([
+    // Continue's and Recent's candidates, the index's and this browser's opened ones merged by last open.
+    const cards = [...document.querySelectorAll('[data-home-dashboard] [data-item-card]')];
+    const ids = cards.map((c) => c.getAttribute('data-item-card'));
+    expect(ids.filter((id) => ['local-1', 'item-1', 'local-3'].includes(id!))).toEqual([
       'local-1',
       'item-1',
       'local-3',

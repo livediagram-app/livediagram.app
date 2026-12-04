@@ -301,9 +301,11 @@ export * from './bell';
 // Nudge (docs/specs/012-collaboration/nudge.md).
 export * from './nudge';
 // A peer's camera, checked before a follower applies it (docs/specs/012-collaboration/follow-me-viewport.md).
-export * from './viewport';
+export * from '@liveworkspace/api-schema/viewport';
 // A game at a piece, the Ping-Pong Table's first (docs/specs/009-elements/social-pieces.md "The wire").
 export * from './table-game';
+// A Whiteboard's live ink (docs/specs/009-elements/whiteboard.md "How a change travels").
+export * from './board-ink';
 // A Suggestion Box's notes (docs/specs/009-elements/team-pieces.md "The wire").
 export * from './suggestions';
 export * from './tab-attendance';

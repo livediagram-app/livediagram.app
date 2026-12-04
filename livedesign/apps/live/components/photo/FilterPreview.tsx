@@ -12,7 +12,7 @@ import { PREVIEW_DEBOUNCE_MS } from './useApplyPreview';
 import { usePhotoPreviewUrl } from './usePhotoPreviewUrl';
 
 // The square's side, CSS px: a photo px each.
-export const FILTER_SQUARE_PX = 160;
+const FILTER_SQUARE_PX = 160;
 
 /** The square's photo px for a centre, kept within the photo. */
 export function squareAt(

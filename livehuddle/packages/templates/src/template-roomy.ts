@@ -5,10 +5,59 @@
 // chair, a sofa on its rug never come apart). A group near a wall keeps its distance from that wall (a counter, a
 // board, a Door stay on it); one out in the floor keeps its place as a share of the room. Pure: no React, no DOM.
 
-import type { Element } from '@livehuddle/document';
+import { mountsOnWall, type Element } from '@livehuddle/document';
+import { flushToWalls } from './template-flush';
+import { hangSignsInside } from './template-room-signs';
 
 /** How much bigger a template's rooms are than the plan it was drawn at. */
 export const TEMPLATE_ROOMY = 1.25;
+
+/**
+ * The templates drawn at their final size for the 3D view (templates-by-mode.md "Made for 3D"): rooms sharing walls
+ * exactly and pieces flush on their walls, so the opening-out pass leaves them as drawn. A template joins when its
+ * builder is rebuilt to pass `template3dFit`; once every one has, the pass goes.
+ */
+export const DRAWN_TO_SIZE: Set<string> = new Set<string>([
+  'training-room',
+  'arcade-lounge',
+  'games-night-den',
+  'sports-bar',
+  'family-house',
+  'city-townhouse',
+  'country-cottage',
+  'art-gallery',
+  'wellness-studio',
+  'classroom',
+  'hackathon-hall',
+  'expo-hall',
+  'music-hall',
+  'rooftop-bar',
+  'cafe',
+  'garden-retreat',
+  'city-park',
+  'beach-offsite',
+  'festival-field',
+  // The seven the immersive pass added, drawn to size from the start (new-space-templates.md).
+  'sprint-studio',
+  'onboarding-centre',
+  'networking-mixer',
+  'celebration-hall',
+  'riverside-town',
+  'mountain-lodge',
+  'career-fair',
+  'hospital',
+]);
+
+/**
+ * A template's tab opened out (`roomier`), or as drawn when the template is drawn to size; then every standing wall
+ * piece flush on its wall in 3D (template-flush.ts).
+ */
+export function roomierFor(kind: string, elements: Element[], cx: number, cy: number): Element[] {
+  // Last, every Room Sign hangs inside its room on a wall Edit keeps up (template-room-signs.ts).
+  return hangSignsInside(
+    flushToWalls(DRAWN_TO_SIZE.has(kind) ? elements : roomier(elements, cx, cy)),
+  );
+}
 /** How close two pieces stand to move together, in canvas px. */
 const GROUP_GAP = 16;
 /** How near a wall a group stands to keep its distance from it, in canvas px. */
@@ -19,23 +68,25 @@ type Boxed = Element & Box;
 
 // The plan's structure: what grows. A Room, a Corridor and a lawn grow both ways; a Garden Path or a Fence (thin)
 // grows along its length only.
-const GROWS = new Set(['room', 'corridor', 'grass', 'garden-path', 'garden-fence', 'car-park']);
+const GROWS = new Set([
+  'room',
+  'corridor',
+  'grass',
+  'garden-path',
+  'road',
+  'river',
+  'train-line',
+  'garden-fence',
+  'car-park',
+]);
 // What a group can stand in, the smallest first.
 const HOLDS = new Set(['room', 'corridor', 'grass', 'car-park']);
-// What belongs to a wall on its own, never grouped with the furniture beside it.
-const ON_A_WALL = new Set([
-  'door',
-  'window',
-  // What hangs on a wall in the 3D view (3d-view.md "Wall pieces hang on the wall").
-  'notice-board',
-  'world-clock',
-  'dartboard',
-  'calendar-wall',
-  'photo-wall',
-  'hand-dryer',
-  'screen',
-  'room-sign',
-]);
+// What belongs to a wall on its own, never grouped with the furniture beside it: a Door, a Window and what hangs on a
+// wall in the 3D view (3d-view.md "Wall pieces hang on the wall"; a Poster or a Diagram Board beside a sofa keeps to
+// its wall rather than moving with the sofa off it). The Fireplace and the Bookshelf stand against theirs
+// (AGAINST_A_WALL).
+const isOnAWall = (kind: string) =>
+  kind === 'door' || kind === 'window' || (mountsOnWall(kind) && !AGAINST_A_WALL.has(kind));
 const THIN = 40;
 // What stands against a wall: drawn to stand on its foot with its back to the wall (a counter, a bookshelf, lockers).
 const AGAINST_A_WALL = new Set([
@@ -55,8 +106,9 @@ const AGAINST_A_WALL = new Set([
   'copier',
   'printer',
 ]);
-// What follows another piece rather than its room: a Room Sign its Door, Bring Focus its stage.
-const FOLLOWS: Record<string, string> = { 'room-sign': 'door', 'focus-button': 'stage' };
+// What follows another piece rather than its room: a Room Sign its Door, when it hangs within FOLLOW_REACH of one.
+const FOLLOWS: Record<string, string> = { 'room-sign': 'door' };
+const FOLLOW_REACH = 200;
 // What stands on a counter, and a pet's bed by the fire.
 const ON_A_COUNTER = new Set(['microwave', 'kettle', 'coffee-machine', 'pet-bed']);
 // Two wall pieces in one run along a wall (a counter and a sink at one height) stay in line however far apart.
@@ -89,6 +141,22 @@ const shapeOf = (el: Element): string | null =>
   el.type === 'shape' ? (el as { shape: string }).shape : null;
 const isBoxed = (el: Element): el is Boxed =>
   typeof (el as Partial<Box>).x === 'number' && typeof (el as Partial<Box>).width === 'number';
+
+// A box Room grown by its wall lines rather than its box (office.md "Rooms line up"): each wall's centre line moves out
+// from the centre by `k`, so two rooms that shared a wall line still share it, exactly, after the plan opens out.
+function growRoom(b: Box, cx: number, cy: number, k: number): Box {
+  const out = (v: number, c: number) => c + (v - c) * k;
+  const left = out(b.x + SIDE_IN, cx);
+  const right = out(b.x + b.width - SIDE_IN, cx);
+  const back = out(b.y + BACK_FACE - SIDE_IN, cy);
+  const front = out(b.y + b.height - SIDE_IN, cy);
+  return {
+    x: left - SIDE_IN,
+    y: back - (BACK_FACE - SIDE_IN),
+    width: right - left + 2 * SIDE_IN,
+    height: front - back + BACK_FACE,
+  };
+}
 
 function grow(b: Box, cx: number, cy: number, k: number): Box {
   const thinW = b.width < THIN && b.height >= THIN;
@@ -141,7 +209,11 @@ export function roomier(
   elements.forEach((el, i) => {
     const kind = shapeOf(el);
     if (!kind || !GROWS.has(kind) || !isBoxed(el)) return;
-    const to = grow(el, cx, cy, k);
+    const boxRoom =
+      kind === 'room' &&
+      !(el as { roomOutline?: unknown[] }).roomOutline?.length &&
+      ((el as { rotation?: number }).rotation ?? 0) % 360 === 0;
+    const to = boxRoom ? growRoom(el, cx, cy, k) : grow(el, cx, cy, k);
     grown.set(i, { from: el, to });
     out[i] = { ...el, ...to };
   });
@@ -169,10 +241,10 @@ export function roomier(
   const home = new Map(loose.map((i) => [i, holderOf(elements[i] as Boxed)]));
   for (let a = 0; a < loose.length; a++) {
     const ia = loose[a]!;
-    if (ON_A_WALL.has(shapeOf(elements[ia]!) ?? '')) continue;
+    if (isOnAWall(shapeOf(elements[ia]!) ?? '')) continue;
     for (let b = a + 1; b < loose.length; b++) {
       const ib = loose[b]!;
-      if (ON_A_WALL.has(shapeOf(elements[ib]!) ?? '')) continue;
+      if (isOnAWall(shapeOf(elements[ib]!) ?? '')) continue;
       if (home.get(ia) !== home.get(ib)) continue;
       if (above(elements[ia] as Boxed) !== above(elements[ib] as Boxed)) continue;
       // A wall piece moves with what stands on it or beside it along the wall (a microwave on a counter, a sink
@@ -191,11 +263,27 @@ export function roomier(
     groups.set(r, [...(groups.get(r) ?? []), i]);
   }
 
+  const followsALeader = (i: number) => {
+    const leader = FOLLOWS[shapeOf(elements[i]!) ?? ''];
+    if (leader === undefined) return false;
+    const el = elements[i] as Boxed;
+    return loose.some((j) => {
+      if (shapeOf(elements[j]!) !== leader) return false;
+      const d = elements[j] as Boxed;
+      return (
+        Math.hypot(
+          d.x + d.width / 2 - (el.x + el.width / 2),
+          d.y + d.height / 2 - (el.y + el.height / 2),
+        ) <= FOLLOW_REACH
+      );
+    });
+  };
   const placed: { members: number[]; room: Box | null }[] = [];
   const signs: number[] = [];
   for (const members of groups.values()) {
-    // A Room Sign by a door goes where that door goes, Bring Focus where its stage goes, below.
-    if (members.length === 1 && FOLLOWS[shapeOf(elements[members[0]!]!) ?? ''] !== undefined) {
+    // A Room Sign by a door goes where that door goes, below; one hung away from its door (by a front wall's corner,
+    // screen-and-room-sign.md "It hangs inside") keeps its place on its wall as any wall piece does.
+    if (members.length === 1 && followsALeader(members[0]!)) {
       signs.push(members[0]!);
       continue;
     }
@@ -234,8 +322,7 @@ export function roomier(
     shift(out, members, nx - box.x, ny - box.y);
     placed.push({ members, room: h?.to ?? null });
   }
-  // Each Room Sign keeps its place beside the Door nearest it (it names the room that door opens; Work Tracker 638),
-  // and Bring Focus its place by the stage.
+  // Each Room Sign keeps its place beside the Door nearest it (it names the room that door opens; Work Tracker 638).
   for (const i of signs) {
     const sign = elements[i] as Boxed;
     const leaders = loose.filter((j) => shapeOf(elements[j]!) === FOLLOWS[shapeOf(sign)!]);
@@ -298,6 +385,10 @@ const FLOOR = new Set([
   'avatar-pad',
   'stage',
   'garden-path',
+  'road',
+  'river',
+  'bridge',
+  'train-line',
   'grass',
   'car-park',
 ]);
@@ -406,13 +497,20 @@ function pushToWall(out: Element[], members: number[], room: Box, solid: Readonl
     const kind = shapeOf(out[i]!);
     if (
       !kind ||
-      (!AGAINST_A_WALL.has(kind) && !ON_A_WALL.has(kind)) ||
+      (!AGAINST_A_WALL.has(kind) && !isOnAWall(kind)) ||
       kind === 'door' ||
       kind === 'window'
     )
       continue;
     const b = seen(out[i] as Boxed);
-    const hangs = ON_A_WALL.has(kind);
+    const hangs = isOnAWall(kind);
+    // A piece hung on a side wall stays on it: its distance from that wall was kept as the room grew (`along`).
+    if (
+      hangs &&
+      Math.min(b.x - (room.x + SIDE_IN), room.x + room.width - SIDE_IN - (b.x + b.width)) <=
+        PUSH_FROM
+    )
+      continue;
     const sides = [
       { gap: b.y - (room.y + BACK_FACE), dx: 0, dy: -1 },
       // A hung piece hangs on the back wall or, its foot on it, the front wall (3d-view.md "hang across"); a standing

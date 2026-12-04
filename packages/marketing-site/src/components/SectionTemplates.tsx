@@ -13,11 +13,14 @@ export function SectionTemplates<T extends { kind: string }>({
   lead,
   templates,
   Card,
+  href,
 }: {
   label: string;
   lead: string;
   templates: readonly T[];
-  Card: ComponentType<{ template: T; source: 'Feature.Templates' }>;
+  Card: ComponentType<{ template: T; href: string }>;
+  /** Where a card goes: the create link, counted under Feature.Templates. */
+  href: (template: T) => string;
 }) {
   if (templates.length === 0) return null;
   return (
@@ -33,7 +36,7 @@ export function SectionTemplates<T extends { kind: string }>({
         <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {templates.map((t) => (
             <li key={t.kind} className="enter-on-scroll">
-              <Card template={t} source="Feature.Templates" />
+              <Card template={t} href={href(t)} />
             </li>
           ))}
         </ul>

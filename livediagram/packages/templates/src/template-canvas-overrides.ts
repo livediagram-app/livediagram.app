@@ -139,6 +139,10 @@ const TEMPLATE_PATTERNS: Partial<Record<TemplateKind, BackgroundPattern>> = {
   'architecture-decision-record': 'graph',
   'sprint-planning': 'grid',
   'interview-synthesis': 'grid',
+  // The template gaps batch: the two strategy frameworks and the use case diagram are alignment-heavy, on graph paper.
+  'lean-canvas': 'graph',
+  'five-forces': 'graph',
+  'use-case-diagram': 'graph',
 };
 
 // How far each loud backdrop pattern steps back behind a template's content

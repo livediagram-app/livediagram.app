@@ -42,7 +42,7 @@ function isIgnored(text: string): boolean {
 // The editor's debug flag (docs/specs/003-system-architecture/console-logging.md): the suite drives
 // the production build, which writes its trace lines only with it set, and specs wait for some of
 // them (`[arrow-rebind] trigger`). Set before any page of the context loads.
-export async function enableDebugLogs(context: BrowserContext): Promise<void> {
+async function enableDebugLogs(context: BrowserContext): Promise<void> {
   await context.addInitScript(
     ([key]) => {
       try {
@@ -114,17 +114,6 @@ export { expect };
 // names what leaked.
 export function expectNoPageErrors(pageErrors: string[]): void {
   expect(pageErrors, `unexpected page errors:\n${pageErrors.join('\n')}`).toEqual([]);
-}
-
-/**
- * Opens a focused control's context menu from the keyboard. Chromium turns Shift+F10 into a `contextmenu` event on
- * Windows and Linux only: macOS has no such key (VoiceOver's VO+Shift+M sends the event itself), so there the test
- * sends the event the platform would.
- */
-export async function openContextMenuFromKeyboard(target: Locator): Promise<void> {
-  await target.focus();
-  if (process.platform === 'darwin') await target.dispatchEvent('contextmenu');
-  else await target.page().keyboard.press('Shift+F10');
 }
 
 // The wizard is a static export: its buttons are in the HTML before React attaches their handlers. A mode
@@ -202,7 +191,7 @@ export async function serverNewUrl(page: Page, url = '/new'): Promise<string> {
   return `${at.pathname}${at.search}`;
 }
 
-export type Seed = Record<string, unknown>[];
+type Seed = Record<string, unknown>[];
 
 // Write the seed into the new project's first tab through the api, reload.
 export async function seedTab(page: Page, elements: Seed): Promise<void> {
@@ -304,7 +293,7 @@ export function ownerHeaders(
 
 // The index's grant on a plan for whoever `headers` names (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants"):
 // every api request about one plan carries it as X-Index-Grant.
-export async function planGrant(
+async function planGrant(
   request: import('@playwright/test').APIRequestContext,
   headers: Record<string, string>,
   planId: string,
@@ -365,7 +354,7 @@ export async function pageOwnerHeaders(
 // A box once it has stopped moving: a surface that pops in (the `pop-in` scale animation) reports a
 // smaller, then overshooting, box until it settles, so one measurement mid-animation, or two from
 // different frames, misplaces its edges.
-export async function settledBox(
+async function settledBox(
   locator: Locator,
 ): Promise<{ x: number; y: number; width: number; height: number }> {
   let last = '';

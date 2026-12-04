@@ -69,14 +69,14 @@ describe('unread flowchart lines', () => {
 
   it('says the skipped lines and the folds back through the graph input', () => {
     const parsed = graphFromMermaid(
-      'flowchart TD\nsubgraph A\nsubgraph B\nX --> Y\nend\nend\nY --> Z[unclosed',
+      'flowchart TD\nsubgraph A\nsubgraph B\nsubgraph C\nsubgraph D\nX --> Y\nend\nend\nend\nend\nY --> Z[unclosed',
     );
     expect(parsed.ok).toBe(true);
     if (!parsed.ok) return;
     expect(parsed.folded).toBe(1);
     expect(parsed.unread).toEqual(['Y --> Z[unclosed']);
     expect(parsed.notes).toEqual([
-      '1 nested subgraph folded into their outer group: groups draw one level deep',
+      '1 subgraph nested deeper than 3 folded into its outer group',
       'Line Mermaid could not read, skipped: “Y --> Z[unclosed”',
     ]);
   });

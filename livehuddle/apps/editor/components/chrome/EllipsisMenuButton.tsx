@@ -22,17 +22,18 @@ export function EllipsisMenuButton({
   onMoveToFolder,
   onRemoveFromFolder,
   onSetFolderColour,
+  onRenameFolder,
   onRename,
   onDuplicate,
   onClearContent,
   onImport,
   onExport,
-  onSendStickies,
   onCopyTo,
   onDelete,
   selfId,
   connected,
   onOpenAttendance,
+  onOpenSpaceSettings,
   attendanceOnly,
 }: {
   open: boolean;
@@ -52,20 +53,20 @@ export function EllipsisMenuButton({
   onMoveToFolder: TabFolderListProps['onMoveToFolder'];
   onRemoveFromFolder: () => void;
   onSetFolderColour: TabFolderListProps['onSetFolderColour'];
+  onRenameFolder: TabFolderListProps['onRenameFolder'];
   onRename: () => void;
   onDuplicate: () => void;
   onClearContent: () => void;
   onImport: () => void;
   onExport: () => void;
-  // Send to Plan's Send All (docs/specs/013-workspace/send-to-plan.md): absent when the tab has no sticky with words or
-  // this session cannot send.
-  onSendStickies?: (() => void) | null;
   onCopyTo: (targetDocumentId: string) => void;
   onDelete: () => void;
   // A connected tab: its own short menu (TabMenu).
   connected?: ConnectedTabMenu | undefined;
   // A tab's Attendance (docs/specs/012-collaboration/tab-attendance.md), and whether it is the menu's one row.
   onOpenAttendance?: (() => void) | undefined;
+  // Space Settings (docs/specs/011-theme/space-settings.md): an Editor's alone.
+  onOpenSpaceSettings?: (() => void) | undefined;
   attendanceOnly?: boolean;
 }) {
   // In state, so the menu anchors to the button on the render that opens it.
@@ -95,7 +96,6 @@ export function EllipsisMenuButton({
             onClearContent={onClearContent}
             onImport={onImport}
             onExport={onExport}
-            onSendStickies={onSendStickies}
             onCopyTo={onCopyTo}
             selfId={selfId}
             otherDocuments={otherDocuments}
@@ -104,11 +104,13 @@ export function EllipsisMenuButton({
             onMoveToFolder={onMoveToFolder}
             onRemoveFromFolder={onRemoveFromFolder}
             onSetFolderColour={onSetFolderColour}
+            onRenameFolder={onRenameFolder}
             onDelete={onDelete}
             canDelete={canDelete}
             canClearContent={canClearContent}
             connected={connected}
             onOpenAttendance={onOpenAttendance}
+            onOpenSpaceSettings={onOpenSpaceSettings}
             attendanceOnly={attendanceOnly}
           />
         </MenuErrorBoundary>

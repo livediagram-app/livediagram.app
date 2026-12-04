@@ -2,6 +2,7 @@
 // sidebar and the panel's rail, the team card (its members, roles, removals, Invite, Invite by Link, Edit, Leave and
 // Delete), the last-admin rule, and what loads when.
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { useState } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { TeamDetails, TeamsHost } from '../data/teams';
 import { applyTeamChanges, teamChanges } from '../data/teamChanges';
@@ -60,12 +61,12 @@ function fakeHost(team: TeamDetails | null = details(), over: Partial<TeamsHost>
     })),
     team: vi.fn(async () => team),
     create: vi.fn(async ({ name }) => ({ ok: true as const, value: { id: 't-new', name } })),
-    update: vi.fn(async (id, patch) => ({
+    update: vi.fn<TeamsHost['update']>(async (id, patch) => ({
       ok: true as const,
       value: { id, name: patch.name ?? 'Design', organisation: patch.organisation ?? null },
     })),
     remove: vi.fn(async () => ({ ok: true as const, value: null })),
-    invite: vi.fn(async (_id, input) => ({
+    invite: vi.fn<TeamsHost['invite']>(async (_id, input) => ({
       ok: true as const,
       value: {
         id: 'm9',
@@ -131,26 +132,29 @@ describe('a team’s view', () => {
   beforeEach(() => localStorage.clear());
   afterEach(() => teamChanges.reset());
 
-  it('opens on its Library, the first tab, when no tab is named', async () => {
+  it('opens on Files, the first tab, when no tab is named', async () => {
     page({ kind: 'team', id: 't1' }, fakeHost());
     expect(await screen.findByText('Item 1')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Design' })).toBeTruthy();
     const tabs = screen.getAllByRole('tab');
-    expect(tabs.map((t) => t.getAttribute('data-team-tab'))).toEqual([
-      'library',
+    // No Assets: this host keeps no gallery, shapes or walkthroughs.
+    expect(tabs.map((t) => t.getAttribute('data-space-tab'))).toEqual([
+      'files',
+      'trash',
       'people',
       'audit',
     ]);
     expect(tabs[0]!.getAttribute('aria-selected')).toBe('true');
-    expect(screen.getByRole('tabpanel').id).toBe('team-panel-library');
+    expect(screen.getByRole('tabpanel').id).toBe('space-panel-files');
     expect(screen.queryByRole('heading', { name: 'Waiting to Join' })).toBeNull();
   });
 
-  it('shows the Library first and People second to a Member, with no Audit Log', async () => {
+  it('shows Files first and People after the Trash to a Member, with no Audit Log', async () => {
     page({ kind: 'team', id: 't1' }, fakeHost(details({ myRole: 'member', myMemberId: 'm2' })));
     expect(await screen.findByText('Item 1')).toBeTruthy();
-    expect(screen.getAllByRole('tab').map((t) => t.getAttribute('data-team-tab'))).toEqual([
-      'library',
+    expect(screen.getAllByRole('tab').map((t) => t.getAttribute('data-space-tab'))).toEqual([
+      'files',
+      'trash',
       'people',
     ]);
   });
@@ -166,10 +170,10 @@ describe('a team’s view', () => {
     expect(screen.queryByText('Item 1')).toBeNull();
   });
 
-  it('shows the library on its Library tab, with the toolbar in place of a title', async () => {
+  it('shows the list on its Files tab, with the toolbar in place of a title', async () => {
     page({ kind: 'team', id: 't1' }, fakeHost());
     expect(await screen.findByText('Item 1')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: /Library/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: /Files/ }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getAllByRole('heading', { level: 1 }).map((h) => h.textContent)).toEqual([
       'Design',
     ]);
@@ -179,28 +183,31 @@ describe('a team’s view', () => {
   it('moves between tabs through the address, and with the arrow keys', async () => {
     const onNavigate = page({ kind: 'team', id: 't1', tab: 'people' }, fakeHost());
     await card();
-    fireEvent.click(screen.getByRole('tab', { name: /Library/ }));
-    // The Library is the default: its address names no tab.
+    fireEvent.click(screen.getByRole('tab', { name: /Files/ }));
+    // Files is the default: its address names no tab.
     expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1');
     fireEvent.keyDown(screen.getByRole('tab', { name: /People/ }), { key: 'ArrowRight' });
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 't1', tab: 'audit' },
       '/explorer/team?id=t1&tab=audit',
     );
-    fireEvent.keyDown(screen.getByRole('tab', { name: /Library/ }), { key: 'ArrowLeft' });
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Files/ }), { key: 'ArrowLeft' });
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 't1', tab: 'audit' },
       '/explorer/team?id=t1&tab=audit',
     );
-    fireEvent.keyDown(screen.getByRole('tab', { name: /Library/ }), { key: 'ArrowRight' });
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Files/ }), { key: 'ArrowRight' });
+    // The Trash is the team's Trash view, at its own address.
     expect(onNavigate).toHaveBeenLastCalledWith(
-      { kind: 'team', id: 't1', tab: 'people' },
-      '/explorer/team?id=t1&tab=people',
+      { kind: 'trash', team: 't1' },
+      '/explorer/trash?team=t1',
     );
+    fireEvent.keyDown(screen.getByRole('tab', { name: /Trash/ }), { key: 'ArrowLeft' });
+    expect(onNavigate).toHaveBeenLastCalledWith({ kind: 'team', id: 't1' }, '/explorer/team?id=t1');
   });
 
   // Work Tracker 1504: a library of folders alone read 0 on its tab.
-  it('counts the folders at the Library root on its tab, beside the items', async () => {
+  it('counts the folders at the Files root on its tab, beside the items', async () => {
     const teamFolder = (id: string) => ({
       id,
       name: `Folder ${id}`,
@@ -215,7 +222,7 @@ describe('a team’s view', () => {
     });
     expect(await screen.findByText('Folder fa')).toBeTruthy();
     await waitFor(() =>
-      expect(screen.getByRole('tab', { name: /Library/ }).textContent).toBe('Library2'),
+      expect(screen.getByRole('tab', { name: /Files/ }).textContent).toBe('Files2'),
     );
   });
 
@@ -238,33 +245,33 @@ describe('a team’s view', () => {
     });
     expect(await screen.findByText('Item 2')).toBeTruthy();
     await waitFor(() =>
-      expect(screen.getByRole('tab', { name: /Library/ }).textContent).toBe('Library3'),
+      expect(screen.getByRole('tab', { name: /Files/ }).textContent).toBe('Files3'),
     );
   });
 
-  it('keeps the lens when going back to the Library', async () => {
+  it('keeps the lens when going back to Files', async () => {
     const onNavigate = page(
       { kind: 'team', id: 't1', tab: 'people', q: 'opens-in:plan' },
       fakeHost(),
     );
     await card();
-    fireEvent.click(screen.getByRole('tab', { name: /Library/ }));
+    fireEvent.click(screen.getByRole('tab', { name: /Files/ }));
     expect(onNavigate).toHaveBeenLastCalledWith(
       { kind: 'team', id: 't1', q: 'opens-in:plan' },
       '/explorer/team?id=t1&q=opens-in%3Aplan',
     );
   });
 
-  it('lands a Member who follows an Audit Log link on the Library', async () => {
+  it('lands a Member who follows an Audit Log link on Files', async () => {
     page(
       { kind: 'team', id: 't1', tab: 'audit' },
       fakeHost(details({ myRole: 'member', myMemberId: 'm2' })),
     );
     expect(await screen.findByText('Item 1')).toBeTruthy();
-    expect(screen.getByRole('tab', { name: /Library/ }).getAttribute('aria-selected')).toBe('true');
+    expect(screen.getByRole('tab', { name: /Files/ }).getAttribute('aria-selected')).toBe('true');
   });
 
-  it('takes Invite People from the Library to People', async () => {
+  it('takes Invite People from Files to People', async () => {
     const onNavigate = page({ kind: 'team', id: 't1' }, fakeHost());
     await card();
     fireEvent.click(screen.getByRole('button', { name: 'Invite People' }));
@@ -272,6 +279,49 @@ describe('a team’s view', () => {
       { kind: 'team', id: 't1', tab: 'people' },
       '/explorer/team?id=t1&tab=people',
     );
+  });
+
+  it.each([
+    ['an admin', details()],
+    ['a Member', details({ myRole: 'member', myMemberId: 'm2' })],
+  ])('opens People from the header’s discs for %s, as the tab does', async (_, team) => {
+    // The address follows the click, as the page's host does: the view comes back with the tab it named.
+    function Routed() {
+      const [view, setView] = useState<ExplorerView>({ kind: 'team', id: 't1' });
+      return (
+        <Explorer
+          app="liveplanner"
+          client={createFakeIndex({ items: [makeItem(1, { teamId: 't1' })] }).client}
+          view={view}
+          onNavigate={(next, href) => {
+            onNavigate(next, href);
+            setView(next);
+          }}
+          itemHref={(i) => `/p/${i.id}`}
+          onCreate={vi.fn()}
+          viewerId="user_me"
+          heroHidden
+          teams={[{ id: 't1', name: 'Design' }]}
+          teamsHost={fakeHost(team)}
+        />
+      );
+    }
+    const onNavigate = vi.fn();
+    render(<Routed />);
+    expect(await screen.findByText('Item 1')).toBeTruthy();
+    const discs = screen.getByRole('button', { name: 'Show people' });
+    expect(discs.className).toContain('cursor-pointer');
+    fireEvent.click(discs);
+    expect(onNavigate).toHaveBeenLastCalledWith(
+      { kind: 'team', id: 't1', tab: 'people' },
+      '/explorer/team?id=t1&tab=people',
+    );
+    expect(await screen.findByRole('tab', { name: /People/, selected: true })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'What Each Role Can Do' })).toBeTruthy();
+    expect(screen.getByRole('tabpanel').id).toBe('space-panel-people');
+    // Already on People, the discs stay put rather than navigating again.
+    fireEvent.click(screen.getByRole('button', { name: 'Show people' }));
+    expect(onNavigate).toHaveBeenCalledTimes(1);
   });
 
   it('filters people by chip and by search', async () => {
@@ -634,13 +684,13 @@ describe('a team’s view', () => {
     try {
       now.mockReturnValue(2_000_000);
       page({ kind: 'all' }, host);
-      await screen.findByRole('treeitem', { name: 'Design (2 members)' });
+      await screen.findByRole('treeitem', { name: 'Design' });
       act(() => teamChanges.gone('t1'));
       await waitFor(() => expect(screen.queryByRole('treeitem', { name: /^Design/ })).toBeNull());
       // Back at the tab, accounts lists the team again.
       now.mockReturnValue(2_031_000);
       fireEvent.focus(window);
-      expect(await screen.findByRole('treeitem', { name: 'Design (2 members)' })).toBeTruthy();
+      expect(await screen.findByRole('treeitem', { name: 'Design' })).toBeTruthy();
     } finally {
       now.mockRestore();
     }
@@ -660,7 +710,7 @@ describe('a team’s view', () => {
     try {
       now.mockReturnValue(1_000_000);
       page({ kind: 'all' }, host);
-      await screen.findByRole('treeitem', { name: 'Design (2 members)' });
+      await screen.findByRole('treeitem', { name: 'Design' });
       // Within 30 s of the last read: not asked again.
       now.mockReturnValue(1_010_000);
       fireEvent.focus(window);
@@ -824,9 +874,20 @@ describe('New Team', () => {
   it('reads the teams list once as the page opens, and a team only when its view opens', async () => {
     const host = fakeHost();
     page({ kind: 'all' }, host);
-    await screen.findByRole('treeitem', { name: 'Design (2 members)' });
+    await screen.findByRole('treeitem', { name: 'Design' });
     expect(host.myTeams).toHaveBeenCalledTimes(1);
     expect(host.team).not.toHaveBeenCalled();
+  });
+
+  it('draws no member count on a team’s row (Work Tracker 1554)', async () => {
+    const host = fakeHost();
+    page({ kind: 'all' }, host);
+    await waitFor(() => expect(host.myTeams).toHaveBeenCalledTimes(1));
+    // Read whole: the team has two members, and its row still says only its name.
+    await act(async () => {});
+    const design = screen.getByRole('treeitem', { name: 'Design' });
+    expect(design.getAttribute('aria-label')).toBe('Design');
+    expect(within(design).queryByText('2')).toBeNull();
   });
 });
 

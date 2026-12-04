@@ -8,6 +8,7 @@
 //   POST /items/:space/call/summary       the host's summary, written in a knowledgebase as the host   → 201
 //   POST /items/:space/call/invite        invites to people who reach the item                         → 200
 //   POST /items/:space/call/keep          the Space chosen as the Calls Space stays when its call ends  → 204
+//   POST /items/:space/call/end           End Call in a Calls Space (item-call-end.ts)                  → 204
 //
 // The Space is livehuddle's, made through its template door as the person's, or the person's Calls Space when they
 // chose one ("Your Calls Space"). Its Participant link is the way in, handed only to someone the index has just found
@@ -48,6 +49,7 @@ import {
   readObject,
   unauthorized,
 } from './http';
+import { endCall, endedForGood, letGoOfEnded } from './item-call-end';
 import { keepMadeSpace } from './item-call-sweep';
 import {
   callOf,
@@ -200,20 +202,25 @@ async function startInCallsSpace(
   if (!space) return 'unavailable';
   const newest = await newestCallOfSpace(env, space.id);
   if (newest && isLive(newest, now)) return 'busy';
-  // The link the Space's last call had, while it is still on the Space at Participant: one call link a Space.
-  const kept = newest?.share_code
-    ? await env.INDEX_DB.prepare(
-        `SELECT code FROM share_links WHERE code = ? AND item_id = ? AND level = 'participate'`,
-      )
-        .bind(newest.share_code, space.id)
-        .first<{ code: string }>()
-    : null;
+  // The link an earlier call there had, while it is still on the Space at Participant: one call link a Space. Found
+  // through the link, as a call that ended has let go of the Space (item-call-end.ts).
+  const kept = await env.INDEX_DB.prepare(
+    `SELECT s.code FROM share_links s
+     WHERE s.item_id = ? AND s.level = 'participate'
+       AND EXISTS (SELECT 1 FROM item_calls c WHERE c.share_code = s.code)
+     ORDER BY s.created_at DESC LIMIT 1`,
+  )
+    .bind(space.id)
+    .first<{ code: string }>();
   const code = kept?.code ?? generateShareCode();
   const expiresAt = now + CALL_SPACE_LINK_DAYS * DAY_MS;
   const id = newCallId();
   await env.INDEX_DB.batch([
+    // Every earlier call there ends, and a Calls Space's lets go of it: the Space shows only the new item.
     env.INDEX_DB.prepare(
-      `UPDATE item_calls SET ended_at = ?1, people = 0, updated_at = ?1 WHERE space_id = ?2 AND ended_at IS NULL`,
+      `UPDATE item_calls SET ended_at = COALESCE(ended_at, ?1), people = 0, updated_at = ?1,
+         space_id = CASE WHEN chosen = 1 THEN NULL ELSE space_id END
+       WHERE space_id = ?2 AND (ended_at IS NULL OR chosen = 1)`,
     ).bind(now, space.id),
     // A Calls Space is never made by Call, even one that was.
     keepMadeSpace(env.INDEX_DB, space.id),
@@ -286,14 +293,20 @@ async function readSpaceCall(ctx: RouteContext, spaceId: string): Promise<Respon
   if (!found) return json({ call: null });
   const { env } = ctx;
   const { call, item } = found;
+  const now = Date.now();
+  // A Calls Space's call that is over is let go as it is read: the Space is a plain Space again (item-call-end.ts).
+  if (endedForGood(call, now)) {
+    await letGoOfEnded(ctx, call, spaceId, now);
+    return json({ call: null });
+  }
   const person = ctx.caller.person;
   const host = !!person && person.kind === 'account' && person.id === call.host_id;
-  const now = Date.now();
   const read = callOf(env, call, now);
   const answer: SpaceCall = {
     id: call.id,
     item: { app: item.app, id: item.id, title: item.title, link: itemLink(env, item) },
     host,
+    chosen: call.chosen === 1,
     live: read.live,
     startedAt: call.started_at,
     names: read.names,
@@ -423,5 +436,9 @@ export async function handleSpaceCall(
     return sendSummary(ctx, spaceId);
   if (rest.length === 1 && rest[0] === 'invite' && method === 'POST') return invite(ctx, spaceId);
   if (rest.length === 1 && rest[0] === 'keep' && method === 'POST') return keepSpace(ctx, spaceId);
+  if (rest.length === 1 && rest[0] === 'end' && method === 'POST') {
+    const person = account(ctx);
+    return person instanceof Response ? person : endCall(ctx, spaceId, person);
+  }
   return notFound();
 }

@@ -1,7 +1,7 @@
 import { headlineCase, isUntitledName, titleCase } from '@livehuddle/api-schema';
 import { UNTITLED_DOCUMENT_NAME, isUntitledDocumentName } from './legacy-untitled';
 
-// The catalogue (docs/specs/007-editor/templates-by-mode.md "The catalogue"): Blank Space and the thirty-two Spaces, every
+// The catalogue (docs/specs/007-editor/templates-by-mode.md "The catalogue"): Blank Space and the forty-one Spaces, every
 // one opening on a meeting board. livehuddle is for meeting in Spaces; the retrospectives, workshops, planning and
 // strategy boards and the quizzes and games are livediagram's (docs/specs/002-project-scope/not-in-livehuddle.md).
 export type TemplateKind =
@@ -52,7 +52,18 @@ export type TemplateKind =
   | 'wellness-studio'
   // The room for meeting round one file, and the room a call about a file opens in (Work Tracker 1427,
   // virtual-office-template.md "Document Room").
-  | 'document-room';
+  | 'document-room'
+  // The seven the immersive pass added (docs/specs/012-collaboration/new-space-templates.md): a team's rituals, a new
+  // hire's first day, a meetup, a party, a town, an offsite in the woods and a careers day.
+  | 'sprint-studio'
+  | 'onboarding-centre'
+  | 'networking-mixer'
+  | 'celebration-hall'
+  | 'riverside-town'
+  | 'mountain-lodge'
+  | 'career-fair'
+  // A hospital ward a clinical team meets in (the owner, 2026-11-30; new-space-templates.md "Hospital").
+  | 'hospital';
 
 export type TemplateDescriptor = {
   kind: TemplateKind;
@@ -101,14 +112,13 @@ export const TEMPLATES: TemplateDescriptor[] = [
     kind: 'team-pod',
     title: 'Team Pod',
     description:
-      'A small team’s corner: four desks together, a table for the stand-up and a team board.',
+      'A small team’s corner: four desks together, a table for the stand-up and a timer to keep it short.',
     extra: true,
   },
   {
     kind: 'all-hands-hall',
     title: 'All-Hands Hall',
-    description:
-      'A hall for town halls and demos: a stage, rows of seats facing it and Bring Focus.',
+    description: 'A hall for town halls and demos: a stage, rows of seats facing it.',
     extra: true,
   },
   {
@@ -121,8 +131,7 @@ export const TEMPLATES: TemplateDescriptor[] = [
   {
     kind: 'training-room',
     title: 'Training Room',
-    description:
-      'A room for training and group work: a small stage, four tables to work round and Bring Focus.',
+    description: 'A room for training and group work: a small stage, four tables to work round.',
     extra: true,
   },
   {
@@ -290,7 +299,7 @@ export const TEMPLATES: TemplateDescriptor[] = [
     kind: 'classroom',
     title: 'Classroom',
     description:
-      'A class: a classroom of desks facing a Screen and Bring Focus, and three breakout rooms with a Timer each.',
+      'A class: a classroom of desks facing a Screen, and three breakout rooms with a Timer each.',
     extra: true,
   },
   {
@@ -312,6 +321,62 @@ export const TEMPLATES: TemplateDescriptor[] = [
     title: 'Wellness Studio',
     description:
       'Time out together: a yoga studio, a meditation room, a gym, a nap room and a juice bar.',
+    extra: true,
+  },
+  {
+    kind: 'sprint-studio',
+    title: 'Sprint Studio',
+    description:
+      'A product team’s home: desk islands, a stand-up corner by the sprint board, a retro room and a glass planning room.',
+    extra: true,
+  },
+  {
+    kind: 'onboarding-centre',
+    title: 'Onboarding Centre',
+    description:
+      'A new hire’s first day as a walk: a welcome lobby, four numbered stations on a signposted trail, and a garden.',
+    extra: true,
+  },
+  {
+    kind: 'networking-mixer',
+    title: 'Networking Mixer',
+    description:
+      'A meetup evening: high tables round a host’s stage, a speed-networking row, a bar, a quiet corner and a coat room.',
+    extra: true,
+  },
+  {
+    kind: 'celebration-hall',
+    title: 'Celebration Hall',
+    description:
+      'A party: a dance floor with a DJ stage and karaoke, a buffet, a photo booth, a games corner and a fire in the garden.',
+    extra: true,
+  },
+  {
+    kind: 'riverside-town',
+    title: 'Riverside Town',
+    description:
+      'A town to meet in: a river with bridges, a train station, buses on a loop road, a town square, a pub and a park.',
+    extra: true,
+  },
+  {
+    kind: 'mountain-lodge',
+    title: 'Mountain Lodge',
+    description:
+      'An offsite in the pines: a lodge hall by the fire, a planning room, a dining room and three cabins by a river.',
+    extra: true,
+  },
+  {
+    kind: 'career-fair',
+    title: 'Career Fair',
+    description:
+      'A careers day: employer booths in rows, an info desk, a row of interview rooms and a waiting lounge.',
+    extra: true,
+  },
+  {
+    kind: 'hospital',
+    title: 'Hospital',
+    description:
+      'A ward to meet on: a reception and waiting area, a nurses’ station, four patient rooms, a consultation room and a staff room.',
     extra: true,
   },
 ];

@@ -6,15 +6,18 @@ import {
   type PaletteTileSection,
   type ToolGroupId,
 } from './tile-defs/types';
-import { WRITE_TILES } from './tile-defs/write-tiles';
 import { ROOM_TILES } from './tile-defs/room-tiles';
 import { AMENITY_TILES } from './tile-defs/amenity-tiles';
 import { LEISURE_TILES } from './tile-defs/leisure-tiles';
+import { LIGHT_TILES } from './tile-defs/light-tiles';
+import { GATHERING_TILES } from './tile-defs/gathering-tiles';
+import { TRANSPORT_TILES } from './tile-defs/transport-tiles';
 import { MEETING_TILES } from './tile-defs/meeting-tiles';
 import { MEDIA_TILES } from './tile-defs/media-tiles';
+import { CARE_TILES } from './tile-defs/care-tiles';
 
 export { TILE_GLYPH_PX, TOOL_GROUPS } from './tile-defs/types';
-export type { PaletteTileDef, PaletteTileSection, ToolGroupId } from './tile-defs/types';
+export type { PaletteTileDef } from './tile-defs/types';
 
 // The shared palette tile catalogue: every creation tile across the categories as one data
 // entry — label, glyph, tinting flags, and an action descriptor that PaletteTileGrid maps to the
@@ -26,12 +29,15 @@ export type { PaletteTileDef, PaletteTileSection, ToolGroupId } from './tile-def
 // joins them in catalogue order, so a new tile goes in its section's module.
 
 export const PALETTE_TILES: PaletteTileDef[] = [
-  ...WRITE_TILES,
   ...ROOM_TILES,
   ...AMENITY_TILES,
   ...LEISURE_TILES,
+  ...LIGHT_TILES,
+  ...GATHERING_TILES,
+  ...TRANSPORT_TILES,
   ...MEETING_TILES,
   ...MEDIA_TILES,
+  ...CARE_TILES,
 ];
 
 export function tilesInSection(section: PaletteTileSection): PaletteTileDef[] {

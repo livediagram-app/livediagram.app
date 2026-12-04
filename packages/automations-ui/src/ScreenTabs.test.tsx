@@ -43,6 +43,16 @@ describe('Automations screen tabs', () => {
     expect(list.contains(screen.getByRole('meter', { name: 'Runs today' }))).toBe(false);
   });
 
+  it('centres the meter in the bar’s full height, not on the tab labels’ line', () => {
+    render(<Screen />);
+    const box = screen.getByRole('meter', { name: 'Runs today' }).parentElement!;
+    expect(box.dataset.automationsMeterBox).toBe('');
+    // No fixed height or padding of its own: the stretched row gives it the bar's height, and it centres in it.
+    expect(box.className.split(' ')).toEqual(['flex', 'items-center']);
+    expect(box.parentElement!.className).toContain('items-stretch');
+    expect(box.parentElement!.className).not.toContain('items-end');
+  });
+
   it('is one Tab stop, the open tab, which names the panel it controls', () => {
     render(<Screen />);
     expect(tabs().map((t) => t.tabIndex)).toEqual([0, -1, -1, -1]);

@@ -13,7 +13,7 @@ import { pooled } from '@liveworkspace/api-kit/pooled';
 import { fetchPublicBytes, type PublicFetchResult } from '@liveworkspace/api-kit/public-fetch';
 import type { ServerMessage } from '../types';
 import type { DocumentRoom } from './document-room';
-import { scopeOf } from './room-sockets';
+import { scopeOf } from '@liveworkspace/index-app/room/sessions/sockets';
 
 // The room's live service status checks (docs/specs/009-elements/live-status.md "Polling"): while someone has the
 // document open and it holds shapes bound to a `statusUrl`, the room checks each distinct URL at most once a minute
@@ -44,7 +44,7 @@ export type StatusSources = {
 };
 
 /** What the checks need of the room: its storage, sockets and clock, and how one URL is fetched. */
-export type ServiceStatusDeps = {
+type ServiceStatusDeps = {
   storage: Pick<DurableObjectStorage, 'get' | 'put' | 'delete'>;
   // LIVE_STATUS_ENABLED is "true" on this deployment.
   enabled: () => boolean;

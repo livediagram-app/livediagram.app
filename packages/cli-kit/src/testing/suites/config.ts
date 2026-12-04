@@ -15,6 +15,7 @@ export function describeConfig<Io extends FakeIo>(
   >,
 ): void {
   const product = f.product.name;
+  const HOME = f.product.home.name;
   const ENV = f.product.envPrefix;
   const { fakeIo } = f;
   const { configDir, cacheDir } = f.paths;
@@ -32,14 +33,14 @@ export function describeConfig<Io extends FakeIo>(
     throw new Error('expected a CliError');
   }
 
-  const CONFIG = `/home/agent/.config/${product}/config.toml`;
+  const CONFIG = `/home/agent/.config/${HOME}/config.toml`;
 
   describe('paths', () => {
     it('follow XDG, defaulting under the home directory', () => {
-      expect(configDir(fakeIo())).toBe(`/home/agent/.config/${product}`);
-      expect(cacheDir(fakeIo())).toBe(`/home/agent/.cache/${product}`);
-      expect(configDir(fakeIo({ env: { XDG_CONFIG_HOME: '/x' } }))).toBe(`/x/${product}`);
-      expect(cacheDir(fakeIo({ env: { XDG_CACHE_HOME: '/y' } }))).toBe(`/y/${product}`);
+      expect(configDir(fakeIo())).toBe(`/home/agent/.config/${HOME}`);
+      expect(cacheDir(fakeIo())).toBe(`/home/agent/.cache/${HOME}/${product}`);
+      expect(configDir(fakeIo({ env: { XDG_CONFIG_HOME: '/x' } }))).toBe(`/x/${HOME}`);
+      expect(cacheDir(fakeIo({ env: { XDG_CACHE_HOME: '/y' } }))).toBe(`/y/${HOME}/${product}`);
     });
   });
 
@@ -138,7 +139,7 @@ export function describeConfig<Io extends FakeIo>(
 
   describe('loadCapabilities', () => {
     const profile = { name: 'default', host: DEFAULT_HOST, source: 'default' as const };
-    const cache = `/home/agent/.cache/${product}/capabilities/default.json`;
+    const cache = `/home/agent/.cache/${HOME}/${product}/capabilities/default.json`;
     const answer = {
       aiEnabled: false,
       apiBase: `${DEFAULT_HOST}/api`,

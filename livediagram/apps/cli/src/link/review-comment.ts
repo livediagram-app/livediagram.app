@@ -9,7 +9,7 @@ import type { DocumentReview, SkippedFile, TabReview } from './review-diff';
 // A drawn tab's picture names, null for a side the tab does not have.
 export type TabPictures = { before: string | null; after: string | null };
 
-export type ReviewComment = { text: string; drawn: number; listed: number };
+type ReviewComment = { text: string; drawn: number; listed: number };
 
 // Kept free below the cap for the listing's opening and closing lines.
 const LISTING_RESERVE = 400;

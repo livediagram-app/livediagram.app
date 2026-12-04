@@ -234,7 +234,46 @@ const UI_SCALE_PARTS = [
   ),
 ].map((m) => m[1]!);
 
+// A model page's edits (apps/live/hooks/editor/useModelEditor.ts, docs/specs/032-model/model-pages.md): a part added
+// from its tile, `Model<Shape>` for a Basic shape and `Model<Label>` for the others (model-catalogue.tsx), and each
+// edit by its action.
+const MODEL_EDITS = [
+  ...tokensAfterBlock('../packages/model-engine/src/model.ts', 'export const PART_SHAPES', ']').map(
+    (s) => `Model${pascalOf(s)}`,
+  ),
+  ...[
+    ...read('live/components/model/model-catalogue.tsx').matchAll(
+      /(?:piece|sym|symbol)\(\s*'[^']+',\s*'([^']+)'/g,
+    ),
+  ].map((m) => `Model${m[1]!.replace(/\W/g, '')}`),
+  ...[
+    'Plate',
+    'Surface',
+    'Optimise',
+    'Turn',
+    'Size',
+    'Colour',
+    'Hole',
+    'Group',
+    'Ungroup',
+    'Mirror',
+    'Align',
+    'Drop',
+    'Delete',
+    'Duplicate',
+    'Lock',
+    'Import',
+    'Icon',
+    'Outline',
+    'Text',
+    'NameTag',
+    // Model AI's change (docs/specs/032-model/model-ai.md "Telemetry").
+    'Ai',
+  ].map((a) => `Model${a}`),
+];
+
 export const COMPUTED_EMITTERS: Record<string, ComputedValues> = {
+  'apps/live/hooks/editor/useModelEditor.ts Element·Used': { values: [...new Set(MODEL_EDITS)] },
   // The shared Resources dialog (packages/workbench ElementResourcesDialog) types a link by its place: a web
   // address, a tab, another file of this app, or another app's file.
   'packages/workbench/src/components/dialogs/ElementResourcesDialog.tsx Element·Linked': {

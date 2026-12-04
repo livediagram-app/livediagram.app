@@ -14,7 +14,10 @@ import {
 } from '@/components/palette/context-menu-data-editors';
 import { ConceptSettings, hasConceptSettings } from '@/components/palette/ConceptMenuSection';
 import { WebRowsEditor, webRowsTitle } from '@/components/palette/context-menu-web-editors';
-import { presetPxFor, TextSizeControl } from '@/components/palette/TextSizeControl';
+import {
+  presetPxFor,
+  TextSizeControl,
+} from '@liveworkspace/workbench/components/palette/TextSizeControl';
 import { useDesignColours } from '@/hooks/ui/useDesignColours';
 import { getTheme, themeChartPalette } from '@/lib/themes';
 

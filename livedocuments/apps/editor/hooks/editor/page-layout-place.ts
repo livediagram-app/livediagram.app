@@ -24,7 +24,7 @@ import { createPageLayoutPreview } from '@liveworkspace/workbench/lib/page-layou
 import { track } from '@/lib/telemetry';
 
 /** The layout builder (buildPageLayoutOver), handed in: it loads on first use rather than with the editor. */
-export type LayoutBuild = (
+type LayoutBuild = (
   layout: PageLayoutId,
   page: LaidOutPage,
   previous: readonly Element[],

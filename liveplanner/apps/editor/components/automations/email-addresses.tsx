@@ -20,9 +20,9 @@ const EmailIntakeDialog = dynamic(
 );
 
 // `none`: no owner id to ask with (a builder outside the editor), so nothing is read.
-export type EmailAddressesStatus = 'idle' | 'loading' | 'ready' | 'error' | 'none';
+type EmailAddressesStatus = 'idle' | 'loading' | 'ready' | 'error' | 'none';
 
-export type EmailAddresses = {
+type EmailAddresses = {
   status: EmailAddressesStatus;
   // Whether this server takes mail at all.
   available: boolean;

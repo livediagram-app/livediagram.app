@@ -6,7 +6,7 @@
 // pill and its change in the row menu.
 
 import { useState, type ReactNode } from 'react';
-import { PictureDisc, Select } from '@liveworkspace/ui';
+import { PictureDisc, Select, Tooltip } from '@liveworkspace/ui';
 import { avatarFill } from '@liveworkspace/account-menu/initials';
 import { initialsOf as personInitials } from '@liveworkspace/model-core/names';
 import type { TeamMember, TeamRole } from '../../data/teams';
@@ -105,17 +105,16 @@ function MemberRow({ m, actions }: { m: TeamMember; actions: TeamActions }) {
             </Select>
           </>
         ) : (
-          <span
-            className="flex items-center gap-1.5"
-            title={pinned ? 'The team’s only admin' : undefined}
-          >
-            <RolePill role={m.role} />
-            {pinned ? (
-              <span className="text-[11px] text-slate-500 max-sm:hidden dark:text-slate-400">
-                Only admin
-              </span>
-            ) : null}
-          </span>
+          <Tooltip label={pinned ? 'Only admin' : ''}>
+            <span className="flex items-center gap-1.5">
+              <RolePill role={m.role} />
+              {pinned ? (
+                <span className="text-[11px] text-slate-500 max-sm:hidden dark:text-slate-400">
+                  Only admin
+                </span>
+              ) : null}
+            </span>
+          </Tooltip>
         )}
       </span>
       <span className="hidden text-[13px] text-slate-600 sm:block dark:text-slate-300">

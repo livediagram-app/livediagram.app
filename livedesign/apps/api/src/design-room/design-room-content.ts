@@ -1,7 +1,7 @@
 // The design's content state for its room (design-room.ts): the schema on first use, the write notes that arm the
 // outbox, the drains to the index and to shared tabs' holders, the daily upkeep, the Community post's checks and
 // the purge. Each takes the room it acts for.
-import { leaveRuleCount } from '@liveworkspace/automations/room';
+import { leaveRuleCount, settleRuleCount } from '@liveworkspace/automations/room';
 import {
   FLUSH_IDLE_MS,
   FLUSH_RETRY_MS,
@@ -28,9 +28,9 @@ import {
   type CommunityPost,
 } from './community-post';
 import { drainOutbox } from './design-outbox';
-import { forgetAutomations, restoreAutomations } from './automations/design-automations';
+import { forgetRoomAutomations, restoreRoomAutomations } from '@liveworkspace/automations/room';
 import type { DesignRoom } from './design-room';
-import { closeSockets } from './design-room-sockets';
+import { closeSockets } from '@liveworkspace/index-app/room/sessions/sockets';
 
 // The design's own daily upkeep: unnamed photo blobs go, old changesets go.
 export const MAINTENANCE_EVERY_MS = 24 * 60 * 60 * 1000;
@@ -56,7 +56,7 @@ export function restoreContentState(room: DesignRoom, maintenanceAt: number | un
     .toArray()[0];
   room.communityAt = post ? post.checked_at + COMMUNITY_CHECK_MS : null;
   // The design's rules: what they hear, and what waits to run (automations/design-automations.ts).
-  restoreAutomations(room, Date.now());
+  restoreRoomAutomations(room, Date.now());
 }
 
 // The schema on first use (design-schema.ts), and the design's row once its id is known, so the content's
@@ -164,6 +164,8 @@ export async function maintain(room: DesignRoom, now: number): Promise<void> {
     if (photos.refs > 0) console.info('[photo-blobs] sweep', { designId, ...photos });
     const gone = await deleteOldChangesets(env, now - CHANGESET_RETENTION_MS);
     if (gone > 0) console.info('[changeset] retention', { designId, deleted: gone });
+    // With Pro on, its rules as its owner's count should hold them (019 "Meters": counts heal).
+    await settleRuleCount(room.tier, designId, room.automations.store);
   } catch (error) {
     console.warn('[design-room] upkeep failed', { designId, error: String(error) });
   }
@@ -171,7 +173,7 @@ export async function maintain(room: DesignRoom, now: number): Promise<void> {
 
 // The ledger's share of the upkeep: an entry nobody has touched for 30 days goes (room-ledger-store.ts). It never
 // stops the rest of the upkeep.
-export async function keepLedger(room: DesignRoom, now: number): Promise<void> {
+async function keepLedger(room: DesignRoom, now: number): Promise<void> {
   try {
     const kept = await room.ledger.upkeep({ now, seq: room.seq, tabs: storedTabIds(room) });
     if (kept.dropped > 0 || kept.stamped > 0) console.info('[ledger] upkeep', kept);
@@ -181,7 +183,7 @@ export async function keepLedger(room: DesignRoom, now: number): Promise<void> {
 }
 
 // The ids of the tabs this room stores, or null when it can't say (no schema yet, or no tabs).
-export function storedTabIds(room: DesignRoom): ReadonlySet<string> | null {
+function storedTabIds(room: DesignRoom): ReadonlySet<string> | null {
   const sql = room.state.storage.sql;
   if (!sql || !(room.schemaReady || hasDesignSchema((q) => sql.exec(q)))) return null;
   const ids = new Set(
@@ -195,7 +197,7 @@ export function storedTabIds(room: DesignRoom): ReadonlySet<string> | null {
 
 // A design going for good tells the other holders of its shared tabs it left, so their copies stop counting it.
 // Best effort: a holder that misses this hears `gone` the next time it sends here, and drops it then.
-export async function leaveShares(room: DesignRoom): Promise<void> {
+async function leaveShares(room: DesignRoom): Promise<void> {
   const env = room.roomEnv;
   const designId = room.designId;
   const sql = room.state.storage.sql;
@@ -260,6 +262,6 @@ export async function purge(room: DesignRoom, designId?: string): Promise<void> 
   room.maintenanceAt = null;
   room.communityAt = null;
   // Its rules went with its SQLite: nothing is heard and nothing of theirs wakes it.
-  forgetAutomations(room);
+  forgetRoomAutomations(room);
   console.info('[room] purged');
 }

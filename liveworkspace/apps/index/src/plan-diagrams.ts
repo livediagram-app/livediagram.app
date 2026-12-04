@@ -69,7 +69,7 @@ const asPerson = (id: string): Caller => ({
 const doorPath = (planId: string) => planDiagramDoorPath(planId).slice('/api/internal'.length);
 
 /** The plan's board, as its own address opens it (the caption's link). */
-export const planBoardLink = (env: Pick<Env, 'ENVIRONMENT'>, planId: string): string =>
+const planBoardLink = (env: Pick<Env, 'ENVIRONMENT'>, planId: string): string =>
   `${appSiteOrigin(env, PLAN_APP)}${APP_ITEMS[PLAN_APP].itemPath}${enc(planId)}`;
 
 /** The caption under a drawn board's title: where it is drawn from, and how much of it. */

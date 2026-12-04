@@ -18,7 +18,7 @@ import type { Author } from '../changesets/write';
 import { queueVersionEvent, type VersionWho } from '../document-room/automations/version-events';
 import type { DocumentEnv } from '../types';
 
-export type NameCurrentOutcome =
+type NameCurrentOutcome =
   | { ok: true; version: VersionSummary }
   | { ok: false; reason: 'not_found' | 'too_many_names' | 'tab_busy' };
 

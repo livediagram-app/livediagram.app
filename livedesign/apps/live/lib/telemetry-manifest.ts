@@ -177,6 +177,7 @@ export const EMITTED_EVENT_PAIRS: readonly string[] = [
   'UI·Selected',
   'UI·Started',
   'UI·Toggled',
+  'UI·Undone',
   'UI·Used',
   'Walkthrough·Abandoned',
   'Walkthrough·Created',

@@ -41,7 +41,7 @@ export function computeDockAnchor(
 // (`max-w-[calc(100vw-2rem)]`), and one sized `w-[calc(100vw-2rem)] sm:w-…` (`fullBelowSm`) is that wide on a
 // viewport under Tailwind's `sm` (640px), wider than its `sm:` size there. Clamped with the `sm:` size, the Card
 // Types popover ran 22px off a 606px-wide window.
-export const SM_PX = 640;
+const SM_PX = 640;
 
 export function dockPopoverWidth(nominal: number, viewport: number, fullBelowSm = false): number {
   const cap = Math.max(0, viewport - 32);

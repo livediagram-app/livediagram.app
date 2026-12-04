@@ -11,7 +11,7 @@ const RAIL = '[data-page-rail="docked"]';
 // Room between the buttons and the area's right and bottom edges (px).
 const INSET = 24;
 
-export type ZoneCorner = { right: number; bottom: number };
+type ZoneCorner = { right: number; bottom: number };
 
 /** The offsets from the window's right and bottom edges: INSET inside the area's bottom right corner, kept left of a
  *  docked rail and inside the window. */

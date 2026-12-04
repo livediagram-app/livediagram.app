@@ -42,7 +42,7 @@ function isIgnored(text: string): boolean {
 // The editor's debug flag (docs/specs/003-system-architecture/console-logging.md): the suite drives
 // the production build, which writes its trace lines only with it set, and specs wait for some of
 // them. Set before any page of the context loads.
-export async function enableDebugLogs(context: BrowserContext): Promise<void> {
+async function enableDebugLogs(context: BrowserContext): Promise<void> {
   await context.addInitScript(
     ([key]) => {
       try {
@@ -78,19 +78,17 @@ export async function markModeToursSeen(context: BrowserContext): Promise<void> 
     } catch {
       // No storage: nothing to mark.
     }
-    // Walks open flat, as the specs' presses are aimed (the 3D view is on by default, 3d-view.md "Turning it on and
-    // off"); a spec of the 3D view turns it on itself.
-    try {
-      if (localStorage.getItem('livehuddle:v2:space-3d') === null)
-        localStorage.setItem('livehuddle:v2:space-3d', '0');
-    } catch {
-      // No storage: nothing to set.
-    }
   });
 }
 
 // Signed-in runs sign their pages in (signed-in/session.ts): no guest for them.
 const PAGES_SIGN_IN = process.env.E2E_SIGNED_IN === '1';
+
+/**
+ * A context's storage with Real 3D drawn, for the specs that test the drawing (`test.use({ storageState: DRAWN_SCENE })`):
+ * the config starts every other context with it switched off (docs/specs/003-system-architecture/e2e-smoke.md).
+ */
+export const DRAWN_SCENE = { cookies: [], origins: [] };
 
 export const test = base.extend<{ pageErrors: string[]; freshVisitor: boolean }>({
   // A test of the first visit itself opts out of holdMintedGuest (docs/specs/003-system-architecture/e2e-smoke.md
@@ -125,17 +123,6 @@ export function expectNoPageErrors(pageErrors: string[]): void {
   expect(pageErrors, `unexpected page errors:\n${pageErrors.join('\n')}`).toEqual([]);
 }
 
-/**
- * Opens a focused control's context menu from the keyboard. Chromium turns Shift+F10 into a `contextmenu` event on
- * Windows and Linux only: macOS has no such key (VoiceOver's VO+Shift+M sends the event itself), so there the test
- * sends the event the platform would.
- */
-export async function openContextMenuFromKeyboard(target: Locator): Promise<void> {
-  await target.focus();
-  if (process.platform === 'darwin') await target.dispatchEvent('contextmenu');
-  else await target.page().keyboard.press('Shift+F10');
-}
-
 // The wizard is a static export: its buttons are in the HTML before React attaches their handlers. A mode
 // card clicked in that gap is kept and acted on at hydration (new-document-route.md "A choice before
 // hydration"), but every other control's click in that gap does nothing, more often the busier the
@@ -155,7 +142,7 @@ export async function untilHydrated(locator: Locator): Promise<void> {
 // Resolves to the new document's id; `url` carries a `/new?folder=` / `?team=` context. Without one the document is
 // made on livehuddle (serverNewUrl), so a spec can seed it, share it or watch its saves; pass `'/new'` for a guest's
 // own create, which keeps it Offline.
-export async function createInMode(page: Page, _mode: string, url?: string): Promise<string> {
+async function createInMode(page: Page, _mode: string, url?: string): Promise<string> {
   await page.goto(url ?? (await serverNewUrl(page)));
   await page.locator('[data-canvas-a11y-root]').waitFor({ timeout: 30_000 });
   return new URL(page.url()).pathname.split('/').pop()!;
@@ -217,7 +204,7 @@ export async function serverNewUrl(page: Page, url = '/new'): Promise<string> {
   return `${at.pathname}${at.search}`;
 }
 
-export type Seed = Record<string, unknown>[];
+type Seed = Record<string, unknown>[];
 
 // Write the seed into the new document's first tab through the api, reload.
 export async function seedTab(page: Page, elements: Seed): Promise<void> {
@@ -341,7 +328,7 @@ export function ownerHeaders(
 
 // The index's grant on a document for whoever `headers` names (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Grants"):
 // every api request about one document carries it as X-Index-Grant.
-export async function documentGrant(
+async function documentGrant(
   request: import('@playwright/test').APIRequestContext,
   headers: Record<string, string>,
   documentId: string,
@@ -406,7 +393,7 @@ export async function pageOwnerHeaders(
 // A box once it has stopped moving: a surface that pops in (the `pop-in` scale animation) reports a
 // smaller, then overshooting, box until it settles, so one measurement mid-animation, or two from
 // different frames, misplaces its edges.
-export async function settledBox(
+async function settledBox(
   locator: Locator,
 ): Promise<{ x: number; y: number; width: number; height: number }> {
   let last = '';
@@ -423,10 +410,26 @@ export async function settledBox(
   return box!;
 }
 
+/** Presses a piece as a person does in the 3D Space: the mouse at the middle of its box on the floor. The box itself
+ *  takes no press (what it draws is hidden under the piece's model, app/space-3d.css), so the press lands on the
+ *  floor and the scene hands it to the model it meets there (docs/specs/008-canvas/3d-view.md "Editing in 3D"). A
+ *  locator's own click would wait for the box to take it. */
+export async function pressPiece(
+  piece: Locator,
+  options: { button?: 'left' | 'right'; double?: boolean } = {},
+): Promise<void> {
+  const r = await settledBox(piece);
+  const x = r.x + r.width / 2;
+  const y = r.y + r.height / 2;
+  const mouse = piece.page().mouse;
+  if (options.double) await mouse.dblclick(x, y);
+  else await mouse.click(x, y, { button: options.button ?? 'left' });
+}
+
 /** A palette tile, from its category's flyout on the category bar (docs/specs/007-editor/toolbar-layout.md "The
  *  category bar"): opens the category (a press, so it stays open whatever the pointer does next) unless its flyout is
  *  already showing, and returns the tile. */
-export async function paletteTile(page: Page, name: string, category = 'Write'): Promise<Locator> {
+export async function paletteTile(page: Page, name: string, category = 'Office'): Promise<Locator> {
   const flyout = page.locator('[data-category-flyout]');
   const button = page.locator(`[data-category-bar-button][aria-label="${category}"]`);
   if ((await button.getAttribute('aria-expanded')) !== 'true') await button.click();

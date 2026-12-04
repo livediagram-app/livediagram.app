@@ -98,12 +98,14 @@ describe('ToolbarPalette', () => {
     expect(screen.getByRole('button', { name: 'Search elements' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Palette category' })).toBeNull();
     expect(barNames()).toEqual([
-      'Write',
       'Rooms',
-      'Seats',
-      'Perks',
-      'Play',
+      'Office',
+      'Home',
+      'Bar',
       'Garden',
+      'Street',
+      'Venues',
+      'Fun',
       'Meet',
       'Travel',
     ]);
@@ -129,7 +131,7 @@ describe('ToolbarPalette', () => {
 
   it("reaches the same add-handler as the Palette from a category's flyout, and closes it", () => {
     const { h } = show();
-    fireEvent.click(within(openFlyout('Seats')).getByRole('button', { name: 'Add Chair' }));
+    fireEvent.click(within(openFlyout('Office')).getByRole('button', { name: 'Add Chair' }));
     expect(h.onAddShape).toHaveBeenCalledWith('chair', expect.anything());
     expect(flyout()).toBeNull();
   });
@@ -142,11 +144,11 @@ describe('ToolbarPalette', () => {
       '[data-toolbar-palette] [data-tour-id="palette"]',
     )!;
     for (const cls of PACKED_TOOLBAR_ITEMS.split(' ')) expect(card.classList).toContain(cls);
-    expect(card.contains(openFlyout('Seats'))).toBe(false);
+    expect(card.contains(openFlyout('Office'))).toBe(false);
   });
 
   // docs/specs/010-palette/palette-top-level-categories.md "Rooms opens on Build".
-  it('opens Rooms one level deep, on its Build group: Room, Room Builder, Corridor, Door', () => {
+  it('opens Rooms one level deep, on its Build group: Room, Room Builder, Wall, Corridor, Door', () => {
     show();
     const rooms = openFlyout('Rooms');
     expect(
@@ -157,7 +159,13 @@ describe('ToolbarPalette', () => {
     const items = [...rooms.querySelectorAll('[data-flyout-item]')].map((b) =>
       b.getAttribute('aria-label'),
     );
-    expect(items.slice(0, 4)).toEqual(['Add Room', 'Room Builder', 'Add Corridor', 'Add Door']);
+    expect(items.slice(0, 5)).toEqual([
+      'Add Room',
+      'Room Builder',
+      'Wall',
+      'Add Corridor',
+      'Add Door',
+    ]);
     // The Room opens its presets beside the flyout (docs/specs/009-elements/office.md "Room presets"); a preset places.
     fireEvent.click(within(rooms).getByRole('button', { name: 'Add Room' }));
     const presets = screen.getByRole('dialog', { name: 'Room' });
@@ -168,14 +176,14 @@ describe('ToolbarPalette', () => {
   it('switches the flyout to the category pressed next', () => {
     show();
     openFlyout('Travel');
-    fireEvent.click(screen.getByRole('button', { name: 'Seats' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Office' }));
     expect(within(flyout()!).getByRole('button', { name: 'Add Chair' })).toBeTruthy();
-    expect(flyout()!.querySelector('h3')?.textContent).toBe('Seats');
+    expect(flyout()!.querySelector('h3')?.textContent).toBe('Office');
   });
 
   it('closes the flyout on Escape', () => {
     show();
-    openFlyout('Seats');
+    openFlyout('Office');
     act(() => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
     });
@@ -286,7 +294,7 @@ describe('ToolbarPalette', () => {
 
     it("is one strip menu at a time with a category's flyout, and closes on Escape", () => {
       show();
-      openFlyout('Seats');
+      openFlyout('Office');
       const searchButton = screen.getByRole('button', { name: 'Search elements' });
       fireEvent.pointerDown(searchButton);
       fireEvent.click(searchButton);

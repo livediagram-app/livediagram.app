@@ -14,13 +14,13 @@ export type MarkdownFolderRun = (options: {
   signal: AbortSignal;
 }) => Promise<MarkdownFolderResult>;
 
-export type MarkdownFolderPhase =
+type MarkdownFolderPhase =
   | { kind: 'idle' }
   | { kind: 'making'; done: number; total: number }
   | { kind: 'done'; missingPictures: number }
   | { kind: 'error'; message: string };
 
-export const MARKDOWN_FOLDER_ERRORS = {
+const MARKDOWN_FOLDER_ERRORS = {
   read: 'A page could not be read. Check your connection and try again.',
   tooLarge: 'This knowledgebase is larger than a zip file can hold (4 GB).',
 } as const;

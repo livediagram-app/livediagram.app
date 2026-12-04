@@ -70,7 +70,7 @@ export async function readRemoteFacts(
 }
 
 // A failed read as a fact: trashed, unreadable, or transient; anything else is the whole pass's failure.
-export function answerOf(ctx: VerbContext, id: string, err: unknown, host: string): RemoteFact {
+function answerOf(ctx: VerbContext, id: string, err: unknown, host: string): RemoteFact {
   if (err instanceof ApiError && err.status === 410) return { kind: 'trashed' };
   if (err instanceof ApiError && err.status === 404) {
     ctx.log(`unreadable ${id}`);

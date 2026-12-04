@@ -335,7 +335,7 @@ export const IMPORT_ITEM: StartItem = {
 };
 
 // The words that lead Describe a Plan under a search's Best Match (start-panel.md "A title match leads").
-export const DESCRIBE_BEST_FOR: readonly string[] = ['ai', 'generate', 'my own', 'own words'];
+const DESCRIBE_BEST_FOR: readonly string[] = ['ai', 'generate', 'my own', 'own words'];
 
 // The one Describe a Plan card, a search's (docs/specs/026-plan/describe-a-plan.md "Where it starts"): found by what
 // asking for a plan of your own is called. The rail's Describe a Plan entry does what it does.
@@ -352,7 +352,7 @@ export const DESCRIBE_ITEM: StartItem = {
 
 // Forms' Describe a Form card, after Blank Form (docs/specs/030-forms/describe-a-form.md "Where it starts"): found by
 // every Forms word and by what asking for one of your own is called. "ai" typed whole leads with Describe a Plan.
-export const DESCRIBE_FORM_ITEM: StartItem = {
+const DESCRIBE_FORM_ITEM: StartItem = {
   id: 'form:describe',
   kind: 'describe-form',
   name: 'Describe a Form',

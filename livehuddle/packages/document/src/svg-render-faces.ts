@@ -13,7 +13,7 @@
 
 import { ROOM_FLOOR, RUG_FILL, STAGE_FLOOR, stageParts } from './office';
 import { chairSeatFill } from './shape-geometry';
-import { corridorSvg, doorSvg, glassRoomSvg, windowSvg } from './svg-render-doors';
+import { corridorSvg, doorSvg, glassRoomSvg, wallLineSvg, windowSvg } from './svg-render-doors';
 import { isGlassRoom } from './glass-walls';
 import { NO_BACK_WALL_DOORS, type BackWallDoors } from './back-wall-doors';
 import { rugDrawnToSize, rugParts } from './rug-art';
@@ -26,6 +26,19 @@ import {
 } from './office-garden';
 import { POND_FILL, pondParts } from './office-social';
 import { POOL_FILL, swimmingPoolParts } from './office-venue';
+import { ROAD_FILL } from './road-fill';
+import { roadParts } from './office-road';
+import { festoonParts, OUTDOOR_LIGHT_TONES } from './office-outdoor-lights';
+import { cubicleDividerParts } from './office-cubicle';
+import { pieceMaterial } from './piece-material';
+import {
+  bridgeParts,
+  RIVER_FILL,
+  riverParts,
+  TRANSPORT_TONES,
+  trainLineParts,
+} from './office-transport';
+import { pieceVariant } from './piece-variants';
 import { FOCUS_BUTTON_ART } from './focus-button-art';
 import { r2, xmlEscape } from '@liveworkspace/element-model/svg-render-primitives';
 import { roomSignSvg, screenSvg } from './svg-render-meeting';
@@ -45,6 +58,11 @@ import {
   roomSvg,
   sizedSvg,
 } from './svg-render-office-art';
+import { GATHERING_KINDS } from './gathering-kinds';
+import { TEAM_UTILITY_KINDS } from './team-utility-kinds';
+import { CARE_KINDS } from './care-kinds';
+import { WHITEBOARD_KINDS } from './whiteboard-kinds';
+import { whiteboardAreaSvg } from './office-whiteboard';
 
 // The canvas draws a mode glyph at the palette's 14px weight and scales the
 // SVG to 22px on the button face, with non-scaling strokes, so its lines stay
@@ -96,6 +114,7 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'outdoor-plant',
   'tree',
   'garden-path',
+  'road',
   'grass',
   'garden-fence',
   // The social pieces (docs/specs/009-elements/social-pieces.md).
@@ -112,17 +131,24 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'garden-umbrella',
   'fountain',
   'pond',
+  'river',
+  'bridge',
+  'train-line',
+  'bus-stop',
+  'food-truck',
   'pool-table',
   'foosball-table',
   'dartboard',
   'vending-machine',
   'bean-bag',
+  'lounge-sofa',
   'reading-nook',
   'printer',
   'copier',
   'lockers',
   'coat-rack',
   'umbrella-stand',
+  'fish-tank',
   'kitchen-counter',
   'kitchen-sink',
   'fridge',
@@ -131,6 +157,18 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'toilet-cubicle',
   'washbasin',
   'hand-dryer',
+  'floor-lamp',
+  'table-lamp',
+  'desk-lamp',
+  'street-lamp',
+  // The outdoor lights (docs/specs/009-elements/outdoor-lights.md).
+  'lamppost',
+  'festoon-lights',
+  'bollard-light',
+  'lantern',
+  'garden-torch',
+  // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md).
+  'cubicle-divider',
   'pillar',
   'column',
   'car-park',
@@ -147,13 +185,24 @@ export const BEHAVIOUR_FACE_SHAPES = new Set<string>([
   'hot-desk',
   'pet-bed',
   'reception-desk',
+  // The Bed (docs/specs/009-elements/bed.md).
+  'bed',
+  // The care pieces (docs/specs/009-elements/care-pieces.md).
+  ...CARE_KINDS,
   // The team pieces (docs/specs/009-elements/team-pieces.md).
   'calendar-wall',
   'suggestion-box',
   'signpost',
   'photo-wall',
+  // The gathering pieces (docs/specs/009-elements/gathering-pieces.md).
+  ...GATHERING_KINDS,
+  ...TEAM_UTILITY_KINDS,
+  // The Whiteboards (docs/specs/009-elements/whiteboard.md).
+  ...WHITEBOARD_KINDS,
+  'poster',
   'door',
   'window',
+  'wall',
   'directory',
   'elevator',
   'stairs',
@@ -271,12 +320,14 @@ export function svgBehaviourFace(
     case 'dartboard':
     case 'vending-machine':
     case 'bean-bag':
+    case 'lounge-sofa':
     case 'reading-nook':
     case 'printer':
     case 'copier':
     case 'lockers':
     case 'coat-rack':
     case 'umbrella-stand':
+    case 'fish-tank':
     case 'kitchen-counter':
     case 'kitchen-sink':
     case 'fridge':
@@ -285,6 +336,14 @@ export function svgBehaviourFace(
     case 'toilet-cubicle':
     case 'washbasin':
     case 'hand-dryer':
+    case 'floor-lamp':
+    case 'table-lamp':
+    case 'desk-lamp':
+    case 'street-lamp':
+    case 'lamppost':
+    case 'bollard-light':
+    case 'lantern':
+    case 'garden-torch':
     case 'pillar':
     case 'column':
     case 'car-park':
@@ -299,11 +358,36 @@ export function svgBehaviourFace(
     case 'hot-desk':
     case 'pet-bed':
     case 'reception-desk':
+    case 'bed':
+    case 'bedside-cabinet':
+    case 'privacy-curtain':
+    case 'drip-stand':
+    case 'wheelchair':
     case 'calendar-wall':
     case 'suggestion-box':
     case 'signpost':
     case 'photo-wall':
+    case 'focus-light':
+    case 'diagram-board':
+    case 'plan-board':
+    case 'docs-board':
+    case 'design-board':
+    case 'knowledge-board':
+    case 'chess-table':
+    case 'balloons':
+    case 'karaoke-mic':
+    case 'garden-bed':
+    case 'bus-stop':
+    case 'food-truck':
+    case 'poster':
       return furnitureArt(el, chairSeatFill(el.fillColor, stroke), stroke);
+    // A Whiteboard (docs/specs/009-elements/whiteboard.md "The face"): its frame and its marks on the writing area.
+    case 'whiteboard':
+    case 'whiteboard-easel':
+      return furnitureArt(el, chairSeatFill(el.fillColor, stroke), stroke).replace(
+        /<\/svg>$/,
+        `${whiteboardAreaSvg(el.shape, el.whiteboardMarks)}</svg>`,
+      );
     // A pond (docs/specs/009-elements/social-pieces.md "Pond"): its water in the fill, drawn to its size.
     case 'pond':
       return sizedSvg(
@@ -328,10 +412,46 @@ export function svgBehaviourFace(
         fill ?? el.fillColor ?? GARDEN_PATH_FILL,
         stroke,
       );
+    // A road (docs/specs/009-elements/road.md): asphalt, kerbs and its centre line, drawn to its size.
+    case 'road':
+      return sizedSvg(
+        el,
+        roadParts(el.width, el.height),
+        fill ?? el.fillColor ?? ROAD_FILL,
+        stroke,
+      );
+    // The River, Bridge and Train Line (docs/specs/009-elements/water-and-transport.md), drawn to their size.
+    case 'river':
+      return sizedSvg(
+        el,
+        riverParts(el.width, el.height),
+        fill ?? el.fillColor ?? RIVER_FILL,
+        stroke,
+      );
+    case 'bridge':
+      return sizedSvg(el, bridgeParts(el.width, el.height), TRANSPORT_TONES.plank, stroke);
+    case 'train-line':
+      return sizedSvg(
+        el,
+        trainLineParts(el.width, el.height, pieceVariant(el) === 'platform'),
+        TRANSPORT_TONES.ballast,
+        stroke,
+      );
     case 'grass':
       return grassSvg(el, fill ?? el.fillColor ?? GRASS_FILL);
     case 'garden-fence':
       return sizedSvg(el, gardenFenceParts(el.width, el.height), GARDEN_TONES.picket, stroke);
+    // Festoon Lights (docs/specs/009-elements/outdoor-lights.md): its poles, string and bulbs, drawn to its size.
+    case 'festoon-lights':
+      return sizedSvg(el, festoonParts(el.width, el.height), OUTDOOR_LIGHT_TONES.iron, stroke);
+    // The Cubicle Divider (docs/specs/009-elements/cubicle-divider.md): its fabric panel, drawn to its size.
+    case 'cubicle-divider':
+      return sizedSvg(
+        el,
+        cubicleDividerParts(el.width, el.height),
+        pieceMaterial('cubicle-divider', el.fillColor),
+        stroke,
+      );
     // A rug and a room are floor: their own fill, not the seats' wash (docs/specs/009-elements/office.md), resolved
     // for the paper as the canvas resolves it (deep on a dark tab).
     case 'rug':
@@ -363,6 +483,9 @@ export function svgBehaviourFace(
     // A Window (room-builder.md "Window"): its frame and pane in the wall, its light inside.
     case 'window':
       return windowSvg(el, fill ?? el.fillColor ?? ROOM_FLOOR, stroke, surface);
+    // A Wall (room-builder.md "Wall"): its plaster or glass run.
+    case 'wall':
+      return wallLineSvg(el, stroke);
     case 'stage':
       return sizedSvg(
         el,

@@ -85,7 +85,8 @@ rather than the `md` factory baseline.
 ## Text size
 
 A label's size (`textSize`) is **Scale** or an **exact px**. It is chosen on one control, the
-**Text Size** slider (`TextSizeControl`), everywhere a label's size is set:
+**Text Size** slider (`TextSizeControl`, the workbench's one copy at
+`@liveworkspace/workbench/components/palette/TextSizeControl`), everywhere a label's size is set:
 
 - an element's **Text** flyout, single and multi selection (Typography → Size);
 - an arrow's **Caption** and a table's **Text** category, single and multi selection;

@@ -46,7 +46,7 @@ const MIRROR = '/work/diagrams/screens/home-screen.livediagram.json';
 const OUTLINE = '/work/diagrams/screens/home-screen.md';
 const INDEX = '/work/diagrams/INDEX.md';
 const stateDir = async () =>
-  `/home/agent/.cache/livediagram/links/${await linkIdOf('/work/livediagram.toml')}`;
+  `/home/agent/.cache/liveworkspace/livediagram/links/${await linkIdOf('/work/livediagram.toml')}`;
 
 describe('sync at files', () => {
   it('writes INDEX.md, a mirror file and an outline file per document, then is in step', async () => {
@@ -377,7 +377,7 @@ describe('sync and the link’s host', () => {
   it('refuses a link to another host before any request, naming the profile to use', async () => {
     const { io } = setup('index', [home()], {
       '/work/livediagram.toml': 'host = "https://self.example"\n[covers]\nfolder = "games"\n',
-      '/home/agent/.config/livediagram/config.toml':
+      '/home/agent/.config/liveworkspace/config.toml':
         '[profiles.work]\nhost = "https://self.example"\n',
     });
     const result = await sync(io);
@@ -387,7 +387,7 @@ describe('sync and the link’s host', () => {
       err: 'error: /work/livediagram.toml links https://self.example; this profile is https://www.livediagram.app\nhint: livediagram --profile work sync\n',
     });
     expect(io.requests).toEqual([]);
-    io.fileMap.delete('/home/agent/.config/livediagram/config.toml');
+    io.fileMap.delete('/home/agent/.config/liveworkspace/config.toml');
     expect((await sync(io)).err).toContain('hint: livediagram --host https://self.example sync');
   });
 
@@ -483,7 +483,7 @@ describe('sync, edges', () => {
   it('names --host when a profile’s host does not read', async () => {
     const { io } = setup('index', [home()], {
       '/work/livediagram.toml': 'host = "https://self.example"\n[covers]\nfolder = "games"\n',
-      '/home/agent/.config/livediagram/config.toml': '[profiles.odd]\nhost = "not a url"\n',
+      '/home/agent/.config/liveworkspace/config.toml': '[profiles.odd]\nhost = "not a url"\n',
     });
     expect((await sync(io)).err).toContain('hint: livediagram --host https://self.example sync');
   });

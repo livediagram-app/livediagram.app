@@ -1,33 +1,36 @@
 // The landing hero's stage (docs/specs/019-marketing/marketing-site.md "Hero"): the band is a Space's floor, the
-// office furniture round its edges and the team walking about it, stopping in small groups to talk. A server
-// component: the furniture is one drawing per appearance, every character a film strip of its stills from one
-// sprite sheet, and the generated keyframes (app/hero-scenes/space-floor.generated.css) move them, so the hero adds
-// no JavaScript. The two stylesheets are imported here, so only the page with the hero loads them.
+// office furniture round its edges and the team walking about it, stopping in small groups to talk. Everything is
+// drawn by Real 3D itself (scripts/hero-3d.mjs runs the editor's own engine): each piece is its model from one
+// furniture atlas, a rug the editor's flat drawing tilted as the 3D view tilts its floor, and every character a film
+// strip, its row of the cast atlas. The generated keyframes (app/hero-scenes/space-floor.generated.css) move them, so
+// the hero adds no JavaScript. A server component; the two stylesheets are imported here, so only the page with the
+// hero loads them.
 
 import type { CSSProperties } from 'react';
 import '../app/hero-scenes/space-floor.css';
 import '../app/hero-scenes/space-floor.generated.css';
 import {
   BACK_ROW_SPAN,
-  FLOOR_CAST_HREF,
   FLOOR_ONLY,
   FLOOR_STAGES,
-  floorArtHref,
+  HERO_CAST_HREF,
+  HERO_FURNITURE_HREF,
   onBackRow,
   type FloorStage,
   type Walker,
 } from './hero-space-floor-cast';
+import atlas from './hero-3d.generated.json';
 import { identityPaint } from './avatar-chip';
 import {
   BUBBLE_HEIGHT,
   FRAME,
   bubbleBox,
+  castKeys,
   chipTopOf,
   floorClass,
-  stillId,
-  stillKeysOf,
   timelineOf,
 } from './hero-space-floor-motion';
+import { SPACE_TILT_CSS } from './hero-space-tilt';
 
 const stageOf = (key: FloorStage['key']) => FLOOR_STAGES.find((s) => s.key === key)!;
 
@@ -36,30 +39,28 @@ const stageOf = (key: FloorStage['key']) => FLOOR_STAGES.find((s) => s.key === k
 type Shown = 'hsf-lg-only' | 'hsf-below-lg' | '';
 type Placed = { stage: FloorStage; walker: Walker; shown: Shown };
 
-/** One character: its film strip in a one-still window, its feet on the box's origin, its name chip over its head. */
+/** One character: its film strip (its row of the cast atlas) in a one-still window, its feet on the box's origin. */
 function Character({ stage, walker, shown }: Placed) {
-  const keys = stillKeysOf(walker);
+  const row = atlas.rows.indexOf(walker.name);
   return (
-    <div className={`hsf-walker ${floorClass(stage, walker)} ${shown}`.trimEnd()}>
+    <div
+      className={`hsf-walker ${floorClass(stage, walker)} ${shown}`.trimEnd()}
+      style={{ zIndex: Math.round(walker.from.y) }}
+    >
       <div
         className="hsf-frame"
         style={{ left: -FRAME.feetX, top: -FRAME.feetY, width: FRAME.width, height: FRAME.height }}
       >
-        <svg
+        <div
           className={`hsf-strip ${floorClass(stage, walker, 'strip')}`}
-          width={FRAME.width * keys.length}
-          height={FRAME.height}
-        >
-          {keys.map((key, i) => (
-            <use
-              key={key}
-              href={`${FLOOR_CAST_HREF}#${stillId(walker, key)}`}
-              x={i * FRAME.width}
-              width={FRAME.width}
-              height={FRAME.height}
-            />
-          ))}
-        </svg>
+          style={{
+            width: FRAME.width * castKeys(walker.name).length,
+            height: FRAME.height,
+            backgroundImage: `url(${HERO_CAST_HREF})`,
+            backgroundSize: `${atlas.sizes.cast[0]}px ${atlas.sizes.cast[1]}px`,
+            backgroundPosition: `0 ${-row * FRAME.height}px`,
+          }}
+        />
       </div>
       {/* Over the head, in the person's colour, as Avatar mode draws a peer's chip (avatar-chip.tsx). */}
       <span
@@ -70,6 +71,64 @@ function Character({ stage, walker, shown }: Placed) {
         <span className="text-optical-line">{walker.name}</span>
       </span>
     </div>
+  );
+}
+
+type Placement = { key: string; x: number; y: number };
+const places = atlas.pieces as Record<
+  string,
+  { x: number; y: number; width: number; height: number; ax: number; ay: number }
+>;
+const flats = atlas.flat as Record<
+  string,
+  { width: number; height: number; light: string; dark: string }
+>;
+
+/** A drawing as a CSS image, inline, so a rug costs no request of its own. */
+const svgUrl = (svg: string) => `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+
+/**
+ * One piece where it stands: its model from the furniture atlas, its middle on the piece's place; or a rug, the
+ * editor's flat drawing of it tilted as the 3D view tilts its floor. Stacked by how far forward it stands.
+ */
+function Piece({ place }: { place: Placement }) {
+  const flat = flats[place.key];
+  if (flat)
+    return (
+      <div
+        className="hsf-rug"
+        style={{
+          left: place.x - flat.width / 2,
+          top: place.y - flat.height / 2,
+          width: flat.width,
+          height: flat.height,
+          transform: SPACE_TILT_CSS,
+        }}
+      >
+        {/* The editor's own flat drawing (scripts/hero-3d-request.ts), as a picture: no markup is injected. */}
+        <span className="hsf-rug-art dark:hidden" style={{ backgroundImage: svgUrl(flat.light) }} />
+        <span
+          className="hsf-rug-art hidden dark:block"
+          style={{ backgroundImage: svgUrl(flat.dark) }}
+        />
+      </div>
+    );
+  const at = places[place.key];
+  if (!at) return null;
+  return (
+    <div
+      className="hsf-piece"
+      style={{
+        left: place.x - at.ax,
+        top: place.y - at.ay,
+        width: at.width,
+        height: at.height,
+        zIndex: Math.round(place.y),
+        backgroundImage: `url(${HERO_FURNITURE_HREF})`,
+        backgroundSize: `${atlas.sizes.furniture[0]}px ${atlas.sizes.furniture[1]}px`,
+        backgroundPosition: `${-at.x}px ${-at.y}px`,
+      }}
+    />
   );
 }
 
@@ -109,7 +168,7 @@ function Bubbles({ stage, walker, shown }: Placed) {
  * splits the wide stage's characters: the back row's players live on its own layer (HeroSpaceBackRow), the rest on
  * the stage.
  */
-export function HeroSpaceFloor({
+function HeroSpaceFloor({
   stage: key,
   className,
   part = 'stage',
@@ -142,26 +201,13 @@ export function HeroSpaceFloor({
       className={`hsf-stage pointer-events-none select-none ${className}`}
       style={{ width: stage.width, height: stage.height, top }}
     >
-      {/* Lazy, so only the drawing shown is fetched: a browser never fetches a lazy image that isn't rendered, and
-          the other appearance's (display: none) and the other stage's (under a hidden parent) never are. */}
-      <img
-        src={floorArtHref(key, 'light')}
-        alt=""
-        width={stage.width}
-        height={stage.height}
-        loading="lazy"
-        decoding="async"
-        className="hsf-art dark:hidden"
-      />
-      <img
-        src={floorArtHref(key, 'dark')}
-        alt=""
-        width={stage.width}
-        height={stage.height}
-        loading="lazy"
-        decoding="async"
-        className="hsf-art hidden dark:block"
-      />
+      {/* The back row's pieces on its own layer, the rest on the stage (a piece's place is its middle). A browser
+          fetches an atlas only for an element it draws, so a hidden stage costs nothing. */}
+      {(atlas.stages as Record<string, Placement[]>)
+        [key]!.filter((place) => key !== 'wide' || place.y < BACK_ROW_SPAN.foot === back)
+        .map((place, i) => (
+          <Piece key={`${place.key}-${i}`} place={place} />
+        ))}
       {cast.map((placed) => (
         <Character key={`${placed.stage.key}-${placed.walker.name}`} {...placed} />
       ))}

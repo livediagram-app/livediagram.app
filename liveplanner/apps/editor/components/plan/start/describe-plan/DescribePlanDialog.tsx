@@ -48,7 +48,7 @@ export const DESCRIBE_PLAN_EXAMPLES: readonly { label: string; text: string }[] 
   },
 ];
 
-export const DESCRIBE_PLAN_PLACEHOLDER =
+const DESCRIBE_PLAN_PLACEHOLDER =
   'A hiring pipeline with Applied, Screen, Interview and Offer, and a Candidate card with Role, Salary Band and Interview Date';
 export const DESCRIBE_PLAN_FAILED = 'That didn’t work. Check your connection and try again.';
 export const DESCRIBE_PLAN_SIGN_IN =

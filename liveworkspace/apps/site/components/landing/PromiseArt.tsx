@@ -38,7 +38,7 @@ const appById = (id: string) => listedApps().find((a) => a.id === id) ?? listedA
 
 // The panel every illustration sits in: the same white card, the same height, so a row of tiles
 // lines up.
-export function ArtFrame({
+function ArtFrame({
   children,
   className = '',
   surface = 'bg-white ring-slate-200 dark:bg-slate-950/50 dark:ring-slate-800',
@@ -103,8 +103,8 @@ export function LiveArt() {
       </div>
       <Character
         name="Ana"
-        look={{ shirt: huddle.accent, hair: '#78350f', skin: '#f5d0b0', long: true }}
-        className="lw-drift-b absolute right-12 bottom-3 w-6"
+        colour={huddle.accent}
+        className="lw-drift-b absolute right-10 bottom-3 w-12"
       />
     </ArtFrame>
   );

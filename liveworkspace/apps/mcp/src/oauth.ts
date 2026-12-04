@@ -6,11 +6,13 @@ import { APPS } from './apps';
 import { keepGrant } from './grants';
 import type { RequestEnv } from './server';
 
-export const HOSTED_CONSENT = 'https://www.liveworkspace.app';
+const HOSTED_CONSENT = 'https://www.liveworkspace.app';
 
-// Each app's CLI client, as the app's api-schema names it (`<app>-cli`, "<app> CLI"); oauth.test.ts checks them.
+// The one CLI's client (liveworkspace/docs/specs/023-cli/cli.md "Sign-in"), which every app's commands sign in as,
+// and each app's own from before the CLIs became one (`<app>-cli`, "<app> CLI"), which @livediagram/cli 0.3 installs
+// still sign in as. oauth.test.ts checks them against the CLI kit and each app's api-schema.
 export const CLI_CLIENTS = Object.assign(
-  {},
+  cliClients('liveworkspace-cli', 'liveworkspace CLI'),
   ...APPS.map((spec) => cliClients(`${spec.app}-cli`, `${spec.app} CLI`)),
 ) as ReturnType<typeof cliClients>;
 

@@ -1354,6 +1354,9 @@ Derived from the spec's "The rule builder on a phone", the screen's phone bullet
 dialog's `!useMediaQuery('(min-width: 640px)')`, as before; nothing below changes a desktop.
 
 - `ScreenTabs`: on a phone the bar is `h-12 items-stretch`, each tab `flex items-center` (44 px of it a target).
+  On a wide screen the bar is `items-stretch` too, the tab list `items-end` within it, and the meter's box
+  (`data-automations-meter-box`) a bare `flex items-center` stretched to the bar's height, so the meter, its label
+  and Refresh sit in the bar's vertical middle (Work Tracker 1563).
 - `RuleFilters.tsx` (out of `RulesList`): the desktop row, the search at `SearchInput`'s `size="row"` (32 px, 13 px
   text, level with the `h-8` selects); its trigger options are `kinds`, which `RulesList` takes from
   `filterTriggerKinds(githubEnabled, used)` (trigger-groups.ts: GitHub's kinds only where the deployment has the App,
@@ -1789,7 +1792,9 @@ adds only what holds a plan's entitlement and where each limit reads it.
   with Pro on, `owner` (`routes/automation-tier.ts` `listTier`). The month's runs used are the subscription service's
   to say, read by the browser from the owner's summary, never the plan's.
 - Rules: `create`, `duplicate` and Off to On ask `tier.count('rules', planId, held + 1, true)` (or `held` for Off to
-  On, refused while the owner's total is over) after the plan's own 50; a delete tells `tier.recount`.
+  On, refused while the owner's total is over) after the plan's own 50; a delete tells `tier.recount`. The count is
+  told again (`settleRuleCount`, ItemTier's `settle`, only where it changed) when a session joins (`plan-room-fetch.ts`,
+  in the background) and in the daily upkeep (`maintain`), so a plan counted before Pro was on heals on its own.
 - Runs: the runner spends one `automationRuns` through `tier.spend` once the conditions hold, before the first action
   (never for a resumed run); the month used drops the claim and writes the rule's `month:` line for the day; the
   wake's state keeps `monthUsed`, so the rest of the wake asks nothing.

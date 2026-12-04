@@ -15,9 +15,7 @@ const COUNTER = 'rgb(87 83 78)';
 export const POD = 'rgb(165 180 252)';
 export const GRASS = 'rgb(155 210 122)';
 export const PATH = 'rgb(231 220 196)';
-const TREE = 'rgb(34 197 94)';
-export const PICKET = 'rgb(255 255 255)';
-// The stage's honey boards and stained front edge (docs/specs/009-elements/venue-pieces.md "The stronger Stage").
+const TREE = 'rgb(34 197 94)'; // The stage's honey boards and stained front edge (docs/specs/009-elements/venue-pieces.md "The stronger Stage").
 export const STAGE_TOP = 'rgb(236 201 143)';
 export const STAGE_FRONT = 'rgb(124 74 42)';
 // The venue pieces' velvet, steel and tarmac, and a pool's water.
@@ -142,7 +140,7 @@ export function templatePreviewGroup24(kind: TemplateKind): ReactElement | null 
         </svg>
       );
     case 'training-room':
-      // A small stage up front, Bring Focus beside it, and four tables either side of the aisle.
+      // A small stage up front and four tables either side of the aisle.
       return (
         <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
           <Room x={3} y={3} w={74} h={44} door="bottom" />
@@ -150,7 +148,6 @@ export function templatePreviewGroup24(kind: TemplateKind): ReactElement | null 
           <rect x={28} y={11} width="24" height="2.2" rx="0.6" fill={STAGE_FRONT} />
           {/* The trainer's podium on the stage. */}
           <rect x={45} y={7.4} width="2.4" height="3.4" rx="0.4" fill={WOOD} />
-          <rect x={55} y={7} width="7" height="5" rx="1" fill="rgb(129 140 248)" />
           <Table x={9} y={21} />
           <Table x={56} y={21} />
           <Table x={9} y={35} />
@@ -202,77 +199,6 @@ export function templatePreviewGroup24(kind: TemplateKind): ReactElement | null 
           <Lounge x={7} y={34} />
           <Plant x={72} y={39} />
           <Arrival x={40} y={41} />
-        </svg>
-      );
-    case 'garden-retreat':
-      // A fenced lawn, the gate at the bottom, a path up to the summer house, trees, a pond, a bench and a campfire.
-      return (
-        <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
-          <rect x={3} y={3} width="74" height="44" rx="2" fill={GRASS} />
-          <path
-            d="M35 47H3V3H77V47H45"
-            fill="none"
-            stroke={PICKET}
-            strokeWidth="1"
-            strokeDasharray="1.2 0.8"
-          />
-          <rect x={38} y={27} width="4" height="20" fill={PATH} />
-          <rect x={15} y={32} width="23" height="4" fill={PATH} />
-          <rect x={42} y={32} width="23" height="4" fill={PATH} />
-          <Room x={30} y={6} w={20} h={21} door="bottom" />
-          <Table x={33} y={10} w={14} h={7} />
-          <Tree x={9} y={12} />
-          <Tree x={22} y={19} />
-          <Tree x={63} y={10} />
-          <Tree x={70} y={22} />
-          {/* The pond under the trees, the bench, and two chairs round the campfire. */}
-          <ellipse
-            cx={9.5}
-            cy={27.5}
-            rx="5"
-            ry="2.6"
-            fill="rgb(125 211 252)"
-            stroke={WALL}
-            strokeWidth="0.3"
-          />
-          <rect x={10} y={38} width="9" height="3" rx="1" fill={WOOD} />
-          {[54, 63].map((x) => (
-            <rect key={x} x={x} y={38} width="3.4" height="3.4" rx="0.6" fill={FURNITURE} />
-          ))}
-          <circle cx={60.5} cy={39.5} r="1.6" fill="rgb(249 115 22)" />
-          <Arrival x={40} y={43} />
-        </svg>
-      );
-    case 'city-park':
-      // A lawn crossed by two paths, trees, benches, a picnic table, a fountain and a bandstand with seats.
-      return (
-        <svg width="80" height="50" viewBox="0 0 80 50" aria-hidden>
-          <rect x={3} y={3} width="74" height="44" rx="2" fill={GRASS} />
-          <rect x={3} y={23} width="74" height="4" fill={PATH} />
-          <rect x={38} y={3} width="4" height="44" fill={PATH} />
-          <Tree x={9} y={9} />
-          <Tree x={20} y={14} />
-          <Tree x={71} y={9} />
-          <Tree x={60} y={13} />
-          {[27, 44].map((x) => (
-            <rect key={x} x={x} y={18} width="9" height="3" rx="1" fill={WOOD} />
-          ))}
-          <Table x={10} y={33} w={14} h={8} />
-          <Tree x={30} y={38} />
-          <circle
-            cx={45.5}
-            cy={31}
-            r="1.8"
-            fill="rgb(186 230 253)"
-            stroke={WALL}
-            strokeWidth="0.3"
-          />
-          <rect x={51} y={30} width="22" height="6" rx="1" fill={STAGE_TOP} />
-          <rect x={51} y={35} width="22" height="2" rx="0.6" fill={STAGE_FRONT} />
-          {[53, 58, 63, 68].map((x) => (
-            <rect key={x} x={x} y={40} width="3.4" height="3.4" rx="0.6" fill={FURNITURE} />
-          ))}
-          <Arrival x={40} y={42} />
         </svg>
       );
     default:

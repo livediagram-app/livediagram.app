@@ -26,7 +26,7 @@ import { shakeLock } from '../lock-shake';
 // How near a handle a press grabs it, in screen px.
 export const HANDLE_REACH_PX = 8;
 
-export type TransformState = {
+type TransformState = {
   lifted: Lifted;
   // The transform of the photo's px: the identity where the pixels were lifted.
   matrix: Matrix;

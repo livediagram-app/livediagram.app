@@ -9,7 +9,7 @@ import { MenuActionRow, PortalMenu } from '../../ui/Menu';
 import { EllipsisGlyph } from './glyphs';
 import type { ShareNotify, ShareTelemetry } from './types';
 
-export type CopyItem = {
+type CopyItem = {
   label: string;
   icon: ReactNode;
   // What goes on the clipboard.

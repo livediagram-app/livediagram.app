@@ -18,8 +18,9 @@ arrows, images and frames. See [Draw mode](../023-draw-mode/draw-mode.md)
 
 ## Where it lives
 
-`apps/editor/lib/board-scene/`, a folder of small pure modules (no DOM, no
-React), consumed only by the live editor:
+`packages/board-scene/src/` (`@livediagram/board-scene`), a package of small pure modules (no DOM, no
+React, no editor imports), consumed by the live editor and by the MCP's `import_document`
+([Export, history and import for agents](../024-agents/mcp-export-history-import.md)):
 
 - `scene.ts`: the scene's types, the contract every parser codes against.
 - `land.ts`: `landBoardScene(scene, options)`, the landing.

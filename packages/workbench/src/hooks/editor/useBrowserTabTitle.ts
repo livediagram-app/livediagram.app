@@ -17,9 +17,23 @@ import { useEffect } from 'react';
 
 type Holder = { title: string; status: boolean };
 
+/** The tab title while an item is still loading (owner, 2026-11-30): "Loading | <app>", never the Untitled name a new
+ *  item wears, so an item on its way never reads as one that lost its name. */
+export function loadingTabTitle(app: string): string {
+  return `Loading | ${app}`;
+}
+
 /** An open item's browser tab title (owner, 2026-11-17): "<item> | <tab> | <app>", the tab left out while it has no
- *  name (the item still loading). */
-export function editorTabTitle(item: string, tab: string | null | undefined, app: string): string {
+ *  name. `loading` is the editor's own load flag, true until the load (or a warm open's last seen copy) names the
+ *  item: until then the item's name is only its Untitled placeholder, so the tab reads "Loading | <app>" instead. A
+ *  warm open clears the flag as it paints, so a known name never gives way to Loading. */
+export function editorTabTitle(
+  item: string,
+  tab: string | null | undefined,
+  app: string,
+  options: { loading?: boolean } = {},
+): string {
+  if (options.loading) return loadingTabTitle(app);
   const named = tab?.trim();
   return named ? `${item} | ${named} | ${app}` : `${item} | ${app}`;
 }

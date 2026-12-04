@@ -58,7 +58,7 @@ export function incidentsByService(history: StatusHistory): Map<string, Incident
   return out;
 }
 
-export type DayView = {
+type DayView = {
   day: string;
   // Percent, or null for a day without checks.
   uptime: number | null;

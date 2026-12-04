@@ -7,7 +7,7 @@ import { STATUS_URL_MAX } from '@livediagram/document';
 // It also keeps the badges' clock, so a state turns Unknown once stale without a new message.
 
 // How often the badges' clock moves while any state is held.
-export const SERVICE_STATUS_TICK_MS = 15_000;
+const SERVICE_STATUS_TICK_MS = 15_000;
 
 export type ServiceStatusSnapshot = {
   readonly statuses: Readonly<Record<string, ServiceStatus>>;

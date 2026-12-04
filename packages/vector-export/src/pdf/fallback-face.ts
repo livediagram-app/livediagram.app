@@ -6,7 +6,7 @@ import { FALLBACK_FAMILY, stackFamilies } from '../outline-text/outline-element'
 import { parseFontFaces } from '../outline-text/font-face-css';
 
 /** The elements of `root`'s text whose font stack names none of `families` (lower case). */
-export function unembeddedText(root: Element, families: ReadonlySet<string>): SVGElement[] {
+function unembeddedText(root: Element, families: ReadonlySet<string>): SVGElement[] {
   const out: SVGElement[] = [];
   for (const t of root.querySelectorAll('text')) {
     for (const el of [t, ...t.querySelectorAll('*')]) {

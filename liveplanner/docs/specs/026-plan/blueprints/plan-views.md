@@ -43,8 +43,8 @@ apps/editor/components/palette/palette-plan-view-tiles.tsx PLAN_VIEW_TILES, spre
   by the tab actions (`usePlanTabActions`, a Dashboard slot) takes its view's size, `planViewSize(view)` (`packages/items/src/plan-views.ts`;
   metric 260 × 64, Gantt 880 × 420, else 720 × 400), through `hooks/plan/slot-elements.ts`.
 - Validation: `planView` must be `{ view }` with `isPlanViewId(view)`, else the `planView` field issue.
-- `plan-view` is a Plan shape (`isPlanShape`), self-drawing and self-painting; no quick-connect pluses; it latches
-  `usePlanNeeded`; `itemIdsShownOnTab` gives every item to a tab holding one; edit-operations stores `planView`.
+- `plan-view` is a Plan shape (`isPlanShape`), self-drawing and self-painting; no quick-connect pluses;
+  `itemIdsShownOnTab` gives every item to a tab holding one; edit-operations stores `planView`.
 - Exports draw `svgPlanView`: a rounded box with the visualisation's name, or "Metric".
 
 ## Behaviour and state

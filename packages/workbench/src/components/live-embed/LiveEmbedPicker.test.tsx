@@ -8,6 +8,7 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IndexError, type Item } from '@liveworkspace/index-client';
 import { configureWorkbench, WORKBENCH_DEFAULTS } from '../../bindings';
+import { testBindings } from '../../lib/testing/bindings';
 import { LiveEmbedPicker, embedConnects, type LiveEmbedConnect } from './LiveEmbedPicker';
 
 const item = (
@@ -363,5 +364,133 @@ describe("Embed File's role", () => {
     expect(embedConnects(mine, { connected: new Map() }, 'edit')).toBe(true);
     expect(embedConnects(mine, { connected: new Map([['p1', 't']]) }, 'edit')).toBe(false);
     expect(embedConnects(linked, { connected: new Map() }, 'edit')).toBe(false);
+  });
+});
+
+// Choosing a tab (live-embeds.md "Choosing a tab"): a row opens in place to its file's tabs, read with the person's
+// own token; a tab embeds the file there, Fixed when readers may not switch.
+describe('Choose a tab', () => {
+  function tabsAnswer(tabs: { id: string; name: string }[] | 'fail') {
+    configureWorkbench(
+      testBindings({
+        api: { ...WORKBENCH_DEFAULTS.api, currentBearer: () => Promise.resolve('at-ada') },
+      }),
+    );
+    vi.stubGlobal(
+      'fetch',
+      // The tabs route answers; anything else (the snapshot's preview) has nothing.
+      vi.fn(async (url: string | URL) =>
+        !String(url).endsWith('/tabs')
+          ? new Response(null, { status: 404 })
+          : tabs === 'fail'
+            ? new Response(null, { status: 500 })
+            : Response.json({ tabs }),
+      ),
+    );
+  }
+  afterEach(() => vi.unstubAllGlobals());
+
+  const TABS = [
+    { id: 't1', name: 'Board' },
+    { id: 't2', name: 'Timeline' },
+    { id: 't3', name: '  ' },
+  ];
+
+  it('opens a row to its tabs, one row at a time, and embeds the file at the tab pressed', async () => {
+    tabsAnswer(TABS);
+    const { onChoose } = open();
+    await screen.findByText('Roadmap');
+    const toggle = screen.getByRole('button', { name: 'Choose a tab of Roadmap' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(toggle);
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    // A tab with no name still has one to choose it by.
+    expect(await screen.findByRole('button', { name: 'Untitled tab' })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Timeline' }));
+    await waitFor(() =>
+      expect(onChoose).toHaveBeenCalledWith({
+        liveItem: { app: 'liveplanner', itemId: 'p1' },
+        liveName: 'Roadmap',
+        liveTab: { id: 't2', name: 'Timeline' },
+      }),
+    );
+  });
+
+  it('brings an opened row’s tabs into view, as it opens and once they are in', async () => {
+    tabsAnswer(TABS);
+    const scrolled: ScrollIntoViewOptions[] = [];
+    const was = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (o?: boolean | ScrollIntoViewOptions) {
+      if (this instanceof HTMLElement && this.hasAttribute('data-live-embed-tabs'))
+        scrolled.push(o as ScrollIntoViewOptions);
+    };
+    try {
+      open();
+      await screen.findByText('Roadmap');
+      fireEvent.click(screen.getByRole('button', { name: 'Choose a tab of Roadmap' }));
+      await screen.findByRole('button', { name: 'Timeline' });
+      expect(scrolled.length).toBeGreaterThanOrEqual(2);
+      expect(scrolled.every((o) => o.block === 'nearest')).toBe(true);
+    } finally {
+      Element.prototype.scrollIntoView = was;
+    }
+  });
+
+  it('makes the choice Fixed when readers may not switch tabs', async () => {
+    tabsAnswer(TABS);
+    const { onChoose } = open();
+    await screen.findByText('Roadmap');
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a tab of Roadmap' }));
+    fireEvent.click(await screen.findByRole('switch', { name: 'Readers can switch tabs' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Board' }));
+    await waitFor(() =>
+      expect(onChoose).toHaveBeenCalledWith(
+        expect.objectContaining({ liveTab: { id: 't1', name: 'Board' }, liveTabFixed: true }),
+      ),
+    );
+  });
+
+  it('offers the whole file alone for one tab, and Try Again when the tabs cannot be read', async () => {
+    tabsAnswer([{ id: 't1', name: 'Board' }]);
+    const { onChoose } = open();
+    await screen.findByText('Roadmap');
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a tab of Roadmap' }));
+    expect(await screen.findByText('This file has one tab')).toBeTruthy();
+    expect(screen.queryByRole('switch')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Whole file/ }));
+    await waitFor(() =>
+      expect(onChoose).toHaveBeenCalledWith({
+        liveItem: { app: 'liveplanner', itemId: 'p1' },
+        liveName: 'Roadmap',
+      }),
+    );
+  });
+
+  it('says a knowledgebase’s are pages, and offers Try Again when they cannot be read', async () => {
+    tabsAnswer('fail');
+    open();
+    fireEvent.change(screen.getByLabelText('Find a file'), { target: { value: 'arch' } });
+    await screen.findByText('Architecture handbook');
+    fireEvent.click(screen.getByRole('button', { name: 'Choose a page of Architecture handbook' }));
+    expect(await screen.findByText('Its pages could not be read.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Try Again/ })).toBeTruthy();
+  });
+
+  it('closes an open row on Escape, focus back on its chevron, and leaves the dialog open', async () => {
+    tabsAnswer(TABS);
+    const { onClose } = open();
+    await screen.findByText('Roadmap');
+    const toggle = screen.getByRole('button', { name: 'Choose a tab of Roadmap' });
+    fireEvent.click(toggle);
+    const board = await screen.findByRole('button', { name: 'Board' });
+    fireEvent.keyDown(board, { key: 'Escape' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
+    expect(onClose).not.toHaveBeenCalled();
+    fireEvent.click(toggle);
+    await screen.findByRole('button', { name: 'Board' });
+    fireEvent.keyDown(toggle, { key: 'Escape' });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(onClose).not.toHaveBeenCalled();
   });
 });

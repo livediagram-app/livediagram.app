@@ -33,11 +33,19 @@ const REDUCED_TICK_MS = 250;
 const MAX_FRAME_MS = 100;
 
 /** Where the drawing puts the ball and paddles each frame: the play area's 0 to 1, onto the art's grid. */
-export type PongDraw = (session: PongSession, now: number) => void;
+type PongDraw = (session: PongSession, now: number) => void;
 
 const newMatchId = (): string => crypto.randomUUID().slice(0, 12);
 
-export function usePingPong(pieceId: string, draw: PongDraw, across: 'x' | 'y' = 'y') {
+export function usePingPong(
+  pieceId: string,
+  draw: PongDraw,
+  tableAcross: 'x' | 'y' = 'y',
+  // The game panel is open (social-pieces.md "The game panel"): its table always runs across, and it holds the
+  // keyboard (the modal guard), so the paddle's keys are read through it rather than stood aside for it.
+  panelOpen = false,
+) {
+  const across = panelOpen ? 'y' : tableAcross;
   const seats = useGameSeats(pieceId, 2);
   const reduced = useMediaQuery(PREFERS_REDUCED_MOTION) || prefersReducedMotion();
   // The session and the scoreboard's store: React hears of the scoreboard only when it changes, never per frame.
@@ -94,7 +102,7 @@ export function usePingPong(pieceId: string, draw: PongDraw, across: 'x' | 'y' =
     const onKey = (down: boolean) => (e: KeyboardEvent) => {
       const way = paddleKey(e, across);
       if (way === 0) return;
-      if (down && (isTypingTarget(e.target) || walkInputBlocked())) return;
+      if (down && (isTypingTarget(e.target) || (!panelOpen && walkInputBlocked()))) return;
       if (down) e.preventDefault();
       if (way < 0) held.current.up = down;
       else held.current.down = down;
@@ -114,7 +122,7 @@ export function usePingPong(pieceId: string, draw: PongDraw, across: 'x' | 'y' =
       window.removeEventListener('keyup', keyUp);
       window.removeEventListener('blur', blur);
     };
-  }, [keysOn, across]);
+  }, [keysOn, across, panelOpen]);
 
   // The loop: only with both seats held. Every frame steps the game and draws it; React hears only of the scoreboard.
   useEffect(() => {

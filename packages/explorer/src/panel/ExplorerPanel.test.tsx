@@ -17,6 +17,7 @@ import { panelSectionStorageKey } from './sections';
 import type { ThisBrowserHost } from '../explorer/ThisBrowser';
 import type { ThisBrowserItem } from '../this-browser';
 import { comeBackToPage, leaveReturnClock } from '../data/return-to-tab-testing';
+import { hintOf } from '../test/hint';
 
 const itemHref: ExplorerPanelProps['itemHref'] = (item) => `/project/${item.id}`;
 
@@ -52,8 +53,11 @@ describe('<ExplorerPanel>', () => {
       'Spaces',
       'More',
     ]);
-    for (const name of ['Home', 'Inbox', 'Shared With Me', 'My Work', 'Design', 'Trash'])
+    for (const name of ['Home', 'Inbox', 'Shared With Me', 'My Work', 'Design', 'Archived'])
       expect(nav.getByRole('button', { name })).toBeTruthy();
+    // Each space's Library and Trash are in its pane, not on the rail (Work Tracker 1551).
+    expect(nav.queryByRole('button', { name: 'Trash' })).toBeNull();
+    expect(nav.queryByRole('button', { name: 'Library' })).toBeNull();
   });
 
   it('gives New the control height, never squeezed: 36 px, 44 px on touch; a chip on a phone', () => {
@@ -116,8 +120,12 @@ describe('<ExplorerPanel>', () => {
       within(within(el).getByRole('list'))
         .getAllByRole('listitem')
         .map((c) => c.textContent);
-    expect(names(used)).toEqual([1, 2, 3, 4].map((k) => expect.stringContaining(`Item ${k}`)));
-    expect(names(recent)).toEqual([5, 6, 7, 8].map((k) => expect.stringContaining(`Item ${k}`)));
+    expect(names(used)).toEqual(
+      [1, 2, 3, 4].map((k): unknown => expect.stringContaining(`Item ${k}`)),
+    );
+    expect(names(recent)).toEqual(
+      [5, 6, 7, 8].map((k): unknown => expect.stringContaining(`Item ${k}`)),
+    );
     // A row of four ends on a full row at three across too.
     for (const el of [used, recent])
       expect(within(el).getByRole('list').className.split(' ')).toContain(
@@ -148,9 +156,11 @@ describe('<ExplorerPanel>', () => {
         .getAllByRole('listitem')
         .map((c) => c.textContent);
     // The open item left out first, then cut to four: still a full row of four, two full rows of two.
-    expect(names(used)).toEqual([2, 3, 4, 5].map((k) => expect.stringContaining(`Item ${k}`)));
+    expect(names(used)).toEqual(
+      [2, 3, 4, 5].map((k): unknown => expect.stringContaining(`Item ${k}`)),
+    );
     expect(names(screen.getByRole('region', { name: 'Recent' }))).toEqual(
-      [6, 7, 8, 9].map((k) => expect.stringContaining(`Item ${k}`)),
+      [6, 7, 8, 9].map((k): unknown => expect.stringContaining(`Item ${k}`)),
     );
     expect(index.count('listItems')).toBe(1);
   });
@@ -368,22 +378,37 @@ describe('<ExplorerPanel>', () => {
     expect(body.previousElementSibling?.className).toContain('empty:hidden');
   });
 
-  it('remembers the section picked, per app', async () => {
+  it('remembers the section picked, per app, and opens Home for the old Library or Trash', async () => {
     const index = createFakeIndex({ items: [] });
     renderPanel(index);
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Trash' }));
-    expect(localStorage.getItem(panelSectionStorageKey('liveplanner'))).toBe('trash');
+    fireEvent.click(within(rail()).getByRole('button', { name: 'Archived' }));
+    expect(localStorage.getItem(panelSectionStorageKey('liveplanner'))).toBe('archived');
     await waitFor(() =>
-      expect(screen.getByRole('heading', { level: 3, name: 'Trash' })).toBeTruthy(),
+      expect(screen.getByRole('heading', { level: 3, name: 'Archived' })).toBeTruthy(),
     );
+    cleanup();
+    localStorage.setItem(panelSectionStorageKey('liveplanner'), 'trash');
+    renderPanel(index);
+    expect(screen.getByRole('heading', { level: 3, name: 'Home' })).toBeTruthy();
   });
 
-  it("deletes from its Trash in the Explorer page's words: Delete Forever, the same confirmation", async () => {
+  it("deletes from a space's Trash in the Explorer page's words: Delete Forever, the same confirmation", async () => {
     const index = createFakeIndex({
-      items: [makeItem(1, { trashedAt: Date.now(), trashReason: 'deleted' })],
+      items: [
+        makeItem(1, { trashedAt: Date.now(), trashReason: 'deleted' }),
+        makeItem(2, { trashedAt: Date.now(), trashReason: 'deleted', teamId: 't1' }),
+      ],
     });
-    renderPanel(index);
-    fireEvent.click(within(rail()).getByRole('button', { name: 'Trash' }));
+    renderPanel(index, { teams: [{ id: 't1', name: 'Design' }] });
+    fireEvent.click(within(rail()).getByRole('button', { name: 'My Work' }));
+    // The space's Library, from its pane's header: its Trash is its one tab here, under a back bar to the space.
+    fireEvent.click(screen.getByRole('button', { name: 'Library' }));
+    expect(await screen.findByText('Item 1')).toBeTruthy();
+    // My Work's alone: the team's is in the team's.
+    expect(screen.queryByText('Item 2')).toBeNull();
+    expect(index.calls.find((c) => c.method === 'listTrash')?.args[0]).toMatchObject({
+      team: 'personal',
+    });
     fireEvent.click(await screen.findByRole('button', { name: 'Delete Forever' }));
     const confirm = screen.getByRole('dialog');
     expect(within(confirm).getByRole('heading').textContent).toBe(
@@ -482,7 +507,7 @@ describe('<ExplorerPanel>', () => {
 
   it('has no Open Page: every section stays in the panel', () => {
     renderPanel(createFakeIndex({ items: [] }), { teams: [{ id: 't1', name: 'Design' }] });
-    for (const name of ['Home', 'My Work', 'Design', 'Trash']) {
+    for (const name of ['Home', 'My Work', 'Design', 'Archived']) {
       fireEvent.click(within(rail()).getByRole('button', { name }));
       expect(screen.queryByRole('link', { name: /Open Page/ })).toBeNull();
       expect(screen.queryByText('Open Page')).toBeNull();
@@ -541,7 +566,7 @@ describe('<ExplorerPanel>', () => {
     renderPanel(createFakeIndex({ items: [] }));
     fireEvent.contextMenu(within(rail()).getByRole('button', { name: 'My Work' }));
     expect(await screen.findByRole('menu', { name: 'Actions for My Work' })).toBeTruthy();
-    fireEvent.contextMenu(within(rail()).getByRole('button', { name: 'Trash' }));
+    fireEvent.contextMenu(within(rail()).getByRole('button', { name: 'Archived' }));
     expect(screen.getAllByRole('menu')).toHaveLength(1);
   });
 });
@@ -700,9 +725,9 @@ describe("the panel's Offline", () => {
       const card = () => screen.getByRole('region', { name: 'Current plan' });
       expect(within(card()).queryByRole('textbox')).toBeNull();
       rerender(<ExplorerPanel {...props} renameCurrentRequest={1} />);
-      const input = within(card()).getByRole('textbox', {
+      const input = within(card()).getByRole<HTMLInputElement>('textbox', {
         name: 'Rename Roadmap',
-      }) as HTMLInputElement;
+      });
       expect(document.activeElement).toBe(input);
       expect([input.selectionStart, input.selectionEnd]).toEqual([0, 'Roadmap'.length]);
       expect(onRenameCurrentHandled).toHaveBeenCalledTimes(1);
@@ -933,7 +958,7 @@ describe("the panel's Offline", () => {
     }
   });
 
-  it('says when each changed in words, its full date on hover, and the page’s sentence with none', () => {
+  it('says when each changed in words, its full date on hover, and the page’s sentence with none', async () => {
     const now = Date.now();
     renderPanel(createFakeIndex({ items: [] }), {
       thisBrowser: host({ items: [local('l1', 'Kept here', { updatedAt: now - 3 * 3_600_000 })] }),
@@ -941,7 +966,7 @@ describe("the panel's Offline", () => {
     fireEvent.click(within(rail()).getByRole('button', { name: 'Offline (1)' }));
     const when = screen.getByText('Changed 3 hours ago');
     expect(when.tagName).toBe('TIME');
-    expect(when.getAttribute('title')).toBe(
+    expect(await hintOf(when)).toBe(
       new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
         now - 3 * 3_600_000,
       ),
@@ -1038,9 +1063,9 @@ describe('<ExplorerPanel> Inbox filter', () => {
     });
     renderPanel(index, { viewerId: 'user_me' });
     fireEvent.click(within(rail()).getByRole('button', { name: /^Inbox/ }));
-    const select = (await screen.findByRole('combobox', {
+    const select = await screen.findByRole<HTMLSelectElement>('combobox', {
       name: 'Inbox filter',
-    })) as HTMLSelectElement;
+    });
     // In the heading's row, not in the scrolling body.
     expect(select.closest('[data-explorer-pane]')).toBeNull();
     fireEvent.change(select, { target: { value: 'waiting' } });

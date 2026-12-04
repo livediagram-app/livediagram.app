@@ -37,7 +37,7 @@ export function loadWorld(dir?: string): World {
 }
 
 // A model-facing tool: what the Messages API takes.
-export type ModelTool = {
+type ModelTool = {
   name: string;
   description: string;
   input_schema: Record<string, unknown>;
@@ -127,7 +127,7 @@ export async function readCall(
 
 // A call that only reads: costs a step, never a wrong pick.
 const READS = /^(find|read|list|search|get|view_tab|view_live)(_|$)/;
-export function isRead(call: AppCall): boolean {
+function isRead(call: AppCall): boolean {
   return READS.test(call.tool);
 }
 
@@ -138,11 +138,11 @@ function argMatches(value: unknown, match: ArgMatch): boolean {
     : match.test(text);
 }
 
-export function toolMatches(expected: Expected, call: AppCall): boolean {
+function toolMatches(expected: Expected, call: AppCall): boolean {
   return expected.app === call.app && expected.tool === call.tool;
 }
 
-export function argsMatch(expected: Expected, call: AppCall): boolean {
+function argsMatch(expected: Expected, call: AppCall): boolean {
   return Object.entries(expected.args ?? {}).every(([key, match]) =>
     argMatches(call.args[key], match),
   );

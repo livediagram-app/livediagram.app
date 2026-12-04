@@ -5548,6 +5548,7 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       "pitches",
       "planning",
       "plans",
+      "printing",
       "processes",
       "product",
       "recreation",
@@ -6362,6 +6363,13 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
       },
       "livePoster": {
         "type": "string"
+      },
+      "liveTab": {
+        "$ref": "#/components/schemas/LiveTab"
+      },
+      "liveTabFixed": {
+        "const": true,
+        "type": "boolean"
       },
       "type": {
         "const": "embed",
@@ -11281,6 +11289,22 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     "required": [
       "app",
       "itemId"
+    ],
+    "type": "object"
+  },
+  "LiveTab": {
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string"
+      },
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "name"
     ],
     "type": "object"
   },

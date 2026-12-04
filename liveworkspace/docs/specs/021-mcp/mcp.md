@@ -21,24 +21,24 @@ server is shaped to pick better than five servers, and the eval says whether it 
 
 1. **Core verbs, always listed.** Eleven tools that work on any item:
 
-   | Tool                   | Does                                                                                                  |
-   | ---------------------- | ----------------------------------------------------------------------------------------------------- |
-   | `find_items`           | Finds items by name across the apps; `kind` narrows to one kind, `where` reads archived or the Trash  |
-   | `read_item`            | Reads one item (its tabs and their content, as the app's own read tool does)                          |
-   | `create_item`          | Makes an item of a `kind`: diagram, deck, article, infographic, plan, design, knowledgebase           |
-   | `share_item`           | Shares an item by link with a role                                                                    |
-   | `rename_item`          | Renames an item                                                                                       |
-   | `trash_item`           | Moves an item to the Trash                                                                            |
-   | `restore_item`         | Restores an item from the Trash                                                                       |
-   | `style_item`           | Changes an item's theme, font or finish at any time (one tab or every tab); a doc also takes a recipe |
-   | `list_app_tools`       | Lists one kind's editing tools, with their input schemas                                              |
-   | `read_with_app_tool`   | Calls one of those tools that only reads (`readOnlyHint`), by name                                    |
-   | `change_with_app_tool` | Calls one of those tools that changes something, by name                                              |
+   | Tool                   | Does                                                                                                                 |
+   | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
+   | `find_items`           | Finds items by name across the apps; `kind` narrows to one kind, `where` reads archived or the Trash                 |
+   | `read_item`            | Reads one item (its tabs and their content, as the app's own read tool does)                                         |
+   | `create_item`          | Makes an item of a `kind`: diagram, deck, article, infographic, plan, design, knowledgebase                          |
+   | `share_item`           | Shares an item by link with a role                                                                                   |
+   | `rename_item`          | Renames an item                                                                                                      |
+   | `trash_item`           | Moves an item to the Trash                                                                                           |
+   | `restore_item`         | Restores an item from the Trash                                                                                      |
+   | `style_item`           | Changes an item's theme, font or finish at any time (one tab or every tab); a doc or diagram also takes a whole look |
+   | `list_app_tools`       | Lists one kind's editing tools, with their input schemas                                                             |
+   | `read_with_app_tool`   | Calls one of those tools that only reads (`readOnlyHint`), by name                                                   |
+   | `change_with_app_tool` | Calls one of those tools that changes something, by name                                                             |
 
    `style_item` calls the app's own restyle tool (`style_document`, `style_project`, `style_design`): a theme
    recolours what still wears the old theme's colours and keeps colours set by hand. `tab` narrows it to one tab.
-   `style` (a recipe, as `create_item` takes) is a doc's alone, and a knowledgebase has one look, so it takes no
-   `tab` or `finish`; each is refused by name rather than ignored.
+   `style` (a whole look, as `create_item` takes) is a doc's or a diagram's alone, and a knowledgebase has one look, so
+   it takes no `tab` or `finish`; each is refused by name rather than ignored.
 
    An item is named by its **ref**, `<kind>:<id>` (`diagram:Ab3…`), which `find_items` and `create_item` answer.
    The kinds and the app each belongs to: `diagram` (livediagram), `doc` (livedocuments: a deck, an article or an
@@ -128,11 +128,13 @@ answers "try again". A refused token (401 from any app) makes the whole request 
 challenge, and ends the connection's sign-in, so its refresh token stops too.
 
 The core verbs map to each app's existing tools: `find_items` to `find_documents`, `find_projects` or
-`find_designs` (or `list_trash` with `where: "trash"`), across every allowed app at once, five at most, each app's
-matches marked with their refs; `read_item` to the app's read tool (`list_pages` for a knowledgebase); `create_item`
+`find_designs` (or `list_trash` with `where: "trash"`, which takes no query: the one MCP keeps the items whose name
+holds every word of `query`, case aside, at most `limit` of them), across every allowed app at once, five at most,
+each app's matches marked with their refs; `read_item` to the app's read tool (`list_pages` for a knowledgebase); `create_item`
 to its create tool, a deck, article or infographic starting from livedocuments' blank slide deck, blank article or
-blank infographic template, and a doc's `style` (a recipe from livedocuments' style guide, or `auto`) and `font` passed
-on as its look; the rest to the matching share, rename, delete and restore tools. An app that fails
+blank infographic template, and a doc's or a diagram's `style` (a recipe from livedocuments' style guide, or a look
+by diagram kind from livediagram's, or `auto`) and `font` passed on as its look (a diagram left without one is dressed
+by livediagram's picker, from its name); the rest to the matching share, rename, delete and restore tools. An app that fails
 during `find_items` is named in the answer with its error; the others still answer.
 
 Each app's tool list is read from its package once per isolate and kept 10 minutes.

@@ -24,11 +24,11 @@ import { encryptPayload, vapidAuthorization, vapidSigningKey, type VapidKeys } f
 // devices each would be 500 posts, far past any real comment; the rest are dropped and logged.
 export const MAX_PUSH_SENDS_PER_CALL = 200;
 // How many posts are in flight at once.
-export const PUSH_SEND_CONCURRENCY = 8;
+const PUSH_SEND_CONCURRENCY = 8;
 // Each post's own limit, so one slow push service can't hold the rest.
-export const PUSH_SEND_TIMEOUT_MS = 10_000;
+const PUSH_SEND_TIMEOUT_MS = 10_000;
 // How long a push service keeps a message for a phone that is off: a mention a day late is noise.
-export const PUSH_TTL_SECONDS = 4 * 60 * 60;
+const PUSH_TTL_SECONDS = 4 * 60 * 60;
 
 const TAG = /^[A-Za-z0-9:_-]+$/;
 
@@ -52,7 +52,7 @@ export function isAppLink(url: string, app: SettingsApp, environment: Env['ENVIR
   return appOrigins(app, environment).includes(parsed.origin);
 }
 
-export type ReadNotifications =
+type ReadNotifications =
   { ok: true; notifications: PushNotification[] } | { ok: false; error: string };
 
 /** The notifications a request body carries (`{ notifications }`), checked whole: one bad entry refuses them all. */
@@ -100,7 +100,7 @@ export function heldForQuietHours(_userId: string, _now: number): boolean {
   return false;
 }
 
-export type DeliverySummary = { sent: number; gone: number; failed: number; skipped: number };
+type DeliverySummary = { sent: number; gone: number; failed: number; skipped: number };
 
 type Post = { device: DeviceTarget; message: PushMessage };
 

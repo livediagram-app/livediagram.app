@@ -4,6 +4,7 @@
 // grows with its words (the platform's useAutoHeight, as every comment composer's), posting with its button or Cmd or
 // Ctrl Enter, Escape clearing it (or cancelling an edit or a reply). The same field starts a thread, replies, and
 // edits one's own comment. 44 px tall controls on a phone.
+import { isComposingKey } from '@liveworkspace/ui';
 import { useRef, useState } from 'react';
 import { COMMENT_TEXT_MAX } from '@liveknowledge/api-schema';
 import { useAutoHeight } from '@liveworkspace/workbench/hooks/ui/useAutoHeight';
@@ -24,7 +25,7 @@ function Kbd({ children }: { children: string }) {
 
 const MAX = { px: 200 };
 
-export type PageCommentComposerProps = {
+type PageCommentComposerProps = {
   /** "Add a comment...", "Reply..." */
   placeholder: string;
   /** The button's word: Comment, Reply, Save. */
@@ -117,6 +118,10 @@ export function PageCommentComposer({
           placeholder={placeholder}
           onChange={(e) => setDraft(e.target.value)}
           onKeyDown={(e) => {
+            if (isComposingKey(e)) {
+              e.stopPropagation();
+              return;
+            }
             if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
               e.preventDefault();
               void submit();

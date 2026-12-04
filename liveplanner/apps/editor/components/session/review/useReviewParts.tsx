@@ -26,8 +26,6 @@ const FollowUpIcon = lucideGlyph(lucideSquarePlus, 15);
 const BUTTON =
   'inline-flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 text-[13px] font-medium text-slate-700 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 max-sm:w-10 max-sm:justify-center max-sm:px-0 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800';
 
-export type ReviewParts = ReturnType<typeof useReviewParts>;
-
 export function useReviewParts({
   on,
   tabId,

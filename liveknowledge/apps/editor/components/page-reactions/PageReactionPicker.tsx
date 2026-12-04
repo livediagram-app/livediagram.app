@@ -4,6 +4,7 @@
 // +N: a popover over the page's corner (a sheet on a phone). Its top lists every emoji On This Page, then the Quick
 // Picks, then the search and every emoji: the page icon picker's own list and grid, fetched as its own chunk when the
 // picker first opens. A pick toggles yours and closes it.
+import { isComposingKey } from '@liveworkspace/ui';
 import {
   useCallback,
   useEffect,
@@ -27,7 +28,7 @@ import { ReactionSegment } from './ReactionSegment';
 
 const HEADING = 'mb-1.5 px-0.5 text-xs font-medium text-slate-500 dark:text-slate-400';
 
-export type ReactionPickerState = {
+type ReactionPickerState = {
   open: boolean;
   anchor: HTMLElement | null;
   openFrom: (el: HTMLElement) => void;
@@ -192,6 +193,7 @@ function AllEmoji({
   );
   const onPoint = useCallback((choice: Choice | null) => setPointed(choice), []);
   const onSearchKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (isComposingKey(e)) return;
     const first = body.current?.querySelector<HTMLElement>('[data-choice-at="0"]');
     if (e.key === 'ArrowDown' && first) {
       e.preventDefault();

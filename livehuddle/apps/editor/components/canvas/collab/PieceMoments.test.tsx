@@ -2,7 +2,13 @@
 import { act, cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ShapeElement } from '@livehuddle/document';
-import { MOMENT_KINDS, playMoment, resetPieceMoments, type MomentKind } from '@/lib/piece-moments';
+import {
+  drawsMoment,
+  MOMENT_KINDS,
+  playMoment,
+  resetPieceMoments,
+  type MomentKind,
+} from '@/lib/piece-moments';
 import { CanvasSurfaceProvider } from '@/components/canvas/CanvasSurfaceContext';
 import { PieceArt } from '@/components/canvas/PieceArt';
 import { FurnitureView } from './FurnitureView';
@@ -49,13 +55,20 @@ const draw = (shape: MomentKind, id: string = shape, chairFacing?: string) =>
 
 // docs/specs/009-elements/piece-moments.md "The moments".
 describe('a piece moment on screen', () => {
+  it('draws nothing on a piece whose moment plays in the scene only', () => {
+    const { container } = draw('coffee-machine');
+    act(() => playMoment('coffee-machine', 1));
+    expect(container.querySelector('.lh-moment')).toBeNull();
+  });
+
   it('draws nothing extra until a moment plays', () => {
     const { container } = draw('tree');
     expect(container.querySelector('[data-moment-parts]')).toBeNull();
     expect(container.querySelector('[data-moment]')).toBeNull();
   });
 
-  it.each(MOMENT_KINDS)(
+  // The kinds kept to the 3D scene (momentInSceneOnly) draw nothing in 2D.
+  it.each(MOMENT_KINDS.filter(drawsMoment))(
     'plays the %s moment, every drawn-over part hidden from assistive tech',
     (kind) => {
       const { container } = draw(kind);
@@ -262,7 +275,8 @@ describe('a piece moment on screen', () => {
     ).toBe('translate(32 30)');
   });
 
-  it("ticks each world clock's minute hand round, dial by dial from your side", () => {
+  it("ticks the clock's one minute hand round, an old box's zones ignored", () => {
+    // social-pieces.md "Clock": a clock saved as a World Clock, at its old size and with zones, draws one dial.
     const clock = {
       ...piece('world-clock', 'c'),
       width: 168,
@@ -275,11 +289,9 @@ describe('a piece moment on screen', () => {
     const { container } = render(<PieceArt element={clock} stroke="#64748b" fill="#f8fafc" />);
     act(() => playMoment('c', -1));
     const hands = [...container.querySelectorAll<SVGGElement>('[data-moment-part="hand"]')];
-    expect(hands).toHaveLength(2);
-    expect(hands.every((g) => g.classList.contains('lh-moment-tick'))).toBe(true);
-    const delay = (g: SVGGElement) => parseFloat(g.style.getPropertyValue('--delay'));
-    expect(delay(hands[0]!)).toBeLessThan(delay(hands[1]!));
-    expect(hands[0]!.style.transformOrigin).toBe('46px 32px');
+    expect(hands).toHaveLength(1);
+    expect(hands[0]!.classList.contains('lh-moment-tick')).toBe(true);
+    expect(hands[0]!.style.transformOrigin).toBe('32px 32px');
   });
 
   it('lifts the calendar page at the bottom corner away from you, clear of your character', () => {

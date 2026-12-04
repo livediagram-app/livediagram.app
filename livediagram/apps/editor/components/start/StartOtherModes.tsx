@@ -16,7 +16,7 @@ import {
 } from '@liveworkspace/workbench/components/start/StartCard';
 import { OTHER_MODE_CARDS_MAX } from './other-mode-matches';
 
-export type StartPanelElsewhere = { mode: EditorMode; cards: readonly StartPanelCard[] };
+type StartPanelElsewhere = { mode: EditorMode; cards: readonly StartPanelCard[] };
 
 function OpensIn({ mode, palette }: { mode: EditorMode; palette: StartPalette }) {
   const Icon = EDITOR_MODE_ICONS[mode];

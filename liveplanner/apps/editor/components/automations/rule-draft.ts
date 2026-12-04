@@ -14,16 +14,13 @@ import * as shared from '@liveworkspace/automations-ui/rule-draft';
 import type { RulePart, Side } from '@liveworkspace/automations-ui/rule-draft';
 
 export {
-  NEW_RULE_NAME,
   actionCount,
   addAction,
   addCondition,
   addIfElse,
-  bodyOf,
   canAddAi,
   canAddCondition,
   canAddOutgoing,
-  canAddWait,
   canMove,
   conditionAt,
   editPart,
@@ -31,15 +28,13 @@ export {
   partAt,
   pathOf,
   sameBody,
-  samePart,
   setBranchAction,
   setCondition,
-  setStep,
 } from '@liveworkspace/automations-ui/rule-draft';
-export type { RulePart, Side, StepEdit } from '@liveworkspace/automations-ui/rule-draft';
+export type { RulePart, Side } from '@liveworkspace/automations-ui/rule-draft';
 
 // A step holding steps of its own: an If / Else or a branch.
-export type HolderStep = AutomationIf | AutomationBranch;
+type HolderStep = AutomationIf | AutomationBranch;
 
 /** A new rule: a trigger to start from, no conditions, no steps, off until its first full save. */
 export const newRuleBody = (name: string, timeZone: string): AutomationRuleBody =>

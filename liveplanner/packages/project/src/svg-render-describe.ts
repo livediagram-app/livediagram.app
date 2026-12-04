@@ -79,7 +79,6 @@ export type {
   ResolveIconArt,
   ExportStickerArt,
   ResolveStickerArt,
-  ResolveEmojiArt,
 } from '@liveworkspace/element-model/export-shape';
 
 type BoxedExport = { opacity: number; shape: ExportShape; label: ExportLabel | null };

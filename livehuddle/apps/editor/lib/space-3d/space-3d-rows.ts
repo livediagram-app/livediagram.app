@@ -19,7 +19,7 @@ import { facingView } from '@livehuddle/avatar/facing';
 type Shape = Extract<Element, { type: 'shape' }>;
 
 /** A piece's drawings: a Long Table's for its box, a seat's, or an office piece's. */
-export function pieceArt(el: Shape): FurnitureArt | undefined {
+function pieceArt(el: Shape): FurnitureArt | undefined {
   if (isLongTable(el)) return longTableArt(el.width, el.height, pieceFacing(el));
   if (isSeatingShape(el.shape)) return FURNITURE_ART[el.shape];
   return OFFICE_ART[el.shape as GridOfficeKind];
@@ -29,7 +29,7 @@ export function pieceArt(el: Shape): FurnitureArt | undefined {
 const layouts = new WeakMap<object, RowLayout[]>();
 
 /** The rows of the drawing a piece shows, laid out on its grid, or null for a piece that stands whole. */
-export function pieceRows(el: Shape): { rows: RowLayout[]; width: number; height: number } | null {
+function pieceRows(el: Shape): { rows: RowLayout[]; width: number; height: number } | null {
   const art = pieceArt(el);
   if (!art) return null;
   const { view } = furnitureFrame(art, pieceFacing(el));

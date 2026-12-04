@@ -5,10 +5,10 @@
 import type { LaidOutPage } from '@livedesign/design';
 
 // Screen px an empty page needs round the in-page layout card.
-export const LAYOUT_CARD_MARGIN = 16;
+const LAYOUT_CARD_MARGIN = 16;
 // The least room on screen the card is shown in (its header, the search and chips, a row of tiles).
-export const LAYOUT_CARD_MIN_WIDTH = 340;
-export const LAYOUT_CARD_MIN_HEIGHT = 380;
+const LAYOUT_CARD_MIN_WIDTH = 340;
+const LAYOUT_CARD_MIN_HEIGHT = 380;
 // The most the card grows to, however large the page is on screen.
 export const LAYOUT_CARD_MAX_WIDTH = 900;
 export const LAYOUT_CARD_MAX_HEIGHT = 660;
@@ -30,7 +30,7 @@ export type LayoutCardContext = {
 };
 
 /** Whether the empty page offers its layouts on itself at all, whatever its size on screen. */
-export function layoutOfferShows(page: LaidOutPage, c: LayoutCardContext): boolean {
+function layoutOfferShows(page: LaidOutPage, c: LayoutCardContext): boolean {
   return (
     c.editable &&
     !c.placing &&
@@ -41,6 +41,8 @@ export function layoutOfferShows(page: LaidOutPage, c: LayoutCardContext): boole
     // A photo page has no layouts (docs/specs/031-photo/photo-pages.md "No layouts"): neither the card nor the
     // Choose a Layout button, which sat over the picture just opened on a phone (Work Tracker 895).
     page.kind !== 'photo' &&
+    // Nor a model page (docs/specs/032-model/model-pages.md): its parts are its content.
+    page.kind !== 'model' &&
     c.contentCount === 0 &&
     !c.offersKind &&
     !c.panelOpen &&

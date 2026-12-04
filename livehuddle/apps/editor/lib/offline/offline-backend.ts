@@ -12,8 +12,6 @@ const DB_NAME = APP_ITEMS.livehuddle.offlineStore.db;
 // (docs/specs/006-document/offline-mode.md): kept so no browser that opened it is asked to go back a version.
 const DB_VERSION = 3;
 const STORE = APP_ITEMS.livehuddle.offlineStore.store;
-export const OFFLINE_DOCUMENTS_STORE = STORE;
-
 // What a read-modify-write gets: the stored record (undefined when there is none), and what it
 // answers: the record to store, 'delete' to remove it, or undefined to write nothing. Synchronous, because IndexedDB
 // commits a transaction the moment it is left with no pending request; a throw writes nothing
@@ -36,6 +34,16 @@ function idbRequest<T>(req: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     req.onsuccess = () => resolve(req.result);
     req.onerror = () => reject(req.error ?? new Error('IndexedDB request failed'));
+  });
+}
+
+// Settles when the transaction commits. A write answers only then, not when its request succeeds: a browser refuses a
+// write past its storage quota at commit (Chromium aborts the transaction with QuotaExceededError after the put's
+// success), and Take Offline deletes the server copy on that answer.
+function committed(tx: IDBTransaction): Promise<void> {
+  return new Promise((resolve, reject) => {
+    tx.oncomplete = () => resolve();
+    tx.onabort = () => reject(tx.error ?? new Error('IndexedDB transaction aborted'));
   });
 }
 
@@ -99,8 +107,9 @@ async function run<T>(
 ): Promise<T> {
   const db = await openOfflineDb();
   try {
-    const store = db.transaction(STORE, mode).objectStore(STORE);
-    return await idbRequest(op(store));
+    const tx = db.transaction(STORE, mode);
+    const [result] = await Promise.all([idbRequest(op(tx.objectStore(STORE))), committed(tx)]);
+    return result;
   } finally {
     db.close();
   }

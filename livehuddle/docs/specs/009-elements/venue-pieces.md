@@ -96,8 +96,8 @@ one seat is stood at, as a Standing Desk's is ([Workday pieces](workday-pieces.m
   a third of what it is. Walls block it exactly as before: nobody across a wall hears you. It ends the moment you step
   away. On a stage that lets you speak, the stage already reaches the whole tab and the Podium adds nothing; standing at
   it never makes you a stage speaker you were not (who may speak is the Stage's Who Can Speak).
-- Its name for a screen reader says who is at it: "Podium, Ana speaking". Its element menu's facing line stays "Which
-  way its front faces", since its speaker always faces that way.
+- Its name for a screen reader says who is at it: "Podium, Ana speaking". Its toolbar's Facing dial turns it, its speaker always facing
+  that way.
 - **Every Space is roomy** leaves it out: it stands on a stage, not in a row of seats
   ([Templates by mode](../007-editor/templates-by-mode.md)).
 
@@ -117,6 +117,13 @@ one seat is stood at, as a Standing Desk's is ([Workday pieces](workday-pieces.m
 - **Car Park**: a strip of tarmac with a kerb along its back and three bays marked in white: a red car parked in the
   left bay, a blue one in the right, nose to the viewer (bonnet, windscreen, headlights, a number plate, wheels), and
   the middle bay empty with its wheel stop. Placed side by side, car parks make a longer row.
+- **Life size** (the owner, 2026-11-30: "Car Park is not lifesize cars like on the road, fix"): a parked car is the
+  very car that drives on a [Road](road.md), 48 canvas px across and 92 nose to tail (`CAR_WIDTH`, `CAR_LENGTH`, one
+  constant both read), so it is never a toy beside a moving car or a person. Its tail is up to the kerb and its nose
+  reaches the front of the piece, the bays painted that long. The piece keeps its 240 × 128 box and its three bays (a
+  76 px bay fits the car with room either side), so a Car Park already placed shows the bigger cars with no change to
+  its data and grows into nothing round it. In Real 3D both cars are the road's car; on the flat canvas the side-on
+  cars are that long, and the nose-on and tail-on cars, drawn as the car's front or back, keep their width.
 - **Bike Rack**: a concrete pad with two steel hoop stands, a red bike and a teal bike each locked to one, side on
   (two wheels with spokes, a frame, a saddle and handlebars).
 - **Turned** ([Turning furniture](furniture-facing.md)): from behind, the Car Park's kerb runs along its near edge and
@@ -175,13 +182,22 @@ The [Stage](office.md#stage) is drawn as a stage at a glance, at any zoom a temp
   the reception; on the **Rooftop**, a Swimming Pool in place of the long water garden, with its planters.
 - **Beach Offsite**: a Swimming Pool on the beach by the garden umbrellas.
 - **Festival Field**: Stage Curtains as the backdrop of the open-air Main Stage.
-- **Company Campus**: two Car Parks side by side (one row of six bays) to the right of the gate, and a Bike Rack the
-  other side of the main path.
+- **Company Campus**: two Car Parks side by side (one row of six bays) to the right of the gate, Street Lamps behind
+  their kerb, and a Bike Rack the other side of the main path. No piece stands in a Car Park's bays, or in the joint
+  between two side by side, in any template (QA 2026-12-01: a Street Lamp stood in the Campus's and the Festival
+  Field's).
 - **Startup HQ**: a Bike Rack by the gate.
 
 The template previews draw each: the curtains, podium and the stage's wood in the event previews (All-Hands Hall, Expo Hall,
 Conference Venue, Festival Field; the Training Room's podium), the columns in the Hotel's, the pillars in the Expo Hall's, the pool
 in the Beach Offsite's, and the car park and bike rack in the Company Campus's.
+
+After [The immersive pass](../012-collaboration/immersive-templates.md) (planned): a **Podium** in the Company Campus's Auditorium, the Startup HQ's Town Hall, the School
+Quad's Lecture Hall, the Hotel's Ballroom, the Co-working Tower's Event Floor and the Riverside Town's Town Hall;
+**Stage Curtains** in the School Quad's Lecture Hall, the Hotel's Ballroom, the Co-working Tower's Event Floor, the
+Hackathon Hall's Main Stage and the Riverside Town's Town Hall; a **Car Park** in the Festival Field and the
+Riverside Town; a **Bike Rack** more in the Company Campus, and in the School Quad (two), the Family House, the City
+Townhouse, the City Park, the Festival Field and the Cafe's terrace.
 
 ## Share roles
 

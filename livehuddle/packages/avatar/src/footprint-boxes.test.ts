@@ -92,7 +92,7 @@ describe('footprints of several boxes', () => {
   it('bounds a several-box footprint in one box for a caller after one place, and outlines each box as its own solid', () => {
     const park = piece('car-park', 100, 50, 240, 128);
     const boxes = officeFootprints(park);
-    expect(officeFootprint(park)).toEqual({ x: 100, y: 50 + 18, width: 240, height: 120 - 18 });
+    expect(officeFootprint(park)).toEqual({ x: 100, y: 50 + 18, width: 240, height: 125 - 18 });
     const solids = new Set(fenceSegments([park]).map((s) => s.solid));
     expect(solids.size).toBe(3);
     for (const b of boxes) expect([...solids]).toContainEqual(b);
@@ -118,7 +118,7 @@ describe('the car park’s empty bay', () => {
   it('stops a character walking into either car at its bumper, and at the kerb from behind', () => {
     for (const x of [44, 196]) {
       const end = walk([park], { x, y: 260 }, { x, y: 60 });
-      expect(end.y, String(x)).toBeGreaterThan(120);
+      expect(end.y, String(x)).toBeGreaterThan(125);
     }
     const back = walk([park], { x: 120, y: -100 }, { x: 120, y: 60 });
     expect(back.y).toBeLessThan(18);

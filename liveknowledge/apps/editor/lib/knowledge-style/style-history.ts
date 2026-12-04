@@ -9,7 +9,7 @@ import type { KnowledgeStyle } from '@liveknowledge/document';
 type StyleStep = { depth: number; branch: number; before: KnowledgeStyle; after: KnowledgeStyle };
 
 // Steps remembered at most; the history itself keeps 500 snapshots.
-export const STYLE_STEPS_MAX = 200;
+const STYLE_STEPS_MAX = 200;
 
 export function createStyleHistory() {
   let steps: StyleStep[] = [];
@@ -42,5 +42,3 @@ export function createStyleHistory() {
     size: (): number => steps.length,
   };
 }
-
-export type StyleHistory = ReturnType<typeof createStyleHistory>;

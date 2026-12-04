@@ -83,8 +83,6 @@ export const ROOT_TYPES = [
   'SuggestEditResponse',
   'KnowledgeSuggestionsResponse',
   'AcceptSuggestionResponse',
-  'AgentScopesRequest',
-  'AgentScopesResponse',
   'LiveDoc',
   'DocumentSummary',
   'SharedTabsSummary',

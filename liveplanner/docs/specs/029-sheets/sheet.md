@@ -454,7 +454,8 @@ A finger has no hover and no right button, and its drag pans the cells, so selec
   until Escape, an edit, or (for a cut) the paste.
 - **Paste** of the sheet's own cells puts the inputs and formats at the active cell, and formulas' relative
   references shift with them (`=A1` copied one row down becomes `=A2`). A paste of a cut moves the cells: their
-  old place is cleared and every formula pointing at them follows them.
+  old place is cleared and every formula pointing at them follows them. A cut moves once: pasted again, it lands as
+  a copy of what was cut (moved again, its emptied old place erased the cells it landed on).
 - **Paste** from elsewhere reads an HTML table (from Google Sheets, Excel, a web page: values, bold, italic,
   colours and alignment) or tab-separated, comma-separated or plain text (a line a row). Commas split columns
   only across two lines or more that split alike: one line, like "Thanks, Sam", stays in one cell. One quoted
@@ -975,6 +976,10 @@ Every tab is in Plan, so a Sheet element goes on any tab, as a board does
   has cut a quoted field apart, so it is never the separator), else comma-separated; on a sheet with filled cells it asks
   first: **Replace Sheet**, **Insert at Selection** or **Cancel**. Values are read as if typed; the grid grows to fit,
   up to its limit (past it: "Imported the first 10,000 rows").
+- **Refused before it is read**: a file past 8 MB, picked, dropped on the Import dialog or dropped on the canvas, is
+  refused unread ("<name> is too large for a sheet"), as a board's Import CSV refuses one past its 5 MB; it was read
+  whole into the page first, which held a large file's tab. A file with no rows says so ("That file has nothing to
+  import.") rather than closing with nothing done.
 - Dropping a `.csv` on the canvas in Plan mode places a new sheet with it (above).
 - **Download CSV** saves `<title>.csv`: every row and column up to the last filled cell, each cell's value as shown
   (formatted), comma-separated with quotes as RFC 4180 (a field holding a semicolon or a tab quoted too, so it reads back

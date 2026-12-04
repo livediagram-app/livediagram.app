@@ -144,7 +144,7 @@ The owner opening an archived space's address directly gets this card, never the
 
 ### The tab title
 
-The browser tab names what the page shows. An open space names it and the tab open in it ("<name> | <tab> | livehuddle", owner 2026-11-17, `editorTabTitle`; "<name> | livehuddle" until the tab is known), following renames and tab switches; a status screen in its place names the screen instead, in Title Case: **Space Not Found**, **Page Not Found**, **Link Not Valid**, **No Longer Shared With You**, **Space Archived**, **Space Deleted**, **Couldn’t Load Space**, **Password Required** ("Space Not Found | livehuddle"), so a missing space's tab never reads as an empty one (`useBrowserTabTitle`'s `status`, held by the editor page's status shell). A load that ends on a status screen pins no tab on the address: the `#t=<tab>` pin waits for a tab whose content has loaded (`useTabEntryEffects`), so the placeholder tab's id never lands on the address of an item that never opened.
+The browser tab names what the page shows. An open space names it and the tab open in it ("<name> | <tab> | livehuddle", owner 2026-11-17, `editorTabTitle`; "<name> | livehuddle" until the tab is known), following renames and tab switches: its own, a collaborator's, an agent's, and one made at the index (the Explorer page, a row in the Explorer panel, a copy renamed before it was opened), which the index tells the app so the room renames it and every open editor hears it (Work Tracker 1567), so the tab and the Explorer always read the same name, before and after a reload. Until the load names it, the tab reads "Loading | livehuddle" (owner 2026-11-30, `editorTabTitle`'s `loading`), never the Untitled name a new item wears, so an item still on its way never looks like one that lost its name; a warm open names it from its last seen copy at once, so a known name never gives way to Loading, and an item that really has no name still shows its Untitled one once loaded. A status screen in its place names the screen instead, in Title Case: **Space Not Found**, **Page Not Found**, **Link Not Valid**, **No Longer Shared With You**, **Space Archived**, **Space Deleted**, **Couldn’t Load Space**, **Password Required** ("Space Not Found | livehuddle"), so a missing space's tab never reads as an empty one (`useBrowserTabTitle`'s `status`, held by the editor page's status shell). A load that ends on a status screen pins no tab on the address: the `#t=<tab>` pin waits for a tab whose content has loaded (`useTabEntryEffects`), so the placeholder tab's id never lands on the address of an item that never opened.
 
 ### A failed load is not a missing document
 
@@ -366,6 +366,8 @@ creating stage and the editor's own load (`DocumentLoading`) render the same
 full-screen component, so the handoff above never visibly changes screens.
 Its label moves from **"Creating your space"** to **"Opening your
 space"**; everything else stays put.
+It stays up over the editor until the Space's first whole frame is ready, then
+fades out ([3D engine](../008-canvas/3d-engine.md#first-load) "First load").
 
 - **Surface:** headerless and full height, on the canvas colour
   (`slate-50` / `slate-950`) with the editor's dot grid faded out towards the

@@ -4,7 +4,7 @@
 // name search): a magnifier, the words, and a clear button while there are any. Escape clears it too. It filters in
 // place and never touches the address, unlike the Explorer's search field (explorer/SearchField.tsx).
 
-import { Tooltip } from '@liveworkspace/ui';
+import { Tooltip, isComposingKey } from '@liveworkspace/ui';
 import { CloseIcon, SearchIcon } from './icons';
 
 export function FindField({
@@ -30,6 +30,7 @@ export function FindField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
+          if (isComposingKey(e)) return;
           if (e.key === 'Escape' && value) {
             // Clears the field rather than closing whatever holds it.
             e.stopPropagation();

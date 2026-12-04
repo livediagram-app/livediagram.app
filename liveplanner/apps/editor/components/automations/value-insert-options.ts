@@ -19,11 +19,9 @@ import {
   WEBHOOK_VALUE_GROUP,
   filterValueGroups,
   type ValueGroup,
-  type ValueOption,
 } from '@liveworkspace/automations-ui/value-groups';
 
 export { filterValueGroups };
-export type { ValueGroup, ValueOption };
 
 const THIS_CARD: ValueGroup = {
   id: 'card',

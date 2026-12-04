@@ -39,7 +39,7 @@ export async function apiDismissKnowledgeSuggestion(
   await expectOkVoid(await post(who, documentId, id, 'dismiss'), 'dismiss suggestion');
 }
 
-export type OverviewAction =
+type OverviewAction =
   'accept-suggestion' | 'dismiss-suggestion' | 'dismiss-question' | 'dismiss-conflict' | 'context';
 
 const FALLBACK: Record<OverviewAction, string> = {

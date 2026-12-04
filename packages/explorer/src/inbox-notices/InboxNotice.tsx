@@ -45,7 +45,7 @@ const placeWords = (row: NoticeRow) => (row.detail ? `${row.place} › ${row.det
 const LINE =
   'block cursor-pointer rounded-md px-1.5 py-1 -mx-1.5 transition-colors hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-brand-500 dark:hover:bg-slate-800';
 
-export type InboxNoticeProps = {
+type InboxNoticeProps = {
   notice: Notice | null;
   /** The Inbox itself, for a group's Open Inbox. */
   inboxHref: string;
@@ -128,7 +128,7 @@ export function InboxNotice({ notice, inboxHref, onDismiss, onFollow, onHold }: 
             onPointerLeave={() => onHold(false)}
             onFocus={() => onHold(true)}
             onBlur={(e) => {
-              if (!rootRef.current?.contains(e.relatedTarget as Node | null)) onHold(false);
+              if (!rootRef.current?.contains(e.relatedTarget)) onHold(false);
             }}
             onKeyDown={(e) => {
               if (e.key !== 'Escape') return;

@@ -11,6 +11,8 @@ import {
   INDEX_PERSON_HEADER,
   INDEX_TEAMS_HEADER,
   ITEM_GRANT_HEADER,
+  SEARCH_MAX,
+  SEARCH_WORDS_MAX,
   SHARE_CODE_HEADER,
   SHARE_PASSWORD_HEADER,
   TEAM_AUDIT_NEXT_CURSOR_HEADER,
@@ -23,7 +25,6 @@ import type {
   CreateShareLinkInput,
   Folder,
   FolderPreview,
-  SpacePreview,
   GrantResponse,
   InboxReadChange,
   InboxResponse,
@@ -85,6 +86,7 @@ import type {
   SpaceCall,
 } from './item-calls';
 import type { WriteUpAnswer, WriteUpAsk, WriteUpTarget } from './write-up';
+import type { HomeDash, HomeLayout } from './home-dash';
 import type { PlanDataAsk, PlanDataListing, PlanDataRead } from './live-data';
 import type {
   Approval,
@@ -104,11 +106,36 @@ export {
 } from './app-client';
 
 // A list's query on the wire: a filter's values as one comma list, `deep` as 1.
+/**
+ * What was typed, cut to the search the index takes (one-explorer-contracts.md "The lens's filters"): its first
+ * SEARCH_WORDS_MAX distinct words, in at most SEARCH_MAX characters, so a pasted sentence narrows by its first
+ * words rather than being refused. Every word past the cut only narrowed, so what the cut query finds holds what the
+ * whole one would. A word longer than the cap is cut whole (never inside a surrogate pair).
+ */
+export function indexSearchText(q: string): string {
+  const words = [...new Set(q.trim().split(/\s+/))].filter(Boolean).slice(0, SEARCH_WORDS_MAX);
+  let out = '';
+  for (const word of words) {
+    const next = out ? `${out} ${word}` : word;
+    if (next.length <= SEARCH_MAX) {
+      out = next;
+      continue;
+    }
+    if (!out) {
+      const cut = /[\uD800-\uDBFF]/.test(word.charAt(SEARCH_MAX - 1)) ? SEARCH_MAX - 1 : SEARCH_MAX;
+      out = word.slice(0, cut);
+    }
+    break;
+  }
+  return out;
+}
+
 function listQuery(query: ItemListQuery | SharedListQuery): Query {
   const out: Query = {};
   for (const [key, value] of Object.entries(query)) {
-    if (Array.isArray(value)) out[key] = value.length > 0 ? value.join(',') : undefined;
-    else if (key === 'deep' || key === 'any') out[key] = value ? 1 : undefined;
+    if (key === 'q' && typeof value === 'string') out[key] = indexSearchText(value) || undefined;
+    else if (Array.isArray(value)) out[key] = value.length > 0 ? value.join(',') : undefined;
+    else if (key === 'deep' || key === 'any' || key === 'dash') out[key] = value ? 1 : undefined;
     else out[key] = value as Query[string];
   }
   return out;
@@ -215,6 +242,7 @@ export function createIndexClient({
           mine?: MineCount;
           any?: boolean;
           newest?: Item[];
+          dash?: HomeDash;
         }
       >('/items', {
         query: listQuery(query),
@@ -234,20 +262,40 @@ export function createIndexClient({
       call<AutomationTargetDescription>(`/items/${enc(id)}/automation-target`, {
         signal: options.signal,
       }),
-    updateItem: (id: string, input: UpdateItemInput) =>
-      call<{ item: Item }>(`/items/${enc(id)}`, { method: 'PATCH', body: input }),
+    // `fromArchived` (an app's unarchive door): an item that is not archived is refused, 409 `not_archived`.
+    updateItem: (id: string, input: UpdateItemInput, options: { fromArchived?: boolean } = {}) =>
+      call<{ item: Item }>(`/items/${enc(id)}`, {
+        method: 'PATCH',
+        body: input,
+        query: { from: options.fromArchived ? 'archived' : undefined },
+      }),
     // To the Trash, or with `permanent` gone for good.
     // `reason: 'offline'` (with `permanent`): taken offline into one browser.
+    // `fromTrash` (an app's Trash door): an item not in the Trash is refused, 409 `not_trashed`.
+    // `fromLive` (an app's delete door, to the Trash): an item already there is refused, 410 `trashed`.
     deleteItem: (
       id: string,
-      options: { permanent?: boolean; reason?: 'deleted' | 'empty' | 'offline' } = {},
+      options: {
+        permanent?: boolean;
+        reason?: 'deleted' | 'empty' | 'offline';
+        fromTrash?: boolean;
+        fromLive?: boolean;
+      } = {},
     ) =>
       call<void>(`/items/${enc(id)}`, {
         method: 'DELETE',
-        query: { permanent: options.permanent ? 'true' : undefined, reason: options.reason },
+        query: {
+          permanent: options.permanent ? 'true' : undefined,
+          reason: options.reason,
+          from: options.fromTrash ? 'trash' : options.fromLive ? 'live' : undefined,
+        },
       }),
-    restoreItem: (id: string) =>
-      call<{ item: Item }>(`/items/${enc(id)}/restore`, { method: 'POST' }),
+    // Idempotent by default; `fromTrash` (an app's Trash door) refuses an item not in the Trash, 409 `not_trashed`.
+    restoreItem: (id: string, options: { fromTrash?: boolean } = {}) =>
+      call<{ item: Item }>(`/items/${enc(id)}/restore`, {
+        method: 'POST',
+        query: { from: options.fromTrash ? 'trash' : undefined },
+      }),
     // To its owner's Archived; `updateItem` naming a folder or a team moves it out.
     archiveItem: (id: string) =>
       call<{ item: Item }>(`/items/${enc(id)}/archive`, { method: 'POST' }),
@@ -284,12 +332,6 @@ export function createIndexClient({
         query: { ids: ids.join(','), app: query.app },
         signal: options.signal,
       }),
-    // What Home's Spaces tiles show: the person's own space, then each team they are in, in one request.
-    spacePreviews: (query: { app?: App } = {}, options: RequestOptions = {}) =>
-      call<{ spaces: SpacePreview[] }>('/spaces/previews', {
-        query: { app: query.app },
-        signal: options.signal,
-      }),
     createFolder: (input: CreateFolderInput) =>
       call<{ folder: Folder }>('/folders', { method: 'POST', body: input }),
     updateFolder: (id: string, input: UpdateFolderInput) =>
@@ -301,6 +343,20 @@ export function createIndexClient({
       call<void>(`/recent-hidden/${enc(itemId)}`, { method: 'PUT' }),
     showInRecent: (itemId: string) =>
       call<void>(`/recent-hidden/${enc(itemId)}`, { method: 'DELETE' }),
+
+    // Home's pins (home-dash.ts): the person's own, at most PINS_MAX. Pinning a seventh answers 409 `pins_full`
+    // unless `replace` names a pin to take the place of.
+    listPins: (options: RequestOptions = {}) =>
+      call<{ pins: Item[] }>('/pins', { signal: options.signal }),
+    pinItem: (itemId: string, replace?: string) =>
+      call<void>(`/pins/${enc(itemId)}`, { method: 'PUT', body: replace ? { replace } : {} }),
+    unpinItem: (itemId: string) => call<void>(`/pins/${enc(itemId)}`, { method: 'DELETE' }),
+    orderPins: (order: readonly string[]) =>
+      call<void>('/pins', { method: 'PUT', body: { order } }),
+    // Home's layout (home-dash.ts): where each movable widget sits, kept for the person; Reset deletes it.
+    saveHomeLayout: (layout: HomeLayout) =>
+      call<void>('/home-layout', { method: 'PUT', body: layout }),
+    resetHomeLayout: () => call<void>('/home-layout', { method: 'DELETE' }),
 
     // Where New files an item
     listPlacementDefaults: () => call<{ defaults: PlacementDefault[] }>('/placement-defaults'),
@@ -496,6 +552,9 @@ export function createIndexClient({
     // call ends").
     keepCallSpace: (spaceId: string) =>
       call<void>(`/items/${enc(spaceId)}/call/keep`, { method: 'POST' }),
+    // End Call (item-calls.md "Your Calls Space"): the host's or a Space Editor's, in a Calls Space.
+    endSpaceCall: (spaceId: string, share?: ShareAccess | null) =>
+      call<void>(`/items/${enc(spaceId)}/call/end`, { method: 'POST', share }),
     callInvitePeople: (spaceId: string, share?: ShareAccess | null) =>
       call<{ teamId: string | null; people: ApprovalCandidate[] }>(
         `/items/${enc(spaceId)}/call/people`,

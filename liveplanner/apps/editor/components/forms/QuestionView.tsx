@@ -22,7 +22,7 @@ const AlertIcon = lucideGlyph(lucideCircleAlert, 16);
 // An optional pick can be taken back (forms.md "Filling in a form", Clear Answer): radio buttons, a rating and a
 // colour have no empty choice of their own, so a slip on one was otherwise an answer for good. A dropdown has
 // "Choose…", and a text, date or tick answer empties in its own box.
-export function clearsAnswer(question: PublicQuestion, value: unknown): boolean {
+function clearsAnswer(question: PublicQuestion, value: unknown): boolean {
   if (question.required) return false;
   if (question.type === 'single')
     return !labelsAsOne(question) && typeof value === 'string' && value !== '';

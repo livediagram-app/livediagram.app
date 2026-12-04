@@ -84,7 +84,7 @@ type CanvasElementListProps = Pick<
 // What a row draws from beyond its element: its layer's opacity and, for a stored arrow, where its ends resolve on the
 // drawn board (four numbers, so a commit that leaves them where they were leaves the row alone). PreviewedElement
 // compares it field by field (docs/specs/008-canvas/canvas-performance.md "A drop redraws what it reached").
-export type ElementRow = {
+type ElementRow = {
   layerOpacity: number;
   fromX: number | undefined;
   fromY: number | undefined;

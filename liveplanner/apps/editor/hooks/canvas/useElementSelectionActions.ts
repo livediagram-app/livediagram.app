@@ -31,6 +31,7 @@ import { trackDuplicated } from '@/lib/element-telemetry';
 import { announce } from '@liveworkspace/workbench/lib/announcer';
 import { describeMany, describeOne } from '@/lib/element-names';
 import type { SheetDeleteGuard } from '@/hooks/sheets/useSheetDeleteGuard';
+import { offShutLayers } from '@/lib/shut-layers';
 
 type EditorSelectionActionsDeps = {
   // The active selection resolved to ids (the single selection, or the
@@ -280,12 +281,13 @@ export function useElementSelectionActions(deps: EditorSelectionActionsDeps) {
       // so adding one was usually noise to delete; draw one with the + menu's
       // Arrow action on the occasions you do want it.
       // A Sheet's copy takes the charts it draws (docs/specs/029-sheets/sheet.md "Charts").
-      const { newElements, idMap } = duplicateElements(
+      const { newElements: made, idMap } = duplicateElements(
         activeTab.elements,
         withSheetCharts(activeTab.elements, ids),
         dx,
         dy,
       );
+      const newElements = offShutLayers(made, activeTab.layers, 'with-copies');
       const sourceCopyId = idMap.get(source.id);
       if (!sourceCopyId) return;
       commit((els) => [...els, ...newElements]);

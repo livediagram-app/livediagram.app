@@ -133,7 +133,9 @@ moves between them, and the one account that joins them.
    clockwise in the
    order work moves through them, and someone at work in each, drawn as that app shows them: a cursor in
    livediagram, livedocuments and livedesign, a ring and name on the card they hold in liveplanner (whose boards and
-   sheets draw no cursors), a character in livehuddle and a cursor in liveknowledge. The six sit round the hub as a
+   sheets draw no cursors), a character in livehuddle (a small capture of a real character in the 3D Space, Ana
+   cheering, head and shoulders in a square tile ringed in her presence colour, her name in a tag like the cursors', light or dark with the appearance, `components/landing/Character.tsx`) and a cursor
+   in liveknowledge. The six sit round the hub as a
    hexagon, clockwise from the top in the shared order. Each app there is a link to its
    site that lifts and rings in its accent on hover, and holds still while pointed at. On phones (below
    `sm`) it is left out, and the hero's words, calls to action and promises are centred. **Height:** from `sm`
@@ -164,15 +166,17 @@ moves between them, and the one account that joins them.
    infographic, the page with heading, byline, copy and a chart, Lena's selection under the format bar, Kai's
    comment in the margin); livedesign, a **Northwind brand** (layers with the mark selected, the logo with its
    selection and size, a home page in the brand, the palette, a photo Kai is cropping, and the inspector); livehuddle,
-   the Space's **Team Pod** (an oak floor, a back wall with windows and a screen, the team round a meeting table with
-   laptops and mugs, Maya talking inside her hearing ring, the Timer on the wall, Jo walking up from the plants and
-   the Call dock below, with no cursor); liveknowledge, a **Team Handbook** (the knowledgebase's pages as a tree, the
+   the Space's **Team Pod** as the app draws it, a **real capture of the 3D Space** rather than a drawing (the team
+   round the meeting table, one with a coffee asking "Morning all! Stand-up?", one focusing at a desk, the
+   Receptionist by the Avatar Pad, with no cursor; `public/captures/huddle-light.webp` and `-dark.webp`, taken by
+   livehuddle's capture scripts, `livehuddle/apps/marketing/scripts/space-captures/`, from a local stack, each a lazy
+   image with its size set, the page fetching only its appearance's); liveknowledge, a **Team Handbook** (the knowledgebase's pages as a tree, the
    page "How we ship" with its trail, a line Jo is editing, a link to another page and a decision called out, and in
    the margin an AI tool's question answered with the pages it read).
    Every logo is the app's own UI package `Brand`, with its hover
    shimmer, "live" in the app's deep shade on light and its own 400 on dark, which reads at AA on a dark card where its 500
    accent does not (`components/landing/AppLogo.tsx`). The three things are each app's headline features as it stands (livediagram's workshops, liveplanner's
-   automations, livedesign's clickable wireframes, livehuddle's voice, cameras and screens), so an app that gains one
+   automations, livedesign's clickable wireframes, livehuddle's real-3D Spaces), so an app that gains one
    changes its card in the same change. The copy is
    `lib/apps.ts`; tests require it for every app and that white text on each deep accent passes
    WCAG AA. On a dark page, text in an app's colour (a link, a name, a card's call to action, here and on every
@@ -182,9 +186,19 @@ moves between them, and the one account that joins them.
    (`components/together/Together.tsx`, `lib/together.ts`), shared with every product's landing page):
    the suite story, the features that hand work from one app to another, between the apps and the promises. Eyebrow
    "Better together", heading "Work moves between the apps.", then "Each app hands its work to the next, so nothing is
-   typed twice and nothing goes stale." Nine cards, three columns from `lg` and two from `sm` (the ninth across the
-   foot), one on a phone. Each card shows the apps it joins as their prisms (the apps it starts from, an arrow, the
-   app it lands in; one row of prisms where every app takes part), its name, one or two sentences, and a link to its
+   typed twice and nothing goes stale." Two kinds of card. A **handoff** card (Send to Plan, Send to Diagram, Diagrams
+   and Plans, Live Data From a Plan, Embed File, Start a Call Here) moves work from one app into another, and shows
+   it: a small drawing of the handoff itself in the apps' colours, light and dark (a sticky becoming a plan card that
+   shows its status, shapes becoming cards, a page's words becoming a flow, a Sheet becoming a chart, a diagram live
+   inside a document, a board with people on a call; `components/together/TogetherArt.tsx`, decorative, its card's
+   words carry the meaning). Under the drawing, the route: the apps it joins as chips with their names in their own
+   colours (where it starts, an arrow, where it lands; a two-way arrow for Diagrams and Plans; more than three apps
+   read "Any app", and one where every app takes part alike reads "Every app"), then its name, one or two sentences,
+   and a link that names it ("How Send to Plan works"). Handoff cards sit three across from `lg`, two from `sm` and
+   one on a phone; when their count does not fill whole rows of three, the first is drawn twice as wide, and a last
+   card left short of a row widens to fill it, so the grid never has a hole. The **suite** cards (Ask AI, Automations
+   Across Apps, Start a Project), which every app has rather than handing work on, sit in one dark band under the
+   grid, "Built into every app", each with an icon, its name, its words and its link. Each card's link goes to its
    help article on its canonical address (`canonicalArticleUrl` from `@liveworkspace/help-registry`, resolved at
    build, so no catalogue reaches the browser), or for Start a Project, to `/kits`:
    **Send to Plan** (a sticky, comment, paragraph or meeting action becomes a liveplanner card that links back and
@@ -200,10 +214,11 @@ moves between them, and the one account that joins them.
    this list in the same change.
    Each product's landing page shows the same band after its story beats, before Privacy: eyebrow "Better together",
    heading "Works with your other apps", the lede "<app> hands its work to the other liveworkspace apps and takes
-   theirs in.", then at most six of these cards, those the product takes part in, picked in a fixed order (Ask AI,
-   Send to Plan, Diagrams and Plans, Send to Diagram, Live Data From a Plan, Start a Call Here, Automations Across
-   Apps, Embed File, Start a Project), and a closing link, "See how every app works together", to this section. On a
-   product's site Start a Project's link is this site's `/kits`, absolute.
+   theirs in.", then at most five handoff cards, those the product takes part in, picked in a fixed order (Send to
+   Plan, Diagrams and Plans, Send to Diagram, Live Data From a Plan, Start a Call Here, Embed File), the product's own
+   name standing in its chips for the list of apps it belongs to, and the band of the suite cards it has, which closes
+   on a link, "See how every app works together", to this section. On a product's site Start a Project's link is
+   this site's `/kits`, absolute.
 4. **What every app shares** (`#what-you-get`, `components/landing/Promises.tsx`): "Different apps,
    the same promises", thirteen tiles that fill every row (18 cells over three columns, 16 over two), each with a small piece of the product drawn
    in the apps' colours (`components/landing/PromiseArt.tsx`) above its words and no icon: one
@@ -527,24 +542,32 @@ built once here. It is shown here and, through each switched-on app's router, at
   Explorer. The index's reads are bounded too (15 s, `INDEX_READ_TIMEOUT_MS`): a stalled one fails, and its section
   shows Try again rather than its placeholders.
 - **Which app.** The app the person came from: `?from=`, then the referrer. The page wears that app's colours (its
-  brand ramp, light and dark) and opens filtered to its items, with **All Apps** one click away. The switch reads the
+  brand ramp, light and dark) and opens filtered to its items, with **All Apps** one click away. The switch is the
+  header's **scope toggle**, beside the account control, and nowhere else on the page (Work Tracker 1571): it reads the
   app's own name ("livediagram") and **All Apps**, each with its logo: the app's prism in its accent, and
-  liveworkspace's own for All Apps (the apps' Explorer panels do the same). Someone who came straight here (the
+  liveworkspace's own for All Apps (the apps' Explorer panels do the same). From `lg` it is the two-segment switch
+  (`AppScopeToggle`), one click either way; below `lg`, where the header has no room for both names, it is one chip
+  (the current scope's logo, its name and a chevron; the name truncates before anything wraps) that opens a sheet of
+  the two, the current one ticked. Switching re-scopes the page in place, every view at once (Home, My Work, Shared
+  With Me, Recent, a team's page, a space's Assets and Trash), and the choice holds as the person moves between the
+  Explorer's pages, and through a reload, for that app in that tab (`sessionStorage`). Someone who came straight here (the
   account menu's **Explorer**, a bookmark, a page of this site) is in no app: they see every app's items, Home and
   Recent included, in liveworkspace's own colours. The last app used here (kept in this browser) only picks what
-  **New** makes and whose welcome and hero Home shows; it no longer filters the lists.
+  **New** makes and whose welcome and hero Home shows; it no longer filters the lists. In no app there is no scope
+  toggle at all: liveworkspace.app shows every app already.
 - **The header.** The liveworkspace logo (with the site switcher), a slanted hairline with equal space either
   side, then the app's logo, which leads back to the app. The two logos share one centre line, the header's middle (owner, 2026-11-09: the second "lower than the first one visually"). On a phone, where there is less room, only the app's
-  logo shows (the liveworkspace logo shows when no app is). The search field sits in the middle (on Home the hero holds it), the account control on
-  the right. Someone who came straight here sees no app logo. On a phone the Explorer's sections bar sits right
+  logo shows (the liveworkspace logo shows when no app is). The search box sits in the middle (on Home the hero holds it; under 400px wide it is its search glyph alone in a square, and under 360px it leaves the header to the bottom bar's Search), the scope toggle
+  ([Which app](#the-explorer-explorer)) and the account control on the right, in one row that never wraps. Someone who came straight here sees no app logo. On a phone the Explorer's sections bar sits right
   under it, full width, and the two stay stuck to the top together as the page scrolls; the bar names the view on
   screen and opens the sidebar full screen ([one-explorer.md "The sidebar"](../004-index/one-explorer.md#the-sidebar), On a phone).
   On the Explorer, the switcher keeps you on the Explorer: another app's row opens that app's Explorer at the same
   view, liveworkspace's row liveworkspace.app's ([site-switcher.md](site-switcher.md#on-an-explorer-page)).
 - **The bottom bar.** As the apps' own Explorers had it: a bar stuck to the foot of the page
-  (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Settings** and
+  (`components/explorer/ExplorerBottomBar.tsx`), its controls on the right: **Search**, **Settings**, **Notifications** (the bell) and
   **Appearance** (Light, Dark or the system's, the site's one switch, `SiteAppearanceToggle`; on an app's address it is that app's own setting, [Behaviour](#behaviour)), each named beside its
-  icon on a wide screen (`md` up) and an icon alone on a narrow one. Their hover cards open upward, above the bar. Settings shows for a person signed in, and
+  icon on a wide screen (`md` up) and an icon alone on a narrow one, each 4px from the next from `sm` up so the space after
+  Settings matches the rest (Work Tracker 1557). Their hover cards open upward, above the bar. Settings shows for a person signed in, and
   opens the Settings panel ([below](#settings)) in a dialog over the Explorer, without leaving the page: filtered to
   the app the person came from (All one click away), or on All from no app. On an app's address it shows for a
   guest too, named for the app ("liveplanner Settings"), and opens that app's settings as kept in this browser
@@ -553,13 +576,24 @@ built once here. It is shown here and, through each switched-on app's router, at
   sees no Settings: a guest's settings live in each app's own storage on the app's address, which this origin
   can't read, and the platform keeps no device settings of its own beyond Appearance, already on the bar. Its code,
   and the app's catalogue, are fetched when the button is pointed at. The toasts stand above the bar.
-- **Search.** The bar's Search and Cmd/Ctrl+K or Cmd/Ctrl+. open the Search panel (`@liveworkspace/explorer/search-panel`, loaded
-  only when first opened): one field over the person's items (the index's `search` view, the words in the title or
+- **Search.** The bar's Search, Cmd/Ctrl+K or Cmd/Ctrl+., the header's search box and Home's hero search box all
+  open the one Search panel (`@liveworkspace/explorer/search-panel`, loaded only when first opened; Work Tracker
+  1574). The two boxes are launchers drawn as they always were ("Search your work"): a click or tap opens the panel,
+  and so do Enter or typing once Tab has reached one (Tab alone only focuses it). They search nothing inline. The
+  panel's field takes the focus as it opens, on every device, with whatever was typed into the box carried over and the
+  caret after it. On an iPhone or iPad the on-screen keyboard rises with the panel: Safari raises it only for a field
+  focused inside the tap itself, so the tap focuses a field at once (the box itself, or for the bar's Search a hidden
+  stand-in field) and the panel's field takes the focus from it when it mounts, the keyboard staying up
+  (`holdSearchFocus` in `@liveworkspace/explorer`). Closing the panel on a touch screen leaves no field focused, so
+  the keyboard goes with it. The panel: one field over the person's items (the index's `search` view, the words in the title or
   folder name, every app's or only the app's as the filter is set), their folders and teams, the Explorer's help
   articles in the app's help centre and, signed in, the sections of their account's settings. Items are asked for
   once the typing pauses (200 ms), the request before cancelled; folders are read once per opening. Each group shows
-  at most 8. Picking an item opens it in its app, a folder or team opens it here, help opens in a new tab. The
-  header's field stays the filter for the list on screen.
+  at most 8. Picking an item opens it in its app, a folder or team opens it here, help opens in a new tab. Under
+  them, **More**: **All Results for “<words>”** (the Search results page, every match, its filter chips beside it)
+  and, on a list that takes a filter (My Work, a folder, a team, Recent, Shared With Me, Offline, Search results),
+  **Filter This List by “<words>”**, which narrows the list on screen as the header's field used to; filter tokens
+  (`made-by:ai edited:7d`) typed there are read the same way. So nothing the inline search did is lost.
 - **Links.** Each item opens in its own app, at the address the sites registry (`APP_ITEMS`) gives: its base
   URL, item path and share path. **New** goes to the app's new-item route, with the folder or team it was made
   from. Help links go to the app's help centre.

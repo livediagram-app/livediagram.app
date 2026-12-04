@@ -15,7 +15,7 @@ import {
 import type { LibraryItemSummary, LibraryTeam } from '@liveworkspace/media';
 import type { LibrarySaveDraft } from '@liveworkspace/workbench/components/library/LibraryProvider';
 
-export const MY_WORK = 'My Work';
+const MY_WORK = 'My Work';
 
 export type SavedDesign = {
   item: LibraryItemSummary;

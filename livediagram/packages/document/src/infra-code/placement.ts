@@ -14,7 +14,7 @@ const overlaps = (a: Rect, b: Rect, margin: number) =>
   a.y < b.y + b.height + margin &&
   b.y < a.y + a.height + margin;
 
-export function unionOf(rects: readonly Rect[]): Rect | null {
+function unionOf(rects: readonly Rect[]): Rect | null {
   if (rects.length === 0) return null;
   let x1 = Infinity;
   let y1 = Infinity;

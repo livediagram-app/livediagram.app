@@ -26,7 +26,7 @@ import { getTheme } from './themes';
 
 // The catalogue's shape (count + default/extra split + no kind
 // drift) is load-bearing across both the picker and the marketing
-// site. docs/specs/019-marketing/marketing-site.md pins "91 templates (10 default + 81 extra)" and
+// site. docs/specs/019-marketing/marketing-site.md pins "94 templates (10 default + 84 extra)" and
 // docs/specs/008-canvas/canvas-and-palette.md catalogues the picker UX. These tests pin the array so
 // either the spec or the catalogue can't silently drift away from
 // the other.
@@ -126,25 +126,28 @@ describe('TEMPLATES catalogue', () => {
     'architecture-decision-record',
     'sprint-planning',
     'interview-synthesis',
+    'lean-canvas',
+    'five-forces',
+    'use-case-diagram',
     'blank-session',
   ];
 
   // Hidden templates are buildable but never listed, so every user-facing
-  // count (docs/specs/019-marketing/marketing-site.md's "91 templates", the picker grids, the MCP catalogue)
+  // count (docs/specs/019-marketing/marketing-site.md's "94 templates", the picker grids, the MCP catalogue)
   // is over the listed subset. The mechanism is generic; nothing ships
   // hidden today (the guided-tour sample used it until the
   // interactive tour, docs/specs/007-editor/editor-tour.md, superseded it).
   const listed = TEMPLATES.filter((t) => !t.hidden);
 
-  it('lists exactly 91 templates (10 default + 81 extra, matches docs/specs/019-marketing/marketing-site.md and docs/specs/008-canvas/canvas-and-palette.md)', () => {
-    expect(listed).toHaveLength(91);
+  it('lists exactly 94 templates (10 default + 84 extra, matches docs/specs/019-marketing/marketing-site.md and docs/specs/008-canvas/canvas-and-palette.md)', () => {
+    expect(listed).toHaveLength(94);
   });
 
-  it('splits cleanly into 10 default + 81 extra (`extra` is catalogue metadata; the picker browses by category)', () => {
+  it('splits cleanly into 10 default + 84 extra (`extra` is catalogue metadata; the picker browses by category)', () => {
     const defaults = listed.filter((t) => !t.extra);
     const extras = listed.filter((t) => t.extra);
     expect(defaults).toHaveLength(10);
-    expect(extras).toHaveLength(81);
+    expect(extras).toHaveLength(84);
   });
 
   it('ships no hidden templates (the flag is generic; docs/specs/007-editor/editor-tour.md has no sample)', () => {
@@ -501,6 +504,13 @@ describe('layered templates (docs/specs/006-document/layers.md)', () => {
     // Board: the theme columns and headers, the rail's panels. Notes: the question, five participants, nine
     // quotes, three insights and three questions, and the timer and vote.
     'interview-synthesis': { names: ['Board', 'Notes'], scaffold: 16, content: 31 },
+    // Canvas: how-to, the three key chips, nine blocks of container, header, glyph, prompt and fill-order chip, and
+    // the three companion boxes' rule and heading. Notes: the title, 25 stickies, the sticker and the session kit's five.
+    'lean-canvas': { names: ['Canvas', 'Notes'], scaffold: 55, content: 32 },
+    // Forces: how-to, five panels of panel, glyph, name and questions, the four arrows, the rating key (two lines,
+    // three chips and their meanings) and the strip's frame, glyph, heading and hint. Findings: the title, five
+    // rating chips, 15 stickies, the market card (card, glyph, heading, text), three moves and the session kit's five.
+    'five-forces': { names: ['Forces', 'Findings'], scaffold: 37, content: 39 },
   };
 
   it('pins each layered template’s names and scaffold / content split', () => {

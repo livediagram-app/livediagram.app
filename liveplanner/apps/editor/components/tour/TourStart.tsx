@@ -16,7 +16,7 @@ import {
 } from '@liveworkspace/workbench/components/tour/GetStartedPopover';
 import { StripFrame } from './MissionStrip';
 
-export type StartTrack<Id extends string> = {
+type StartTrack<Id extends string> = {
   id: Id;
   title: string;
   // What it teaches, in one line.

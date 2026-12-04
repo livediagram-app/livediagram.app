@@ -5,6 +5,7 @@ import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { folderCountLabel } from '../words';
 import { Explorer } from './Explorer';
 import { folderTiles } from './FolderMosaic';
+import { hintOf } from '../test/hint';
 
 const folder = (id: string, parentId: string | null = null): Folder => ({
   id,
@@ -106,7 +107,7 @@ describe('rows and cards', () => {
       ).toBe('61 folder · 5 plans'),
     );
     expect(
-      document.querySelector('[data-folder-row="f1"] [data-folder-count]')!.getAttribute('title'),
+      await hintOf(document.querySelector('[data-folder-row="f1"] [data-folder-count]')!),
     ).toBe('1 folder · 5 plans');
     // An empty folder shows no pill and its muted glyph; holding nothing of any app's, it is never asked again.
     expect(document.querySelector('[data-folder-row="f2"] [data-folder-count]')).toBeNull();

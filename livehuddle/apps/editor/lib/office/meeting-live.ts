@@ -26,8 +26,12 @@ export type SignLive = {
   selfInside: boolean;
   // The room is an Office Pod (its reader says so, and a shut one has no Walk In).
   pod: boolean;
-  // Who is inside, you first (the reader's Who's Inside): an id, a name and a colour for their initials.
+  // Who is inside, you first (the reader's Who's Inside, the plaque's faces): an id, a name and a colour for their
+  // initials.
   people: readonly SignPerson[];
+  // Your character walks within SIGN_NEAR of the sign and is not inside: the plaque hangs its name tag
+  // (screen-and-room-sign.md "Who's inside, on the door"). Absent: false.
+  near?: boolean;
 };
 
 export type SignPerson = { id: string; name: string; color: string; self: boolean };
@@ -35,10 +39,10 @@ export type SignPerson = { id: string; name: string; color: string; self: boolea
 export type MeetingLive = ScreenLive | SignLive;
 
 /** Knock on a room (docs/specs/012-collaboration/knock.md), or null while you cannot (not walking, no room). */
-export type Knocker = ((roomId: string) => void) | null;
+type Knocker = ((roomId: string) => void) | null;
 
 /** Walk your character into a room (the sign's reader's Walk In), or null while not walking. */
-export type RoomWalker = ((roomId: string) => void) | null;
+type RoomWalker = ((roomId: string) => void) | null;
 
 let pieces = new Map<string, MeetingLive>();
 let knocker: Knocker = null;
@@ -83,6 +87,7 @@ export function sameLive(a: MeetingLive | undefined, b: MeetingLive): boolean {
     a.since === b.since &&
     a.selfInside === b.selfInside &&
     a.pod === b.pod &&
+    !!a.near === !!b.near &&
     sameSignPeople(a.people, b.people)
   );
 }
@@ -102,6 +107,11 @@ export function setMeetingLive(next: ReadonlyMap<string, MeetingLive>): void {
   if (!changed) return;
   pieces = merged;
   emit();
+}
+
+/** Hear every change to any piece's snapshot (Real 3D's sign lamps, which read meetingLive again when one comes). */
+export function subscribeMeetingLive(listener: () => void): () => void {
+  return subscribe(listener);
 }
 
 export function meetingLive(id: string): MeetingLive | undefined {

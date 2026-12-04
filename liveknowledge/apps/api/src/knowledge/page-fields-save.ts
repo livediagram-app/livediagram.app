@@ -15,7 +15,7 @@ import { relayPages } from '../room-client';
 import type { DocumentEnv } from '../types';
 import { readPageKnowledge, writePageKnowledge, type StoredPageKnowledge } from './page-knowledge';
 
-export type FieldsSaved<Refusal> =
+type FieldsSaved<Refusal> =
   | { kind: 'saved'; after: StoredPageKnowledge; rev: number; now: number }
   | { kind: 'gone' }
   | { kind: 'busy' }

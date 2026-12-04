@@ -16,7 +16,6 @@
   "dependencies": {
     "@liveknowledge/agent-verbs": "workspace:*",
     "@liveknowledge/api-schema": "workspace:*",
-    "@liveknowledge/diagram-lint": "workspace:*",
     "@liveknowledge/document": "workspace:*",
     "@liveknowledge/edit-operations": "workspace:*",
     "@liveknowledge/templates": "workspace:*",
@@ -27,7 +26,6 @@
     "@liveworkspace/telemetry": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.32.2",
     "@resvg/resvg-wasm": "^2.6.2",
-    "hono": "^4.13.22",
     "zod": "^4.6.7"
   },
   "devDependencies": {

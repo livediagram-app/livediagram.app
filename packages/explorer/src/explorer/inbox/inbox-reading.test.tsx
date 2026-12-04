@@ -235,6 +235,20 @@ describe('the count', () => {
     expect(inboxCount({ ...data, read: { before: NOW, at: {} } }, 'user_me')).toBe(0);
   });
 
+  it('never counts a thread whose latest comment is the reader’s own, as the list reads it', () => {
+    // Mentioned, then they replied from the app: the list shows it read, so the badge does not count it.
+    const replied = thread({ latestAuthorId: 'user_me' });
+    const byAssistant = thread({
+      elementId: 'el-3',
+      latestAuthorId: 'user_me',
+      latestAgent: 'Claude',
+    });
+    expect(inboxCount({ threads: [replied], actions: [], forms: [] }, 'user_me')).toBe(0);
+    expect(inboxCount({ threads: [replied, byAssistant], actions: [], forms: [] }, 'user_me')).toBe(
+      1,
+    );
+  });
+
   it('counts an agent’s ask, and not a thread an agent only remarked in', () => {
     const asks = thread({ mentionsYou: false, asks: true, latestAgent: 'Claude' });
     const remark = thread({ elementId: 'el-3', mentionsYou: false, latestAgent: 'Claude' });
@@ -299,5 +313,37 @@ describe('share roles', () => {
     expect(await within(pane()).findByRole('button', { name: /Resolve/ })).toBeTruthy();
     expect(within(pane()).getByRole('textbox', { name: 'Reply' })).toBeTruthy();
     expect(document.querySelector('[data-inbox-view-only]')).toBeNull();
+  });
+});
+
+// Open Containing Folder from the pane's "Where it is" line (one-explorer.md "Open Containing Folder"), on the read the
+// pane makes already; never for an item reached only through a link.
+describe('Open Containing Folder in the pane', () => {
+  const inFolder = (over: Parameters<typeof makeItem>[1] = {}) => {
+    const index = createFakeIndex({
+      items: [makeItem(1, { id: 'plan-1', folderId: 'f1', ...over })],
+    });
+    index.inbox.read = { before: 0, at: {} };
+    index.inbox.threads.push(thread());
+    return index;
+  };
+  const where = () => within(screen.getByRole('navigation', { name: 'Where it is' }));
+
+  it('opens the item’s folder', async () => {
+    const onNavigate = vi.fn();
+    renderInbox(inFolder(), { inbox: { actions: host() }, onNavigate });
+    await ready();
+    fireEvent.click(await where().findByRole('button', { name: 'Open Containing Folder' }));
+    expect(onNavigate).toHaveBeenCalledWith({ kind: 'folder', id: 'f1' }, '/explorer/folder?id=f1');
+  });
+
+  it('is not offered for an item reached only through a link', async () => {
+    renderInbox(inFolder({ ownerId: 'user_other', sharedVia: 'code1', access: 'view' }), {
+      inbox: { actions: host() },
+    });
+    await ready();
+    // The item's read is in: it says what a Viewer can do.
+    expect(await within(pane()).findByText(/You can view this plan/)).toBeTruthy();
+    expect(where().queryByRole('button', { name: 'Open Containing Folder' })).toBeNull();
   });
 });

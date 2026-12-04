@@ -3,23 +3,6 @@
 // cursor-class decision. Both are referentially transparent — geometry
 // / flags in, value out — with no React or DOM dependency.
 
-// Where a popover opened from a button hangs, canvas-relative. It hangs from
-// the button's own left edge, kept on the canvas (8px in from either side),
-// and `arrowOffset` keeps the pointer triangle aimed at the button, clamped
-// to stay on the popover.
-//
-// `from: 'button'` opens DOWN from the button: the Toolbar layout's menu
-// button in the top-left corner (docs/specs/007-editor/toolbar-layout.md).
-//
-// `from: 'above'` opens UP from a button in the bottom-right cluster (Layers,
-// Activity, Collaborate), and `bottom` (the distance from the canvas's bottom
-// edge to the button's top) tells the panel to hang there.
-// How far below the canvas's top the Toolbar strip ends, with a gap: where what sits under the strip
-// starts (the top corner stacks when the strip crowds them, Pages mode's Contents sidebar). The strip
-// sits 12px down and is 46px tall; 68px leaves a 10px gap. It is drawn at the UI scale
-// (docs/specs/007-editor/ui-scale.md), so only its height scales.
-export const toolbarTopClearancePx = (scale: number) => 12 + 46 * scale + 10;
-
 export type DockAnchor = { left: number; top: number; arrowOffset: number; bottom?: number };
 
 export function computeDockAnchor(
@@ -52,20 +35,15 @@ export function canvasCursorClass(input: {
   marquee: boolean;
   canvasTool: string;
   spaceHeld: boolean;
-  isPaintMode: boolean;
 }): string {
-  const { pendingDraw, pan, marquee, canvasTool, spaceHeld, isPaintMode } = input;
+  const { pendingDraw, pan, marquee, canvasTool, spaceHeld } = input;
   if (pendingDraw) return 'cursor-crosshair';
   if (pan) return 'cursor-grabbing';
   if (marquee) return 'cursor-crosshair';
   // Avatar mode (docs/specs/008-canvas/avatar-mode.md): every click is "walk over there", so the pointer
   // cursor is the honest affordance. Space still pans, so defer to grab.
   if (canvasTool === 'avatar' && !spaceHeld) return 'cursor-pointer';
-  // Format tool (docs/specs/008-canvas/canvas-and-palette.md): the copy cursor in both phases (picking a base
-  // and painting onto targets) signals "this click acts on the element".
-  if (canvasTool === 'format' && !spaceHeld) return 'cursor-copy';
   if (canvasTool === 'pan' && !spaceHeld) return 'cursor-grab';
   if (canvasTool === 'select') return 'cursor-crosshair';
-  if (isPaintMode) return 'cursor-copy';
   return 'cursor-grab';
 }

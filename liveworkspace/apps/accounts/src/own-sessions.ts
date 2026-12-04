@@ -4,7 +4,7 @@
 // session's token is the credential itself, so it is never read, let alone answered: sessions go by their id.
 import { endSessionTokens } from './end-session.ts';
 
-export interface OwnSession {
+interface OwnSession {
   id: string;
   // The session the asking access token was minted under (its `sid`).
   current: boolean;

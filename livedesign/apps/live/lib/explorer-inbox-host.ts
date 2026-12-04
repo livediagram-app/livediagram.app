@@ -112,7 +112,7 @@ function inboxApi(ownerId: string): InboxApi {
 }
 
 /** The design the editor has open, its active tab, and the canvas's own Mark Done for an action there. */
-export type InboxOpenAction = {
+type InboxOpenAction = {
   itemId: string;
   tabId: string;
   markDone: (elementId: string, actionId: string) => void;

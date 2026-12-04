@@ -21,7 +21,7 @@ export const TRASH_REFRESH_MS = 1500;
 /** Who reads the Trash, and of which knowledgebase. */
 export type TrashSession = { documentId: string; who: KnowledgeCaller };
 
-export type PageTrashState = {
+type PageTrashState = {
   documentId: string | null;
   pages: TrashedPage[];
   /** Read at least once for this knowledgebase. */
@@ -168,7 +168,7 @@ export function createPageTrashStore() {
   };
 }
 
-export type PageTrashStore = ReturnType<typeof createPageTrashStore>;
+type PageTrashStore = ReturnType<typeof createPageTrashStore>;
 
 /** The editor's one Trash store. */
 export const pageTrashStore = createPageTrashStore();

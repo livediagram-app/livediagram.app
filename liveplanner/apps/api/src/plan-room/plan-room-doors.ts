@@ -15,7 +15,12 @@ import { getTab, planHasTab } from '../db/tabs';
 import { itemIdsShownOnTab, tabShowsEveryCard } from '@liveplanner/items';
 import { drawPlan } from '../thumbnail';
 import { planShares, type ShareAnswer, type ShareMessage } from './tab-shares';
-import { formServesImage, planGrantedImages, planServesImage } from './image-grants';
+import {
+  formServesImage,
+  planGrantedImages,
+  planServesImage,
+  recordImageGrant,
+} from './image-grants';
 import { exportPlanCopy, readPlanMeta, readPlanOutline } from './plan-content';
 import { copiedPlacedImages, noteCopyClaim } from './copy-image-claims';
 import {
@@ -132,7 +137,7 @@ export async function communityOf(room: PlanRoom, planId: string): Promise<Commu
 }
 
 // The post when `code` is its link and it opens the plan now; null otherwise.
-export async function openPost(
+async function openPost(
   room: PlanRoom,
   planId: string,
   code: string,
@@ -551,4 +556,26 @@ export function roomPlanViews(room: PlanRoom): PlanViews {
     },
     () => (room.roomEnv ? indexAppClient(room.roomEnv) : null),
   );
+}
+
+// An image uploaded for this plan becomes one it may serve (image-grants.ts): not a content write, so nothing is
+// pushed to the index.
+export function grantImageHere(room: PlanRoom, planId: string, imageId: string): void {
+  room.bindPlan(planId);
+  ensureSchema(room);
+  recordImageGrant(room.state.storage.sql, planId, imageId, Date.now());
+}
+
+// The owner and team a grant names, taken as the plan's own copy. A failure is logged, never the caller's: the next
+// grant tries again.
+export async function takeHeadHere(
+  room: PlanRoom,
+  grant: { owner?: string | null; team: string | null },
+): Promise<void> {
+  if (!room.roomEnv) return;
+  try {
+    await room.head.sync(grant);
+  } catch (err) {
+    console.warn('[room] owner and team not taken from the grant', { error: String(err) });
+  }
 }

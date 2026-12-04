@@ -1,7 +1,12 @@
-// The design as a rule's run reads it (blueprint automations.md "The kit": outline, tabUrl): its name, link, owner,
-// tabs and people. The people are the owner and, for a team's design, the team's joined accounts: who Send Email
-// may name and Who Did It may check. No address is read here; Send Email resolves one when it sends (kit-mail.ts).
+// The design as a rule's run reads it (blueprint automations.md "The kit": outline, tabUrl): the platform's room
+// outline (@liveworkspace/api-kit/room/automations/kit-outline: name, link, owner, tabs, the owner and the team's
+// joined accounts) over livedesign's stored outline, its link and its accounts reads.
 import type { ItemOutline } from '@liveworkspace/automations/item';
+import {
+  itemTabUrl,
+  roomItemOutline,
+  type OutlineReads,
+} from '@liveworkspace/api-kit/room/automations/kit-outline';
 import { designUrl as linkToDesign } from '../../accounts/push';
 import { teamPeople } from '../../accounts/notify';
 import { readParticipants } from '../../accounts/profiles';
@@ -13,37 +18,15 @@ export const designUrl = (env: DesignEnv, designId: string): string => linkToDes
 
 /** A link that opens one of its tabs: the editor's own tab pin. */
 export const designTabUrl = (env: DesignEnv, designId: string, tabId: string): string =>
-  `${designUrl(env, designId)}#t=${encodeURIComponent(tabId)}`;
+  itemTabUrl(designUrl(env, designId), tabId);
 
-// The most people an outline names: a team past it keeps its first (the picker and Who Did It read no more).
-export const OUTLINE_PEOPLE_MAX = 200;
-
-async function peopleOf(
-  env: DesignEnv,
-  ownerId: string,
-  teamId: string | null,
-): Promise<ItemOutline['people']> {
-  const team = teamId ? ((await teamPeople(env, teamId)) ?? []) : [];
-  const joined = team.filter((p) => p.status === 'joined' && p.userId);
-  const named = new Map<string, string>();
-  for (const p of joined.slice(0, OUTLINE_PEOPLE_MAX)) named.set(p.userId!, p.name ?? 'Someone');
-  if (ownerId && !named.has(ownerId)) {
-    const owner = (await readParticipants(env, [ownerId])).get(ownerId);
-    named.set(ownerId, owner?.name ?? 'The owner');
-  }
-  return [...named].map(([id, name]) => ({ id, name }));
-}
+const reads = (env: DesignEnv): OutlineReads => ({
+  team: (teamId) => teamPeople(env, teamId),
+  ownerName: async (ownerId) => (await readParticipants(env, [ownerId])).get(ownerId)?.name,
+});
 
 /** The outline, or one for a design not started (no name, no tabs, nobody). */
 export async function designItemOutline(env: DesignEnv, designId: string): Promise<ItemOutline> {
   const outline = await readDesignOutline(env, designId);
-  const ownerId = outline.meta?.ownerId ?? '';
-  return {
-    name: outline.meta?.name || 'Untitled',
-    url: designUrl(env, designId),
-    ownerId,
-    tabs: outline.tabs.map((t) => ({ id: t.id, name: t.name })),
-    people: await peopleOf(env, ownerId, outline.meta?.teamId ?? null),
-    ...(outline.savedAt > 0 ? { editedAt: outline.savedAt } : {}),
-  };
+  return roomItemOutline(outline, designUrl(env, designId), reads(env));
 }

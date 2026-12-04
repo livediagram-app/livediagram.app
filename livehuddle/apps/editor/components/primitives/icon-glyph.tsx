@@ -9,7 +9,6 @@ import {
   type TextAlignX,
   type TextAlignY,
 } from '@livehuddle/document';
-import { Glyph } from '@livehuddle/ui';
 
 import { iconBandClass } from '@liveworkspace/workbench/components/primitives/icon-band';
 
@@ -71,7 +70,7 @@ function Prim({ p }: { p: IconPrim }) {
 // Bare <g> of an icon's primitives in a 0..24 coordinate space. The
 // caller owns the <svg> + stroke colour so the same prims render at
 // catalogue thumbnail size and at element size.
-export function IconPrims({
+function IconPrims({
   iconId,
   animation,
   animationSpeed,
@@ -107,16 +106,6 @@ export function IconPrims({
     </g>
   ) : (
     <>{prims}</>
-  );
-}
-
-// A catalogue glyph as an 18px palette thumbnail (Icons tab, category tiles, favourites) at the
-// chrome weight (docs/specs/004-interface-design/iconography.md).
-export function CatalogIconThumb({ iconId }: { iconId: string }) {
-  return (
-    <Glyph size={18} units={24}>
-      <IconPrims iconId={iconId} />
-    </Glyph>
   );
 }
 

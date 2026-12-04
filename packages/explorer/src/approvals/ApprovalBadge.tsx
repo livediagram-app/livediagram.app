@@ -15,7 +15,7 @@ import { useApprovalDoor } from './door';
 // The visibility pill's shape (19px, 10px semibold, a ring), so the two read as one row.
 const PILL =
   'inline-flex h-[19px] items-center gap-1 rounded-full px-2 text-[10px] font-semibold ring-1 whitespace-nowrap';
-export const BADGE_TONE: Record<StatusTone, string> = {
+const BADGE_TONE: Record<StatusTone, string> = {
   awaiting:
     'bg-amber-50 text-amber-800 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-200 dark:ring-amber-500/30',
   changes:

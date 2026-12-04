@@ -58,6 +58,21 @@ describe('useTabFolders folder lifecycle', () => {
     expect(track.mock.calls).toEqual([['Folder', 'Renamed', 'Tab']]);
   });
 
+  // The Organise dialog's folder editor (Work Tracker 1566): a new name and a colour land in one commit, one undo step.
+  it('renames and recolours a folder in one commit, and keeps the colour when none is given', () => {
+    const commits: ((ts: typeof tabs) => typeof tabs)[] = [];
+    const useRecorded = () => useTabFolders({ tabs, commitTabs: (map) => commits.push(map) });
+    const actions = useRecorded();
+    actions.renameFolder('Research', 'Archive', 'violet');
+    actions.renameFolder('Research', 'Archive');
+    expect(commits).toHaveLength(2);
+    const both = commits[0]!(tabs) as unknown as { folder?: string; folderColor?: string }[];
+    expect(both[1]).toMatchObject({ folder: 'Archive', folderColor: 'violet' });
+    const nameOnly = commits[1]!(tabs) as unknown as { folder?: string; folderColor?: string }[];
+    expect(nameOnly[1]).toMatchObject({ folder: 'Archive' });
+    expect(nameOnly[1]!.folderColor).toBeUndefined();
+  });
+
   it('taking a tab out of its folder is a typed Tab removal', () => {
     useFolderActions().removeTabFromFolder('t2');
     expect(track.mock.calls).toEqual([['Tab', 'Removed', 'Folder']]);

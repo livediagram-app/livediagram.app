@@ -1,4 +1,4 @@
-// Slack's request check (liveworkspace/docs/specs/023-chat-apps/chat-apps.md "Slack's request check"): the `v0`
+// Slack's request check (liveworkspace/docs/specs/024-chat-apps/chat-apps.md "Slack's request check"): the `v0`
 // signature, an HMAC-SHA256 of `v0:<timestamp>:<raw body>` under the app's signing secret, compared in constant
 // time, and a timestamp more than five minutes from now refused, so a captured request can't be sent again later.
 import { timingSafeEqual } from '@liveworkspace/index-app/timing-safe';
