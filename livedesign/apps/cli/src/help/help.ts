@@ -77,7 +77,7 @@ export function topHelp(): string {
     '  livedesign tab lint "Auth flow"    text that does not fit where it is drawn',
     '  livedesign guide edit              change a tab with edit operations',
     '',
-    'Sign in: LIVEDESIGN_TOKEN, or auth login --with-token. Never prompts.',
+    'Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.',
     'More: livedesign <resource> --help, livedesign guide <topic>',
     '',
   ].join('\n');

@@ -543,7 +543,7 @@ Start
   livediagram edit "Auth flow" -f -   edit operations from stdin
   livediagram guide build             build a diagram from scratch
 
-Sign in: LIVEDIAGRAM_TOKEN, or livediagram auth login. Never prompts.
+Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.
 More: livediagram <resource> --help, livediagram guide <topic>
 ```
 

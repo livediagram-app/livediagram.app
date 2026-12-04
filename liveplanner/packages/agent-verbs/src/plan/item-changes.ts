@@ -58,6 +58,7 @@ import {
   type PictureEdit,
 } from './card-pictures';
 import { itemsPath } from '../verbs/shared';
+import { NO_BOARD_HINT } from './plan-listing';
 import type { PlanState } from './plan-state';
 import { assistantOnce } from './assistant-caller';
 import { handBackRefusal, isMe } from './hand-back';
@@ -337,6 +338,7 @@ export async function applyItemChanges(
         if (taken) return taken;
       }
     if (types.length === 1) return types[0]!;
+    if (types.length === 0) return NO_BOARD_HINT;
     return (
       `Say which card type the new card is ("type"). Card types: ` +
       `${types.map((t) => `${t.label} (${t.id})`).join(', ')}.`
