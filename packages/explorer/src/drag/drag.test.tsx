@@ -189,10 +189,13 @@ describe('drag and drop on the Explorer page', () => {
     renderPage(index);
     const row = await itemRow('item-1');
     const trash = trashTab();
+    // At rest the tab is text alone, as every other tab is; its bin shows only while it takes a drop.
+    expect(trash.querySelector('svg')).toBeNull();
     const dt = transfer();
     fireEvent.dragStart(row, { dataTransfer: dt });
     expect(within(trash).getByRole('status').textContent).toBe('Drop to Trash');
     expect(trash.getAttribute('data-trash-bin')).toBe('waiting');
+    expect(trash.querySelector('svg')).toBeTruthy();
     // Its name stays Trash while it shows what it takes.
     expect(trash.getAttribute('aria-label')).toBe('Trash');
     fireEvent.dragEnter(trash, { dataTransfer: dt });
