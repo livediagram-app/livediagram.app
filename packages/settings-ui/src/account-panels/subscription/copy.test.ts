@@ -20,4 +20,18 @@ describe('lapsedChanges', () => {
     const changes = lapsedChanges(summary(ME, 'free'), 'pro');
     expect(what(changes, 'images')).toBe('500 MB again, down from 50 GB. Every image stays.');
   });
+
+  // Work Tracker 1582.
+  it('says the Trash keeps 7 days from now on, and what is there keeps its date', () => {
+    const changes = lapsedChanges(summary(ME, 'free'), 'pro');
+    expect(what(changes, 'trash')).toBe(
+      'What you delete from now on waits 7 days in the Trash, down from 30 days. Everything already there keeps the date it shows.',
+    );
+  });
+
+  it('leaves the Trash out when the service sends no Trash limit', () => {
+    const old = summary(ME, 'free');
+    const limits = { ...old.limits, trashDays: undefined as unknown as number };
+    expect(what(lapsedChanges({ ...old, limits }, 'pro'), 'trash')).toBeUndefined();
+  });
 });

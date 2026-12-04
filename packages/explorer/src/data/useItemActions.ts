@@ -17,6 +17,15 @@ import { failureText } from './errors';
 import type { ToastApi } from '../ui/Toasts';
 import type { OrganiseTelemetry } from '../types';
 import { isolated, quoted } from '../quoted';
+import { daysUntilPurge, trashDaysWords } from '@liveworkspace/api-schema/trash';
+import { proOn } from '@liveworkspace/subscription-ui/flag';
+
+/** The move-to-Trash toast: how long it waits there with Pro on (its space's tier, Work Tracker 1582), the plain line
+ *  with Pro off or from an index that gave no date. */
+export function trashedToast(name: string, purgeAt: number | undefined, now = Date.now()): string {
+  if (purgeAt === undefined || !proOn()) return `Moved ${name} to the Trash.`;
+  return `Moved ${name} to the Trash for ${trashDaysWords(daysUntilPurge(purgeAt, now))}.`;
+}
 
 // Whose Trash an item sits in, as Trash events report it.
 const trashOf = (item: { teamId: string | null }) => (item.teamId ? 'Team' : 'Personal');
@@ -184,14 +193,17 @@ export function createItemActions({
         if (!done) toast.error(`Couldn’t delete ${named(item)}. Try again.`);
         return done;
       }
+      let moved: { purgeAt: number } | undefined;
       const ok = await optimistic(
         item,
         { trashedAt: Date.now(), trashReason: 'deleted' },
-        () => client.deleteItem(item.id),
+        async () => {
+          moved = await client.deleteItem(item.id);
+        },
         `Couldn’t delete ${named(item)}. Try again.`,
       );
       if (ok) {
-        toast.show(`Moved ${named(item)} to the Trash.`, {
+        toast.show(trashedToast(named(item), moved?.purgeAt), {
           action: { label: 'Undo', run: () => void actions.restore(item) },
         });
       }

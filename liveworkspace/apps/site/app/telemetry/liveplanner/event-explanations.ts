@@ -2574,9 +2574,9 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Home|Loaded|Stalled':
     "The Explorer couldn't learn who the person is in time (the account didn't answer) and showed Try Again instead of its placeholders.",
   'Trash|Deleted|Personal':
-    'Someone deleted one of their own projects in the Trash for good, before its 30 days were up.',
+    'Someone deleted one of their own projects in the Trash for good, before its time was up.',
   'Trash|Deleted|Team':
-    "Someone deleted a team's project in the Trash for good, before its 30 days were up.",
+    "Someone deleted a team's project in the Trash for good, before its time was up.",
   'Trash|Cleared|Personal':
     'Someone emptied their own Trash, deleting every project in it for good.',
   'Trash|Cleared|Team': "Someone emptied a team's Trash, deleting every project in it for good.",
@@ -2824,7 +2824,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
     "The Explorer's Timeline loaded more (More), or retried after a failed load (Retry).",
   'Timeline|Opened':
     'Someone opened a plan from its Timeline card (Card), dealt out a run of one kind of change (Stack), or opened a card’s ⋯ menu (Menu).',
-  'Trash|Opened': 'Someone opened the Trash, where deleted projects wait for 30 days.',
+  'Trash|Opened':
+    'Someone opened the Trash, where deleted projects wait for 7 days on Free or 30 on Pro.',
   'Plan|Added':
     'Someone made an item on a Plan board (its type is the value), or placed a Plan card (Card).',
   'Plan|Moved':
@@ -2906,7 +2907,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Folder|Cleared':
     'Someone cleared a default folder, so new projects of that kind land in My Work again.',
   'Home|Loaded': 'Home was read again after failing to load.',
-  'Trash|Deleted': 'Someone deleted a project in the Trash for good, before its 30 days were up.',
+  'Trash|Deleted': 'Someone deleted a project in the Trash for good, before its time was up.',
   'Trash|Cleared':
     "Someone emptied one Trash (their own, or a team's), deleting everything in it for good.",
   'Team|Created': 'Someone created a new team.',

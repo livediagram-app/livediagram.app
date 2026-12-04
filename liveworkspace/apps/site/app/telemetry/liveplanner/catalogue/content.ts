@@ -285,7 +285,7 @@ export const PROJECTS_DELETED_FOR_GOOD = chart(
   'Trash',
   'Deleted',
   'Deleted for Good',
-  'A project in the Trash deleted permanently, ahead of its 30 days.',
+  'A project in the Trash deleted permanently, ahead of its time.',
   { rising: 'neutral' },
 );
 
@@ -302,7 +302,7 @@ export const TRASH: MetricStack = {
   stack: true,
   title: 'Trash',
   blurb:
-    'Deleted projects wait 30 days in the Trash. Opening it, restoring from it, deleting for good, and emptying it.',
+    'Deleted projects wait in the Trash for 7 days on Free or 30 on Pro. Opening it, restoring from it, deleting for good, and emptying it.',
   members: [PROJECTS_RESTORED, PROJECTS_DELETED_FOR_GOOD, TRASH_EMPTIED],
 };
 

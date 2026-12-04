@@ -54,7 +54,11 @@ export function useDocumentTrashed(opts: {
       .getItem(documentId)
       .then(({ item }) => {
         if (!live || item.trashedAt === null || item.access !== 'edit') return;
-        setRestorable({ trashedAt: item.trashedAt, reason: item.trashReason });
+        setRestorable({
+          trashedAt: item.trashedAt,
+          reason: item.trashReason,
+          purgeAt: item.purgeAt ?? null,
+        });
         setFrom(item.teamId ? 'Team' : 'Personal');
       })
       // Not the reader's to restore, or the index unreachable: the card says it was deleted.

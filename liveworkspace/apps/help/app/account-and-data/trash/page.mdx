@@ -5,13 +5,13 @@ import { TrashView } from '@liveworkspace/help-site/art/illustrations/account-se
 export const metadata = helpMetadata({
   title: 'Trash',
   description:
-    'Deleted work waits in the Trash for 30 days before it is removed for good. Restore one to put it back where it was, or delete it forever.',
+    'Deleted work waits in the Trash for 7 days on Free or 30 on Pro. Restore one to put it back where it was, or delete it forever.',
   path: '/help/account-and-data/trash/',
 });
 
-<ArticleLayout path="account-and-data/trash" title="Trash" description="Deleted the wrong one? It waits in the Trash for 30 days, and you can put it back exactly where it was." categoryTitle="Account and Data" categorySlug="account-and-data">
+<ArticleLayout path="account-and-data/trash" title="Trash" description="Deleted the wrong one? It waits in the Trash for 7 days on Free or 30 on Pro, and you can put it back exactly where it was." categoryTitle="Account and Data" categorySlug="account-and-data">
 
-When you delete a <Noun />, it is not gone straight away. It moves to the **Trash**, where it waits for **30 days**. After that it is removed for good. Until then you can bring it back with everything it had: its <TabWord plural /> and its share links.
+When you delete a <Noun />, it is not gone straight away. It moves to the **Trash**, where it waits for **7 days on Free** or **30 days on Pro**. After that it is removed for good. Until then you can bring it back with everything it had: its <TabWord plural /> and its share links.
 
 <AppNote app="livediagram">That includes its slide deck and its comments.</AppNote>
 
@@ -21,18 +21,20 @@ When you delete a <Noun />, it is not gone straight away. It moves to the **Tras
 
 <AppNote app="livedesign">That includes its comments and history, and its stars.</AppNote>
 
+How long is the plan of whoever owns the space: yours in My Work, the team's in a team. Upgrading to Pro gives everything already in the Trash its full 30 days, and moving back to Free never removes anything sooner than the date it already shows. A guest's Trash keeps 7 days, and on a deployment without Pro every Trash keeps 30 days.
+
 This works the same whether you are signed in or working as a guest. The Trash is shared by every liveworkspace app, so choose **<AllLabel />** at the top of the page to see a deleted item from another app beside your <Noun plural />.
 
 ## Opening the Trash
 
 Each space has its own Trash. In the Explorer sidebar, open **My Work** or a team, then the **Trash** tab on its page. My Work's Trash lists the items you deleted from your own space; a team's lists what was deleted from that team, and any member of the team can restore its items or delete them for good, just as any member can delete them. A deleted item always lands in the Trash of the space it came from.
 
-The top of the Trash says how many items it holds and, in amber, how many leave within the week. Each row shows its picture, when it was deleted and how many days it has left, as a short bar and in words; the bar turns amber in its last week. One that is past its 30 days but not yet removed reads "Removed at the next clean-up": removal runs once a day, so it usually stays up to a day longer.
+The top of the Trash says how many items it holds and, in amber, how many leave within the week. Each row shows its picture, when it was deleted and how many days it has left, as a short bar and in words; the bar turns amber in its last week. One that is past its days but not yet removed reads "Removed at the next clean-up": removal runs once a day, so it usually stays up to a day longer.
 
 You can also delete a <Noun /> by dragging it onto the **Trash** tab of its space's page: the tab reads **Drop to Trash** while you drag one of that space's <Noun plural />, the <Noun /> moves there when you let go, and dragging one of your folders onto My Work's Trash asks you first.
 
 <AppNote app="livedesign">
-  The Trash works for guests too, and on deployments without accounts. My Work's Trash holds the designs you deleted from your own space, and each team's Trash its team's designs (any member can restore them or delete them for good). Each design shows when it was deleted and how many days it has left. One that is past its 30 days but not yet removed reads "Removed at the next clean-up": removal runs once a day, so a design usually stays for up to a day longer.
+  The Trash works for guests too, and on deployments without accounts. My Work's Trash holds the designs you deleted from your own space, and each team's Trash its team's designs (any member can restore them or delete them for good). Each design shows when it was deleted and how many days it has left. One that is past its days but not yet removed reads "Removed at the next clean-up": removal runs once a day, so a design usually stays for up to a day longer.
 
   <Figure caption="A space's Trash. Each row has Restore and Delete Forever, and the space has Empty Trash.">
     <TrashView noun="design" />
@@ -83,7 +85,7 @@ A deleted <Noun /> disappears from your lists, Recent, search, Home and the Inbo
 
 ## Empty Work Goes to the Trash
 
-A <Noun /> with nothing on any of its <TabWord plural />, left unchanged for **30 days**, moves to the Trash on its own. Its row in the Trash says it went there because it was empty, so you can tell it apart from one you deleted, and it waits the usual 30 days there before it is removed for good. Nothing is sent to tell you: there was nothing in it to lose. Restore it like any other and it comes back as it was. It isn't moved again unless it is changed and then left empty for another 30 days.
+A <Noun /> with nothing on any of its <TabWord plural />, left unchanged for **30 days**, moves to the Trash on its own. Its row in the Trash says it went there because it was empty, so you can tell it apart from one you deleted, and it waits there as long as anything deleted from its space before it is removed for good. Nothing is sent to tell you: there was nothing in it to lose. Restore it like any other and it comes back as it was. It isn't moved again unless it is changed and then left empty for another 30 days.
 
 <AppNote app="liveplanner">A plan counts as empty when it has no cards or sheets either.</AppNote>
 
