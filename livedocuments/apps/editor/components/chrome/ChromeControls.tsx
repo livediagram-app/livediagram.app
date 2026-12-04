@@ -1,5 +1,6 @@
 import { AppearanceToggle } from '@/components/chrome/AppearanceToggle';
 import { ToastBell } from '@liveworkspace/ui/toast';
+import { BugReportControl } from '@liveworkspace/bug-report/ui';
 import {
   CHROME_BTN,
   CHROME_BTN_LABELLED,
@@ -114,8 +115,11 @@ export function ChromeControls({
           <ChromeLabel show={labelled}>Settings</ChromeLabel>
         </button>
       ) : null}
+      {/* Report a Bug (liveworkspace/docs/specs/007-community/bug-reports.md): an icon alone, kept on a phone,
+          before the bell and the appearance pair. */}
+      <BugReportControl app="livedocuments" className={BTN} />
       {/* The notification list (liveworkspace/docs/specs/016-notifications/toasts.md): an icon alone, right of
-          Settings; toasts collapse into it as they leave, and fade where they are on a phone, which has none. */}
+          Report a Bug; toasts collapse into it as they leave, and fade where they are on a phone, which has none. */}
       {/* The bell and the light / dark switch, a pair; a phone's bar leaves both out (CHROME_PHONE_HIDDEN_PAIR). */}
       <span className={CHROME_PHONE_HIDDEN_PAIR}>
         <ToastBell className={BTN} />

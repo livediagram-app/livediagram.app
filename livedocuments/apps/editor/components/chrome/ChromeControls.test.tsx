@@ -61,16 +61,23 @@ describe('ChromeControls History', () => {
   // Version History is a row in Tools now (footer-tools-menu.md), never a button of its own in the bar.
   it('adds no button to the bar, the editor offering it or not', () => {
     render(<Bar onOpenHistory={() => {}} />);
-    expect(controls()).toEqual(['Tools', 'Settings', 'Notifications']);
+    expect(controls()).toEqual(['Tools', 'Settings', 'Report a Bug', 'Notifications']);
     cleanup();
     render(<Bar />);
-    expect(controls()).toEqual(['Tools', 'Settings', 'Notifications']);
+    expect(controls()).toEqual(['Tools', 'Settings', 'Report a Bug', 'Notifications']);
   });
 });
 
 describe('ChromeControls on a phone', () => {
   // Work Tracker 1508 (editor-app.md "Tab bar"): a phone's bar gives the tabs the room of the bell and the light /
   // dark switch, so the pair is hidden there; with no bell on screen a leaving toast fades where it is.
+  // liveworkspace/docs/specs/007-community/bug-reports.md "Where it is": the one way to report on a phone.
+  it('keeps Report a Bug on a phone', () => {
+    render(<Bar />);
+    const bug = screen.getByRole('button', { name: 'Report a Bug' });
+    expect(bug.closest('[class~="phone:hidden"]')).toBeNull();
+  });
+
   it('hides the bell and the appearance as one pair under the phone variant', () => {
     render(<Bar />);
     const bell = screen.getByRole('button', { name: /^Notifications/ });

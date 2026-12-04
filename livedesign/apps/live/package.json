@@ -40,6 +40,7 @@
     "@liveworkspace/auth-client": "workspace:*",
     "@liveworkspace/automations": "workspace:^",
     "@liveworkspace/automations-ui": "workspace:^",
+    "@liveworkspace/bug-report": "workspace:*",
     "@liveworkspace/capture": "workspace:*",
     "@liveworkspace/community-ui": "workspace:*",
     "@liveworkspace/explorer": "workspace:*",
