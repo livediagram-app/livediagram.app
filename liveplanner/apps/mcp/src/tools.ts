@@ -19,7 +19,7 @@ import {
 } from '@liveplanner/templates';
 import {
   DEFAULT_MCP_SHARE_LEVEL,
-  TRASH_RETENTION_DAYS,
+  restorableDaysOf,
   creationIntentOf,
   type Project,
   type TrashedProject,
@@ -382,7 +382,8 @@ export function registerTools(server: McpServer, env: Env): void {
             deleted: 'project',
             projectId: args.projectId,
             trashed: true,
-            restorableForDays: TRASH_RETENTION_DAYS,
+            // The days its space's tier gives it, from the delete door's X-Trash-Purge-At (Work Tracker 1582).
+            restorableForDays: restorableDaysOf(res.headers),
           },
     );
   });

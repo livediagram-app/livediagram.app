@@ -1,16 +1,25 @@
-// The Trash (docs/specs/013-workspace/trash.md): a deleted project waits 30 days before it is purged. The
-// clock, the reasons and the row are liveworkspace's (@liveworkspace/api-schema/trash); what carries
-// this product's noun is here.
+// The Trash (docs/specs/013-workspace/trash.md): a deleted project waits 7 days on Free or 30 on Pro (its space's
+// owner's tier, Work Tracker 1582) before it is purged. The clock, the reasons and the row are liveworkspace's
+// (@liveworkspace/api-schema/trash); what carries this product's noun is here.
 
 import type { TrashReason } from '@liveworkspace/api-schema/trash';
 import { DAY_MS } from '@liveworkspace/api-schema/within-reach';
 
 export {
+  TRASH_DAYS_FREE,
+  TRASH_DAYS_MAX,
+  TRASH_DAYS_PRO,
+  TRASH_PURGE_AT_HEADER,
   TRASH_REASONS,
-  TRASH_RETENTION_DAYS,
   TRASH_RETENTION_MS,
+  daysUntilPurge,
   isTrashExpired,
+  purgeAtFromHeader,
+  purgeAtHeaders,
+  restorableDaysOf,
+  TRASH_DAYS_PHRASE,
   trashDaysLeft,
+  trashDaysWords,
   trashPurgeDueAt,
   type TrashReason,
 } from '@liveworkspace/api-schema/trash';

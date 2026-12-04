@@ -2,11 +2,12 @@
 // deleted page waits here 30 days, whole, and comes back from it as it was. Not the platform's Trash of whole
 // knowledgebases (./trash.ts): the two never mix.
 
-import { TRASH_RETENTION_DAYS } from '@liveworkspace/api-schema/trash';
+import { TRASH_DAYS_MAX } from '@liveworkspace/api-schema/trash';
 
-/** Days a page waits in the Trash before it is removed for good: the platform Trash's, so `trashDaysLeft` (./trash)
- *  counts a page's days too. */
-export const PAGE_TRASH_DAYS = TRASH_RETENTION_DAYS;
+/** Days a page waits in the Trash before it is removed for good: the platform Trash's longest, on every tier (the page
+ *  Trash is the knowledgebase's own, which Work Tracker 1582's tiers do not reach), so `trashDaysLeft` (./trash)
+ *  without a purge date counts a page's days too. */
+export const PAGE_TRASH_DAYS = TRASH_DAYS_MAX;
 
 /** The most pages the Trash holds: the knowledgebase's own page limit, so the Trash never outgrows the tree.
  *  Putting the 501st in removes the oldest for good. */

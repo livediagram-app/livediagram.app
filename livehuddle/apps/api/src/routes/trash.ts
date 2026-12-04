@@ -51,7 +51,8 @@ export async function handleTrash(ctx: RouteContext): Promise<Response> {
           teamId: item.teamId,
           teamName: item.teamId ? (names.get(item.teamId) ?? null) : null,
           trashedAt,
-          purgeAt: trashPurgeDueAt(trashedAt),
+          // The index's date, by the space's owner's tier (Work Tracker 1582); 30 days for one it gave none.
+          purgeAt: trashPurgeDueAt(trashedAt, item.purgeAt),
           reason: item.trashReason ?? 'deleted',
         };
       });

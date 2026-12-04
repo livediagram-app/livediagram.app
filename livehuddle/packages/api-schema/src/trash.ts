@@ -1,4 +1,4 @@
-// The Trash (docs/specs/013-workspace/trash.md): a deleted document waits 30 days before it is purged. The
+// The Trash (docs/specs/013-workspace/trash.md): a deleted document waits 7 days on Free or 30 on Pro (Work Tracker 1582). The
 // clock, the reasons and the row are liveworkspace's (@liveworkspace/api-schema/trash); what carries
 // this product's noun is here.
 

@@ -27,7 +27,7 @@ import {
   type TemplateKind,
 } from '@livediagram/templates';
 import {
-  TRASH_RETENTION_DAYS,
+  restorableDaysOf,
   creationIntentOf,
   type LiveDoc,
   type TrashedDocument,
@@ -713,7 +713,8 @@ export function registerTools(server: McpServer, env: Env): void {
             deleted: 'document',
             documentId: args.documentId,
             trashed: true,
-            restorableForDays: TRASH_RETENTION_DAYS,
+            // The days its space's tier gives it, from the delete door's X-Trash-Purge-At (Work Tracker 1582).
+            restorableForDays: restorableDaysOf(res.headers),
           },
     );
   });

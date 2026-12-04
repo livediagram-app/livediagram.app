@@ -7,7 +7,7 @@
 // change what a knowledgebase holds, and the tools every liveworkspace app has for the knowledgebase itself. The
 // api calls a knowledgebase a `document`, so those tools keep that word in their names and `documentId`.
 
-import { TRASH_RETENTION_DAYS } from '@liveknowledge/api-schema';
+import { PAGE_TRASH_DAYS, TRASH_DAYS_PHRASE } from '@liveknowledge/api-schema';
 import { mcpTool, type McpToolVerb } from '@liveworkspace/agent-verbs/mcp/tool';
 import { mcpChangeThreads, mcpListThreads } from '../mcp/thread-tools';
 import { mcpChangeRules, mcpListRules } from '../mcp/rule-tools';
@@ -295,9 +295,9 @@ export const mcpDeleteDocument = mcpTool('delete_document', {
   title: 'Delete a knowledgebase or page',
   description:
     'Delete a knowledgebase by moving it to the Trash, where it can be restored for ' +
-    `${TRASH_RETENTION_DAYS} days (with restore_document, or from the Trash in the Explorer) before ` +
+    `${TRASH_DAYS_PHRASE} (with restore_document, or from the Explorer's Trash) before ` +
     "it is purged. With page, move just one of its pages to the knowledgebase's page Trash, where a " +
-    `person can restore it in the editor for ${TRASH_RETENTION_DAYS} days; an agent cannot list or restore ` +
+    `person can restore it in the editor for ${PAGE_TRASH_DAYS} days; an agent cannot list or restore ` +
     'that Trash. Confirm with the user first. A knowledgebase must keep at least one page.',
   inputSchema: deleteDocumentShape,
   outputSchema: deleteDocumentOutput,
@@ -308,8 +308,8 @@ export const mcpListTrash = mcpTool('list_trash', {
   title: 'List the Trash',
   description:
     'List the knowledgebases in the user’s Trash (their own and every team they belong to), ' +
-    `each restorable with restore_document until it is purged ${TRASH_RETENTION_DAYS} days ` +
-    'after deletion. Returns id, name, library, why it is there, when it was deleted, and when it goes.',
+    `each restorable with restore_document until it is purged: ${TRASH_DAYS_PHRASE}. ` +
+    'Returns id, name, library, why it is there, when it was deleted, and when it goes.',
   inputSchema: listTrashShape,
   outputSchema: listTrashOutput,
 });

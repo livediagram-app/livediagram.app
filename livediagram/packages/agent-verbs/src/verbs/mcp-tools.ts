@@ -3,7 +3,7 @@
 // output schemas as the MCP has always published them. The MCP registers every tool from its verb (apps/mcp
 // tools.ts), and a parity test fails when a registered tool and its verb disagree. The handlers stay in the MCP.
 
-import { TRASH_RETENTION_DAYS } from '@livediagram/api-schema';
+import { TRASH_DAYS_PHRASE } from '@livediagram/api-schema';
 import { mcpTool, type McpToolVerb } from '@liveworkspace/agent-verbs/mcp/tool';
 import { mcpChangeThreads, mcpListThreads } from '../mcp/thread-tools';
 import { mcpChangeRules, mcpListRules } from '../mcp/rule-tools';
@@ -191,7 +191,7 @@ export const mcpDeleteDocument = mcpTool('delete_document', {
   title: 'Delete a document or tab',
   description:
     'Delete a document by moving it to the Trash, where it can be restored for ' +
-    `${TRASH_RETENTION_DAYS} days (with restore_document, or from the Trash in the Explorer) before ` +
+    `${TRASH_DAYS_PHRASE} (with restore_document, or from the Explorer's Trash) before ` +
     'it is purged. With tabId, delete just one of its tabs, outright: tabs have no ' +
     'Trash. Confirm with the user first. A document must keep at least one tab.',
   inputSchema: deleteDocumentShape,
@@ -203,8 +203,8 @@ export const mcpListTrash = mcpTool('list_trash', {
   title: 'List the Trash',
   description:
     'List the documents in the user’s Trash (their own and every team they belong to), ' +
-    `each restorable with restore_document until it is purged ${TRASH_RETENTION_DAYS} days ` +
-    'after deletion. Returns id, name, library, why it is there, when it was deleted, and when it goes.',
+    `each restorable with restore_document until it is purged: ${TRASH_DAYS_PHRASE}. ` +
+    'Returns id, name, library, why it is there, when it was deleted, and when it goes.',
   inputSchema: listTrashShape,
   outputSchema: listTrashOutput,
 });
