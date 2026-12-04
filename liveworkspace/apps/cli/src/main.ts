@@ -25,6 +25,13 @@ const SHARED_THROUGH_DIAGRAM = new Set(['auth', 'telemetry']);
 export function topHelp(apps: readonly AppSpec[] = APPS): string {
   const width = Math.max(...apps.map((app) => app.id.length)) + 2;
   const cmdWidth = Math.max(...apps.map((app) => app.command.length)) + 2;
+  const start: [string, string][] = [
+    [`${SUITE.name} auth login`, 'sign in once, for every app'],
+    [`${SUITE.name} diagram --help`, "one app's commands"],
+    [`${SUITE.name} skill install --to ~/.claude/skills`, "every app's agent skill"],
+    [`${SUITE.envPrefix}_TOKEN=lwt_…`, 'a token for CI and agents'],
+  ];
+  const startWidth = Math.max(...start.map(([line]) => line.length)) + 2;
   return [
     `${SUITE.name} ${SUITE.version}: every liveworkspace app from the terminal.`,
     '',
@@ -34,10 +41,7 @@ export function topHelp(apps: readonly AppSpec[] = APPS): string {
     ...apps.map((app) => `  ${app.id.padEnd(width)}${app.command.padEnd(cmdWidth)}${app.summary}`),
     '',
     'start:',
-    `  ${SUITE.name} auth login                        sign in once, for every app`,
-    `  ${SUITE.name} diagram --help                    one app's commands`,
-    `  ${SUITE.name} skill install --to ~/.claude/skills  every app's agent skill`,
-    `  ${SUITE.envPrefix}_TOKEN=lwt_…                  a token for CI and agents`,
+    ...start.map(([line, what]) => `  ${line.padEnd(startWidth)}${what}`),
     '',
   ].join('\n');
 }

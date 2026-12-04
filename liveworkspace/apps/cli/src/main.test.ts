@@ -69,6 +69,15 @@ describe('the one CLI', () => {
     }
   });
 
+  it('lines up the start lines in one column', () => {
+    const lines = topHelp().split('\n');
+    const start = lines.slice(lines.indexOf('start:') + 1).filter(Boolean);
+    const columns = start.map(
+      (line) => line.search(/\S {2,}\S/) + line.match(/\S {2,}/)![0].length,
+    );
+    expect(new Set(columns).size).toBe(1);
+  });
+
   it('routes over the real apps unless given others', async () => {
     const io = fakeIo(PRODUCT);
     expect(await runSuite(['design', 'x'], { io, appIo: () => io })).toBe(0);
