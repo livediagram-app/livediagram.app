@@ -46,6 +46,16 @@ export interface Env {
   // `ai` asks the real check instead (a logged-in `wrangler dev` reaches Workers AI). Read only when ENVIRONMENT is
   // `development`.
   FORUM_CHECK_LOCAL?: string;
+  // Report a Bug (liveworkspace/docs/specs/007-community/bug-reports.md "Sending"): the plan reports land in, an API
+  // token of its owner (a secret, wrangler secret put), liveplanner's address, and the card type's and status's names
+  // (defaults Bug Report and Under Review). Without the first three every report answers 503.
+  BUG_REPORT_PLAN?: string;
+  BUG_REPORT_KEY?: string;
+  BUG_REPORT_TYPE?: string;
+  BUG_REPORT_STATUS?: string;
+  LIVEPLANNER_API_URL?: string;
+  // Per-network and per-account budget for bug reports, counted at the edge. Optional: absent allows all.
+  BUG_REPORT_RATE_LIMITER?: RateLimiter;
 }
 
 // Each app's key by name, exhaustive over the apps, so a new app can never fall through to another's key.

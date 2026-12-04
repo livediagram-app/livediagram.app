@@ -33,11 +33,22 @@ export function bearerOf(request: Request): string | null {
   return token && !token.includes(' ') ? token : null;
 }
 
-/** The account id a request's access token names, or null. */
-export async function forumAccountOf(request: Request, env: Env): Promise<string | null> {
+/** The account a request's access token names (its id and, when verified, its email), or null. Bug reports read
+ *  the email from here, never from the body (liveworkspace/docs/specs/007-community/bug-reports.md). */
+export async function accountOf(
+  request: Request,
+  env: Env,
+): Promise<{ userId: string; email: string | null } | null> {
   const token = bearerOf(request);
   if (!token) return null;
   const verify = verifierFor(env);
   if (!verify) return null;
-  return (await verify(token))?.userId ?? null;
+  const claims = await verify(token);
+  if (!claims) return null;
+  return { userId: claims.userId, email: claims.emailVerified ? claims.email : null };
+}
+
+/** The account id a request's access token names, or null. */
+export async function forumAccountOf(request: Request, env: Env): Promise<string | null> {
+  return (await accountOf(request, env))?.userId ?? null;
 }

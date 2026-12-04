@@ -8,6 +8,7 @@ import { handleApp } from './app-routes';
 import { communityEnabled, type Env } from './env';
 import { json, notFound, preflight, withCors } from './http';
 import { handleForum } from './forum/routes';
+import { handleBugReport } from './bug-reports/route';
 import { retryForumChecks } from './forum/check';
 import { handlePublic } from './public-routes';
 import { sweepCommunity } from './sweep';
@@ -40,6 +41,7 @@ const routeLabel = createApiRouteLabel(
     'answer',
     'reactions',
     'checks',
+    'bug-reports',
   ]),
 );
 
@@ -56,6 +58,10 @@ async function serve(request: Request, env: Env, ctx: ExecutionContext): Promise
     return handleApp(request, env, url, path.slice('/app'.length));
   }
   if (request.method === 'OPTIONS') return preflight(request, env);
+  // Report a Bug (bug-reports.md): every app's footer files bugs here, whether or not its Community is on.
+  if (under(path, '/bug-reports')) {
+    return withCors(request, env, await handleBugReport(request, env));
+  }
   // Switched off, there is no Community to answer for.
   if (!communityEnabled(env)) return withCors(request, env, notFound());
   // The Forum, one for every app (community.md "The Forum"): it names no app.

@@ -22,6 +22,8 @@ workers_dev = false
 #   COMMUNITY_KEY_LIVEHUDDLE    shared with livehuddle's api Worker as COMMUNITY_KEY
 #   COMMUNITY_KEY_LIVEKNOWLEDGE    shared with liveknowledge's api Worker as COMMUNITY_KEY
 # Each also opens that app's sweep door, so the sweep needs no other secret.
+#   BUG_REPORT_KEY              an API token (lwt_...) of the owner of the plan bug reports land in
+#   BUG_REPORT_PLAN             that plan's id (bug-reports.md "Sending"); a secret so it stays out of the repository
 [vars]
 ENVIRONMENT = "production"
 # Where each app answers the sweep's door (/api/internal/items/community-states), called with that app's key above
@@ -36,6 +38,12 @@ APP_ORIGIN_LIVEKNOWLEDGE = "https://www.liveknowledge.app"
 # checked offline against `${ACCOUNTS_URL}/api/auth`'s keys, addressed to any app API, as the index and Drive check them.
 ACCOUNTS_URL = "https://www.liveworkspace.app"
 INDEX_AUDIENCES = "https://livediagram.app/api,https://liveplanner.app/api,https://livedocuments.app/api,https://livedesign.app/api,https://livehuddle.app/api,https://liveknowledge.app/api"
+# Report a Bug (liveworkspace/docs/specs/007-community/bug-reports.md "Sending"): reports land as cards in a plan
+# through liveplanner's API. The plan (BUG_REPORT_PLAN) and an API token of its owner (BUG_REPORT_KEY) are set with
+# `wrangler secret put`, so neither is in the repository; without them every report answers 503.
+LIVEPLANNER_API_URL = "https://www.liveplanner.app"
+BUG_REPORT_TYPE = "Bug Report"
+BUG_REPORT_STATUS = "Under Review"
 
 # Every five minutes: the sweep checks each app's posts checked longest ago against the index, through the app, and the
 # Forum's posts waiting for the check are asked again.
@@ -55,6 +63,12 @@ migrations_dir = "migrations"
 name = "COMMUNITY_RATE_LIMITER"
 namespace_id = "1102"
 simple = { limit = 30, period = 60 }
+
+# Report a Bug's budget (bug-reports.md "Sending"): 5 a minute from one network and 5 from one account.
+[[ratelimits]]
+name = "BUG_REPORT_RATE_LIMITER"
+namespace_id = "1113"
+simple = { limit = 5, period = 60 }
 
 # Accounts, which access tokens' key set is fetched through (src/forum/account.ts): a Worker's fetch to another Worker's
 # route on its own zone can stall. Without it the public route is used.
@@ -84,6 +98,9 @@ APP_ORIGIN_LIVEHUDDLE = "https://staging.livehuddle.app"
 APP_ORIGIN_LIVEKNOWLEDGE = "https://staging.liveknowledge.app"
 ACCOUNTS_URL = "https://staging.liveworkspace.app"
 INDEX_AUDIENCES = "https://staging.livediagram.app/api,https://staging.liveplanner.app/api,https://staging.livedocuments.app/api,https://staging.livedesign.app/api,https://staging.livehuddle.app/api,https://staging.liveknowledge.app/api"
+LIVEPLANNER_API_URL = "https://staging.liveplanner.app"
+BUG_REPORT_TYPE = "Bug Report"
+BUG_REPORT_STATUS = "Under Review"
 
 [env.staging.triggers]
 crons = ["*/5 * * * *"]
@@ -98,6 +115,11 @@ migrations_dir = "migrations"
 name = "COMMUNITY_RATE_LIMITER"
 namespace_id = "2102"
 simple = { limit = 30, period = 60 }
+
+[[env.staging.ratelimits]]
+name = "BUG_REPORT_RATE_LIMITER"
+namespace_id = "2113"
+simple = { limit = 5, period = 60 }
 
 # Bindings don't inherit into an environment: the accounts binding and Workers AI (above), restated.
 [[env.staging.services]]

@@ -22,3 +22,9 @@ INDEX_AUDIENCES=http://localhost/api
 # A local run never spends real Workers AI checks: in development the Forum lists posts as if checked. Set `ai` to
 # ask the real check from a logged-in `wrangler dev`.
 # FORUM_CHECK_LOCAL=ai
+# Report a Bug (bug-reports.md "Sending"): blank, every report answers 503 and the dialog says reports aren't
+# available. To try it, make a plan on the local liveplanner with a Bug Report card type and an Under Review column,
+# make an API token in its Settings › API Tokens, and set the three here (liveplanner's api runs on 8887 locally).
+BUG_REPORT_PLAN=
+BUG_REPORT_KEY=
+LIVEPLANNER_API_URL=http://localhost:8887
