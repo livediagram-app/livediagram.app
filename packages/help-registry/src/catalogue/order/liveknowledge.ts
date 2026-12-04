@@ -118,5 +118,6 @@ export const ORDER: readonly string[] = [
   'troubleshooting/collaboration-issues',
   'troubleshooting/browser-compatibility',
   'troubleshooting/page-changes-missing',
+  'troubleshooting/report-a-bug',
   'policies/report-a-vulnerability',
 ];

@@ -449,6 +449,24 @@ export const articles: Article[] = [
     ],
   },
   {
+    slug: 'report-a-bug',
+    title: 'Report a Bug',
+    description:
+      'Tell us what went wrong from the bug icon in the footer, with a screenshot whose text is blocked out.',
+    keywords:
+      'bug report problem broken issue feedback screenshot redact redacted pick element footer email fixed',
+    category: 'Troubleshooting',
+    categorySlug: 'troubleshooting',
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+    ],
+  },
+  {
     slug: 'cannot-sign-in',
     title: "Can't Sign In",
     description:

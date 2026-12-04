@@ -6,25 +6,25 @@ the repository root.
 
 ## Files
 
-| File                                                            | Role                                                                                                                                     |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| `packages/bug-report/src/limits.ts`                             | every number below, named                                                                                                                |
-| `packages/bug-report/src/report.ts`                             | the wire shape (`BugReportInput`), `readBugReport` (every door's one check), `isReportEmail`, `BUG_REPORT_ERRORS`                        |
-| `packages/bug-report/src/context.ts`                            | `browserOf(userAgent)`, `reportPageUrl(href)` (origin and path only)                                                                     |
-| `packages/bug-report/src/details.ts`                            | `reportDetails` (the parts beside the text, in order) and `detailsMarkdown` (the Details lines for parts the card type has no field for) |
-| `packages/bug-report/src/ui/BugReportButton.tsx`                | the footer's glyph button and its tooltip; mounts the dialog lazily; starts the queue's flush                                            |
-| `packages/bug-report/src/ui/BugReportDialog.tsx`                | the form, its phases and messages                                                                                                        |
-| `packages/bug-report/src/ui/ScreenshotField.tsx`                | the dashed tile: Pick an Element, Whole Screen, the preview with Retake and Remove                                                       |
-| `packages/bug-report/src/ui/ElementPicker.tsx`                  | the picker overlay, its bar and keys                                                                                                     |
-| `packages/bug-report/src/ui/capture.ts`                         | `captureRedacted(target)`: modern-screenshot, loaded on demand, text transparent, then `redact.ts`, then the encode and the size cap     |
-| `packages/bug-report/src/ui/redact.ts`                          | pure geometry: `textRects(root)`, `mediaRects(root)`, `paintRedactions(ctx, …)`, `pixelate(ctx, …)`                                      |
-| `packages/bug-report/src/ui/send.ts`                            | `sendBugReport` (the request and its outcomes) and the browser's queue (`queueReport`, `flushQueue`)                                     |
-| `packages/workbench/src/components/chrome/BugReportControl.tsx` | the footer's mount: the person's account from `useDeferredAuth`, the app, the Community base                                             |
-| `<product>/apps/<editor>/components/chrome/ChromeControls.tsx`  | each app's footer cluster places `BugReportControl` before the bell pair                                                                 |
-| `packages/ui/src/dialog/hero/art/bug-report.tsx`                | the dialog's hero art                                                                                                                    |
-| `liveworkspace/apps/community/src/bug-reports/route.ts`         | `POST /api/community/bug-reports`: origin, limits, body, the person, then the write                                                      |
-| `liveworkspace/apps/community/src/bug-reports/work-tracker.ts`  | liveplanner's three calls: the plan's outline (cached), the picture, the card                                                            |
-| `liveworkspace/apps/community/src/bug-reports/config.ts`        | the configuration read from the Worker's env                                                                                             |
+| File                                                           | Role                                                                                                                                              |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/bug-report/src/limits.ts`                            | every number below, named                                                                                                                         |
+| `packages/bug-report/src/report.ts`                            | the wire shape (`BugReportInput`), `readBugReport` (every door's one check), `isReportEmail`, `screenshotBytes`                                   |
+| `packages/bug-report/src/context.ts`                           | `browserOf(userAgent)`, `reportPageUrl(href)` (origin and path only)                                                                              |
+| `packages/bug-report/src/details.ts`                           | `reportDetails` (the parts beside the text, in order) and `reportDescription` (the words, then Details lines for parts the type has no field for) |
+| `packages/bug-report/src/ui/BugReportButton.tsx`               | the footer's glyph button and its tooltip; mounts the dialog lazily; starts the queue's flush                                                     |
+| `packages/bug-report/src/ui/BugReportDialog.tsx`               | the form, its phases and messages                                                                                                                 |
+| `packages/bug-report/src/ui/ScreenshotField.tsx`               | the dashed tile: Pick an Element, Whole Screen, the preview with Retake and Remove                                                                |
+| `packages/bug-report/src/ui/ElementPicker.tsx`                 | the picker overlay, its bar and keys                                                                                                              |
+| `packages/bug-report/src/ui/capture.ts`                        | `captureRedacted(target)`: modern-screenshot, loaded on demand, text transparent, then `redact.ts`, then the encode and the size cap              |
+| `packages/bug-report/src/ui/redact.ts`                         | pure geometry: `textBoxes(root, origin)`, `mediaBoxes(root, origin)`, `paintBars(ctx, …)`, `pixelate(ctx, …)`                                     |
+| `packages/bug-report/src/ui/send.ts`                           | `sendBugReport` (the request and its outcomes) and the browser's queue (`queueReport`, `flushQueue`)                                              |
+| `packages/bug-report/src/ui/BugReportControl.tsx`              | the footer's mount: the person's account from `useDeferredAuth`, the app, the Community base                                                      |
+| `<product>/apps/<editor>/components/chrome/ChromeControls.tsx` | each app's footer cluster places `BugReportControl` before the bell pair                                                                          |
+| `packages/ui/src/dialog/hero/art/bug-report.tsx`               | the dialog's hero art                                                                                                                             |
+| `liveworkspace/apps/community/src/bug-reports/route.ts`        | `POST /api/community/bug-reports`: origin, limits, body, the person, then the write                                                               |
+| `liveworkspace/apps/community/src/bug-reports/work-tracker.ts` | liveplanner's three calls: the plan's outline (cached), the picture, the card                                                                     |
+| `liveworkspace/apps/community/src/bug-reports/config.ts`       | the configuration read from the Worker's env                                                                                                      |
 
 ## Constants
 

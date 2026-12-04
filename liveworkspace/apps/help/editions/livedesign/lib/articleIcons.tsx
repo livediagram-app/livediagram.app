@@ -1,6 +1,7 @@
 import {
   lucideAppWindow,
   lucideBraces,
+  lucideBug,
   lucideChartColumn,
   lucideKey,
   lucideMail,
@@ -317,6 +318,11 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
   'browser-compatibility': (
     <Glyph>
       <Prims prims={lucideAppWindow} />
+    </Glyph>
+  ),
+  'report-a-bug': (
+    <Glyph>
+      <Prims prims={lucideBug} />
     </Glyph>
   ),
   'missing-changes': (

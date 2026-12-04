@@ -1,0 +1,79 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Report a Bug',
+  description:
+    'Send a bug report from the footer: a title, what happened, a screenshot with all its text blocked out, and an email to hear when it is fixed.',
+  path: '/help/troubleshooting/report-a-bug/',
+});
+
+<ArticleLayout path="troubleshooting/report-a-bug" title="Report a Bug" description="Tell us what went wrong from the bug icon in the footer, with a screenshot whose text is blocked out." categoryTitle="Troubleshooting" categorySlug="troubleshooting">
+
+When something in <AppName /> doesn't work the way it should, you can tell us from the app itself. A report
+reaches the team straight away, and if you leave an email address, we write back once the bug is fixed.
+
+## Send a Report
+
+1. Click the **Report a Bug** icon, the bug in the footer. It sits beside the notifications bell, in the
+   editor and in the Explorer, and on a phone too.
+2. Give the bug a **Title**: a few words on what went wrong.
+3. Under **What Happened**, say what you were doing and what you expected. This is optional, but it helps.
+4. Add a screenshot if it shows the problem (see below).
+5. Click **Send Report**.
+
+You see **Thanks. Your report is in.** once it has arrived.
+
+## Add a Screenshot
+
+A screenshot is optional. Under **Screenshot**, pick one of two:
+
+- **Pick an Element**: the dialog steps aside and an outline follows your pointer around the page. Click the
+  part that shows the bug. On a phone or tablet, tap it. With a keyboard, **Arrow Up** grows the outline to the
+  part around it, **Arrow Down** steps back, **Enter** picks it and **Escape** goes back without one.
+- **Whole Screen**: the whole window, as you see it.
+
+The dialog then shows the very image that will be sent. **Retake** picks again, and **Remove** takes it off
+the report.
+
+### Text Is Blocked Out
+
+Every piece of text in a screenshot is blocked out before it leaves your browser: words, numbers, labels and
+anything typed into a field each become a plain grey bar. Pictures, videos and drawings are blurred into
+blocks, since they can hold text too. The preview is exactly what we receive, so you can check it first. The
+shape of the page still shows, which is usually what we need to find the bug.
+
+## Your Email
+
+- **Signed in**: your account's email is shown and can't be changed. We use it only to tell you when the bug
+  is fixed.
+- **Not signed in, or a guest**: an **Email** field is there if you'd like to hear back. Leave it empty to
+  send the report without one.
+
+When the bug is fixed, we send one email to that address saying so.
+
+## What Else Is Sent
+
+Beside your words, the screenshot and your email, a report carries:
+
+- the app it was sent from;
+- the address of the page you were on, without anything after a `?` or `#`, so a share link's code never goes;
+- your browser and system, in a few words (for example, "Chrome 131 on macOS");
+- the app's version.
+
+Nothing else from your work goes with it.
+
+## When You're Offline
+
+A report you send while offline is kept in this browser and sends itself as soon as you're back online, or the
+next time you open the app. The browser keeps up to three. If it can't keep one, the dialog says so and keeps
+what you wrote, so you can send it once you're back.
+
+## If It Doesn't Send
+
+- **You've sent a few reports in a short while**: wait a minute, then send it again.
+- **Bug reports aren't available right now**: try again later.
+
+The dialog keeps what you wrote while you try again.
+
+</ArticleLayout>
