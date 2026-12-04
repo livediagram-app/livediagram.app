@@ -537,7 +537,7 @@ Start
   liveknowledge edit "Auth flow" -f -   edit operations from stdin
   liveknowledge guide build             build pages from scratch
 
-Sign in: LIVEKNOWLEDGE_TOKEN, or liveknowledge auth login. Never prompts.
+Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.
 More: liveknowledge <resource> --help, liveknowledge guide <topic>
 ```
 

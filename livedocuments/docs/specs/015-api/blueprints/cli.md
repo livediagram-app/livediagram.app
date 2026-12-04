@@ -535,7 +535,7 @@ Start
   livedocuments edit "Auth flow" -f -   edit operations from stdin
   livedocuments guide build             build pages from scratch
 
-Sign in: LIVEDOCUMENTS_TOKEN, or livedocuments auth login. Never prompts.
+Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.
 More: livedocuments <resource> --help, livedocuments guide <topic>
 ```
 

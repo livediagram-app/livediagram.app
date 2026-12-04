@@ -531,7 +531,7 @@ Start
   liveplanner edit "Auth flow" -f -   edit operations from stdin
   liveplanner guide build             build a project from scratch
 
-Sign in: LIVEPLANNER_TOKEN, or liveplanner auth login. Never prompts.
+Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.
 More: liveplanner <resource> --help, liveplanner guide <topic>
 ```
 

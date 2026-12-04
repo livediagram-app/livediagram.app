@@ -535,7 +535,7 @@ Start
   livedesign edit "Auth flow" -f -   edit operations from stdin
   livedesign guide build             build pages from scratch
 
-Sign in: LIVEDESIGN_TOKEN, or livedesign auth login. Never prompts.
+Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.
 More: livedesign <resource> --help, livedesign guide <topic>
 ```
 

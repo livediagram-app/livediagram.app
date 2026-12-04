@@ -81,7 +81,7 @@ export function topHelp(): string {
     '  livediagram tab lint "Auth flow"    what is wrong with how it is drawn',
     '  livediagram guide edit              change a tab with edit operations',
     '',
-    'Sign in: LIVEDIAGRAM_TOKEN, or auth login --with-token. Never prompts.',
+    'Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.',
     'More: livediagram <resource> --help, livediagram guide <topic>',
     '',
   ].join('\n');

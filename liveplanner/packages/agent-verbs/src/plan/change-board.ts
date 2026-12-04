@@ -113,7 +113,7 @@ export function resolveBoard(
     code: 'board_unknown',
     message: boards.length
       ? `No board "${input}". Boards: ${boards.map(describe).join('; ')}.`
-      : 'The plan has no board yet: add one with add_board.',
+      : 'The plan has no board yet: add one (board add in the CLI, add_board in the MCP).',
   };
 }
 
