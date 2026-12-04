@@ -32,7 +32,7 @@ marketing/   off-site copy + media for listings and promotion (see docs/specs/01
 - **Community** at `/community` is the public gallery of shared documents: browse, like and copy what people publish ([Community](docs/specs/025-community/community.md)).
 - **MCP** (`apps/mcp`) is a package of the document tools, not a Worker: people connect AI clients (Claude and other MCP hosts) through liveworkspace's one MCP at `mcp.liveworkspace.app`, which runs it in process. Its old own address is a domain on that Worker that carries only connections made before.
 - **Router** stitches the web apps (marketing, editor, community, api) and liveworkspace's help centre under one hostname.
-- **CLI** (`apps/cli`) is `livediagram`, the command line agents and scripts read, lint and change documents with, published on npm as `@livediagram/cli`. It also links a repository to its diagrams and opens a document inside a developer tool ([CLI](docs/specs/015-api/cli.md), [Repositories](docs/specs/027-repositories/README.md), [Workbench embeds](docs/specs/013-workspace/workbench-embeds.md)).
+- **CLI** (`apps/cli`) is `livediagram`, the command line agents and scripts read, lint and change documents with, one of the commands of the npm package `liveworkspace` ([One CLI](../liveworkspace/docs/specs/023-cli/cli.md)). It also links a repository to its diagrams and opens a document inside a developer tool ([CLI](docs/specs/015-api/cli.md), [Repositories](docs/specs/027-repositories/README.md), [Workbench embeds](docs/specs/013-workspace/workbench-embeds.md)).
 
 The whole stack runs on Cloudflare Workers (Static Assets for the Next.js apps). There's no Node-hosted backend, no SSR, no Next.js API routes.
 

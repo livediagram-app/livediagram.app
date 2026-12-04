@@ -1,6 +1,6 @@
 # CLI
 
-**Status: published.** `@livedesign/cli` is on npm (0.1.0, 2026-10-06; 0.2.0 adds `workbench`; 0.3.0, not yet on npm, adds `folder` and `workbench --workspace`). Every command below signs in through the
+**Status: built.** `livedesign` is one command of the npm package `liveworkspace` (`@liveworkspace/cli` in the repo, 0.4.0), which holds every app's command line ([One CLI](../../../../liveworkspace/docs/specs/023-cli/cli.md)); `livedesign …` is `liveworkspace design …`. Every command below signs in through the
 browser, a device code or a token kept in the system's keychain, and is counted on the dashboard. The help centre
 article is `/help/developers/cli/` (Developers).
 
@@ -129,19 +129,19 @@ an agent through the CLI is designing their own pages.
 
 In order of precedence:
 
-1. **`LIVEDESIGN_TOKEN`**, an `lwt_` token (or an `lvd_` one carried over from the old livediagram.app) from the environment: agents, CI, sandboxes. There is no `--token` flag;
+1. **`LIVEWORKSPACE_TOKEN`**, then **`LIVEDESIGN_TOKEN`**, an `lwt_` token (or an `lvd_` one carried over from the old livediagram.app) from the environment: agents, CI, sandboxes. There is no `--token` flag;
    it would land in shell history and transcripts.
 2. **The stored credential** of the active profile, from `auth login`.
 
 - `auth login` runs OAuth 2.1 with PKCE through liveworkspace's one MCP's authorisation server, the `oauthIssuer` the api reports
   ([MCP server](mcp-server.md) §3; the app MCP folded into it, [the app MCPs fold in](../../../../liveworkspace/docs/specs/021-mcp/mcp.md#the-app-mcps-fold-in)) with a loopback redirect, and stores the minted `lwt_` token. `--device` uses the
   device authorisation grant for machines without a browser. `--with-token` reads a token from stdin, for hosts that
-  cannot reach the one MCP. The token is named "livedesign CLI"; its work shows as its owner's. A new login on a
+  cannot reach the one MCP. It signs in as the `liveworkspace-cli` client, so the token is named "liveworkspace CLI" and one sign-in serves every app ([One CLI](../../../../liveworkspace/docs/specs/023-cli/cli.md#sign-in)); its work shows as its owner's. A new login on a
   profile that holds a token revokes the old one once the new one works.
-- The token goes in the operating system's own store, through the system's own tool and never native code: the
+- The token goes in the operating system's own store, through the system's own tool and never native code, under the service `liveworkspace`: the
   macOS Keychain (`security`), the Secret Service on Linux (`secret-tool`), and on Windows a token sealed for the user
   with DPAPI (PowerShell). The token reaches the tool on stdin, never on a command line another process can read.
-  Where the tool is missing or refuses, the token goes in `~/.config/livedesign/credentials.json` at mode 0600, with
+  Where the tool is missing or refuses, the token goes in `~/.config/liveworkspace/credentials.json` at mode 0600, with
   a one-line notice. The file keeps each profile's account, role and expiry either way.
 - `auth status` prints the host, account, token name, its role and expiry, never the secret, and warns inside
   14 days of expiry. `auth logout` revokes the token and forgets it.
@@ -149,13 +149,14 @@ In order of precedence:
   there ([Public API and API tokens](public-api-and-tokens.md) §3.7). The CLI never acts as a guest.
 - A stored credential the api refuses mid-command (a newer `auth login` revoked it while a long command such as
   `watch` ran) is read again from the store, and the refused request is retried once with the new token.
-  `LIVEDESIGN_TOKEN` is never re-read.
-- `LIVEDESIGN_TOKEN` goes to whichever host is active; set `LIVEDESIGN_HOST` beside it for another host.
+  A token from the environment is never re-read.
+- `LIVEWORKSPACE_TOKEN` or `LIVEDESIGN_TOKEN` goes to whichever host is active; set `LIVEDESIGN_HOST` beside it for another host.
 
 ## Profiles and hosts
 
-- `~/.config/livedesign/config.toml` names profiles, each a `host`; `--host`, `--profile`, `LIVEDESIGN_HOST` and
-  `LIVEDESIGN_PROFILE` choose one. The default is `https://www.livedesign.app`.
+- `~/.config/liveworkspace/config.toml`, shared by every app, names profiles; a profile names this app's host as
+  `livedesign = "…"`, else `host`. `--host`, `--profile`, `LIVEDESIGN_HOST`, `LIVEWORKSPACE_PROFILE` and `LIVEDESIGN_PROFILE` choose
+  one ([One CLI](../../../../liveworkspace/docs/specs/023-cli/cli.md#hosts-and-profiles)). The default is `https://www.livedesign.app`.
 - The CLI learns a host from `GET /api/capabilities`: the api base, whether sign-in and the OAuth server exist, the
   design format and the oldest CLI version it accepts (`cli.minVersion`). Below that version the CLI refuses
   writes and names the version to install. Against a host storing a newer design format than it reads, the CLI
@@ -191,27 +192,29 @@ test fails when a verb is exposed by neither, or a tool's schema drifts from its
 
 ## Distribution
 
-- npm package `@livedesign/cli`, under the `livedesign` npm organisation, installing the command `livedesign`: one
-  bundled ESM file plus the resvg wasm and font, Node 22 or later, run with `npx @livedesign/cli@latest` or installed.
-  npm refuses the plain name `livedesign` as too close to the existing `live-diagram`. Versioned on its own.
-- Publishing is a manual step outside CI: no workflow publishes the package. CI builds and packs the CLI on every run
-  that reaches it (`npm pack --dry-run`, [docs/ci.md](../../../../docs/ci.md)).
+- Ships in the npm package `liveworkspace` (`liveworkspace/apps/cli`), which installs `livedesign` beside `liveworkspace`
+  and the other apps' commands: bundled ESM files plus the resvg wasm and fonts, Node 22 or later, installed with
+  `npm install -g liveworkspace` or run with `npx -p liveworkspace livedesign …` (or `npx liveworkspace design …`).
+  `apps/cli` here is a library the package builds in ([One CLI](../../../../liveworkspace/docs/specs/023-cli/cli.md)).
+- Versioned and published with the package: Deploy Production publishes it when the build changed
+  ([One CLI](../../../../liveworkspace/docs/specs/023-cli/cli.md#publishing), [docs/ci.md](../../../../docs/ci.md)).
 - Standalone binaries and a Homebrew tap may follow; a `curl | sh` installer is never offered.
 
 ## Update check
 
-Once a day at most, in the background, the CLI asks npm for the newest version, and after a later command succeeds it
-says so in one line on stderr, at most once a day: `livedesign 1.4.0 is out (you have 1.2.1). Update: npm i -g
-@livedesign/cli`. Never in CI, when stderr is not a terminal, or with `LIVEDESIGN_NO_UPDATE_CHECK=1`; it never slows
-or fails a command, and when it last asked is kept in the CLI's config folder (`update.json`).
+Once a day at most, in the background, the CLI asks npm for the newest `liveworkspace`, and after a later command succeeds it
+says so in one line on stderr, at most once a day: `liveworkspace 0.5.0 is out (you have 0.4.0). Update: npm i -g liveworkspace`. Never in CI, when stderr is not a terminal, or with `LIVEWORKSPACE_NO_UPDATE_CHECK=1` or `LIVEDESIGN_NO_UPDATE_CHECK=1`; it never slows
+or fails a command, and when it last asked is kept in the shared config folder
+(`~/.config/liveworkspace/update.json`).
 
 ## Telemetry
 
 - Category `Cli`, action `Used`, type the verb (`TabView`), sent after a command succeeds, never for help, mirroring
   `Mcp·Used` ([Telemetry](../017-telemetry/telemetry.md)). Api failures report as `Error·Api` with the verb, 4xx
   never.
-- Sent to the active profile's api only. Off with `LIVEDESIGN_TELEMETRY=0`, `DO_NOT_TRACK=1` or `telemetry off`
-  (which sends its own `UI·Toggled·TelemetryOff` first). The first run says on stderr what is counted.
+- Sent to the active profile's api only. Off with `LIVEWORKSPACE_TELEMETRY=0`, `LIVEDESIGN_TELEMETRY=0`, `DO_NOT_TRACK=1` or
+  `telemetry off` (which sends its own `UI·Toggled·TelemetryOff` first, and keeps the setting in the shared
+  `config.toml`, so it holds for every app). The first run says on stderr what is counted.
 - No device id, arguments, design ids or host names.
 - A sign-in through the CLI counts as `Token·Created·Cli`, beside the MCP's `Token·Created·MCP`.
 

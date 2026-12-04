@@ -93,7 +93,7 @@ every product's):
 | `corepack pnpm --filter @liveknowledge/editor perf:knowledgebase`          | The typing and page tree probes ([Continuous page blueprint](../specs/030-knowledgebase/blueprints/continuous-page.md) "Performance and limits"): typing at the foot of a 100,000 character page and opening a 500 page knowledgebase, reported, never failed on a number. |
 | `corepack pnpm --filter @liveknowledge/editor test:e2e`                    | Playwright end-to-end suite ([End-to-end tests](../specs/003-system-architecture/e2e-smoke.md)); reuses a running `corepack pnpm dev` or boots its own stack.                                                                                                              |
 | `corepack pnpm --filter @liveknowledge/editor test:e2e:signed-in`          | The signed-in specs (`apps/editor/e2e/signed-in/`) against `.next/out-signed-in/`; run `corepack pnpm --filter @liveknowledge/editor build:signed-in` first. Boots its own stack on `:3615` / `:9315` / `:3616`.                                                           |
-| `corepack pnpm --filter @liveknowledge/cli build`                          | Bundle the CLI into `apps/cli/dist/liveknowledge.mjs` (see [Running the CLI from source](#running-the-cli-from-source-optional)).                                                                                                                                          |
+| `corepack pnpm --filter @liveworkspace/cli build`                          | Bundle the one CLI, every app's commands, into `../liveworkspace/apps/cli/dist` (`liveknowledge.mjs` among them; see [Running the CLI from source](#running-the-cli-from-source-optional)).                                                                                |
 | `corepack pnpm format`                                                     | Prettier write across liveknowledge.                                                                                                                                                                                                                                       |
 | `corepack pnpm format:check`                                               | Prettier check (this is what CI runs).                                                                                                                                                                                                                                     |
 | `corepack pnpm staging:check`                                              | Dry-run the `[env.staging]` wrangler configs and print the resolved bindings (CI runs it).                                                                                                                                                                                 |
@@ -122,17 +122,18 @@ The Explorer, sharing and access are liveworkspace's index ([One Explorer](../..
 ## Running the CLI from source (optional)
 
 The [CLI](../specs/015-api/cli.md) acts only with an API token, so it needs a host with sign-in: enable sign-in as
-above, sign in, and create a token on your local liveworkspace site (Settings › API Tokens links there). Then build the bundle and point it at the local api:
+above, sign in, and create a token on your local liveworkspace site (Settings › API Tokens links there). Then build the bundle (the one
+`liveworkspace` package, [One CLI](../../../liveworkspace/docs/specs/023-cli/cli.md)) and point it at the local api:
 
 ```bash
-corepack pnpm --filter @liveknowledge/cli build
+corepack pnpm --filter @liveworkspace/cli build
 export LIVEKNOWLEDGE_HOST=http://localhost:9287 LIVEKNOWLEDGE_TOKEN=lwt_...
-apps/cli/dist/liveknowledge.mjs document ls
+node ../liveworkspace/apps/cli/dist/liveknowledge.mjs document ls
 ```
 
-`LIVEKNOWLEDGE_DEBUG=1` prints each decision and request as a `[cli]` line on stderr. The CLI keeps its files under
-`$XDG_CONFIG_HOME/liveknowledge` and `$XDG_CACHE_HOME/liveknowledge` (`~/.config` and `~/.cache` by default); point
-both at a scratch directory to keep a test run apart from your own sign-in.
+`LIVEWORKSPACE_DEBUG=1` (or `LIVEKNOWLEDGE_DEBUG=1`) prints each decision and request as a `[cli]` line on stderr. The
+CLI keeps its files under `$XDG_CONFIG_HOME/liveworkspace`, shared by every app, and
+`$XDG_CACHE_HOME/liveworkspace/liveknowledge` (`~/.config` and `~/.cache` by default); point both at a scratch directory to keep a test run apart from your own sign-in.
 
 ## Running tests
 

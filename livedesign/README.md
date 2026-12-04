@@ -32,7 +32,7 @@ marketing/   off-site copy + media for listings and promotion (see docs/specs/01
 - **Help** at `/help` is livedesign's scope of liveworkspace's one help centre (`liveworkspace/apps/help`), which the router forwards to.
 - **MCP** is a package (`apps/mcp`) that exposes the design tools to AI clients (Claude and other MCP hosts). liveworkspace's one MCP, at `https://mcp.liveworkspace.app/mcp`, runs it in process beside the other apps' tools; there is no livedesign MCP Worker.
 - **Router** stitches marketing, the editor, the API and liveworkspace's help centre under one hostname.
-- **CLI** (`apps/cli`) is `livedesign`, the command line agents and scripts read and change designs with, published on npm as `@livedesign/cli`. It also opens a design inside a developer tool ([CLI](docs/specs/015-api/cli.md), [Workbench embeds](docs/specs/013-workspace/workbench-embeds.md)).
+- **CLI** (`apps/cli`) is `livedesign`, the command line agents and scripts read and change designs with, one of the commands of the npm package `liveworkspace` ([One CLI](../liveworkspace/docs/specs/023-cli/cli.md)). It also opens a design inside a developer tool ([CLI](docs/specs/015-api/cli.md), [Workbench embeds](docs/specs/013-workspace/workbench-embeds.md)).
 
 The whole stack runs on Cloudflare Workers (Static Assets for the Next.js apps). There's no Node-hosted backend, no SSR, no Next.js API routes.
 
