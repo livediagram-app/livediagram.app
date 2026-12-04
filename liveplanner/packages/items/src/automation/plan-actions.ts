@@ -69,7 +69,7 @@ import {
 import { fieldText, fillValues } from './values';
 import { relatedCards } from './related';
 import { branchWords, notifyChip, waitWords } from './sentence';
-import { addressWords } from '@liveworkspace/automations';
+import { addressWords, automationAddress } from '@liveworkspace/automations';
 import { Failed, fail, failGone, fieldKind, setValueOf } from './set-value';
 import { planAi } from './ai-steps';
 import {
@@ -130,6 +130,21 @@ function assign(a: Extract<AutomationAction, { kind: 'assign' }>, w: Walk) {
       'trigger' in a.to ? 'Nobody to assign: no person made the change' : 'That person is gone',
     );
   return plan.line(`Assign ${person.name}`, plan.write('assignee', person));
+}
+
+/**
+ * Send Email to the card's Email field (spec "The card's Email field"): the address it holds, checked as a typed-in
+ * one, sent the same way (counted against the day's limit, with its unsubscribe link). A field gone from the plan fails
+ * the step; a card with no address in it (or one that isn't an address) sends nothing, and the run goes on.
+ */
+function emailField(field: string, subject: string, body: string, w: Walk) {
+  const { plan, ctx, type } = w;
+  if (!planHasField(ctx.outline, field)) return failGone({ kind: 'field', id: field });
+  const name = fieldName(ctx.outline, field, type);
+  const address = automationAddress(fieldText(plan.card.fields[field]));
+  if (!address) return plan.line(`Send Email (no address in ${name})`, false);
+  plan.emails.push({ to: null, addresses: [address], fromField: true, subject, body });
+  return plan.line(`Send Email to ${address}`);
 }
 
 /** A Set Field's line on a card whose type lacks the field: the step skipped, nothing written (spec "Actions"). */
@@ -275,6 +290,7 @@ function apply(a: AutomationAction, w: Walk) {
         plan.emails.push({ to: null, addresses: a.to.addresses, subject, body });
         return plan.line(`Send Email to ${addressWords(a.to.addresses)}`);
       }
+      if ('field' in a.to) return emailField(a.to.field, subject, body, w);
       const to =
         'assignee' in a.to
           ? (itemAssignee(plan.card) ?? null)

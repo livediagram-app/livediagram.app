@@ -261,6 +261,15 @@ describe('the reply', () => {
     ]);
   });
 
+  it('never keeps an email to the card’s Email field: an Editor picks it', () => {
+    const { body } = drafted(
+      rule({ steps: [{ kind: 'email', to: { field: 'f-mail' }, subject: 's', body: 'b' }] }),
+    );
+    expect(body.steps).toEqual([
+      { kind: 'email', to: { assignee: true }, subject: 's', body: 'b' },
+    ]);
+  });
+
   it('never keeps a link the person didn’t write, and keeps one they did', () => {
     const ctx = { ...CTX, prompt: 'comment https://ok.example/run on done cards' };
     const { body } = drafted(

@@ -1468,6 +1468,16 @@ email-optout.ts`): static, reads `?p=&t=`, one **Unsubscribe** button that POSTs
 - **Cost**: a run with no addresses email pays nothing new. One with one pays at most 10 primary-key reads and two
   writes on the room's SQLite, and one email per address in the background; the day's table keeps two rows, the
   addresses table at most 50 new rows a day.
+- **The card's Email field** (spec "The card's Email field", Work Tracker 1583): `{ field: string }` joins
+  `AutomationEmailRecipient`; `validate.ts` reads it as an id at `steps.N.to.field`. `planActions` (`emailField`)
+  fails the step when the field is gone from the plan, reads the card's value through `automationAddress`, and plans
+  `{ to: null, addresses: [address], fromField: true, subject, body }`, so it takes the typed-in path above (claimed,
+  counted, unsubscribe link); no address plans nothing, with the line "Send Email (no address in <Field>)" and the
+  run going on. `fromField` reaches `automationAddressEmail`, whose why reads "You got this because your address is
+  on a card in the plan." `actionChip` reads "Email the Card's <Field>"; `ai-draft.ts` turns a drafted `field` into
+  `{ assignee: true }`; the builder's **To** lists "The Card's <Field>" for each Email field (`TextActionPanel.tsx`
+  `emailFieldRecipients`), and a gone one reads "A Field No Longer Here". Tests: `plan-actions.test.ts`,
+  `validate.test.ts`, `sentence.test.ts`, `ai-draft.test.ts`, `templates.test.ts`, `TextActionPanel.test.tsx`.
 
 ## Put away (Work Tracker 785)
 

@@ -278,6 +278,10 @@ describe('actionChip', () => {
       'Email ana@example.com',
     ],
     [
+      { kind: 'email', to: { field: 'f-who' }, subject: 's', body: 'b' },
+      "Email the Card's Reviewer",
+    ],
+    [
       {
         kind: 'email',
         to: { addresses: ['ana@example.com', 'bo@example.com', 'cy@example.com'] },

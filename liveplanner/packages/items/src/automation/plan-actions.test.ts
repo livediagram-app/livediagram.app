@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { planActions, setFieldLacked, type PlannedRun } from './plan-actions';
 import { automationPerson, type AutomationAction, type AutomationStep } from './types';
-import { ALI, OUTLINE, SAM, bug, ctxFor } from './test-fixtures';
+import { ALI, BUG, OUTLINE, SAM, bug, ctxFor } from './test-fixtures';
 import type { Item } from '../item';
 import { item } from '../test-items';
 
@@ -321,6 +321,59 @@ describe('Comments, emails and Create Card', () => {
       { to: null, addresses: ['ana@example.com', 'bo@example.com'], subject: 'B-4', body: 'b' },
     ]);
     expect(r.lines.map((l) => l.text)).toEqual(['Send Email to ana@example.com and 1 more']);
+  });
+
+  describe('the card’s Email field (spec "The card’s Email field")', () => {
+    const outline = {
+      ...OUTLINE,
+      types: [
+        {
+          ...BUG,
+          fields: [...BUG.fields, 'f-mail'],
+          custom: [
+            ...(BUG.custom ?? []),
+            { id: 'f-mail', label: 'Reporter Email', kind: 'email' as const },
+          ],
+        },
+        ...OUTLINE.types.slice(1),
+      ],
+    };
+    const step = (field = 'f-mail'): AutomationStep => ({
+      kind: 'email',
+      to: { field },
+      subject: 'Fixed: {{card.title}}',
+      body: 'b',
+    });
+
+    it('emails the address in the field, lower case, as a typed-in address from the field', () => {
+      const r = done(run([step()], bug({ 'f-mail': ' Ana@Example.com ' }), { outline }));
+      expect(r.emails).toEqual([
+        {
+          to: null,
+          addresses: ['ana@example.com'],
+          fromField: true,
+          subject: 'Fixed: Login fails',
+          body: 'b',
+        },
+      ]);
+      expect(r.lines.map((l) => l.text)).toEqual(['Send Email to ana@example.com']);
+    });
+
+    it('sends nothing to a card with no address, or not an address, and the run goes on', () => {
+      for (const value of [undefined, '', 'not an address']) {
+        const r = done(run([step(), { kind: 'flag' }], bug({ 'f-mail': value }), { outline }));
+        expect(r.emails).toEqual([]);
+        expect(r.lines[0]).toMatchObject({
+          text: 'Send Email (no address in Reporter Email)',
+          already: true,
+        });
+        expect(r.lines).toHaveLength(2);
+      }
+    });
+
+    it('fails the step when the field is gone from the plan', () => {
+      expect(failed(run([step('f-gone')], bug(), { outline }))).toBeTruthy();
+    });
   });
 
   it('plans one card, copying what it asks and linking back through a Card field', () => {

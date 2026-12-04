@@ -12,7 +12,7 @@ import {
 } from '@liveplanner/items';
 import { ValueTextField } from '@liveworkspace/automations-ui/ValueInsert';
 import { EmailPanel } from '@liveworkspace/automations-ui/step-panels/EmailPanel';
-import type { AutomationOutline } from '../automation-outline';
+import { outlineFields, type AutomationOutline } from '../automation-outline';
 import { PersonPicker } from './PeopleActionPanel';
 
 type TextAction = AutomationAction & { kind: 'comment' | 'email' | 'mention' };
@@ -33,6 +33,14 @@ const ADDRESSES: { key: 'addresses'; label: string; value: AutomationEmailRecipi
   label: 'Email Addresses',
   value: { addresses: [] },
 };
+
+/** Send Email's choices for the card's own Email fields (spec "The card's Email field"), one per field, by name. */
+export const emailFieldRecipients = (
+  outline: Pick<AutomationOutline, 'types'>,
+): { key: string; label: string; value: AutomationEmailRecipient }[] =>
+  outlineFields(outline.types)
+    .filter((f) => f.kind === 'email')
+    .map((f) => ({ key: `field:${f.id}`, label: `The Card’s ${f.name}`, value: { field: f.id } }));
 
 export function TextActionPanel({
   action,
@@ -94,7 +102,7 @@ export function TextActionPanel({
           label="To"
           value={to}
           outline={outline}
-          extra={[...recipients, ADDRESSES]}
+          extra={[...recipients, ...emailFieldRecipients(outline), ADDRESSES]}
           onChange={(next) => onChange({ ...action, to: next })}
         />
       }
@@ -109,7 +117,9 @@ export function TextActionPanel({
       hint={
         'addresses' in to
           ? 'Sent from liveplanner with a link to the card.'
-          : 'Sent from liveplanner with a link to the card. Only to people in this plan.'
+          : 'field' in to
+            ? 'Sent to the address in that field, from liveplanner with a link to the card. A card without one gets none.'
+            : 'Sent from liveplanner with a link to the card. Only to people in this plan.'
       }
     />
   );

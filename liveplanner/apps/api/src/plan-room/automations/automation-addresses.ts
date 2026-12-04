@@ -38,6 +38,7 @@ export function sendToAddresses(
     subject: string;
     body: string;
     cardUrl: string;
+    fromField?: boolean;
   },
   send: AddressClaim['send'],
 ): Promise<AddressSends> {
@@ -52,6 +53,7 @@ export function sendToAddresses(
           rule: input.rule.name,
           planName: input.planName,
           cardUrl: input.cardUrl,
+          ...(input.fromField ? { fromField: true } : {}),
           ...links,
         }),
       send: (to, mail) => sendEmail(env, { to, ...mail }),

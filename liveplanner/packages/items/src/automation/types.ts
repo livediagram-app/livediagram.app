@@ -254,8 +254,10 @@ export type AutomationAssignee =
   // People in turn: 2 to 10 person ids, in order; the rule keeps its place.
   | { rotate: string[] };
 export type AutomationRecipient = { assignee: true } | { trigger: true } | { person: string };
-// Send Email's: a person as above, or 1 to 10 typed-in addresses (lower case, each once; email-addresses.ts).
-export type AutomationEmailRecipient = AutomationRecipient | { addresses: string[] };
+// Send Email's: a person as above, 1 to 10 typed-in addresses (lower case, each once; email-addresses.ts), or the
+// address in one of the card's fields (an Email field: spec "The card's Email field").
+export type AutomationEmailRecipient =
+  AutomationRecipient | { addresses: string[] } | { field: string };
 
 export type AutomationAction =
   | { kind: 'move'; status: string }

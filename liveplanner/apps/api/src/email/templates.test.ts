@@ -3,6 +3,7 @@ import type { Env } from '../types';
 import {
   accountDeletedEmail,
   actionAssignedEmail,
+  automationAddressEmail,
   commentNotificationEmail,
   firstShareEmail,
   formResponseEmail,
@@ -191,5 +192,30 @@ describe('formSuspendedEmail', () => {
     expect(email.html).not.toContain('Manage your notifications');
     expect(email.html).not.toContain('settings=notifications');
     expect(email).not.toHaveProperty('unsubscribeUrl');
+  });
+});
+
+describe('automationAddressEmail', () => {
+  const input = {
+    subject: 'Fixed: Login fails',
+    body: 'Thanks',
+    rule: 'Tell the Reporter',
+    planName: 'Work Tracker',
+    cardUrl: 'https://app.test/c',
+    unsubscribeUrl: 'https://app.test/api/email-optout/p/t',
+    unsubscribePage: 'https://app.test/email-optout?p=p&t=t',
+  };
+
+  it('says an Editor added a typed-in address to the rule', () => {
+    expect(automationAddressEmail(env, input).html).toContain(
+      'an Editor of the plan added your address to the rule',
+    );
+  });
+
+  // docs/specs/026-plan/automations.md "The card's Email field".
+  it("says the address is on a card when it came from the card's Email field", () => {
+    const html = automationAddressEmail(env, { ...input, fromField: true }).html;
+    expect(html).toContain('your address is on a card in the plan');
+    expect(html).not.toContain('added your address to the rule');
   });
 });

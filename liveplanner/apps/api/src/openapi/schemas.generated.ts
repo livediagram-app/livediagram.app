@@ -1967,6 +1967,18 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "addresses"
         ],
         "type": "object"
+      },
+      {
+        "additionalProperties": false,
+        "properties": {
+          "field": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field"
+        ],
+        "type": "object"
       }
     ]
   },

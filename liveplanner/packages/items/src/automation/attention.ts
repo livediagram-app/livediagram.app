@@ -120,6 +120,7 @@ function actionNames(
       ];
     case 'email':
     case 'mention':
+      if ('field' in a.to) return [{ kind: 'field', id: a.to.field }];
       return 'person' in a.to ? [{ kind: 'person', id: a.to.person }] : [];
     case 'set_type':
       return [

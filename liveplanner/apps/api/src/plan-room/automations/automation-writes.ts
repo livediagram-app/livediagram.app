@@ -475,6 +475,7 @@ function emailAddresses(
           subject: email.subject || itemTitle(card),
           body: email.body,
           cardUrl: url,
+          ...(email.fromField ? { fromField: true } : {}),
         },
         claim.send,
       ).catch((error: unknown) =>

@@ -70,6 +70,15 @@ describe('ruleNeeds', () => {
     expect(JSON.stringify(needs)).toContain('f-gone');
   });
 
+  it("needs the field a Send Email to the card's Email field names", () => {
+    const email = (field: string) =>
+      ({ kind: 'email', to: { field }, subject: 's', body: 'b' }) as const;
+    expect(ruleNeeds(ruleBody({ steps: [email('f-points')] }), OUTLINE)).toEqual([]);
+    expect(JSON.stringify(ruleNeeds(ruleBody({ steps: [email('f-gone')] }), OUTLINE))).toContain(
+      'f-gone',
+    );
+  });
+
   it('names each thing gone once, in the order the rule names it', () => {
     const needs = ruleNeeds(
       ruleBody({

@@ -54,6 +54,8 @@ export interface PlannedCard {
 export interface PlannedEmail {
   to: ItemPerson | null;
   addresses?: string[];
+  // The address came from the card's Email field (spec "The card's Email field"): its email says so in the footer.
+  fromField?: boolean;
   subject: string;
   body: string;
 }

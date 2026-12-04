@@ -80,8 +80,9 @@ export const RULE_STEPS_FORMAT =
   '{"kind":"create_card","type":card type,"title":"...","status"?:column,"copy"?:["assignee","labels","due"],' +
   '"linkField"?:a Card field of the new card pointing back}; at most one a run; ' +
   '{"kind":"email","to":{"assignee":true}|{"trigger":true}|{"person":person}|{"addresses":["ana@example.com",' +
-  '1 to 10]},"subject":"... up to 200","body":"..."} (a person of the plan with an account; or addresses the ' +
-  'person asked for, never made up: each can unsubscribe, and a plan sends at most 50 such emails a day); ' +
+  '1 to 10]}|{"field":an Email field},"subject":"... up to 200","body":"..."} (a person of the plan with an ' +
+  "account; addresses the person asked for, never made up; or the address in the card's Email field: each address " +
+  'can unsubscribe, and a plan sends at most 50 such emails a day); ' +
   '{"kind":"set_type","type":card type,"map"?:[{"from":a field of any card type,"to":a field of the new type or ' +
   '"description"}, up to 13, each "to" once]} (its column must suit the new type; fields map by name and kind on ' +
   'their own, and "map" names fields whose names differ, winning over name matching and replacing the target\'s ' +

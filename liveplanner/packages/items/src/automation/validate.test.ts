@@ -219,6 +219,11 @@ describe('readRuleBody', () => {
       'steps.0.to',
     ],
     [
+      'an email to an empty field',
+      withStep({ kind: 'email', to: { field: '' }, subject: 's', body: 'b' }),
+      'steps.0.to.field',
+    ],
+    [
       'an email to no addresses',
       withStep({ kind: 'email', to: { addresses: [] }, subject: 's', body: 'b' }),
       'steps.0.to.addresses',
