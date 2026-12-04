@@ -10,11 +10,12 @@ export function describeCredentials<Io extends FakeIo>(
   f: Pick<CliSuiteFacts<Io>, 'product' | 'fakeIo' | 'credentials'>,
 ): void {
   const product = f.product.name;
+  const HOME = f.product.home.name;
   const ENV = f.product.envPrefix;
   const { fakeIo } = f;
   const { forgetCredential, resolveCredential, storeCredential, storedCredential } = f.credentials;
 
-  const FILE = `/home/agent/.config/${product}/credentials.json`;
+  const FILE = `/home/agent/.config/${HOME}/credentials.json`;
   const stored: StoredCredential = {
     host: `https://www.${product}.app`,
     token: TOKEN,
@@ -84,7 +85,7 @@ export function describeCredentials<Io extends FakeIo>(
           await failureOf(() => resolveCredential(fakeIo({ files: { [FILE]: data } }), 'default')),
         ).toMatchObject({
           exit: 2,
-          message: `${FILE} does not read as ${product} credentials`,
+          message: `${FILE} does not read as ${HOME} credentials`,
         });
     });
   });

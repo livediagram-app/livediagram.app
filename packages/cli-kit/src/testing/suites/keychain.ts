@@ -9,6 +9,7 @@ export function describeKeychain<Io extends FakeIo>(
   f: Pick<CliSuiteFacts<Io>, 'product' | 'fakeIo' | 'credentials' | 'run'>,
 ): void {
   const product = f.product.name;
+  const HOME = f.product.home.name;
   const { fakeIo, run } = f;
   const { forgetCredential, resolveCredential, storeCredential, storedCredential } = f.credentials;
 
@@ -23,7 +24,7 @@ export function describeKeychain<Io extends FakeIo>(
     role: 'full',
     expiresAt: null,
   };
-  const FILE = `/home/agent/.config/${product}/credentials.json`;
+  const FILE = `/home/agent/.config/${HOME}/credentials.json`;
 
   // A system with a keychain the suite plays: entries by account, answers scripted per command.
   function system(
@@ -79,7 +80,7 @@ export function describeKeychain<Io extends FakeIo>(
       expect(calls[0]).toEqual({
         command: 'security',
         args: ['-i'],
-        input: `add-generic-password -U -s ${product} -a "work \\"q\\"" -w "${TOKEN}"\n`,
+        input: `add-generic-password -U -s ${HOME} -a "work \\"q\\"" -w "${TOKEN}"\n`,
       });
       expect(kept.get('work "q"')).toBe(TOKEN);
       expect(await storedCredential(io, 'work "q"')).toEqual({ ...details, keychain: true });
@@ -101,9 +102,9 @@ export function describeKeychain<Io extends FakeIo>(
         args: [
           'store',
           '--label',
-          `${product} CLI (default)`,
+          `${HOME} CLI (default)`,
           'service',
-          `${product}`,
+          `${HOME}`,
           'account',
           'default',
         ],

@@ -59,7 +59,7 @@ function of<K extends string>(
 
 export async function loadCapabilities<K extends string>(
   io: CliIo,
-  product: Pick<CliProduct, 'name'>,
+  product: Pick<CliProduct, 'name' | 'home'>,
   formatKey: K,
   profile: Profile,
   log: DebugLog,

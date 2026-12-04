@@ -20,6 +20,7 @@ const PRODUCT = {
   npmPackage: '@example/cli',
   version: '1.2.3',
   clientId: 'example-cli',
+  home: { name: 'suite', envPrefix: 'SUITE' },
 };
 
 function io(over: Partial<Omit<CliIo, 'files'>> & { files?: Record<string, string> } = {}) {
@@ -152,7 +153,7 @@ describe('profile names that shadow Object members', () => {
   });
 
   it('finds no stored credential for a profile named after an inherited member', async () => {
-    const path = '/home/agent/.config/example/credentials.json';
+    const path = '/home/agent/.config/suite/credentials.json';
     const files = { [path]: JSON.stringify({ version: 1, profiles: {} }) };
     const reader = io({ files }).io;
     (reader.files as unknown as { mode: () => Promise<null> }).mode = async () => null;
@@ -164,9 +165,9 @@ describe('profile names that shadow Object members', () => {
 });
 
 describe('the product names', () => {
-  it('keeps files in a directory named for the product', () => {
-    expect(configDir(io().io, PRODUCT)).toBe('/home/agent/.config/example');
-    expect(cacheDir(io({ env: { XDG_CACHE_HOME: '/c' } }).io, PRODUCT)).toBe('/c/example');
+  it("keeps config in the suite's folder and caches in the product's inside the suite's", () => {
+    expect(configDir(io().io, PRODUCT)).toBe('/home/agent/.config/suite');
+    expect(cacheDir(io({ env: { XDG_CACHE_HOME: '/c' } }).io, PRODUCT)).toBe('/c/suite/example');
   });
 
   it("prints debug lines only under the product's own variable", () => {

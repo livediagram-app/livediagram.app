@@ -17,7 +17,7 @@ export type SuiteProfile = {
 
 export type CliSuiteFacts<Io extends FakeIo> = {
   /** The CLI as cli-kit names it (`PRODUCT`). */
-  product: Pick<CliProduct, 'name' | 'envPrefix'>;
+  product: Pick<CliProduct, 'name' | 'envPrefix' | 'home'>;
   /** What the product's items are called in its commands and api: `document`, `project`, `design`. */
   item: string;
   /** The product's fake host (`testing/fake-io`). */

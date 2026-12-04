@@ -7,7 +7,7 @@
 import { debugLog } from './debug';
 import type { CliIo } from './io';
 import { configDir } from './paths';
-import type { CliProduct } from './product';
+import { envSetting, type CliProduct } from './product';
 import { isBelow } from './version';
 
 export const UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000;
@@ -15,22 +15,25 @@ export const UPDATE_CHECK_TIMEOUT_MS = 1500;
 // The argument the background copy runs with: it asks npm and stores the answer, and runs no command.
 export const UPDATE_CHECK_ARG = '--update-check-background';
 
-type Product = Pick<CliProduct, 'name' | 'envPrefix' | 'npmPackage' | 'version'>;
+type Product = Pick<CliProduct, 'name' | 'envPrefix' | 'npmPackage' | 'version' | 'home'>;
 
 // x.y.z with an optional pre-release and build: what a version must look like to be compared at all.
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
 
-export const updateFile = (io: CliIo, product: Pick<CliProduct, 'name'>) =>
+export const updateFile = (io: CliIo, product: Pick<CliProduct, 'home'>) =>
   `${configDir(io, product)}/update.json`;
 
 export const registryUrl = (npmPackage: string) =>
   `https://registry.npmjs.org/-/package/${npmPackage.replaceAll('/', '%2F')}/dist-tags`;
 
 // Why the check does not run here, or null when it may.
-export function skipReason(io: CliIo, product: Pick<CliProduct, 'envPrefix'>): string | null {
+export function skipReason(
+  io: CliIo,
+  product: Pick<CliProduct, 'envPrefix' | 'home'>,
+): string | null {
   if (io.env.CI) return 'ci';
   if (!io.stderrIsTTY) return 'not-a-terminal';
-  if (io.env[`${product.envPrefix}_NO_UPDATE_CHECK`] === '1') return 'opted-out';
+  if (envSetting(io.env, product, 'NO_UPDATE_CHECK') === '1') return 'opted-out';
   return null;
 }
 
@@ -43,7 +46,7 @@ export function isNewer(current: string, latest: string): boolean {
 }
 
 export const updateNotice = (product: Product, latest: string) =>
-  `${product.name} ${latest} is out (you have ${product.version}). Update: npm i -g ${product.npmPackage}`;
+  `${product.home.name} ${latest} is out (you have ${product.version}). Update: npm i -g ${product.npmPackage}`;
 
 // `update.json`: when npm was last asked, what it answered, and when the notice was last shown.
 type Stored = { checkedAt: number; latest: string | null; notifiedAt: number };
