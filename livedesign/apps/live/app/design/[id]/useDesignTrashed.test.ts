@@ -50,7 +50,11 @@ describe('useDesignTrashed', () => {
     const { result } = render();
     act(() => result.current.setDesignTrashed(true));
     await waitFor(() =>
-      expect(result.current.restorable).toEqual({ trashedAt: 1_000, reason: 'deleted' }),
+      expect(result.current.restorable).toEqual({
+        trashedAt: 1_000,
+        reason: 'deleted',
+        purgeAt: null,
+      }),
     );
     expect(index.getItem).toHaveBeenCalledWith('d1');
   });
