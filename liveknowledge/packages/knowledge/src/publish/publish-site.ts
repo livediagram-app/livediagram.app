@@ -1,17 +1,20 @@
-// The pages of a public site (docs/specs/030-knowledgebase/publishing.md "The public site", blueprint P12, P15, P16
-// and P22): a published page with its tree, breadcrumb and Previous and Next; the search page; the not found page.
+// The pages of a public site (docs/specs/030-knowledgebase/publishing.md "The public site", blueprint P12, P15, P16,
+// P22, P39 and P40): a published page with its tree, breadcrumb and Previous and Next cards; the search page; the not
+// found page. The layout is the editor's: a sidebar with the name, search and tree, the page in a column beside it.
 // Everything is built from the published snapshot's own fields and escaped here; no script is ever written.
 import { escapeHtml } from './publish-writing';
 import { siteCss, type SiteLook } from './publish-site-css';
+import { glyphHtml, titleOf, treeHtml, type SiteTreeEntry } from './publish-site-tree';
+import {
+  ARROW_LEFT_SVG,
+  ARROW_RIGHT_SVG,
+  CLOSE_SVG,
+  liveknowledgeMarkSvg,
+  PAGES_SVG,
+  SEARCH_SVG,
+} from './publish-site-icons';
 
-/** A page of the site's tree, by address; the first is the front page. */
-export type SiteTreeEntry = {
-  address: string;
-  title: string;
-  icon: string | null;
-  /** The parent page's address; null at the top. */
-  parent: string | null;
-};
+export { UNTITLED_PAGE, type SiteTreeEntry } from './publish-site-tree';
 
 export type SiteView = {
   /** The origin the site is read at (`https://www.liveknowledge.app`), for canonical and social addresses. */
@@ -38,7 +41,6 @@ export type SitePage = {
 
 export type SiteSearchResult = { address: string; title: string; snippet: string };
 
-export const UNTITLED_PAGE = 'Untitled Page';
 const MONTHS = [
   'January',
   'February',
@@ -69,8 +71,6 @@ export function siteDate(at: number): string {
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
 }
 
-const titleOf = (title: string) => title.trim() || UNTITLED_PAGE;
-
 /** A list of names as the site says it: "Ana", "Ana and Ben", "Ana, Ben and Cai". */
 export function namesList(names: readonly string[]): string {
   if (names.length <= 1) return names[0] ?? '';
@@ -94,47 +94,44 @@ function head(view: SiteView, h: Head): string {
 ${fonts}<style>${siteCss(view.look)}</style></head>`;
 }
 
+/** The square beside the name: its first character, in the accent. */
+const initialOf = (name: string): string => (Array.from(name.trim())[0] ?? '').toUpperCase();
+
+// The sidebar's head on a wide screen, the bar at the top on a phone: the Pages button (a label for the checkbox, so
+// the drawer opens with no script), the name and the search form. The skip link comes first, the checkbox next, so
+// every part after it can follow its state.
 function header(view: SiteView, query = ''): string {
   const e = escapeHtml;
-  return `<input type="checkbox" id="pages-toggle" class="pages-toggle" aria-label="Show the pages">
-<header class="head"><a class="skip" href="#main">Skip to the page</a>
-<label for="pages-toggle" class="pages-button">Pages</label>
-<a class="brand" href="${e(sitePath(view.address))}">${e(view.name)}</a>
-<form class="search" role="search" method="get" action="${e(sitePath(view.address, 'search'))}"><input type="search" name="q" value="${e(query)}" placeholder="Search" aria-label="Search ${e(view.name)}" maxlength="200"></form>
+  return `<a class="skip" href="#main">Skip to the page</a><input type="checkbox" id="pages-toggle" class="pages-toggle" aria-label="Show the pages">
+<header class="head"><label for="pages-toggle" class="pages-button">${PAGES_SVG}<span>Pages</span></label>
+<a class="brand" href="${e(sitePath(view.address))}"><span class="brand-mark" aria-hidden="true">${e(initialOf(view.name))}</span><span class="brand-name">${e(view.name)}</span></a>
+<form class="search" role="search" method="get" action="${e(sitePath(view.address, 'search'))}">${SEARCH_SVG}<input type="search" name="q" value="${e(query)}" placeholder="Search" aria-label="Search ${e(view.name)}" maxlength="200"></form>
 </header>`;
 }
 
-// The tree as nested lists: a page with subpages is a disclosure, open on the way to the current page.
-function tree(view: SiteView, current: string | null): string {
-  const children = new Map<string | null, SiteTreeEntry[]>();
-  for (const entry of view.tree) {
-    const list = children.get(entry.parent) ?? [];
-    list.push(entry);
-    children.set(entry.parent, list);
-  }
-  const onPath = new Set<string>();
-  const byAddress = new Map(view.tree.map((t) => [t.address, t]));
-  for (let at = current; at !== null; at = byAddress.get(at)?.parent ?? null) {
-    if (onPath.has(at)) break;
-    onPath.add(at);
-  }
-  const e = escapeHtml;
-  const list = (parent: string | null, depth: number): string => {
-    const items = (children.get(parent) ?? []).map((entry) => {
-      const label = `${entry.icon ? `${e(entry.icon)} ` : ''}${e(titleOf(entry.title))}`;
-      const link = `<a href="${e(pagePath(view, entry.address))}"${entry.address === current ? ' aria-current="page"' : ''}>${label}</a>`;
-      const below = depth < 8 && children.has(entry.address) ? list(entry.address, depth + 1) : '';
-      return below
-        ? `<li><details${onPath.has(entry.address) ? ' open' : ''}><summary>${link}</summary>${below}</details></li>`
-        : `<li>${link}</li>`;
-    });
-    return `<ul>${items.join('')}</ul>`;
-  };
-  return `<nav class="side" aria-label="Pages">${list(null, 1)}</nav>`;
+// The tree in its sidebar; on a phone a drawer with its own head, and a scrim behind it that closes it.
+function side(view: SiteView, current: string | null): string {
+  const rows = treeHtml(view.tree, current, (address) => pagePath(view, address));
+  return `<nav class="side" aria-label="Pages"><div class="side-head"><span>Pages</span><label for="pages-toggle" class="side-close" aria-hidden="true">${CLOSE_SVG}</label></div>${rows}</nav><label for="pages-toggle" class="scrim" aria-hidden="true"></label>`;
 }
 
 const footer = () =>
-  '<footer class="foot">Published with <a href="https://www.liveknowledge.app" rel="noopener">liveknowledge</a></footer>';
+  `<footer class="foot"><a class="badge" href="https://www.liveknowledge.app" rel="noopener">${liveknowledgeMarkSvg()}<span>Published with <strong>liveknowledge</strong></span></a></footer>`;
+
+// Previous and Next as two cards: the direction with its arrow, then the page's icon and title.
+function pagerHtml(
+  view: SiteView,
+  previous: SiteTreeEntry | undefined,
+  next: SiteTreeEntry | undefined,
+): string {
+  if (!previous && !next) return '';
+  const e = escapeHtml;
+  const card = (entry: SiteTreeEntry, way: 'previous' | 'next') =>
+    `<a class="pager-card ${way}" rel="${way === 'previous' ? 'prev' : 'next'}" href="${e(pagePath(view, entry.address))}"><span class="way">${
+      way === 'previous' ? `${ARROW_LEFT_SVG}Previous` : `Next${ARROW_RIGHT_SVG}`
+    }</span><span class="to">${glyphHtml(entry.icon)}<span class="text">${e(titleOf(entry.title))}</span></span></a>`;
+  return `<nav class="pager" aria-label="Previous and next pages">${previous ? card(previous, 'previous') : ''}${next ? card(next, 'next') : ''}</nav>`;
+}
 
 /** A published page, whole. */
 export function renderSitePage(view: SiteView, page: SitePage): string {
@@ -153,18 +150,7 @@ export function renderSitePage(view: SiteView, page: SitePage): string {
   const at = view.tree.findIndex((t) => t.address === page.address);
   const previous = at > 0 ? view.tree[at - 1] : undefined;
   const next = at >= 0 ? view.tree[at + 1] : undefined;
-  const pager =
-    previous || next
-      ? `<nav class="pager" aria-label="Previous and next pages">${
-          previous
-            ? `<a class="previous" href="${e(pagePath(view, previous.address))}"><span>Previous</span>${e(titleOf(previous.title))}</a>`
-            : ''
-        }${
-          next
-            ? `<a class="next" href="${e(pagePath(view, next.address))}"><span>Next</span>${e(titleOf(next.title))}</a>`
-            : ''
-        }</nav>`
-      : '';
+  const pager = pagerHtml(view, previous, next);
   const meta = [
     `Updated ${siteDate(page.savedAt)}`,
     ...(page.writers.length ? [`Written by ${namesList(page.writers)}`] : []),
@@ -175,13 +161,13 @@ export function renderSitePage(view: SiteView, page: SitePage): string {
     description: page.description || view.name,
     canonical: `${view.origin}${path}`,
     image: `${view.origin}/opengraph-image`,
-  })}<body>${header(view)}<div class="layout">${tree(view, page.address)}
+  })}<body>${header(view)}${side(view, page.address)}
 <main id="main">${page.cover ?? ''}<article class="column">${
     crumbs.length
-      ? `<ol class="crumbs" aria-label="Breadcrumb">${crumbs.map((c) => `<li><a href="${e(pagePath(view, c.address))}">${e(titleOf(c.title))}</a></li>`).join('')}</ol>`
+      ? `<nav class="crumbs" aria-label="Breadcrumb"><ol>${crumbs.map((c) => `<li><a href="${e(pagePath(view, c.address))}">${glyphHtml(c.icon)}${e(titleOf(c.title))}</a></li>`).join('')}</ol></nav>`
       : ''
   }${page.icon ? `<p class="icon" aria-hidden="true">${e(page.icon)}</p>` : ''}<h1>${e(title)}</h1>
-<p class="meta">${e(meta)}</p>${page.html}${pager}</article></main></div>${footer()}</body></html>`;
+<p class="meta">${e(meta)}</p>${page.html}${pager}</article></main>${footer()}</body></html>`;
 }
 
 // FTS5's marks around a matched word (sql/search.ts MATCH_START and MATCH_END): a <mark>, everything else escaped.
@@ -219,8 +205,8 @@ export function renderSiteSearch(
     description: `Search ${view.name}`,
     canonical: `${view.origin}${sitePath(view.address, 'search')}`,
     image: null,
-  })}<body>${header(view, query)}<div class="layout">${tree(view, null)}
-<main id="main"><div class="column"><h1>Search</h1>${body}</div></main></div>${footer()}</body></html>`;
+  })}<body>${header(view, query)}${side(view, null)}
+<main id="main"><div class="column"><h1>Search</h1>${body}</div></main>${footer()}</body></html>`;
 }
 
 /** The page for an address that holds nothing: it names no knowledgebase. */

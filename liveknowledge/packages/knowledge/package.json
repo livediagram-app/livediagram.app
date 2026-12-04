@@ -20,6 +20,8 @@
     "@liveknowledge/document": "workspace:*",
     "@liveworkspace/ai": "workspace:*",
     "@liveworkspace/ask": "workspace:*",
+    "@liveworkspace/brand": "workspace:*",
+    "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/index-client": "workspace:^"
   },
   "devDependencies": {
