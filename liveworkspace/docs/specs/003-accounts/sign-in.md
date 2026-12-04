@@ -233,6 +233,51 @@ Worker has a `.dev.vars` (it has run `dev:workspace`), because an api that names
 there: started alone, the editor keeps working with no sign-in, as before. Run `dev:workspace` first, or restart the
 app after it. A test checks each app's example against the fixture, so the two can't drift.
 
+## When signing in fails on a page
+
+A sign-in is a chain of full-page visits through liveworkspace.app (`/api/auth/*`): an app's sign-in, the no-click
+sign-in a share link or a call's tab takes ([accounts.md](accounts.md#signing-in-without-a-click)), Google's callback,
+the guest hand-off. When one of those visits fails, the browser used to stop on whatever the route answered: a bare
+`{"error":"internal_error"}`, Better Auth's empty 500, or its default error page naming a code. Starting a call from a
+liveplanner plan stopped there, with no way on (Work Tracker 1520). Now any failure of a **browser page load** on a
+sign-in route shows a calm page instead:
+
+- **Which loads.** A `GET` or `HEAD` the browser navigates to: `Sec-Fetch-Mode: navigate` (or
+  `Sec-Fetch-Dest: document`); without the fetch metadata headers, one that accepts `text/html`. A fetch (any other
+  `Sec-Fetch-Mode`) and every write keep the JSON they always had, so no app or page that reads these routes changes.
+- **Which failures.** Anything that throws (the request guard's `500`, or `503` with `Retry-After: 5` when the
+  database is down); any `4xx` or `5xx` answer of Better Auth's or of a route of ours that isn't already a page; and
+  Better Auth's own error page (`/api/auth/error?error=<code>`), where its OAuth flows send a failure they can't send
+  back to the app. Redirects are never touched: a `prompt=none` sign-in with no session still goes straight back to
+  the app as `login_required`.
+- **What it says.** In the site's look, light or dark with the device, at any width: the liveworkspace wordmark, a
+  warning icon, a title and one calm line. Our side failing: **Signing In Hit a Problem**, nothing made was lost, try
+  again in a moment. Too many tries (`429`): **Too Many Tries Just Now**, wait a minute. A request refused (`4xx`, or
+  Better Auth's error page for anything but a server error): **This Sign-In Didn’t Work**, the link may have expired
+  or been opened twice. The status code stays the answer's own.
+- **The way back.** The button goes to the app the sign-in came from. An authorize that names an app's callback
+  (`redirect_uri` on one of our apps' origins in this environment, path `/api/auth/callback`) with its `state` sends
+  the button there with `error=server_error` (`temporarily_unavailable` for too many tries, `invalid_request` for a
+  refusal) and the same `state`, as OAuth says a failed authorize should: a no-click sign-in's tab lands back on the
+  page it started on (the call, as a guest), and a clicked one on the app's sign-in page. It signs nobody in. Any
+  other address of one of our apps (another `redirect_uri`, or the page's `Referer`) goes to that app's home; anything
+  else to liveworkspace's home. Only an origin of one of our apps or liveworkspace's own is ever used, never a path
+  or an address from elsewhere, so the page is no open redirect. Nothing goes there by itself: the page never
+  redirects, so it can't loop.
+- **Try Again and the status page.** Where the failure may pass (our side, too many tries) and the visit is safe to
+  repeat, a **Try Again** link loads the same address again. Every page links the status page.
+- **The reference.** The page shows a short code (`XXXX-XXXX`, Crockford base32: no I, L, O or U to misread) that is
+  also in the failure's log line, so one screenshot finds what happened: `api error route=<route words> ref=<code>`
+  for our side (with `status=` and the answer's machine `code=` when it was an answer, not a throw), `[auth] page
+refused route=<route words> ref=<code> status=<status> code=<code>` for a refusal. The page never shows the error's
+  text, and the log takes an answer's `code` or `error` only when it is a machine code (letters, digits, `_ . -`, at
+  most 64), never Better Auth's `error_description`.
+- **The page itself** carries no script, its own `Content-Security-Policy` (`default-src 'none'; style-src
+'unsafe-inline'`, no framing), `no-store`, `Referrer-Policy: no-referrer`, and any cookies the failed answer set.
+
+On the success path it costs one status check per sign-in visit: nothing is read, logged or drawn unless the answer
+is an error.
+
 ## Security notes
 
 - **Guessing codes:** each code is 6 digits, lasts 10 minutes, allows 3 tries and is stored

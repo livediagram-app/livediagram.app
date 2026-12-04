@@ -2,22 +2,25 @@
 
 Derived from [sign-in.md "How signing in works"](../sign-in.md#how-signing-in-works), ["The sign-in and
 registration pages"](../sign-in.md#the-sign-in-and-registration-pages) and [accounts.md "Signing in on the app's own
-address"](../accounts.md#signing-in-on-the-apps-own-address). The spec decides; this file only adds engineering
+address"](../accounts.md#signing-in-on-the-apps-own-address) and [sign-in.md "When signing in fails on a
+page"](../sign-in.md#when-signing-in-fails-on-a-page). The spec decides; this file only adds engineering
 precision, read from the code. The Worker as a whole is in [accounts.md](accounts.md); defaults are cited as `ACCn`.
 Paths are relative to the repository root.
 
 Scope, by file:
 
-| File                                                 | Role                                                                                                             |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/accounts/src/auth-options.ts`    | Every Better Auth option: paths, plugins, hooks, Google, the ID token claims                                     |
-| `liveworkspace/apps/accounts/src/auth.ts`            | `getAuth`, `getGoogleAuthFor`, `allAppOrigins`: the instances and what they are wired to                         |
-| `liveworkspace/apps/accounts/src/rate-limit.ts`      | `overCodeLimit`, `networkOf`, `rangeOf`                                                                          |
-| `liveworkspace/apps/accounts/src/code-day.ts`        | An address's day of codes: `withCodeDay`, `overSends`, `countSend`, `sweepCodeDays`                              |
-| `liveworkspace/apps/accounts/src/sign-in-options.ts` | `GET /api/auth/sign-in-options`                                                                                  |
-| `liveworkspace/apps/accounts/src/handoff.ts`         | Signing in on an app's own address: `signInOnAppAddress`, `appOfReturn`, `appOriginOfProxy`, the hand-off plugin |
-| `liveworkspace/apps/accounts/src/ids.ts`             | `newUserId`, `USER_ID`, `GUEST_ID`                                                                               |
-| `liveworkspace/apps/site` (sign-in pages)            | The static `/sign-in`, `/sign-up`, `/consent` pages that call these routes                                       |
+| File                                                 | Role                                                                                                                             |
+| ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/accounts/src/auth-options.ts`    | Every Better Auth option: paths, plugins, hooks, Google, the ID token claims                                                     |
+| `liveworkspace/apps/accounts/src/auth.ts`            | `getAuth`, `getGoogleAuthFor`, `allAppOrigins`: the instances and what they are wired to                                         |
+| `liveworkspace/apps/accounts/src/rate-limit.ts`      | `overCodeLimit`, `networkOf`, `rangeOf`                                                                                          |
+| `liveworkspace/apps/accounts/src/code-day.ts`        | An address's day of codes: `withCodeDay`, `overSends`, `countSend`, `sweepCodeDays`                                              |
+| `liveworkspace/apps/accounts/src/sign-in-options.ts` | `GET /api/auth/sign-in-options`                                                                                                  |
+| `liveworkspace/apps/accounts/src/handoff.ts`         | Signing in on an app's own address: `signInOnAppAddress`, `appOfReturn`, `appOriginOfProxy`, the hand-off plugin                 |
+| `liveworkspace/apps/accounts/src/ids.ts`             | `newUserId`, `USER_ID`, `GUEST_ID`                                                                                               |
+| `liveworkspace/apps/accounts/src/auth-error-page.ts` | A failed page load on a sign-in route: `isAuthPageLoad`, `wayBack`, `authErrorPage`, `pageForErrorAnswer`, `betterAuthErrorPage` |
+| `packages/sites/src/calm-page.ts`                    | `calmPage`, `isPageLoad`: the platform's no-script page for a failed page load, the routers' unreachable page too                |
+| `liveworkspace/apps/site` (sign-in pages)            | The static `/sign-in`, `/sign-up`, `/consent` pages that call these routes                                                       |
 
 ## Domain and naming
 
@@ -101,6 +104,37 @@ RETURNING`; then expiry, the nonce cookie's hash against `bindHash` (`sameSecret
 
 `/consent` is never moved: asked at authorize it is for someone already signed in here.
 
+### A failed page load on a sign-in route (`auth-error-page.ts`)
+
+1. `isAuthPageLoad(request)`: the path is `AUTH_BASE_PATH` or under it, and `isPageLoad` (`@liveworkspace/sites/calm-page`):
+   `GET`/`HEAD`, and `Sec-Fetch-Mode` absent or `navigate`; then `navigate`, `Sec-Fetch-Dest: document`, or an
+   `Accept` with `text/html`.
+2. The Worker's `fetch` (index.ts) computes it once. For a page load the guard's answer carries `page`
+   (`@liveworkspace/api-kit/request-failure`), so a throw logs `api error route=<words> ref=<code>` (or
+   `[d1] unavailable route=<words> ref=<code>`) and answers `authErrorPage` (kind `server`, retry on) with the guard's
+   500 or 503. Whatever `serve` answered then goes through `pageForErrorAnswer`.
+3. `pageForErrorAnswer(request, env, response, route)`: `status < 400` or a `text/html` answer passes untouched (one
+   status check on the success path). Otherwise `kind` is `busy` for 429, `server` for 5xx, `refused` for the rest; a
+   `failureReference()`; the machine code of a JSON body (`code`, else `error`, matching `SAFE_CODE`
+   `/^[A-Za-z0-9_.-]{1,64}$/`; a body over `BODY_READ_MAX` 4,096 characters is not parsed); logged
+   `console.error('api error route=… ref=… status=…[ code=…]')` for `server`,
+   `console.warn('[auth] page refused route=… ref=… status=…[ code=…]')` otherwise; the page with the answer's status,
+   retry unless refused, and the answer's `Set-Cookie`s appended.
+4. `GET /api/auth/error` on a page load (Better Auth's `${baseURL}/error`, where `authorizeRedirectOnError` sends a
+   failure with no trusted `redirect_uri`, and its OAuth callbacks theirs) is answered before Better Auth:
+   `betterAuthErrorPage`, `server` (500) when the code matches `/internal|server/i`, else `refused` (400), no retry.
+   `error_description` is never read. A fetch of it still reaches Better Auth.
+5. `wayBack(request, env, kind)`: `redirect_uri` from the query through `appAddress` (parses, no credentials, origin
+   `appOfOrigin` in `env.ENVIRONMENT`, an `APP_SITES` name). Its path `/api/auth/callback` with a `state` of at most
+   `STATE_MAX_LENGTH` 512: `<origin>/api/auth/callback?error=<OAUTH_ERROR[kind]>&state=<state>` (`server_error`,
+   `temporarily_unavailable`, `invalid_request`), labelled `Back to <app>`. Any other path: `<origin>/`. No usable
+   `redirect_uri`: the `Referer` the same way, to `<origin>/`. Else `Go to liveworkspace`, `<BASE_URL>/`.
+6. `authErrorPage` draws `calmPage`: the wordmark, `triangle-alert`, marker `data-auth-error`,
+   `AUTH_ERROR_COPY[kind]`, the way back as the button, then `Try Again` (`href=""`) when retry is on,
+   `Check the Status Page` (`<BASE_URL>/status`), and the reference under them. `Retry-After: 5` on a 429 or 503.
+   `calmPage` escapes every string and sets `text/html; charset=utf-8`, `no-store`, `CALM_PAGE_CSP`,
+   `Referrer-Policy: no-referrer` and `nosniff`.
+
 ## Data and persistence
 
 | Table                | Key         | Indexes                                                                             | Written by                                                | Read by                                      |
@@ -118,14 +152,18 @@ its sessions and accounts.
 
 ## Errors and edge cases
 
-| Case                                   | Answer                                                                   |
-| -------------------------------------- | ------------------------------------------------------------------------ |
-| Too many code sends or checks          | `429 RATE_LIMITED`                                                       |
-| 20 codes sent in a day                 | `429 TOO_MANY_CODES` till the window ends                                |
-| A wrong code three times               | the code is dead; a new one must be sent                                 |
-| A hand-off token used twice            | the second is "already used"                                             |
-| The hand-off opened in another browser | refused: no matching nonce                                               |
-| A return address not registered        | the sign-in stays on liveworkspace.app (step 1), or `400 invalid_return` |
+| Case                                    | Answer                                                                   |
+| --------------------------------------- | ------------------------------------------------------------------------ |
+| Too many code sends or checks           | `429 RATE_LIMITED`                                                       |
+| 20 codes sent in a day                  | `429 TOO_MANY_CODES` till the window ends                                |
+| A wrong code three times                | the code is dead; a new one must be sent                                 |
+| A hand-off token used twice             | the second is "already used"                                             |
+| The hand-off opened in another browser  | refused: no matching nonce                                               |
+| A return address not registered         | the sign-in stays on liveworkspace.app (step 1), or `400 invalid_return` |
+| A sign-in page load that throws         | the page, `500` (`503` and `Retry-After: 5` with D1 down), Try Again     |
+| A sign-in page load answered 4xx or 5xx | the page with that status; `429` asks to wait; Try Again unless a 4xx    |
+| Better Auth's `/error` on a page load   | the page: `500` for a server error code, else `400`                      |
+| An API caller (a fetch) on any of these | the JSON as before                                                       |
 
 ## Security and trust
 
@@ -140,15 +178,18 @@ its sessions and accounts.
 
 ## Testing
 
-| Test                                                          | Pins                                                                                                                        |
-| ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/accounts/src/otp-routes.test.ts` (2)      | the emailed sign-in code: only sign-in sends, unused routes are off                                                         |
-| `liveworkspace/apps/accounts/src/rate-limit.test.ts` (7)      | `overCodeLimit`; the network a code request comes from                                                                      |
-| `liveworkspace/apps/accounts/src/code-day.test.ts` (15)       | an address's day of codes, through Better Auth too, at 23:59:59 and 00:00:01 on a pinned clock                              |
-| `liveworkspace/apps/accounts/src/sign-in-options.test.ts` (3) | sign-in options                                                                                                             |
-| `liveworkspace/apps/accounts/src/handoff.test.ts` (14)        | the sign-in pages on the app's address; the hand-off; where a sign-in may go back to; the app origin a request came through |
-| `liveworkspace/apps/accounts/src/auth-options.test.ts` (11)   | `withNames`; `idTokenClaims`; Google sign-in pictures                                                                       |
-| `liveworkspace/apps/accounts/src/signup-app.test.ts` (4)      | the app a sign-up came through                                                                                              |
+| Test                                                           | Pins                                                                                                                                                                                                                                                                                    |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/accounts/src/otp-routes.test.ts` (2)       | the emailed sign-in code: only sign-in sends, unused routes are off                                                                                                                                                                                                                     |
+| `liveworkspace/apps/accounts/src/rate-limit.test.ts` (7)       | `overCodeLimit`; the network a code request comes from                                                                                                                                                                                                                                  |
+| `liveworkspace/apps/accounts/src/code-day.test.ts` (15)        | an address's day of codes, through Better Auth too, at 23:59:59 and 00:00:01 on a pinned clock                                                                                                                                                                                          |
+| `liveworkspace/apps/accounts/src/sign-in-options.test.ts` (3)  | sign-in options                                                                                                                                                                                                                                                                         |
+| `liveworkspace/apps/accounts/src/handoff.test.ts` (14)         | the sign-in pages on the app's address; the hand-off; where a sign-in may go back to; the app origin a request came through                                                                                                                                                             |
+| `liveworkspace/apps/accounts/src/auth-options.test.ts` (11)    | `withNames`; `idTokenClaims`; Google sign-in pictures                                                                                                                                                                                                                                   |
+| `liveworkspace/apps/accounts/src/signup-app.test.ts` (4)       | the app a sign-up came through                                                                                                                                                                                                                                                          |
+| `liveworkspace/apps/accounts/src/auth-error-page.test.ts` (13) | which loads get the page; the way back (a callback with `state`, app homes, never off our sites); the page; turning answers into it; Better Auth's `/error` (held at 100%)                                                                                                              |
+| `liveworkspace/apps/accounts/src/auth-page-load.test.ts` (15)  | a call tab's silent sign-in through the whole Worker: signed in, a guest merged into a signed-in account, livehuddle, www. and the bare domain, a doubled cookie, signed out, a guest; a throw, D1 down, an error answer and Better Auth's `/error` as the page; a fetch keeps the JSON |
+| `packages/sites/src/calm-page.test.ts` (6)                     | `isPageLoad` by fetch metadata; `calmPage` escapes, leaves out what it isn't given, carries no script                                                                                                                                                                                   |
 
 ## Constants and configuration
 
