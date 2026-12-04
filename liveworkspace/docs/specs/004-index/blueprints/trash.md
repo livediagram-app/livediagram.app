@@ -6,21 +6,24 @@ engineering precision, read from the code. Defaults are cited as `IDXn`. Paths a
 
 Scope, by file:
 
-| File                                                                                                     | Role                                                                                                        |
-| -------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `liveworkspace/apps/index/src/items/item-routes.ts`, `liveworkspace/apps/index/src/items/list-routes.ts` | `DELETE /items/:id`, `POST /items/:id/restore` (`item-routes.ts`), `GET`/`DELETE /trash` (`list-routes.ts`) |
-| `liveworkspace/apps/index/src/purge.ts`                                                                  | `purgeRows`, `drainTombstones`, `drainTombstonesSoon`, `sweepEmpty`, `sweep`, `sweepLooseEvents`            |
-| `liveworkspace/apps/index/src/account-purge.ts`                                                          | `POST /internal/purge-person`, `purgePerson`, `continuePurges`                                              |
-| `liveworkspace/apps/index/src/person-notices.ts`                                                         | `recordPersonNotices`, `drainPersonNotices`                                                                 |
-| `liveworkspace/apps/index/src/assistant-notices.ts`                                                      | `POST /internal/assistant-revoked`, `recordAssistantNotices`, `drainAssistantNotices` (Work Tracker 1294)   |
-| `liveworkspace/apps/index/src/notice-queue.ts`                                                           | `giveUpStale`, `dueRows`, `settle`: the retry rule the three notice queues share (Work Tracker 1319)        |
-| `packages/index-app/src/purge.ts`, `anonymise.ts`                                                        | Each app's side: drop an item's room, anonymise a closed account in its items                               |
+| File                                                                                                     | Role                                                                                                                  |
+| -------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `liveworkspace/apps/index/src/items/item-routes.ts`, `liveworkspace/apps/index/src/items/list-routes.ts` | `DELETE /items/:id`, `POST /items/:id/restore` (`item-routes.ts`), `GET`/`DELETE /trash` (`list-routes.ts`)           |
+| `liveworkspace/apps/index/src/purge.ts`                                                                  | `purgeRows`, `drainTombstones`, `drainTombstonesSoon`, `sweepEmpty`, `sweep`, `sweepLooseEvents`                      |
+| `liveworkspace/apps/index/src/trash-retention.ts`                                                        | `trashDaysOfHeads`, `stampPurgeDates`, `extendTrashDates`, `purgeDueOf`: the Trash's days by tier (Work Tracker 1582) |
+| `packages/subscription/src/trash-retention.ts`                                                           | `trashDaysOf`, `trashDaysForHeads`: the one helper turning an owner's tier into Trash days                            |
+| `liveworkspace/apps/index/src/account-purge.ts`                                                          | `POST /internal/purge-person`, `purgePerson`, `continuePurges`                                                        |
+| `liveworkspace/apps/index/src/person-notices.ts`                                                         | `recordPersonNotices`, `drainPersonNotices`                                                                           |
+| `liveworkspace/apps/index/src/assistant-notices.ts`                                                      | `POST /internal/assistant-revoked`, `recordAssistantNotices`, `drainAssistantNotices` (Work Tracker 1294)             |
+| `liveworkspace/apps/index/src/notice-queue.ts`                                                           | `giveUpStale`, `dueRows`, `settle`: the retry rule the three notice queues share (Work Tracker 1319)                  |
+| `packages/index-app/src/purge.ts`, `anonymise.ts`                                                        | Each app's side: drop an item's room, anonymise a closed account in its items                                         |
 
 ## Domain and naming
 
 | Term          | Identifier                                      | Meaning                                                                 |
 | ------------- | ----------------------------------------------- | ----------------------------------------------------------------------- |
-| Trashed       | `trashed_at`, `trash_reason` `deleted`/`empty`  | In the Trash; purged 30 days on                                         |
+| Trashed       | `trashed_at`, `trash_reason` `deleted`/`empty`  | In the Trash; purged on its purge date                                  |
+| Purge date    | `purge_at` (NULL: `trashed_at` + 30 d)          | Set from the space's owner's tier on the way in; only ever moved later  |
 | Purged        | the row deleted, a `purge_tombstones` row added | Gone from the index; the app still to drop the content                  |
 | Tombstone     | `purge_tombstones (item_id)`                    | Kept until the app confirms; no item is made under its id meanwhile     |
 | Person purge  | `person_purges (person_id)`                     | A closed account's purge, run again for 2 hours                         |
@@ -33,18 +36,19 @@ Scope, by file:
 
 ### An item's Trash state
 
-| From      | Event                                                | To      | Effect                                                        |
-| --------- | ---------------------------------------------------- | ------- | ------------------------------------------------------------- |
-| live      | `DELETE /items/:id`                                  | trashed | `trashed_at = now`, `trash_reason 'deleted'`; `trashed` event |
-| live      | `DELETE ?reason=empty`                               | trashed | reason `empty`; no event                                      |
-| live      | daily empty clean-up                                 | trashed | reason `empty`, `empty_swept_for = updated_at`; no event      |
-| trashed   | `POST /items/:id/restore`                            | live    | both cleared; `restored` event; `{ item }`                    |
-| any       | `DELETE ?permanent=true`                             | purged  | tombstone; the app told at once; `204`                        |
-| live      | `restore` or `DELETE ?permanent=true`, `&from=trash` | live    | `409 not_trashed`; nothing changes (an app's Trash door)      |
-| trashed   | `DELETE ?from=live` (an app's delete door)           | trashed | `410 trashed`; `trashed_at` kept                              |
-| team item | a teammate's `DELETE ?reason=offline&permanent=true` | trashed | the team's copy to its Trash (not purged); no event           |
-| own item  | `DELETE ?reason=offline&permanent=true`              | purged  | no event (the item and its History go)                        |
-| trashed   | 30 days in the Trash                                 | purged  | daily sweep                                                   |
+| From      | Event                                                     | To      | Effect                                                                                               |
+| --------- | --------------------------------------------------------- | ------- | ---------------------------------------------------------------------------------------------------- |
+| live      | `DELETE /items/:id`                                       | trashed | `trashed_at = now`, `trash_reason 'deleted'`, `purge_at` by tier; `trashed` event; `200 { purgeAt }` |
+| live      | `DELETE ?reason=empty`                                    | trashed | reason `empty`; no event                                                                             |
+| live      | daily empty clean-up                                      | trashed | reason `empty`, `empty_swept_for = updated_at`; no event                                             |
+| trashed   | `POST /items/:id/restore`                                 | live    | all three cleared; `restored` event; `{ item }`                                                      |
+| any       | `DELETE ?permanent=true`                                  | purged  | tombstone; the app told at once; `204`                                                               |
+| live      | `restore` or `DELETE ?permanent=true`, `&from=trash`      | live    | `409 not_trashed`; nothing changes (an app's Trash door)                                             |
+| trashed   | `DELETE ?from=live` (an app's delete door)                | trashed | `410 trashed`; `trashed_at` kept                                                                     |
+| team item | a teammate's `DELETE ?reason=offline&permanent=true`      | trashed | the team's copy to its Trash (not purged); no event                                                  |
+| own item  | `DELETE ?reason=offline&permanent=true`                   | purged  | no event (the item and its History go)                                                               |
+| trashed   | `purge_at` (or `trashed_at` + 30 d) passed, tier confirms | purged  | daily sweep                                                                                          |
+| trashed   | listed, or due, in a space whose tier keeps longer        | trashed | `purge_at` moved out to `trashed_at` + the tier's days                                               |
 
 Delete and restore need `edit` and `manage` (owner or team, never a link). An archived item keeps `archived_at` and
 its `a:<owner>` scope in the Trash, so a restore puts it back in Archived; the Trash's list and Empty Trash read the
@@ -81,7 +85,12 @@ app `DELETE <app>/api/internal/items/:id`, 6 at a time; a `404` counts as done; 
 
 1. `sweepEmpty`: one `UPDATE … RETURNING` moves up to 1,000 live items whose summary is `'{}'` or `hasContent = 0`,
    unchanged for 30 days, and not already swept for this `updated_at`, oldest change first (`items_empty`).
-2. Up to 500 items trashed more than 30 days ago, oldest first, purged (no audit row: no person did it).
+2. Up to 500 items whose purge date has passed (`COALESCE(purge_at, trashed_at + 30 d)`, on the partial expression
+   index `items_purge_due`), the earliest date first. One trashed 30 days or more ago is purged whatever the tier. A
+   shorter one is purged only when its space's owner's tier is confirmed to keep fewer days than it has waited: the
+   tiers are read once a space (`trashDaysForHeads`, 6 at a time, on the entitlement cache), never once an item. A
+   space whose tier keeps longer (an upgrade, or Pro off) has its items' dates moved out and stored; one whose tier
+   cannot be learnt waits for the next run. No audit row: no person did it.
 3. Drive signals for the owners of personal items moved or purged.
 4. Up to 200 tombstones, longest waiting first, drained.
 5. Up to 1,000 events about no item that no scope sees, deleted.
@@ -198,7 +207,7 @@ at risk, and one shared limit letting one queue starve the others.
 
 ## Constants and configuration
 
-`TRASH_RETENTION_MS` 30 d, `EMPTY_ITEM_STALE_MS` 30 d (`packages/index-client`); `SWEEP_ITEMS_MAX` 500,
+`TRASH_RETENTION_MS` 30 d (the longest any tier keeps, and the date of an item with no `purge_at`), `TRASH_DAYS_FREE` 7, `TRASH_DAYS_PRO` 30 (`packages/api-schema/src/trash.ts`), `TIER_READS_AT_ONCE` 6 (`packages/subscription/src/trash-retention.ts`), `EMPTY_ITEM_STALE_MS` 30 d (`packages/index-client`); `SWEEP_ITEMS_MAX` 500,
 `TOMBSTONES_PER_RUN` 200, `EMPTY_SWEEP_MAX` 1000, `PURGE_NOW_MAX` 25, `APP_CALL_CONCURRENCY` 6, `APP_CALL_TIMEOUT_MS`
 10 s (`config.ts`); `ITEMS_PER_BATCH` 50, `EMPTY_TRASH_MAX` 1000, `LOOSE_EVENTS_SWEEP_MAX` 1000 (`purge.ts`,
 `items/shared.ts`); `ANONYMISED_PERSON` `'deleted'` (`@liveworkspace/index-client`), `CHUNK` 500, `TEAMS_MAX` 200, `LINGER_MS` 2 h, `FREQUENT_CRON`

@@ -381,7 +381,7 @@ Each product's API Worker (`<product>-api`, `-staging`) binds `ACCOUNTS` to `liv
 (`@liveworkspace/auth-client` `keysFrom`), its items' Durable Objects included; the public route is the fallback
 when a binding is missing, throws or takes over 2 s (`BOUND_KEYS_TIMEOUT_MS`), as on a local run without that service.
 
-Each product's API Worker and media also read the four subscription vars (`SubscriptionEnv` in
+Each product's API Worker, media and the index also read the four subscription vars (`SubscriptionEnv` in
 `packages/subscription`): `PRO_ENABLED` (`"false"` in every `[vars]`; our own deploys turn it on, `PRO_ON` in
 `.github/scripts/deploy-group.mjs`), the secret `SUBSCRIPTION_KEY`, `SUBSCRIPTION_URL` (staging's own in
 `[env.staging.vars]`) and the `SUBSCRIPTION` binding to `liveworkspace-subscription` (`-staging`). Both bindings are

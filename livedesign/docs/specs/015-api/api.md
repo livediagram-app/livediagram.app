@@ -255,7 +255,7 @@ The create body's `markUsed` (absent or `true`, or `false`) is read and validate
 
 ### Designs in the Trash
 
-A design's Trash state is the index's. A trashed design is reached only by its owner and team, so the index grants nobody else anything for it, and every door answers as for a design that is not there. The index keeps a design 30 days in the Trash, then deletes it for good and has the design's object drop its content ([Trash](../013-workspace/trash.md)); the index's own daily sweep also handles empty designs ([Empty design clean-up](../013-workspace/empty-design-cleanup.md)). livedesign runs no Trash cron and no empty-design sweep.
+A design's Trash state is the index's. A trashed design is reached only by its owner and team, so the index grants nobody else anything for it, and every door answers as for a design that is not there. The index keeps a design 7 days on Free or 30 on Pro in the Trash, then deletes it for good and has the design's object drop its content ([Trash](../013-workspace/trash.md)); the index's own daily sweep also handles empty designs ([Empty design clean-up](../013-workspace/empty-design-cleanup.md)). livedesign runs no Trash cron and no empty-design sweep.
 
 ### Tab save
 

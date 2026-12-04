@@ -187,7 +187,7 @@ and the two never mix: a page is never listed in the Explorer, and a knowledgeba
 - **Delete Forever** removes the page and its subpages for good, after a confirmation ("Delete Release Process
   forever?", "This cannot be undone.", its button Delete Forever, destructive). **Empty Trash** does the same to
   every page in the Trash, after its own confirmation.
-- **How long.** A page is removed for good 30 days after it was put in the Trash (`PAGE_TRASH_DAYS`). The Trash holds
+- **How long.** A page is removed for good 30 days after it was put in the Trash (`PAGE_TRASH_DAYS`), on every tier: the page Trash is the knowledgebase's own, apart from the platform Trash whose days follow the tier (Work Tracker 1582). The Trash holds
   at most 500 pages (`MAX_TRASHED_PAGES`, the knowledgebase's own page limit): putting the 501st in removes the
   oldest for good. Both are kept by the room as the Trash is read or written, so nothing runs on a schedule for it.
 - **Never seen elsewhere.** A page in the Trash is in no part of the knowledgebase but the Trash: not the tree, not

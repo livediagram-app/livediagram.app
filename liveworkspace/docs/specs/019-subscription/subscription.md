@@ -106,24 +106,25 @@ walkthrough belongs to whoever recorded it, in every app, so their storage count
 
 A limit of "none" means unlimited. Days are UTC days and months are UTC calendar months.
 
-| Limit                              | Legacy (flag off)  | Free    | Pro    | Pro for Teams          |
-| ---------------------------------- | ------------------ | ------- | ------ | ---------------------- |
-| Automation Runs, a month           | not counted        | 500     | 10,000 | 5,000 a member, pooled |
-| Automation Rules                   | not counted        | 25      | 500    | 250 a member, pooled   |
-| Email to Board, a month            | not counted        | 500     | 10,000 | 5,000 a member, pooled |
-| Form Responses, a month            | not counted        | 500     | 10,000 | 5,000 a member, pooled |
-| Public Roadmaps                    | not counted        | 1       | 10     | none                   |
-| Public Knowledgebases              | not counted        | 1       | 10     | none                   |
-| AI Credits, a month                | not counted        | 50      | 1,000  | 500 a member, pooled   |
-| Image Storage                      | 1 GiB              | 500 MB  | 50 GB  | 50 GB a member, pooled |
-| Largest Image                      | 10 MB              | 25 MB   | 25 MB  | 25 MB                  |
-| Version History and Snapshots kept | 30 days, five kept | 7 days  | none   | none                   |
-| Walkthrough Length                 | 10 minutes         | 5 min   | 30 min | 30 min                 |
-| Walkthroughs Stored                | 50                 | 5       | none   | none                   |
-| Call Minutes, a month              | not counted        | 1,000   | 5,000  | 2,500 a member, pooled |
-| Knowledgebase Pages                | not counted        | 500     | 10,000 | 5,000 a member, pooled |
-| AI Knowledge History               | 90 days            | 30 days | 1 year | 1 year                 |
-| Bring Your Own AI                  | free               | free    | free   | free                   |
+| Limit                              | Legacy (flag off)  | Free    | Pro     | Pro for Teams          |
+| ---------------------------------- | ------------------ | ------- | ------- | ---------------------- |
+| Automation Runs, a month           | not counted        | 500     | 10,000  | 5,000 a member, pooled |
+| Automation Rules                   | not counted        | 25      | 500     | 250 a member, pooled   |
+| Email to Board, a month            | not counted        | 500     | 10,000  | 5,000 a member, pooled |
+| Form Responses, a month            | not counted        | 500     | 10,000  | 5,000 a member, pooled |
+| Public Roadmaps                    | not counted        | 1       | 10      | none                   |
+| Public Knowledgebases              | not counted        | 1       | 10      | none                   |
+| AI Credits, a month                | not counted        | 50      | 1,000   | 500 a member, pooled   |
+| Image Storage                      | 1 GiB              | 500 MB  | 50 GB   | 50 GB a member, pooled |
+| Largest Image                      | 10 MB              | 25 MB   | 25 MB   | 25 MB                  |
+| Version History and Snapshots kept | 30 days, five kept | 7 days  | none    | none                   |
+| Trash                              | 30 days            | 7 days  | 30 days | 30 days                |
+| Walkthrough Length                 | 10 minutes         | 5 min   | 30 min  | 30 min                 |
+| Walkthroughs Stored                | 50                 | 5       | none    | none                   |
+| Call Minutes, a month              | not counted        | 1,000   | 5,000   | 2,500 a member, pooled |
+| Knowledgebase Pages                | not counted        | 500     | 10,000  | 5,000 a member, pooled |
+| AI Knowledge History               | 90 days            | 30 days | 1 year  | 1 year                 |
+| Bring Your Own AI                  | free               | free    | free    | free                   |
 
 - **Account-wide** (owner, 2026-11-22): every count is the owner's over everything they own in every app, never an
   item's. **Automation Runs** counts each run that does something (a No Match costs nothing) and each message a run
@@ -164,6 +165,11 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   and nothing is dropped for its age. **Version History** (livedocuments) keeps automatic versions
   for 7 days on Free and with no age limit on Pro and Pro for Teams, where a tab still keeps at most 500 versions and
   64 MiB as a safety cap; named versions are never pruned. Both follow the item's owner's tier.
+- **Trash** (owner, Work Tracker 1582) keeps a deleted item 7 days on Free and 30 on Pro and Pro for Teams, by the
+  tier of the owner of the space it was deleted from (My Work: the account; a team: the team). Its date is set when
+  it goes in and is only ever moved later: an upgrade moves what is already in the Trash out to 30 days, a downgrade
+  shortens nothing already there, and a tier that cannot be learnt keeps 30 days
+  ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md) "How long the Trash keeps an item").
 - **Walkthrough Length** on Pro is recorded at a lower video bit rate, so thirty minutes fits one upload
   ([walkthroughs.md](../006-media/walkthroughs.md) "Thirty minutes in one upload"). **Walkthroughs Stored** counts a
   person's own, in every app; an item still takes at most 50.

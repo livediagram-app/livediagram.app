@@ -214,7 +214,7 @@ The create body's `markUsed` (absent or `true`, or `false`) is read and validate
 
 ### Projects in the Trash
 
-A plan's Trash state is the index's. A trashed plan is reached only by its owner and team, so the index grants nobody else anything for it, and every door answers as for a plan that is not there. The index keeps a plan 30 days in the Trash, then deletes it for good and has the plan's object drop its content ([Trash](../013-workspace/trash.md)). There is no Trash cron and no empty-project sweep here.
+A plan's Trash state is the index's. A trashed plan is reached only by its owner and team, so the index grants nobody else anything for it, and every door answers as for a plan that is not there. The index keeps a plan 7 days on Free or 30 on Pro in the Trash, then deletes it for good and has the plan's object drop its content ([Trash](../013-workspace/trash.md)). There is no Trash cron and no empty-project sweep here.
 
 ### Tab save
 
