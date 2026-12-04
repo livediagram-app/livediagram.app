@@ -5,7 +5,6 @@
 // holds; the terminal stays dark in both appearances, like the code windows elsewhere.
 
 import { Scene, Panel, Button, Label } from '../primitives';
-import { plural } from '../noun';
 import { ConsentCard } from './account-settings';
 
 /** One line of terminal text, monospaced. */
@@ -128,14 +127,15 @@ export function CliDeviceSignIn({ product }: { product: string }) {
 }
 
 /** The approval card the browser sign-in (and, after the code, the device sign-in) shows: the
- *  Read-only access switch, where the access goes, then Connect. */
-export function CliConsent({ product, noun }: { product: string; noun: string }) {
+ *  Read-only access switch, where the access goes, then Connect. One CLI signs in for every app,
+ *  so the card is the same in each (liveworkspace/apps/site/components/account/McpConsent.tsx). */
+export function CliConsent() {
   return (
     <ConsentCard
-      title={`Connect ${product} CLI`}
+      title="Connect liveworkspace CLI"
       intro={[
-        `${product} CLI wants to access your ${product}`,
-        `${plural(noun)} on your behalf. Approving creates an API token.`,
+        'liveworkspace CLI wants to act as you in your',
+        'liveworkspace apps from your terminal.',
       ]}
       sentTo="127.0.0.1:53124"
     />

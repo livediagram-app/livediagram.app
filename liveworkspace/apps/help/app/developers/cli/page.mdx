@@ -45,415 +45,116 @@ It sits beside the [MCP server](/help/account-and-data/connect-ai-mcp/), not in 
 
 ## Install
 
+The CLI is the npm package `liveworkspace`, one command line for every liveworkspace app, and needs **Node 22 or later**. Run it without installing:
+
+```bash
+npx liveworkspace --help
+```
+
+or install it, which gives you the `liveworkspace` command and each app's own (`livediagram`, `liveplanner`, `livedocuments`, `livedesign` and `liveknowledge`):
+
+```bash
+npm install -g liveworkspace
+liveworkspace --version
+```
+
 <AppNote app="livediagram">
 
-The CLI is the npm package `@livediagram/cli` and needs **Node 22 or later**. Run it without installing:
+`livediagram …` is the same as `liveworkspace diagram …`. The examples below use the installed `livediagram`; with `npx`, put `npx liveworkspace diagram` in its place.
 
-```bash
-npx @livediagram/cli --help
-```
-
-or install it, which gives you the `livediagram` command:
-
-```bash
-npm install -g @livediagram/cli
-livediagram --version
-```
-
-The examples below use the installed `livediagram`; with `npx`, put `npx @livediagram/cli` in its place.
+If you installed the older `@livediagram/cli` package, remove it first with `npm uninstall -g @livediagram/cli`: both install a `livediagram` command. Its sign-in does not carry over, so sign in once more.
 
 </AppNote>
 
 <AppNote app="liveplanner">
 
-The CLI is the npm package `@liveplanner/cli` and needs **Node 22 or later**. Run it without installing:
-
-```bash
-npx @liveplanner/cli --help
-```
-
-or install it, which gives you the `liveplanner` command:
-
-```bash
-npm install -g @liveplanner/cli
-liveplanner --version
-```
-
-The examples below use the installed `liveplanner`; with `npx`, put `npx @liveplanner/cli` in its place.
+`liveplanner …` is the same as `liveworkspace plan …`. The examples below use the installed `liveplanner`; with `npx`, put `npx liveworkspace plan` in its place.
 
 </AppNote>
 
 <AppNote app="livedocuments">
 
-The CLI is the npm package `@livedocuments/cli` and needs **Node 22 or later**. Run it without installing:
-
-```bash
-npx @livedocuments/cli --help
-```
-
-or install it, which gives you the `livedocuments` command:
-
-```bash
-npm install -g @livedocuments/cli
-livedocuments --version
-```
-
-The examples below use the installed `livedocuments`; with `npx`, put `npx @livedocuments/cli` in its place.
+`livedocuments …` is the same as `liveworkspace doc …`. The examples below use the installed `livedocuments`; with `npx`, put `npx liveworkspace doc` in its place.
 
 </AppNote>
 
 <AppNote app="livedesign">
 
-The CLI is the npm package `@livedesign/cli` and needs **Node 22 or later**. Run it without installing:
+`livedesign …` is the same as `liveworkspace design …`. The examples below use the installed `livedesign`; with `npx`, put `npx liveworkspace design` in its place.
 
-```bash
-npx @livedesign/cli --help
-```
+</AppNote>
 
-or install it, which gives you the `livedesign` command:
+<AppNote app="liveplanner,livedocuments,livedesign">
 
-```bash
-npm install -g @livedesign/cli
-livedesign --version
-```
-
-The examples below use the installed `livedesign`; with `npx`, put `npx @livedesign/cli` in its place.
+If you have the older `@livediagram/cli` package installed, remove it first with `npm uninstall -g @livediagram/cli`: both install a `livediagram` command.
 
 </AppNote>
 
 ## Sign In
 
-You need a <AppName /> account: the CLI acts as you, through an API token, and never as a guest. There are three ways to give it one. Whichever you use, the CLI checks the token with the API before keeping it.
+You need a <AppName /> account: the CLI acts as you, through an API token, and never as a guest. You sign in **once, for every app**: the same sign-in works for `livediagram`, `liveplanner`, `livedocuments`, `livedesign` and `liveknowledge`. There are three ways to give it a token. Whichever you use, the CLI checks the token with the API before keeping it.
 
 ### In the Browser
 
-<AppNote app="livediagram">
-
 ```bash
-livediagram auth login
+liveworkspace auth login
 ```
 
-</AppNote>
-
-<AppNote app="liveplanner">
-
-```bash
-liveplanner auth login
-```
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-```bash
-livedocuments auth login
-```
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-```bash
-livedesign auth login
-```
-
-</AppNote>
-
-The CLI opens a sign-in page in your browser (and prints its address, in case the browser does not open). Sign in if you are not already, and you reach an approval card, **Connect <AppName /> CLI**. Leave **Read-only access** off to let the CLI change <Noun plural />, or switch it on so it can find and view <Noun plural /> but not create, edit, delete or share them. The card also says where the access goes: your own computer, `127.0.0.1` and a port number. Choose **Connect**, and the page says **You're signed in**: return to your terminal.
+Each app's own `auth login`, such as `livediagram auth login`, does the same. The CLI opens a sign-in page in your browser (and prints its address, in case the browser does not open). Sign in if you are not already, and you reach an approval card, **Connect liveworkspace CLI**, which asks to act as you in your liveworkspace apps from your terminal. Leave **Read-only access** off to let the CLI change your work, or switch it on so it can find and view <Noun plural /> but not create, edit, delete or share them. The card also says where the access goes: your own computer, `127.0.0.1` and a port number. Choose **Connect**, and the page says **You're signed in**: return to your terminal.
 
 <Figure
-  app="livediagram"
   caption="The approval card: an optional Read-only access switch, where the access goes, then Connect."
   width="narrow"
 >
-  <CliConsent product="livediagram" noun="canvas" />
-</Figure>
-
-<Figure
-  app="liveplanner"
-  caption="The approval card: an optional Read-only access switch, where the access goes, then Connect."
-  width="narrow"
->
-  <CliConsent product="liveplanner" noun="plan" />
-</Figure>
-
-<Figure
-  app="livedocuments"
-  caption="The approval card: an optional Read-only access switch, where the access goes, then Connect."
-  width="narrow"
->
-  <CliConsent product="livedocuments" noun="document" />
-</Figure>
-
-<Figure
-  app="livedesign"
-  caption="The approval card: an optional Read-only access switch, where the access goes, then Connect."
-  width="narrow"
->
-  <CliConsent product="livedesign" noun="design" />
+  <CliConsent />
 </Figure>
 
 The terminal waits up to ten minutes for you. If the browser cannot reach it (on a remote machine, say), use a device code instead.
 
 ### On a Machine Without a Browser
 
-<AppNote app="livediagram">
-
 ```bash
-livediagram auth login --device
+liveworkspace auth login --device
 ```
 
-The terminal prints a page address, `https://www.liveworkspace.app/oauth/device`, and a code of eight letters such as `BCDF-GHJK`. Open the page on any device, sign in, type the code under **Code shown in your terminal** and choose **Continue**. You then see a **Connect livediagram CLI** card saying when, and roughly where, the sign-in started, with the same **Read-only access** switch. Only connect if you started it in your own terminal just now: choose **Connect**, and the page says **You're connected**. The terminal carries on by itself.
+The terminal prints a page address, `https://www.liveworkspace.app/oauth/device`, and a code of eight letters such as `BCDF-GHJK`. Open the page on any device, sign in, type the code under **Code shown in your terminal** and choose **Continue**. You then see a **Connect liveworkspace CLI** card saying when, and roughly where, the sign-in started, with the same **Read-only access** switch. Only connect if you started it in your own terminal just now: choose **Connect**, and the page says **You're connected**. The terminal carries on by itself.
 
-</AppNote>
-
-<AppNote app="liveplanner">
-
-```bash
-liveplanner auth login --device
-```
-
-The terminal prints a page address, `https://www.liveworkspace.app/oauth/device`, and a code of eight letters such as `BCDF-GHJK`. Open the page on any device, sign in, type the code under **Code shown in your terminal** and choose **Continue**. You then see a **Connect liveplanner CLI** card saying when, and roughly where, the sign-in started, with the same **Read-only access** switch. Only connect if you started it in your own terminal just now: choose **Connect**, and the page says **You're connected**. The terminal carries on by itself.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-```bash
-livedocuments auth login --device
-```
-
-The terminal prints a page address, `https://www.liveworkspace.app/oauth/device`, and a code of eight letters such as `BCDF-GHJK`. Open the page on any device, sign in, type the code under **Code shown in your terminal** and choose **Continue**. You then see a **Connect livedocuments CLI** card saying when, and roughly where, the sign-in started, with the same **Read-only access** switch. Only connect if you started it in your own terminal just now: choose **Connect**, and the page says **You're connected**. The terminal carries on by itself.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-```bash
-livedesign auth login --device
-```
-
-The terminal prints a page address, `https://www.liveworkspace.app/oauth/device`, and a code of eight letters such as `BCDF-GHJK`. Open the page on any device, sign in, type the code under **Code shown in your terminal** and choose **Continue**. You then see a **Connect livedesign CLI** card saying when, and roughly where, the sign-in started, with the same **Read-only access** switch. Only connect if you started it in your own terminal just now: choose **Connect**, and the page says **You're connected**. The terminal carries on by itself.
-
-</AppNote>
-
-<Figure
-  app="livediagram"
-  caption="Device sign-in: the terminal shows the page and a code, which you enter under Connect a terminal on any device."
->
-  <CliDeviceSignIn product="livediagram" />
-</Figure>
-
-<Figure
-  app="liveplanner"
-  caption="Device sign-in: the terminal shows the page and a code, which you enter under Connect a terminal on any device."
->
-  <CliDeviceSignIn product="liveplanner" />
-</Figure>
-
-<Figure
-  app="livedocuments"
-  caption="Device sign-in: the terminal shows the page and a code, which you enter under Connect a terminal on any device."
->
-  <CliDeviceSignIn product="livedocuments" />
-</Figure>
-
-<Figure
-  app="livedesign"
-  caption="Device sign-in: the terminal shows the page and a code, which you enter under Connect a terminal on any device."
->
-  <CliDeviceSignIn product="livedesign" />
+<Figure caption="Device sign-in: the terminal shows the page and a code, which you enter under Connect a terminal on any device.">
+  <CliDeviceSignIn product="liveworkspace" />
 </Figure>
 
 A code lasts **ten minutes**. If the page says it couldn't find the code, check it and try again; if it has expired, run the command again for a new one. Choosing **Cancel** on the page stops the terminal waiting. Only enter a code that a terminal you are using is showing you.
 
 ### With an API Token
 
-<AppNote app="livediagram,livedocuments,livedesign">
-
 For CI, sandboxes and agents, [create a token](/help/account-and-data/api-tokens/) in **Settings**, **Developers**, **API Tokens** (in any liveworkspace app, or on [liveworkspace.app](https://www.liveworkspace.app/explorer?settings=tokens)), and either set it for the commands you run:
 
-</AppNote>
-
-<AppNote app="liveplanner">
-
-For CI, sandboxes and agents, [create a token](/help/account-and-data/api-tokens/) in **Settings**, **Developers**, **API Tokens** (in liveplanner, any liveworkspace app, or on liveworkspace.app), and either set it for the commands you run:
-
-</AppNote>
-
-<AppNote app="livediagram">
-
 ```bash
-export LIVEDIAGRAM_TOKEN=lwt_your_token_here
+export LIVEWORKSPACE_TOKEN=lwt_your_token_here
 ```
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-```bash
-export LIVEPLANNER_TOKEN=lwt_your_token_here
-```
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-```bash
-export LIVEDOCUMENTS_TOKEN=lwt_your_token_here
-```
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-```bash
-export LIVEDESIGN_TOKEN=lwt_your_token_here
-```
-
-</AppNote>
 
 or store it for this machine, reading it from stdin:
 
-<AppNote app="livediagram">
-
 ```bash
-printf %s "$TOKEN" | livediagram auth login --with-token
+printf %s "$TOKEN" | liveworkspace auth login --with-token
 ```
 
-`LIVEDIAGRAM_TOKEN` takes precedence over a stored sign-in. There is deliberately no `--token` flag, because a token on the command line ends up in shell history and transcripts.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-```bash
-printf %s "$TOKEN" | liveplanner auth login --with-token
-```
-
-`LIVEPLANNER_TOKEN` takes precedence over a stored sign-in. There is deliberately no `--token` flag, because a token on the command line ends up in shell history and transcripts.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-```bash
-printf %s "$TOKEN" | livedocuments auth login --with-token
-```
-
-`LIVEDOCUMENTS_TOKEN` takes precedence over a stored sign-in. There is deliberately no `--token` flag, because a token on the command line ends up in shell history and transcripts.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-```bash
-printf %s "$TOKEN" | livedesign auth login --with-token
-```
-
-`LIVEDESIGN_TOKEN` takes precedence over a stored sign-in. There is deliberately no `--token` flag, because a token on the command line ends up in shell history and transcripts.
-
-</AppNote>
+`LIVEWORKSPACE_TOKEN` takes precedence over a stored sign-in and reaches every app. Each app's own variable (`LIVEDIAGRAM_TOKEN`, `LIVEPLANNER_TOKEN` and so on) still works and is read after it, so existing scripts and CI keep running. There is deliberately no `--token` flag, because a token on the command line ends up in shell history and transcripts.
 
 ## Check or Sign Out
 
-<AppNote app="livediagram">
-
 ```bash
-livediagram auth status    # host, account, token name, role, expiry, and where it came from
-livediagram auth logout    # revoke the stored token and forget it
+liveworkspace auth status    # host, account, token name, role, expiry, and where it came from
+liveworkspace auth logout    # revoke the stored token and forget it
 ```
 
-</AppNote>
+`auth status` never prints the token itself, and warns you when it has under 14 days left. `auth logout` revokes the token, so within a minute it stops working everywhere, for every app. It will not revoke a token from `LIVEWORKSPACE_TOKEN` (or an app's own variable), which is not the CLI's to revoke: unset the variable, or revoke that token in **Settings**, **Developers**, **API Tokens**.
 
-<AppNote app="liveplanner">
-
-```bash
-liveplanner auth status    # host, account, token name, role, expiry, and where it came from
-liveplanner auth logout    # revoke the stored token and forget it
-```
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-```bash
-livedocuments auth status    # host, account, token name, role, expiry, and where it came from
-livedocuments auth logout    # revoke the stored token and forget it
-```
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-```bash
-livedesign auth status    # host, account, token name, role, expiry, and where it came from
-livedesign auth logout    # revoke the stored token and forget it
-```
-
-</AppNote>
-
-<AppNote app="livediagram">
-
-`auth status` never prints the token itself, and warns you when it has under 14 days left. `auth logout` revokes the token, so within a minute it stops working everywhere. It will not revoke a token from `LIVEDIAGRAM_TOKEN`, which is not the CLI's to revoke: unset the variable, or revoke that token in **Settings**, **Developers**, **API Tokens**.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-`auth status` never prints the token itself, and warns you when it has under 14 days left. `auth logout` revokes the token, so within a minute it stops working everywhere. It will not revoke a token from `LIVEPLANNER_TOKEN`, which is not the CLI's to revoke: unset the variable, or revoke that token in **Settings**, **Developers**, **API Tokens**.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-`auth status` never prints the token itself, and warns you when it has under 14 days left. `auth logout` revokes the token, so within a minute it stops working everywhere. It will not revoke a token from `LIVEDOCUMENTS_TOKEN`, which is not the CLI's to revoke: unset the variable, or revoke that token in **Settings**, **Developers**, **API Tokens**.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-`auth status` never prints the token itself, and warns you when it has under 14 days left. `auth logout` revokes the token, so within a minute it stops working everywhere. It will not revoke a token from `LIVEDESIGN_TOKEN`, which is not the CLI's to revoke: unset the variable, or revoke that token in **Settings**, **Developers**, **API Tokens**.
-
-</AppNote>
-
-<AppNote app="livediagram,livedocuments,livedesign">
-
-The browser and device sign-ins create an ordinary API token named **<AppName /> CLI**. It appears with your other tokens in **Settings**, **Developers**, **API Tokens** (marked read-only if you chose that), lasts six months, and counts towards your 20. Signing in again on the same machine replaces it and revokes the old one.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-The browser and device sign-ins create an ordinary API token named **liveplanner CLI**. It appears in your token list in **Settings**, **Developers**, **API Tokens** beside any others (with a **Read only** badge if you chose that), lasts six months, and counts towards your 20. Signing in again on the same machine replaces it and revokes the old one.
-
-</AppNote>
+The browser and device sign-ins create an ordinary API token named **liveworkspace CLI**. It appears with your other tokens in **Settings**, **Developers**, **API Tokens** (marked read-only if you chose that), lasts six months, and counts towards your 20. Signing in again on the same machine replaces it and revokes the old one.
 
 ## Where Your Token Is Kept
 
-<AppNote app="livediagram">
-
-A stored token goes in your operating system's own secret store: the macOS Keychain, the Secret Service on Linux (through `secret-tool`), or on Windows the token sealed to your user account by Windows' own data protection. Where that store is unavailable, the token is kept in `~/.config/livediagram/credentials.json`, readable only by you, and the CLI tells you so when it stores it there. If it finds that file readable by others, it tightens it and warns you.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-A stored token goes in your operating system's own secret store: the macOS Keychain, the Secret Service on Linux (through `secret-tool`), or on Windows the token sealed to your user account by Windows' own data protection. Where that store is unavailable, the token is kept in `~/.config/liveplanner/credentials.json`, readable only by you, and the CLI tells you so when it stores it there. If it finds that file readable by others, it tightens it and warns you.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-A stored token goes in your operating system's own secret store: the macOS Keychain, the Secret Service on Linux (through `secret-tool`), or on Windows the token sealed to your user account by Windows' own data protection. Where that store is unavailable, the token is kept in `~/.config/livedocuments/credentials.json`, readable only by you, and the CLI tells you so when it stores it there. If it finds that file readable by others, it tightens it and warns you.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-A stored token goes in your operating system's own secret store: the macOS Keychain, the Secret Service on Linux (through `secret-tool`), or on Windows the token sealed to your user account by Windows' own data protection. Where that store is unavailable, the token is kept in `~/.config/livedesign/credentials.json`, readable only by you, and the CLI tells you so when it stores it there. If it finds that file readable by others, it tightens it and warns you.
-
-</AppNote>
+A stored token goes in your operating system's own secret store, under `liveworkspace`: the macOS Keychain, the Secret Service on Linux (through `secret-tool`), or on Windows the token sealed to your user account by Windows' own data protection. Where that store is unavailable, the token is kept in `~/.config/liveworkspace/credentials.json`, readable only by you, and the CLI tells you so when it stores it there. If it finds that file readable by others, it tightens it and warns you.
 
 ## Find and Read <Noun plural capital />
 
@@ -1082,6 +783,8 @@ Help is kept short so an agent pays only for what it asks. `skill install` write
 
 </AppNote>
 
+Each app's `skill install` writes that app's skill; `liveworkspace skill install --to ~/.claude/skills` writes every app's at once.
+
 ## Output and Exit Codes
 
 <AppNote app="livediagram">
@@ -1107,80 +810,48 @@ The CLI never prompts when its input or output is not a terminal, so it is safe 
 | `6`       | Rate limited                                               |
 | `7`       | Network or server failure                                  |
 
+Every error names what was wrong and suggests one command that fixes it. Set `LIVEWORKSPACE_DEBUG=1` to see what the CLI is doing, on stderr; each app's own name (such as `LIVEDIAGRAM_DEBUG=1`) works too.
+
+**Hosts and Profiles**
+
 <AppNote app="livediagram">
 
-Every error names what was wrong and suggests one command that fixes it. Set `LIVEDIAGRAM_DEBUG=1` to see what the CLI is doing, on stderr.
-
-**Another Server**
-
-The CLI talks to `https://www.livediagram.app` unless you point it elsewhere, for example at a local development server. For one command, add `--host https://diagrams.example.com`; for a shell, set `LIVEDIAGRAM_HOST`. To keep several, name them as profiles in `~/.config/livediagram/config.toml` and choose one with `--profile` or `LIVEDIAGRAM_PROFILE`:
-
-```toml
-default_profile = "work"
-
-[profiles.work]
-host = "https://diagrams.example.com"
-```
-
-Each profile keeps its own sign-in, and a profile for another host never contacts livediagram.app. `LIVEDIAGRAM_TOKEN` goes to whichever host is active, so set `LIVEDIAGRAM_HOST` beside it. A server without accounts has no tokens, so the CLI cannot act there and says so; one without the sign-in server offers no browser or device sign-in, so use `--with-token`. If an instance needs a newer CLI for writes, the CLI refuses them and names the version to install.
+The CLI talks to `https://www.livediagram.app` unless you point it elsewhere, for example at a local development server. For one command, add `--host https://diagrams.example.com`; for a shell, set `LIVEDIAGRAM_HOST`.
 
 </AppNote>
 
 <AppNote app="liveplanner">
 
-Every error names what was wrong and suggests one command that fixes it. Set `LIVEPLANNER_DEBUG=1` to see what the CLI is doing, on stderr.
-
-**Hosts and Profiles**
-
-The CLI talks to `https://www.liveplanner.app` unless you point it at another liveplanner host. For one command, add `--host https://planner.example.com`; for a shell, set `LIVEPLANNER_HOST`. To keep several, name them as profiles in `~/.config/liveplanner/config.toml` and choose one with `--profile` or `LIVEPLANNER_PROFILE`:
-
-```toml
-default_profile = "work"
-
-[profiles.work]
-host = "https://planner.example.com"
-```
-
-Each profile keeps its own sign-in, and a profile for another host never contacts liveplanner.app. `LIVEPLANNER_TOKEN` goes to whichever host is active, so set `LIVEPLANNER_HOST` beside it. A host without accounts has no tokens, so the CLI cannot act there and says so; one without the sign-in server offers no browser or device sign-in, so use `--with-token`. If an instance needs a newer CLI for writes, the CLI refuses them and names the version to install.
+The CLI talks to `https://www.liveplanner.app` unless you point it at another liveplanner host. For one command, add `--host https://planner.example.com`; for a shell, set `LIVEPLANNER_HOST`.
 
 </AppNote>
 
 <AppNote app="livedocuments">
 
-Every error names what was wrong and suggests one command that fixes it. Set `LIVEDOCUMENTS_DEBUG=1` to see what the CLI is doing, on stderr.
-
-**Profiles**
-
-The CLI talks to `https://www.livedocuments.app` unless you point it elsewhere, such as a local development server. For one command, add `--host https://documents.example.com`; for a shell, set `LIVEDOCUMENTS_HOST`. To keep several, name them as profiles in `~/.config/livedocuments/config.toml` and choose one with `--profile` or `LIVEDOCUMENTS_PROFILE`:
-
-```toml
-default_profile = "work"
-[profiles.work]
-host = "https://documents.example.com"
-```
-
-Each profile keeps its own sign-in, and a profile for another host never contacts livedocuments.app. `LIVEDOCUMENTS_TOKEN` goes to whichever host is active, so set `LIVEDOCUMENTS_HOST` beside it. A host without accounts has no tokens, so the CLI cannot act there and says so; one without the sign-in server offers no browser or device sign-in, so use `--with-token`. If an instance needs a newer CLI for writes, the CLI refuses them and names the version to install.
+The CLI talks to `https://www.livedocuments.app` unless you point it elsewhere, such as a local development server. For one command, add `--host https://documents.example.com`; for a shell, set `LIVEDOCUMENTS_HOST`.
 
 </AppNote>
 
 <AppNote app="livedesign">
 
-Every error names what was wrong and suggests one command that fixes it. Set `LIVEDESIGN_DEBUG=1` to see what the CLI is doing, on stderr.
+The CLI talks to `https://www.livedesign.app` unless you point it elsewhere, such as a local development server. For one command, add `--host https://design.example.com`; for a shell, set `LIVEDESIGN_HOST`.
 
-**Profiles**
+</AppNote>
 
-The CLI talks to `https://www.livedesign.app` unless you point it elsewhere, such as a local development server. For one command, add `--host https://design.example.com`; for a shell, set `LIVEDESIGN_HOST`. To keep several, name them as profiles in `~/.config/livedesign/config.toml` and choose one with `--profile` or `LIVEDESIGN_PROFILE`:
+`--host` and an app's own variable point that one app elsewhere. To keep several setups, name them as profiles in `~/.config/liveworkspace/config.toml`, one file for every app. A profile names each app's host by the app's name, or `host` for every app it does not name:
 
 ```toml
 default_profile = "work"
 
 [profiles.work]
-host = "https://design.example.com"
+host = "https://work.example.com"
+
+[profiles.local]
+livediagram = "http://localhost:3101"
+liveplanner = "http://localhost:3201"
 ```
 
-Each profile keeps its own sign-in, and a profile for another host never contacts livedesign.app. `LIVEDESIGN_TOKEN` goes to whichever host is active, so set `LIVEDESIGN_HOST` beside it. A host without accounts has no tokens, so the CLI cannot act there and says so; one without the sign-in server offers no browser or device sign-in, so use `--with-token`. If an instance needs a newer CLI for writes, the CLI refuses them and names the version to install.
-
-</AppNote>
+Choose one with `--profile`, `LIVEWORKSPACE_PROFILE` or an app's own variable (such as `LIVEDIAGRAM_PROFILE`). A profile that names no host for the app you are using is an error that names the file. Each profile keeps its own sign-in, shared by every app, and a profile for another host never contacts the hosted service. A token from a variable goes to whichever host is active, so set the host beside it. A server without accounts has no tokens, so the CLI cannot act there and says so; one without the sign-in server offers no browser or device sign-in, so use `--with-token`. If an instance needs a newer CLI for writes, the CLI refuses them and names the version to install.
 
 ## Errors and Rate Limits
 
@@ -1188,100 +859,20 @@ The CLI is subject to the same limits as any API client, per token: on the hoste
 
 ## Usage Counts
 
-<AppNote app="livediagram">
-
-The CLI counts which commands succeed, and which fail because of the server or the network, by the command's name only (never its arguments, your canvases or the host), and sends the count to the host it talks to, as anonymous [telemetry](/help/privacy-and-security/what-we-collect/). The first time it counts one, it says so. Turn it off with `livediagram telemetry off`, `LIVEDIAGRAM_TELEMETRY=0` or `DO_NOT_TRACK=1`.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-The CLI counts which commands succeed, and which fail because of the server or the network, by the command's name only (never its arguments, your plans or the host), and sends the count to the host it talks to, as anonymous [telemetry](/help/privacy-and-security/what-we-collect/). The first time it counts one, it says so. Turn it off with `liveplanner telemetry off`, `LIVEPLANNER_TELEMETRY=0` or `DO_NOT_TRACK=1`.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-The CLI counts which commands succeed, and which fail because of the server or the network, by the command's name only (never its arguments, your documents or the host), and sends the count to the host it talks to, as anonymous [telemetry](/help/privacy-and-security/what-we-collect/). The first time it counts one, it says so. Turn it off with `livedocuments telemetry off`, `LIVEDOCUMENTS_TELEMETRY=0` or `DO_NOT_TRACK=1`.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-The CLI counts which commands succeed, and which fail because of the server or the network, by the command's name only (never its arguments, your designs or the host), and sends the count to the host it talks to, as anonymous [telemetry](/help/privacy-and-security/what-we-collect/). The first time it counts one, it says so. Turn it off with `livedesign telemetry off`, `LIVEDESIGN_TELEMETRY=0` or `DO_NOT_TRACK=1`.
-
-</AppNote>
+The CLI counts which commands succeed, and which fail because of the server or the network, by the command's name only (never its arguments, your <Noun plural /> or the host), and sends the count to the host it talks to, as anonymous [telemetry](/help/privacy-and-security/what-we-collect/). The first time it counts one, it says so. Turn it off for every app with `liveworkspace telemetry off`, `LIVEWORKSPACE_TELEMETRY=0` or `DO_NOT_TRACK=1`; each app's own setting (such as `LIVEDIAGRAM_TELEMETRY=0`) works too.
 
 ## Updates
 
-<AppNote app="livediagram">
-
-Once a day at most, the CLI asks npm in the background whether a newer version is out. When one is, the next command that succeeds says so in one line, for example `livediagram 1.4.0 is out (you have 1.2.1). Update: npm i -g @livediagram/cli`, at most once a day. It never asks in CI or when its messages are not going to a terminal, and it never slows a command down. Turn it off with `LIVEDIAGRAM_NO_UPDATE_CHECK=1`.
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-Once a day at most, the CLI asks npm in the background whether a newer version is out. When one is, the next command that succeeds says so in one line, for example `liveplanner 1.4.0 is out (you have 1.2.1). Update: npm i -g @liveplanner/cli`, at most once a day. It never asks in CI or when its messages are not going to a terminal, and it never slows a command down. Turn it off with `LIVEPLANNER_NO_UPDATE_CHECK=1`.
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-Once a day at most, the CLI asks npm in the background whether a newer version is out. When one is, the next command that succeeds says so in one line, for example `livedocuments 1.4.0 is out (you have 1.2.1). Update: npm i -g @livedocuments/cli`, at most once a day. It never asks in CI or when its messages are not going to a terminal, and it never slows a command down. Turn it off with `LIVEDOCUMENTS_NO_UPDATE_CHECK=1`.
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-Once a day at most, the CLI asks npm in the background whether a newer version is out. When one is, the next command that succeeds says so in one line, for example `livedesign 1.4.0 is out (you have 1.2.1). Update: npm i -g @livedesign/cli`, at most once a day. It never asks in CI or when its messages are not going to a terminal, and it never slows a command down. Turn it off with `LIVEDESIGN_NO_UPDATE_CHECK=1`.
-
-</AppNote>
+Once a day at most, the CLI asks npm in the background whether a newer version is out. When one is, the next command that succeeds says so in one line, for example `liveworkspace 0.5.0 is out (you have 0.4.0). Update: npm i -g liveworkspace`, at most once a day. One update brings every app's commands up to date. It never asks in CI or when its messages are not going to a terminal, and it never slows a command down. Turn it off with `LIVEWORKSPACE_NO_UPDATE_CHECK=1` (each app's own name, such as `LIVEDIAGRAM_NO_UPDATE_CHECK=1`, works too).
 
 ## Keep It Safe
 
-<AppNote app="livediagram">
-
 <Note>
-  A full-access token can change and share everything you can. Give an agent a **Read-only access**
-  token when it only needs to read, keep `LIVEDIAGRAM_TOKEN` out of source control and logs, and
-  revoke a token in **Settings**, **Developers**, **API Tokens** (or with `livediagram auth logout`)
-  the moment you no longer need it or think it may have leaked.
+  A full-access token can change and share everything you can, in every app. Give an agent a
+  **Read-only access** token when it only needs to read, keep `LIVEWORKSPACE_TOKEN` (and any app's
+  own token variable) out of source control and logs, and revoke a token in **Settings**,
+  **Developers**, **API Tokens** (or with `liveworkspace auth logout`) the moment you no longer need
+  it or think it may have leaked.
 </Note>
-
-</AppNote>
-
-<AppNote app="liveplanner">
-
-<Note>
-  A full-access token can change and share everything you can. Give an agent a read-only token when
-  it only needs to read, keep `LIVEPLANNER_TOKEN` out of source control and logs, and revoke a token
-  in **Settings**, **Developers**, **API Tokens** (or with `liveplanner auth logout`) the moment you
-  no longer need it or think it may have leaked.
-</Note>
-
-</AppNote>
-
-<AppNote app="livedocuments">
-
-<Note>
-  A full-access token can change and share everything you can. Give an agent a **Read-only access**
-  token when it only needs to read, keep `LIVEDOCUMENTS_TOKEN` out of source control and logs, and
-  revoke a token in **Settings**, **Developers**, **API Tokens** (or with `livedocuments auth
-  logout`) the moment you no longer need it or think it may have leaked.
-</Note>
-
-</AppNote>
-
-<AppNote app="livedesign">
-
-<Note>
-  A full-access token can change and share everything you can. Give an agent a **Read-only access**
-  token when it only needs to read, keep `LIVEDESIGN_TOKEN` out of source control and logs, and
-  revoke a token in **Settings**, **Developers**, **API Tokens** (or with `livedesign auth logout`)
-  the moment you no longer need it or think it may have leaked.
-</Note>
-
-</AppNote>
 
 </ArticleLayout>

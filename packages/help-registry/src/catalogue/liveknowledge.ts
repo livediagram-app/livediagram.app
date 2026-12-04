@@ -527,7 +527,7 @@ export const articles: Article[] = [
     description:
       'Read, search, write, import and export a Knowledgebase from a terminal with the liveknowledge command.',
     keywords:
-      'cli command line terminal npm liveknowledge pages search read new suggest write move context gap import export auth login script shell',
+      'cli command line terminal npm npx liveworkspace liveknowledge pages search read new suggest write move context gap import export auth login script shell',
     category: 'Developers',
     categorySlug: 'developers',
     ...APPS,

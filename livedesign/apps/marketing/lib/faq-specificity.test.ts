@@ -45,6 +45,8 @@ const INTEGRATIONS: Record<string, string[]> = {
   'Is livedesign up right now?': ['liveworkspace'],
   // An AI tool connects through liveworkspace's one MCP, every app's tools through one connection.
   'Can I connect my own AI assistant, like Claude?': ['liveworkspace'],
+  // Every app's command line ships in one npm package, liveworkspace.
+  'Is there a command-line tool?': ['liveworkspace'],
   // A design connects and embeds the other apps' files, sends cards to a plan, and keeps a chart in step with one.
   'Does it work with my other liveworkspace apps?': [
     'liveworkspace',
