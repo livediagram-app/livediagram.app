@@ -60,7 +60,7 @@ export function useDocumentTrashed(opts: {
           teamId: item.teamId,
           teamName: null,
           trashedAt: item.trashedAt,
-          purgeAt: trashPurgeDueAt(item.trashedAt),
+          purgeAt: trashPurgeDueAt(item.trashedAt, item.purgeAt),
           reason: item.trashReason ?? 'deleted',
         });
         setFrom(item.teamId ? 'Team' : 'Personal');

@@ -1,10 +1,18 @@
 # Trash
 
-The Trash is liveworkspace's index's. Deleting a canvas sends it to the Trash for **30 days**, restorable to its
+The Trash is liveworkspace's index's. Deleting a canvas sends it to the Trash for **7 days on Free or 30 on Pro**, restorable to its
 folder, and the index's daily sweep purges it after that, telling livehuddle to drop the canvas's content. A
 trashed canvas is reached only by its owner and team, so a share link to it grants nothing. The shared Explorer's
 Trash view (`/explorer/trash`) offers Restore, Delete Forever and Empty Trash, grouped by your own Trash and each
 team's.
+
+**How long (Work Tracker 1582).** The Trash keeps a deleted Space for as long as its space's owner's tier does: **7
+days on Free, 30 days on Pro and Pro for Teams**, and 30 days for everyone while Pro is off
+([one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "How long the Trash keeps an item"). My Work's Trash follows the account's own tier,
+a team's Trash the team's, whoever deleted the Space. The purge date is set when the Space goes in and is only ever
+moved later: upgrading moves what is already in the Trash out to 30 days, downgrading shortens nothing already there,
+and Spaces that were in the Trash before this kept their 30 days. A tier that cannot be learnt counts as 30 days.
+The Offline Mode Trash in this browser keeps its 30 days on every tier.
 
 The Trash is a quiet backstop, not a feature to manage: a delete asks nothing first, offers an Undo, and nothing
 nags about where the canvas went.
@@ -95,7 +103,7 @@ A move between folders, a move out of Archived and a restore close nothing.
 
 ## The purge
 
-The index's daily sweep purges every canvas that has been in the Trash for 30 days or more, and tells livehuddle to
+The index's daily sweep purges every canvas whose purge date has passed (above), and tells livehuddle to
 drop its content: the internal `DELETE /api/internal/items/:id` purges the canvas's Durable Object, where the
 collaboration ledger keeps the text of its comments, ideas and answers ([API](../015-api/api.md) "Purging a room"),
 and drops its snapshot. Delete Forever and Empty Trash run the same purge at once, for the canvases they name.

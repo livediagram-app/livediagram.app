@@ -216,9 +216,9 @@ export function createIndexApi(env: Env): IndexApi {
         },
         renameItem: async (id, name) => void (await client.updateItem(id, { title: name })),
         moveItem: async (id, folderId) => void (await client.updateItem(id, { folderId })),
-        trashItem: (id) => client.deleteItem(id),
+        trashItem: async (id) => void (await client.deleteItem(id)),
         restoreItem: async (id) => void (await client.restoreItem(id)),
-        purgeItem: (id) => client.deleteItem(id, { permanent: true }),
+        purgeItem: async (id) => void (await client.deleteItem(id, { permanent: true })),
         createFolder: async (id, name, parentId) =>
           void (await client.createFolder({ id, name, parentId, teamId: null })),
         renameFolder: async (id, name) => void (await client.updateFolder(id, { name })),

@@ -4,6 +4,8 @@
 
 import type { App } from '@liveworkspace/index-client';
 import type { ReactNode } from 'react';
+import { TRASH_DAYS_MAX, TRASH_DAYS_PHRASE } from '@liveworkspace/api-schema/trash';
+import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { EmptyState } from '@liveworkspace/ui';
 import { FOCUS_RING, SOLID_BRAND_DARK_CONTROL } from '../ui/classes';
 import {
@@ -55,7 +57,10 @@ export function emptyCopy(
       return {
         icon: <TrashIcon />,
         title: 'Nothing in the Trash right now',
-        description: `Delete a ${w.lowerOne} and it is kept here for 30 days, so you can restore it.`,
+        // How long is the space's owner's tier's (Work Tracker 1582); with Pro off every Trash keeps 30 days.
+        description: proOn()
+          ? `Delete a ${w.lowerOne} and it is kept here for ${TRASH_DAYS_PHRASE}, so you can restore it.`
+          : `Delete a ${w.lowerOne} and it is kept here for ${TRASH_DAYS_MAX} days, so you can restore it.`,
         cta: false,
       };
     case 'archived':

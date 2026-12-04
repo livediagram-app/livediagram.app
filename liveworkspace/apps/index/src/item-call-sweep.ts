@@ -12,6 +12,10 @@ import { sendDriveSignals, type DriveTouched } from './drive';
 import type { Env } from './env';
 import { eventStatements } from './events';
 import { afterTrashed } from './items/trash';
+import { trashDaysOfHeads } from './trash-retention';
+import { TRASH_DAYS_MAX } from '@liveworkspace/api-schema/trash';
+import { DAY_MS } from '@liveworkspace/api-schema/within-reach';
+import { trashKeyOf } from '@liveworkspace/subscription';
 
 /** The statement that takes the made-by-Call mark off every call row of `spaceId`: its owner made it their own
  *  (renamed, moved, archived, restored, chosen as their Calls Space). Any item: a non-Space matches nothing. */
@@ -49,6 +53,12 @@ export async function sweepMadeSpaces(
     .bind(cutoff, ITEM_CALL_APP, max)
     .all<Ended>();
   if (results.length === 0) return 0;
+  // Each Space's purge date by its owner's tier (Work Tracker 1582): one read a space, before any move.
+  const days = await trashDaysOfHeads(env, results);
+  const purgeAtOf = (found: Ended): number => {
+    const d = days.get(trashKeyOf({ owner: found.owner_id, team: found.team_id })) ?? 'unknown';
+    return now + (d === 'unknown' ? TRASH_DAYS_MAX : d) * DAY_MS;
+  };
   const pending: Promise<unknown>[] = [];
   const drive: DriveTouched = new Set();
   let moved = 0;
@@ -56,12 +66,12 @@ export async function sweepMadeSpaces(
     // The move checks it all again in the one statement: still marked, still ended past the grace, still empty.
     const trashed = await db
       .prepare(
-        `UPDATE items SET trashed_at = ?2, trash_reason = 'deleted'
+        `UPDATE items SET trashed_at = ?2, trash_reason = 'deleted', purge_at = ?6
          WHERE id = ?3 AND app = ?4 AND trashed_at IS NULL AND archived_at IS NULL
            AND EXISTS (SELECT 1 FROM item_calls c WHERE c.id = ?5 AND c.space_id = ?3 AND ${ENDED})
          RETURNING id`,
       )
-      .bind(cutoff, now, found.space_id, ITEM_CALL_APP, found.call_id)
+      .bind(cutoff, now, found.space_id, ITEM_CALL_APP, found.call_id, purgeAtOf(found))
       .first<{ id: string }>();
     if (!trashed) continue;
     moved += 1;

@@ -34,6 +34,9 @@ import { tellTitle } from '../item-title';
 import { readAutomationTarget } from '../automation-steps';
 import { keepMadeSpace } from '../item-call-sweep';
 import { afterRestored, afterTrashed } from './trash';
+import { trashDaysFor } from '../trash-retention';
+import { TRASH_PURGE_AT_HEADER, trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
+import { DAY_MS } from '@liveworkspace/api-schema/within-reach';
 
 export async function handleItem(ctx: RouteContext, id: string): Promise<Response> {
   const { request, segments } = ctx;
@@ -230,18 +233,27 @@ async function deleteItem(ctx: RouteContext, id: string): Promise<Response> {
     return noContent();
   }
   // An app's delete door for API clients (`?from=live`) says when the item was already in the Trash, so an agent
-  // never hears a fresh 30 days for one whose purge clock started long ago. Nothing changes.
+  // never hears a fresh stay for one whose purge clock started long ago. Nothing changes.
   if (url.searchParams.get('from') === 'live' && row.trashed_at !== null)
     return fail(410, 'trashed');
+  // One already in the Trash keeps its date; nothing is moved and no tier is asked.
+  if (row.trashed_at !== null)
+    return noContent({
+      [TRASH_PURGE_AT_HEADER]: String(trashPurgeDueAt(row.trashed_at, row.purge_at)),
+    });
   const reason = url.searchParams.get('reason') === 'empty' ? 'empty' : 'deleted';
   const db = env.INDEX_DB;
+  // Its purge date, by its space's owner's tier (trash-retention.ts, Work Tracker 1582): one read of the tier, on the
+  // subscription client's minute cache; 30 days with Pro off or while the tier cannot be learnt.
+  const days = await trashDaysFor(env, row);
   const now = Date.now();
+  const purgeAt = now + days * DAY_MS;
   const statements = [
     db
       .prepare(
-        'UPDATE items SET trashed_at = ?, trash_reason = ? WHERE id = ? AND trashed_at IS NULL',
+        'UPDATE items SET trashed_at = ?, trash_reason = ?, purge_at = ? WHERE id = ? AND trashed_at IS NULL',
       )
-      .bind(now, reason, id),
+      .bind(now, reason, purgeAt, id),
   ];
   // An empty item tidied away by its app is not news; one already in the Trash was recorded going there.
   if (reason === 'deleted' && row.trashed_at === null) {
@@ -257,7 +269,8 @@ async function deleteItem(ctx: RouteContext, id: string): Promise<Response> {
   await db.batch(statements);
   // Into the Trash: its mirror, its app and the knowledgebases reading it hear. One already there was told.
   if (row.trashed_at === null) afterTrashed(env, ctx.waitUntil, ctx.drive, row, now);
-  return noContent();
+  // Still 204, the date beside it: every caller that reads no body keeps working.
+  return noContent({ [TRASH_PURGE_AT_HEADER]: String(purgeAt) });
 }
 
 async function restoreItem(ctx: RouteContext, id: string): Promise<Response> {
@@ -270,7 +283,11 @@ async function restoreItem(ctx: RouteContext, id: string): Promise<Response> {
   const db = env.INDEX_DB;
   const now = Date.now();
   const statements = [
-    db.prepare('UPDATE items SET trashed_at = NULL, trash_reason = NULL WHERE id = ?').bind(id),
+    db
+      .prepare(
+        'UPDATE items SET trashed_at = NULL, trash_reason = NULL, purge_at = NULL WHERE id = ?',
+      )
+      .bind(id),
   ];
   if (loaded.row.trashed_at !== null) {
     statements.push(

@@ -11,7 +11,8 @@ import type {
 import {
   DEFAULT_MCP_SHARE_LEVEL,
   isKnowledgePageRow,
-  TRASH_RETENTION_DAYS,
+  PAGE_TRASH_DAYS,
+  restorableDaysOf,
   type TrashedDocument,
 } from '@liveknowledge/api-schema';
 import { templateCatalogue } from '@liveknowledge/templates';
@@ -200,13 +201,14 @@ export function registerTools(server: McpServer, env: Env): void {
             documentId: args.documentId,
             page,
             trashed: true,
-            restorableForDays: TRASH_RETENTION_DAYS,
+            restorableForDays: PAGE_TRASH_DAYS,
           }
         : {
             deleted: 'document',
             documentId: args.documentId,
             trashed: true,
-            restorableForDays: TRASH_RETENTION_DAYS,
+            // The days its space's tier gives it, from the delete door's X-Trash-Purge-At (Work Tracker 1582).
+            restorableForDays: restorableDaysOf(res.headers),
           },
     );
   });

@@ -20,7 +20,7 @@ export const unauthorized = () => fail(401, 'unauthorized');
 export const forbidden = (error: IndexErrorCode = 'forbidden') => fail(403, error);
 export const notFound = (error: IndexErrorCode = 'not_found') => fail(404, error);
 export const conflict = (error: IndexErrorCode) => fail(409, error);
-export const noContent = () => new Response(null, { status: 204 });
+export const noContent = (headers?: HeadersInit) => new Response(null, { status: 204, headers });
 
 // The JSON object a request carries, or null for a missing, oversized or malformed one. Read through a byte counter
 // (api-kit's readCappedBody): a chunked body declares no length, so the Content-Length gate alone let one of any size

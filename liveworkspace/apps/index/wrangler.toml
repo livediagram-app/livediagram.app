@@ -34,8 +34,15 @@ workers_dev = false
 #                       key webhooks' URLs and signing secrets are sealed with (liveworkspace/docs/specs/004-index/
 #                       webhooks.md). Without it the webhooks routes answer 503 and nothing is sent. Set once: a new
 #                       key leaves every existing webhook unreadable.
+#   SUBSCRIPTION_KEY    the platform Workers' secret on the subscription service (its SUBSCRIPTION_KEY_LIVEWORKSPACE,
+#                       the same value the media service holds): the Trash's days by the space's tier (Work Tracker
+#                       1582). Unset with Pro on, every tier reads as not known and the Trash keeps 30 days.
 [vars]
 ENVIRONMENT = "production"
+# Pro (liveworkspace/docs/specs/019-subscription/subscription.md "The flag"): off by default, so there are no tiers and
+# nothing asks the subscription service. "true" turns it on, with SUBSCRIPTION_KEY set (wrangler secret put). The
+# index reads it for the Trash's days (Work Tracker 1582): 30 for everyone while it is off.
+PRO_ENABLED = "false"
 # The accounts origin: access and guest tokens are checked against `${ACCOUNTS_URL}/api/auth`, and
 # grants are issued as `${ACCOUNTS_URL}/api/index`.
 ACCOUNTS_URL = "https://www.liveworkspace.app"
@@ -57,7 +64,7 @@ database_name = "liveworkspace-index"
 database_id = "72bee473-8f70-472f-ac1d-2d914e74c53e"
 migrations_dir = "migrations"
 
-# Once a day: purge items 30 days in the Trash, and retry apps that missed a purge. Every 15 minutes
+# Once a day: purge items whose Trash date has passed, and retry apps that missed a purge. Every 15 minutes
 # (src/account-purge.ts FREQUENT_CRON): carry on closed accounts' purges and tell the apps what was purged.
 [triggers]
 crons = ["23 4 * * *", "*/15 * * * *"]
@@ -106,6 +113,13 @@ service = "liveworkspace-drive"
 binding = "ACCOUNTS"
 service = "liveworkspace-accounts"
 
+# The subscription service (liveworkspace/docs/specs/019-subscription/subscription.md), asked the tier of a space's
+# owner for its Trash's days (src/trash-retention.ts). Pro itself is switched on for our own deploys by the deploy
+# (PRO_ON in .github/scripts/deploy-group.mjs), not here.
+[[services]]
+binding = "SUBSCRIPTION"
+service = "liveworkspace-subscription"
+
 # The webhook dispatcher (src/webhooks/durable-object.ts, liveworkspace/docs/specs/004-index/webhooks.md): one instance,
 # whose alarm sends the deliveries the outbox holds. It stores nothing of its own.
 [[durable_objects.bindings]]
@@ -123,6 +137,9 @@ workers_dev = false
 
 [env.staging.vars]
 ENVIRONMENT = "staging"
+PRO_ENABLED = "false"
+# Staging's own subscription service, for when Pro is on.
+SUBSCRIPTION_URL = "https://staging.liveworkspace.app/api/subscription"
 # Staging's app origins and API resources: check them against each app's staging deploy before the first
 # deploy here.
 ACCOUNTS_URL = "https://staging.liveworkspace.app"
@@ -177,6 +194,10 @@ service = "liveworkspace-drive-staging"
 [[env.staging.services]]
 binding = "ACCOUNTS"
 service = "liveworkspace-accounts-staging"
+
+[[env.staging.services]]
+binding = "SUBSCRIPTION"
+service = "liveworkspace-subscription-staging"
 
 [[env.staging.durable_objects.bindings]]
 name = "WEBHOOKS"

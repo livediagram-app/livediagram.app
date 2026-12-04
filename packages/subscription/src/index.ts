@@ -11,4 +11,5 @@ export * from './rows';
 export * from './image-sizes';
 export * from './tier-refusal';
 export * from './tiers';
+export * from './trash-retention';
 export * from './wire';

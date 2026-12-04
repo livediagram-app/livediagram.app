@@ -2897,7 +2897,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
     'Someone chose a default folder: where new documents of one kind (diagrams, whiteboards, Event Storming boards, retrospectives or Kanban boards) land when they pick no place.',
   'Folder|Cleared':
     'Someone cleared a default folder, so new documents of that kind land in My Work again.',
-  'Trash|Opened': 'Someone opened the Trash, where deleted documents wait for 30 days.',
+  'Trash|Opened':
+    'Someone opened the Trash, where deleted documents wait for 7 days on Free or 30 on Pro.',
   'Explorer|Created': 'Someone made a tag in the Explorer, before tags were removed.',
   'Explorer|Added': 'Someone put one of their tags on a document, before tags were removed.',
   'Explorer|Removed': 'Someone took one of their tags off a document, before tags were removed.',
@@ -2940,7 +2941,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Plan|Revealed': 'Someone pressed Reveal on a board hiding writing, turning every card face up.',
   'Trash|Cleared':
     'Someone emptied one group of their Trash (their own documents, a team, or this browser), deleting everything in it for good.',
-  'Trash|Deleted': 'Someone deleted a document in the Trash for good, before its 30 days were up.',
+  'Trash|Deleted': 'Someone deleted a document in the Trash for good, before its time was up.',
   'Trash|Restored':
     'Someone brought a deleted document back from the Trash, putting it back where it was.',
   'Token|Created': 'A new API token was created by hand.',

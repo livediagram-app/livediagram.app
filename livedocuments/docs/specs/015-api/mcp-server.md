@@ -531,7 +531,8 @@ assistant to "rename that" or "delete the old one":
   (`PUT /api/documents/<id>/tabs/<tabId>/name`, no whole-tab save). Non-destructive.
 - **`delete_document`**: `{ documentId, tabId? }`. Moves the document to the
   [Trash](../013-workspace/trash.md) (`DELETE /api/documents/<id>`), restorable
-  for 30 days, and says so in its result (`trashed: true`, `restorableForDays`).
+  for 7 days on Free or 30 on Pro (the space owner's plan), and says how long in its result (`trashed: true`,
+  `restorableForDays`, from the delete's `X-Trash-Purge-At`).
   There is no permanent option: an AI tool can only ever bin a document, never
   destroy it. A permanent delete stays with the person (the Explorer's Trash) or
   the REST API's `?permanent=true` ([Public API and API tokens](public-api-and-tokens.md)).

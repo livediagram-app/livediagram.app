@@ -600,13 +600,13 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
           <>
             Press Cmd-Z (or Ctrl-Z) to step back your recent edits; undo rewinds your own changes,
             not a teammate’s. Take a snapshot before a big change and Revert puts the whole plan
-            back in one step. Deleted plans wait in the Trash for 30 days before they are removed
-            for good, so you can restore them. See{' '}
+            back in one step. Deleted plans wait in the Trash for 7 days on Free or 30 on Pro before
+            they are removed for good, so you can restore them. See{' '}
             <a href="/help/account-and-data/trash/">the Trash</a>.
           </>
         ),
         aText:
-          'Press Cmd-Z (or Ctrl-Z) to step back your recent edits; undo rewinds your own changes, not a teammate’s. Take a snapshot before a big change and Revert puts the whole plan back in one step. Deleted plans wait in the Trash for 30 days before they are removed for good, so you can restore them. See the Trash.',
+          'Press Cmd-Z (or Ctrl-Z) to step back your recent edits; undo rewinds your own changes, not a teammate’s. Take a snapshot before a big change and Revert puts the whole plan back in one step. Deleted plans wait in the Trash for 7 days on Free or 30 on Pro before they are removed for good, so you can restore them. See the Trash.',
       },
       {
         q: 'How do I delete my data or account?',

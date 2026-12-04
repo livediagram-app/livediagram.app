@@ -159,5 +159,18 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
       state: 'Lower Limit',
       waiting: false,
     },
+    // Work Tracker 1582: what is already in the Trash keeps the date it shows. Left out when the service sends no
+    // Trash limit (one deployed before it had one).
+    ...(now('trashDays')
+      ? [
+          {
+            key: 'trash',
+            name: 'Trash',
+            what: `What you delete from now on waits ${now('trashDays')} in the Trash, down from ${before('trashDays')}. Everything already there keeps the date it shows.`,
+            state: 'Lower Limit' as const,
+            waiting: false,
+          },
+        ]
+      : []),
   ];
 }

@@ -10,7 +10,15 @@ import type { ShownItem } from '../data/overlay';
 import { useExplorer } from '../explorer/context';
 import { emptyCopy } from '../explorer/EmptyPane';
 import { ConfirmDialog } from '@liveworkspace/ui';
-import { daysLeftLabel, trashedOnLabel } from '../explorer/trash-days';
+import { ProNote } from '@liveworkspace/subscription-ui';
+import {
+  daysLeftLabel,
+  TRASH_DAYS,
+  trashedOnLabel,
+  trashKeepDays,
+  trashProNoteWords,
+} from '../explorer/trash-days';
+import { useTrashTier } from '../explorer/trash-tier';
 import {
   LocalPreview,
   localTrashed,
@@ -32,8 +40,9 @@ import {
   PaneTile,
 } from './pane-parts';
 
-const TRASH_LINE = (many: string) =>
-  `Deleted ${many} wait here for 30 days. Restoring one puts it back where it was.`;
+// How long is the space's owner's tier's (Work Tracker 1582): 7 days on Free, 30 on Pro; 30 for Offline's.
+const TRASH_LINE = (many: string, days: number) =>
+  `Deleted ${many} wait here for ${days === 1 ? '1 day' : `${days} days`}. Restoring one puts it back where it was.`;
 
 /** My Work's Trash (`team` null) or a team's. */
 export function TrashSection({ team }: { team: string | null }) {
@@ -53,6 +62,7 @@ export function TrashSection({ team }: { team: string | null }) {
   });
   const now = useClock();
   const [confirming, setConfirming] = useState<ShownItem | null>(null);
+  const trash = useTrashTier(state.items);
   if (state.error) return <PaneFailed message="The Trash could not load." onRetry={state.retry} />;
   if (state.loading) return <PaneSkeleton rows={4} />;
   if (!state.items.length) {
@@ -62,8 +72,13 @@ export function TrashSection({ team }: { team: string | null }) {
   return (
     <div className="flex flex-col gap-3">
       <p className="px-2 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
-        {TRASH_LINE(words.lowerMany)}
+        {TRASH_LINE(words.lowerMany, trashKeepDays(trash.tier, state.items, now))}
       </p>
+      {trash.tier === 'free' ? (
+        <ProNote owner={trash.owner} limitKey="trashDays" layout="box">
+          {trashProNoteWords(words.lowerMany)}
+        </ProNote>
+      ) : null}
       <PaneList label="Trash">
         {state.items.map((row) => (
           <PaneRow
@@ -74,7 +89,7 @@ export function TrashSection({ team }: { team: string | null }) {
               </PaneTile>
             }
             title={row.title || `Untitled ${kind.lowerOne}`}
-            meta={`${trashedOnLabel(row)} · ${daysLeftLabel(row.trashedAt ?? 0, now)}`}
+            meta={`${trashedOnLabel(row)} · ${daysLeftLabel(row.trashedAt ?? 0, now, row.purgeAt)}`}
             trailing={
               <>
                 <PaneIconButton label="Restore" onClick={() => void actions.restore(row)}>
@@ -132,7 +147,7 @@ export function OfflineTrashSection() {
   return (
     <div className="flex flex-col gap-3">
       <p className="px-2 text-[11px] leading-4 text-slate-500 dark:text-slate-400">
-        {TRASH_LINE(words.lowerMany)} Open one to restore or delete it.
+        {TRASH_LINE(words.lowerMany, TRASH_DAYS)} Open one to restore or delete it.
       </p>
       <PaneList label="Trash">
         {trashed.map((item) => {

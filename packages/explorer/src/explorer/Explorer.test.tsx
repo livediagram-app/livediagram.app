@@ -323,7 +323,7 @@ describe('<Explorer>', () => {
   });
 
   // Work Tracker 1492: the Trash says what leaves soon, in amber, and counts it in its band.
-  it('marks what leaves within the week, and counts it', async () => {
+  it('marks what is leaving soon, and counts it', async () => {
     const day = 24 * 60 * 60 * 1000;
     const index = createFakeIndex({
       items: [
@@ -343,7 +343,7 @@ describe('<Explorer>', () => {
     expect(of('3').hasAttribute('data-days-soon')).toBe(false);
     const intro = document.querySelector('[data-trash-intro]')!;
     expect(intro.textContent).toContain('3 plans');
-    expect(intro.textContent).toContain('2 leaving this week');
+    expect(intro.textContent).toContain('2 leaving soon');
     expect(
       within(document.querySelector<HTMLElement>('[data-trash-group="mine"]')!).getByText('3'),
     ).toBeTruthy();

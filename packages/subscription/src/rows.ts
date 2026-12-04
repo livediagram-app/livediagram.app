@@ -161,6 +161,14 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     unit: 'days',
   },
   {
+    key: 'trashDays',
+    label: 'Trash',
+    group: 'Storage and History',
+    apps: EVERY_APP,
+    info: 'How long something you delete waits in the Trash, so you can restore it, before it is removed for good.',
+    unit: 'days',
+  },
+  {
     key: 'walkthroughMaxMs',
     label: 'Walkthrough Length',
     group: 'Recording and Calls',

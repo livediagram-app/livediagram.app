@@ -2,7 +2,7 @@
 
 // The band over the Trash and Archived (one-explorer.md "The Trash and Archived", Work Tracker 1492): the place's
 // glyph in a soft tile, one line saying what the place is for and one on how to get something back, and on the right
-// what it holds now (how many, and in the Trash how many leave within the week). It replaces the plain info callout
+// what it holds now (how many, and in the Trash how many are leaving soon). It replaces the plain info callout
 // the Trash had and the bare list Archived had, so each place says at a glance what it keeps and for how long.
 
 import type { ReactNode } from 'react';

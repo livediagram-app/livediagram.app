@@ -13,6 +13,7 @@ import { communityService } from '../community-service';
 import { documentRoom } from '../document-client';
 import { capStoredName } from '../names';
 import { json, noContent } from '../responses';
+import { purgeAtHeaders } from '@liveknowledge/api-schema';
 import { readOptionalBody, requireOwner, shareAccessOf, type RouteContext } from './context';
 import { clientFor, listAsked, refusal, shareLinkOf, summaryOf } from './index-adapters';
 
@@ -56,8 +57,9 @@ export async function handleDocumentIndexRoutes(ctx: RouteContext): Promise<Resp
       }
       const permanent = ['1', 'true'].includes(url.searchParams.get('permanent') ?? '');
       // To the Trash, an API client hears 410 for one already there (its purge clock is not restarted).
-      await client.deleteItem(id, { permanent, fromLive: !permanent });
-      return noContent();
+      // A move into the Trash says its purge date beside the 204 (X-Trash-Purge-At, by the space's tier).
+      const moved = await client.deleteItem(id, { permanent, fromLive: !permanent });
+      return noContent(purgeAtHeaders(moved));
     }
     const body = await readOptionalBody(request);
     if (archiveDoor) {

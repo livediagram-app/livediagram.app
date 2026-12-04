@@ -1194,7 +1194,7 @@
   {
     "name": "delete_document",
     "title": "Delete a document or tab",
-    "description": "Delete a document by moving it to the Trash, where it can be restored for 30 days (with restore_document, or from the Trash in the Explorer) before it is purged. With tabId, delete just one of its tabs, outright: tabs have no Trash. Confirm with the user first. A document must keep at least one tab.",
+    "description": "Delete a document by moving it to the Trash, where it can be restored for 7 days on Free, 30 on Pro (with restore_document, or from the Explorer's Trash) before it is purged. With tabId, delete just one of its tabs, outright: tabs have no Trash. Confirm with the user first. A document must keep at least one tab.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -1227,7 +1227,7 @@
   {
     "name": "list_trash",
     "title": "List the Trash",
-    "description": "List the documents in the user’s Trash (their own and every team they belong to), each restorable with restore_document until it is purged 30 days after deletion. Returns id, name, library, why it is there, when it was deleted, and when it goes.",
+    "description": "List the documents in the user’s Trash (their own and every team they belong to), each restorable with restore_document until it is purged: 7 days on Free, 30 on Pro. Returns id, name, library, why it is there, when it was deleted, and when it goes.",
     "inputSchema": {
       "type": "object",
       "properties": {},

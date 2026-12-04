@@ -791,13 +791,22 @@ and the editor's "This Browser" to "Offline" on 2026-11-19. "Browser Storage" re
 
 #### The Trash
 
-Deleted items wait in the **Trash** for 30 days (the index's daily sweep removes them after that), the same in every
-app's Explorer and on liveworkspace.app (owner, Work Tracker 1492: it looked basic, so it was redrawn):
+Deleted items wait in the **Trash** for as long as the space's owner's tier keeps them: 7 days on Free, 30 on Pro
+and Pro for Teams, and 30 for everyone with Pro off ([one-explorer-contracts.md](one-explorer-contracts.md) "How
+long the Trash keeps an item", Work Tracker 1582). The index's daily sweep removes each one on its own date. It is
+the same in every app's Explorer and on liveworkspace.app (owner, Work Tracker 1492: it looked basic, so it was
+redrawn):
 
-- **The band** (`ShelfIntro`): the bin in a slate tile (never red: a delete is undoable), "Kept for 30 days", the
-  line "Deleted items wait here for 30 days, then they are removed for good. Restoring one puts it back where it
-  was.", and on the right how many it holds ("12+" while more pages wait) and, in amber, how many leave within the
-  week. Empty, the Trash shows only its empty state.
+- **The band** (`ShelfIntro`): the bin in a slate tile (never red: a delete is undoable), "Kept for 7 days" or
+  "Kept for 30 days" (the space's owner's tier, as the Explorer reads it for the Pro offer; 30 with Pro off, for Offline and while it loads), the line
+  "Deleted items wait here for 7 days, then they are removed for good. Restoring one puts it back where it was.",
+  and on the right how many it holds ("12+" while more pages wait) and, in amber, how many are leaving soon ("2 leaving soon").
+  An item is leaving soon in the last quarter of its stay, at least 1 day and at most 7: the last 2 of Free's 7 days,
+  the last 7 of Pro's 30, so nothing turns amber the moment it is deleted.
+  Empty, the Trash shows only its empty state.
+- **On Free, one quiet line** under the band: the shared `ProNote` ("Free keeps deleted items for 7 days. Pro keeps
+  Trash for 30 days."), with See Pro for the account's own space and Ask an Admin for a team's member, as every other
+  Free limit offers it. It is not drawn with Pro off, on Pro, for Offline, or while the tier is still loading.
 - **One space's Trash** (Work Tracker 1551): each space has its own, its **Trash** tab ([above](#a-spaces-tabs)),
   listing only what was deleted from that space (`GET /trash?team=<id>`, or `team=personal` for My Work's, which holds
   the person's archived items' too; no new data: a trashed item keeps its team and folder). Its one card's header
@@ -808,8 +817,8 @@ app's Explorer and on liveworkspace.app (owner, Work Tracker 1492: it looked bas
   was, as before.
 - **Rows**: the item's picture (dimmed until the row is pointed at; the item glyph without one), the app's mark under
   All, the name, "Deleted 3 Oct" (or why an empty one was tidied away) and **a meter of the days it has left**, a
-  short bar with its words ("24 days left", "Removed at the next clean-up"), slate while it has time and amber in its
-  last week (7 days). Then **Restore** (with its icon) and **Delete Forever** (the bin and its words; the bin alone on
+  short bar with its words ("24 days left", "Removed at the next clean-up"), counted to the item's own `purgeAt` and
+  filled against its space's days, slate while it has time and amber while it is leaving soon (above). Then **Restore** (with its icon) and **Delete Forever** (the bin and its words; the bin alone on
   a phone, named in full and in its tooltip), which asks first. Every action, its words and who may take it are
   unchanged: the index decides, as before.
 

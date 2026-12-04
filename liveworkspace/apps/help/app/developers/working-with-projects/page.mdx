@@ -199,7 +199,7 @@ curl -X POST https://www.liveplanner.app/api/projects \
 
 ## Delete and restore
 
-`DELETE /projects/$DOC` moves the plan to the [Trash](/help/account-and-data/trash/), where it waits for 30 days, and answers `204`. While it is there, reading or changing it answers `410 project_trashed`. Add `?permanent=true` to delete it for good straight away.
+`DELETE /projects/$DOC` moves the plan to the [Trash](/help/account-and-data/trash/), where it waits for 7 days on Free or 30 on Pro, and answers `204` with the purge date (epoch ms) in `X-Trash-Purge-At`. While it is there, reading or changing it answers `410 project_trashed`. Add `?permanent=true` to delete it for good straight away.
 
 ```bash
 curl -X DELETE https://www.liveplanner.app/api/projects/$DOC \

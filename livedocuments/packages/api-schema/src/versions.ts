@@ -2,7 +2,7 @@
 // kinds and wire shapes the api, the MCP and the editor share. A version is one tab's stored content at one revision.
 
 import type { Tab } from '@livedocuments/document';
-import { TRASH_RETENTION_DAYS } from './trash';
+import { TRASH_DAYS_MAX } from './trash';
 
 const MINUTE_MS = 60 * 1000;
 const DAY_MS = 24 * 60 * MINUTE_MS;
@@ -15,7 +15,7 @@ export const VERSION_AGENT_BURST_MS = 10 * MINUTE_MS;
 // Automatic (unnamed) versions kept per tab: the newest this many. Safe range 10 to 200.
 export const VERSION_AUTO_MAX = 50;
 // Automatic versions older than this go: matches changeset retention and the Trash. Safe range 7 to 90 days.
-export const VERSION_AUTO_MAX_DAYS = TRASH_RETENTION_DAYS;
+export const VERSION_AUTO_MAX_DAYS = TRASH_DAYS_MAX;
 export const VERSION_AUTO_MAX_AGE_MS = VERSION_AUTO_MAX_DAYS * DAY_MS;
 // Automatic versions past this many bytes, counting from the newest, go. Safe range 4 to 64 MiB.
 export const VERSION_AUTO_MAX_BYTES = 16 * 1024 * 1024;

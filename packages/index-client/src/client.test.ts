@@ -241,6 +241,30 @@ describe('createIndexClient', () => {
   });
 });
 
+// Work Tracker 1582: a move into the Trash answers its purge date beside the 204.
+describe('createIndexClient deleteItem', () => {
+  it('answers the purge date a move into the Trash names, and nothing for a purge', async () => {
+    const moved = fakeFetch(
+      () => new Response(null, { status: 204, headers: { 'X-Trash-Purge-At': '1700000000000' } }),
+    );
+    const client = createIndexClient({ getToken: async () => 't', fetch: moved.doFetch });
+    expect(await client.deleteItem('i1')).toEqual({ purgeAt: 1_700_000_000_000 });
+    const purged = fakeFetch(() => new Response(null, { status: 204 }));
+    const other = createIndexClient({ getToken: async () => 't', fetch: purged.doFetch });
+    expect(await other.deleteItem('i1', { permanent: true })).toBeUndefined();
+    expect(purged.seen[0]!.url).toContain('permanent=true');
+  });
+
+  it('throws the index’s refusal', async () => {
+    const refused = fakeFetch(() => Response.json({ error: 'trashed' }, { status: 410 }));
+    const client = createIndexClient({ getToken: async () => 't', fetch: refused.doFetch });
+    await expect(client.deleteItem('i1', { fromLive: true })).rejects.toMatchObject({
+      status: 410,
+      code: 'trashed',
+    });
+  });
+});
+
 describe('createIndexClient connected tabs', () => {
   it("sends the host's grant to each door, never a token in its place", async () => {
     const { seen, doFetch } = fakeFetch((s) =>

@@ -299,7 +299,7 @@ Making a document is a use of it for whoever makes it, recorded as the index's o
 
 ### Documents in the Trash
 
-A document's Trash state is the index's. A trashed document is reached only by its owner and team, so the index grants nobody else anything for it, and every door answers as for a document that is not there. The index keeps a document 30 days in the Trash, then deletes it for good and has the document's object drop its content ([Trash](../013-workspace/trash.md)). There is no Trash cron and no empty-document sweep here.
+A document's Trash state is the index's. A trashed document is reached only by its owner and team, so the index grants nobody else anything for it, and every door answers as for a document that is not there. The index keeps a document 7 days on Free or 30 on Pro in the Trash, then deletes it for good and has the document's object drop its content ([Trash](../013-workspace/trash.md)). There is no Trash cron and no empty-document sweep here.
 
 ### Tab save
 
