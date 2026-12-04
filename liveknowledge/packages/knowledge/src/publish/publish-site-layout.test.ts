@@ -166,6 +166,73 @@ describe('the head, the cards and the badge', () => {
   });
 });
 
+describe('catalogue icons', () => {
+  const artOf = (id: string) =>
+    id === 'house'
+      ? { markup: '<path d="M3 10l9-7 9 7"/>', colored: false }
+      : id === 'brand'
+        ? { markup: '<rect width="24" height="24" fill="#f00"/>', colored: true }
+        : undefined;
+  const iconView = (over: Partial<SiteView> = {}) =>
+    view({
+      iconArt: artOf,
+      tree: [
+        { address: 'home', title: 'Home', icon: 'i:house', parent: null },
+        { address: 'brand', title: 'Brand', icon: 'i:brand', parent: 'home' },
+        { address: 'lost', title: 'Lost', icon: 'i:gone', parent: null },
+        { address: 'plain', title: 'Plain', icon: null, parent: null },
+      ],
+      ...over,
+    });
+  const LINE =
+    '<svg class="art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10l9-7 9 7"/></svg>';
+
+  it('draws a line icon as inline SVG in the row, the head, the cards and the breadcrumb', () => {
+    const home = renderSitePage(
+      iconView(),
+      page({ address: 'home', title: 'Home', icon: 'i:house' }),
+    );
+    expect(sideOf(home)).toContain(
+      `<span class="glyph" aria-hidden="true">${LINE}</span><span class="text">Home</span>`,
+    );
+    expect(home).toContain(`<p class="icon" aria-hidden="true">${LINE}</p><h1>Home</h1>`);
+    const brand = renderSitePage(
+      iconView(),
+      page({ address: 'brand', title: 'Brand', icon: 'i:brand' }),
+    );
+    expect(brand).toContain(
+      `<a href="/kb/acme"><span class="glyph" aria-hidden="true">${LINE}</span>Home</a>`,
+    );
+    expect(brand).toContain(
+      `<span class="to"><span class="glyph" aria-hidden="true">${LINE}</span><span class="text">Home</span></span>`,
+    );
+    // A coloured icon paints itself.
+    expect(brand).toContain(
+      '<p class="icon" aria-hidden="true"><svg class="art" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect',
+    );
+  });
+
+  it('leaves out an id the art does not hold, and every catalogue icon without a resolver', () => {
+    const html = renderSitePage(
+      iconView(),
+      page({ address: 'lost', title: 'Lost', icon: 'i:gone' }),
+    );
+    expect(html).not.toContain('<p class="icon"');
+    expect(html).not.toContain('i:gone');
+    // Lost keeps an empty box beside Home's icon.
+    expect(sideOf(html)).toContain(
+      '<span class="glyph" aria-hidden="true"></span><span class="text">Lost</span>',
+    );
+    const bare = renderSitePage(
+      iconView({ iconArt: undefined }),
+      page({ address: 'home', title: 'Home', icon: 'i:house' }),
+    );
+    expect(bare).not.toContain('<svg class="art"');
+    expect(bare).not.toContain('i:house');
+    expect(bare).not.toMatch(/<script|\son[a-z]+=/i);
+  });
+});
+
 describe('the stylesheet', () => {
   it('draws the drawer, the fold and reduced motion from CSS alone', () => {
     const css = siteCss(siteLook(DEFAULT_KNOWLEDGE_STYLE));

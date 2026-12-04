@@ -129,7 +129,7 @@ wrote there (the coordinator's decision, 2026-11-21: "read from a published snap
 reach them").
 
 - **Published:** each page in scope's saved writing (its blocks, tables, contents, footnotes and links), its title,
-  its icon when it is an emoji, its place in the tree, the knowledgebase's name and its Style (theme accent, fonts,
+  its icon (an emoji, or a catalogue icon by its id), its place in the tree, the knowledgebase's name and its Style (theme accent, fonts,
   text size, line spacing, heading style), and when each page was last saved.
 - **Also published (Work Tracker 1346):** what is placed in a published page's saved writing (its pictures, drawings
   and charts, each drawn where its spot in the writing sits, as a reader of the page sees it) and the page's cover (a
@@ -189,8 +189,8 @@ a public, read-only route to just the media a published page uses."
   its right: the breadcrumb, the cover, the icon and title, when it was updated and the writers when chosen, the
   writing, then **Previous** and **Next** in the tree's order. A "Published with liveknowledge" badge, carrying the
   liveknowledge mark, closes it. There is no editor chrome: no toolbar, no Edit, no comments, no sign-in.
-- **The page tree** looks the same as the editor's: rows of the same height, indent and spacing, each page's emoji
-  icon, the current page in the accent's tint, a page with subpages folding under a chevron that sits **inside** its
+- **The page tree** looks the same as the editor's: rows of the same height, indent and spacing, each page's icon
+  (its emoji, or its catalogue icon drawn as line art in the text's colour, as the editor draws it), the current page in the accent's tint, a page with subpages folding under a chevron that sits **inside** its
   row (in the row's hover and current highlight, left of the icon, turned down while open). The current page's
   ancestors are open, every other fold closed. Folding is the browser's own (`<details>`), with no script.
 - **Previous and Next** are two cards side by side under the writing, each with its direction and an arrow

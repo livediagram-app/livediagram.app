@@ -110,7 +110,7 @@ an identifier of this feature.
   (`301`). The canonical of the front page is `/kb/<site>`.
 - **P16 Previous and Next** follow the snapshot's order (depth first), across levels. Each is a card
   (`<a class="pager-card previous" rel="prev">`, `next` with `rel="next"`): a direction line (an inline arrow SVG and
-  "Previous" or "Next") over the page's emoji icon and title. Next takes the grid's second column, so it stands on
+  "Previous" or "Next") over the page's icon and title. Next takes the grid's second column, so it stands on
   the right alone.
 - **P39 The tree's rows** (`tree`): a page is one row, `.row` with `style="--level:N"` (1 at the top, at most 8
   levels drawn), indented `8 + (N - 1) * 20` px inside the row, so its hover and current tint span the sidebar's
@@ -119,6 +119,13 @@ an identifier of this feature.
   link (`<a class="label">`); a page without is the link itself (`<a class="row">`) after an empty fold of the same
   20 px. The icon is a 16 px `.glyph` box; when a sibling has an icon, an iconless page keeps an empty box so their
   titles line up. The current page's row carries `current` and its link `aria-current="page"`.
+  The snapshot keeps a page's icon in `published_pages.icon` as the emoji itself, or `i:<id>`
+  (`CATALOGUE_ICON_PREFIX`) for a catalogue icon. `iconHtml` draws an emoji as escaped text and a catalogue icon as
+  inline `<svg class="art" viewBox="0 0 24 24">` from `SiteView.iconArt` (the api passes `resolveIconExportArt` from
+  `@liveworkspace/icons/resolve`, already in its bundle): a line icon in `currentColor` at a 1.25 px non-scaling
+  stroke (the editor's `Glyph` weight), a coloured one as it paints itself. An id the art does not hold draws
+  nothing. The same drawing serves the row, the breadcrumb, the Previous and Next cards and the page's head (1em of
+  52 px). A page saved before this change shows its catalogue icon after its next save (P10).
 - **P40 The badge** (`footer .badge`): the liveknowledge mark (`brandMarkSvg` from `@liveworkspace/brand/svg`,
   compact, its colours following the reader's appearance, ids prefixed `lk-`) and "Published with liveknowledge",
   linking to `https://www.liveknowledge.app`. Drawn once per module and reused.

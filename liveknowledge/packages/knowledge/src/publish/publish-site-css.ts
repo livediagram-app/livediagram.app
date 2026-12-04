@@ -98,6 +98,9 @@ summary .fold:hover{background:var(--hover-strong);color:var(--ink)}
 details[open]>summary .chevron{transform:rotate(90deg)}
 .row .label{display:flex;align-items:center;flex:1;min-width:0;align-self:stretch;color:inherit;text-decoration:none}
 .glyph{flex:none;display:inline-grid;place-items:center;width:16px;height:16px;margin-right:6px;font-family:${EMOJI_FONT};font-size:14px;line-height:1}
+.glyph .art,.column .icon .art{display:block;width:100%;height:100%}
+.glyph .art *,.column .icon .art *{vector-effect:non-scaling-stroke}
+.column .icon .art{width:1em;height:1em}
 .text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 main{margin-left:var(--side-w);padding:40px 56px 56px;min-height:calc(100vh - 88px)}
 .column{max-width:720px;margin:0 auto}
@@ -165,10 +168,10 @@ ul.todo{list-style:none;padding-left:4px}ul.todo input{margin-right:8px;accent-c
 @media (max-width:959px){
 .pages-toggle{display:block;position:absolute;top:0;left:0;width:1px;height:1px;margin:0;opacity:0}
 .head{position:sticky;flex-direction:row;align-items:center;gap:8px;width:auto;height:56px;padding:0 12px;border-right:0;border-bottom:1px solid var(--line);background:var(--bg)}
-.pages-button{display:inline-flex;flex:none;align-items:center;gap:6px;height:38px;padding:0 12px 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pages-button{display:inline-flex;flex:none;align-items:center;justify-content:center;gap:6px;height:44px;min-width:44px;padding:0 12px 0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:14px;font-weight:500;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pages-button:hover{background:var(--wash)}
 .brand{flex:1 1 auto;padding:0 4px}
-.search{flex:0 1 220px;min-width:112px}.search input{height:38px;font-size:16px}
+.search{flex:0 1 220px;min-width:112px}.search input{height:44px;font-size:16px}
 .side{top:0;z-index:20;width:min(300px,86vw);padding:0 8px 32px;transform:translateX(-100%);visibility:hidden;transition:transform .2s ease-out,visibility 0s linear .2s}
 .pages-toggle:checked~.side{transform:none;visibility:visible;transition:transform .2s ease-out;box-shadow:0 0 0 1px var(--line),0 16px 48px rgba(15,23,42,.3)}
 .side-head{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;height:56px;margin:0 -8px 4px;padding:0 8px 0 18px;background:var(--side);border-bottom:1px solid var(--line);font-size:15px;font-weight:600;color:var(--ink)}
@@ -185,6 +188,6 @@ main{margin-left:0;padding:24px 16px 40px;min-height:0}
 .foot{margin-left:0}
 }
 @media (max-width:639px){.cover{height:${COVER_BAND_PHONE_PX}px}h1{font-size:1.9em}.column .icon{font-size:44px}.pager{grid-template-columns:1fr;gap:12px;margin-top:40px}.pager-card.next{grid-column:1}}
-@media (max-width:420px){.pages-button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.pages-button{padding:0 9px}}
+@media (max-width:420px){.pages-button span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.pages-button{padding:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}`;
 }

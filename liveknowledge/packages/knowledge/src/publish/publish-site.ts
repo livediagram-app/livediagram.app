@@ -4,7 +4,14 @@
 // Everything is built from the published snapshot's own fields and escaped here; no script is ever written.
 import { escapeHtml } from './publish-writing';
 import { siteCss, type SiteLook } from './publish-site-css';
-import { glyphHtml, titleOf, treeHtml, type SiteTreeEntry } from './publish-site-tree';
+import {
+  glyphHtml,
+  iconHtml,
+  titleOf,
+  treeHtml,
+  type IconArtOf,
+  type SiteTreeEntry,
+} from './publish-site-tree';
 import {
   ARROW_LEFT_SVG,
   ARROW_RIGHT_SVG,
@@ -14,7 +21,12 @@ import {
   SEARCH_SVG,
 } from './publish-site-icons';
 
-export { UNTITLED_PAGE, type SiteTreeEntry } from './publish-site-tree';
+export {
+  CATALOGUE_ICON_PREFIX,
+  UNTITLED_PAGE,
+  type IconArtOf,
+  type SiteTreeEntry,
+} from './publish-site-tree';
 
 export type SiteView = {
   /** The origin the site is read at (`https://www.liveknowledge.app`), for canonical and social addresses. */
@@ -24,6 +36,8 @@ export type SiteView = {
   noindex: boolean;
   look: SiteLook;
   tree: SiteTreeEntry[];
+  /** Draws a catalogue icon (`i:<id>`); without it only emoji icons show. */
+  iconArt?: IconArtOf;
 };
 
 export type SitePage = {
@@ -111,7 +125,7 @@ function header(view: SiteView, query = ''): string {
 
 // The tree in its sidebar; on a phone a drawer with its own head, and a scrim behind it that closes it.
 function side(view: SiteView, current: string | null): string {
-  const rows = treeHtml(view.tree, current, (address) => pagePath(view, address));
+  const rows = treeHtml(view.tree, current, (address) => pagePath(view, address), view.iconArt);
   return `<nav class="side" aria-label="Pages"><div class="side-head"><span>Pages</span><label for="pages-toggle" class="side-close" aria-hidden="true">${CLOSE_SVG}</label></div>${rows}</nav><label for="pages-toggle" class="scrim" aria-hidden="true"></label>`;
 }
 
@@ -129,7 +143,7 @@ function pagerHtml(
   const card = (entry: SiteTreeEntry, way: 'previous' | 'next') =>
     `<a class="pager-card ${way}" rel="${way === 'previous' ? 'prev' : 'next'}" href="${e(pagePath(view, entry.address))}"><span class="way">${
       way === 'previous' ? `${ARROW_LEFT_SVG}Previous` : `Next${ARROW_RIGHT_SVG}`
-    }</span><span class="to">${glyphHtml(entry.icon)}<span class="text">${e(titleOf(entry.title))}</span></span></a>`;
+    }</span><span class="to">${glyphHtml(entry.icon, view.iconArt)}<span class="text">${e(titleOf(entry.title))}</span></span></a>`;
   return `<nav class="pager" aria-label="Previous and next pages">${previous ? card(previous, 'previous') : ''}${next ? card(next, 'next') : ''}</nav>`;
 }
 
@@ -151,6 +165,7 @@ export function renderSitePage(view: SiteView, page: SitePage): string {
   const previous = at > 0 ? view.tree[at - 1] : undefined;
   const next = at >= 0 ? view.tree[at + 1] : undefined;
   const pager = pagerHtml(view, previous, next);
+  const icon = iconHtml(page.icon, view.iconArt);
   const meta = [
     `Updated ${siteDate(page.savedAt)}`,
     ...(page.writers.length ? [`Written by ${namesList(page.writers)}`] : []),
@@ -164,9 +179,9 @@ export function renderSitePage(view: SiteView, page: SitePage): string {
   })}<body>${header(view)}${side(view, page.address)}
 <main id="main">${page.cover ?? ''}<article class="column">${
     crumbs.length
-      ? `<nav class="crumbs" aria-label="Breadcrumb"><ol>${crumbs.map((c) => `<li><a href="${e(pagePath(view, c.address))}">${glyphHtml(c.icon)}${e(titleOf(c.title))}</a></li>`).join('')}</ol></nav>`
+      ? `<nav class="crumbs" aria-label="Breadcrumb"><ol>${crumbs.map((c) => `<li><a href="${e(pagePath(view, c.address))}">${glyphHtml(c.icon, view.iconArt)}${e(titleOf(c.title))}</a></li>`).join('')}</ol></nav>`
       : ''
-  }${page.icon ? `<p class="icon" aria-hidden="true">${e(page.icon)}</p>` : ''}<h1>${e(title)}</h1>
+  }${icon ? `<p class="icon" aria-hidden="true">${icon}</p>` : ''}<h1>${e(title)}</h1>
 <p class="meta">${e(meta)}</p>${page.html}${pager}</article></main>${footer()}</body></html>`;
 }
 
