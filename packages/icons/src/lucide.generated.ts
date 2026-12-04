@@ -94,6 +94,7 @@ export { lucideBriefcase } from './lucide/briefcase';
 export { lucideBringToFront } from './lucide/bring-to-front';
 export { lucideBrush } from './lucide/brush';
 export { lucideBrushCleaning } from './lucide/brush-cleaning';
+export { lucideBug } from './lucide/bug';
 export { lucideBugOff } from './lucide/bug-off';
 export { lucideBuilding2 } from './lucide/building-2';
 export { lucideBus } from './lucide/bus';
