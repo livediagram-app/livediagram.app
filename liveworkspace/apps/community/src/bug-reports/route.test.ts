@@ -13,8 +13,11 @@ const { forgetCardShapes, cardCreate, fieldValue, BUG_REPORT_OUTLINE_TTL_MS, car
   await import('./work-tracker');
 const { bugReportConfig } = await import('./config');
 
-// The smallest PNG's first bytes: enough for the sniffer.
-const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]);
+// A PNG's first bytes: the signature and the IHDR's width (2) and height (1), enough for the sniffer and the size.
+const PNG = new Uint8Array([
+  0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52, 0, 0, 0, 2,
+  0, 0, 0, 1,
+]);
 const b64 = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes));
 
 const OUTLINE = {
@@ -37,7 +40,7 @@ const OUTLINE = {
   ],
 };
 
-type Call = { url: string; method: string; auth: string | null; body: unknown };
+type Call = { url: string; method: string; auth: string | null; body: unknown; headers: Headers };
 let calls: Call[];
 let answers: Record<string, () => Response>;
 
@@ -54,7 +57,13 @@ function stubFetch() {
       const headers = new Headers(init.headers);
       const body =
         typeof init.body === 'string' ? (JSON.parse(init.body) as unknown) : (init.body ?? null);
-      calls.push({ url, method: init.method ?? 'GET', auth: headers.get('Authorization'), body });
+      calls.push({
+        url,
+        method: init.method ?? 'GET',
+        auth: headers.get('Authorization'),
+        body,
+        headers,
+      });
       const key = url.endsWith('/plan') ? 'plan' : url.includes('/api/images') ? 'images' : 'items';
       return answers[key]!();
     }),
@@ -213,6 +222,16 @@ describe('the body', () => {
     expect(await res.json()).toEqual({ error: 'invalid_bug_report', field: 'screenshot' });
   });
 
+  it('refuses a screenshot whose header gives no size, which the media service would refuse', async () => {
+    const res = await handleBugReport(
+      post({ ...REPORT, screenshot: { type: 'image/png', data: b64(PNG.subarray(0, 12)) } }),
+      ENV(),
+    );
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: 'invalid_bug_report', field: 'screenshot' });
+    expect(calls).toHaveLength(0);
+  });
+
   it('refuses a screenshot over its cap with 413', async () => {
     const big = new Uint8Array(1_500_001);
     big.set(PNG);
@@ -272,6 +291,9 @@ describe('the card it writes', () => {
     const upload = calls.find((c) => c.url.includes('/api/images'))!;
     expect(upload.url).toBe('https://planner.test/api/images?p=plan-1');
     expect(upload.body).toEqual(PNG);
+    // The media service refuses a picture without its size.
+    expect(upload.headers.get('X-Image-Width')).toBe('2');
+    expect(upload.headers.get('X-Image-Height')).toBe('1');
     expect(cardBody().fields['f-shot']).toBe('img-1');
   });
 

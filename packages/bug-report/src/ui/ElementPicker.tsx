@@ -29,6 +29,11 @@ const outlineOf = (el: Element): Outline => {
   return { left: r.left, top: r.top, width: r.width, height: r.height };
 };
 
+const isBoxless = (el: Element) => {
+  const r = el.getBoundingClientRect();
+  return r.width === 0 || r.height === 0;
+};
+
 export function ElementPicker({
   onPick,
   onCancel,
@@ -68,7 +73,11 @@ export function ElementPicker({
         onCancel();
       } else if (e.key === 'ArrowUp' && target) {
         e.preventDefault();
-        const parent = target.parentElement;
+        // A parent that draws no box of its own (display: contents, or a zero-size wrapper) would hide the
+        // outline: step past it to the next one that does.
+        let parent = target.parentElement;
+        while (parent && parent !== document.body && isBoxless(parent))
+          parent = parent.parentElement;
         if (parent && parent !== document.body && parent !== document.documentElement)
           setPath((p) => [...p, parent]);
       } else if (e.key === 'ArrowDown' && path.length > 1) {

@@ -96,6 +96,21 @@ describe('ElementPicker', () => {
     expect(onPick).toHaveBeenCalledWith($('card'));
   });
 
+  it('steps past a parent that draws no box, so the outline never vanishes', () => {
+    const { onPick } = renderPicker();
+    under = [$('btn')];
+    pointer('pointermove', { pointerType: 'mouse' });
+    // The card is display: contents (no box): Arrow Up goes from the button straight to the page.
+    // Its own property, so only the card loses its box (a spy would land on the shared prototype).
+    Object.defineProperty($('card'), 'getBoundingClientRect', {
+      value: () => ({ left: 0, top: 0, width: 0, height: 0 }) as DOMRect,
+    });
+    fireEvent.keyDown(layer(), { key: 'ArrowUp' });
+    expect(screen.getByTestId('bug-report-picker-outline').style.width).toBe('70px');
+    fireEvent.keyDown(layer(), { key: 'Enter' });
+    expect(onPick).toHaveBeenCalledWith($('page'));
+  });
+
   it('cancels with Escape', () => {
     const { onCancel } = renderPicker();
     fireEvent.keyDown(layer(), { key: 'Escape' });

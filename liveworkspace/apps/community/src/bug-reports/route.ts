@@ -12,7 +12,7 @@ import {
   type BugReportApp,
 } from '@liveworkspace/bug-report';
 import { communityAppOfOrigin, communityNetwork } from '@liveworkspace/community';
-import { sniffImageType } from '@liveworkspace/media';
+import { imageDimensions, sniffImageType } from '@liveworkspace/media';
 import { readCappedBody } from '@liveworkspace/api-kit/request-body';
 import { isLocalhostOrigin } from '@liveworkspace/index-app/worker-http';
 import type { Env } from '../env';
@@ -55,13 +55,17 @@ async function readJson(request: Request): Promise<unknown | 'too_large' | null>
   }
 }
 
-// The screenshot's bytes must be the picture its type says, by their first bytes, and within the cap.
+// The screenshot's bytes must be the picture its type says, by their first bytes, with a size its header gives (the
+// media service needs it), and within the cap.
 function screenshotRefusal(report: BugReport): Response | null {
   if (!report.screenshot) return null;
   const bytes = screenshotBytes(report.screenshot);
   if (bytes.byteLength > BUG_REPORT_SCREENSHOT_BYTES_MAX)
     return refuse(413, 'bug_report_too_large', 'screenshot');
-  if (sniffImageType(bytes) !== report.screenshot.type)
+  if (
+    sniffImageType(bytes) !== report.screenshot.type ||
+    !imageDimensions(bytes, report.screenshot.type)
+  )
     return refuse(400, 'invalid_bug_report', 'screenshot');
   return null;
 }

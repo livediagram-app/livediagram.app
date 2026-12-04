@@ -137,6 +137,23 @@ describe('mediaBoxes', () => {
       { x: 20, y: 10, width: 32, height: 32 },
     ]);
   });
+
+  it('leaves out a gradient, and a style that only mentions background-image, so a canvas is not pixelated whole', () => {
+    document.body.innerHTML = `<main id="root" style="--peel: url(a.png); --x-background-image: none">
+      <span id="g" style="background-image: linear-gradient(red, blue)">shine</span><img id="i" /></main>`;
+    const root = document.getElementById('root')!;
+    const g = document.getElementById('g')!;
+    const i = document.getElementById('i')!;
+    layout(
+      new Map(),
+      new Map([
+        [root, ORIGIN],
+        [g, { left: 100, top: 50, width: 96, height: 28 }],
+        [i, { left: 120, top: 60, width: 32, height: 32 }],
+      ]),
+    );
+    expect(mediaBoxes(root, ORIGIN)).toEqual([{ x: 20, y: 10, width: 32, height: 32 }]);
+  });
 });
 
 function fakePaint(withRoundRect = true) {

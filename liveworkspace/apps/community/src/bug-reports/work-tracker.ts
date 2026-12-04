@@ -11,6 +11,7 @@ import {
   type BugReport,
   type BugReportFieldName,
 } from '@liveworkspace/bug-report';
+import { imageDimensions } from '@liveworkspace/media';
 import type { BugReportConfig } from './config';
 
 export const BUG_REPORT_OUTLINE_TTL_MS = 5 * 60_000;
@@ -102,18 +103,27 @@ export function fieldValue(field: FieldDef, value: string): unknown {
   }
 }
 
-// The screenshot as a picture for the plan (liveplanner's POST /api/images?p=): its id, or a failure.
+// The screenshot as a picture for the plan (liveplanner's POST /api/images?p=): its id, or a failure. The media
+// service refuses a picture without its size (`invalid_dimensions`), so the size is read from the image's own header
+// (the route has already refused one whose header can't be read).
 async function uploadScreenshot(
   config: BugReportConfig,
   report: BugReport,
 ): Promise<string | Extract<FileOutcome, { ok: false }>> {
   const shot = report.screenshot!;
   const bytes = screenshotBytes(shot);
+  const size = imageDimensions(bytes, shot.type);
   let res: Response;
   try {
     res = await planner(config, `/api/images?p=${encodeURIComponent(config.plan)}`, {
       method: 'POST',
-      headers: { 'Content-Type': shot.type, 'Content-Length': String(bytes.byteLength) },
+      headers: {
+        'Content-Type': shot.type,
+        'Content-Length': String(bytes.byteLength),
+        ...(size
+          ? { 'X-Image-Width': String(size.width), 'X-Image-Height': String(size.height) }
+          : {}),
+      },
       body: bytes,
     });
   } catch {

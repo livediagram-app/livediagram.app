@@ -253,7 +253,8 @@ export function BugReportDialog({
                   value={reporter.email ?? ''}
                   readOnly
                   hintId={`${emailId}-hint`}
-                  className="bg-slate-50 text-slate-600 dark:bg-slate-800/60 dark:text-slate-300"
+                  // The field's own bg-white and text colour come first in the stylesheet, so these win only as important.
+                  className="!bg-slate-50 !text-slate-600 dark:!bg-slate-800/60 dark:!text-slate-300"
                 />
               )}
               <p id={`${emailId}-hint`} className={HINT}>

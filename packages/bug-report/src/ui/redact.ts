@@ -60,8 +60,14 @@ export function textBoxes(root: Element, origin: Origin): Box[] {
   return out;
 }
 
-const MEDIA =
-  'img, video, canvas, picture, iframe, image, object, embed, [style*="background-image"]';
+const MEDIA_TAGS = 'img, video, canvas, picture, iframe, image, object, embed';
+const MEDIA = `${MEDIA_TAGS}, [style*="background-image"]`;
+
+// An element the inline-style match found holds a picture only when its own background-image names a url(): a
+// gradient is no picture, and a canvas whose style merely mentions the words (a custom property, a url() held in a
+// variable) would otherwise pixelate everything drawn over it.
+const isMedia = (el: Element) =>
+  el.matches(MEDIA_TAGS) || /url\(/i.test((el as HTMLElement).style?.backgroundImage ?? '');
 
 /** Each picture, video, canvas, frame or element with an inline background picture under `root` (and root itself). */
 export function mediaBoxes(root: Element, origin: Origin): Box[] {
@@ -70,6 +76,7 @@ export function mediaBoxes(root: Element, origin: Origin): Box[] {
   all.push(...Array.from(root.querySelectorAll(MEDIA)));
   for (const el of all) {
     if (out.length >= REDACT_BOXES_MAX) break;
+    if (!isMedia(el)) continue;
     const box = within(el.getBoundingClientRect(), origin);
     if (box) out.push(box);
   }
