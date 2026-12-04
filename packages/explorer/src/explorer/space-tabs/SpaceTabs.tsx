@@ -121,11 +121,11 @@ export function SpaceTabs({
                   : TAB_OFF
             }`}
           >
-            {t === 'trash' ? (
+            {target ? (
               <span
                 aria-hidden
-                // On a phone the icon shows only while the tab is a drop target, so every tab fits the width.
-                className={`flex transition-transform duration-short ease-out [&_svg]:size-4 ${target ? '' : 'max-sm:hidden'} ${TRASH_BIN[trash.state]}`}
+                // The bin shows only while the tab is a drop target: at rest Trash is text, as every other tab is.
+                className={`flex transition-transform duration-short ease-out [&_svg]:size-4 ${TRASH_BIN[trash.state]}`}
               >
                 <TrashIcon />
               </span>
