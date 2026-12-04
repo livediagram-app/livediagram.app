@@ -94,7 +94,7 @@ function untar(file) {
 }
 
 async function publishedOf(name, fetchImpl) {
-  const res = await fetchImpl(`${REGISTRY}/${name.replace('/', '%2F')}`);
+  const res = await fetchImpl(`${REGISTRY}/${name.replaceAll('/', '%2F')}`);
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`[cli-release] npm answered ${res.status} for ${name}`);
   const doc = await res.json();
