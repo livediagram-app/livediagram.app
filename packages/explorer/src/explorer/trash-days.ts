@@ -21,8 +21,8 @@ import type { ShelfStat } from './ShelfIntro';
 /** What the Offline Mode Trash keeps, on every tier: nothing in this browser knows one. */
 export const TRASH_DAYS = TRASH_DAYS_MAX;
 const DAY_MS = 24 * 60 * 60 * 1000;
-// The last week: a row's meter turns amber, and the band counts it as leaving soon.
-export const SOON_DAYS = 7;
+// The most days an item counts as leaving soon (its meter amber, counted in the band): a week, on Pro's 30.
+const SOON_DAYS = 7;
 
 type Dated = Pick<ShownItem, 'trashedAt' | 'purgeAt'>;
 
@@ -72,6 +72,20 @@ export function trashKeepDays(tier: Tier | null, items: readonly Dated[], now: n
   return newest ? staySpan(newest, now) : TRASH_DAYS_MAX;
 }
 
+/**
+ * The days at the end of an item's stay in which it is leaving soon: the last quarter, at least 1 day and at most
+ * SOON_DAYS. Free's 7 days give the last 2, so nothing turns amber the moment it is deleted; Pro's 30 the last 7.
+ */
+export function soonWindow(stay: number): number {
+  return Math.min(SOON_DAYS, Math.max(1, Math.ceil(stay / 4)));
+}
+
+/** Whether an item is in the last part of its stay (soonWindow). */
+export function leavingSoon(item: Dated, now: number): boolean {
+  const trashedAt = item.trashedAt ?? now;
+  return daysLeft(trashedAt, now, item.purgeAt) <= soonWindow(staySpan(item, now));
+}
+
 /** "Kept for 7 days". */
 export function keptForLabel(days: number): string {
   return `Kept for ${days === 1 ? '1 day' : `${days} days`}`;
@@ -87,7 +101,8 @@ export function trashProNoteWords(many: string): string {
   return `Free keeps deleted ${many} for ${TRASH_DAYS_FREE} days. Pro keeps Trash for ${TRASH_DAYS_MAX} days.`;
 }
 
-/** The band's figures: how many the Trash holds ("12+" while more pages wait) and how many leave within the week. */
+/** The band's figures: how many the Trash holds ("12+" while more pages wait) and how many are leaving soon, each by
+ *  its own stay (soonWindow). */
 export function trashStats(
   items: readonly Dated[],
   now: number,
@@ -101,8 +116,7 @@ export function trashStats(
     },
   ];
   let soon = 0;
-  for (const item of items)
-    if (daysLeft(item.trashedAt ?? now, now, item.purgeAt) <= SOON_DAYS) soon += 1;
-  if (soon > 0) stats.push({ label: `${soon.toLocaleString()} leaving this week`, tone: 'soon' });
+  for (const item of items) if (leavingSoon(item, now)) soon += 1;
+  if (soon > 0) stats.push({ label: `${soon.toLocaleString()} leaving soon`, tone: 'soon' });
   return stats;
 }

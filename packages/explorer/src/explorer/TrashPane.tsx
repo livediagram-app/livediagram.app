@@ -3,7 +3,7 @@
 // One space's Trash (one-explorer.md "The Trash", Work Tracker 1492 and 1551): the band saying how long things wait
 // here and what the Trash holds now (ShelfIntro), then the loaded items as one card under the space's header (its
 // disc, its name, how many, Empty Trash), each row the item's picture, its name and when it was deleted, a meter of
-// the days it has left (amber in its last week), Restore, and Delete Forever. How long is its space's owner's tier's
+// the days it has left (amber near its end), Restore, and Delete Forever. How long is its space's owner's tier's
 // (Work Tracker 1582): 7 days on Free, with the quiet Pro line under the band, 30 on Pro. The list is the Trash view's own paged
 // list, so nothing more is fetched. Offline's Trash lists what this browser keeps in the app's Trash.
 
@@ -31,7 +31,7 @@ import {
   daysLeft,
   daysLeftLabel,
   keptForLabel,
-  SOON_DAYS,
+  leavingSoon,
   staySpan,
   TRASH_DAYS,
   trashedOnLabel,
@@ -114,7 +114,7 @@ function TrashGroupHeader({
   );
 }
 
-/** The days an item has left, as a short bar and its words: slate while it has time, amber in its last week. */
+/** The days an item has left, as a short bar and its words: slate while it has time, amber in the last part of its stay (soonWindow: the last 2 of Free's 7 days, the last 7 of Pro's 30). */
 function DaysLeftMeter({
   trashedAt,
   purgeAt,
@@ -125,7 +125,7 @@ function DaysLeftMeter({
   now: number;
 }) {
   const days = daysLeft(trashedAt, now, purgeAt);
-  const soon = days <= SOON_DAYS;
+  const soon = leavingSoon({ trashedAt, purgeAt }, now);
   // Filled against the stay this item was given (7 days on Free, 30 on Pro), so a full week reads as full.
   const fill = Math.max(4, Math.round((days / staySpan({ trashedAt, purgeAt }, now)) * 100));
   return (

@@ -3,6 +3,8 @@ import { kindWords } from '../words';
 import {
   daysLeftLabel,
   keptForLabel,
+  leavingSoon,
+  soonWindow,
   staySpan,
   trashKeepDays,
   trashLine,
@@ -36,7 +38,7 @@ describe('trashStats', () => {
       false,
       words,
     );
-    expect(stats.map((s) => s.label)).toEqual(['2 plans', '1 leaving this week']);
+    expect(stats.map((s) => s.label)).toEqual(['2 plans', '1 leaving soon']);
   });
 
   it('marks a count with more pages waiting', () => {
@@ -82,8 +84,23 @@ describe('the Trash by plan', () => {
     );
   });
 
-  it('counts a Free item with days to spare as leaving this week', () => {
+  it('does not count a Free item with days to spare as leaving soon', () => {
     const stats = trashStats([{ trashedAt: now, purgeAt: now + 7 * DAY }], now, false, words);
-    expect(stats.map((s) => s.label)).toEqual(['1 plan', '1 leaving this week']);
+    expect(stats.map((s) => s.label)).toEqual(['1 plan']);
+  });
+
+  it('counts the last quarter of a stay as leaving soon: 2 of Free’s 7 days, 7 of Pro’s 30', () => {
+    expect(soonWindow(7)).toBe(2);
+    expect(soonWindow(30)).toBe(7);
+    expect(soonWindow(1)).toBe(1);
+    const free = (left: number) => ({
+      trashedAt: now - (7 - left) * DAY,
+      purgeAt: now + left * DAY,
+    });
+    expect(leavingSoon(free(3), now)).toBe(false);
+    expect(leavingSoon(free(2), now)).toBe(true);
+    const pro = (left: number) => ({ trashedAt: now - (30 - left) * DAY, purgeAt: null });
+    expect(leavingSoon(pro(8), now)).toBe(false);
+    expect(leavingSoon(pro(7), now)).toBe(true);
   });
 });
