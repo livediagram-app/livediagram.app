@@ -29,3 +29,9 @@ INDEX_KEY_MEDIA=dev-index-media-key
 # Webhooks (liveworkspace/docs/specs/004-index/webhooks.md): the key their URLs and secrets are sealed with, base64 of
 # 32 bytes. This one is for local use only.
 WEBHOOK_KEY=AQIDBAUGBwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyA=
+# How long the Trash keeps an item, by its space's owner's tier (liveworkspace/docs/specs/004-index/one-explorer-
+# contracts.md "How long the Trash keeps an item"), through the local subscription Worker: the platform Workers' key
+# there, its SUBSCRIPTION_KEY_LIVEWORKSPACE. PRO_ENABLED=false (or no line) keeps 30 days for everyone.
+PRO_ENABLED=true
+SUBSCRIPTION_URL=http://localhost:8794/api/subscription
+SUBSCRIPTION_KEY=dev-liveworkspace-subscription-key

@@ -88,6 +88,7 @@ describe('entitlement', () => {
       automationRules: 25,
       automationRunsPerMonth: 500,
       historyDays: 7,
+      trashDays: 7,
     });
   });
 
@@ -95,7 +96,7 @@ describe('entitlement', () => {
     await subscribe(db.env, 'p:user_ada', NOW);
     expect(await post<Entitlement>('/entitlement', { owner: 'p:user_ada' })).toMatchObject({
       tier: 'pro',
-      limits: { automationRules: 500, historyDays: null },
+      limits: { automationRules: 500, historyDays: null, trashDays: 30 },
     });
     expect((await post<Entitlement>('/entitlement', { owner: 't:team_1' })).tier).toBe('free');
   });

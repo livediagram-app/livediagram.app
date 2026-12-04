@@ -26,9 +26,10 @@
     "@liveworkspace/index-app": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",
     "@liveworkspace/media": "workspace:^",
-    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/migration": "workspace:^",
+    "@liveworkspace/model-core": "workspace:*",
     "@liveworkspace/sites": "workspace:^",
+    "@liveworkspace/subscription": "workspace:^",
     "@liveworkspace/telemetry": "workspace:*",
     "jose": "^6.2.18"
   },

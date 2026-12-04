@@ -1,9 +1,10 @@
 // Purging (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Purging"): a permanent delete, emptying the
-// Trash, or the daily sweep of items 30 days in it. The index rows go at once, in one batch with a
+// Trash, or the daily sweep of items whose purge date has passed. The index rows go at once, in one batch with a
 // tombstone each (the item's other rows cascade); then the app is asked to drop the content. A tombstone
 // stays until the app confirms, and the daily run retries it.
 
-import { EMPTY_ITEM_STALE_MS, TRASH_RETENTION_MS, type App } from '@liveworkspace/index-client';
+import { EMPTY_ITEM_STALE_MS, type App } from '@liveworkspace/index-client';
+import { PURGE_DUE_SQL, settleDue, stampPurgeDates, type DueRow } from './trash-retention';
 import { callApp, eachLimited } from './app-calls';
 import {
   APP_CALL_CONCURRENCY,
@@ -116,8 +117,8 @@ export async function drainTombstones(
 
 // The empty clean-up (each app's docs/specs/013-workspace/empty-*-cleanup.md): every live item with nothing in it
 // (its last summary says `hasContent: false`, or its content was never written) and unchanged for
-// EMPTY_ITEM_STALE_MS moves to the Trash with the reason `empty`, stamped with this moment so it waits the full 30
-// days there. Any app's, a guest's, an account's or a team's (to the team's Trash). The check and the move are one
+// EMPTY_ITEM_STALE_MS moves to the Trash with the reason `empty`, stamped with this moment so it waits its space's
+// full Trash days there. Any app's, a guest's, an account's or a team's (to the team's Trash). The check and the move are one
 // statement, so an item saved a moment before is not moved; an item restored unchanged is not moved again for the
 // same change (`empty_swept_for`). No event: an empty item tidied away is not news. Bounded per run,
 // oldest change first, on the partial index items_empty.
@@ -135,16 +136,20 @@ export async function sweepEmpty(
        WHERE trashed_at IS NULL AND (summary = '{}' OR json_extract(summary, '$.hasContent') = 0)
          AND archived_at IS NULL AND updated_at < ? AND (empty_swept_for IS NULL OR empty_swept_for <> updated_at)
        ORDER BY updated_at LIMIT ?)
-     RETURNING owner_id, team_id`,
+     RETURNING id, owner_id, team_id`,
   )
     .bind(now, now - EMPTY_ITEM_STALE_MS, max)
-    .all<{ owner_id: string; team_id: string | null }>();
+    .all<{ id: string; owner_id: string; team_id: string | null }>();
   if (touched) for (const row of results) touchItem(touched, row);
+  // Their purge dates by their spaces' tiers (Work Tracker 1582): one read a space; a Free space's shorter date is
+  // stored, every other keeps the 30 days an item with none has.
+  await stampPurgeDates(env, results);
   return results.length;
 }
 
-// The daily run: empty items to the Trash, items 30 days in the Trash purged, then every tombstone still waiting.
-// The Drive mirror hears of every flagged owner of a personal item either step moved or purged, once each.
+// The daily run: empty items to the Trash, items whose purge date has passed purged (trash-retention.ts `settleDue`:
+// a date short of 30 days only once the space's tier is confirmed), then every tombstone still waiting. The Drive
+// mirror hears of every flagged owner of a personal item either step moved or purged, once each.
 export async function sweep(
   env: Env,
   now = Date.now(),
@@ -152,14 +157,16 @@ export async function sweep(
   const touched: DriveTouched = new Set();
   const emptied = await sweepEmpty(env, now, EMPTY_SWEEP_MAX, touched);
   const { results } = await env.INDEX_DB.prepare(
-    `SELECT id, app, owner_id, team_id FROM items WHERE trashed_at IS NOT NULL AND trashed_at < ?
-     ORDER BY trashed_at LIMIT ?`,
+    `SELECT id, app, owner_id, team_id, trashed_at, purge_at FROM items
+     WHERE trashed_at IS NOT NULL AND ${PURGE_DUE_SQL} <= ?
+     ORDER BY ${PURGE_DUE_SQL} LIMIT ?`,
   )
-    .bind(now - TRASH_RETENTION_MS, SWEEP_ITEMS_MAX)
-    .all<Purgeable & { owner_id: string; team_id: string | null }>();
-  await purgeRows(env, results, now);
-  for (const row of results) touchItem(touched, row);
+    .bind(now, SWEEP_ITEMS_MAX)
+    .all<Purgeable & DueRow>();
+  const due = await settleDue(env, results, now);
+  await purgeRows(env, due, now);
+  for (const row of due) touchItem(touched, row);
   await sendDriveSignals(env, touched, now);
   const confirmed = await drainTombstones(env, {}, now);
-  return { emptied, purged: results.length, confirmed };
+  return { emptied, purged: due.length, confirmed };
 }

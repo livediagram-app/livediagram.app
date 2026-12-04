@@ -1,5 +1,6 @@
 // The three tiers and what each allows (liveworkspace/docs/specs/019-subscription/subscription.md "Tiers and
 // limits"). Every Worker and page reads its numbers from here, so a limit is written once.
+import { TRASH_DAYS_FREE, TRASH_DAYS_PRO } from '@liveworkspace/api-schema/trash';
 import { IMAGE_MAX_BYTES } from './image-sizes';
 
 export const TIERS = ['free', 'pro', 'team'] as const;
@@ -39,6 +40,9 @@ export type Limits = {
   imageMaxBytes: number;
   /** How long version history and snapshots are kept. */
   historyDays: number | null;
+  /** How long the Trash keeps a deleted item, by the tier of the owner of the space it was deleted from (Work Tracker
+   *  1582). Read through `trashDaysOf` (trash-retention.ts), never on its own. */
+  trashDays: number;
   walkthroughMaxMs: number;
   walkthroughsStored: number | null;
   /** One person in a call for one minute, per owner, per month. */
@@ -69,6 +73,7 @@ const FREE: Limits = {
   imageStorageBytes: 500 * MB,
   imageMaxBytes: IMAGE_MAX_BYTES,
   historyDays: 7,
+  trashDays: TRASH_DAYS_FREE,
   walkthroughMaxMs: 5 * MINUTE_MS,
   walkthroughsStored: 5,
   callMinutesPerMonth: 1000,
@@ -88,6 +93,7 @@ const PRO: Limits = {
   imageStorageBytes: 50 * GB,
   imageMaxBytes: IMAGE_MAX_BYTES,
   historyDays: null,
+  trashDays: TRASH_DAYS_PRO,
   walkthroughMaxMs: 30 * MINUTE_MS,
   walkthroughsStored: null,
   callMinutesPerMonth: 5000,

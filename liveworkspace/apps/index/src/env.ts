@@ -1,5 +1,6 @@
 import type { App } from '@liveworkspace/index-client';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
+import type { SubscriptionFetcher } from '@liveworkspace/subscription';
 
 // The webhook dispatcher's binding (webhooks/durable-object.ts), as the index calls it.
 export type WebhookNamespace = {
@@ -71,6 +72,15 @@ export interface Env {
   // sends them. Absent (tests), nothing is woken.
   WEBHOOK_KEY?: string;
   WEBHOOKS?: WebhookNamespace;
+  // Pro (liveworkspace/docs/specs/019-subscription/subscription.md), for the Trash's days by the space's tier
+  // (trash-retention.ts, Work Tracker 1582): the four vars `subscriptionClientOf(env, 'liveworkspace.app')` reads.
+  // PRO_ENABLED is the flag (unset is off: every Trash keeps 30 days and nothing is asked); SUBSCRIPTION_KEY is the
+  // platform Workers' secret on the subscription service (its SUBSCRIPTION_KEY_LIVEWORKSPACE); SUBSCRIPTION_URL names
+  // a service that is not production's; SUBSCRIPTION is the service binding, the public route when it is absent.
+  PRO_ENABLED?: string;
+  SUBSCRIPTION_KEY?: string;
+  SUBSCRIPTION_URL?: string;
+  SUBSCRIPTION?: SubscriptionFetcher;
 }
 
 const KEY_OF: Record<App, keyof Env> = {

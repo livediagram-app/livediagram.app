@@ -89,8 +89,14 @@ export function createResponses(cors: CorsHeaders) {
     return new Response(body, { headers });
   }
 
-  // 204 No Content with the CORS header set: a successful write that returns no body.
-  const noContent = (): Response => new Response(null, { status: 204, headers: cors });
+  // 204 No Content with the CORS header set: a successful write that returns no body. `extra` adds headers beside it
+  // (a delete door's `X-Trash-Purge-At`).
+  const noContent = (extra?: Record<string, string>): Response => {
+    if (!extra) return new Response(null, { status: 204, headers: cors });
+    const headers = new Headers(cors);
+    for (const [name, value] of Object.entries(extra)) headers.set(name, value);
+    return new Response(null, { status: 204, headers });
+  };
 
   const notFound = (): Response => json({ error: 'not_found' }, { status: 404 });
 
