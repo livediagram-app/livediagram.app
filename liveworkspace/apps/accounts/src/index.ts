@@ -27,6 +27,13 @@ import {
   SESSION_ENDING_ROUTES,
 } from './end-session.ts';
 import type { Env } from './env.ts';
+import {
+  AUTH_ERROR_PATH,
+  authErrorPage,
+  betterAuthErrorPage,
+  isAuthPageLoad,
+  pageForErrorAnswer,
+} from './auth-error-page.ts';
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { withD1OutageWatch } from './d1-outage.ts';
 import { createApiRouteLabel } from '@liveworkspace/telemetry/error-tokens';
@@ -125,6 +132,7 @@ const routeLabel = createApiRouteLabel(
     'download',
     'ready',
     'ai-key',
+    'error',
   ]),
 );
 
@@ -150,6 +158,10 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
   const request = await withOwnCookies(incoming, env.BETTER_AUTH_SECRET, env.ENVIRONMENT);
 
   if (request.method === 'GET') {
+    // Better Auth's own error page, where its OAuth callbacks send a failure: ours instead (auth-error-page.ts).
+    if (pathname === `${AUTH_BASE_PATH}${AUTH_ERROR_PATH}` && isAuthPageLoad(request)) {
+      return betterAuthErrorPage(request, env, routeLabel(request.method, request.url));
+    }
     if (pathname === `${AUTH_BASE_PATH}${SIGN_IN_OPTIONS_PATH}`) return signInOptions(env);
     if (pathname === `${AUTH_BASE_PATH}${GUEST_PATH}`) {
       if (!(await env.GUEST_LIMITER.limit({ key: `ip:${networkOf(request, env)}` })).success) {
@@ -311,11 +323,23 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
 
 export default {
   // One guard for the whole request (liveworkspace/docs/specs/002-architecture/architecture.md "When a request fails").
-  fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
-    return guardRequest(
+  // A browser page load on a sign-in route that fails, by a throw or an error answer, gets a page with a way back
+  // instead (liveworkspace/docs/specs/003-accounts/sign-in.md "When signing in fails on a page").
+  async fetch(request: Request, env: Env, ctx: ExecutionContext): Promise<Response> {
+    const pageLoad = isAuthPageLoad(request);
+    const route = () => routeLabel(request.method, request.url);
+    const response = await guardRequest(
       () => withD1OutageWatch(() => serve(request, env, ctx)),
-      () => ({ route: routeLabel(request.method, request.url), json: failureJson }),
+      () => ({
+        route: route(),
+        json: failureJson,
+        ...(pageLoad && {
+          page: ({ status, reference }) =>
+            authErrorPage(request, env, { status, reference, kind: 'server', retry: true }),
+        }),
+      }),
     );
+    return pageLoad ? pageForErrorAnswer(request, env, response, route()) : response;
   },
 
   // Every 15 minutes (wrangler.toml): closed accounts' purges the index hasn't taken yet are sent

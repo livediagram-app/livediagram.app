@@ -37,25 +37,56 @@ export type RequestFailureAnswer = {
   // Counts a 500 where the Worker reports its crashes (each product's `Error·Api·Internal.<Route>`). Off the response's
   // critical path: it schedules the report, it never awaits it.
   reportCrash?: () => void;
+  // A browser page load's answer in place of the JSON (the accounts Worker's sign-in routes, liveworkspace/docs/specs/
+  // 003-accounts/sign-in.md "When signing in fails on a page"). Given only for a page load: with it, the failure is
+  // logged with a reference (`ref=`) the page shows, so a screenshot finds the log line.
+  page?: (failure: FailurePage) => Response;
 };
+
+export type FailurePage = { status: 500 | 503; reference: string };
+
+// Crockford's base32, with no I, L, O or U to misread from a screenshot.
+const REFERENCE_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+
+/** A short random code naming one failure, `XXXX-XXXX` (40 bits): shown on a page and written in its log line. */
+export function failureReference(): string {
+  const bytes = crypto.getRandomValues(new Uint8Array(8));
+  let code = '';
+  for (const byte of bytes) code += REFERENCE_ALPHABET[byte & 31];
+  return `${code.slice(0, 4)}-${code.slice(4)}`;
+}
 
 export function failedRequestResponse(err: unknown, answer: RequestFailureAnswer): Response {
   const outage = storageOutageOf(err);
+  const reference = answer.page ? failureReference() : null;
+  const ref = reference ? ` ref=${reference}` : '';
+  // The page, or the JSON when there is none or drawing it threw (the answer must still go out).
+  const pageOr = (status: 500 | 503, json: () => Response): Response => {
+    if (!answer.page || !reference) return json();
+    try {
+      return answer.page({ status, reference });
+    } catch (pageErr) {
+      console.error('[request-failure] error page failed', pageErr);
+      return json();
+    }
+  };
   if (outage) {
-    console.error(`[${outage}] unavailable route=${answer.route}`, err);
-    return answer.json(
-      { error: 'storage_unavailable' },
-      { status: 503, headers: { 'Retry-After': String(UNAVAILABLE_RETRY_AFTER_SECONDS) } },
+    console.error(`[${outage}] unavailable route=${answer.route}${ref}`, err);
+    return pageOr(503, () =>
+      answer.json(
+        { error: 'storage_unavailable' },
+        { status: 503, headers: { 'Retry-After': String(UNAVAILABLE_RETRY_AFTER_SECONDS) } },
+      ),
     );
   }
-  console.error(`api error route=${answer.route}`, err);
+  console.error(`api error route=${answer.route}${ref}`, err);
   try {
     answer.reportCrash?.();
   } catch (reportErr) {
     // The 500 must still go out.
     console.error('[telemetry] crash report failed', reportErr);
   }
-  return answer.json({ error: 'internal_error' }, { status: 500 });
+  return pageOr(500, () => answer.json({ error: 'internal_error' }, { status: 500 }));
 }
 
 // One guard for a whole request, identity resolution included: nothing that throws is left to the runtime's bare

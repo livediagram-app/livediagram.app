@@ -127,6 +127,10 @@ error page. One shared guard does it, `@liveworkspace/api-kit/request-failure`.
   names the query (a constraint, a type, SQL) and an error a Durable Object's own code threw are bugs, so they land
   here too. An app's api also counts it as a crash in its telemetry; the services only log it.
 - Neither body echoes the error's text. The route words are the method and the path's known words, never an id.
+- **A browser page load** can be answered with a page instead of the JSON, where the Worker gives one: the accounts
+  Worker does for its sign-in routes ([sign-in.md](../003-accounts/sign-in.md#when-signing-in-fails-on-a-page)). The
+  failure is then logged with a short reference (` ref=<code>` after the route words) that the page shows, so a
+  screenshot finds the log line. The status stays 500 or 503. A fetch keeps the JSON.
 - The answer carries the Worker's usual headers, CORS included where its routes have them.
 
 ## A Durable Object's alarm

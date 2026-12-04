@@ -15,7 +15,8 @@
     "./security": "./src/security.ts",
     "./cache-policy": "./src/cache-policy.ts",
     "./app-router": "./src/app-router.ts",
-    "./app-router-testing": "./src/app-router-testing.ts"
+    "./app-router-testing": "./src/app-router-testing.ts",
+    "./calm-page": "./src/calm-page.ts"
   },
   "scripts": {
     "lint": "oxlint",
