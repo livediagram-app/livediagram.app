@@ -249,7 +249,7 @@ describe('pull', () => {
     const { code, err } = await cli(['pull', DOC], host({ format: 99 }).route);
     expect(code).toBe(1);
     expect(err).toContain('stores designs in format 99; this livedesign reads format 2');
-    expect(err).toContain('npm install -g @livedesign/cli@latest, or npx @livedesign/cli@latest');
+    expect(err).toContain('npm install -g liveworkspace@latest, or npx liveworkspace@latest');
   });
 });
 

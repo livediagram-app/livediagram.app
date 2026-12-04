@@ -5,7 +5,7 @@ import { capabilities, fakeIo, NOW, TOKEN, type Route } from './testing/fake-io'
 import { CLI_VERSION } from './config/version';
 
 const DOC = 'aaaa1111-0000-4000-8000-000000000001';
-const CREDENTIALS = '/home/agent/.config/liveknowledge/credentials.json';
+const CREDENTIALS = '/home/agent/.config/liveworkspace/credentials.json';
 const current = {
   accountId: 'u1',
   accountName: 'Ada',
@@ -218,7 +218,7 @@ describe('run', () => {
 describe('a profile on another host', () => {
   it('never contacts liveknowledge.app across a session of commands', async () => {
     const SELF = 'https://diagrams.example';
-    const config = '/home/agent/.config/liveknowledge/config.toml';
+    const config = '/home/agent/.config/liveworkspace/config.toml';
     const otherHost: Route = (request, url) => {
       if (url.origin !== SELF) return undefined;
       const path = url.pathname;

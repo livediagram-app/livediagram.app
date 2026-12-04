@@ -4,8 +4,8 @@ import { run } from './main';
 import { telemetryNotice, telemetryOffReason } from './telemetry';
 import { capabilities, fakeIo, NOW, TOKEN, type Route } from './testing/fake-io';
 
-const CONFIG = '/home/agent/.config/livedesign/config.toml';
-const STATE = '/home/agent/.cache/livedesign/state.json';
+const CONFIG = '/home/agent/.config/liveworkspace/config.toml';
+const STATE = '/home/agent/.cache/liveworkspace/livedesign/state.json';
 
 // A host with one design; `/api/events` records what is counted.
 function host(answer: (url: URL) => Response | undefined = () => undefined) {

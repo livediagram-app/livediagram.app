@@ -8,8 +8,13 @@ import * as profiles from './profiles';
 import { CLI_VERSION } from './version';
 
 // Paths, config.toml, profiles, the capabilities cache and the version: the suite every product CLI runs, over
-// this CLI's modules and its package.json.
-const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8')) as {
+// this CLI's modules and the one CLI's package.json, whose version every app's CLI carries.
+const pkg = JSON.parse(
+  readFileSync(
+    new URL('../../../../../liveworkspace/apps/cli/package.json', import.meta.url),
+    'utf8',
+  ),
+) as {
   version: string;
 };
 describeConfig({

@@ -13,7 +13,8 @@ out="${RUNNER_TEMP:-/tmp}/livediagram-review"
 marker='<!-- livediagram-review -->'
 bot='github-actions[bot]'
 attempts=3
-cli=(npx --yes "@livediagram/cli@${REVIEW_CLI_VERSION:-0.3.0}")
+# The `livediagram` command of the one `liveworkspace` package, which installs six commands, so `-p` names it.
+cli=(npx --yes -p "liveworkspace@${REVIEW_CLI_VERSION:-0.4.0}" livediagram)
 [[ -n "${REVIEW_CLI:-}" ]] && read -r -a cli <<<"$REVIEW_CLI"
 
 # The pull request number names a folder on the previews branch: only digits, so no value can reach another folder.

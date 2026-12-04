@@ -34,6 +34,7 @@
     "@livedocuments/api-schema": "workspace:*",
     "@liveknowledge/api-schema": "workspace:*",
     "@liveplanner/api-schema": "workspace:*",
+    "@liveworkspace/cli-kit": "workspace:*",
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",
     "@types/node": "^26.6.10",
