@@ -22,7 +22,7 @@ Paths in these specs are relative to `liveworkspace/` (`apps/accounts/…`), exc
 - ./004-index/README.md - when working on the One Explorer's index: items, folders, sharing, grants, the Inbox, the event log and History, the Trash, default folders, guest merges
 - ./005-drive/README.md - when working on the Google Drive mirror
 - ./006-media/README.md - when working on uploaded images, previews, live images or share cards
-- ./007-community/README.md - when working on Community listings
+- ./007-community/README.md - when working on Community listings, or on Report a Bug (every app's footer, filed in the Work Tracker)
 - ./008-telemetry/README.md - when working on anonymous events, the telemetry Worker or the telemetry dashboard
 - ./009-status/README.md - when working on the hourly status checks, their history or the status page
 - ./010-site/README.md - when working on liveworkspace.app's pages: the front door, the Explorer page, the Settings panel, the sign-in pages, the site switcher
