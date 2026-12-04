@@ -226,8 +226,10 @@ always()`, seen in the probe) and fails on the `cancelled` jobs it needs, so a r
   MCP Registry, signed in with the repository's GitHub OIDC token, which proves the `io.github.livediagram-app`
   namespace; no secret.
 
-CI publishes no CLI: the CLIs' npm publishing happens outside CI. Each product's CLI builds and
-packs on every run that reaches it (Build).
+- **The CLI** (`liveworkspace` on npm, the workspace `@liveworkspace/cli`, liveworkspace/docs/specs/023-cli/cli.md): every app's commands ship in one npm
+  package. CI builds and packs it (`npm pack --dry-run`, in the platform's Build) on every run that reaches it, and
+  a change to any app's `apps/cli` reaches it through turbo's graph. Deploy Production publishes it: see
+  [Deploys](#deploys).
 
 ## Speed budgets
 
@@ -676,6 +678,15 @@ failed one is retried by the next deploy. With no record yet, everything deploys
   job never fails the run: it writes a warning and the summary says the record is missing. The next
   deploy then plans from the older record and redeploys a little more, which is safe. Reading the
   record is different: a deploy that can't read it stops before deploying anything.
+
+**The CLI.** Once every tier has deployed, Deploy Production's **Publish the CLI** job
+(`.github/scripts/cli-release.mjs`) builds the `liveworkspace` package at the version npm holds as `latest` and compares
+every file with that version's tarball (the build is deterministic, so the same source gives the same bytes). The
+same files publish nothing; any difference publishes the next patch. A version in `liveworkspace/apps/cli/package.json`
+above npm's (a minor or major step made in a pull request) publishes as written. npm trusted publishing proves the
+job by GitHub's OIDC token (`id-token: write`, npm 11.5.1 or later), so there is no npm secret, and each release
+carries provenance. Staging publishes nothing. A rollback to a commit before the one CLI publishes nothing; a rollback
+after it publishes that commit's CLI as the next patch, so the CLI on npm matches the APIs it talks to.
 
 **Order.** Three tiers, each waiting for the one before: first each product's api and every
 liveworkspace Worker but the site (with D1, migrations apply before the code: `wrangler d1 migrations
