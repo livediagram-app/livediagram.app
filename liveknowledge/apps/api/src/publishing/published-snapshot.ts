@@ -9,6 +9,7 @@
 // change.
 import {
   addressFrom,
+  CATALOGUE_ICON_PREFIX,
   publishableScope,
   publishedWriting,
   RESERVED_PAGE_ADDRESSES,
@@ -250,7 +251,8 @@ function draw(
     text: writing.text,
     description: writing.description,
     title: tab.name.trim() || UNTITLED_PAGE,
-    icon: icon && 'emoji' in icon ? icon.emoji : null,
+    // The emoji itself, or `i:<id>` for a catalogue icon, which the public site draws as inline SVG (blueprint P39).
+    icon: icon ? ('emoji' in icon ? icon.emoji : `${CATALOGUE_ICON_PREFIX}${icon.iconId}`) : null,
     links,
     savedAt,
     editors: [],

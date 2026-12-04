@@ -209,14 +209,14 @@ describe('a page', () => {
     );
     expect(html).not.toContain('noindex');
     expect(html).toContain(
-      '<ol class="crumbs" aria-label="Breadcrumb"><li><a href="/kb/acme/guides">Guides</a></li></ol>',
+      '<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/kb/acme/guides"><span class="glyph" aria-hidden="true">📘</span>Guides</a></li></ol></nav>',
     );
     expect(html).toContain(
-      '<details open><summary><a href="/kb/acme/guides">📘 Guides</a></summary>',
+      '<details open><summary class="row" style="--level:1"><span class="fold" aria-hidden="true"><svg class="chevron"',
     );
     expect(html).toContain('aria-current="page"');
-    expect(html).toContain('<span>Previous</span>Guides');
-    expect(html).not.toContain('<span>Next</span>');
+    expect(html).toContain('<a class="pager-card previous" rel="prev" href="/kb/acme/guides">');
+    expect(html).not.toContain('pager-card next');
     expect(html).toContain('Updated 21 November 2026');
     expect(html).not.toContain('Written by');
     expect(html).not.toContain('<script');
@@ -249,9 +249,9 @@ describe('a page', () => {
     expect(html).toContain('<meta name="description" content="Start Here">');
     expect(html).toContain('<p class="icon" aria-hidden="true">👋</p>');
     expect(html).toContain('Written by Ana and Ben');
-    expect(html).toContain('<span>Next</span>Guides');
+    expect(html).toContain('<a class="pager-card next" rel="next" href="/kb/acme/guides">');
     expect(html).not.toContain('class="crumbs"');
-    expect(html).toContain('<details><summary>');
+    expect(html).toContain('<details><summary class="row" style="--level:1">');
   });
 
   it('draws a page alone in its site, and one the tree does not hold', () => {
@@ -307,9 +307,7 @@ describe('search and the not found page', () => {
   });
 
   it('draws an empty tree as an empty list', () => {
-    expect(renderSiteSearch(view({ tree: [] }), '', [])).toContain(
-      '<nav class="side" aria-label="Pages"><ul></ul></nav>',
-    );
+    expect(renderSiteSearch(view({ tree: [] }), '', [])).toContain('</div><ul></ul></nav>');
   });
 
   it('draws a not found page that names nothing', () => {

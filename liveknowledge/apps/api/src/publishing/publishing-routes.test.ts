@@ -224,6 +224,25 @@ describe('the public site', () => {
     ).toContain('No page matches');
   });
 
+  // A page's catalogue icon is kept as `i:<id>` and drawn as inline SVG in the tree and the head (blueprint P39).
+  it('draws catalogue and emoji icons in the tree and the page head', async () => {
+    const [deploys, ...rest] = PAGES as { id: string }[];
+    const kit = await knowledgeKit({}, [
+      { ...deploys, icon: { iconId: 'server' } },
+      { ...rest[0], icon: { emoji: '🧯' } },
+      ...rest.slice(1),
+    ]);
+    await publish(kit);
+    const front = await read(kit, '/kb/handbook');
+    expect(front.text).toMatch(
+      /<p class="icon" aria-hidden="true"><svg class="art" viewBox="0 0 24 24" fill="none" stroke="currentColor"[^>]*>.+?<\/svg><\/p><h1>Deploys<\/h1>/,
+    );
+    expect(front.text).toMatch(/<span class="glyph" aria-hidden="true"><svg class="art"/);
+    expect(front.text).toContain('<span class="glyph" aria-hidden="true">🧯</span>');
+    expect(front.text).not.toContain('i:server');
+    expect(front.text).not.toContain('<script');
+  });
+
   it('answers 404 for what holds nothing, and 405 for a write', async () => {
     const kit = await knowledgeKit();
     expect((await read(kit, '/kb/handbook')).res.status).toBe(404);

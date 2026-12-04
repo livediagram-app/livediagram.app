@@ -5453,6 +5453,12 @@ importers:
       '@liveworkspace/ask':
         specifier: workspace:*
         version: link:../../../packages/ask
+      '@liveworkspace/brand':
+        specifier: workspace:*
+        version: link:../../../packages/brand
+      '@liveworkspace/icons':
+        specifier: workspace:*
+        version: link:../../../packages/icons
       '@liveworkspace/index-client':
         specifier: workspace:^
         version: link:../../../packages/index-client
