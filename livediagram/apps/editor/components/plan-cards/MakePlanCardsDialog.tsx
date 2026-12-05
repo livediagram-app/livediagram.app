@@ -3,7 +3,7 @@
 // Make Plan Cards' preview (docs/specs/013-workspace/make-plan-cards.md "The preview"): a plan, board and column as Send
 // to Plan's picker offers them, how lanes land, and one row a card, every one ticked, with the shapes no longer on the
 // tab offered (unticked) for the Trash. Nothing is written until Make Cards. Centred, a bottom sheet on a phone.
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useMemo, useState } from 'react';
 import {
   IndexError,
   type AutomationTargetDescription,
@@ -62,6 +62,8 @@ type Target =
   | { state: 'loading' }
   | { state: 'ready'; boards: Boards }
   | { state: 'refused' };
+const IDLE: Target = { state: 'idle' };
+const LOADING: Target = { state: 'loading' };
 
 function useSettled<T>(value: T, ms: number): T {
   const [settled, setSettled] = useState(value);
@@ -108,7 +110,8 @@ export function MakePlanCardsDialog({
   const [plan, setPlan] = useState<{ id: string; title: string } | null>(
     remembered ? { id: remembered.planId, title: remembered.planTitle } : null,
   );
-  const [target, setTarget] = useState<Target>({ state: 'idle' });
+  // The last plan's boards and columns as they came; any other plan's are on their way.
+  const [loaded, setLoaded] = useState<{ planId: string; target: Target } | null>(null);
   const [board, setBoard] = useState(remembered?.board ?? '');
   const [column, setColumn] = useState(remembered?.column ?? '');
   const [laneMode, setLaneMode] = useState<LaneMode | null>(null);
@@ -163,25 +166,25 @@ export function MakePlanCardsDialog({
 
   // The plan's boards and columns, through liveplanner's own door with the person's grant.
   const planId = plan?.id ?? null;
+  const target: Target = !planId ? IDLE : loaded?.planId === planId ? loaded.target : LOADING;
+  // The board kept is read once, as a plan's boards come; picking another board after is the person's own.
+  const arrived = useEffectEvent((id: string, d: AutomationTargetDescription) => {
+    const boards = d.boards ?? [];
+    setLoaded({ planId: id, target: { state: 'ready', boards } });
+    const keep = boards.find((b) => b.id === board) ?? boards[0];
+    setBoard(keep?.id ?? '');
+    setColumn((was) => (keep?.columns.includes(was) ? was : (keep?.columns[0] ?? '')));
+  });
   useEffect(() => {
     if (!planId) return;
     const abort = new AbortController();
-    setTarget({ state: 'loading' });
     client
       .automationTarget(planId, { signal: abort.signal })
-      .then((d) => {
-        const boards = d.boards ?? [];
-        setTarget({ state: 'ready', boards });
-        const keep = boards.find((b) => b.id === board) ?? boards[0];
-        setBoard(keep?.id ?? '');
-        setColumn((was) => (keep?.columns.includes(was) ? was : (keep?.columns[0] ?? '')));
-      })
+      .then((d) => arrived(planId, d))
       .catch(() => {
-        if (!abort.signal.aborted) setTarget({ state: 'refused' });
+        if (!abort.signal.aborted) setLoaded({ planId, target: { state: 'refused' } });
       });
     return () => abort.abort();
-    // The board kept is read once a plan; picking another board after is the person's own.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the board and column are read once a plan
   }, [client, planId]);
 
   const boards = target.state === 'ready' ? target.boards : NO_BOARDS;
