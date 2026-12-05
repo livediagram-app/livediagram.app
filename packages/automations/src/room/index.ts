@@ -15,6 +15,7 @@ export * from './automation-sends';
 export * from './tier';
 export * from './automation-addresses';
 export * from './automation-ai';
+export * from './ai-caps';
 export * from './automation-telemetry';
 export * from './cross-app';
 export * from './item';

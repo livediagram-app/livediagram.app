@@ -11,6 +11,12 @@ export const AI_CREDIT_COSTS = {
   /** liveknowledge: Describe to Set Up (4,000 tokens written at most; a second ask, when the first cannot be read,
    *  is free). */
   knowledgeSetup: 2,
+  /** liveknowledge: Describe Structure on built-in AI (2,000 tokens written at most; a second ask, when the first
+   *  cannot be read, is free). */
+  knowledgeStructure: 1,
+  /** liveknowledge: Send to Diagram's draft on built-in AI (3,000 tokens written at most; a second ask, when the first
+   *  cannot be read, is free). */
+  knowledgeDiagram: 1,
   /** Automations: one run of a Summarise step (300 tokens written). */
   automationSummary: 1,
   /** Automations: Describe a Rule (1,500 tokens written). */

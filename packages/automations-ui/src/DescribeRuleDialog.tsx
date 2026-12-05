@@ -141,7 +141,12 @@ export function DescribeRuleDialog({
             <WorkbenchAiSource
               id={id}
               failure={keyFailure}
-              allowance={`Counts toward this ${kit.plumbing.words.item}’s ${AUTOMATION_AI_PER_DAY} AI steps a day.`}
+              // With Pro on the owner's AI credits are the limit: the line under it says the cost instead.
+              allowance={
+                tier.on
+                  ? undefined
+                  : `Counts toward this ${kit.plumbing.words.item}’s ${AUTOMATION_AI_PER_DAY} AI steps a day.`
+              }
               onKind={setSourceKind}
             />
             {builtIn ? <AiCreditsLine tier={tier} cost={AI_DRAFT_CREDIT} /> : null}

@@ -115,17 +115,11 @@ describe('the comparison', () => {
       expect([...row.apps], row.key).toEqual(ROW_APPS.filter((app) => row.apps.includes(app)));
     }
     expect(limitRow('walkthroughMaxMs').apps).not.toContain('livehuddle');
-    expect(limitRow('aiCreditsPerMonth').apps).toEqual([
-      'livediagram',
-      'liveplanner',
-      'liveknowledge',
-    ]);
+    expect(limitRow('aiCreditsPerMonth').apps).toEqual(ROW_APPS);
     expect(rowAppsName(ROW_APPS)).toBe('Every app');
     expect(rowAppsName(['liveknowledge'])).toBe('liveknowledge');
     expect(rowAppsName(['livediagram', 'liveplanner'])).toBe('livediagram and liveplanner');
-    expect(rowAppsName(limitRow('aiCreditsPerMonth').apps)).toBe(
-      'livediagram, liveplanner and liveknowledge',
-    );
+    expect(rowAppsName(limitRow('aiCreditsPerMonth').apps)).toBe('Every app');
     expect(rowAppsName(limitRow('walkthroughMaxMs').apps)).toBe('Every app but livehuddle');
   });
 });

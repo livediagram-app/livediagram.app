@@ -107,7 +107,7 @@ describe('the summary on built-in AI', () => {
       provider: 'built-in',
       model: expect.any(String),
     });
-    expect(spend).toHaveBeenCalledWith('acc_1', Date.UTC(2026, 10, 24));
+    expect(spend).toHaveBeenCalledWith('acc_1', Date.UTC(2026, 10, 24), 30);
     const sent = JSON.stringify(builtIn.run.mock.calls[0]);
     expect(sent).toContain('Cart');
     expect(sent).toContain('Card only');
