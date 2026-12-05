@@ -204,7 +204,7 @@ export function usePagesMode(deps: {
 }): PagesModeView {
   const { activeTab, canEdit, commitTabs } = deps;
   const tabId = activeTab.id;
-  const core = useSharedPagesMode(KIT, deps);
+  const core = useSharedPagesMode(KIT, { ...deps, itemId: deps.documentId });
   const { pages, cardStage, cardId } = core;
   const [layoutPreview, setLayoutPreview] = useState<PagesModeView['layoutPreview']>(null);
   // The knowledgebase's theme, not a tab's (page-surface.md "Knowledgebase Style").

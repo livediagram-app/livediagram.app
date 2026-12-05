@@ -128,7 +128,7 @@ export type PagesModeKit<
   writing: (canvas: HTMLElement | null) => boolean;
   usePageSnap: (deps: PagesModeSnapDeps<Page>) => void;
   useLastPage: (deps: PagesModeLastPageDeps<Page>) => PagesModeLastPage<Page>;
-  lastPageKey: (documentId: string, tabId: string) => string;
+  lastPageKey: (itemId: string, tabId: string) => string;
   // Entering the mode with a board that does not fit its first page (pages-mode.md "Into pages").
   withContentOnAPage: (tab: Tab) => Tab | null;
   putOnAPageSaid: (tab: Tab) => string;
@@ -179,7 +179,8 @@ export function usePagesMode<
     getViewport: () => ViewPose;
     toastInfo: (message: string) => void;
     frameFirstPageRef?: RefObject<(() => void) | null> | undefined;
-    documentId?: string | undefined;
+    // The item's id (a design, a document, a knowledgebase), for the page you were last on.
+    itemId?: string | undefined;
     viewport?: ViewportSource | undefined;
     snapSuspended?: (() => boolean) | undefined;
   },
@@ -395,7 +396,7 @@ export function usePagesMode<
   // The page you were last on, remembered as the view rests (pages-mode.md "Back to the page you were on").
   const last = useLastPage({
     on: true,
-    storeKey: deps.documentId ? kit.lastPageKey(deps.documentId, tabId) : undefined,
+    storeKey: deps.itemId ? kit.lastPageKey(deps.itemId, tabId) : undefined,
     pages,
     canvasMainRef,
     viewport: deps.viewport,

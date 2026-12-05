@@ -195,7 +195,7 @@ export function usePagesMode(deps: {
 }): PagesModeView {
   const { activeTab, canEdit, commitTabs } = deps;
   const tabId = activeTab.id;
-  const core = useSharedPagesMode(KIT, deps);
+  const core = useSharedPagesMode(KIT, { ...deps, itemId: deps.documentId });
   const { pages, cardStage, cardId } = core;
   // The page whose layout tiles are hovered: set only when the page changes, read through a ref, not an updater (even
   // an updater that keeps the state can render the editor once more).

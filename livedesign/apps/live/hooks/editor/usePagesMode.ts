@@ -168,7 +168,7 @@ export function usePagesMode(deps: {
 }): PagesModeView {
   const { activeTab, canEdit, commitTabs } = deps;
   const tabId = activeTab.id;
-  const core = useSharedPagesMode(KIT, { ...deps, documentId: deps.designId });
+  const core = useSharedPagesMode(KIT, { ...deps, itemId: deps.designId });
   const theme = getTheme(activeTab.theme);
   const shared = {
     pages: core.pages,

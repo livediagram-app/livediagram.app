@@ -132,7 +132,7 @@ function mount(initial: Props) {
         getViewport: () => view,
         toastInfo: toast,
         // `bare`: an editor that hands in neither the tab-entry fit's ref nor the document's id.
-        ...(p.bare ? {} : { frameFirstPageRef, documentId: 'doc' }),
+        ...(p.bare ? {} : { frameFirstPageRef, itemId: 'doc' }),
         snapSuspended: undefined,
       });
     },
