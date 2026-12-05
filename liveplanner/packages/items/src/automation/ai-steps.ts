@@ -12,6 +12,7 @@ import {
   AI_EMPTY,
   AI_UNREADABLE,
   aiCappedWords,
+  aiCeilingWords,
   isObj,
   plainSummary as plainText,
   type AiRequest,
@@ -80,6 +81,8 @@ export const AUTOMATION_AI_NAMES: Readonly<Record<AutomationAiTask, string>> = {
 
 // The reasons a card AI step fails or is skipped, as the Audit Trail says them.
 export const AI_CAPPED = aiCappedWords('plan');
+// With Pro on, where the owner's AI credits pay, the day's count is only an abuse ceiling: met, no figure.
+export const AI_CEILING = aiCeilingWords('plan');
 export const AI_TYPE_UNKNOWN = "The AI picked a card type the plan doesn't have";
 export const AI_PRIORITY_UNKNOWN = 'The AI picked a priority outside Urgent, High, Medium and Low';
 

@@ -147,7 +147,7 @@ export async function handleModelAi(ctx: RouteContext): Promise<Response> {
       itemId: designId,
       aiKey: (teamId) => personAiKey(accountCredentials(env), ctx, teamId),
       builtIn: env.AI ?? null,
-      spend: (who, now) => spendAsk(env.DESIGN_ROOM, who, now),
+      spend: (who, now, cap) => spendAsk(env.DESIGN_ROOM, who, now, cap),
       // Null with Pro off: no grant is read and the subscription service is never asked.
       credits: askCreditsOf({
         env,

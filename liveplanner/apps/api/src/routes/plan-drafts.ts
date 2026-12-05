@@ -22,7 +22,7 @@ import type {
 } from '@liveplanner/api-schema';
 import { draftAi, keyFailedResponse, keyFailureOf } from './draft-ai';
 import { DRAFT_ASKS_MAX, askForDraft } from './draft-asks';
-import { spendDraftCredit } from './draft-credits';
+import { draftCeilingWords, draftDayCap, draftMetered, spendDraftCredit } from './draft-credits';
 import { giveBackPlanDraft, spendPlanDraft } from '../plan-draft-count';
 import { json, methodNotAllowed, notFound, signInRequired } from '../responses';
 import { reportServerEvent } from '../server-telemetry';
@@ -92,10 +92,21 @@ async function draftPlan(ctx: RouteContext): Promise<Response> {
   // One draft counted, before the first ask; its second ask rides it. On a key nothing is counted or spent: the
   // allowance and the AI credits are built-in AI's.
   if (!ai.keyed) {
-    const spent = await spendPlanDraft(env, accountId, started);
+    // With Pro on the person's own credits pay, so they are the limit and the day's 10 only an abuse ceiling.
+    const metered = draftMetered(env);
+    const spent = await spendPlanDraft(env, accountId, started, draftDayCap(metered));
     if (spent === 'unavailable')
       return done('failed', 0, refuse(503, 'plan_draft_unavailable', PLAN_DRAFT_FAILED));
-    if (!spent) return done('capped', 0, refuse(429, 'plan_draft_capped', PLAN_DRAFT_CAPPED));
+    if (!spent)
+      return done(
+        'capped',
+        0,
+        refuse(
+          429,
+          'plan_draft_capped',
+          metered ? draftCeilingWords('start from a template') : PLAN_DRAFT_CAPPED,
+        ),
+      );
     // With Pro on, one of the person's AI credits for the month (draft-credits.ts).
     const credits = await spendDraftCredit(env, accountId);
     // Refused before the model was asked: the day's place goes back, so a month's used credits never cost a draft.

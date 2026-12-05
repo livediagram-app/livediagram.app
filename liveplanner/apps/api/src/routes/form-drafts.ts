@@ -26,7 +26,7 @@ import { json, methodNotAllowed, notFound, signInRequired } from '../responses';
 import { reportServerEvent } from '../server-telemetry';
 import { readBody, type RouteContext } from './context';
 import { askForDraft } from './draft-asks';
-import { spendDraftCredit } from './draft-credits';
+import { draftCeilingWords, draftDayCap, draftMetered, spendDraftCredit } from './draft-credits';
 import { resolvePlanGrant } from './plan-grant';
 
 // The longest plan id a draft may name (the images route's own bound).
@@ -104,10 +104,21 @@ async function draftForm(ctx: RouteContext): Promise<Response> {
   // One draft counted against the account's shared budget, before the first ask; its second ask rides it. On a key
   // nothing is counted or spent.
   if (!ai.keyed) {
-    const spent = await spendPlanDraft(env, accountId, started);
+    // With Pro on, where someone's credits pay (not a guest's plan), they are the limit and the day's 10 a ceiling.
+    const metered = draftMetered(env, payer);
+    const spent = await spendPlanDraft(env, accountId, started, draftDayCap(metered));
     if (spent === 'unavailable')
       return done('failed', 0, refuse(503, 'form_draft_unavailable', PLAN_DRAFT_FAILED));
-    if (!spent) return done('capped', 0, refuse(429, 'form_draft_capped', FORM_DRAFT_CAPPED));
+    if (!spent)
+      return done(
+        'capped',
+        0,
+        refuse(
+          429,
+          'form_draft_capped',
+          metered ? draftCeilingWords('start from a ready-made form') : FORM_DRAFT_CAPPED,
+        ),
+      );
     // With Pro on, one AI credit for the month: the plan's owner's when the draft is for a plan, else the person's own
     // (draft-credits.ts).
     const credits = await spendDraftCredit(env, accountId, payer);

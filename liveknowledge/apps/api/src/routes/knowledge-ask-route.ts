@@ -5,7 +5,15 @@
 // A signed-in Editor, Participant or Viewer may ask (an API token asks for its account); a guest or a visitor
 // through a share link may not, since it would spend the team's key or liveknowledge's built-in AI for strangers.
 import type { KnowledgeAiCredits } from '@liveknowledge/api-schema';
-import { creditCallerOf, creditsHeader, spendBuiltInCredit } from '../knowledge/ai-credits';
+import {
+  BUILT_IN_CEILING,
+  builtInMetered,
+  builtInPersonCap,
+  creditCallerOf,
+  creditsHeader,
+  spendBuiltInCredit,
+} from '../knowledge/ai-credits';
+import { BUILT_IN_CEILING_PER_ITEM_PER_DAY, builtInDailyCap } from '@liveworkspace/subscription';
 import { newQuestions, queueNewQuestions } from '../document-room/automations/question-events';
 import {
   ASK_BUILT_IN_PER_KNOWLEDGEBASE_PER_DAY,
@@ -94,7 +102,7 @@ const ASK_BUILT_IN = {
 
 const refused = (status: number, error: string, message: string, more: object = {}) =>
   json({ error, message, ...more }, { status });
-const refusedBuiltIn = (why: (typeof ASK_BUILT_IN)[keyof typeof ASK_BUILT_IN]) =>
+const refusedBuiltIn = (why: { status: number; error: string; message: string }) =>
   refused(why.status, why.error, why.message);
 
 // The conversation so far, read defensively: at most the turns the package sends, each within its bounds.
@@ -165,13 +173,22 @@ export async function handleAsk({ ctx, document, grant }: KnowledgeRoute): Promi
     const client = builtInAi(env);
     if (!client) return refusedBuiltIn(ASK_BUILT_IN.unavailable);
     const day = dayOf(now);
+    // With Pro on, where the owner's credits pay, they are the limit: the 30 a person and the 100 a knowledgebase are
+    // only abuse ceilings (tiers.md "Built-in AI on AI credits").
+    const metered = builtInMetered(env, document);
     const answeredToday = await usedOf(env, readCounter(ASK_BUILT_IN_SCOPE, day));
-    if (answeredToday >= ASK_BUILT_IN_PER_KNOWLEDGEBASE_PER_DAY)
-      return refusedBuiltIn(ASK_BUILT_IN['knowledgebase-limit']);
-    const spent = await spendSetupDraft(env, person, now, 'ask');
+    const knowledgebaseCap = builtInDailyCap(
+      ASK_BUILT_IN_PER_KNOWLEDGEBASE_PER_DAY,
+      metered,
+      BUILT_IN_CEILING_PER_ITEM_PER_DAY,
+    );
+    if (answeredToday >= knowledgebaseCap)
+      return refusedBuiltIn(metered ? BUILT_IN_CEILING : ASK_BUILT_IN['knowledgebase-limit']);
+    const cap = builtInPersonCap(ASK_BUILT_IN_PER_PERSON_PER_DAY, metered);
+    const spent = await spendSetupDraft(env, person, now, 'ask', cap);
     // The count guards a bill: unreachable, the question is refused rather than the cap lifted.
     if (spent === 'unavailable') return refusedBuiltIn(ASK_BUILT_IN.failed);
-    if (!spent) return refusedBuiltIn(ASK_BUILT_IN['person-limit']);
+    if (!spent) return refusedBuiltIn(metered ? BUILT_IN_CEILING : ASK_BUILT_IN['person-limit']);
     // With Pro on, one of the owner's AI credits, once every cap has passed (tiers.md).
     const credit = await spendBuiltInCredit(
       env,

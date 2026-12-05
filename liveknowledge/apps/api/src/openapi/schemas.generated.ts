@@ -5898,6 +5898,23 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
     ],
     "type": "string"
   },
+  "KnowledgeAiCredits": {
+    "additionalProperties": false,
+    "description": "The owner's AI credits this month, after a built-in call spent one: `X-AI-Credits: <used>/<limit>` on Ask's stream, `credits` on the setup answer.",
+    "properties": {
+      "limit": {
+        "type": "number"
+      },
+      "used": {
+        "type": "number"
+      }
+    },
+    "required": [
+      "used",
+      "limit"
+    ],
+    "type": "object"
+  },
   "KnowledgeAiEditing": {
     "description": "How far an agent may change pages itself (ai-editing.md): Suggest Edits Only, Edit Unverified Pages, Edit Any Page.",
     "enum": [
@@ -10170,6 +10187,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "$ref": "#/components/schemas/PageStructureBlock"
         },
         "type": "array"
+      },
+      "credits": {
+        "$ref": "#/components/schemas/KnowledgeAiCredits",
+        "description": "With Pro on, on built-in AI, for the owner or the owning team: their AI credits after this draft spent one."
       },
       "provider": {
         "$ref": "#/components/schemas/KnowledgeSetupProvider"

@@ -104,7 +104,7 @@ export async function handlePageDrafts(ctx: RouteContext): Promise<Response> {
     itemId: documentId,
     aiKey: (teamId: string | null) => personAiKey(accountCredentials(env), ctx, teamId),
     builtIn: env.AI ?? null,
-    spend: (who: string, now: number) => spendAsk(env.DOCUMENT_ROOM, who, now),
+    spend: (who: string, now: number, cap: number) => spendAsk(env.DOCUMENT_ROOM, who, now, cap),
     // Null with Pro off: no grant is read and the subscription service is never asked.
     credits: askCreditsOf({
       env,

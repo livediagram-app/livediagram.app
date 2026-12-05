@@ -1,6 +1,7 @@
 import { answerEvents, errorResponse, fakeFetch, streamResponse } from '@liveworkspace/ai/testing';
 import type { KeyAnswer } from '@liveworkspace/ai';
 import { ASK_BUILT_IN_PER_PERSON_PER_DAY } from '@liveworkspace/ask';
+import { BUILT_IN_CEILING_PER_PERSON_PER_DAY } from '@liveworkspace/subscription';
 import { askCountName, spendAskIn } from '@liveworkspace/ask/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
@@ -33,7 +34,9 @@ vi.mock('@liveworkspace/ask/server', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@liveworkspace/ask/server')>()),
   askCreditsOf: (opts: { grant: (id: string) => unknown }) =>
     pro.on ? { grant: opts.grant, payer: opts.grant('p1') } : null,
-  chargeAsk: async () => pro.refusal,
+  builtInPayer: async (door: unknown) =>
+    door ? { scope: 'p:p1', theirs: true, others: null } : null,
+  chargePayer: async () => pro.refusal,
 }));
 const events: string[] = [];
 vi.mock('../server-telemetry', () => ({
@@ -328,6 +331,24 @@ describe('a turn', () => {
     const res = await ask();
     expect(res.status).toBe(429);
     expect((await error(res)).error).toBe('ask_built_in_limit');
+  });
+
+  // Work Tracker 1588: with Pro on, where credits pay, the day's 30 is only an abuse ceiling, said with no figure.
+  it('with Pro on goes past the day’s 30 on credits, and meets only the ceiling', async () => {
+    pro.on = true;
+    for (let i = 0; i < ASK_BUILT_IN_PER_PERSON_PER_DAY; i++) await ask();
+    expect((await ask()).status).toBe(200);
+    const store = stores.get(askCountName('user_a'))!;
+    const [key] = [...store.keys()];
+    store.set(key!, {
+      day: new Date().toISOString().slice(0, 10),
+      count: BUILT_IN_CEILING_PER_PERSON_PER_DAY,
+    });
+    const res = await ask();
+    expect(res.status).toBe(429);
+    const body = await error(res);
+    expect(body.error).toBe('ask_built_in_limit');
+    expect(body.message).not.toMatch(/\d/);
   });
 });
 
