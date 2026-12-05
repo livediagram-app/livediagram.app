@@ -95,9 +95,9 @@ describe('withServiceKeys', () => {
     const env = withServiceKeys({ K: OLD, K_NEXT: '', [SEND_NEXT_FLAG]: 'true' });
     expect(env.K).toBe(OLD);
     expect(env.K_NEXT).toBe('');
-    expect(
-      withServiceKeys({ [SEND_NEXT_FLAG]: 'true' } as Record<string, string>).MISSING_NEXT,
-    ).toBe(undefined);
+    expect(withServiceKeys<Record<string, string>>({ [SEND_NEXT_FLAG]: 'true' }).MISSING_NEXT).toBe(
+      undefined,
+    );
   });
 
   it('keeps a binding usable', () => {
@@ -126,7 +126,7 @@ describe('serviceKeysHandler', () => {
     };
     const wrapped = serviceKeysHandler(worker);
     const env = { K: OLD, K_NEXT: NEW, [SEND_NEXT_FLAG]: 'true' };
-    await wrapped.fetch(new Request('https://x.test/'), env);
+    wrapped.fetch(new Request('https://x.test/'), env);
     wrapped.scheduled({}, env, 'ctx');
     wrapped.other('a', undefined);
     expect(seen).toEqual(['worker', 'https://x.test/', NEW, NEW, 'ctx', 'a', undefined]);
@@ -148,13 +148,11 @@ describe('serviceKeysObject', () => {
       }
     }
     const Wrapped = serviceKeysObject(Room);
-    const room = new Wrapped(
-      'state' as never,
-      { K: OLD, K_NEXT: NEW, [SEND_NEXT_FLAG]: 'true' } as never,
-    );
+    const env: { K: string } = { K: OLD, ...{ K_NEXT: NEW, [SEND_NEXT_FLAG]: 'true' } };
+    const room = new Wrapped('state', env);
     expect(room.key()).toBe(NEW);
     expect(room.state).toBe('state');
     expect(Wrapped.name).toBe('Room');
-    expect(new Wrapped('s' as never, undefined as never).env).toBe(undefined);
+    expect(new Wrapped('s', undefined as never).env).toBe(undefined);
   });
 });
