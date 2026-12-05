@@ -10,6 +10,7 @@ import {
   type Level,
   type TrashReason,
 } from '@liveworkspace/index-client';
+import { trashPurgeDueAt } from '@liveworkspace/api-schema/trash';
 import type { Person } from './auth';
 import type { Env } from './env';
 
@@ -31,11 +32,14 @@ export type ItemRow = {
   trash_reason: TrashReason | null;
   // In its owner's Archived since (blueprints/archive.md); its scope is then `a:<owner>`.
   archived_at: number | null;
+  // When the daily sweep purges it, set from its space's tier as it went into the Trash (trash-retention.ts); NULL
+  // out of the Trash, and for an item trashed before dates were stored, which keeps trashed_at + 30 days.
+  purge_at?: number | null;
 };
 
 export const ITEM_COLUMNS =
   'i.id, i.app, i.kind, i.owner_id, i.team_id, i.scope, i.folder_id, i.title, i.source, i.intent, ' +
-  'i.summary, i.created_at, i.updated_at, i.trashed_at, i.trash_reason, i.archived_at';
+  'i.summary, i.created_at, i.updated_at, i.trashed_at, i.trash_reason, i.archived_at, i.purge_at';
 
 // How a caller reaches an item: as its owner, as a joined member of its team, or through a link.
 export type Access = {
@@ -100,6 +104,7 @@ export function toItem(row: ItemRow, access: Access, extras: Extras): Item {
     updatedAt: row.updated_at,
     trashedAt: row.trashed_at,
     trashReason: row.trash_reason,
+    purgeAt: row.trashed_at === null ? null : trashPurgeDueAt(row.trashed_at, row.purge_at),
     archivedAt: row.archived_at ?? null,
     summary: parseSummary(row.summary),
     access: access.level,

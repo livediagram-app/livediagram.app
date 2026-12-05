@@ -75,6 +75,7 @@ Pick a format, then **paste or write** the content into the box and press **Impo
 <AppNote app="livediagram">
   - **JSON** reads a livediagram tab export (a `.livediagram-tab.json` file) and restores its elements exactly, the highest-fidelity round trip.
   - **Mermaid** reads a [Mermaid](https://mermaid.js.org/) flowchart (`graph` / `flowchart`), state diagram (`stateDiagram`), or ER diagram (`erDiagram`, its relationships drawn with crow's-foot ends at each table, and an entity's alias in square brackets, like `BOOK_AUTHOR[Book author]`, used as its title) and lays it out on the canvas, keeping every connection, its style (dashed, thick, two-headed, headless), `click` links, and any `subgraph` or composite-state blocks, which come in as frames drawn around their nodes (a block inside another comes in as a frame inside its frame, up to three deep). Other Mermaid diagram types (sequence, gantt, pie and so on) aren't supported.
+  - **PlantUML** reads a [PlantUML](https://plantuml.com/) sequence, class, component, use case, state or activity diagram (a `.puml`, `.plantuml`, `.pu`, `.iuml` or `.wsd` file, or pasted text) and lays it out fresh. See Importing PlantUML below.
   - **Markdown** turns a Markdown outline into a themed tree diagram, the same conversion as [Markdown Import](/help/tools/markdown-import/), so you can draft structure in text and bring it onto the canvas.
   - **Excalidraw** reads a `.excalidraw` scene (what [excalidraw.com](https://excalidraw.com/)'s Save to disk produces) and keeps its shapes, labels, arrow connections, freehand drawings, sticky notes, frames, and images. In [Draw mode](/help/canvas/draw-mode/) it comes in as pen marks; in any other mode as diagram elements. It also reads a PNG or SVG exported from Excalidraw with **Embed scene** switched on (a `.excalidraw.png` or `.excalidraw.svg` file), which carries the whole scene inside the picture. The hand-drawn look flattens to clean strokes, and groups come apart into separate items.
   - **draw.io** reads a diagram from [draw.io](https://www.drawio.com/) (diagrams.net, the desktop app, or its Confluence and VS Code plugins): a `.drawio` or `.xml` file, compressed or not, or a PNG or SVG exported with **Include a copy of my diagram** ticked. See Importing from draw.io below.
@@ -82,7 +83,7 @@ Pick a format, then **paste or write** the content into the box and press **Impo
   - **BPMN** reads a `.bpmn` file from a process modeler (Camunda, bpmn.io, Signavio or any BPMN 2.0 tool) and draws every event, task, gateway, pool and flow where the modeler drew it. See Importing a BPMN file below.
   - **Infrastructure** draws an architecture diagram from Cloudflare `wrangler.toml`, Docker Compose (`docker-compose.yml`, `compose.yaml`), Terraform (`.tf`) and Kubernetes manifest files, several at once, and updates it from new versions later. See Drawing your infrastructure below.
 
-  Each format takes a file up to a size: 50 MB for JSON, draw.io and Visio, 64 MB for Excalidraw, 5 MB for Markdown, Mermaid and BPMN, and 1 MB for an infrastructure file. A larger file is turned away before it is read, with a message giving the limit.
+Each format takes a file up to a size: 50 MB for JSON, draw.io and Visio, 64 MB for Excalidraw, 5 MB for Markdown, Mermaid, PlantUML and BPMN, and 1 MB for an infrastructure file. A larger file is turned away before it is read, with a message giving the limit.
 
 Each format card opens the same panel: **paste or write** the content into the box and press **Import**, or press **Import File** to pick one from disk. Either way the tab updates once it parses. **All Formats** at the top of the panel takes you back to the cards.
 
@@ -152,6 +153,17 @@ What carries over:
 Visio's layers, shape data, hyperlinks, comments, gradients and shadows don't come across. When anything changed on the way in, the dialog shows the same summary every import uses, including how many shapes came in as text boxes and which stencils they were.
 
 To bring many Visio files across at once, each as its own canvas, use [Import from draw.io](/help/explorer/drawio-import/) on the Explorer page: it takes `.vsdx` files too.
+
+**Importing PlantUML**
+
+The **PlantUML** card reads the text between `@startuml` and `@enduml` (the markers can be left out). PlantUML is read by livediagram itself, so nothing is sent anywhere to draw it. It replaces the tab in one undo step, like every import, and the diagram is laid out fresh rather than where PlantUML would have put it.
+
+- **Sequence diagrams** come in as a [sequence diagram](/help/palette/sequence-diagrams/): participants and actors across the top, messages, replies, activations, `return`, notes, and `alt`, `loop`, `opt`, `par` and `group` blocks.
+- **Class diagrams** come in as records, one per class, its fields and methods as rows. Inheritance draws a hollow triangle, composition a filled diamond and aggregation a hollow one, and `package` blocks become frames.
+- **Component, use case and state diagrams** come in as boxes and arrows: components, interfaces, databases, actors and use cases each in their own shape, `package`, `node` and `rectangle` blocks as frames, and a state diagram's start and end as dots.
+- **Activity diagrams** come in as a flowchart: actions as boxes, `if`, `while`, `repeat` and `switch` as diamonds with their branches labelled, forks as bars, and swimlanes as lanes.
+
+Colours, `skinparam` styling and comments are left behind. A line livediagram doesn't draw yet (a `== divider ==`, a floating note, a legend) is skipped, never an error: the dialog's summary counts them and quotes the first few. A file with several diagrams brings in the first. Mind maps, Gantt charts and the other `@start…` kinds aren't read.
 
 **Importing a BPMN file**
 

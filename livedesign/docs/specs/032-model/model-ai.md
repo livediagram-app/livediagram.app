@@ -115,7 +115,8 @@ is Ask's, and the choice is the same one: picking built-in AI in either picks it
 
 - On built-in AI a turn is one of Ask's questions for the day (30 a person a day), counted before the AI is asked,
   and with Pro on it spends **1 AI credit** from whoever pays for the design, once the answer is in hand (a failure
-  costs none). On a key nothing is counted.
+  costs none); then the credits are the limit and the 30 an abuse ceiling of 1,000 (ask.md "Built-in AI's
+  allowance"). On a key nothing is counted.
 - A key the provider refuses is said in the pill with **Fix Key** and in the turn, never sent to built-in AI instead.
 
 ## What the AI is sent and what it may answer

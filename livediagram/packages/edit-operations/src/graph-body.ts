@@ -46,7 +46,9 @@ const isEdge = (e: unknown) =>
   optional(isString)(e.label) &&
   optional(isOneOf(['solid', 'dashed', 'thick']))(e.line) &&
   optional(isOneOf(['to', 'none', 'both', 'from']))(e.ends) &&
-  optional(isOneOf(['triangle', 'circle', 'cross']))(e.head);
+  optional(
+    isOneOf(['triangle', 'circle', 'cross', 'triangle-hollow', 'diamond', 'diamond-hollow']),
+  )(e.head);
 
 const isGroup = (g: unknown) =>
   isRecord(g) &&
@@ -129,6 +131,7 @@ const MEMBER_RULES: readonly [string, (v: unknown) => boolean, string][] = [
   ['edges', (v) => isListOf(v, isEdge), 'an array of { from, to, label? }'],
   ['groups', optional((v) => isListOf(v, isGroup)), 'an array of { id, members }'],
   ['direction', optional(isOneOf(['down', 'right'])), 'down or right'],
+  ['fold', optional((v) => typeof v === 'boolean'), 'true or false'],
   [
     'style',
     optional(isOneOf(['flow', 'tree', 'mindmap', 'lanes', 'cycle', 'storm', 'sequence', 'c4'])),

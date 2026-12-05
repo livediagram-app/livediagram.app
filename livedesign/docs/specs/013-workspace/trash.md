@@ -5,7 +5,7 @@ Status: shipped, on liveworkspace's index and the shared Explorer
 
 ## What
 
-Deleting a design moves it to the **Trash** for **30 days**; after that it is
+Deleting a design moves it to the **Trash** for **7 days on Free or 30 on Pro**; after that it is
 purged for good. The Trash is a quiet backstop, not a feature to manage:
 a delete asks nothing first, offers an Undo, and nothing nags
 about where the design went. Someone who deleted the wrong thing can undo it
@@ -80,7 +80,7 @@ permanently**; each group offers **Empty Trash**. Delete permanently and Empty
 Trash are always confirmed. Restore is not: it destroys nothing.
 
 "Days left" counts whole days until the purge is due, rounded up, so a design
-deleted a moment ago shows 30 and one due within the day shows 1. A design
+deleted a moment ago shows 7 on Free or 30 on Pro, and one due within the day shows 1. A design
 past its 30 days but not yet swept reads "Removed at the next clean-up".
 
 The Trash is reached from the **Trash** row last in the Explorer sidebar's **More** group, after **Library** (the Image gallery,
@@ -178,8 +178,7 @@ A move between folders, a move out of Archived and a restore close nothing.
 
 ## The purge
 
-liveworkspace's index purges every design that has been in the Trash for 30
-days or more, on its daily cron (04:23 UTC). It removes the design's index rows
+liveworkspace's index purges every design whose purge date has passed, on its daily cron (04:23 UTC). It removes the design's index rows
 (its filing, share links, stars, Timeline events, comment and action rows) and
 asks the api to drop the content (`DELETE /api/internal/items/:id`, with
 `INDEX_KEY`; `apps/api/src/routes/internal-items.ts`): the design's Durable
@@ -189,8 +188,16 @@ from R2. The index keeps a tombstone until the api confirms, and retries a
 missed one, so a purge that fails once still lands
 ([one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "Purging").
 
-A purge is therefore due 30 days after deletion and happens at the index's next
-daily run after that; a design can sit in the Trash for up to a day beyond its 30.
+A purge is therefore due 7 or 30 days after deletion (below) and happens at the index's next
+daily run after that; a design can sit in the Trash for up to a day beyond its date.
+
+**How long (Work Tracker 1582).** The Trash keeps a deleted design for as long as its space's owner's tier does: **7
+days on Free, 30 days on Pro and Pro for Teams**, and 30 days for everyone while Pro is off
+([one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md) "How long the Trash keeps an item"). My Work's Trash follows the account's own tier,
+a team's Trash the team's, whoever deleted the design. The purge date is set when the design goes in and is only ever
+moved later: upgrading moves what is already in the Trash out to 30 days, downgrading shortens nothing already there,
+and designs that were in the Trash before this kept their 30 days. A tier that cannot be learnt counts as 30 days.
+The Offline Mode Trash in this browser keeps its 30 days on every tier.
 
 Delete permanently and Empty Trash run the same purge, immediately, for the
 designs they name.
@@ -199,7 +206,7 @@ designs they name.
 
 An offline design lives only in this browser, so its Trash does too. Deleting
 one marks its IndexedDB record as trashed with the time; the record keeps
-everything it had. The local Trash follows the same 30-day rule, applied
+everything it had. The local Trash keeps the 30-day rule on every tier (nothing in this browser knows a tier), applied
 whenever the app runs rather than by a server cron: listing designs, or
 opening the Trash, purges any local record past its 30 days first. A browser that is not opened for months
 keeps its trashed records until it is.

@@ -424,7 +424,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Plans',
     summary:
-      'Move a plan to the Trash, restorable for 30 days. With permanent=true, delete it for good. 410 when it is already in the Trash (without permanent).',
+      "Move a plan to the Trash, restorable for 7 days on Free or 30 on Pro (the plan of the space's owner); the 204 names the purge date in X-Trash-Purge-At (epoch ms). With permanent=true, delete it for good. 410 when it is already in the Trash (without permanent).",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     query: [
@@ -1182,7 +1182,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'projects',
     tag: 'Automations',
     summary:
-      'Describe a Rule: draft a rule from words (up to 500 characters) with AI, answered to open in the builder, unsaved and off, with what is left to pick. Nothing is saved or run. Each ask counts toward the plan’s 100 AI steps a day, and a plan drafts up to 20 rules a day. Needs edit access to the whole plan, signed in or through that person’s API token (a read-only token only reads); never a link to one tab.',
+      'Describe a Rule: draft a rule from words (up to 500 characters) with AI, answered to open in the builder, unsaved and off, with what is left to pick. Nothing is saved or run. Each ask counts toward the plan’s 100 AI steps a day, and a plan drafts up to 20 rules a day; with Pro on, where the owner’s AI credits pay, those are abuse ceilings of 5,000. Needs edit access to the whole plan, signed in or through that person’s API token (a read-only token only reads); never a link to one tab.',
     auth: 'clerk',
     tokenUsable: true,
     requestSchema: 'AutomationDraftRequest',
@@ -2313,7 +2313,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'ask',
     tag: 'Plans',
     summary:
-      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open plan that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI.',
+      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open plan that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
     auth: 'clerk',
     statuses: [200, 400, 401, 403, 405, 422, 429, 503],
   },
@@ -2390,7 +2390,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'plan-ai',
     tag: 'Plans',
     summary:
-      'Plan AI: an instruction or question (up to 1,000 characters) about one Board, Sheet, Form or Dashboard tab, sent as the editor reads it, answered with words and the changes the caller’s role on the plan may make, for the editor to make as the person’s own edits. Runs on the caller’s own AI key, or their team’s, unless built-in AI is picked, else on built-in AI, sharing Ask’s 30 questions a day. Nothing is saved. Signed in only (a guest is refused).',
+      'Plan AI: an instruction or question (up to 1,000 characters) about one Board, Sheet, Form or Dashboard tab, sent as the editor reads it, answered with words and the changes the caller’s role on the plan may make, for the editor to make as the person’s own edits. Runs on the caller’s own AI key, or their team’s, unless built-in AI is picked, else on built-in AI, sharing Ask’s 30 questions a day. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000. Nothing is saved. Signed in only (a guest is refused).',
     auth: 'clerk',
     statuses: [200, 400, 401, 403, 405, 422, 429, 503],
   },
@@ -2400,7 +2400,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'plan-drafts',
     tag: 'Plans',
     summary:
-      'Describe a Plan: draft a board’s columns and card types with their fields from words (up to 500 characters) with AI, answered as names to check and change before anything is made. Nothing is saved. Signed in only (a guest is refused); an account drafts up to 10 plans a day, shared with Describe a Form.',
+      'Describe a Plan: draft a board’s columns and card types with their fields from words (up to 500 characters) with AI, answered as names to check and change before anything is made. Nothing is saved. Signed in only (a guest is refused); an account drafts up to 10 plans a day, shared with Describe a Form. With Pro on, each spends an AI credit and the credits are the limit: the 10 is then an abuse ceiling of 1,000.',
     auth: 'clerk',
     requestSchema: 'PlanDraftRequest',
     responseSchema: 'PlanDraftResponse',
@@ -2412,7 +2412,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'form-drafts',
     tag: 'Plans',
     summary:
-      'Describe a Form: draft a form’s heading, sections and questions, and whether its responses suit a board or a sheet, from words (up to 500 characters) with AI, answered as a form to check before anything is made. Nothing is saved. Signed in only (a guest is refused); an account drafts up to 10 plans and forms a day together.',
+      'Describe a Form: draft a form’s heading, sections and questions, and whether its responses suit a board or a sheet, from words (up to 500 characters) with AI, answered as a form to check before anything is made. Nothing is saved. Signed in only (a guest is refused); an account drafts up to 10 plans and forms a day together. With Pro on, each spends an AI credit and the credits are the limit: the 10 is then an abuse ceiling of 1,000.',
     auth: 'clerk',
     requestSchema: 'FormDraftRequest',
     responseSchema: 'FormDraftResponse',

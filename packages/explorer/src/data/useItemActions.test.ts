@@ -1,9 +1,10 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { setProForTests } from '@liveworkspace/subscription-ui/testing';
 import { EMPTY_TRASH_MAX, IndexError, type IndexClient } from '@liveworkspace/index-client';
 import { createFakeIndex, makeItem } from '../test/fakeClient';
 import { createItemOverlay } from './overlay';
 import type { ToastApi } from '../ui/Toasts';
-import { createItemActions } from './useItemActions';
+import { createItemActions, trashedToast } from './useItemActions';
 
 function setup() {
   const item = makeItem(1);
@@ -232,5 +233,19 @@ describe('Empty Trash', () => {
     expect(emptyTrash).toHaveBeenLastCalledWith({ team: 'team_1', app: 'livediagram' });
     expect(toast.show).toHaveBeenCalledWith('Deleted 2300 items for good.');
     expect(reloadLists).toHaveBeenCalledTimes(1);
+  });
+});
+
+// Work Tracker 1582: with Pro on the toast says how long the item waits, from the index's purge date.
+describe('trashedToast', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  afterEach(() => setProForTests(null));
+
+  it('names the days with Pro on, and stays plain with Pro off or no date', () => {
+    setProForTests(true);
+    expect(trashedToast('“A”', 7 * DAY, 0)).toBe('Moved “A” to the Trash for 7 days.');
+    expect(trashedToast('“A”', undefined, 0)).toBe('Moved “A” to the Trash.');
+    setProForTests(false);
+    expect(trashedToast('“A”', 7 * DAY, 0)).toBe('Moved “A” to the Trash.');
   });
 });

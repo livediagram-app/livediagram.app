@@ -40,6 +40,17 @@ describe('classifySource', () => {
     });
   });
 
+  it('reads PlantUML here into a graph, its skipped lines as notes, or says why it cannot', () => {
+    const read = classifySource('@startuml\n[Web] --> [Api]\n== x ==\n@enduml');
+    expect(read).toMatchObject({ kind: 'plantuml', notes: [expect.stringContaining('“== x ==”')] });
+    if (read.kind === 'plantuml')
+      expect((read.body.replace!.graph as { edges: unknown[] }).edges).toHaveLength(1);
+    expect(classifySource('@startuml\n@enduml')).toEqual({
+      kind: 'unreadable',
+      error: 'The PlantUML text holds no diagram.',
+    });
+  });
+
   it('cannot tell a JSON object of no known kind, a JSON primitive, or an empty file', () => {
     expect(classifySource('{"name":"x"}')).toEqual({ kind: 'unknown' });
     expect(classifySource('42')).toEqual({ kind: 'unknown' });

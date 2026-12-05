@@ -28,6 +28,7 @@ import { badRequest, forbidden, notFound, json } from '../http';
 import { type ListFilters, type ListSpec, listItems } from '../lists';
 import { purgeRows, drainTombstonesSoon } from '../purge';
 import type { ItemRow } from '../rows';
+import { extendListedDates } from '../trash-retention';
 import { EMPTY_TRASH_MAX } from './shared';
 
 // A comma list of at most FILTER_VALUES_MAX distinct values, each passing `ok`; null when malformed.
@@ -184,7 +185,11 @@ export async function parseListSpec(
 export async function handleList(ctx: PersonContext, view: ItemView): Promise<Response> {
   const spec = await parseListSpec(ctx.env, ctx.person, ctx.url.searchParams, view);
   if (spec instanceof Response) return spec;
-  return json(await listItems(ctx.env, ctx.person, spec));
+  const answer = await listItems(ctx.env, ctx.person, spec);
+  // The Trash shows each item's date as its space's tier now keeps it, stored so a downgrade never takes it back
+  // (trash-retention.ts, Work Tracker 1582).
+  if (spec.view === 'trash') await extendListedDates(ctx.env, answer.items);
+  return json(answer);
 }
 
 // GET /items: the view comes from the query.

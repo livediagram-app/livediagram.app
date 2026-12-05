@@ -293,7 +293,7 @@ export const DOCUMENTS_DELETED_FOR_GOOD = chart(
   'Trash',
   'Deleted',
   'Deleted for Good',
-  'A document in the Trash deleted permanently, ahead of its 30 days.',
+  'A document in the Trash deleted permanently, ahead of its time.',
   { rising: 'neutral' },
 );
 
@@ -310,7 +310,7 @@ export const TRASH: MetricStack = {
   stack: true,
   title: 'Trash',
   blurb:
-    'Deleted documents wait 30 days in the Trash. Opening it, restoring from it, deleting for good, and emptying it.',
+    'Deleted documents wait in the Trash for 7 days on Free or 30 on Pro. Opening it, restoring from it, deleting for good, and emptying it.',
   members: [DOCUMENTS_RESTORED, DOCUMENTS_DELETED_FOR_GOOD, TRASH_EMPTIED],
 };
 

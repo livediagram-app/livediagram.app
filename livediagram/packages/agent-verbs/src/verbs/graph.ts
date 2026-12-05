@@ -19,14 +19,19 @@ import {
 } from '@livediagram/diagram-lint';
 import { graphBodyIssue } from '@livediagram/edit-operations';
 import { defineVerb, VerbRefusal } from '../define';
-import { classifySource } from '../source-kind';
+import { classifySource, sayPlantUml } from '../source-kind';
 
 const refuse = (message: string, hint = 'livediagram guide build') =>
   new VerbRefusal({ status: 400, code: 'invalid_value', message, hint });
 
-// The graph a file holds: graph JSON (bare or as a replace), or Mermaid.
-export function graphOfSource(text: string, named: string): GraphInput {
+// The graph a file holds: graph JSON (bare or as a replace), Mermaid or PlantUML (its skipped lines told to `notice`).
+export function graphOfSource(
+  text: string,
+  named: string,
+  notice: (line: string) => void = () => {},
+): GraphInput {
   const source = classifySource(text);
+  sayPlantUml({ notice }, source, named, 'livediagram guide build');
   const replace = source.kind === 'unknown' ? null : source.body.replace;
   if (replace?.mermaid !== undefined) {
     const parsed = graphFromMermaid(replace.mermaid);
@@ -49,12 +54,13 @@ export function graphLint(
 ): { text: string; errors: number } {
   const lintLog: LintLogger = (fingerprint, fields) =>
     log(`${fingerprint} ${JSON.stringify(fields)}`);
-  const graph = graphOfSource(text, named);
+  const read: string[] = [];
+  const graph = graphOfSource(text, named, (line) => read.push(line));
   if (compare === undefined) {
     const { report, elements } = lintGraph(graph, { log: lintLog });
     // A direction turned because the other crosses clearly fewer lines (graph-turn.ts), and a tab too dense to read
     // at its opening zoom (graph-overview-hint.ts), head the lint.
-    const said = [graphTurnNote(graph), graphOverviewNote(graph, elements)].filter(
+    const said = [...read, graphTurnNote(graph), graphOverviewNote(graph, elements)].filter(
       (n) => n !== null,
     );
     const text = formatLintReport(report);
@@ -73,9 +79,9 @@ export function graphLint(
 
 export const graphLintVerb = defineVerb({
   id: 'graph.lint',
-  summary: 'Lint a graph or Mermaid file before writing it',
+  summary: 'Lint a graph, Mermaid or PlantUML file before writing it',
   description:
-    'Lays a graph or Mermaid file out as the api would and prints its lint; --compare direction,groups,lines prints one line of measures per layout variant. Exits 1 when a finding is an error. Nothing is sent.',
+    'Lays a graph, Mermaid or PlantUML file out as the api would and prints its lint; --compare direction,groups,lines prints one line of measures per layout variant. Exits 1 when a finding is an error. Nothing is sent.',
   behaviour: 'read',
   local: true,
   offline: true,

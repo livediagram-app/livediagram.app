@@ -10,11 +10,11 @@ import type {
   ShareLink,
   TrashedDocument,
 } from '@livediagram/api-schema';
-import { TRASH_RETENTION_DAYS } from '@livediagram/api-schema';
+import { restorableDaysOf, TRASH_DAYS_PHRASE, trashDaysWords } from '@livediagram/api-schema';
 import { resolveTab } from '../addressing';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
-import { classifySource } from '../source-kind';
+import { classifySource, sayPlantUml } from '../source-kind';
 import { answerText, submitChangeset, writeFlags, type WriteFlags } from '../write';
 import { fileNewTab, TAB_FOLDER_NAME_MAX } from '@liveworkspace/agent-verbs/tab-folders';
 import { AGENT_PRODUCT } from '../agent-product';
@@ -25,22 +25,24 @@ const sourceFlags = {
   file: z
     .string()
     .optional()
-    .describe('A graph, Mermaid or elements file to fill it from, or - for stdin'),
+    .describe('A graph, Mermaid, PlantUML or elements file to fill it from, or - for stdin'),
   template: z.string().optional().describe('A template kind to build it from'),
 };
 
 // A document ref in what a lifecycle verb prints: eight characters of its id, unique in practice and short.
 const REF_LENGTH = 8;
 const refOf = (id: string) => id.slice(0, REF_LENGTH);
-// A request whose answer has no body worth reading (204): its failure still throws the api's error.
-async function send(ctx: VerbContext, path: string, init: RequestInit): Promise<void> {
+// A request whose answer has no body worth reading (204): its failure still throws the api's error. The answer is
+// returned for its headers (a delete's X-Trash-Purge-At).
+async function send(ctx: VerbContext, path: string, init: RequestInit): Promise<Response> {
   const res = await ctx.api.fetch(path, init);
   if (!res.ok) throw new ApiError(res.status, await res.text());
+  return res;
 }
 
 const docPath = (id: string) => `/documents/${encodeURIComponent(id)}`;
 
-// What a new tab is made from: a file's graph, Mermaid or elements, a template, or nothing (an empty tab).
+// What a new tab is made from: a file's graph, Mermaid, PlantUML or elements, a template, or nothing (an empty tab).
 async function replaceSourceOf(
   ctx: VerbContext,
   input: { file?: string; template?: string },
@@ -70,8 +72,9 @@ async function replaceSourceOf(
       status: 400,
       code: 'unknown_source',
       message: `can't tell what ${named} holds`,
-      hint: 'expected a graph, Mermaid or elements: livediagram guide build',
+      hint: 'expected a graph, Mermaid, PlantUML or elements: livediagram guide build',
     });
+  sayPlantUml(ctx, source, named, 'livediagram guide build');
   return source.body.replace!;
 }
 
@@ -83,7 +86,7 @@ export const documentCreate = defineVerb({
   id: 'document.create',
   summary: 'Create a document, empty or from a graph, Mermaid, elements or a template',
   description:
-    'Creates a document with one tab, compiled by the api from -f (a graph, Mermaid or elements) or --template; empty without either. Prints its ref, name and link.',
+    'Creates a document with one tab, compiled by the api from -f (a graph, Mermaid, PlantUML or elements) or --template; empty without either. Prints its ref, name and link.',
   behaviour: 'write',
   input: z.object({
     name: z.string().min(1).describe('The new document\u2019s name'),
@@ -216,17 +219,17 @@ export const documentShare = defineVerb({
 
 export const documentRm = defineVerb({
   id: 'document.rm',
-  summary: `Move a document to the Trash for ${TRASH_RETENTION_DAYS} days`,
-  description: `Moves a document to the Trash, where it can be restored for ${TRASH_RETENTION_DAYS} days.`,
+  summary: `Move a document to the Trash (${TRASH_DAYS_PHRASE})`,
+  description: `Moves a document to the Trash, where it can be restored for ${TRASH_DAYS_PHRASE} (the space owner's plan).`,
   behaviour: 'destructive',
   input: z.object({ doc: docArg }),
   output: lineOutput,
   run: async (ctx, input) => {
     const found = await documentOf(ctx, input.doc);
-    await send(ctx, docPath(found.id), { method: 'DELETE' });
+    const res = await send(ctx, docPath(found.id), { method: 'DELETE' });
     return {
       id: found.id,
-      text: `- document ${refOf(found.id)} ${JSON.stringify(found.name)} · in the Trash for ${TRASH_RETENTION_DAYS} days · restore: livediagram document restore ${found.id}`,
+      text: `- document ${refOf(found.id)} ${JSON.stringify(found.name)} · in the Trash for ${trashDaysWords(restorableDaysOf(res.headers))} · restore: livediagram document restore ${found.id}`,
     };
   },
   text: lineText,
@@ -288,7 +291,7 @@ export const tabAdd = defineVerb({
   id: 'tab.add',
   summary: 'Add a tab, empty or from a graph, Mermaid, elements or a template',
   description:
-    'Adds a tab to a document as one changeset on a new tab, filled from -f (a graph, Mermaid or elements) or --template; empty without either. Prints the tab, the result lines and the tab rm that undoes it.',
+    'Adds a tab to a document as one changeset on a new tab, filled from -f (a graph, Mermaid, PlantUML or elements) or --template; empty without either. Prints the tab, the result lines and the tab rm that undoes it.',
   behaviour: 'write',
   input: z.object({
     doc: docArg,

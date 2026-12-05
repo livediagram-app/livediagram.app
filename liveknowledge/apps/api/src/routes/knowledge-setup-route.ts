@@ -7,7 +7,13 @@
 // text to the model and the reply untrusted text to the app: one is fenced, the other is validated field by field
 // (`parseSetupSuggestion`) and only ever placed as text.
 import type { KnowledgeAiCredits } from '@liveknowledge/api-schema';
-import { creditCallerOf, spendBuiltInCredit } from '../knowledge/ai-credits';
+import {
+  BUILT_IN_CEILING,
+  builtInMetered,
+  builtInPersonCap,
+  creditCallerOf,
+  spendBuiltInCredit,
+} from '../knowledge/ai-credits';
 import {
   SETUP_BUILT_IN_PER_PERSON_PER_DAY,
   SETUP_MAX_DESCRIPTION_CHARS,
@@ -137,14 +143,17 @@ export async function handleSetupSuggest({
   if (typeof ai === 'string') {
     // No key (or no secret to keep one under): built-in AI.
     const client = builtInAi(env);
-    const no = (why: (typeof BUILT_IN)[keyof typeof BUILT_IN]) =>
+    const no = (why: { status: number; error: string; message: string }) =>
       refused(why.status, why.error, why.message);
     if (!client) return no(BUILT_IN.unavailable);
-    const spent = await spendSetupDraft(env, person, now);
+    // With Pro on, where the owner's credits pay, they are the limit and the day's 10 only an abuse ceiling.
+    const metered = builtInMetered(env, document);
+    const cap = builtInPersonCap(SETUP_BUILT_IN_PER_PERSON_PER_DAY, metered);
+    const spent = await spendSetupDraft(env, person, now, 'setup', cap);
     // The count guards a bill: unreachable, the suggestion is refused rather than the cap lifted.
     if (spent === 'unavailable')
       return refused(503, BUILT_IN.failed.error, BUILT_IN.failed.message);
-    if (!spent) return no(BUILT_IN.limit);
+    if (!spent) return no(metered ? BUILT_IN_CEILING : BUILT_IN.limit);
     // With Pro on, the owner's AI credits for a setup (two; its second ask rides them), once every cap has passed (tiers.md).
     const credit = await spendBuiltInCredit(
       env,

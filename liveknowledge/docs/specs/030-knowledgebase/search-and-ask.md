@@ -185,7 +185,8 @@ Workers AI sends (`{ response }` pieces and chat-completion `choices[0].delta.co
   - **Conflict checks:** 20 a knowledgebase a day on built-in AI (`CONFLICT_BUILT_IN_CHECKS_PER_DAY`; 50 on a key),
     still once a page per 10 minutes, 5 pairs a check, one call each.
   - **Describe to Set Up:** unchanged, 10 a person a day.
-  - **With Pro on**, each built-in call also spends one of the owner's AI credits ([Tiers](tiers.md)).
+  - **With Pro on**, each built-in call also spends one of the owner's AI credits, and those credits are the limit
+    people meet: the daily caps above become abuse ceilings ([Tiers](tiers.md) "Built-in AI on AI credits").
 - **Each call** writes at most 2,000 tokens (`BUILT_IN_MAX_TOKENS`) and is given up after 60 seconds.
   - A fault reaching a cap's count refuses the call rather than lifting the cap.
 - **Worst case a day** (every cap spent): a person, 30 questions and 20 Describe asks (10 suggestions, each up to two

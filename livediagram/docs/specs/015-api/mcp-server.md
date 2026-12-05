@@ -1175,7 +1175,8 @@ assistant to "rename that" or "delete the old one":
   (`PUT /api/documents/<id>/tabs/<tabId>/name`, no whole-tab save). Non-destructive.
 - **`delete_document`**: `{ documentId, tabId? }`. Moves the document to the
   [Trash](../013-workspace/trash.md) (`DELETE /api/documents/<id>`), restorable
-  for 30 days, and says so in its result (`trashed: true`, `restorableForDays`).
+  for 7 days on Free or 30 on Pro (the space owner's plan), and says how long in its result (`trashed: true`,
+  `restorableForDays`, from the delete's `X-Trash-Purge-At`).
   There is no permanent option: an AI tool can only ever bin a document, never
   destroy it. A permanent delete stays with the person (the Explorer's Trash) or
   the REST API's `?permanent=true` ([Public API and API tokens](public-api-and-tokens.md)).
@@ -1305,9 +1306,8 @@ its description points here.
 from the same renderer and serialiser as the preview and the editor's Export. `list_changes` `{ documentId, tabId?,
 limit? }` (read) lists the document's recent [changesets](../024-agents/agent-changesets.md), and `revert_change`
 `{ documentId, changesetId }` (destructive) undoes one as a new changeset, keeping each element changed since; only an
-Editor may revert. `import_document` `{ text, format?, name? }` (write) makes a new document from Mermaid, Excalidraw
-or draw.io text through the editor's own importers (a draw.io file's pages become its tabs); PlantUML is refused with
-what to do instead. The whole contract,
+Editor may revert. `import_document` `{ text, format?, name? }` (write) makes a new document from Mermaid, Excalidraw,
+draw.io or PlantUML text through the editor's own importers (a draw.io file's pages become its tabs). The whole contract,
 limits and role table are in [Export, history and import for agents](../024-agents/mcp-export-history-import.md).
 
 ### 4.10 Prompts (discoverability)

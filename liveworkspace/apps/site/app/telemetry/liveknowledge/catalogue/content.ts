@@ -95,6 +95,16 @@ export const STARTED_BLANK = chart(
   { types: ['StartBlank'] },
 );
 
+// The welcome wizard after a new knowledgebase's start (docs/specs/030-knowledgebase/welcome-wizard.md): finished,
+// saving its theme, AI Editing and Review Period, or skipped, keeping the defaults.
+export const WELCOME_WIZARD = chart(
+  'UI',
+  'Used',
+  'Welcome Wizard',
+  'A new knowledgebase’s welcome wizard finished (its choices saved) or skipped (the defaults kept).',
+  { types: ['KnowledgeWelcomeFinished', 'KnowledgeWelcomeSkipped'], rising: 'neutral' },
+);
+
 // Document lifecycle.
 export const DOCUMENTS_LOADED: Metric = {
   category: 'Document',
@@ -272,6 +282,7 @@ export const DOCUMENT_ACTIONS: MetricStack = {
     DOCUMENTS_DUPLICATED,
     TEMPLATE_LINKS,
     STARTED_BLANK,
+    WELCOME_WIZARD,
     CREATED_OFFLINE,
   ],
   headline: [DOCUMENTS_CREATED, DOCUMENTS_RENAMED, DOCUMENTS_DELETED, DOCUMENTS_DUPLICATED],
@@ -293,7 +304,7 @@ export const DOCUMENTS_DELETED_FOR_GOOD = chart(
   'Trash',
   'Deleted',
   'Deleted for Good',
-  'A document in the Trash deleted permanently, ahead of its 30 days.',
+  'A document in the Trash deleted permanently, ahead of its time.',
   { rising: 'neutral' },
 );
 
@@ -310,7 +321,7 @@ export const TRASH: MetricStack = {
   stack: true,
   title: 'Trash',
   blurb:
-    'Deleted documents wait 30 days in the Trash. Opening it, restoring from it, deleting for good, and emptying it.',
+    'Deleted documents wait in the Trash for 7 days on Free or 30 on Pro. Opening it, restoring from it, deleting for good, and emptying it.',
   members: [DOCUMENTS_RESTORED, DOCUMENTS_DELETED_FOR_GOOD, TRASH_EMPTIED],
 };
 

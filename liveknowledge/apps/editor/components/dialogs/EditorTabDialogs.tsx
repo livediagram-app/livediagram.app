@@ -26,6 +26,7 @@ import { usePublishingOpen } from '@/lib/publishing/publish-open';
 import { useAiEditingOpen } from '@/lib/knowledge-settings/ai-editing-open';
 import { useChatAppsOpen } from '@/lib/chat-apps/chat-apps-open';
 import { ChatReturnWatcher } from '@/components/chat-apps/ChatReturnWatcher';
+import { WelcomeHost } from '@/components/welcome/WelcomeHost';
 
 const ExportTabDialog = dynamic(
   () => import('@/components/dialogs/ExportTabDialog').then((m) => m.ExportTabDialog),
@@ -95,6 +96,8 @@ export function EditorTabDialogs() {
       <AiEditingWhenOpen />
       <ChatAppsWhenOpen />
       <ChatReturnWatcher />
+      {/* The welcome wizard (welcome-wizard.md): a new knowledgebase's creator, after its start. */}
+      <WelcomeHost />
     </>
   );
 }

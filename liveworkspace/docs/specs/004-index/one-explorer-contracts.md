@@ -277,14 +277,48 @@ restoring what is already back, answers `{item}` unchanged. Each app's REST Tras
 nothing, rather than a restore that changed nothing or a purge of a live item (`@liveworkspace/index-client`
 `restoreItem` and `deleteItem`, `fromTrash`). The other way, each app's delete door for API clients
 (`DELETE /api/<collection>/:id`, the MCP's `delete_<noun>`) asks with `from=live`: an item already in the Trash is
-`410 trashed` and keeps its purge date, rather than a 204 an agent reads as a fresh 30 days.
+`410 trashed` and keeps its purge date, rather than a 204 an agent reads as a fresh stay in the Trash.
 
 - [x] TD1: a restore or a permanent delete asked `from=trash` of a live item answers `409 not_trashed` and changes
       nothing; without it a restore of a live item still answers `{item}`.
 - [x] TD2: a delete asked `from=live` of an item already in the Trash answers `410 trashed` and leaves `trashedAt`
       as it was; without it the delete still answers `204`.
 
-**Purging.** A permanent delete, the daily sweep of items in the Trash for 30 days, or closing an account
+**How long the Trash keeps an item** (owner, Work Tracker 1582: "Free accounts get 7 days of Trash, Pro gets 30
+days"). The Trash is a Pro limit (`trashDays`, [subscription.md](../019-subscription/subscription.md) "Tiers and
+limits"), and it follows the **owner of the space** the item was deleted from: My Work's Trash keeps what the
+account's own tier keeps, a team's Trash what the team's tier keeps, whoever deleted it. Free keeps an item 7 days;
+Pro and Pro for Teams keep it 30. A guest's item is Free's (subscription.md "A guest's item"); an item that names no
+owner keeps 30. With `PRO_ENABLED` off there are no tiers and every Trash keeps 30 days, as it always did.
+
+- **The date is set when the item goes in.** Every move into the Trash (an Explorer Delete, an app's delete door,
+  a teammate's Take Offline, the empty clean-up, a Space made by Call whose call ended) stores the item's purge date
+  (`purge_at`) from its space's owner's tier, read then (one entitlement read a space, on the subscription client's
+  minute cache). A tier that cannot be learnt (the service out of reach, no key) gives 30 days: not knowing never
+  deletes sooner. A restore clears the date; trashing it again sets a new one.
+- **Nothing already in the Trash goes sooner.** An item trashed before the date was stored has none, and keeps
+  `trashedAt` + 30 days. A stored date is only ever moved later, never earlier.
+- **Upgrading extends; downgrading never shortens.** When the Trash is listed, and in the daily sweep, an item whose
+  date is under its space's tier's (a space that upgraded, or the flag turned off) is moved out to `trashedAt` + that
+  tier's days and stored, so the later date holds after a downgrade. A downgrade leaves every stored date as it is:
+  only items trashed after it get Free's 7 days.
+- **Every item says its date.** The index's item carries `purgeAt` (epoch ms) while it is in the Trash, null
+  otherwise; the Explorer, the editors' deleted card and each app's `GET /api/trash` read it rather than adding a
+  fixed 30 days. Moving an item into the Trash answers `200 { purgeAt }` (still `204` for a purge), and each app's
+  delete door for API clients answers its `204` with the date in `X-Trash-Purge-At` (epoch ms), which the MCP's
+  `delete_<noun>` and the CLI's `rm` turn into the days they report.
+- **Offline (This Browser)** keeps its own Trash in the browser for 30 days, on every tier: nothing there knows a
+  tier, and nothing in it is the index's to purge.
+
+- [x] TR1: with Pro on, an item deleted from a Free owner's space gets `purgeAt` = `trashedAt` + 7 days, and from a
+      Pro or Pro for Teams owner's space + 30 days; a team's item follows the team's tier, never the deleter's.
+- [x] TR2: with Pro off, every item gets 30 days, and a shorter date already stored is moved out to 30 days.
+- [x] TR3: an item trashed before `purge_at` existed keeps `trashedAt` + 30 days on every tier.
+- [x] TR4: an owner who upgrades sees every item in their Trash at `trashedAt` + 30 days; after a downgrade those
+      dates stay.
+- [x] TR5: a tier that cannot be learnt never shortens a date and never lets the daily sweep purge before 30 days.
+
+**Purging.** A permanent delete, the daily sweep of items whose purge date has passed, or closing an account
 (below) removes the index rows and asks the app to drop the content (`DELETE <app>/api/internal/items/:id`,
 app key). Each purged item leaves a tombstone until its app confirms: the index tells the app at once for
 the first few, and a cron every 15 minutes works through the rest, up to 300 a run, trying a failed one
@@ -304,7 +338,7 @@ through; when the app cannot be reached the answer is `item_purging` and the cli
 
 **The empty clean-up.** The same daily run first moves to the Trash every live item with nothing in it (its
 summary's `hasContent` is false, or it never pushed a summary) that has not changed for 30 days, with
-`trashReason: 'empty'` and the run's moment as `trashedAt`, so it waits the full 30 days there. It covers every
+`trashReason: 'empty'` and the run's moment as `trashedAt`, so it waits its space's full Trash days there. It covers every
 app, and a team's item goes to its team's Trash. The check and the move are one statement; an item restored
 unchanged is not moved again until it changes. At most 1,000 a run, oldest change first. No event is recorded.
 

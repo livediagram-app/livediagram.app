@@ -186,7 +186,8 @@ const TAGS = [
   { name: 'Folders', description: 'Organise designs into a personal or team folder tree.' },
   {
     name: 'Trash',
-    description: 'Deleted designs, restorable for 30 days before they are purged.',
+    description:
+      "Deleted designs, each restorable until its purgeAt: 7 days on Free or 30 on Pro after deletion, by the plan of the space's owner.",
   },
   { name: 'Images', description: 'Upload, list, and reference image assets.' },
   {

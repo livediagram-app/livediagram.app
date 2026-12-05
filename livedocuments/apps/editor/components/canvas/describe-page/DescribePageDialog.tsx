@@ -10,6 +10,8 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import type { AiKeyFailure } from '@liveworkspace/ai/key-failure';
 import { ASK_BUILT_IN_PER_PERSON_PER_DAY } from '@liveworkspace/ask';
+import { AI_CREDIT_COSTS, usesAiCredits } from '@liveworkspace/subscription';
+import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { DescribePrompt } from '@liveworkspace/automations-ui/DescribePrompt';
 import { Button, DialogFooter, SparkleIcon } from '@liveworkspace/ui';
 import { HeroDialogHeader } from '@liveworkspace/ui/dialog-hero';
@@ -137,7 +139,12 @@ export function DescribePageDialog({
               <WorkbenchAiSource
                 id={id}
                 failure={keyFailure}
-                allowance={`Counts toward your ${ASK_BUILT_IN_PER_PERSON_PER_DAY} built-in AI questions a day.`}
+                // With Pro on AI credits are the limit (019 "Credits first, ceilings behind"): the cost, not the day.
+                allowance={
+                  proOn()
+                    ? usesAiCredits(AI_CREDIT_COSTS.pageDraft)
+                    : `Counts toward your ${ASK_BUILT_IN_PER_PERSON_PER_DAY} built-in AI questions a day.`
+                }
               />
             </>
           )}

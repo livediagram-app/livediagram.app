@@ -10,7 +10,7 @@ import type {
   ShareLink,
   TrashedDesign,
 } from '@livedesign/api-schema';
-import { TRASH_RETENTION_DAYS } from '@livedesign/api-schema';
+import { restorableDaysOf, TRASH_DAYS_PHRASE, trashDaysWords } from '@livedesign/api-schema';
 import { resolveTab } from '../addressing';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
@@ -29,10 +29,12 @@ const sourceFlags = {
 // A design ref in what a lifecycle verb prints: eight characters of its id, unique in practice and short.
 const REF_LENGTH = 8;
 const refOf = (id: string) => id.slice(0, REF_LENGTH);
-// A request whose answer has no body worth reading (204): its failure still throws the api's error.
-async function send(ctx: VerbContext, path: string, init: RequestInit): Promise<void> {
+// A request whose answer has no body worth reading (204): its failure still throws the api's error. The answer is
+// returned for its headers (a delete's X-Trash-Purge-At).
+async function send(ctx: VerbContext, path: string, init: RequestInit): Promise<Response> {
   const res = await ctx.api.fetch(path, init);
   if (!res.ok) throw new ApiError(res.status, await res.text());
+  return res;
 }
 
 const docPath = (id: string) => `/designs/${encodeURIComponent(id)}`;
@@ -213,17 +215,17 @@ export const designShare = defineVerb({
 
 export const designRm = defineVerb({
   id: 'design.rm',
-  summary: `Move a design to the Trash for ${TRASH_RETENTION_DAYS} days`,
-  description: `Moves a design to the Trash, where it can be restored for ${TRASH_RETENTION_DAYS} days.`,
+  summary: `Move a design to the Trash (${TRASH_DAYS_PHRASE})`,
+  description: `Moves a design to the Trash, where it can be restored for ${TRASH_DAYS_PHRASE} (the space owner's plan).`,
   behaviour: 'destructive',
   input: z.object({ doc: docArg }),
   output: lineOutput,
   run: async (ctx, input) => {
     const found = await designOf(ctx, input.doc);
-    await send(ctx, docPath(found.id), { method: 'DELETE' });
+    const res = await send(ctx, docPath(found.id), { method: 'DELETE' });
     return {
       id: found.id,
-      text: `- design ${refOf(found.id)} ${JSON.stringify(found.name)} · in the Trash for ${TRASH_RETENTION_DAYS} days · restore: livedesign design restore ${found.id}`,
+      text: `- design ${refOf(found.id)} ${JSON.stringify(found.name)} · in the Trash for ${trashDaysWords(restorableDaysOf(res.headers))} · restore: livedesign design restore ${found.id}`,
     };
   },
   text: lineText,

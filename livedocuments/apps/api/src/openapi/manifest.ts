@@ -417,7 +417,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'documents',
     tag: 'Documents',
     summary:
-      'Move a document to the Trash, restorable for 30 days. With permanent=true, delete it for good. 410 when it is already in the Trash (without permanent).',
+      "Move a document to the Trash, restorable for 7 days on Free or 30 on Pro (the plan of the space's owner); the 204 names the purge date in X-Trash-Purge-At (epoch ms). With permanent=true, delete it for good. 410 when it is already in the Trash (without permanent).",
     auth: 'guest-or-clerk',
     tokenUsable: true,
     query: [
@@ -1415,7 +1415,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'ask',
     tag: 'Documents',
     summary:
-      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open document that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI.',
+      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open document that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
     auth: 'clerk',
     statuses: [200, 400, 401, 403, 405, 422, 429, 503],
   },
@@ -1425,7 +1425,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'page-drafts',
     tag: 'Documents',
     summary:
-      'Describe a Page: what the next page of a tab holds, made from the caller’s words (up to 500 characters): for a slide or infographic tab a layout of its kind’s catalogue and the words for its slots, for an article or flashcard tab its writing as Markdown. Nothing is saved: the editor adds the page. An Editor of the document only, signed in; runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI, one of the 30 questions a day Ask AI counts.',
+      'Describe a Page: what the next page of a tab holds, made from the caller’s words (up to 500 characters): for a slide or infographic tab a layout of its kind’s catalogue and the words for its slots, for an article or flashcard tab its writing as Markdown. Nothing is saved: the editor adds the page. An Editor of the document only, signed in; runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI, one of the 30 questions a day Ask AI counts. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
     auth: 'clerk',
     requestSchema: {
       type: 'object',

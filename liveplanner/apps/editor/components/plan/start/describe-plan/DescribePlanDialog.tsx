@@ -228,7 +228,10 @@ export function DescribePlanDialog({
                 id={id}
                 failure={keyFailure}
                 signedIn={signedIn}
-                allowance={`Plans and forms share ${PLAN_DRAFT_PER_DAY} drafts a day.`}
+                // With Pro on AI credits are the limit: the credits line under it says the cost instead.
+                allowance={
+                  tier.on ? undefined : `Plans and forms share ${PLAN_DRAFT_PER_DAY} drafts a day.`
+                }
                 onKind={setSourceKind}
               />
               {builtIn ? <AiCreditsLine tier={tier} cost={AI_DRAFT_CREDIT} /> : null}

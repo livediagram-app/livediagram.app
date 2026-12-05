@@ -6,7 +6,7 @@
 
 import type { Element, ElementOp, Finish, Tab } from '@liveplanner/project';
 import { MAX_TAB_BYTES } from '@liveworkspace/api-schema/tab-size';
-import { TRASH_RETENTION_DAYS } from './trash';
+import { TRASH_DAYS_MAX } from './trash';
 
 // ---------------------------------------------------------------------
 // Limits
@@ -19,7 +19,7 @@ export const CHANGESET_RELAY_MAX_BYTES = 192 * 1024;
 // How far back a save without `X-Changeset-Seen` (a bundle older than changesets) is merged.
 export const CHANGESET_MERGE_WINDOW_MS = 10 * 60 * 1000;
 // Matches the Trash: an agent's work can be undone as long as a delete can.
-export const CHANGESET_RETENTION_DAYS = TRASH_RETENTION_DAYS;
+export const CHANGESET_RETENTION_DAYS = TRASH_DAYS_MAX;
 export const CHANGESET_RETENTION_MS = CHANGESET_RETENTION_DAYS * 24 * 60 * 60 * 1000;
 // The outline in the author's colour.
 export const CHANGESET_REVEAL_MS = 2000;

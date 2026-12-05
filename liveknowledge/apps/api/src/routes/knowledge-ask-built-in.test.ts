@@ -7,6 +7,8 @@ import {
 } from '@liveknowledge/knowledge';
 import { BUILT_IN_MODEL } from '@liveworkspace/ai';
 import { oweConflictChecks, runConflictCheck } from '../knowledge/conflict-check';
+import { BUILT_IN_CEILING_PER_ITEM_PER_DAY } from '@liveworkspace/subscription';
+import { fakeSubscription, proEnv } from '../knowledge/tier-test-kit';
 import { fakeClaude, knowledgeKit, page, type Kit, type Who } from './knowledge-test-kit';
 
 // Built-in AI for Ask and the conflict check (docs/specs/030-knowledgebase/search-and-ask.md "Built-in AI"):
@@ -231,6 +233,43 @@ describe('POST ask on built-in AI', () => {
       .prepare('INSERT INTO usage_counters (scope, period, used) VALUES (?, ?, ?)')
       .run('ask:built-in', today(), ASK_BUILT_IN_PER_KNOWLEDGEBASE_PER_DAY);
     expect(await failure(await ask(kit, 'viewer'))).toEqual([429, 'built-in-knowledgebase-limit']);
+    expect(ai.sent).toEqual([]);
+  });
+
+  // Work Tracker 1588 (tiers.md "Built-in AI on AI credits"): with Pro on, the owner's AI credits are the limit.
+  it('with Pro on answers past the day’s 30 and 100 on credits, and meets only the ceilings, with no figure', async () => {
+    const fake = fakeSubscription();
+    const ai = fakeAi('<answer>Tuesdays [1].</answer>');
+    const kit = await knowledgeKit({ AI: ai });
+    proEnv(kit.db.env, fake);
+    for (let i = 0; i < ASK_BUILT_IN_PER_PERSON_PER_DAY; i++)
+      await accountCount(kit, 'user_p').spendSetupDraft(today(), 99);
+    kit.db.sql
+      .prepare('INSERT INTO usage_counters (scope, period, used) VALUES (?, ?, ?)')
+      .run('ask:built-in', today(), ASK_BUILT_IN_PER_KNOWLEDGEBASE_PER_DAY);
+    // The 31st question of the person's day, the 101st of the knowledgebase's: answered, one credit spent.
+    const res = await ask(kit, 'participant');
+    expect(res.status).toBe(200);
+    expect((await events(res)).at(-1)).toMatchObject({ type: 'done', provider: 'built-in' });
+    expect(fake.to('spend')).toEqual([expect.objectContaining({ meter: 'aiCredits', amount: 1 })]);
+    // At the knowledgebase's ceiling: refused with no figure, nothing spent.
+    kit.db.sql
+      .prepare('UPDATE usage_counters SET used = ? WHERE scope = ? AND period = ?')
+      .run(BUILT_IN_CEILING_PER_ITEM_PER_DAY, 'ask:built-in', today());
+    const capped = await ask(kit, 'participant');
+    const body = await capped.json<{ error: string; message: string }>();
+    expect([capped.status, body.error]).toEqual([429, 'built-in-ceiling']);
+    expect(body.message).not.toMatch(/\d/);
+    expect(fake.to('spend')).toHaveLength(1);
+  });
+
+  it('with Pro on refuses a used month before the model is asked', async () => {
+    const fake = fakeSubscription();
+    const ai = fakeAi('<answer>Tuesdays [1].</answer>');
+    const kit = await knowledgeKit({ AI: ai });
+    proEnv(kit.db.env, fake);
+    fake.spent.set('p:user_o:aiCredits', 50);
+    expect(await failure(await ask(kit, 'editor'))).toEqual([429, 'ai_credits_used']);
     expect(ai.sent).toEqual([]);
   });
 

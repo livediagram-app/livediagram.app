@@ -3,7 +3,7 @@
 // output schemas as the MCP has always published them. The MCP registers every tool from its verb (apps/mcp
 // tools.ts), and a parity test fails when a registered tool and its verb disagree. The handlers stay in the MCP.
 
-import { TRASH_RETENTION_DAYS } from '@liveplanner/api-schema';
+import { TRASH_DAYS_PHRASE } from '@liveplanner/api-schema';
 import { QUESTION_TYPES } from '@liveplanner/forms';
 import { mcpTool, type McpToolVerb } from '@liveworkspace/agent-verbs/mcp/tool';
 import { mcpArchiveProject, mcpUnarchiveProject } from '../mcp/archive-tools';
@@ -203,7 +203,7 @@ export const mcpDeleteProject = mcpTool('delete_project', {
   title: 'Delete a plan or tab',
   description:
     'Delete a plan by moving it to the Trash, where it can be restored for ' +
-    `${TRASH_RETENTION_DAYS} days (with restore_project, or from the Trash in the Explorer) before ` +
+    `${TRASH_DAYS_PHRASE} (with restore_project, or from the Explorer's Trash) before ` +
     'it is purged. With tabId, delete just one of its tabs, outright: tabs have no ' +
     'Trash. Confirm with the user first. A plan must keep at least one tab.',
   inputSchema: deleteProjectShape,
@@ -215,8 +215,8 @@ export const mcpListTrash = mcpTool('list_trash', {
   title: 'List the Trash',
   description:
     'List the plans in the user’s Trash (their own and every team they belong to), ' +
-    `each restorable with restore_project until it is purged ${TRASH_RETENTION_DAYS} days ` +
-    'after deletion. Returns id, name, library, why it is there, when it was deleted, and when it goes.',
+    `each restorable with restore_project until it is purged: ${TRASH_DAYS_PHRASE}. ` +
+    'Returns id, name, library, why it is there, when it was deleted, and when it goes.',
   inputSchema: listTrashShape,
   outputSchema: listTrashOutput,
 });

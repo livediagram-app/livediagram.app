@@ -805,6 +805,10 @@ export const EXACT: Readonly<Record<string, string>> = {
   // Ask, Insights, verification, search and getting around (docs/specs/030-knowledgebase).
   'UI|Used|StartBlank':
     "Someone picked Blank Knowledgebase on a new knowledgebase's start, to write from an empty first page.",
+  'UI|Used|KnowledgeWelcomeFinished':
+    "A new knowledgebase's creator finished its welcome wizard, saving the theme, AI Editing and Review Period they chose.",
+  'UI|Used|KnowledgeWelcomeSkipped':
+    "A new knowledgebase's creator skipped its welcome wizard, keeping the default theme, AI Editing and Review Period.",
   'UI|Used|AskQuestion': 'Someone asked the knowledgebase a question in Ask. Never the words.',
   'UI|Used|HomeAsk': 'Someone asked a question from the box on Home, opening it in Ask.',
   'UI|Ended|AskStopped': 'Someone stopped Ask while it was still writing an answer.',
@@ -1900,9 +1904,9 @@ export const EXACT: Readonly<Record<string, string>> = {
   'Folder|Cleared|Template':
     "Someone cleared a template family's default folder, so its new documents land in My Work again.",
   'Trash|Deleted|Personal':
-    'Someone deleted one of their own documents in the Trash for good, before its 30 days were up.',
+    'Someone deleted one of their own documents in the Trash for good, before its time was up.',
   'Trash|Deleted|Team':
-    "Someone deleted a team's document in the Trash for good, before its 30 days were up.",
+    "Someone deleted a team's document in the Trash for good, before its time was up.",
   'Trash|Cleared|Personal':
     'Someone emptied their own Trash, deleting every document in it for good.',
   'Trash|Cleared|Team': "Someone emptied a team's Trash, deleting every document in it for good.",
@@ -2137,7 +2141,8 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
   'Folder|Changed':
     'Someone chose a default folder: where new documents land when they pick no place.',
   'Folder|Cleared': 'Someone cleared a default folder, so new documents land in My Work again.',
-  'Trash|Opened': 'Someone opened the Trash, where deleted documents wait for 30 days.',
+  'Trash|Opened':
+    'Someone opened the Trash, where deleted documents wait for 7 days on Free or 30 on Pro.',
   'Explorer|Created': 'Someone made something in the Explorer (a tag).',
   'Explorer|Added': 'Someone put one of their tags on a document.',
   'Explorer|Removed': 'Someone took one of their tags off a document.',
@@ -2148,7 +2153,7 @@ export const BY_ACTION: Readonly<Record<string, string>> = {
     'Someone narrowed an Explorer list with a filter: a chip, a suggestion or a typed token. The type names which kind of filter, never what was picked.',
   'Trash|Cleared':
     'Someone emptied one group of their Trash (their own documents, a team, or this browser), deleting everything in it for good.',
-  'Trash|Deleted': 'Someone deleted a document in the Trash for good, before its 30 days were up.',
+  'Trash|Deleted': 'Someone deleted a document in the Trash for good, before its time was up.',
   'Trash|Restored':
     'Someone brought a deleted document back from the Trash, putting it back where it was.',
   'Token|Created': 'A new API token was created by hand.',

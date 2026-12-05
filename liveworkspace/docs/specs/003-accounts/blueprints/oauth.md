@@ -103,7 +103,7 @@ client (`401 invalid_token` otherwise; `400 access_token_required` without one).
   Try Again reloads the page) until the bridge settles. No hint: unchanged.
 - The routers' failed page loads to liveworkspace: `forwardToWorkspace` passes `forwardOr502` a `failed` answer
   for a `GET` or `HEAD` that accepts `text/html` (`isPageLoad`), `unreachablePage(status, app, workspaceOrigin)`
-  (`packages/sites/src/unreachable-page.ts`): inline-styled HTML, light and dark, no script, its own
+  (`packages/sites/src/unreachable-page.ts`, drawn by `calmPage` in `calm-page.ts`): inline-styled HTML, light and dark, no script, its own
   `Content-Security-Policy` (`default-src 'none'; style-src 'unsafe-inline'`), the forward's 502 or 504 and
   `no-store`. Other requests keep `plainNoStore`'s line.
 - The account API's internal calls (`account-call.ts` `call`) go through `credentials.accounts` (the API's

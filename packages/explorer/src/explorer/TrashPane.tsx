@@ -3,7 +3,8 @@
 // One space's Trash (one-explorer.md "The Trash", Work Tracker 1492 and 1551): the band saying how long things wait
 // here and what the Trash holds now (ShelfIntro), then the loaded items as one card under the space's header (its
 // disc, its name, how many, Empty Trash), each row the item's picture, its name and when it was deleted, a meter of
-// the days it has left (amber in its last week), Restore, and Delete Forever. The list is the Trash view's own paged
+// the days it has left (amber near its end), Restore, and Delete Forever. How long is its space's owner's tier's
+// (Work Tracker 1582): 7 days on Free, with the quiet Pro line under the band, 30 on Pro. The list is the Trash view's own paged
 // list, so nothing more is fetched. Offline's Trash lists what this browser keeps in the app's Trash.
 
 import { memo, useCallback, useMemo, useRef, useState, type ReactNode } from 'react';
@@ -25,26 +26,45 @@ import { quoted } from '../quoted';
 import { AppMark } from './badges';
 import { THUMB_EDGE } from './HomeSection';
 import { ShelfIntro, type ShelfStat } from './ShelfIntro';
+import { ProNote } from '@liveworkspace/subscription-ui';
 import {
   daysLeft,
   daysLeftLabel,
-  SOON_DAYS,
+  keptForLabel,
+  leavingSoon,
+  staySpan,
   TRASH_DAYS,
   trashedOnLabel,
+  trashKeepDays,
+  trashLine,
+  trashProNoteWords,
   trashSpace,
   trashStats,
 } from './trash-days';
+import { useTrashTier, type TrashTier } from './trash-tier';
 
-function TrashIntro({ words, stats }: { words: Words; stats?: ShelfStat[] }) {
+function TrashIntro({ words, stats, days }: { words: Words; stats?: ShelfStat[]; days: number }) {
   return (
     <ShelfIntro
       data-trash-intro=""
+      data-trash-days={days}
       icon={<TrashIcon />}
       tone="slate"
-      title={`Kept for ${TRASH_DAYS} days`}
-      description={`Deleted ${words.lowerMany} wait here for ${TRASH_DAYS} days, then they are removed for good. Restoring one puts it back where it was.`}
+      title={keptForLabel(days)}
+      description={trashLine(words.lowerMany, days)}
       stats={stats}
     />
+  );
+}
+
+/** On Free, the quiet line every Free limit has (the shared ProNote, Work Tracker 1582): what Free and Pro keep, with
+ *  See Pro for the account's own space and Ask an Admin for a team's member. Nothing with Pro off or past Free. */
+function TrashProNote({ words, trash }: { words: Words; trash: TrashTier }) {
+  if (trash.tier !== 'free') return null;
+  return (
+    <ProNote owner={trash.owner} limitKey="trashDays" layout="box">
+      {trashProNoteWords(words.lowerMany)}
+    </ProNote>
   );
 }
 
@@ -94,11 +114,20 @@ function TrashGroupHeader({
   );
 }
 
-/** The days an item has left, as a short bar and its words: slate while it has time, amber in its last week. */
-function DaysLeftMeter({ trashedAt, now }: { trashedAt: number; now: number }) {
-  const days = daysLeft(trashedAt, now);
-  const soon = days <= SOON_DAYS;
-  const fill = Math.max(4, Math.round((days / TRASH_DAYS) * 100));
+/** The days an item has left, as a short bar and its words: slate while it has time, amber in the last part of its stay (soonWindow: the last 2 of Free's 7 days, the last 7 of Pro's 30). */
+function DaysLeftMeter({
+  trashedAt,
+  purgeAt,
+  now,
+}: {
+  trashedAt: number;
+  purgeAt?: number | null;
+  now: number;
+}) {
+  const days = daysLeft(trashedAt, now, purgeAt);
+  const soon = leavingSoon({ trashedAt, purgeAt }, now);
+  // Filled against the stay this item was given (7 days on Free, 30 on Pro), so a full week reads as full.
+  const fill = Math.max(4, Math.round((days / staySpan({ trashedAt, purgeAt }, now)) * 100));
   return (
     <span
       data-days-left={days}
@@ -116,7 +145,7 @@ function DaysLeftMeter({ trashedAt, now }: { trashedAt: number; now: number }) {
           style={{ width: `${fill}%` }}
         />
       </span>
-      {daysLeftLabel(trashedAt, now)}
+      {daysLeftLabel(trashedAt, now, purgeAt)}
     </span>
   );
 }
@@ -165,7 +194,7 @@ const TrashRow = memo(function TrashRow({
         </p>
         <p className={`mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs ${MUTED}`}>
           <span>{trashedOnLabel(item)}</span>
-          <DaysLeftMeter trashedAt={item.trashedAt ?? now} now={now} />
+          <DaysLeftMeter trashedAt={item.trashedAt ?? now} purgeAt={item.purgeAt} now={now} />
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-1 max-sm:ml-[4.25rem]">
@@ -216,6 +245,8 @@ export function TrashPane({
   const [purging, setPurging] = useState<ShownItem | null>(null);
   const space = trashSpace(team, teamName);
   const stats = useMemo(() => trashStats(items, now, hasMore, words), [items, now, hasMore, words]);
+  const trash = useTrashTier(items);
+  const days = trashKeepDays(trash.tier, items, now);
   const showApp = filter === 'all';
   const restore = useCallback((item: ShownItem) => void actions.restore(item), [actions]);
 
@@ -228,7 +259,8 @@ export function TrashPane({
   if (items.length === 0) return <EmptyPane view={{ kind: 'trash' }} words={words} />;
   return (
     <div ref={list} className={`flex flex-col gap-5 ${WIDE_TRASH}`}>
-      <TrashIntro words={words} stats={stats} />
+      <TrashIntro words={words} stats={stats} days={days} />
+      <TrashProNote words={words} trash={trash} />
       <section
         aria-labelledby={`trash-${space.key}`}
         data-trash-group={space.key}
@@ -304,7 +336,7 @@ export function OfflineTrashPane() {
         <EmptyPane view={{ kind: 'trash' }} words={words} />
       ) : (
         <div className="flex flex-col gap-5">
-          <TrashIntro words={words} />
+          <TrashIntro words={words} days={TRASH_DAYS} />
           <section
             aria-labelledby="trash-this-browser"
             data-trash-group="this-browser"

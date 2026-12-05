@@ -33,6 +33,16 @@ describe('TrashedCard', () => {
     ).toBe('It is in the Trash (3 days left).');
   });
 
+  // Work Tracker 1582: the index's date, by the space's tier, over the 30 days.
+  it('counts to the index’s purge date where it gives one', () => {
+    const now = 1_000 * DAY;
+    expect(daysLeftLabel(now, now, now + 7 * DAY)).toBe('7 days left');
+    expect(daysLeftLabel(now, now, null)).toBe('30 days left');
+    expect(
+      trashedCardLead({ trashedAt: now - DAY, reason: null, purgeAt: now + 6 * DAY }, now),
+    ).toBe('It is in the Trash (6 days left).');
+  });
+
   // livediagram's and livehuddle's empty-document cleanup: the card says how long it waited.
   it('names how long an empty item waited, where the app gives it', () => {
     const now = 1_000 * DAY;

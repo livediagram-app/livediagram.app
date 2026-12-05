@@ -96,8 +96,8 @@ describe('Describe a Rule', () => {
     expect(await screen.findByText('A draft uses 1 AI credit.')).toBeTruthy();
     const meter = await screen.findByRole('meter', { name: 'AI Credits' });
     expect(meter.getAttribute('aria-valuetext')).toBe('38 of 50 AI credits left this month');
-    // The day's cap is still said, as before.
-    expect(screen.getByText(/Counts toward this plan’s 100 AI steps a day/)).toBeTruthy();
+    // With Pro on the credits are the limit: no day's figure is said (Work Tracker 1588).
+    expect(screen.queryByText(/100 AI steps a day/)).toBeNull();
   });
 
   it('tells a collaborator the cost, never what the owner has left', async () => {

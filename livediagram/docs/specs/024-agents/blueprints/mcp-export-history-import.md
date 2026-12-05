@@ -64,6 +64,9 @@ What stays in the editor: reading a dropped or pasted file (`excalidraw-read.ts`
 - `importedTabs(text, format, tabId, mintId?)`, async (draw.io inflates with `DecompressionStream`), answers
   `{ ok, tabs, title, notes }` (a lone tab named `IMPORT_DEFAULT_NAME`; the tool names it):
   - `mermaid`: `graphInputOf({ mermaid })`, then `buildGraphTab`; notes from the graph input.
+  - `plantuml`: `readPlantUml(text)` (`@livediagram/document`), its graph through `graphInputOf({ graph })` (the
+    graph input's checks and icon notes), then `buildGraphTab`; `plantUmlNotes` (the skipped lines counted, folded
+    packages, later diagrams) lead the notes; its `title` names the document.
   - `excalidraw`: `sceneFromExcalidrawText`, then `landBoardScene(scene, { profile: 'whiteboard', placement: { kind:
 'origin' }, mintId })`; the tab is `{ id, name, opensIn, backgroundPattern, elements, templateChosen: true }`, as
     the editor's `importBoardsAsDocuments` builds it. Image requests are counted into a note; the report's skipped and degraded rules become
@@ -94,17 +97,17 @@ What stays in the editor: reading a dropped or pasted file (`excalidraw-read.ts`
 
 ## Tests
 
-| What                                                                                                                                                    | Where                                                                                   |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| The verbs' schemas: formats, limits, defaults                                                                                                           | `packages/agent-verbs/src/mcp/export-history-import.test.ts`                            |
-| Each tool's answer against its output schema                                                                                                            | `apps/mcp/src/output-schema.test.ts`                                                    |
-| Registration, annotations, telemetry, the tool list's byte budget                                                                                       | `apps/mcp/src/tools.test.ts`, `apps/mcp/src/tool-list-budget.test.ts`                   |
-| Export: each format, an empty tab, an SVG past the cap, a tab by name                                                                                   | `apps/mcp/src/export-tool.test.ts`                                                      |
-| History: list, tab filter, empty; revert as Editor, Participant, Viewer, read-only token; 404                                                           | `apps/mcp/src/history-tools.test.ts`                                                    |
-| The revert route by role: an Editor link reverts, a Participant and a Viewer are refused, all three list                                                | `apps/api/src/routes/changesets.test.ts`                                                |
-| Import: sniffing, Mermaid, Excalidraw, draw.io (the plain, compressed and mixed fixtures; refusals; the inflate budget), PlantUML refused, images noted | `apps/mcp/src/import-tool.test.ts`                                                      |
-| The draw.io reader in a Worker's shape: XML bounds, HTML labels against the browser's parser, the mixed fixture                                         | `packages/drawio-import/src/{xml,html-fragment,label-parity,envelope,fixtures}.test.ts` |
-| CPU budgets on a 60-node diagram                                                                                                                        | `apps/mcp/src/export-import.perf.test.ts`                                               |
+| What                                                                                                                                                                                                          | Where                                                                                   |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| The verbs' schemas: formats, limits, defaults                                                                                                                                                                 | `packages/agent-verbs/src/mcp/export-history-import.test.ts`                            |
+| Each tool's answer against its output schema                                                                                                                                                                  | `apps/mcp/src/output-schema.test.ts`                                                    |
+| Registration, annotations, telemetry, the tool list's byte budget                                                                                                                                             | `apps/mcp/src/tools.test.ts`, `apps/mcp/src/tool-list-budget.test.ts`                   |
+| Export: each format, an empty tab, an SVG past the cap, a tab by name                                                                                                                                         | `apps/mcp/src/export-tool.test.ts`                                                      |
+| History: list, tab filter, empty; revert as Editor, Participant, Viewer, read-only token; 404                                                                                                                 | `apps/mcp/src/history-tools.test.ts`                                                    |
+| The revert route by role: an Editor link reverts, a Participant and a Viewer are refused, all three list                                                                                                      | `apps/api/src/routes/changesets.test.ts`                                                |
+| Import: sniffing, Mermaid, Excalidraw, draw.io (the plain, compressed and mixed fixtures; refusals; the inflate budget), PlantUML read (each kind, skipped lines in notes, other kinds refused), images noted | `apps/mcp/src/import-tool.test.ts`                                                      |
+| The draw.io reader in a Worker's shape: XML bounds, HTML labels against the browser's parser, the mixed fixture                                                                                               | `packages/drawio-import/src/{xml,html-fragment,label-parity,envelope,fixtures}.test.ts` |
+| CPU budgets on a 60-node diagram                                                                                                                                                                              | `apps/mcp/src/export-import.perf.test.ts`                                               |
 
 ## Measured
 

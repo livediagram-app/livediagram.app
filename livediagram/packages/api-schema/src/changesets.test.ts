@@ -10,7 +10,7 @@ import {
   tabEtag,
 } from './changesets';
 import { MAX_TAB_BYTES } from '@liveworkspace/api-schema/tab-size';
-import { TRASH_RETENTION_DAYS } from './trash';
+import { TRASH_DAYS_MAX } from './trash';
 
 describe('changeset ids', () => {
   it('accepts cs_ and 10 lowercase Crockford base32 characters', () => {
@@ -62,7 +62,7 @@ describe('limits', () => {
   });
 
   it('retains changesets as long as the Trash keeps a document, and caps the summary at 80', () => {
-    expect(CHANGESET_RETENTION_DAYS).toBe(TRASH_RETENTION_DAYS);
+    expect(CHANGESET_RETENTION_DAYS).toBe(TRASH_DAYS_MAX);
     expect(CHANGESET_SUMMARY_MAX).toBe(80);
   });
 });

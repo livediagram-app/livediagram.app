@@ -8,7 +8,7 @@ import type {
   AutomationDraftResponse,
   AutomationError,
 } from '@liveworkspace/api-schema/automations';
-import { AI_CREDIT_COSTS, refusedByService } from '@liveworkspace/subscription';
+import { AI_CREDIT_COSTS, itemTierMeters, refusedByService } from '@liveworkspace/subscription';
 import {
   AI_CREDITS_UNCHECKED,
   AI_CREDITS_USED,
@@ -22,6 +22,7 @@ import {
   AI_DRAFT_PROMPT_MAX,
   AI_DRAFT_UNREADABLE,
   aiDraftCappedWords,
+  aiDraftCeilingWords,
   aiDraftOffTopicWords,
   aiDraftRequest,
 } from '../../ai-draft';
@@ -34,7 +35,7 @@ import {
   type ItemRuleBody,
 } from '../../item';
 import { AI_KEY_FAILED, keyedRunner, ownKeyOf, type AiKeyFailure } from '@liveworkspace/ai';
-import { AUTOMATION_AI_PER_DAY } from '../../limits';
+import { automationAiPerDay } from '../ai-caps';
 import {
   AUTOMATION_KEYED_TIMEOUT_MS,
   aiToday,
@@ -83,11 +84,20 @@ export async function draftRule(g: Gated): Promise<Response> {
   if (!client) return say(503, 'automation_ai_unavailable', AI_NOT_SET_UP);
   const sql = g.deps.sql();
   const started = Date.now();
-  const capped = () => say(429, 'automation_ai_capped', aiCappedWords(kit.itemWord));
+  // With Pro on, where the item's owner's credits pay, they are the limit and the day's counts only abuse ceilings.
+  const metered = !keyed && itemTierMeters(g.deps.tier);
+  const aiPerDay = automationAiPerDay(metered);
+  const capped = () =>
+    say(
+      429,
+      'automation_ai_capped',
+      metered ? aiDraftCeilingWords(kit.itemWord) : aiCappedWords(kit.itemWord),
+    );
   // On the caller's own key nothing of the item's or the owner's is spent: no daily caps, no AI credit.
   if (!keyed) {
-    if (aiToday(sql, started) >= AUTOMATION_AI_PER_DAY) return capped();
-    if (draftsToday(sql, started) >= AI_DRAFT_PER_DAY)
+    if (aiToday(sql, started) >= aiPerDay) return capped();
+    // The day's drafts count toward its AI asks too, so with Pro on the asks' ceiling bounds them as well.
+    if (!metered && draftsToday(sql, started) >= AI_DRAFT_PER_DAY)
       return say(429, 'automation_ai_capped', aiDraftCappedWords(kit.itemWord));
     // One of the item's owner's AI credits for the draft (Pro on only), before the model is asked: its second ask
     // rides it, and it is never given back.
@@ -126,7 +136,7 @@ export async function draftRule(g: Gated): Promise<Response> {
     // The day's AI asks read again before each ask, with no await before it is counted: a rule's ask made while
     // the item was read counts. A first ask past them is refused; a second is not made, the draft did not read.
     if (!keyed) {
-      if (aiToday(sql, Date.now()) >= AUTOMATION_AI_PER_DAY) {
+      if (aiToday(sql, Date.now()) >= aiPerDay) {
         if (n === 0) return capped();
         break;
       }

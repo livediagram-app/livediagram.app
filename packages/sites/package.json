@@ -15,7 +15,8 @@
     "./security": "./src/security.ts",
     "./cache-policy": "./src/cache-policy.ts",
     "./app-router": "./src/app-router.ts",
-    "./app-router-testing": "./src/app-router-testing.ts"
+    "./app-router-testing": "./src/app-router-testing.ts",
+    "./calm-page": "./src/calm-page.ts"
   },
   "scripts": {
     "lint": "oxlint",
@@ -24,7 +25,7 @@
   },
   "devDependencies": {
     "@liveworkspace/vitest-config": "workspace:^",
-    "@types/node": "^26.6.10",
+    "@types/node": "^26.6.11",
     "oxlint": "^1.94.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

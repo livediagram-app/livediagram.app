@@ -83,7 +83,7 @@ export function topHelp(): string {
     '  liveknowledge search Handbook deploys   passages, each with its trust',
     '  liveknowledge guide knowledgebase       how to read, suggest and write',
     '',
-    'Sign in: LIVEKNOWLEDGE_TOKEN, or auth login --with-token. Never prompts.',
+    'Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.',
     'More: liveknowledge <resource> --help, liveknowledge guide <topic>',
     '',
   ].join('\n');

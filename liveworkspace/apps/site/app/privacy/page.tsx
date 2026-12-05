@@ -588,9 +588,9 @@ const SECTIONS: LegalSection[] = [
     body: (
       <>
         <p>
-          You can delete any document you own at any time. It waits in the Trash for 30 days so you
-          can restore it, and is then removed for good. A document left empty and untouched for 30
-          days moves to the Trash on its own.
+          You can delete any document you own at any time. It waits in the Trash for 7 days on Free
+          or 30 on Pro so you can restore it, and is then removed for good. A document left empty
+          and untouched for 30 days moves to the Trash on its own.
         </p>
         <p>
           You can delete your account yourself from <strong>Settings</strong>, then{' '}

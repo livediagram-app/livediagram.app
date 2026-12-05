@@ -95,7 +95,7 @@ first tab is read.
 - Makes a **new document** from text in another tool's format, filed as `create_document` files one (the caller's
   My Work root or their default folder), tagged made by AI: one tab, or one per page of a draw.io file. To add a
   Mermaid diagram to an existing document, `add_tab` already takes `mermaid`.
-- `format` is `mermaid`, `excalidraw` or `drawio`; left out, it is read from the text: what the draw.io importer's own
+- `format` is `mermaid`, `excalidraw`, `drawio` or `plantuml`; left out, it is read from the text: what the draw.io importer's own
   sniff (`sniffDrawio`) calls a diagram or a library is draw.io (an `mxfile`, a bare `mxGraphModel`, a `.drawio.svg`'s
   text, draw.io's JSON export), then any other JSON object is Excalidraw, `@startuml` is PlantUML, anything else
   Mermaid.
@@ -118,10 +118,15 @@ first tab is read.
     left out is in `notes`, in the shared import report's words (`drawioSceneReport`), with a note that the pages
     became tabs when there are several. A draw.io library (`mxlibrary`) is refused with the importer's words (it is
     imported in the Explorer, to My shapes).
+  - **PlantUML** goes through the editor's own reader, `readPlantUml` (`@livediagram/document`,
+    [PlantUML import](../020-import-export/plantuml-import.md)): sequence, class, component (with use case,
+    deployment and state) and activity diagrams, laid out by `buildGraphTab` as Mermaid is. The lines it does not draw
+    are skipped and counted in `notes` (the first five quoted), never an error; a `title` names the document. Other
+    `@start…` kinds (`@startmindmap`, `@startgantt`, …) are refused naming the kinds read.
 - **Answer:** `{ id, documentId, tabId, tabCount, name, format, elementCount, folder, url, notes? }`, then the inline
   PNG of the first tab, as `create_document` answers. `tabId` is the first tab's, `elementCount` counts every tab's.
 - `name` is the document's name (60-character cap, shortened as every name is); without it, a Mermaid front-matter
-  title, an Excalidraw scene's title, a draw.io file's `name`, else "Imported diagram". A one-tab document's tab takes
+  title, an Excalidraw scene's title, a draw.io file's `name`, a PlantUML `title`, else "Imported diagram". A one-tab document's tab takes
   the same name; a draw.io file's tabs keep their pages' names.
 - **Limits.** `text` up to 2,000,000 characters (`IMPORT_TEXT_MAX_CHARS`), checked by the schema. Mermaid keeps its own
   layout cap ([Mermaid](../020-import-export/mermaid.md#limits)); Excalidraw keeps the tab's element cap
@@ -132,17 +137,8 @@ first tab is read.
   answer says to split the file or import it in the editor.
 - **Errors** say what to change: text that is none of them (an Excalidraw envelope that does not parse names the
   field; a Mermaid that does not parse names the line; a draw.io file is refused in the importer's own words, "Could
-  not read the draw.io file: Page 'Network' couldn't be decoded."), an empty text, a format that is not read yet
-  (below).
-
-#### Not yet
-
-| Format   | Why not yet                                    | What the tool answers                                                                                                                           |
-| -------- | ---------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
-| PlantUML | livediagram has no PlantUML importer anywhere. | "PlantUML is not read here yet: give the diagram as Mermaid (a sequence diagram as `sequenceDiagram`, a class diagram's boxes as a flowchart)." |
-
-`format` accepts `plantuml` so the refusal can say this; the text is sniffed for it too (`@startuml` and its kin), so a
-model that passes one without naming it hears why rather than a Mermaid parse error.
+  not read the draw.io file: Page 'Network' couldn't be decoded."; a PlantUML text with nothing to draw says so), an
+  empty text.
 
 ## Cost
 

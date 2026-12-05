@@ -636,7 +636,9 @@ so a link to one page reaches only its own page and sees the tree's other pages 
 An API token: 403 `needs_a_person`; not `writesPages`: 403; no account: 403 `sign_in_required`. `ai: "built-in"` or no
 key: built-in AI, `spendSetupDraft(..., 'structure')` (its own DOCUMENT_ROOM instance per account,
 `~page-structure:<id>`, 10 a day; a fault refuses with `built-in-failed`), asked through `askBuiltInOnce` at most
-twice. Otherwise `callModel` on the team's key through `modelDoorFor`. Answers `{ blocks, provider }`; writes
+twice. With Pro on, where the owner's credits pay (`builtInMetered`), the count's cap is the ceiling (`builtInCountCap`,
+1,000; met: 429 `built-in-ceiling`), then `spendBuiltInCredit(..., 'knowledgeStructure')` (one credit, refused
+`ai_credits_used`), and the answer carries `credits`. Describe a Diagram does the same with `'knowledgeDiagram'`. Otherwise `callModel` on the team's key through `modelDoorFor`. Answers `{ blocks, provider }`; writes
 nothing; logs only counts, the provider and the kind.
 
 ## Conflicts

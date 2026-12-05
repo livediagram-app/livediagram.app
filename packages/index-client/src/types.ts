@@ -55,6 +55,10 @@ export type Item = {
   updatedAt: number;
   trashedAt: number | null;
   trashReason: TrashReason | null;
+  // In the Trash: when the daily sweep purges it, by its space's owner's tier (one-explorer-contracts.md "How long the
+  // Trash keeps an item"); null out of it. Always sent by the index; absent (an older index) reads as trashedAt + 30
+  // days (`trashPurgeDueAt` in @liveworkspace/api-schema/trash).
+  purgeAt?: number | null;
   // In its owner's Archived since (one-explorer-contracts.md "Archived"): it opens nowhere until moved out. Always
   // sent by the index; absent reads as not archived.
   archivedAt?: number | null;

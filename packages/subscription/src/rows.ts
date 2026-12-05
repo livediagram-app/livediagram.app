@@ -35,8 +35,6 @@ export type RowApp = (typeof ROW_APPS)[number];
 const EVERY_APP: readonly RowApp[] = ROW_APPS;
 // Walkthroughs: every app but livehuddle, which records none.
 const WALKTHROUGH_APPS: readonly RowApp[] = ROW_APPS.filter((app) => app !== 'livehuddle');
-// AI credits: livediagram's photo reads, liveplanner's drafts and AI steps, liveknowledge's Ask.
-const AI_CREDIT_APPS: readonly RowApp[] = ['livediagram', 'liveplanner', 'liveknowledge'];
 
 type RowUnit = 'count' | 'bytes' | 'days' | 'duration' | 'free';
 
@@ -120,8 +118,10 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     key: 'aiCreditsPerMonth',
     label: 'AI Credits',
     group: 'AI',
-    apps: AI_CREDIT_APPS,
-    info: 'One credit is one AI request, such as drafting a rule or a plan from a description.',
+    // Built-in AI in every app spends them: Ask AI everywhere, and each app's own drafts, steps and reads (Work Tracker
+    // 1588: they are the limit people meet, the daily caps only abuse ceilings).
+    apps: EVERY_APP,
+    info: 'Built-in AI spends them in every app, most requests one credit, such as an Ask AI question or drafting a rule or a plan from a description. They are the limit: no daily cap stops you first. Your own AI key spends none.',
     unit: 'count',
     per: 'a month',
     usage: 'aiCredits',
@@ -158,6 +158,14 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     group: 'Storage and History',
     apps: EVERY_APP,
     info: 'How long earlier versions and snapshots are kept so you can go back to them.',
+    unit: 'days',
+  },
+  {
+    key: 'trashDays',
+    label: 'Trash',
+    group: 'Storage and History',
+    apps: EVERY_APP,
+    info: 'How long something you delete waits in the Trash, so you can restore it, before it is removed for good.',
     unit: 'days',
   },
   {

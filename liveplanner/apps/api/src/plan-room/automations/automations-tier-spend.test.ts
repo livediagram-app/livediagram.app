@@ -1,7 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { BUILT_IN_CEILING_PER_ITEM_PER_DAY } from '@liveworkspace/subscription';
 import {
   AI_CAPPED,
+  AI_CEILING,
   AI_CREDITS_USED,
+  AUTOMATION_AI_PER_DAY,
   type AutomationRule,
   type AutomationRun,
   type AutomationStep,
@@ -251,21 +254,41 @@ describe('AI credits', () => {
     expect(spends('aiCredits').map((c) => c['owner'])).toEqual([ME, 't:team_1']);
   });
 
-  it('spend nothing for Test on a Card, nor once the day’s safety cap is reached', async () => {
+  it('spend nothing for Test on a Card, nor once the day’s abuse ceiling is reached', async () => {
     await world({ [ME]: 'pro' });
     const c = await w.make('A', { title: 'Card' });
     const body = ruleBody({ name: 'Sum', steps: [SUMMARISE] });
     await w.call('POST', '/test', { rule: body, item: c.id });
     expect(fake.to('spend')).toEqual([]);
-    // The day's 100 AI steps stay in force on every tier.
+    // With Pro on the credits are the limit (Work Tracker 1588): past the day's 100 AI steps a step still runs.
+    const day = Math.floor(Date.now() / 86_400_000) * 86_400_000;
+    const setDay = (asks: number) =>
+      w.plans
+        .get('A')!
+        .db.prepare('INSERT OR REPLACE INTO automation_ai_days (day, asks) VALUES (?, ?)')
+        .run(day, asks);
+    setDay(AUTOMATION_AI_PER_DAY);
+    await w.rule({ name: 'Sum', steps: [SUMMARISE] });
+    expect(await ran()).toMatchObject({ result: 'done' });
+    expect(spends('aiCredits')).toHaveLength(1);
+    // Only the abuse ceiling stops it, said with no figure.
+    setDay(BUILT_IN_CEILING_PER_ITEM_PER_DAY);
+    await w.rule({ name: 'Sum 2', steps: [SUMMARISE] });
+    const capped = await ran();
+    expect(capped).toMatchObject({ result: 'skipped', reason: AI_CEILING });
+    expect(capped.reason).not.toMatch(/\d/);
+    expect(spends('aiCredits')).toHaveLength(1);
+  });
+
+  it('keep the day’s 100 AI steps with Pro off', async () => {
+    await world();
     const day = Math.floor(Date.now() / 86_400_000) * 86_400_000;
     w.plans
       .get('A')!
       .db.prepare('INSERT INTO automation_ai_days (day, asks) VALUES (?, ?)')
-      .run(day, 100);
+      .run(day, AUTOMATION_AI_PER_DAY);
     await w.rule({ name: 'Sum', steps: [SUMMARISE] });
     expect(await ran()).toMatchObject({ result: 'skipped', reason: AI_CAPPED });
-    expect(spends('aiCredits')).toEqual([]);
     expect(asked).toBe(0);
   });
 });

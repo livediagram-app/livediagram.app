@@ -76,7 +76,7 @@ export function topHelp(): string {
     '  liveplanner tab view "Auth flow"    its first tab, as an outline',
     '  liveplanner guide edit              change a tab with edit operations',
     '',
-    'Sign in: LIVEPLANNER_TOKEN, or auth login --with-token. Never prompts.',
+    'Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.',
     'More: liveplanner <resource> --help, liveplanner guide <topic>',
     '',
   ].join('\n');

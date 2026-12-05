@@ -456,6 +456,13 @@ describe('item edges after names', () => {
     }).ctx;
     const ls = await itemLs.run!(bare, { project: DOC_A, type: undefined, status: undefined });
     expect(itemLs.text!(ls)[0]).toContain('no board yet');
+    // A new plan has no card types until a board brings them: the refusal says how to add one.
+    const typeless = api({
+      [`/projects/${DOC_A}/plan`]: { boards: [], statuses: [], types: [] },
+    }).ctx;
+    await expect(
+      itemAdd.run!(typeless, itemAdd.input.parse({ project: DOC_A, title: 'First' })),
+    ).rejects.toThrow(/no board yet.*board add in the CLI/);
     const refusing = api({
       [`${path}/itembbb111`]: () => Response.json({ error: 'forbidden' }, { status: 403 }),
     }).ctx;

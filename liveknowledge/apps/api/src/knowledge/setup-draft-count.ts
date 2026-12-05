@@ -60,16 +60,21 @@ export async function spendSetupDraftIn(
 
 type CountRpc = { spendSetupDraft(day: string, cap: number): Promise<boolean> };
 
+/** The cap a kind of built-in call is counted against with Pro off (and where nobody's credits pay). */
+export const builtInCountCap = (kind: BuiltInCount): number => COUNTS[kind].cap;
+
 /**
  * Count one built-in suggestion for `accountId` against today's cap: `true` to go ahead, `false` at the cap,
  * `'unavailable'` when the count can't be reached. This cap guards a bill: a fault refuses the suggestion rather
- * than lifting the cap.
+ * than lifting the cap. `cap`: the kind's own unless the route lifted it to the abuse ceiling, with Pro on, where
+ * credits pay (ai-credits.ts `builtInPersonCap`).
  */
 export async function spendSetupDraft(
   env: Pick<Env, 'DOCUMENT_ROOM'>,
   accountId: string,
   now: number = Date.now(),
   kind: BuiltInCount = 'setup',
+  cap: number = COUNTS[kind].cap,
 ): Promise<boolean | 'unavailable'> {
   const ns = env.DOCUMENT_ROOM as Env['DOCUMENT_ROOM'] | undefined;
   if (!ns) return 'unavailable';
@@ -77,7 +82,7 @@ export async function spendSetupDraft(
     const store = ns.get(
       ns.idFromName(setupDraftCountName(accountId, kind)),
     ) as unknown as CountRpc;
-    return await store.spendSetupDraft(utcDay(now), COUNTS[kind].cap);
+    return await store.spendSetupDraft(utcDay(now), cap);
   } catch (error) {
     console.warn(
       '[knowledge] setup count unavailable',

@@ -23,7 +23,18 @@ describe('RowAppLogo', () => {
     expect(container.querySelector('.grid-cols-3')).not.toBeNull();
     expect(rowAppName(ROW_APPS)).toBe('Every app');
     cleanup();
-    render(<RowAppLogo apps={limitRow('aiCreditsPerMonth').apps} />);
+    // AI credits: built-in AI spends them in every app (019 "Credits first, ceilings behind"), three by two.
+    const credits = render(<RowAppLogo apps={limitRow('aiCreditsPerMonth').apps} />);
+    expect(names()).toEqual([...ROW_APPS]);
+    expect(credits.container.querySelector('.grid-cols-3')).not.toBeNull();
+    expect(rowAppName(limitRow('aiCreditsPerMonth').apps)).toBe('Every app');
+  });
+
+  it('draws a few apps in the same block, one row of three', () => {
+    const { container } = render(
+      <RowAppLogo apps={['livediagram', 'liveplanner', 'liveknowledge']} />,
+    );
     expect(names()).toEqual(['livediagram', 'liveplanner', 'liveknowledge']);
+    expect(container.querySelector('.grid-cols-3')).not.toBeNull();
   });
 });

@@ -190,6 +190,14 @@ describe('textPlain and noContent', () => {
     expect(none.headers.get('Access-Control-Allow-Origin')).toBe('*');
     expect(await none.text()).toBe('');
   });
+
+  it('adds the headers a 204 is given beside the CORS set (a delete door’s purge date)', () => {
+    const moved = noContent({ 'X-Trash-Purge-At': '123' });
+    expect(moved.status).toBe(204);
+    expect(moved.headers.get('X-Trash-Purge-At')).toBe('123');
+    expect(moved.headers.get('Access-Control-Allow-Origin')).toBe('*');
+    expect(noContent(undefined).headers.get('X-Trash-Purge-At')).toBeNull();
+  });
 });
 
 describe('conflict', () => {

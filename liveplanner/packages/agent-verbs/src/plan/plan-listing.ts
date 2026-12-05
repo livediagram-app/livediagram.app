@@ -88,7 +88,7 @@ import { pullRequestLister, type ListedPullRequest } from './card-pull-requests'
 import type { PlanState } from './plan-state';
 
 export const NO_BOARD_HINT =
-  'This plan has no board yet. Add one with add_board (a preset such as kanban, or columns by name), ' +
+  'This plan has no board yet. Add one (board add in the CLI, add_board in the MCP: a preset such as kanban, or columns by name), ' +
   'or start a plan from a template (kanban, project-planner, bug-triage...).';
 
 interface ListedColumn {

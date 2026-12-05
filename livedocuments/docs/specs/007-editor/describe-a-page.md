@@ -87,7 +87,9 @@ line "Say what it is about and what it should say. AI picks a layout and writes 
 - **The box**: up to 500 characters, its count under it, Ctrl or ⌘ Enter to make it.
 - **The source line** (the shared `AiSource`, [ai-keys.md](../../../../liveworkspace/docs/specs/003-accounts/ai-keys.md)
   "The source line"): which AI makes it, with the way to add or change a key. On built-in AI its second line says
-  the allowance: "Counts toward your 30 built-in AI questions a day." (Ask AI's day, the one count).
+  the allowance: "Counts toward your 30 built-in AI questions a day." (Ask AI's day, the one count). With Pro on it
+  says the cost instead, "Uses 1 AI credit": the credits are the limit and the 30 an abuse ceiling of 1,000 (ask.md
+  "Built-in AI's allowance").
 - **Make Slide** (Make Page, Make Article, Make Card), with the sparkle; Cancel beside it.
 - **While it makes**: the box is read-only, the button busy ("Making…"). After eight seconds a quiet line under the
   box says "Still working. A model that thinks first can take up to a minute." Cancel stops the request (nothing is

@@ -420,7 +420,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'designs',
     tag: 'Designs',
     summary:
-      'Move a design to the Trash, restorable for 30 days. With permanent=true, delete it for good. 410 when it is already in the Trash (without permanent).',
+      "Move a design to the Trash, restorable for 7 days on Free or 30 on Pro (the plan of the space's owner); the 204 names the purge date in X-Trash-Purge-At (epoch ms). With permanent=true, delete it for good. 410 when it is already in the Trash (without permanent).",
     auth: 'guest-or-account',
     tokenUsable: true,
     query: [
@@ -1444,7 +1444,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'ask',
     tag: 'Designs',
     summary:
-      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open design that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI.',
+      'Ask AI: a question (up to 1,000 characters) answered from the passages of an open design that are sent with it (up to 200, 24,000 characters), streamed as server-sent events: `delta` pieces of the answer, then `done` with the passages it cites, or `error`. Runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI. Nothing is saved. Signed in only (a guest is refused); an account asks up to 30 questions a day on built-in AI. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
     auth: 'account',
     statuses: [200, 400, 401, 403, 405, 422, 429, 503],
   },
@@ -1454,7 +1454,7 @@ export const ROUTE_MANIFEST: RouteSpec[] = [
     segment: 'model-ai',
     tag: 'Designs',
     summary:
-      'Model AI: a question about a model page, or something to build or change on it (up to 1,000 characters), answered from the model the editor sends (its plate, surface and parts, at most 40,000 characters of JSON): words, and for an Editor of the design at most one change, the whole parts list (and plate or surface) read as `change_pages`’ `model` op reads it. Nothing is saved: the editor makes the change. Signed in only; runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI, one of the 30 questions a day Ask AI counts.',
+      'Model AI: a question about a model page, or something to build or change on it (up to 1,000 characters), answered from the model the editor sends (its plate, surface and parts, at most 40,000 characters of JSON): words, and for an Editor of the design at most one change, the whole parts list (and plate or surface) read as `change_pages`’ `model` op reads it. Nothing is saved: the editor makes the change. Signed in only; runs on the caller’s own AI key, or their team’s, when one applies, else on built-in AI, one of the 30 questions a day Ask AI counts. With Pro on, each spends an AI credit and the credits are the limit: the 30 is then an abuse ceiling of 1,000.',
     auth: 'account',
     requestSchema: ref('ModelAiRequest'),
     responseSchema: ref('ModelAiResponse'),

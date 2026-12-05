@@ -201,8 +201,11 @@ Changeset writes (`element *`, `changeset apply`, `tab add`, `push`) take the wr
 1. Build the body. Element verbs turn their words into one line-form operation with `argvToOperationLine` (CLI23)
    and parse it locally with `parseEditOperations`. `changeset apply` reads `-f <file>` or stdin and classifies it
    with `classifySource` (CLI71): `operations` sends `{ operations }` (line or JSON form), `replace`, `graph`,
-   `mermaid` and `elements` send `{ replace: { … } }`; an unrecognised file exits 1 ("can't tell what <file> holds:
-   expected edit operations, a graph, Mermaid or elements").
+   `mermaid` and `elements` send `{ replace: { … } }`; a PlantUML file (its first line `@startuml`) is read on the
+   caller's machine by `readPlantUml` ([PlantUML import](../../020-import-export/plantuml-import.md)) and sends the
+   graph it makes as `{ replace: { graph } }`, its skipped lines printed to stderr as a note, a PlantUML text with
+   nothing to draw refused in the reader's words; an unrecognised file exits 1 ("can't tell what <file> holds:
+   expected edit operations, a graph, Mermaid, PlantUML or elements").
 2. Base: `--base <rev>` sends `{ rev }` with the fingerprints of the read copy at that revision when one exists;
    otherwise the latest read copy's `baseFromCopy`: `{ rev, elements }`, `elements` holding `elementFingerprint`
    (which leaves out `LIVE_ELEMENT_FIELDS`) of every element. The api checks the fingerprints of its `targets` only.
@@ -408,7 +411,7 @@ and 2 follow
 | `document create <name> [--tab <name>] [-f <file>\|--template <kind>]`                                                                  | `document.create`    | `POST /documents { id, name, source: 'cli', tabs: [{ id, name, graph \| mermaid \| template \| elements }] }`, compiled by the api (CLI75)                                                                   | `+ document <ref> "<name>" · <n> tabs · <url>`                                                                                                                             |
 | `document rename <doc> <name>`                                                                                                          | `document.rename`    | `PUT /documents/:id { name }`                                                                                                                                                                                | `~ document <ref> "<old>"→"<new>"`                                                                                                                                         |
 | `document share <doc> [--role <r>] [--expiry <e>]`                                                                                      | `document.share`     | `POST /documents/:id/share`; values and defaults of `share_document`                                                                                                                                         | the link URL                                                                                                                                                               |
-| `document rm <doc>`                                                                                                                     | `document.rm`        | `DELETE /documents/:id`                                                                                                                                                                                      | `- document <ref> "<name>" · in the Trash for 30 days · restore: livediagram document restore <id>`                                                                        |
+| `document rm <doc>`                                                                                                                     | `document.rm`        | `DELETE /documents/:id`                                                                                                                                                                                      | `- document <ref> "<name>" · in the Trash for <n> days · restore: livediagram document restore <id>`                                                                       |
 | `document restore <doc>`                                                                                                                | `document.restore`   | `POST /trash/:id/restore`                                                                                                                                                                                    | `+ document <ref> "<name>" restored`                                                                                                                                       |
 | `document archive <doc>`                                                                                                                | `document.archive`   | `POST /documents/:id/archive`                                                                                                                                                                                | `- document <ref> "<name>" · in Archived · unarchive: livediagram document unarchive <id>`                                                                                 |
 | `document unarchive <doc> [--folder f] [--team t]`                                                                                      | `document.unarchive` | `GET /documents?team=all&limit=200&archived=1`, then `POST /documents/:id/unarchive` `{ folderId, teamId }`                                                                                                  | `+ document <ref> "<name>" out of Archived · in <where>`                                                                                                                   |
@@ -543,7 +546,7 @@ Start
   livediagram edit "Auth flow" -f -   edit operations from stdin
   livediagram guide build             build a diagram from scratch
 
-Sign in: LIVEDIAGRAM_TOKEN, or livediagram auth login. Never prompts.
+Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.
 More: livediagram <resource> --help, livediagram guide <topic>
 ```
 
@@ -947,7 +950,7 @@ hosts) and sends the count to <host>. Turn it off: livediagram telemetry off, or
 | Unknown flag              | `unknown flag <flag> for "<command>"`                                      | `livediagram <command> --help`                                                                  |
 | Not found                 | `no <document\|tab> matches "<x>"`, nearest lines                          | `livediagram document ls` / `livediagram tab ls <doc>`                                          |
 | Ambiguous                 | `"<x>" matches <n> <documents\|tabs>`, candidates                          | the command with the first candidate's ref                                                      |
-| Unknown `-f` content      | `can't tell what <file> holds`                                             | `expected edit operations, a graph, Mermaid or elements: livediagram guide edit`                |
+| Unknown `-f` content      | `can't tell what <file> holds`                                             | `expected edit operations, a graph, Mermaid, PlantUML or elements: livediagram guide edit`      |
 | Conflict                  | `<n> elements changed since rev <base> (now <rev>):`, `  <ref> (<reason>)` | `re-read: livediagram tab view <doc> --tab <t>`                                                 |
 | Held                      | `<n> elements are selected by people:`, `  <ref> (<name>)`                 | `retry later, or add --wait-held 30`                                                            |
 | Stale (`--strict`)        | `"<tab>" changed since rev <base> (now <rev>)`                             | `re-read: livediagram tab view <doc> --tab <t>`                                                 |

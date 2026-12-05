@@ -669,6 +669,10 @@ type AutomationStep = AutomationAction | AutomationOutgoing | AutomationIf | Aut
 type AutomationStepLine = … | { kind: 'action'; ok: boolean; text: string; already?: true; ai?: true };
 ```
 
+With Pro on, where the plan's owner's credits pay (`itemTierMeters(tier)`), the AI day is counted against
+`automationAiPerDay(true)` (5,000, `@liveworkspace/automations/room`'s `ai-caps.ts`) and met says `AI_CEILING`; the
+day's 20 drafts are then bounded by that same count. With Pro off: as below.
+
 Constants beside Phase 2's: `AUTOMATION_AI_PER_DAY = 100`, `AUTOMATION_AI_STEPS_MAX = 3`,
 `AUTOMATION_AI_SUMMARY_MAX = 600`, `AUTOMATION_AI_LABELS_MAX = 3`, and in `ai-steps.ts` the prompt's caps
 (`AI_TITLE_MAX = 200`, `AI_DESCRIPTION_MAX = 2000`, `AI_CHECKLIST_ROWS = 20`, `AI_CHECKLIST_TEXT_MAX = 120`,

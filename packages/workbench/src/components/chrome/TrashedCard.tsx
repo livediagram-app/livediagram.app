@@ -10,12 +10,16 @@
 import { explorerHref } from '../../lib/explorer-href';
 import { useState } from 'react';
 import { Button, TrashIcon, buttonClassName } from '@liveworkspace/ui';
-import { TRASH_RETENTION_MS, type TrashReason } from '@liveworkspace/index-client';
+import type { TrashReason } from '@liveworkspace/index-client';
+import { trashDaysLeft } from '@liveworkspace/api-schema/trash';
 
-// A file in the Trash, as the index says: when it went, and why (deleted, or empty for too long).
-export type TrashedFile = { trashedAt: number; reason: TrashReason | null };
-
-const DAY_MS = 24 * 60 * 60 * 1000;
+// A file in the Trash, as the index says: when it went, why (deleted, or empty for too long), and when it is purged
+// (its space's tier's date, Work Tracker 1582; absent or null, 30 days after it went).
+export type TrashedFile = {
+  trashedAt: number;
+  reason: TrashReason | null;
+  purgeAt?: number | null;
+};
 
 // `noun` is the product's word for the file, in lower case ('design', 'plan').
 export function trashedCardHeading(
@@ -30,8 +34,8 @@ export function trashedCardHeading(
     : { label: 'Deleted', title: `This ${noun} was deleted` };
 }
 
-export function daysLeftLabel(trashedAt: number, now: number): string {
-  const days = Math.max(0, Math.ceil((trashedAt + TRASH_RETENTION_MS - now) / DAY_MS));
+export function daysLeftLabel(trashedAt: number, now: number, purgeAt?: number | null): string {
+  const days = trashDaysLeft(trashedAt, now, purgeAt);
   if (days === 0) return 'Removed at the next clean-up';
   return days === 1 ? '1 day left' : `${days} days left`;
 }
@@ -45,7 +49,7 @@ export function trashedCardLead(row: TrashedFile, now: number, emptyDays?: numbe
       : emptyDays === undefined
         ? 'It was empty, so it moved to the Trash'
         : `It was empty for ${emptyDays} days, so it moved to the Trash`;
-  return `${where} (${daysLeftLabel(row.trashedAt, now).toLowerCase()}).`;
+  return `${where} (${daysLeftLabel(row.trashedAt, now, row.purgeAt).toLowerCase()}).`;
 }
 
 export type TrashedCardProps = {

@@ -45,7 +45,7 @@ describe('unreachablePage', () => {
     const html = await res.text();
     expect(html).toContain(`<h1>${UNREACHABLE_PAGE_COPY.title}</h1>`);
     expect(html).toContain(UNREACHABLE_PAGE_COPY.body);
-    expect(html).toContain(`<a class="retry" href="">${UNREACHABLE_PAGE_COPY.retry}</a>`);
+    expect(html).toContain(`<a class="primary" href="">${UNREACHABLE_PAGE_COPY.retry}</a>`);
     expect(html).toContain('href="https://www.liveworkspace.app/status#livedesign"');
     expect(html).not.toContain('<script');
     expect(html).not.toContain('could not be reached');

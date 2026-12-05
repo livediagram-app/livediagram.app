@@ -56,8 +56,14 @@ export function sideStepEdges(
   const reach = reachOf(edges);
   const out = new Map<string, string[]>();
   for (const e of edges) (out.get(e.from) ?? out.set(e.from, []).get(e.from)!).push(e.to);
+  // Each node's edges out and count of edges in, read once (inCount and outEdges per node read every edge each time).
+  const exitsOf = new Map<string, GraphEdge[]>();
+  for (const e of edges) (exitsOf.get(e.from) ?? exitsOf.set(e.from, []).get(e.from)!).push(e);
+  const ins = new Map<string, number>();
+  for (const e of edges) if (e.to !== e.from) ins.set(e.to, (ins.get(e.to) ?? 0) + 1);
+  const entered = (id: string) => ins.get(id) ?? 0;
   // Where the flow starts: the nodes nothing enters, or the first written when every node is on a loop.
-  const roots = nodes.filter((n) => inCount(edges, n.id) === 0).map((n) => n.id);
+  const roots = nodes.filter((n) => entered(n.id) === 0).map((n) => n.id);
   if (roots.length === 0 && nodes[0]) roots.push(nodes[0].id);
   // The nodes the flow reaches before `decision`, walking from the roots without passing through it: an exit into
   // one goes back to where the flow came from, a loop, never a step aside. Linear in the graph per decision.
@@ -74,13 +80,13 @@ export function sideStepEdges(
   };
   for (const n of nodes) {
     if (n.shape !== 'diamond') continue;
-    const exits = outEdges(edges, n.id).filter((e) => e.to !== n.id);
+    const exits = (exitsOf.get(n.id) ?? []).filter((e) => e.to !== n.id);
     if (exits.length < 2) continue;
     const main =
       exits.find((e) => MAIN_EXIT.test((e.label ?? '').trim())) ??
       [...exits].sort((a, b) => reach(b.to) - reach(a.to))[0]!;
     // A retry back to a step before the decision may be entered only once (the start, say), yet it is the way back.
-    const candidates = exits.filter((e) => e !== main && inCount(edges, e.to) === 1);
+    const candidates = exits.filter((e) => e !== main && entered(e.to) === 1);
     const earlier = candidates.length ? before(n.id) : null;
     const side = candidates.find((e) => !earlier!.has(e.to));
     if (side) flat.add(edgeKey(side.from, side.to));

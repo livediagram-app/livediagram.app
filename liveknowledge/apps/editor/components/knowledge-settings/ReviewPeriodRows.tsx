@@ -46,6 +46,7 @@ export function ReviewPeriodRows({
   labelledBy,
   describedBy,
   disabled = false,
+  className = 'flex flex-col gap-1.5',
   onPick,
 }: {
   value: ReviewEvery;
@@ -53,6 +54,8 @@ export function ReviewPeriodRows({
   labelledBy: string;
   describedBy: string;
   disabled?: boolean;
+  /** The group's layout: a column by default; the welcome wizard packs it two to a row on a phone. */
+  className?: string;
   onPick: (every: ReviewEvery) => void;
 }) {
   const group = useRef<HTMLDivElement>(null);
@@ -78,7 +81,7 @@ export function ReviewPeriodRows({
       aria-labelledby={labelledBy}
       aria-describedby={describedBy}
       onKeyDown={onKeyDown}
-      className="flex flex-col gap-1.5"
+      className={className}
       data-review-period={String(value)}
     >
       {REVIEW_PERIOD_OPTIONS.map((option) => {

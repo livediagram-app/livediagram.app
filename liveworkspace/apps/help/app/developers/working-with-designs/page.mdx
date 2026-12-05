@@ -203,7 +203,7 @@ curl -X POST https://www.livedesign.app/api/designs \
 
 ## Delete and restore
 
-`DELETE /designs/$DOC` moves the design to the [Trash](/help/account-and-data/trash/), where it waits for 30 days, and answers `204`. While it is there, reading or changing it answers `410 design_trashed`. Add `?permanent=true` to delete it for good straight away.
+`DELETE /designs/$DOC` moves the design to the [Trash](/help/account-and-data/trash/), where it waits for 7 days on Free or 30 on Pro, and answers `204` with the purge date (epoch ms) in `X-Trash-Purge-At`. While it is there, reading or changing it answers `410 design_trashed`. Add `?permanent=true` to delete it for good straight away.
 
 ```bash
 curl -X DELETE https://www.livedesign.app/api/designs/$DOC \

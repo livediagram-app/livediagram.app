@@ -292,7 +292,7 @@ export const DESIGNS_DELETED_FOR_GOOD = chart(
   'Trash',
   'Deleted',
   'Deleted for Good',
-  'A design in the Trash deleted permanently, ahead of its 30 days.',
+  'A design in the Trash deleted permanently, ahead of its time.',
   { rising: 'neutral' },
 );
 
@@ -309,7 +309,7 @@ export const TRASH: MetricStack = {
   stack: true,
   title: 'Trash',
   blurb:
-    'Deleted designs wait 30 days in the Trash. Opening it, restoring from it, deleting for good, and emptying it.',
+    'Deleted designs wait in the Trash for 7 days on Free or 30 on Pro. Opening it, restoring from it, deleting for good, and emptying it.',
   members: [DESIGNS_RESTORED, DESIGNS_DELETED_FOR_GOOD, TRASH_EMPTIED],
 };
 

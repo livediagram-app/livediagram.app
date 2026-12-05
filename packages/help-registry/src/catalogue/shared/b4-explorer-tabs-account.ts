@@ -180,7 +180,7 @@ export const articles: Article[] = [
     slug: 'trash',
     title: 'Trash',
     description:
-      'Deleted the wrong one? It waits in the Trash for 30 days, and you can put it back exactly where it was.',
+      'Deleted the wrong one? It waits in the Trash for 7 days on Free or 30 on Pro, and you can put it back exactly where it was.',
     keywords:
       'trash bin recycle deleted undo undelete restore recover get back permanently empty blank unused automatic automatically clean up cleanup thirty days document delete forever project',
     category: 'Account and Data',

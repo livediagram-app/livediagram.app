@@ -4,6 +4,7 @@
 // IndexError carrying the status and the `error` code, so a caller can branch on `password_required`
 // and the like.
 
+import { purgeAtFromHeader, TRASH_PURGE_AT_HEADER } from '@liveworkspace/api-schema/trash';
 import {
   DELEGATED_TEAMS_MAX,
   INDEX_API_PATH,
@@ -273,7 +274,7 @@ export function createIndexClient({
     // `reason: 'offline'` (with `permanent`): taken offline into one browser.
     // `fromTrash` (an app's Trash door): an item not in the Trash is refused, 409 `not_trashed`.
     // `fromLive` (an app's delete door, to the Trash): an item already there is refused, 410 `trashed`.
-    deleteItem: (
+    deleteItem: async (
       id: string,
       options: {
         permanent?: boolean;
@@ -281,15 +282,21 @@ export function createIndexClient({
         fromTrash?: boolean;
         fromLive?: boolean;
       } = {},
-    ) =>
-      call<void>(`/items/${enc(id)}`, {
+    ): Promise<{ purgeAt: number } | undefined> => {
+      const res = await send(`/items/${enc(id)}`, {
         method: 'DELETE',
         query: {
           permanent: options.permanent ? 'true' : undefined,
           reason: options.reason,
           from: options.fromTrash ? 'trash' : options.fromLive ? 'live' : undefined,
         },
-      }),
+      });
+      if (!res.ok) throw refusal(res, await res.json().catch(() => null));
+      // A move into the Trash answers its purge date beside its 204 (by its space's tier, Work Tracker 1582); a
+      // purge, or an older index, answers none.
+      const purgeAt = purgeAtFromHeader(res.headers.get(TRASH_PURGE_AT_HEADER));
+      return purgeAt === null ? undefined : { purgeAt };
+    },
     // Idempotent by default; `fromTrash` (an app's Trash door) refuses an item not in the Trash, 409 `not_trashed`.
     restoreItem: (id: string, options: { fromTrash?: boolean } = {}) =>
       call<{ item: Item }>(`/items/${enc(id)}/restore`, {

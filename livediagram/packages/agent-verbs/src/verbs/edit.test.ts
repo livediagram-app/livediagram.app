@@ -72,6 +72,34 @@ describe('changeset apply', () => {
     expect(changesetApply.text!(out)).toEqual([`Note: ${said}\n${written.text}`]);
   });
 
+  it('sends a PlantUML file as the graph it reads, its skipped lines as notices', async () => {
+    const { requests, api } = recording();
+    const notices: string[] = [];
+    const files: Record<string, string> = {
+      'a.puml': '@startuml\nA -> B: hi\n== x ==\n@enduml',
+      'b.puml': '@startgantt\n@endgantt',
+    };
+    const ctx = {
+      ...contextOf(api, [], [], { readInput: async (p) => files[p]! }),
+      notice: (line: string) => notices.push(line),
+    };
+    await changesetApply.run!(
+      ctx,
+      changesetApply.input.parse({ doc: 'Auth flow', file: 'a.puml' }),
+    );
+    expect((requests[0]!.replace!.graph as { style?: string }).style).toBe('sequence');
+    expect(notices).toEqual([expect.stringContaining('“== x ==”')]);
+    expect(
+      await changesetApply.run!(
+        ctx,
+        changesetApply.input.parse({ doc: 'Auth flow', file: 'b.puml' }),
+      ).catch((e: unknown) => e),
+    ).toMatchObject({
+      status: 400,
+      message: expect.stringContaining('b.puml: PlantUML @startgantt'),
+    });
+  });
+
   it('refuses a file it cannot tell, naming it or stdin', async () => {
     const ctx = contextOf(fakeApi({}), [], [], { readInput: async () => '{"name":"x"}' });
     for (const [file, named] of [

@@ -68,13 +68,14 @@ describe('import_document', () => {
     expect(named.name!.length).toBeLessThanOrEqual(60);
   });
 
-  it('is a write that names what it reads and what it does not read yet', () => {
+  it('is a write that names what it reads', () => {
     expect(mcpImportDocument.behaviour).toBe('write');
     expect(mcpImportDocument.description).toContain('draw.io file’s XML');
-    expect(mcpImportDocument.description).toContain('PlantUML is not read yet');
+    expect(mcpImportDocument.description).toContain('PlantUML text');
+    expect(mcpImportDocument.description).not.toContain('not read yet');
   });
 
-  it('answers with the format it read, never one it refuses', () => {
+  it('answers with the format it read', () => {
     const answer = z.object(importDocumentOutput);
     const base = {
       id: 'd',
@@ -88,6 +89,7 @@ describe('import_document', () => {
     };
     for (const format of IMPORT_READ_FORMATS)
       expect(answer.safeParse({ ...base, format }).success).toBe(true);
-    expect(answer.safeParse({ ...base, format: 'plantuml' }).success).toBe(false);
+    expect(answer.safeParse({ ...base, format: 'plantuml' }).success).toBe(true);
+    expect(answer.safeParse({ ...base, format: 'visio' }).success).toBe(false);
   });
 });

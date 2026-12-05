@@ -78,7 +78,7 @@ export function topHelp(): string {
     '  livedocuments tab lint "Launch deck"    what is wrong with how it is drawn',
     '  livedocuments guide edit                change a tab with edit operations',
     '',
-    'Sign in: LIVEDOCUMENTS_TOKEN, or auth login --with-token. Never prompts.',
+    'Sign in: auth login, or LIVEWORKSPACE_TOKEN. Never prompts.',
     'More: livedocuments <resource> --help, livedocuments guide <topic>',
     '',
   ].join('\n');

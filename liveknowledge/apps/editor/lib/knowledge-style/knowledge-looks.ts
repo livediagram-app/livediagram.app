@@ -90,6 +90,17 @@ export function withKnowledgeLook(style: KnowledgeStyle, look: KnowledgeLook): K
   return { ...rest, theme: look.theme, headingFont: look.font, bodyFont: look.font };
 }
 
+/** Every theme a picker lists (the Colours panel, the welcome wizard) and the Mashup rolls: the seasonal ones are
+ *  worn only through their looks. */
+export const LISTED_THEMES: readonly string[] = THEMES.filter((t) => !t.seasonal).map((t) => t.id);
+
+/** The style in another theme, on that theme's own accent: one picked within the theme before does not follow it. */
+export function withTheme(style: KnowledgeStyle, theme: string): KnowledgeStyle {
+  const { accent: _accent, ...rest } = style;
+  void _accent;
+  return { ...rest, theme };
+}
+
 // ---------- Mashup ---------------------------------------------------------------------------------------------
 
 /** A source of uniform numbers in [0, 1): Math.random in the app, a seeded one in tests. */
@@ -99,7 +110,7 @@ type Random = () => number;
 const KNOWLEDGE_MASHUP_REROLLS = 8;
 
 // The ingredients: every built-in theme but the seasonal ones (the product's own among them), and the typefaces the year-round looks use.
-const MASHUP_THEMES: readonly string[] = THEMES.filter((t) => !t.seasonal).map((t) => t.id);
+const MASHUP_THEMES = LISTED_THEMES;
 const MASHUP_FONTS: readonly string[] = [...new Set(KNOWLEDGE_LOOKS.map((l) => l.font))];
 
 export const KNOWLEDGE_MASHUP_COMBINATIONS = MASHUP_THEMES.length * MASHUP_FONTS.length;
