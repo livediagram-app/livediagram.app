@@ -9,6 +9,7 @@
     "prepush:quick": "node scripts/git-hooks/pre-push.mjs --quick",
     "build": "turbo run build --concurrency=2",
     "dev": "turbo run dev",
+    "keys": "node .github/scripts/service-keys.mjs",
     "lint": "turbo run lint --concurrency=2",
     "test": "turbo run test --concurrency=2",
     "test:coverage": "turbo run test:coverage --concurrency=2",
