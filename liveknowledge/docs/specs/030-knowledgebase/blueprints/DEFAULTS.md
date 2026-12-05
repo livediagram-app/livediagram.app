@@ -27,3 +27,5 @@ One row per default applied where a spec is silent or qualitative.
 | D21 | ai-editing      | AI Editing for a knowledgebase that never chose                 | Suggest Edits Only, as the owner named it; existing write grants meet it until an Editor raises it     |
 | D22 | ai-editing      | Moving and making pages under Suggest Edits Only                | By scope alone: they change no page's writing                                                          |
 | D23 | ai-editing      | Remove Verification When AI Edits while another level is chosen | Kept as it was, and in effect only under Edit Any Page                                                 |
+| D24 | welcome-wizard  | Where the wizard falls in a new knowledgebase's first run       | After the start screen and any dialog it opened, so the knowledgebase it sets exists                   |
+| D25 | welcome-wizard  | What Skip keeps                                                 | Every setting as stored: one Skip for the whole wizard, a previewed theme put back                     |
