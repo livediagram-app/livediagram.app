@@ -308,7 +308,8 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
 - **On a phone** the toolbar is a bar fixed along the top of the canvas, across it (its controls
   scroll sideways), in the Toolbar strip's place: the strip (its menu and palette) stands aside
   while the bar shows, so the writing has the room, and comes back when the caret leaves the
-  article. The bar stays there whatever the page, the zoom or the keyboard does, and its menus
+  article's writing, even though the article is still the one worked on (a phone has nowhere off the
+  page to press), unless one of the bar's own menus is open (a menu's field takes the caret). The bar stays there whatever the page, the zoom or the keyboard does, and its menus
   open down from it.
 - **A finger on a page** (a phone or any touch screen): a finger that travels more than a few px
   (`TOUCH_PAN_SLOP`) on an article page's writing or paper pans the view, as a thumb scrolls a

@@ -363,7 +363,10 @@ caretOf(state))` (editable only), and `setActiveArticle({ handle, pageId, select
   keyboard that scrolls the layout viewport never carries it off), over the Toolbar strip's place.
   While it shows, the root carries `data-article-toolbar-top` and `article-pages.css` hides
   `[data-toolbar-palette]`; `topStripInset` reads a hidden strip as no inset, so the reading frame
-  gives its room to the page.
+  gives its room to the page. On a phone, undocked, the bar stands aside (`phoneIdle`: nothing
+  rendered, no placement, so the attribute goes and the strip shows) while `useShownArticle`'s
+  `letGo` is true (the worked-on article's writing has blurred, `focused` false) and no menu of the
+  bar is open.
 - A finger on the writing or its paper (`useTouchPagePan`, given `PagesModeView.panFrom`):
   primary touch only; past `TOUCH_PAN_SLOP` it begins `panFrom()` and a `'pan'` canvas gesture and
   moves the view by the drag (one commit per frame); a release short of it is a tap (the paper's
