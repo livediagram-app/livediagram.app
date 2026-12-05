@@ -1,6 +1,10 @@
 // @vitest-environment jsdom
 
-import { afterEach, describe, expect, it } from 'vitest';
+import { EditorState } from 'prosemirror-state';
+import { EditorView } from 'prosemirror-view';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { articleKeymap } from '@/lib/article/article-keys';
+import { articleSchema } from '@/lib/article/article-schema';
 import { pageEditKeyAction } from './page-edit-keys';
 
 // docs/specs/030-knowledgebase/blueprints/editing.md "Presentation and UX" "Keys".
@@ -77,5 +81,40 @@ describe('the edit keys', () => {
   it('does nothing for someone who may not edit, or with no target', () => {
     expect(pageEditKeyAction(key('e'), { editing: false, mayEdit: false })).toBeNull();
     expect(pageEditKeyAction(key('e', { target: null }), reading)).toBe('edit');
+  });
+});
+
+describe('Escape in the writing', () => {
+  // docs/specs/007-editor/article-pages.md: Escape leaves the writing (the caret goes); one Escape does one thing, so
+  // the first press with the caret in the writing only leaves it, and the next asks to Cancel.
+  it('the first leaves the writing and is taken; the next, from outside it, asks to Cancel', () => {
+    const onEscape = vi.fn();
+    const host = document.createElement('div');
+    document.body.append(host);
+    const view = new EditorView(host, {
+      state: EditorState.create({
+        doc: articleSchema.topNodeType.createAndFill()!,
+        plugins: articleKeymap({
+          undo: () => {},
+          redo: () => {},
+          onLink: () => {},
+          onComment: () => {},
+          onEscape,
+        }),
+      }),
+    });
+    const inWriting = new KeyboardEvent('keydown', {
+      key: 'Escape',
+      bubbles: true,
+      cancelable: true,
+    });
+    view.dom.dispatchEvent(inWriting);
+    expect(onEscape).toHaveBeenCalledTimes(1);
+    expect(inWriting.defaultPrevented).toBe(true);
+    expect(pageEditKeyAction(inWriting, editing)).toBeNull();
+    const after = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    document.body.dispatchEvent(after);
+    expect(pageEditKeyAction(after, editing)).toBe('cancel');
+    view.destroy();
   });
 });
