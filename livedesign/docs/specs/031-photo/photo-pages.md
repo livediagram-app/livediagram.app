@@ -121,7 +121,9 @@ sample photo that shows what a photo page does, ready to change or replace:
 ## Working on a photo page
 
 A photo page is **in focus** for a person when it is the page they are on ([Pages](../007-editor/pages-mode.md)
-"Getting around the pages": they went to it, pressed on it, or it is in view on opening). A press on the chrome
+"Getting around the pages": they went to it, pressed on it, or it is in view on opening). In view means under the
+middle of the view, as the page you were last on is taken, so a reload that lands on a narrow Story between wider
+pages keeps the Story in focus; only with no photo page under the middle is it the one that fills most of the view. A press on the chrome
 floating over a page (the photo tools, the Photo panel and its layers' eyes, a menu) is the control's, never a press
 on the page under it, so taking the Move tool over the Story leaves the Post in focus. While a photo page is in
 focus and the person may edit it:
