@@ -45,7 +45,7 @@ import { caretCanvasRect, writingScale } from './article-editor-handle';
 import { track } from '@/lib/telemetry';
 import { slashInsertEvent } from '@/lib/article/article-telemetry';
 import { insertTable } from '@/lib/article/article-table-commands';
-import { insertFootnote } from '@/lib/article/article-footnotes';
+import { insertFootnote } from '@liveworkspace/article/article-footnote-editor';
 import { FootnoteNotes } from '@/lib/article/article-footnote-notes';
 import type { ArticleEditorProps, SlashState } from './article-editor-types';
 import { measureArticleLayout } from './article-measure';

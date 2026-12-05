@@ -517,7 +517,7 @@ pagesNeeded)` (adds pages like the last; removes trailing pages with no elements
 - **In the editor**: an inline atom `footnote` (`attrs.text`, `leafText` empty; `sup[data-footnote]` both ways, so
   a copy within liveknowledge pastes with its note). `inlineOf` makes one per character of an `fn` run; `runsOf`
   reads one back as `{ text: '*', fn }`, and a line break after one never takes its `fn`.
-- **Numbers** (`footnotesPlugin`, `article-footnotes.ts`): state `{ refs, breaks, pending, decorations }`. `refs`
+- **Numbers** (`footnotesPlugin`, `packages/article/src/article-footnote-editor.ts`, `@liveworkspace/article/article-footnote-editor`, shared by livedocuments and liveknowledge): state `{ refs, breaks, pending, decorations }`. `refs`
   (each reference's position) is mapped through a change, and counted again only when `touchesRefs` (a step's slice
   holds a reference, or one mapped away): typing never walks the writing. A node decoration gives each its number
   (`data-n`); `FootnoteRefView` draws it as a text node, so an export draws it, after a hidden "Footnote "

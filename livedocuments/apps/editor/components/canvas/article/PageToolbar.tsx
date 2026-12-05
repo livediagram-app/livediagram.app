@@ -65,7 +65,7 @@ import { canSendHere } from '@liveworkspace/workbench/components/send-to-plan/se
 import { SendToPlanMenuIcon } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
 import { sendArticleWords } from '@liveworkspace/workbench/components/send-to-plan/article-send-dom';
 import { ARTICLE_BLOCK_INSERT_EVENT } from '@/lib/article/article-telemetry';
-import { insertFootnote } from '@/lib/article/article-footnotes';
+import { insertFootnote } from '@liveworkspace/article/article-footnote-editor';
 import {
   insertTable,
   tableCommand,

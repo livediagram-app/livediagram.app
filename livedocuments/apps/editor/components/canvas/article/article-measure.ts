@@ -8,7 +8,7 @@ import type { ArticleDrawOp } from '@/lib/article/article-snapshot';
 import { writingScale } from './article-editor-handle';
 import { measureRepeats } from '@/lib/article/article-table-repeat';
 import { measureTocPages } from '@/lib/article/article-toc-view';
-import { clearPendingNote, footnoteKey } from '@/lib/article/article-footnotes';
+import { clearPendingNote, footnoteKey } from '@liveworkspace/article/article-footnote-editor';
 import { FootnoteNotes } from '@/lib/article/article-footnote-notes';
 import { layoutFootnotes } from '@/lib/article/article-footnote-layout';
 import { measureSplitRows } from '@/lib/article/article-footnote-split-look';

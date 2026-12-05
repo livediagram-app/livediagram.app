@@ -5,7 +5,7 @@ import { EditorView } from 'prosemirror-view';
 import type { ArticleTableBlock, LaidOutPage } from '@liveknowledge/document';
 import { blocksToDoc } from './article-convert';
 import { flowFrame } from './article-flow-geometry';
-import { footnoteKey, footnotesPlugin } from './article-footnotes';
+import { footnoteKey, footnotesPlugin } from '@liveworkspace/article/article-footnote-editor';
 import {
   hiddenSpans,
   measureSplitRows,

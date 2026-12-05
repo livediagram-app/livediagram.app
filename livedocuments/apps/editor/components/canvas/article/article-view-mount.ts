@@ -52,7 +52,7 @@ import {
   footnotesPlugin,
   insertFootnote,
   removeFootnoteTr,
-} from '@/lib/article/article-footnotes';
+} from '@liveworkspace/article/article-footnote-editor';
 import { FootnoteNotes } from '@/lib/article/article-footnote-notes';
 import { articleClipboardSerializer } from '@/lib/article/article-clipboard-lists';
 import { commitWritingOnLeave } from '@/lib/article/article-open-edit';

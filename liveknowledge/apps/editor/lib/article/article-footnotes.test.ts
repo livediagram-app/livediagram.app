@@ -22,7 +22,7 @@ import {
   sameFootBreaks,
   setFootBreaks,
   touchesRefs,
-} from './article-footnotes';
+} from '@liveworkspace/article/article-footnote-editor';
 
 // docs/specs/007-editor/article-pages.md "Footnotes": a reference is an atom holding its note; numbers through the
 // article, worked out, never stored.

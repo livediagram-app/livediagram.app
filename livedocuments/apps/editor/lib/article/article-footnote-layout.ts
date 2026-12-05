@@ -16,7 +16,7 @@ import {
   sameFootBreaks,
   setFootBreaks,
   type FootBreak,
-} from './article-footnotes';
+} from '@liveworkspace/article/article-footnote-editor';
 import {
   hasHeader,
   rowFoot,

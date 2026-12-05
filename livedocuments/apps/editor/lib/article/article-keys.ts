@@ -7,7 +7,10 @@ import { baseKeymap, chainCommands } from 'prosemirror-commands';
 import { TextSelection, type Command, type Plugin } from 'prosemirror-state';
 import type { MarkType } from 'prosemirror-model';
 import type { ArticleParagraphStyle } from '@livedocuments/document';
-import { deleteFootnoteBackward, deleteFootnoteForward } from './article-footnotes';
+import {
+  deleteFootnoteBackward,
+  deleteFootnoteForward,
+} from '@liveworkspace/article/article-footnote-editor';
 import { articleSchema } from './article-schema';
 import {
   backspaceAtStart,
