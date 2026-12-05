@@ -4,7 +4,7 @@
 // opening a page never writes. A rename still waiting when the person moves to another page is made at once.
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import type { Tab } from '@liveknowledge/document';
-import { pageTitleOf } from '@liveknowledge/document';
+import { pageTitleOf, truncateName } from '@liveknowledge/document';
 import { clearLivePageTitle } from '@/lib/article/live-page-title';
 
 /**
@@ -31,6 +31,7 @@ export function usePageNameFromTitle({
 }): void {
   const tabId = activeTab.id;
   const title = pageTitleOf(activeTab);
+  const name = activeTab.name;
   const latest = useRef(rename);
   useEffect(() => {
     latest.current = rename;
@@ -55,12 +56,20 @@ export function usePageNameFromTitle({
     seen.current = { tabId, title, seq };
     // Another page: what was typed on the last one names it now.
     if (pending.current && pending.current.tabId !== tabId) flush();
+    // The page already bears this title as its name: nothing to follow. A rename still waiting on an earlier title
+    // is dropped, or it would put that title back. A tree rename of a page not loaded yet lands in the same pass as
+    // the page's writing (useTabActions), so the loaded title looked typed here and named the page back.
+    if (truncateName(title) === name) {
+      if (pending.current) clearTimeout(pending.current.timer);
+      pending.current = null;
+      return;
+    }
     if (!canEdit || !before || before.tabId !== tabId || before.title === title) return;
     // No edit was made here since the title was last read: it changed from elsewhere.
     if (seq === before.seq) return;
     if (pending.current) clearTimeout(pending.current.timer);
     pending.current = { tabId, title, timer: setTimeout(flush, PAGE_NAME_SETTLE_MS) };
-  }, [tabId, title, canEdit, localEditSeq]);
+  }, [tabId, title, name, canEdit, localEditSeq]);
 
   // Another page opened, or the editor closed: the tree's live title was the last page's (live-page-title.ts). Before
   // paint, so the new page's row never shows the last one's title.

@@ -27,8 +27,12 @@ function setup(canEdit = true) {
     localEditSeq.current += 1;
     hook.rerender({ tab: page(id, title) });
   };
-  return { rename, hook, type };
+  return { rename, hook, type, localEditSeq };
 }
+
+const localEditSeqBump = (s: { localEditSeq: { current: number } }) => {
+  s.localEditSeq.current += 1;
+};
 
 beforeEach(() => vi.useFakeTimers());
 afterEach(() => vi.useRealTimers());
@@ -82,6 +86,33 @@ describe('usePageNameFromTitle', () => {
   it('renames nothing for a session that may not change the pages', () => {
     const s = setup(false);
     s.type('a', 'Release');
+    vi.advanceTimersByTime(PAGE_NAME_SETTLE_MS * 2);
+    expect(s.rename).not.toHaveBeenCalled();
+  });
+
+  // A page renamed from the tree before its writing loaded: the rename (name and Title) is made in the same pass as
+  // the load, so the loaded Title is seen with a local edit counted. It must never name the page back.
+  it('never puts back the old name when a tree rename lands with the page load', () => {
+    const s = setup();
+    const named = (title: string, name: string): Tab => ({ ...page('a', title), name });
+    s.hook.rerender({ tab: named('', 'On-Call') });
+    // The writing arrives in the same pass as the rename's commit (a local edit counted).
+    s.type('a', 'On-Call');
+    s.hook.rerender({ tab: named('On-Call', 'On-Call') });
+    // Then the rename itself: name and Title both.
+    s.hook.rerender({ tab: named('On Call Rota', 'On Call Rota') });
+    vi.advanceTimersByTime(PAGE_NAME_SETTLE_MS * 2);
+    expect(s.rename).not.toHaveBeenCalled();
+  });
+
+  it('drops a waiting rename when the Title is typed back to the name', () => {
+    const s = setup();
+    const named = (title: string): Tab => ({ ...page('a', title), name: 'Release' });
+    s.hook.rerender({ tab: named('Release') });
+    localEditSeqBump(s);
+    s.hook.rerender({ tab: named('Releas') });
+    localEditSeqBump(s);
+    s.hook.rerender({ tab: named('Release') });
     vi.advanceTimersByTime(PAGE_NAME_SETTLE_MS * 2);
     expect(s.rename).not.toHaveBeenCalled();
   });
