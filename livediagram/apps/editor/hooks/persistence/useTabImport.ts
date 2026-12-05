@@ -28,7 +28,7 @@ import {
 import { INFRA_TOO_LARGE } from '@/lib/infra-import';
 import { useInfraImport } from './useInfraImport';
 import { mergeImportedTab } from '@/lib/import-merge';
-import { mermaidImportOutcome } from '@/lib/text-import-report';
+import { mermaidImportOutcome, plantUmlImportOutcome } from '@/lib/text-import-report';
 import { getTheme } from '@/lib/themes';
 import type { ImportOutcome } from '@/lib/import-tab';
 import type { ImportImageProgress } from '@/lib/import-images';
@@ -337,6 +337,29 @@ export function useTabImport({
       // Lines it could not read, and subgraphs folded, are said in the report rather than lost (mermaid.md).
       if (parsed.unread) debugLog('[mermaid-import] unread', { lines: parsed.unread.length });
       return mermaidImportOutcome(elements, parsed, unreadMermaidLines);
+    }
+
+    // docs/specs/020-import-export/plantuml-import.md: read into the graph a Mermaid import makes and laid out the
+    // same way; a sequence draws in the sequence look. What it skipped is counted in the report.
+    if (format === 'plantuml') {
+      const { layoutGraph, readPlantUml, rederiveColorPresetForTheme, skippedPlantUmlLines } =
+        await import('@livediagram/document');
+      const read = readPlantUml(text);
+      if (!read.ok) return { status: 'error', error: read.error };
+      const theme = getTheme(active?.theme);
+      const elements = layoutGraph(read.graph, { wholeLabels: true }).map((el) =>
+        el.type === 'shape' && el.colorPreset ? rederiveColorPresetForTheme(el, theme) : el,
+      );
+      replaceActiveTabContent({
+        id: activeId,
+        name: active?.name ?? '',
+        elements,
+        theme: active?.theme,
+      });
+      track('Tab', 'Imported', 'PlantUML');
+      if (read.skipped.length)
+        debugLog('[plantuml-import] skipped', { lines: read.skipped.length });
+      return plantUmlImportOutcome(elements, read, skippedPlantUmlLines);
     }
 
     if (format === 'markdown') {

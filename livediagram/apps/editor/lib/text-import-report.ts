@@ -59,3 +59,34 @@ export function mermaidImportOutcome(
     skipped: unread.length > 0 ? [{ rule: unreadLine(unread), count: unread.length }] : [],
   });
 }
+
+export const PLANTUML_REPORT_SUBTITLE = "Here's how your PlantUML came across.";
+
+// A PlantUML import's report (docs/specs/020-import-export/plantuml-import.md "The import report"): the lines it does not
+// draw, counted with the first few quoted; packages folded past three deep; the diagrams after the first, left out.
+export function plantUmlImportOutcome(
+  elements: readonly Element[],
+  read: { skipped: readonly string[]; folded: number; laterDiagrams: number },
+  skippedLine: (skipped: readonly string[]) => string,
+): ImportOutcome {
+  return textImportOutcome(elements, {
+    subtitle: PLANTUML_REPORT_SUBTITLE,
+    degraded:
+      read.folded > 0
+        ? [
+            {
+              rule: 'Packages nested deeper than three folded into their outer group',
+              count: read.folded,
+            },
+          ]
+        : [],
+    skipped: [
+      ...(read.skipped.length > 0
+        ? [{ rule: skippedLine(read.skipped), count: read.skipped.length }]
+        : []),
+      ...(read.laterDiagrams > 0
+        ? [{ rule: 'Diagrams after the first in the file', count: read.laterDiagrams }]
+        : []),
+    ],
+  });
+}
