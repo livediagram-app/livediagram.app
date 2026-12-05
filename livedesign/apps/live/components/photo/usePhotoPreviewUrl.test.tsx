@@ -24,11 +24,13 @@ afterEach(() => fetchBlob.mockClear());
 
 const scope: PhotoBlobScope = { ownerId: 'o', designId: 'd', shareCode: null };
 
+type PreviewProps = { id: string | undefined; scope: PhotoBlobScope | null };
+type ThumbProps = { photo: PhotoEditorView | undefined; ids: string[] };
+
 describe('usePhotoPreviewUrl', () => {
   it('fetches a preview once, keeps it as the id changes, and shows none without one', async () => {
-    const { result, rerender } = renderHook(
-      (p: { id: string | undefined; scope: PhotoBlobScope | null }) =>
-        usePhotoPreviewUrl(p.scope, 't1', p.id),
+    const { result, rerender } = renderHook<string | null, PreviewProps>(
+      (p) => usePhotoPreviewUrl(p.scope, 't1', p.id),
       { initialProps: { id: 'a', scope } },
     );
     await waitFor(() => expect(result.current).toMatch(/^blob:/));
@@ -58,10 +60,11 @@ describe('usePhotoThumbHrefs', () => {
     }) as unknown as PhotoEditorView;
 
   it('maps each drawn photo page to its preview, keeping the map while the rows are equal', async () => {
-    const { result, rerender } = renderHook(
-      (p: { photo: PhotoEditorView | undefined; ids: string[] }) =>
-        usePhotoThumbHrefs(p.photo, p.ids),
-      { initialProps: { photo: view(), ids: ['p1', 'p2', 'p3'] } },
+    const { result, rerender } = renderHook<ReadonlyMap<string, string>, ThumbProps>(
+      (p) => usePhotoThumbHrefs(p.photo, p.ids),
+      {
+        initialProps: { photo: view(), ids: ['p1', 'p2', 'p3'] },
+      },
     );
     await waitFor(() => expect(result.current.size).toBe(2));
     const first = result.current;
