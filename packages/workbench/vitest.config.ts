@@ -84,6 +84,10 @@ const HELD_AT_100 = [
   // Sends held before the room client exists (each product's collab-race-hardening.md, Work Tracker 1263).
   'src/lib/pre-room-outbox.ts',
   'src/hooks/ui/usePageContents.ts',
+  // Pages mode's pages and Contents' pictures, shared by livedesign, livedocuments and liveknowledge (Work Tracker
+  // 1589).
+  'src/hooks/editor/usePagesMode.ts',
+  'src/hooks/ui/usePageThumbnails.ts',
   'src/components/canvas/arrow-view-parts.tsx',
   'src/lib/editor-search/build-search-results.ts',
   'src/lib/api/core.ts',
