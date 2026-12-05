@@ -1112,7 +1112,7 @@
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^31.0.1",
     "next": "^16.4.6",
-    "oxlint": "^1.94.0",
+    "oxlint": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^7.0.2",
