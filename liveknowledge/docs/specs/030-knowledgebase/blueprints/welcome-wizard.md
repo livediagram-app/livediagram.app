@@ -118,7 +118,8 @@ catalogue (`lookPagePreview`).
 - Theme: `grid-cols-2 sm:grid-cols-3`, each card a native radio in a label: the preview (`lookPagePreview` of the
   style with that theme, the viewer's appearance), the name; the chosen card wears the brand ring and a tick badge.
 - AI Editing: `AiEditingChoices` and `AGENTS_NOTE`, unchanged.
-- Review Period: `ReviewPeriodRows` (with `asked` null) and the meaning card: a page, a track whose filled length is
+- Review Period: `ReviewPeriodRows` (with `asked` null; its `className` makes it `grid-cols-2` under `sm`, a column
+  from `sm`; the mock page is `hidden sm:block`, so on a phone the track and the line sit under the choice) and the meaning card: a page, a track whose filled length is
   the square root of the period's share of a year (`reviewTrackShare`: 30: 29%, 90: 50%, 180: 70%, a year: 100%, so a
   short period still reads as a stretch), the Verified chip on the page, Today at the track's start and the Review
   Due chip and date at its end, sliding as the period changes (`duration-short`); Never shows the page with no chip,

@@ -83,9 +83,10 @@ current value chosen. Nothing new is stored: each choice is the setting its own 
 - Heading **How Often Should Pages Be Reviewed?**, line "A verified page comes due for review this long after it was
   last verified, so nobody trusts a page that has gone stale."
 - The Review Period's five choices (Every 30 Days, Every 90 Days, Every 180 Days, Every Year, Never) as Page Health's
-  panel draws them, the knowledgebase's period chosen (Every 90 Days on a new one).
-- **What it means for a page**, beside the choices (under them on a phone), following each pick: a small page with a
-  green **Verified** tick today, a line along to an amber **Review Due** pill at the date the period gives it ("Review
+  panel draws them, the knowledgebase's period chosen (Every 90 Days on a new one); two to a row on a phone, so the
+  meaning below them shows without scrolling.
+- **What it means for a page**, beside the choices (under them on a phone, without the small page), following each
+  pick: a small page with a green **Verified** tick today, a line along to an amber **Review Due** pill at the date the period gives it ("Review
   due 5 Mar"), and one line: "A page verified today comes due for review on 5 Mar, and its owner is reminded." Under
   **Never** the page keeps no tick or pill and the line says "Pages never come due. Verification is off: no ticks, no
   reminders, and Page Health leaves it out."

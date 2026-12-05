@@ -45,16 +45,17 @@ function ReviewMeaning({ every, now }: { every: ReviewEvery; now: number }) {
   const share = Math.round(reviewTrackShare(every) * 100);
   return (
     <div
-      className="flex flex-col gap-4 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800/50"
+      className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5 sm:gap-4 sm:p-4 dark:border-slate-700 dark:bg-slate-800/50"
       data-welcome-meaning={String(every)}
     >
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-600 dark:text-slate-400">
         What It Means for a Page
       </p>
-      {/* A page, its title and lines of writing, and its mark under the title. */}
+      {/* A page, its title and lines of writing, and its mark under the title. Left out on a phone, where the track
+          and the line say it beside the choice without scrolling. */}
       <div
         aria-hidden
-        className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-700 dark:bg-slate-900"
+        className="hidden rounded-xl border border-slate-200 bg-white p-3.5 shadow-sm sm:block dark:border-slate-700 dark:bg-slate-900"
       >
         <span className="block h-2.5 w-2/3 rounded-full bg-slate-300 dark:bg-slate-600" />
         <span className="mt-2.5 flex h-6 items-center">
@@ -146,6 +147,8 @@ export function ReviewPeriodStep({
         labelledBy={labelledBy}
         describedBy={describedBy}
         disabled={disabled}
+        // Two to a row under sm, so the meaning sits right under the choice inside the sheet's steady height.
+        className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-col"
         onPick={onPick}
       />
       <ReviewMeaning every={every} now={now} />
