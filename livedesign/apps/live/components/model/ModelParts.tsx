@@ -80,6 +80,8 @@ const ROW_SLIDE_MS = 250;
 
 const GroupGlyph = lucideGlyph(lucideGroup, 16);
 
+const rowKeys = (keys: string): ReadonlySet<string> => new Set(keys ? keys.split(' ') : []);
+
 /** The model's parts as rows to select from. */
 export function ModelPartsList({ model: view }: { model: ModelEditorView }) {
   const ui = useModelUi();
@@ -87,16 +89,16 @@ export function ModelPartsList({ model: view }: { model: ModelEditorView }) {
   const rows = model ? partsRows(model.parts) : [];
   const keys = rows.map((r) => r.key).join(' ');
   // The rows already shown: a new one slides in, never on the list's first draw. It joins them once its slide is done.
-  const [known, setKnown] = useState<ReadonlySet<string> | null>(null);
+  const [known, setKnown] = useState<ReadonlySet<string>>(() => rowKeys(keys));
   useEffect(() => {
-    const now = new Set(keys ? keys.split(' ') : []);
-    if (known === null) {
-      setKnown(now);
-      return;
-    }
-    const t = window.setTimeout(() => setKnown(now), ROW_SLIDE_MS);
+    const now = rowKeys(keys);
+    // The same rows keep the same set: the list's first draw renders nothing more.
+    const t = window.setTimeout(
+      () =>
+        setKnown((was) => (was.size === now.size && [...now].every((k) => was.has(k)) ? was : now)),
+      ROW_SLIDE_MS,
+    );
     return () => window.clearTimeout(t);
-    // oxlint-disable-next-line react/exhaustive-deps -- keyed on the rows alone; `known` is what it updates
   }, [keys]);
   if (!view.focusId) return null;
   if (!rows.length)
@@ -123,7 +125,7 @@ export function ModelPartsList({ model: view }: { model: ModelEditorView }) {
         return (
           <li
             key={row.key}
-            className={known && !known.has(row.key) ? 'motion-safe:animate-slide-row-in' : ''}
+            className={!known.has(row.key) ? 'motion-safe:animate-slide-row-in' : ''}
           >
             <button
               type="button"

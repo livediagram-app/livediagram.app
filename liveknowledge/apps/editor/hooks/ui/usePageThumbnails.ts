@@ -1,17 +1,14 @@
 'use client';
 
-// Every page's picture for the Contents popover (docs/specs/007-editor/pages-mode.md
-// "Contents"): each page drawn as its page slide is framed (slide-thumb), on its background. Only while the list is on screen (the caller mounts this then); redrawn when the tab's
-// elements or pages change, with the tab's arrow labels laid out once rather than once a page.
-// The docked sidebar stays on screen while the person works, so it passes `settleMs`: the pictures
-// redraw once the tab has rested that long, never on every frame of a drag or every key typed.
-// Each page draws from its own elements only (lib/page-element-buckets.ts), and a page whose own
-// elements, page and writing are unchanged keeps its picture: an edit redraws the page it touched, not
-// the tab. An article's writing is read for every page in one pass (writingBarsByPage), and a page
-// whose lines of writing did not move keeps its picture (docs/specs/008-canvas/canvas-performance.md
-// "Pictures of every page").
+// Every page's picture for the Contents popover (docs/specs/007-editor/pages-mode.md "Contents"): the shared hook
+// (@liveworkspace/workbench/hooks/ui/usePageThumbnails: only the rows near view, settled while the person works, a
+// page whose inputs are unchanged keeping its picture) bound to this editor's pages. Each page is drawn as its page
+// slide is framed (slide-thumb), on its background, from its own elements only (lib/page-element-buckets.ts), with the
+// tab's arrow labels laid out once rather than once a page. An article's writing is read for every page in one pass
+// (writingBarsByPage), and a page whose lines of writing did not move keeps its picture
+// (docs/specs/008-canvas/canvas-performance.md "Pictures of every page").
+import { useMemo } from 'react';
 import { useMapGeometryFor } from '@/lib/map-geometry-loader';
-import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   pagesOf,
   layOutPages,
@@ -23,6 +20,12 @@ import {
   type Tab,
 } from '@liveknowledge/document';
 import { useIconCatalogs } from '@liveworkspace/workbench/hooks/ui/useIconCatalogs';
+import {
+  usePageThumbnails as useSharedPageThumbnails,
+  sameList,
+  samePage,
+  type PageThumbnailKit,
+} from '@liveworkspace/workbench/hooks/ui/usePageThumbnails';
 import { pageElementBuckets } from '@/lib/page-element-buckets';
 import { useCanvasSurface } from '@liveworkspace/workbench/components/canvas/CanvasSurfaceContext';
 import { useImageSources } from '@/components/canvas/page-image-access';
@@ -35,22 +38,111 @@ export type PageThumbTab = Pick<
   'id' | 'name' | 'elements' | 'pages' | 'layers' | 'font' | 'finish' | 'articles'
 >;
 
-// One page's picture and what it was drawn from.
-// `hrefs`: its pictures' URLs as drawn, so a picture arriving redraws only the pages that show it.
-type Drawn = {
+type Laid = {
+  tab: Tab;
+  byId: Map<string, LaidOutPage>;
+  buckets: Map<string, Element[]>;
+  imageIds: string[];
+};
+type Pass = {
+  resolveImageHref: (imageId: string) => string | undefined;
+  bars: Map<string, readonly ArticleDrawOp[]>;
+  labels: () => ReturnType<typeof tabArrowLabels> | undefined;
+};
+// A page's own inputs. `hrefs`: its pictures' URLs as drawn, so a picture arriving redraws only the pages that show
+// it; an article page's writing as drawn (its soft bars) and its article's style (its Lines' ruling).
+type Inputs = {
   page: LaidOutPage;
-  elements: readonly Element[];
+  elements: Element[];
   hrefs: readonly (string | undefined)[];
-  // An article page's writing as drawn (its soft bars) and its article's style (its Lines' ruling).
   bars: readonly ArticleDrawOp[];
   style: ArticleStyle | undefined;
-  thumb: SlideThumb | null;
 };
+type Ctx = {
+  iconsLoaded: boolean;
+  surface: ReturnType<typeof useCanvasSurface>;
+  mapGeometry: unknown;
+};
+
 // A page with no writing.
 const NO_BARS: readonly ArticleDrawOp[] = [];
 
-// What every picture shares: a change to any redraws them all.
-type Shared = readonly unknown[];
+const KIT: PageThumbnailKit<PageThumbTab, Laid, Pass, Inputs, SlideThumb, Ctx> = {
+  shows: (tab) => [tab.elements, tab.pages, tab.layers, tab.font, tab.finish, tab.articles],
+  layOut: (tab, pageIds) => {
+    const full = tab as Tab;
+    const laid = layOutPages(pagesOf(full));
+    const buckets = pageElementBuckets(full.elements, laid);
+    const byId = new Map(laid.map((p) => [p.id, p]));
+    const imageIds = pageIds.flatMap((pageId) =>
+      thumbImageIds(buckets.get(pageId) ?? [], byId.get(pageId)),
+    );
+    return { tab: full, byId, buckets, imageIds };
+  },
+  useImageSources,
+  // The articles are not shared: each page compares its own writing and style.
+  shared: ({ tab }, ctx) => [
+    tab.id,
+    tab.layers,
+    tab.font,
+    tab.finish,
+    ctx.iconsLoaded,
+    ctx.surface,
+    ctx.mapGeometry,
+  ],
+  pass: ({ tab, byId }, pageIds, imageSource) => {
+    let labels: ReturnType<typeof tabArrowLabels> | undefined;
+    let laidLabels = false;
+    return {
+      resolveImageHref: thumbImageHref(imageSource),
+      bars: writingBarsByPage(
+        pageIds.flatMap((id) => byId.get(id) ?? []),
+        undefined,
+        tab,
+      ),
+      // Arrow labels laid out once for the tab, and only when a page with an arrow redraws.
+      labels: () => {
+        if (!laidLabels && tab.elements.some((e) => e.type === 'arrow'))
+          labels = tabArrowLabels(tab);
+        laidLabels = true;
+        return labels;
+      },
+    };
+  },
+  inputsOf: ({ tab, byId, buckets }, pass, pageId) => {
+    const page = byId.get(pageId);
+    if (!page) return null;
+    const elements = buckets.get(pageId) ?? [];
+    return {
+      page,
+      elements,
+      hrefs: thumbImageIds(elements, page).map(pass.resolveImageHref),
+      bars: pass.bars.get(pageId) ?? NO_BARS,
+      style: page.flow ? tab.articles?.[page.flow]?.style : undefined,
+    };
+  },
+  same: (a, b) =>
+    samePage(a.page, b.page) &&
+    sameList(a.elements, b.elements) &&
+    sameList(a.hrefs, b.hrefs) &&
+    a.style === b.style &&
+    sameBars(a.bars, b.bars),
+  draw: ({ tab }, pass, pageId, { elements, bars }, ctx) => {
+    const slide: Slide = { id: `contents-${pageId}`, tabId: tab.id, elementIds: [], pageId };
+    const labels = pass.labels();
+    return slideThumbFor(
+      slide,
+      { ...tab, elements },
+      {
+        iconsLoaded: ctx.iconsLoaded,
+        surface: ctx.surface,
+        resolveImageHref: pass.resolveImageHref,
+        writingBars: bars,
+        ...(labels ? { labels } : {}),
+      },
+    );
+  },
+};
 
 export function usePageThumbnails(
   tab: PageThumbTab,
@@ -62,115 +154,9 @@ export function usePageThumbnails(
   const mapGeometry = useMapGeometryFor(tab.elements);
   // The canvas's surface: a page with no fill is pictured on the paper as the canvas shows it.
   const surface = useCanvasSurface();
-  const key = pageIds.join(',');
-  // What a picture shows, as one value, so a rest can hold the last one drawn.
-  const live = useMemo(
-    () => ({ tab, pageIds }),
-    // oxlint-disable-next-line react/exhaustive-deps -- on the inputs a picture shows, not on the tab object's identity
-    [tab.elements, tab.pages, tab.layers, tab.font, tab.finish, tab.articles, key],
+  const ctx = useMemo(
+    () => ({ iconsLoaded, surface, mapGeometry }),
+    [iconsLoaded, surface, mapGeometry],
   );
-  const drawn = useSettled(live, settleMs);
-  const cache = useRef<{ shared: Shared; pages: Map<string, Drawn> }>({
-    shared: [],
-    pages: new Map(),
-  });
-  // The drawn rows' pages and their own elements, and the pictures on them for the image store.
-  const laidOut = useMemo(() => {
-    const full = drawn.tab as Tab;
-    const laid = layOutPages(pagesOf(full));
-    const buckets = pageElementBuckets(full.elements, laid);
-    const byId = new Map(laid.map((p) => [p.id, p]));
-    const imageIds = drawn.pageIds.flatMap((pageId) =>
-      thumbImageIds(buckets.get(pageId) ?? [], byId.get(pageId)),
-    );
-    return { byId, buckets, imageIds };
-  }, [drawn]);
-  // Each picture fetched once while a drawn row shows it, shared with the canvas's copy.
-  const imageSource = useImageSources(laidOut.imageIds);
-  return useMemo(() => {
-    const full = drawn.tab as Tab;
-    const { byId, buckets } = laidOut;
-    const resolveImageHref = thumbImageHref(imageSource);
-    // The articles are not shared: each page compares its own writing and style below.
-    const shared: Shared = [
-      full.id,
-      full.layers,
-      full.font,
-      full.finish,
-      iconsLoaded,
-      surface,
-      mapGeometry,
-    ];
-    const kept = sameList(shared, cache.current.shared)
-      ? cache.current.pages
-      : new Map<string, Drawn>();
-    let labels: ReturnType<typeof tabArrowLabels> | undefined;
-    const next = new Map<string, Drawn>();
-    const out = new Map<string, SlideThumb>();
-    const drawnPages = drawn.pageIds.flatMap((id) => byId.get(id) ?? []);
-    const barsOf = writingBarsByPage(drawnPages, undefined, full);
-    for (const pageId of drawn.pageIds) {
-      const page = byId.get(pageId);
-      if (!page) continue;
-      const elements = buckets.get(pageId) ?? [];
-      const was = kept.get(pageId);
-      let entry = was;
-      const hrefs = thumbImageIds(elements, page).map(resolveImageHref);
-      const bars = barsOf.get(pageId) ?? NO_BARS;
-      const style = page.flow ? full.articles?.[page.flow]?.style : undefined;
-      if (
-        !was ||
-        !samePage(was.page, page) ||
-        !sameList(was.elements, elements) ||
-        !sameList(was.hrefs, hrefs) ||
-        was.style !== style ||
-        !sameBars(was.bars, bars)
-      ) {
-        // Arrow labels laid out once for the tab, and only when a page with an arrow redraws.
-        if (!labels && full.elements.some((e) => e.type === 'arrow')) labels = tabArrowLabels(full);
-        const slide: Slide = { id: `contents-${pageId}`, tabId: full.id, elementIds: [], pageId };
-        const thumb = slideThumbFor(
-          slide,
-          { ...full, elements },
-          {
-            iconsLoaded,
-            surface,
-            resolveImageHref,
-            writingBars: bars,
-            ...(labels ? { labels } : {}),
-          },
-        );
-        entry = { page, elements, hrefs, bars, style, thumb };
-      }
-      next.set(pageId, entry!);
-      if (entry!.thumb) out.set(pageId, entry!.thumb);
-    }
-    cache.current = { shared, pages: next };
-    return out;
-  }, [drawn, laidOut, imageSource, iconsLoaded, surface, mapGeometry]);
-}
-
-function sameList(a: readonly unknown[], b: readonly unknown[]): boolean {
-  return a.length === b.length && a.every((v, i) => Object.is(v, b[i]));
-}
-
-// The same page, where it was: its own fields (the stored page's), and its place on the canvas.
-function samePage(a: LaidOutPage, b: LaidOutPage): boolean {
-  const { rect: ra, ...fa } = a;
-  const { rect: rb, ...fb } = b;
-  if (ra.x !== rb.x || ra.y !== rb.y || ra.width !== rb.width || ra.height !== rb.height)
-    return false;
-  const ka = Object.keys(fa) as (keyof typeof fa)[];
-  return ka.length === Object.keys(fb).length && ka.every((k) => Object.is(fa[k], fb[k]));
-}
-
-// `value`, or with `ms` the value it last held for `ms` without changing (the first at once).
-function useSettled<T>(value: T, ms: number): T {
-  const [settled, setSettled] = useState(value);
-  useEffect(() => {
-    if (ms <= 0 || Object.is(value, settled)) return;
-    const timer = setTimeout(() => setSettled(value), ms);
-    return () => clearTimeout(timer);
-  }, [value, settled, ms]);
-  return ms > 0 ? settled : value;
+  return useSharedPageThumbnails(KIT, tab, pageIds, settleMs, ctx);
 }

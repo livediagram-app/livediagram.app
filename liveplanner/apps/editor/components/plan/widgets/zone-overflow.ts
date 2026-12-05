@@ -7,6 +7,7 @@
 // measures with one ResizeObserver; pressedIn reads which widgets hold a press, for More to name it.
 import { useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { nudgeWidget, type BoardWidgetId } from '@liveplanner/items';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 
 // The widget that holds the zone's start while some widgets are in More.
 export const PINNED_WIDGET: BoardWidgetId = 'filter';
@@ -279,7 +280,7 @@ const sameFit = (a: ZoneFit, b: ZoneFit) =>
 // out: a hidden tab, jsdom) keeps the last fit. `pressed` is null until the caller has read the presses once: a fit
 // made before then is never kept, so a board that mounts with a press lays out as if fitted afresh.
 export function useZoneFit(
-  zone: RefObject<HTMLElement | null>,
+  zoneRef: RefObject<HTMLElement | null>,
   widgets: readonly BoardWidgetId[],
   pressedOrUnread: ReadonlySet<BoardWidgetId> | null,
 ): ZoneFit {
@@ -289,15 +290,14 @@ export function useZoneFit(
   const now = useRef(fit);
   // The room and widgets the last fit was worked out for: a refit with both the same keeps its row (keptFit).
   const basis = useRef<{ room: number; key: string } | null>(null);
-  const pressedRef = useRef(pressed);
-  pressedRef.current = pressed;
+  // The presses and whether they were read, at their newest for a callback (set before any effect of the commit).
+  const pressedRef = useLatest(pressed);
   const measureRef = useRef<() => void>(() => {});
   const key = widgets.join();
   const pressedKey = `${read ? 'read' : 'unread'}:${[...pressed].join()}`;
-  const readRef = useRef(read);
-  readRef.current = read;
+  const readRef = useLatest(read);
   useLayoutEffect(() => {
-    const z = zone.current;
+    const z = zoneRef.current;
     if (!z) return;
     const measure = () => {
       const room = z.clientWidth;
@@ -347,6 +347,6 @@ export function useZoneFit(
     // Re-pointed as the widgets, the fit (which moves them between the row and the measuring layer) or the presses
     // change.
     // oxlint-disable-next-line react/exhaustive-deps -- `key` stands for `widgets`
-  }, [zone, key, fit, pressedKey]);
+  }, [zoneRef, key, fit, pressedKey]);
   return fit;
 }

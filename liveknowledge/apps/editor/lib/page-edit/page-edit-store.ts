@@ -16,6 +16,8 @@ type RosterEntry = {
 };
 
 let mine: string | null = null;
+// When this editor's editing session began (ms), 0 while it reads: the bar's "Unsaved changes" for a draft made in it.
+let mineSince = 0;
 // Every other session's editing page, by presence id, and its person.
 let others = new Map<string, { tabId: string; who: PageEditor }>();
 const names = new Map<string, string>();
@@ -23,10 +25,12 @@ const listeners = new Set<() => void>();
 const saveListeners = new Set<(tabId: string, name: string) => void>();
 const emit = () => listeners.forEach((l) => l());
 
-/** This editor entered edit mode on a page, or left it (null). */
-export function setMyEditingPage(tabId: string | null): void {
-  if (mine === tabId) return;
+/** This editor entered edit mode on a page (`since`: when the session began), or left it (null). */
+export function setMyEditingPage(tabId: string | null, since = 0): void {
+  const at = tabId === null ? 0 : since;
+  if (mine === tabId && mineSince === at) return;
   mine = tabId;
+  mineSince = at;
   emit();
 }
 
@@ -119,6 +123,15 @@ export function useMyEditingPage(): string | null {
     subscribe,
     () => mine,
     () => null,
+  );
+}
+
+/** When this editor's editing session began, 0 while it reads. */
+export function useMyEditingSince(): number {
+  return useSyncExternalStore(
+    subscribe,
+    () => mineSince,
+    () => 0,
   );
 }
 

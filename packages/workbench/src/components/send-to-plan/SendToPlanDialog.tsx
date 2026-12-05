@@ -4,7 +4,7 @@
 // app, a search, New Plan), its board and column, and the card(s) as the words read them, every field editable before
 // sending. Centred on screen, a bottom sheet on a phone. Opens on the plan, board and column last sent to from this
 // item. A place already sent offers its card first; sending again is a choice, never a surprise.
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useId, useMemo, useState } from 'react';
 import {
   IndexError,
   planSendRef,
@@ -57,6 +57,9 @@ type Target =
     }
   | { state: 'refused' };
 
+const IDLE: Target = { state: 'idle' };
+const LOADING: Target = { state: 'loading' };
+
 const NOUNS: Record<SendNoun, string> = {
   sticky: 'this sticky',
   shape: 'this shape',
@@ -75,15 +78,18 @@ export function SendToPlanDialog({
   sourceTitle,
   onClose,
   client = indexClient,
-  today = new Date(),
+  today: todayIn,
 }: {
   request: SendRequest;
   sourceId: string;
   sourceTitle: string;
   onClose: () => void;
   client?: Client;
+  // The day the words are read against (a test's fixed day); the day the picker opened by default.
   today?: Date;
 }) {
+  const [opened] = useState(() => new Date());
+  const today = todayIn ?? opened;
   const toast = useToast();
   const titleId = useId();
   const { places } = request;
@@ -98,7 +104,8 @@ export function SendToPlanDialog({
   const [plan, setPlan] = useState<{ id: string; title: string } | null>(
     remembered ? { id: remembered.planId, title: remembered.planTitle } : null,
   );
-  const [target, setTarget] = useState<Target>({ state: 'idle' });
+  // The last plan's boards, columns and people as they came; any other plan's are on their way.
+  const [loaded, setLoaded] = useState<{ planId: string; target: Target } | null>(null);
   const [board, setBoard] = useState(remembered?.board ?? '');
   const [column, setColumn] = useState(remembered?.column ?? '');
   const [mode, setMode] = useState<SendMode>('each');
@@ -167,27 +174,27 @@ export function SendToPlanDialog({
 
   // The plan's boards, columns and people, through liveplanner's own door with the person's grant.
   const planId = plan?.id ?? null;
+  const target: Target = !planId ? IDLE : loaded?.planId === planId ? loaded.target : LOADING;
+  // The board kept is read once, as a plan's boards come; picking another board after is the person's own.
+  const arrived = useEffectEvent((id: string, d: AutomationTargetDescription) => {
+    const boards = d.boards ?? [];
+    setLoaded({ planId: id, target: { state: 'ready', boards, people: d.people ?? [] } });
+    const keep = boards.find((b) => b.id === board) ?? boards[0];
+    setBoard(keep?.id ?? '');
+    setColumn((was) => (keep?.columns.includes(was) ? was : (keep?.columns[0] ?? '')));
+    const named = words.mention ? matchPerson(words.mention, d.people ?? []) : null;
+    setAssignee((was) => was || named || '');
+  });
   useEffect(() => {
     if (!planId) return;
     const abort = new AbortController();
-    setTarget({ state: 'loading' });
     client
       .automationTarget(planId, { signal: abort.signal })
-      .then((d) => {
-        const boards = d.boards ?? [];
-        setTarget({ state: 'ready', boards, people: d.people ?? [] });
-        const keep = boards.find((b) => b.id === board) ?? boards[0];
-        setBoard(keep?.id ?? '');
-        setColumn((was) => (keep?.columns.includes(was) ? was : (keep?.columns[0] ?? '')));
-        const named = words.mention ? matchPerson(words.mention, d.people ?? []) : null;
-        setAssignee((was) => was || named || '');
-      })
+      .then((d) => arrived(planId, d))
       .catch(() => {
-        if (!abort.signal.aborted) setTarget({ state: 'refused' });
+        if (!abort.signal.aborted) setLoaded({ planId, target: { state: 'refused' } });
       });
     return () => abort.abort();
-    // The board kept is read once a plan; picking another board after is the person's own.
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- the board, column and assignee are read once a plan
   }, [client, planId]);
 
   const boards = target.state === 'ready' ? target.boards : [];

@@ -12,6 +12,7 @@
 
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { createStateStore } from '@liveworkspace/workbench/lib/state-store';
+import { useAssignRef } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { mergePose, NO_POSE, type AvatarPose } from '../pose';
 import { seatsACharacter, type DrinkKind } from '../office-geometry';
 import { useModelFootprintsOn } from './useModelFootprintsOn';
@@ -371,7 +372,6 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
       : (arrive ?? null);
     wakeRef.current();
   };
-  walkAsideRef.current = (to) => walkTo(to);
 
   // Take a shove from a peer: slide a short way along their direction. It walks
   // rather than teleports, so both people see the same little stumble, and it
@@ -664,6 +664,10 @@ export function useAvatarWalk<E extends AvatarSceneElement>({
     onWalkIntoReactionPad,
     onWalkIntoDrink,
   });
+
+  // The entry's walk aside, handed over in an insertion effect (before any effect of the commit runs), never while
+  // rendering: a ref declared earlier, to break the cycle between the entry and the walk (react-state-and-effects.md).
+  useAssignRef(walkAsideRef, (to: AvatarPoint) => walkTo(to));
 
   return {
     // What the sprite draws frame to frame (AvatarSelfWalker subscribes to it; useAvatarPose takes a slice).

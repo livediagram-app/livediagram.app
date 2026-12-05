@@ -5,7 +5,16 @@
 // it holds pixels), the session's commits as tab edits (one undo step each, a gesture's ticks under
 // its checkpoint), the History, the previews made after commits, the blob store's transports, and the
 // pages' view with `photo` in it.
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
+import { createStateStore } from '@liveworkspace/workbench/lib/state-store';
 import {
   photoOfPage,
   photoPagesAdded,
@@ -19,6 +28,7 @@ import type { MadeSize } from '@/lib/photo-editor/make-sizes';
 import type { PagesModeView } from '@/hooks/editor/usePagesMode';
 import type { useToast } from '@/hooks/ui/useToast';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { useStableCallbacks } from '@liveworkspace/workbench/hooks/ui/useStableCallbacks';
 import type { PhotoBlobScope } from '@/lib/photo-editor/blob-client';
 import type { ViewportStore } from '@liveworkspace/workbench/lib/viewport-store';
 import { photoFocusOf } from '@/lib/photo-editor/photo-focus';
@@ -109,15 +119,21 @@ export function usePhotoEditor<V extends PagesModeView>({
       live = false;
     };
   }, [hasPhotoPage, rt]);
+  // The scope at its newest, for the pixels store's fetches.
+  const { scopeNow } = useStableCallbacks({ scopeNow: () => scope! });
   const store = useMemo(
-    () => (ready && rt ? new rt.PixelsStore(rt.apiFetcher(() => scopeRef.current!)) : null),
-    [ready, rt, scopeRef],
+    () => (ready && rt ? new rt.PixelsStore(rt.apiFetcher(scopeNow)) : null),
+    [ready, rt, scopeNow],
   );
   useEffect(() => () => store?.clear(), [store]);
 
-  // Focus: the page pressed while in view, else the photo page taking the most of the view. Worked
-  // out as the view moves (a few pages: cheap), a render only when it changes.
-  const [pressed, setPressed] = useState<string | null>(null);
+  // Focus: the page last gone to or pressed while in view (pages mode's chosen page, so going to a page through
+  // Contents or the page keys wins over an earlier press), else the page under the middle of the view. Worked out as
+  // the view moves (a few pages: cheap), a render only when it changes.
+  const [ownChosen] = useState(() => createStateStore<string | null>(null));
+  const chosen = pagesModeView?.chosenPage ?? ownChosen;
+  const pressed = useSyncExternalStore(chosen.subscribe, chosen.get, chosen.get);
+  const setPressed = chosen.set;
   const focusId = useSyncExternalStore(
     viewport.subscribe,
     () => (pages ? photoFocusOf(pages, visibleRect(), pressed) : null),
@@ -144,15 +160,16 @@ export function usePhotoEditor<V extends PagesModeView>({
   );
   const writeTabRef = useLatest(writeTab);
 
-  // The session for the page in focus; disposed (its commits finished) when focus moves on.
-  const [session, setSession] = useState<PhotoSession | null>(null);
+  // The session for the page in focus; disposed (its commits finished) when focus moves on. A system outside React,
+  // made and disposed by the effect below: held in a store of this hook's own and read through useSyncExternalStore,
+  // so its making renders once, as setState did.
+  const [sessionStore] = useState(() => createStateStore<PhotoSession | null>(null));
+  const session = useSyncExternalStore(sessionStore.subscribe, sessionStore.get, sessionStore.get);
   const tabRef = useLatest(activeTab);
   const previewTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
-    if (!focusId || !store || !rt) {
-      setSession(null);
-      return;
-    }
+    // None in focus: the last one's cleanup already let it go.
+    if (!focusId || !store || !rt) return;
     const pageId = focusId;
     let previewRun = 0;
     const s: PhotoSession = new rt.PhotoSession(photoOfPage(tabRef.current, pageId), {
@@ -199,13 +216,13 @@ export function usePhotoEditor<V extends PagesModeView>({
         gestureDepth.current = null;
       },
     });
-    setSession(s);
+    sessionStore.set(s);
     const offSelection = rt.watchSelection(s);
     return () => {
       offSelection();
       previewRun++;
       if (previewTimer.current) clearTimeout(previewTimer.current);
-      setSession(null);
+      sessionStore.set(null);
       void s.settled().then(() => s.dispose());
     };
     // oxlint-disable-next-line react/exhaustive-deps -- a new session per page in focus (and per tab); the tab's photo reaches it below
@@ -318,123 +335,105 @@ export function usePhotoEditor<V extends PagesModeView>({
     });
   }, [session, toastRef, rt]);
   const addPhotoPage = pagesModeView?.edit?.addPhotoPage;
-  const editAsPhoto = useMemo(
-    () =>
-      addPhotoPage && scope && canEdit
-        ? (imageId: string, from: { x: number; y: number }) => {
-            const on = pages?.find(
-              (p) =>
-                from.x >= p.rect.x &&
-                from.x < p.rect.x + p.rect.width &&
-                from.y >= p.rect.y &&
-                from.y < p.rect.y + p.rect.height,
-            );
-            const pageId = addPhotoPage(on?.id ?? pages?.at(-1)?.id ?? null);
-            if (!pageId) return;
-            track('Tab', 'Changed', 'PhotoEditAsPhoto');
-            pendingStart.current = {
-              pageId,
-              blob: apiFetchImageBlob(scope.ownerId, imageId, {
-                designId: scope.designId,
-                shareCode: scope.shareCode,
-              }),
-            };
-            setPressed(pageId);
-          }
-        : undefined,
-    [addPhotoPage, scope, canEdit, pages],
-  );
-
-  // Make Sizes (photo-pages.md "Making sizes"): the new pages in one edit, the view gone to the first
-  // once it is laid out.
+  // The photo actions: stable handlers that read the tab, its pages, the session and the scope at their newest when
+  // pressed (offered only while they may run, below).
+  const act = useStableCallbacks({
+    editAsPhoto: (imageId: string, from: { x: number; y: number }) => {
+      if (!addPhotoPage || !scope) return;
+      const on = pages?.find(
+        (p) =>
+          from.x >= p.rect.x &&
+          from.x < p.rect.x + p.rect.width &&
+          from.y >= p.rect.y &&
+          from.y < p.rect.y + p.rect.height,
+      );
+      const pageId = addPhotoPage(on?.id ?? pages?.at(-1)?.id ?? null);
+      if (!pageId) return;
+      track('Tab', 'Changed', 'PhotoEditAsPhoto');
+      pendingStart.current = {
+        pageId,
+        blob: apiFetchImageBlob(scope.ownerId, imageId, {
+          designId: scope.designId,
+          shareCode: scope.shareCode,
+        }),
+      };
+      setPressed(pageId);
+    },
+    // Make Sizes (photo-pages.md "Making sizes"): the new pages in one edit, the view gone to the first once it is
+    // laid out.
+    addSizes: (sourceId: string, made: readonly MadeSize[]): boolean => {
+      const out = photoPagesAdded(activeTab, sourceId, made);
+      if (!('tab' in out) || !made.length) return false;
+      commitTabs((ts) =>
+        ts.map((t) => {
+          if (t.id !== tabId) return t;
+          const again = photoPagesAdded(t, sourceId, made);
+          return 'tab' in again ? again.tab : t;
+        }),
+      );
+      setSizesGoTo(made[0]!.id);
+      track('Tab', 'Changed', 'PhotoMakeSizes');
+      return true;
+    },
+    exportAllSizes: async (designName: string) => {
+      if (!scope || !store || !rt) return;
+      const file = await rt.allSizesZip(activeTab, pages ?? [], store, session, designName, {
+        format: 'png',
+        quality: 0.9,
+        matte: '#ffffff',
+        withElements: true,
+        scope,
+      });
+      rt.download(file.blob, file.name);
+      track('Document', 'Exported', 'PhotoAllSizes');
+    },
+    rasterizeElement: (elementId: string) => {
+      const tab = activeTab;
+      const on = session;
+      const runtime = rt;
+      const el = tab.elements.find((e) => e.id === elementId);
+      const page = on ? pages?.find((p) => p.id === on.pageId) : undefined;
+      if (!on || !runtime || !el || !page) return;
+      void (async () => {
+        const px = await runtime.elementPixels(tab, el, page, on.photo).catch(() => null);
+        if (!px) return toast.warning('That element lies off the photo.');
+        // The new layer and the element gone: one step.
+        on.checkpoint();
+        runtime.placePicture(on, px.raster, 'Layer', { x: px.x, y: px.y }, 'Rasterize Into Layer');
+        tickTabs((ts) =>
+          ts.map((t) =>
+            t.id === tab.id ? { ...t, elements: t.elements.filter((e) => e.id !== elementId) } : t,
+          ),
+        );
+        await on.settled();
+        on.endGesture();
+        track('Element', 'Changed', 'PhotoRasterizeIntoLayer');
+      })();
+    },
+  });
+  const editAsPhoto = addPhotoPage && scope && canEdit ? act.editAsPhoto : undefined;
   const photoRoom = Math.max(
     0,
     PHOTO_MAX_PAGES - (pages?.filter((p) => p.kind === 'photo').length ?? 0),
   );
+  // Make Sizes' first new page: waited for until it is laid out, then gone to (once that commits; a fresh object each
+  // time, so making sizes again goes there again).
   const [sizesGoTo, setSizesGoTo] = useState<string | null>(null);
-  useEffect(() => {
-    if (!sizesGoTo || !pages?.some((p) => p.id === sizesGoTo)) return;
+  const [sizesLanded, setSizesLanded] = useState<{ pageId: string } | null>(null);
+  if (sizesGoTo && pages?.some((p) => p.id === sizesGoTo)) {
     setSizesGoTo(null);
-    focusPage?.(sizesGoTo);
-    setPressed(sizesGoTo);
-  }, [sizesGoTo, pages, focusPage]);
-  const addSizes = useMemo(
-    () =>
-      addPhotoPage && canEdit
-        ? (sourceId: string, made: readonly MadeSize[]): boolean => {
-            const out = photoPagesAdded(tabRef.current, sourceId, made);
-            if (!('tab' in out) || !made.length) return false;
-            commitTabs((ts) =>
-              ts.map((t) => {
-                if (t.id !== tabId) return t;
-                const again = photoPagesAdded(t, sourceId, made);
-                return 'tab' in again ? again.tab : t;
-              }),
-            );
-            setSizesGoTo(made[0]!.id);
-            track('Tab', 'Changed', 'PhotoMakeSizes');
-            return true;
-          }
-        : undefined,
-    [addPhotoPage, canEdit, tabRef, commitTabs, tabId],
-  );
-  const pagesRef = useLatest(pages);
-  const sessionRef = useLatest(session);
-  const exportAllSizes = useMemo(
-    () =>
-      scope && store && rt
-        ? async (designName: string) => {
-            const file = await rt.allSizesZip(
-              tabRef.current,
-              pagesRef.current ?? [],
-              store,
-              sessionRef.current,
-              designName,
-              { format: 'png', quality: 0.9, matte: '#ffffff', withElements: true, scope },
-            );
-            rt.download(file.blob, file.name);
-            track('Document', 'Exported', 'PhotoAllSizes');
-          }
-        : undefined,
-    [scope, store, rt, tabRef, pagesRef, sessionRef],
-  );
-
-  const tabForRaster = useLatest(activeTab);
-  const rasterizeElement = useMemo(
-    () =>
-      session && canEdit && rt
-        ? (elementId: string) => {
-            const tab = tabForRaster.current;
-            const el = tab.elements.find((e) => e.id === elementId);
-            const page = pages?.find((p) => p.id === session.pageId);
-            if (!el || !page) return;
-            void (async () => {
-              const px = await rt.elementPixels(tab, el, page, session.photo).catch(() => null);
-              if (!px) return toastRef.current.warning('That element lies off the photo.');
-              // The new layer and the element gone: one step.
-              session.checkpoint();
-              rt.placePicture(
-                session,
-                px.raster,
-                'Layer',
-                { x: px.x, y: px.y },
-                'Rasterize Into Layer',
-              );
-              tickTabs((ts) =>
-                ts.map((t) =>
-                  t.id === tab.id
-                    ? { ...t, elements: t.elements.filter((e) => e.id !== elementId) }
-                    : t,
-                ),
-              );
-              await session.settled();
-              session.endGesture();
-              track('Element', 'Changed', 'PhotoRasterizeIntoLayer');
-            })();
-          }
-        : undefined,
-    [session, canEdit, rt, pages, tabForRaster, tickTabs, toastRef],
-  );
+    setSizesLanded({ pageId: sizesGoTo });
+  }
+  const frameLanded = useEffectEvent((pageId: string) => {
+    setPressed(pageId);
+    focusPage?.(pageId);
+  });
+  useEffect(() => {
+    if (sizesLanded) frameLanded(sizesLanded.pageId);
+  }, [sizesLanded]);
+  const addSizes = addPhotoPage && canEdit ? act.addSizes : undefined;
+  const exportAllSizes = scope && store && rt ? act.exportAllSizes : undefined;
+  const rasterizeElement = session && canEdit && rt ? act.rasterizeElement : undefined;
 
   // This person's active layer is said to the room while they may edit the photo in focus.
   const activeLayer = canEdit && session ? session.active : null;
@@ -482,6 +481,7 @@ export function usePhotoEditor<V extends PagesModeView>({
     }),
     [
       photos,
+      setPressed,
       hasPhotoPage,
       tabId,
       focusId,

@@ -30,18 +30,31 @@ function randomFinish(finishes: readonly Finish[]): Finish | undefined {
   return finishes[Math.floor(Math.random() * finishes.length)];
 }
 
-// A look's preview, drawn on first ask and kept for the rest of the open (one cache per appearance).
-function previewCache<Look extends TabStyleLook>(catalogue: {
-  preview: (look: Look) => { markup: string; paper: string | undefined };
-}): (look: Look) => { markup: string; paper: string | undefined } {
-  const drawn = new Map<string, { markup: string; paper: string | undefined }>();
-  return (look) => {
-    let preview = drawn.get(look.id);
-    if (!preview) {
-      preview = catalogue.preview(look);
-      drawn.set(look.id, preview);
-    }
-    return preview;
+type Preview = { markup: string; paper: string | undefined };
+
+// The previews drawn in one appearance (the product's renderer draws in the viewer's half): a look's, drawn on first
+// ask and kept for the rest of the open, and the Mashup card's, drawn afresh for each roll.
+type Previews<Look> = {
+  appearance: unknown;
+  of: (look: Look) => Preview;
+  draw: (look: Look) => Preview;
+};
+function previewsIn<Look extends TabStyleLook>(
+  catalogue: { preview: (look: Look) => Preview },
+  appearance: unknown,
+): Previews<Look> {
+  const drawn = new Map<string, Preview>();
+  return {
+    appearance,
+    of: (look) => {
+      let preview = drawn.get(look.id);
+      if (!preview) {
+        preview = catalogue.preview(look);
+        drawn.set(look.id, preview);
+      }
+      return preview;
+    },
+    draw: (look) => catalogue.preview(look),
   };
 }
 
@@ -111,18 +124,12 @@ export function LooksCarousel<Look extends TabStyleLook, Pattern extends string>
     setMashup(next);
     onPickLook(next);
   };
-  const mashupPreview = useMemo(
-    () => catalogue.preview(mashup),
-    // oxlint-disable-next-line react/exhaustive-deps -- as the looks' previews: redrawn in the viewer's half when it changes
-    [mashup, appearance],
-  );
   // Drawn when a card first mounts (the page on show and its neighbours), not all at once on open: every look's
-  // preview is a full export, and drawing them all up front was what a loaded machine's first render choked on.
-  const previewOf = useMemo(
-    () => previewCache(catalogue),
-    // oxlint-disable-next-line react/exhaustive-deps -- the previews read the viewer's appearance themselves; it is a dependency so they redraw on a change
-    [appearance],
-  );
+  // preview is a full export, and drawing them all up front was what a loaded machine's first render choked on. A
+  // fresh set for each appearance, so the cards redraw in the viewer's half when it changes.
+  const previews = useMemo(() => previewsIn(catalogue, appearance), [catalogue, appearance]);
+  const previewOf = previews.of;
+  const mashupPreview = useMemo(() => previews.draw(mashup), [previews, mashup]);
   return (
     <section aria-labelledby="looks-heading" data-tour-id="tab-style-looks">
       <PagedCarousel

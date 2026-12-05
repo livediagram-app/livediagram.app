@@ -2,7 +2,7 @@
 
 // A photo's preview as an object URL (docs/specs/031-photo/photo-store.md "Previews"), fetched once
 // per preview and kept for the few most recently shown, so a page scrolled back to shows at once.
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { fetchBlob, type PhotoBlobScope } from '@/lib/photo-editor/blob-client';
 
 // Previews kept as object URLs (each up to 2048 px a side, encoded): the pages of a tab or two.
@@ -55,20 +55,24 @@ export function usePhotoPreviewUrl(
   own?: (id: string) => Blob | undefined,
 ): string | null {
   const [url, setUrl] = useState<string | null>(id ? (urls.get(id) ?? null) : null);
+  // No preview to show (or no place to fetch it from): none, at once, while rendering.
+  const shows = !!id && !!scope;
+  if (!shows && url !== null) setUrl(null);
+  // The scope's identity changes with each render; the effect keys on its design alone and reads it at its newest.
+  const designId = scope?.designId ?? null;
+  const load = useEffectEvent((preview: string) =>
+    scope ? previewUrlFor(scope, tabId, preview, own?.(preview)) : Promise.resolve(null),
+  );
   useEffect(() => {
-    if (!id || !scope) {
-      setUrl(null);
-      return;
-    }
+    if (!id || designId === null) return;
     let live = true;
-    void previewUrlFor(scope, tabId, id, own?.(id)).then((u) => {
+    void load(id).then((u) => {
       // A newer preview keeps the older one showing until it has loaded.
       if (live && u) setUrl(u);
     });
     return () => {
       live = false;
     };
-    // oxlint-disable-next-line react/exhaustive-deps -- the scope's identity changes with each render; its values do not here
-  }, [id, tabId, scope?.designId]);
+  }, [id, tabId, designId]);
   return url;
 }
