@@ -12,6 +12,7 @@ Paths are relative to the repository root.
 | `.github/scripts/service-keys.mjs`               | The command: `check`, `install`, `top-up`, `rotate`; the generators and the three phases                                               |
 | `.github/scripts/service-keys-manifest.test.mjs` | The manifest against every Worker's `Env`, `.dev.vars.example`, wrangler vars and wrapper                                              |
 | `.github/scripts/service-keys.test.mjs`          | Install, top-up and check with a fake wrangler (in process, and a real child process for the leak test)                                |
+| `.github/scripts/service-keys-fake.mjs`          | The tests' fake wrangler: `secret list` and `secret bulk` over an in-memory account                                                    |
 | `.github/scripts/service-keys-rotate.test.mjs`   | Every phase, after every single Worker update: no sender's key refused; a stop names its pairs                                         |
 | `.github/workflows/rotate-service-keys.yml`      | The Rotate service keys action                                                                                                         |
 | `packages/api-kit/src/service-keys.ts`           | `serviceKeys`, `matchesServiceKey`, `timingSafeEqual`, `withServiceKeys`, `serviceKeysHandler`, `serviceKeysObject`                    |
@@ -47,8 +48,9 @@ doesn't rotate carries `keep`, the reason the action prints.
   (input hidden) for each one the file lacks. `--reask` asks again for those skipped.
 - `rotate`: the three phases over every `internal` secret with `rotate: true`.
 
-Wrangler is `$WRANGLER` (a path), else `pnpm exec wrangler`, run from the repository root with
-`--config <worker>/wrangler.toml` and `--env staging` for staging. A Worker that doesn't exist answers `secret list`
+Wrangler is `$WRANGLER` (a path), else the repository's own `node_modules/wrangler`, run with
+`--config <worker>/wrangler.toml` and `--env staging` for staging. The checkout is `$SERVICE_KEYS_ROOT` when set
+(deploy.yml runs the script from outside it), else the script's own repository. A Worker that doesn't exist answers `secret list`
 with "not found", read as no secrets. Each `secret bulk` is retried twice (10 s, then 30 s; `SERVICE_KEYS_RETRY_MS`
 overrides it for tests).
 
@@ -83,7 +85,8 @@ and exits 1.
 
 `deploy.yml`'s plan job, after the plan: when any Worker is planned, it installs wrangler at the root
 `package.json`'s version into the runner's temp folder and runs `node <workflow scripts>/service-keys.mjs top-up
---env <environment> --planned <the plan's entries>` with `CLOUDFLARE_API_TOKEN`. A failure fails the plan, so no tier
+--env <environment> --planned <the plan's entries>` with `CLOUDFLARE_API_TOKEN` and `SERVICE_KEYS_ROOT` set to the
+checkout. A failure fails the plan, so no tier
 deploys. The plan job's limit is 10 minutes.
 
 ## Testing

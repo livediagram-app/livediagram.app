@@ -90,7 +90,7 @@ every outstanding grant); the accounts client secrets (registered in the account
 
 ## Secrets never shown
 
-Values are generated in process (`crypto.getRandomValues`, WebCrypto key pairs), piped to wrangler on stdin, and
+Values are generated in process (Node's `crypto`: random bytes, P-256 key pairs), piped to wrangler on stdin, and
 masked in GitHub Actions (`::add-mask::`) before any step could print them. Wrangler's output is passed through only
 after every known value is scrubbed from it. A test with a fake wrangler runs install, a top-up and a rotation and
 fails if any value appears in their output.
