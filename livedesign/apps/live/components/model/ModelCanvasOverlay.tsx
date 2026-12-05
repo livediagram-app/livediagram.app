@@ -8,7 +8,8 @@ import { Spinner } from '@liveworkspace/ui';
 // page's keys and pastes, draws a text part's letters the first time it opens, and leaves a picture of the page
 // behind when focus moves on. Mounted in the canvas's transformed layer (or filling the editor on a model tab, ModelStage).
 import { importModelFiles } from '@/lib/model-editor/model-import';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { createStateStore } from '@liveworkspace/workbench/lib/state-store';
 import { ModelSelectionToolbar } from './ModelSelectionToolbar';
 import { ModelEmptyTray } from './ModelEmptyTray';
 import { ModelPlateButton } from './ModelPlateButton';
@@ -86,7 +87,10 @@ export function ModelCanvasOverlay({
   const [input, setInput] = useState<HTMLDivElement | null>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const [drawnListeners] = useState(() => new Set<() => void>());
-  const [scene, setScene] = useState<ModelScene | null>(null);
+  // The live scene is a system outside React (a WebGL scene the effect below makes and disposes): held in a store
+  // of this overlay's own and read through useSyncExternalStore, so its making renders once, as setState did.
+  const [sceneStore] = useState(() => createStateStore<ModelScene | null>(null));
+  const scene = useSyncExternalStore(sceneStore.subscribe, sceneStore.get, sceneStore.get);
   const ui = useModelUi();
   const dark = useDarkMode();
   const latest = useLatest(view);
@@ -147,7 +151,7 @@ export function ModelCanvasOverlay({
       },
     });
     liveViewport.set(s);
-    setScene(s);
+    sceneStore.set(s);
     return () => {
       poses.set(pageId, s.pose());
       try {
@@ -156,10 +160,10 @@ export function ModelCanvasOverlay({
         // A lost context leaves the last picture.
       }
       liveViewport.set(null);
-      setScene(null);
+      sceneStore.set(null);
       s.dispose();
     };
-  }, [runtime, builder, canvas, input, focusId, latest, drawnListeners]);
+  }, [runtime, builder, canvas, input, focusId, latest, drawnListeners, sceneStore]);
 
   // The selection bar and the plate's button follow the frames drawn (ModelSelectionToolbar, ModelPlateButton).
   const onDrawn = useCallback(
