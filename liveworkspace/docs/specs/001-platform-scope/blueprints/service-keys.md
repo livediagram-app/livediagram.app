@@ -5,16 +5,16 @@ Paths are relative to the repository root.
 
 ## Files
 
-| File                                                | What it is                                                                                         |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
-| `.github/scripts/service-keys-manifest.mjs`         | `WORKERS` (id to folder), `SECRETS` (every Worker secret, its holders, kind, format, rotation), `PLAIN` (names that are never secrets) |
-| `.github/scripts/service-keys-wrangler.mjs`         | Runs wrangler: `secret list`, `secret bulk` with the JSON on stdin, retries, scrubbing, masking     |
-| `.github/scripts/service-keys.mjs`                  | The command: `check`, `install`, `top-up`, `rotate`; the generators and the three phases           |
-| `.github/scripts/service-keys-manifest.test.mjs`    | The manifest against every Worker's `Env`, `.dev.vars.example`, wrangler vars and wrapper          |
-| `.github/scripts/service-keys.test.mjs`             | Install, top-up and check with a fake wrangler (in process, and a real child process for the leak test) |
-| `.github/scripts/service-keys-rotate.test.mjs`      | Every phase, after every single Worker update: no sender's key refused; a stop names its pairs      |
-| `.github/workflows/rotate-service-keys.yml`         | The Rotate service keys action                                                                     |
-| `packages/api-kit/src/service-keys.ts`              | `serviceKeys`, `matchesServiceKey`, `timingSafeEqual`, `withServiceKeys`, `serviceKeysHandler`, `serviceKeysObject` |
+| File                                             | What it is                                                                                                                             |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `.github/scripts/service-keys-manifest.mjs`      | `WORKERS` (id to folder), `SECRETS` (every Worker secret, its holders, kind, format, rotation), `PLAIN` (names that are never secrets) |
+| `.github/scripts/service-keys-wrangler.mjs`      | Runs wrangler: `secret list`, `secret bulk` with the JSON on stdin, retries, scrubbing, masking                                        |
+| `.github/scripts/service-keys.mjs`               | The command: `check`, `install`, `top-up`, `rotate`; the generators and the three phases                                               |
+| `.github/scripts/service-keys-manifest.test.mjs` | The manifest against every Worker's `Env`, `.dev.vars.example`, wrangler vars and wrapper                                              |
+| `.github/scripts/service-keys.test.mjs`          | Install, top-up and check with a fake wrangler (in process, and a real child process for the leak test)                                |
+| `.github/scripts/service-keys-rotate.test.mjs`   | Every phase, after every single Worker update: no sender's key refused; a stop names its pairs                                         |
+| `.github/workflows/rotate-service-keys.yml`      | The Rotate service keys action                                                                                                         |
+| `packages/api-kit/src/service-keys.ts`           | `serviceKeys`, `matchesServiceKey`, `timingSafeEqual`, `withServiceKeys`, `serviceKeysHandler`, `serviceKeysObject`                    |
 
 The root `package.json` runs the command as `corepack pnpm keys <command> --env <staging|production>`.
 
@@ -56,11 +56,11 @@ overrides it for tests).
 
 For each rotatable secret `s` with its new value `v`:
 
-| Phase | Worker update                                                                                            |
-| ----- | -------------------------------------------------------------------------------------------------------- |
-| 1     | each holder that receives: `<name>_NEXT = v`                                                             |
+| Phase | Worker update                                                                                                   |
+| ----- | --------------------------------------------------------------------------------------------------------------- |
+| 1     | each holder that receives: `<name>_NEXT = v`                                                                    |
 | 2     | each holder that only sends: `<name> = v`; each holder that sends and receives: `SERVICE_KEYS_SEND_NEXT = true` |
-| 3     | each holder that receives: `<name> = v`, `<name>_NEXT` deleted; `SERVICE_KEYS_SEND_NEXT` deleted where set   |
+| 3     | each holder that receives: `<name> = v`, `<name>_NEXT` deleted; `SERVICE_KEYS_SEND_NEXT` deleted where set      |
 
 One `secret bulk` per Worker per phase holds every secret's change for that Worker. Before phase 1 the run lists
 every Worker and warns about any `_NEXT` or `SERVICE_KEYS_SEND_NEXT` left by a stopped run. When a Worker's update
