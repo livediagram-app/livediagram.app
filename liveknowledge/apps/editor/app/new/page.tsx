@@ -47,6 +47,7 @@ import {
   offerKnowledgebaseStart,
   queueStructurePick,
 } from '@/components/start/knowledgebase-start';
+import { offerWelcome } from '@/lib/knowledge-welcome/welcome-offer';
 import { NEW_DOCUMENT_THEME_ID, newDocumentContent } from '@/lib/new-document-content';
 import { newKnowledgebaseTakesCaret, wantTitleFocus } from '@/lib/page-title-focus';
 
@@ -200,6 +201,9 @@ export default function NewDocumentPage() {
     const structure = newDocumentStructure(window.location.search);
     if (structure) queueStructurePick(tabId, structure);
     else if (!startsBlank && !templateKind) offerKnowledgebaseStart(tabId);
+    // Every knowledgebase made here offers its creator the welcome wizard, after its start
+    // (docs/specs/030-knowledgebase/welcome-wizard.md "When it shows, and to whom").
+    offerWelcome(documentId);
     // A Retry re-runs the create, not the preference write below.
     lastCreateArgs.current = { kind: templateKind, settings, ids: { documentId, tabId } };
     // Named after its template ("Untitled Diagram"); renamed in the editor.

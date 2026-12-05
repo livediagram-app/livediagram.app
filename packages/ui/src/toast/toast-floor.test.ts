@@ -191,4 +191,39 @@ describe('toastPlacement', () => {
       }),
     ).toEqual({ bottom: 104 + TOAST_FLOOR_GAP_PX, right: null });
   });
+
+  // liveknowledge's page column: its toasts sit at the page's left, on the floating buttons' line, and end short of the
+  // buttons (Describe Structure stood under the "All set" toast, Work Tracker 1587).
+  describe('at a start column', () => {
+    const column = rect(320, 64, 840, 780);
+    const buttons = (left: number) => rect(left, 790, 1416 - left, 40);
+
+    it("stands at its left edge on the buttons' line, its right edge 8px short of them", () => {
+      expect(
+        toastPlacement({
+          viewportWidth: 1440,
+          viewportHeight: 900,
+          floors: [],
+          sides: [buttons(1000)],
+          start: column,
+        }),
+      ).toEqual({
+        bottom: 900 - 830,
+        left: 320 + TOAST_EDGE_PX,
+        right: 1440 - 1000 + TOAST_FLOOR_GAP_PX,
+      });
+    });
+
+    it('stands above the buttons when less than a toast fits beside them', () => {
+      expect(
+        toastPlacement({
+          viewportWidth: 1440,
+          viewportHeight: 900,
+          floors: [],
+          sides: [buttons(600)],
+          start: column,
+        }),
+      ).toEqual({ bottom: 900 - 790 + TOAST_FLOOR_GAP_PX, left: 320 + TOAST_EDGE_PX, right: null });
+    });
+  });
 });

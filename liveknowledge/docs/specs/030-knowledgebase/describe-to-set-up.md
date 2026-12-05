@@ -109,6 +109,9 @@ and picks that structure on its start, so it is created exactly as a pick here i
   `migrateStoredTab`), so it opens as an empty article page and never shows a start. Deleting a knowledgebase's
   last page from the page menu leaves an empty page to write on, not an empty tab.
 - **Share roles:** an Editor or a Participant of the whole knowledgebase; a Viewer is never shown it.
+- **Then the welcome wizard.** Once the start closes (and Describe to Set Up or Import, when opened from it, has
+  closed), the knowledgebase's creator sees the [Welcome wizard](welcome-wizard.md): its theme, AI Editing and Review
+  Period in three steps. The two are one first run and never on screen together.
 - **Telemetry:** `UI·Used·StartBlank` for Blank Knowledgebase, `Tab·Created·FromStructure` when a structure's
   pages are made, and `UI·Opened·DescribeToSetUp` and `UI·Opened·KnowledgeImport` from its cards and foot. Which
   structure is not sent: the event is three fixed words.
