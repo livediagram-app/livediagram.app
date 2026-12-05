@@ -93,7 +93,7 @@ import { answerKnowledgeSourceDoor, isKnowledgeSourceDoor } from './knowledge-so
 import { BULK_PURGE_MAX, purgeEach } from './purge';
 import { templateDoor } from './template-item';
 import { graphDoor } from './graph-item';
-import { bearerMatches } from './timing-safe';
+import { bearerMatchesServiceKey, keysOf } from '@liveworkspace/api-kit/service-keys';
 import {
   type Copier,
   type CopyOutcome,
@@ -251,11 +251,10 @@ export async function handleInternalItems(
           : sweeping
             ? [communityKey]
             : [key];
-  const present = keys.filter((k): k is string => Boolean(k));
+  const present = keys.flatMap(keysOf);
   if (present.length === 0) return notFound();
-  let allowed = false;
-  for (const k of present) if (await bearerMatches(request, k)) allowed = true;
-  if (!allowed) return json({ error: 'unauthorized' }, 401);
+  if (!(await bearerMatchesServiceKey(request, present)))
+    return json({ error: 'unauthorized' }, 401);
   const parts = pathname.split('/');
   if (parts[3] === 'people') {
     const person = parts[4] ?? '';

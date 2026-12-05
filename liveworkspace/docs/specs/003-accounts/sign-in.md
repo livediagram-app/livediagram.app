@@ -141,9 +141,8 @@ reads as someone signed out.
 
 What a deploy never writes, set once per environment and kept across deploys:
 
-- **Secrets**, with `wrangler secret put`: `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `TURNSTILE_SECRET_KEY`,
-  `ADMIN_TOKEN` (`openssl rand -hex 32`), and for Google `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, plus the
-  other services' keys listed at the top of `apps/accounts/wrangler.toml`.
+- **Secrets**, with `corepack pnpm keys install` (liveworkspace/docs/specs/001-platform-scope/service-keys.md): it generates `BETTER_AUTH_SECRET` and the other services' keys, and asks once
+  for `TURNSTILE_SECRET_KEY`, `ADMIN_TOKEN` and, for Google, `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`.
 - **The Turnstile widget** for `liveworkspace.app` and every app's hostnames ([accounts.md](accounts.md#before-deploy)),
   its site key in `TURNSTILE_SITE_KEY`.
 - **The Google OAuth client** (Web application) in Google Cloud, with

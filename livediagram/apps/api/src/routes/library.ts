@@ -3,6 +3,7 @@
 // kinds it draws, its element migration and check, its renderer for an item's preview, its media owner rule and the
 // caller's teams claim. Saving is a person's act: an API token or a workbench session has no Library.
 
+import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import {
   ELEMENT_TYPES,
   isValidElement,
@@ -95,7 +96,7 @@ export async function handleLibrary(ctx: RouteContext): Promise<Response> {
 export function handleInternalShapeLibraries(request: Request, env: Env): Promise<Response> {
   return handleLegacyShapeLibrariesDoor({
     request,
-    key: env.MEDIA_KEY,
+    key: serviceKeys(env, 'MEDIA_KEY'),
     read: (owner) => personStore(env, owner).shapeLibraries(),
     draw: (item) => drawLibraryElements(item.elements, item.title),
     json,

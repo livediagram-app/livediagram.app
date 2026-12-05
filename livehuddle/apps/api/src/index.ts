@@ -1,3 +1,4 @@
+import { serviceKeysHandler, serviceKeysObject } from '@liveworkspace/api-kit/service-keys';
 import { getPersonIdentity } from './auth/accounts';
 import { AccountsUnavailable, type ResolvedApiToken } from '@liveworkspace/auth-client/api-tokens';
 import { handleAuth } from './routes/auth';
@@ -5,8 +6,8 @@ import { resolveApiToken } from './db';
 import { apiRouteLabel, bearerTokenOf, errorTypeToken } from '@livehuddle/api-schema';
 import { hasApiTokenPrefix, isApiTokenFormat } from '@livehuddle/api-schema';
 import { handleTokens } from './routes/tokens';
-import { DocumentRoom } from './document-room/document-room';
-import { PersonStore } from './person-store/person-store';
+import { DocumentRoom as DocumentRoomObject } from './document-room/document-room';
+import { PersonStore as PersonStoreObject } from './person-store/person-store';
 import { handleInternalItems } from './routes/internal-items';
 import { handleAutomationHook } from './routes/automation-hook-route';
 import { handleEmailOptOut } from './routes/email-optout-route';
@@ -44,7 +45,10 @@ import { withServerRelease } from './server-release-header';
 import type { Env } from './types';
 import { pollCallsBudget } from './calls/calls-budget';
 
-export { DocumentRoom, PersonStore };
+// Through the service keys' wrapper (liveworkspace/docs/specs/001-platform-scope/service-keys.md): while a rotation
+// switches this Worker's senders, its handlers and Durable Objects read each key's new value.
+export const DocumentRoom = serviceKeysObject(DocumentRoomObject);
+export const PersonStore = serviceKeysObject(PersonStoreObject);
 
 // Per-owner write rate limit (security audit item). Returns true
 // when the caller is over the configured cap (wrangler.toml's
@@ -351,4 +355,4 @@ const worker = {
   },
 } satisfies ExportedHandler<Env>;
 
-export default worker;
+export default serviceKeysHandler(worker);

@@ -5,6 +5,7 @@
 // The app has already checked what only it can: that the caller owns the document, that the document
 // may be published (not empty, not a team library's, no share password).
 
+import { matchesServiceKey } from '@liveworkspace/api-kit/service-keys';
 import {
   COMMUNITY_APP_HEADER,
   COMMUNITY_KEY_HEADER,
@@ -24,7 +25,7 @@ import {
 } from '@liveworkspace/community';
 import { MAX_BODY_BYTES } from './config';
 import { forgetCopier, mergeCopier, recordCopy } from './engagement';
-import { appKey, type Env } from './env';
+import { appKeys, type Env } from './env';
 import { forgetForumAuthor } from './forum/store';
 import { badRequest, conflict, json, noContent, notFound } from './http';
 import { networkHash } from './network';
@@ -42,7 +43,6 @@ import {
 } from './posts';
 import { withLikes } from './public-routes';
 import { rowState, rowToPost, type PostRow } from './rows';
-import { timingSafeEqual } from '@liveworkspace/index-app/timing-safe';
 
 // Ids from an app (documents, owners, copier hashes, share codes): opaque, but bounded.
 const ID_MAX = 200;
@@ -53,10 +53,8 @@ const isId = (value: unknown): value is string =>
 async function callerApp(request: Request, env: Env): Promise<CommunityApp | null> {
   const app = request.headers.get(COMMUNITY_APP_HEADER);
   if (!isCommunityApp(app)) return null;
-  const expected = appKey(env, app);
   const token = request.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!expected || !token) return null;
-  return (await timingSafeEqual(token, expected)) ? app : null;
+  return (await matchesServiceKey(token, appKeys(env, app))) ? app : null;
 }
 
 function appPost(row: PostRow, owner: string): CommunityAppPost {

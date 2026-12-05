@@ -148,8 +148,8 @@ liveworkspace account with Workers Scripts and D1 edit rights ([docs/ci.md](../.
 `wrangler.toml` pins the account, so no account id is passed.
 
 A deploy writes code and plain vars only. Each Worker's secrets (the accounts client values, `INDEX_KEY`,
-`MEDIA_KEY`, `TELEMETRY_KEY`, `GUEST_ID_HMAC_SECRET` and the rest) are set on it with `wrangler secret put` (with
-`--env staging` for staging) and survive every deploy. [Secrets policy](../002-project-scope/secrets-policy.md) holds
+`MEDIA_KEY`, `TELEMETRY_KEY`, `GUEST_ID_HMAC_SECRET` and the rest) are set on it by `corepack pnpm keys install` (with
+`--env staging` for staging; service keys generated, third-party ones asked for once, liveworkspace/docs/specs/001-platform-scope/service-keys.md) and survive every deploy. [Secrets policy](../002-project-scope/secrets-policy.md) holds
 the full table. Email needs no secret: its `send_email` binding is the credential
 ([liveworkspace/docs/specs/003-accounts/email.md](../../../../liveworkspace/docs/specs/003-accounts/email.md)).
 

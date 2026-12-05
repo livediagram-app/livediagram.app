@@ -47,6 +47,8 @@ It never keeps its own copy of a platform record (no teams mirror, no folders ta
   request.
 - **Measured budgets.** Each service's spec states its costs (requests, D1 rows, bundle size) against Cloudflare's
   limits, measured rather than estimated.
+- **Keys nobody copies.** The keys Workers share are generated where they are set, topped up by every deploy and
+  rotated by an action, never pasted from one Worker to another ([service-keys.md](./service-keys.md)).
 - **Specs first.** Each service is specified here before it is built, and kept true after.
 
 ## Out of scope

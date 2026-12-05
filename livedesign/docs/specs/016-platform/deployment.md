@@ -85,8 +85,8 @@ each Worker after the one before; [docs/ci.md](../../../../docs/ci.md) "Deploys"
 [stale-build](stale-builds.md) check) and the hosted build vars; then `wrangler deploy` (with `--env staging` on
 staging); the api adds its hosted vars and checks them on the live deployment (see [Hosted profile](#hosted-profile)).
 
-**Secrets** are not written by a deploy: each Worker's were set on it with `wrangler secret put` (`--env staging`
-for staging) and survive every deploy. The only CI credential is `CLOUDFLARE_API_TOKEN`; every `wrangler.toml` pins
+**Secrets** are set on each Worker by `corepack pnpm keys install` (`--env staging` for staging); a deploy's plan job only tops up a
+missing service key (liveworkspace/docs/specs/001-platform-scope/service-keys.md), and every secret survives every deploy. The only CI credential is `CLOUDFLARE_API_TOKEN`; every `wrangler.toml` pins
 the account. The worker secrets are listed in [Secrets policy](../002-project-scope/secrets-policy.md).
 
 ### Durable Object migrations

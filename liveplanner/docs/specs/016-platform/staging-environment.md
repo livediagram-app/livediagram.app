@@ -111,7 +111,7 @@ answer at any moment.
 
 ## Secrets
 
-Worker secrets are per environment: each staging worker's are set on it with `wrangler secret put --env staging`
+Worker secrets are per environment: each staging worker's are set by `corepack pnpm keys install --env staging` (service keys generated, third-party ones asked for once)
 and survive every deploy, as production's do. Staging holds its own value for each, never production's: its accounts
 client id and secret, its resource, its `INDEX_KEY` and `MEDIA_KEY` at the staging platform, and a `TELEMETRY_KEY`
 shared by the staging api and staging mcp ([Secrets policy](../002-project-scope/secrets-policy.md)).

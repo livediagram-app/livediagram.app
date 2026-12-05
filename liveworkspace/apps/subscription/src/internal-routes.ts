@@ -2,7 +2,7 @@
 // app's own Worker may ask. Each request names its app (X-Subscription-App) and carries that app's key as a bearer
 // token. A browser can never call these: there is no CORS here, and no key in any page.
 
-import { timingSafeEqual } from '@liveworkspace/index-app/timing-safe';
+import { matchesServiceKey } from '@liveworkspace/api-kit/service-keys';
 import {
   GAUGE_KEY_MAX,
   isGauge,
@@ -17,7 +17,7 @@ import {
 } from '@liveworkspace/subscription';
 import { bearerOf } from './account';
 import { ITEM_ID_MAX, REPORTED_MAX } from './config';
-import { appKey, type Env } from './env';
+import { appKeys, type Env } from './env';
 import { badRequest, json, methodNotAllowed, notFound, readObject, refusal } from './http';
 import { addToGauge, removeFromGauge } from './meters/gauges';
 import { countItem } from './meters/item-usage';
@@ -29,10 +29,7 @@ import { readSubscription } from './subscriptions/store';
 async function callerApp(request: Request, env: Env): Promise<SubscriptionApp | null> {
   const app = request.headers.get(SUBSCRIPTION_APP_HEADER);
   if (!isSubscriptionApp(app)) return null;
-  const expected = appKey(env, app);
-  const token = bearerOf(request);
-  if (!expected || !token) return null;
-  return (await timingSafeEqual(token, expected)) ? app : null;
+  return (await matchesServiceKey(bearerOf(request), appKeys(env, app))) ? app : null;
 }
 
 const isWhole = (value: unknown, min: number, max: number): value is number =>

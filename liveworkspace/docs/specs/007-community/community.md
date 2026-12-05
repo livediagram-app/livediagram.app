@@ -617,9 +617,9 @@ and it takes the route `liveworkspace.app/api/community*` only (`staging.livewor
 databases are `liveworkspace-community` and `liveworkspace-community-staging`, with their ids in
 `apps/community/wrangler.toml`.
 
-Secrets are set once per environment with `wrangler secret put` and survive every deploy: one key per app,
+Secrets are set once per environment by `corepack pnpm keys install` or a deploy's top-up (liveworkspace/docs/specs/001-platform-scope/service-keys.md) and survive every deploy: one key per app,
 `COMMUNITY_KEY_LIVEDIAGRAM`, `COMMUNITY_KEY_LIVEPLANNER`, `COMMUNITY_KEY_LIVEDOCUMENTS`,
-`COMMUNITY_KEY_LIVEDESIGN` and `COMMUNITY_KEY_LIVEHUDDLE` (each `openssl rand -hex 32`), with the same value as that app's api Worker's
+`COMMUNITY_KEY_LIVEDESIGN` and `COMMUNITY_KEY_LIVEHUDDLE` (each generated), with the same value as that app's api Worker's
 `COMMUNITY_KEY`. An app whose key is not set yet answers its app routes 401 and has no Community, the others are
 unaffected.
 

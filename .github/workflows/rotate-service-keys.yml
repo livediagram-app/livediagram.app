@@ -1,0 +1,58 @@
+name: Rotate service keys
+
+# Gives every rotatable service key of one environment a new value, with no downtime (docs/ci.md "Service keys";
+# liveworkspace/docs/specs/001-platform-scope/service-keys.md). Three phases, one wrangler update per Worker each:
+# receivers learn the new key beside the old, senders switch, then the new key is promoted and the old dropped. Keys
+# that would sign people out or break stored data are never rotated here; the run's summary names them, with why.
+# Values are generated in the run, piped to wrangler on stdin and masked; none is printed or stored.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Which environment's keys to rotate.
+        type: choice
+        options:
+          - staging
+          - production
+        default: staging
+  # A monthly rotation, off until the owner turns it on (uncomment; it rotates staging, then production a day later).
+  # schedule:
+  #   - cron: '0 6 1 * *'
+  #   - cron: '0 6 2 * *'
+
+permissions:
+  contents: read
+
+# One rotation per environment at a time; a second waits rather than interleaving its phases.
+concurrency:
+  group: service-keys-${{ inputs.environment || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  rotate:
+    name: Rotate ${{ inputs.environment }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The environment's gate: production's required reviewers, if it has any, approve here.
+    environment:
+      name: ${{ inputs.environment }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - name: Rotate
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ENVIRONMENT: ${{ inputs.environment }}
+        run: |
+          set -euo pipefail
+          # wrangler alone, at the root package.json's version, outside the checkout (no workspace install).
+          version="$(node -p "require('./package.json').devDependencies.wrangler.replace(/^[^0-9]*/, '')")"
+          npm install --prefix "${RUNNER_TEMP}/wrangler" --no-save --no-audit --no-fund --loglevel=error "wrangler@${version}"
+          export WRANGLER="${RUNNER_TEMP}/wrangler/node_modules/.bin/wrangler"
+          node .github/scripts/service-keys.mjs rotate --env "${ENVIRONMENT}"

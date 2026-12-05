@@ -12,9 +12,10 @@ name: Deploy (reusable)
 # next time. The record is a deployment, not a tag, because GITHUB_TOKEN may not move a ref across a
 # change to .github/workflows/ (production went red there on 2026-11-06).
 #
-# Deploys write code and plain vars only. Each Worker's secrets were set on it with `wrangler secret
-# put` and survive a deploy; the only credential here is CLOUDFLARE_API_TOKEN (every wrangler.toml
-# pins the account).
+# Deploys write code and plain vars. Each Worker's secrets survive a deploy; the plan job tops up any
+# internal service key a planned Worker's pairs lack before anything ships (service-keys.mjs, docs/ci.md
+# "Service keys"), and never touches a key that is set. The only credential here is CLOUDFLARE_API_TOKEN
+# (every wrangler.toml pins the account).
 on:
   workflow_call:
     inputs:
@@ -46,7 +47,8 @@ jobs:
   plan:
     name: Plan
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    # Ten minutes: the service keys' top-up lists every Worker's secrets.
+    timeout-minutes: 10
     # The environment's gate, once per deploy: production's required reviewers, if it has any, approve
     # here. GitHub records a deployment against it too, of the workflow's commit (task `deploy`); that
     # is not the deploy record, which the record job writes once every Worker is up.
@@ -127,6 +129,29 @@ jobs:
           HEAD: ${{ inputs.ref }}
           SCRIPTS: ${{ steps.scripts.outputs.dir }}
         run: node "${SCRIPTS}/ci-plan.mjs" > /dev/null
+
+      # Any internal service key a pair lacks is generated and set on its holders before a tier ships
+      # (docs/ci.md "Service keys"). Keys that are set are never changed; a Worker not yet deployed gets
+      # its keys only when this deploy ships it. Values never leave the process but to wrangler's stdin,
+      # each one masked. A failure fails the plan, so nothing deploys.
+      - name: Top up service keys
+        if: steps.plan.outputs.deploys0 != '[]' || steps.plan.outputs.deploys1 != '[]' || steps.plan.outputs.deploys2 != '[]'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          ENVIRONMENT: ${{ inputs.environment }}
+          SCRIPTS: ${{ steps.scripts.outputs.dir }}
+          SERVICE_KEYS_ROOT: ${{ github.workspace }}
+          DEPLOYS0: ${{ steps.plan.outputs.deploys0 }}
+          DEPLOYS1: ${{ steps.plan.outputs.deploys1 }}
+          DEPLOYS2: ${{ steps.plan.outputs.deploys2 }}
+        run: |
+          set -euo pipefail
+          # wrangler alone, at the root package.json's version, outside the checkout (no workspace install).
+          version="$(node -p "require('./package.json').devDependencies.wrangler.replace(/^[^0-9]*/, '')")"
+          npm install --prefix "${RUNNER_TEMP}/wrangler" --no-save --no-audit --no-fund --loglevel=error "wrangler@${version}"
+          export WRANGLER="${RUNNER_TEMP}/wrangler/node_modules/.bin/wrangler"
+          planned="$(node -e 'console.log(JSON.stringify([0, 1, 2].flatMap((i) => JSON.parse(process.env[`DEPLOYS${i}`] || "[]"))))')"
+          node "${SCRIPTS}/service-keys.mjs" top-up --env "${ENVIRONMENT}" --planned "${planned}"
 
   tier0:
     name: ${{ matrix.label }}

@@ -158,6 +158,23 @@ describe('room tickets', () => {
     ).toBeNull();
   });
 
+  it('opens a ticket sealed under INDEX_KEY or INDEX_KEY_NEXT while a rotation runs', async () => {
+    const next = 'n'.repeat(32);
+    const sealedOld = await sealRoomTicket(env, 'grant-for-d1', { pairing: 'p1', cap: 'view' });
+    const sealedNew = await sealRoomTicket({ ...env, INDEX_KEY: next }, 'grant-for-d1', {
+      pairing: 'p1',
+      cap: 'view',
+    });
+    const rotating = { ...env, INDEX_KEY_NEXT: next };
+    expect(await openRoomTicket(service, rotating, sealedOld, 'd1')).not.toBeNull();
+    expect(await openRoomTicket(service, rotating, sealedNew, 'd1')).not.toBeNull();
+    // Promoted: the new key alone opens the new ticket, and the old one no longer.
+    expect(
+      await openRoomTicket(service, { ...env, INDEX_KEY: next }, sealedNew, 'd1'),
+    ).not.toBeNull();
+    expect(await openRoomTicket(service, { ...env, INDEX_KEY: next }, sealedOld, 'd1')).toBeNull();
+  });
+
   it('refuses sealed facts that are not a grant, a pairing and a level', async () => {
     // Sealed by the same key, but not by sealRoomTicket: a cap that is not a level.
     const odd = await sealRoomTicket(env, 'grant-for-d1', {

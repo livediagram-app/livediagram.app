@@ -283,11 +283,11 @@ Charts render in inline SVG (a line with a shaded selected-window span and a das
 ## Routing & deploy
 
 - **Router** ([08](../016-platform/router-app.md)): `/telemetry` and everything under it 301 to the liveworkspace dashboard, `?app=livehuddle.app` (staging's on staging). There is no telemetry service binding.
-- **Deploy** ([10](../016-platform/deployment.md)): nothing of telemetry's here. The service and its dashboard deploy from liveworkspace; `TELEMETRY_KEY` is a Worker secret on the api and mcp workers, set once per environment with `wrangler secret put`, which a deploy never overwrites.
+- **Deploy** ([10](../016-platform/deployment.md)): nothing of telemetry's here. The service and its dashboard deploy from liveworkspace; `TELEMETRY_KEY` is a Worker secret on the api and mcp workers, generated once per environment by `corepack pnpm keys install` or a deploy's top-up, which never overwrites a key that is set.
 
 ## Provisioning (one-time, owner only)
 
-1. Generate livehuddle's key (`openssl rand -hex 32`) and set it on the service as `TELEMETRY_KEY_LIVEHUDDLE`, and set the same value as the `TELEMETRY_KEY` secret on the api worker (`wrangler secret put TELEMETRY_KEY`, and again with `--env staging` with staging's key). A mismatch produces no error, just missing server-side counts, so verify with `wrangler secret list` on all three.
+1. Run `corepack pnpm keys install` for each environment (or let the next deploy top it up): it generates livehuddle's key and sets it as `TELEMETRY_KEY_LIVEHUDDLE` on the service and `TELEMETRY_KEY` on the api worker (liveworkspace/docs/specs/001-platform-scope/service-keys.md). A missing one produces no error, just missing server-side counts, so `corepack pnpm keys check` reports it.
 2. `TELEMETRY_ENABLED` and `TELEMETRY_URL` come from the hosted profile; a deployment sets them itself, with a service of its own to send to (the hosted one only takes livehuddle.app's origins and key).
 
 ## Privacy posture

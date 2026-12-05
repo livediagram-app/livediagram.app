@@ -1,3 +1,4 @@
+import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import type { TelemetryApp } from '@liveworkspace/telemetry';
 
 type RateLimiter = { limit: (input: { key: string }) => Promise<{ success: boolean }> };
@@ -30,7 +31,7 @@ const KEYS: Record<TelemetryApp, keyof Env> = {
   'liveknowledge.app': 'TELEMETRY_KEY_LIVEKNOWLEDGE',
 };
 
-export function appKey(env: Env, app: TelemetryApp): string | undefined {
-  const key = env[KEYS[app]];
-  return typeof key === 'string' ? key : undefined;
+/** The keys a call from `app` may carry: its key, and its `_NEXT` while a rotation runs (service-keys.md). */
+export function appKeys(env: Env, app: TelemetryApp): string[] {
+  return serviceKeys(env, KEYS[app]);
 }

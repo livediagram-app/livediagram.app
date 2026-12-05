@@ -15,6 +15,7 @@
 //     personal items, or one team's they administer (X-Index-Teams), in every app
 //     (liveworkspace/docs/specs/003-accounts/data-export.md "Contracts > The index").
 
+import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { createPersonVerifier } from '@liveworkspace/auth-client';
 import {
   DELEGATED_TEAMS_MAX,
@@ -28,8 +29,7 @@ import {
 } from '@liveworkspace/index-client';
 import { isId, isShareCode } from './codec';
 import { guessVisitorOf } from './share-guesses';
-import { accountsUrl, appKey, audiences, type Env } from './env';
-import { timingSafeEqual } from '@liveworkspace/index-app/timing-safe';
+import { accountsUrl, appKeys, audiences, type Env } from './env';
 
 export type Person = {
   id: string;
@@ -183,10 +183,7 @@ export async function callerOf(request: Request, env: Env): Promise<Caller | nul
 export async function callerApp(request: Request, env: Env): Promise<App | null> {
   const app = request.headers.get(INDEX_APP_HEADER);
   if (!isApp(app)) return null;
-  const expected = appKey(env, app);
-  const token = bearerOf(request);
-  if (!expected || !token) return null;
-  return (await timingSafeEqual(token, expected)) ? app : null;
+  return (await matchesServiceKey(bearerOf(request), appKeys(env, app))) ? app : null;
 }
 
 // The app accounts names when it acts for a person with its merge key, or null for a request that isn't that.
@@ -212,33 +209,22 @@ export function handoffPersonOf(request: Request): string | null {
 
 // Whether a request carries the Drive mirror's key (INDEX_KEY_DRIVE).
 export async function isDriveCaller(request: Request, env: Env): Promise<boolean> {
-  const expected = env.INDEX_KEY_DRIVE?.trim();
-  const token = bearerOf(request);
-  if (!expected || !token) return false;
-  return timingSafeEqual(token, expected);
+  return matchesServiceKey(bearerOf(request), serviceKeys(env, 'INDEX_KEY_DRIVE'));
 }
 
 // Whether a request carries the data export service's key (INDEX_KEY_EXPORT).
 export async function isExportCaller(request: Request, env: Env): Promise<boolean> {
-  const expected = env.INDEX_KEY_EXPORT?.trim();
-  const token = bearerOf(request);
-  if (!expected || !token) return false;
-  return timingSafeEqual(token, expected);
+  return matchesServiceKey(bearerOf(request), serviceKeys(env, 'INDEX_KEY_EXPORT'));
 }
 
 // Whether a request carries the media service's key (INDEX_KEY_MEDIA).
 export async function isMediaCaller(request: Request, env: Env): Promise<boolean> {
-  const expected = env.INDEX_KEY_MEDIA?.trim();
-  const token = bearerOf(request);
-  if (!expected || !token) return false;
-  return timingSafeEqual(token, expected);
+  return matchesServiceKey(bearerOf(request), serviceKeys(env, 'INDEX_KEY_MEDIA'));
 }
 
+// Whether a request carries accounts' key (MERGE_KEY).
 export async function isMergeCaller(request: Request, env: Env): Promise<boolean> {
-  const expected = env.MERGE_KEY?.trim();
-  const token = bearerOf(request);
-  if (!expected || !token) return false;
-  return timingSafeEqual(token, expected);
+  return matchesServiceKey(bearerOf(request), serviceKeys(env, 'MERGE_KEY'));
 }
 
 // The spaces a person's own things live in: theirs, and each team they have joined.

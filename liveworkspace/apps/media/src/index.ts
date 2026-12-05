@@ -6,6 +6,7 @@
 // It also serves every app's previews on liveworkspace.app/api/previews (liveworkspace/docs/specs/006-media/previews.md): the
 // pictures of items, to browsers, behind the index's access rule.
 
+import { serviceKeysHandler } from '@liveworkspace/api-kit/service-keys';
 import { API_PATH, PREVIEWS_PATH, UNUSED_IMAGE_AGE_MS } from './config';
 import { mediaEnabled, type Env } from './env';
 import { json, notFound } from './http';
@@ -99,4 +100,6 @@ const worker = {
   },
 };
 
-export default worker;
+// Through the service keys' wrapper (liveworkspace/docs/specs/001-platform-scope/service-keys.md): while a rotation
+// switches this Worker's senders, its handlers and Durable Objects read each key's new value.
+export default serviceKeysHandler(worker);

@@ -200,12 +200,12 @@ The catalogue keeps these rules, each pinned by a test there:
 ## Routing & deploy
 
 - **Router** ([Router app](../016-platform/router-app.md)): `/telemetry` and everything under it answer `301` to the central dashboard with `?app=liveplanner.app` (`TELEMETRY_DASHBOARD_URL` names staging's and local dev's).
-- **Deploy** ([Deployment](../016-platform/deployment.md)): nothing of telemetry deploys from here. `TELEMETRY_KEY` is a Worker secret on the api worker (and `LIVEPLANNER_TELEMETRY_KEY` on `liveworkspace-mcp`, the same value), set once per environment with `wrangler secret put` and kept across deploys; the central service deploys from liveworkspace.
+- **Deploy** ([Deployment](../016-platform/deployment.md)): nothing of telemetry deploys from here. `TELEMETRY_KEY` is a Worker secret on the api worker (and `LIVEPLANNER_TELEMETRY_KEY` on `liveworkspace-mcp`, the same value), generated and set on every holder by `corepack pnpm keys install` or a deploy's top-up (liveworkspace/docs/specs/001-platform-scope/service-keys.md) and kept across deploys; the central service deploys from liveworkspace.
 
 ## Provisioning (one-time, owner only)
 
 1. In liveworkspace, provision the telemetry service and give it liveplanner's key as `TELEMETRY_KEY_LIVEPLANNER` ([liveworkspace telemetry](../../../../liveworkspace/docs/specs/008-telemetry/telemetry.md) "Provisioning").
-2. Set the same value as the `TELEMETRY_KEY` secret on the api worker and as `LIVEPLANNER_TELEMETRY_KEY` on `liveworkspace-mcp` (`wrangler secret put`, with `--env staging` for staging's own value).
+2. The same value is `TELEMETRY_KEY` on the api worker and `LIVEPLANNER_TELEMETRY_KEY` on `liveworkspace-mcp`: `corepack pnpm keys install` (each environment) or a deploy's top-up sets every holder (liveworkspace/docs/specs/001-platform-scope/service-keys.md).
 3. Turn telemetry on: liveplanner.app's deploys do it through the hosted profile. Another deployment sets `TELEMETRY_ENABLED = "true"` in `apps/api/wrangler.toml [vars]` and `NEXT_PUBLIC_TELEMETRY_ENABLED=true` for the editor, help and marketing builds. Leaving them unset keeps telemetry off, the committed default.
 
 ## Privacy posture

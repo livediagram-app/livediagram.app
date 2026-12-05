@@ -3,6 +3,7 @@
 // carries that app's key as a bearer token. The app has already checked what only it can: who the
 // person is, and for the bytes, that the viewer may see a document that places the image.
 
+import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import {
   ACCEPTED_FILE_TYPES,
   ACCEPTED_IMAGE_TYPES,
@@ -33,7 +34,7 @@ import {
 } from '@liveworkspace/media';
 import { readCappedBody } from '@liveworkspace/api-kit/request-body';
 import { MAX_JSON_BYTES } from './config';
-import { appKey, indexAppOf, parsePositiveCap, type Env } from './env';
+import { appKeys, indexAppOf, parsePositiveCap, type Env } from './env';
 import { badRequest, forbidden, json, notFound, ok, unauthorized, unavailable } from './http';
 import { releaseImage } from './release';
 import {
@@ -62,7 +63,6 @@ import {
 import { deleteOwnerItems, mergeOwnerItems } from './library/store';
 import { ownLimits, proOn, uploadLimits } from './tier';
 import { handleOwnersUsage, isSubscriptionCaller } from './owners-usage';
-import { timingSafeEqual } from '@liveworkspace/index-app/timing-safe';
 
 const isId = (value: unknown): value is string =>
   typeof value === 'string' && value.length > 0 && value.length <= MEDIA_ID_MAX;
@@ -73,20 +73,16 @@ const EXPORT_CALLER = 'export';
 // Whether a request is the data export's service with its key (MEDIA_KEY_EXPORT).
 async function isExportCaller(request: Request, env: Env): Promise<boolean> {
   if (request.headers.get(MEDIA_APP_HEADER) !== EXPORT_CALLER) return false;
-  const expected = env.MEDIA_KEY_EXPORT?.trim();
   const token = request.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!expected || !token) return false;
-  return timingSafeEqual(token, expected);
+  return matchesServiceKey(token, serviceKeys(env, 'MEDIA_KEY_EXPORT'));
 }
 
 // The app this request speaks for, or null when it doesn't carry that app's key.
 async function callerApp(request: Request, env: Env): Promise<MediaApp | null> {
   const app = request.headers.get(MEDIA_APP_HEADER);
   if (!isMediaApp(app)) return null;
-  const expected = appKey(env, app);
   const token = request.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!expected || !token) return null;
-  return (await timingSafeEqual(token, expected)) ? app : null;
+  return (await matchesServiceKey(token, appKeys(env, app))) ? app : null;
 }
 
 // Read through a byte counter (api-kit's readCappedBody): a chunked body declares no length, so the Content-Length

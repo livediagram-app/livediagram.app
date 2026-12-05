@@ -457,8 +457,8 @@ existed needs them added by hand.
 CI's deploy ships it ([docs/ci.md](../../../../docs/ci.md#deploys) at the repository root): staging on every push to `main`, production through the manual gate, both on the liveworkspace Cloudflare account. The Worker is in the first tier, so its D1 migrations apply before its code. Production
 `liveworkspace-media` and staging `liveworkspace-media-staging` each have their own D1 database
 (`liveworkspace-media`, `liveworkspace-media-staging`) and R2 bucket of the same name, both in `wrangler.toml`.
-Each app's key is a secret set once per environment with `wrangler secret put MEDIA_KEY_<APP>`, with the same value
-as that app's api Worker's `MEDIA_KEY`; secrets survive every deploy.
+Each app's key, `MEDIA_KEY_<APP>`, is generated once per environment with the same value as that app's api Worker's
+`MEDIA_KEY`, by `corepack pnpm keys install` or a deploy's top-up (liveworkspace/docs/specs/001-platform-scope/service-keys.md); secrets survive every deploy.
 `INDEX_KEY_MEDIA` is set the same way, once per environment, with the same value as the index Worker's
 `INDEX_KEY_MEDIA`: the one-off move of pictures from before team galleries asks the index with it
 ([Team galleries](#team-galleries)). Unset, the move waits.
