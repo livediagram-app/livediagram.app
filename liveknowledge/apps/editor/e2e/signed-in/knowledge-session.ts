@@ -1,5 +1,11 @@
 import type { Browser, Locator, Page } from '@playwright/test';
-import { documentHeaders, enableDebugLogs, expect, markModeToursSeen } from '../fixtures';
+import {
+  documentHeaders,
+  enableDebugLogs,
+  expect,
+  markModeToursSeen,
+  turnOffWelcome,
+} from '../fixtures';
 import { newKnowledgebase, titleOf } from '../knowledgebase';
 import { freshUserId, installSession, type StubUser } from './session';
 
@@ -81,6 +87,7 @@ export async function secondPerson(
   const context = await browser.newContext({ baseURL, viewport: { width: 1440, height: 860 } });
   await enableDebugLogs(context);
   await markModeToursSeen(context);
+  await turnOffWelcome(context);
   await context.addInitScript(() => localStorage.setItem('liveknowledge:v2:name-confirmed', '1'));
   const page = await context.newPage();
   await installSession(page, who);

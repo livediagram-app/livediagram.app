@@ -8,6 +8,7 @@ import { apiCreateDocument } from '@/lib/api-client';
 import { NEW_DOCUMENT_THEME_ID, newDocumentContent } from '@/lib/new-document-content';
 import { newDocumentKind, newDocumentStructure } from '@/lib/new-document-params';
 import { queueStructurePick } from '@/components/start/knowledgebase-start';
+import { offerWelcome } from '@/lib/knowledge-welcome/welcome-offer';
 import type { WorkspacePlace } from '@/lib/workbench/workspace-place';
 
 type CreateInPlace = {
@@ -65,5 +66,7 @@ export async function createDocumentInPlace(
   // A structure asked for waits on the new knowledgebase's start, which picks it once the editor opens it
   // (docs/specs/007-editor/new-document-route.md "The other parameters").
   if (request.structure) queueStructurePick(tabId, request.structure);
+  // Its creator is welcomed once it opens (docs/specs/030-knowledgebase/welcome-wizard.md).
+  offerWelcome(documentId);
   return documentId;
 }
