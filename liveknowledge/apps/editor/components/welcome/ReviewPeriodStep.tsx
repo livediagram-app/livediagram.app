@@ -96,9 +96,20 @@ function ReviewMeaning({ every, now }: { every: ReviewEvery; now: number }) {
             />
           )}
         </div>
-        <div className="mt-1.5 flex justify-between text-xs font-medium text-slate-600 dark:text-slate-400">
+        {/* Today at the start, and the due date under its own mark (held clear of Today), not at the track's end. */}
+        <div className="relative mt-1.5 flex h-4 justify-between text-xs font-medium text-slate-600 dark:text-slate-400">
           <span>{TODAY}</span>
-          <span>{never ? 'Never Due' : shortDate(due, now)}</span>
+          {never ? (
+            <span>Never Due</span>
+          ) : (
+            <span
+              className="absolute top-0 -translate-x-full whitespace-nowrap transition-[left] duration-short ease-out motion-reduce:transition-none"
+              style={{ left: `max(7.5rem, ${share}%)` }}
+              data-welcome-due-date=""
+            >
+              {shortDate(due, now)}
+            </span>
+          )}
         </div>
       </div>
       <p

@@ -69,7 +69,10 @@ export function WelcomeStepRow({
               >
                 {done ? <Tick /> : <span className="text-optical-centre">{index + 1}</span>}
               </span>
-              <span className="truncate">{STEP_NAMES[step]}</span>
+              {/* On a phone only the current step is named; the others keep their number or tick. */}
+              <span className={current ? 'truncate' : 'truncate max-[440px]:sr-only'}>
+                {STEP_NAMES[step]}
+              </span>
               {done ? <span className="sr-only">, done</span> : null}
             </button>
           </li>
