@@ -275,7 +275,7 @@ export function readPlantUmlActivity(lines: readonly string[]): PlantUmlActivity
     }
     if (word === 'fork' || word === 'split') {
       if (lower === word) {
-        const bar = word === 'fork' ? step('', 'square') : null;
+        const bar = word === 'fork' ? step('', 'bar') : null;
         blocks.push({ kind: 'fork', bar, origin: tails, ends: [] });
         continue;
       }
@@ -303,7 +303,7 @@ export function readPlantUmlActivity(lines: readonly string[]): PlantUmlActivity
         continue;
       }
       tails = [...block.ends, ...tails];
-      if (block.bar && lower !== 'end merge') step('', 'square');
+      if (block.bar && lower !== 'end merge') step('', 'bar');
       continue;
     }
     if (word === 'switch') {
@@ -379,6 +379,8 @@ export function readPlantUmlActivity(lines: readonly string[]): PlantUmlActivity
   }
 
   const swimlanes = lanes.size > 0;
+  // Lanes run the flow across the page, so a fork's bar stands upright there.
+  if (swimlanes) for (const n of nodes) if (n.shape === 'bar') n.shape = 'bar-upright';
   if (swimlanes && frames.length > 0)
     skipped.push(...frames.map((f) => `partition ${f.label ?? ''}`.trim()));
   const groups = swimlanes ? [...lanes.values()] : frames.filter((f) => f.members.length > 0);

@@ -111,6 +111,8 @@ export function readPlantUml(text: string): PlantUmlRead {
           ...(read.groups.length ? { groups: read.groups } : {}),
           direction: 'down',
           ...(read.lanes ? { style: 'lanes' as const } : {}),
+          // An activity reads in the order written: never folded into columns or bands.
+          fold: false,
         },
         read.skipped,
       );

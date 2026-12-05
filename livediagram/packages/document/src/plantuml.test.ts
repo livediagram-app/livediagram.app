@@ -292,6 +292,38 @@ describe('readPlantUml: sequence', () => {
 });
 
 describe('readPlantUml: class', () => {
+  // Relations into one class drawn with different heads each keep their own point on its side, so no two heads merge
+  // and a label never sits on another's head.
+  it('gives each kind of head into one class its own end point', () => {
+    const r = ok(
+      uml(
+        [
+          'package "Shop" {',
+          '  abstract class Order {',
+          '    +id: int',
+          '  }',
+          '  class Customer',
+          '  class LineItem',
+          '  class Invoice',
+          '}',
+          'Order <|-- Invoice',
+          'Order *-- LineItem',
+          'Customer "1" --> "*" Order : places',
+        ].join('\n'),
+      ),
+    );
+    const els = layoutGraph(r.graph, { wholeLabels: true });
+    const order = els.find((e) => e.type === 'shape' && e.label?.includes('Order'))!;
+    const into = els.filter(
+      (e) => e.type === 'arrow' && e.to.kind === 'pinned' && e.to.elementId === order.id,
+    );
+    expect(into).toHaveLength(3);
+    const points = into.map((a) =>
+      a.type === 'arrow' && a.to.kind === 'pinned' ? a.to.anchor : '',
+    );
+    expect(new Set(points).size).toBe(3);
+  });
+
   const read = ok(
     uml(
       [
@@ -637,7 +669,7 @@ describe('readPlantUml: activity', () => {
   });
 
   it('draws forks with bars and splits without', () => {
-    const bars = read.graph.nodes.filter((n) => n.shape === 'square' && n.label === '');
+    const bars = read.graph.nodes.filter((n) => n.shape === 'bar');
     expect(bars).toHaveLength(2);
     expect(edge('Email', 'X')).toBeUndefined();
     expect(edge('X', 'Kind?')).toBeDefined();
@@ -667,6 +699,63 @@ describe('readPlantUml: activity', () => {
     ]);
     expect(lanes.skipped).toEqual(['partition P']);
     expect(layoutGraph(lanes.graph, { wholeLabels: true }).length).toBeGreaterThan(5);
+  });
+
+  // A fork and its join draw as thin bars spanning their branches, the branches' lines straight in, all in one column.
+  it('draws a fork and its join as bars over their branches, the lines straight in', () => {
+    const r = ok(uml('start\n:Pack;\nfork\n:A;\nfork again\n:B;\nend fork\n:Ship;\nstop'));
+    expect(r.graph.fold).toBe(false);
+    const els = layoutGraph(r.graph, { wholeLabels: true });
+    const shapes = els.filter((e) => e.type === 'shape') as {
+      id: string;
+      label?: string;
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    }[];
+    const [fork, join] = r.graph.nodes
+      .filter((n) => n.shape === 'bar')
+      .map((n) => shapes.find((s) => s.id === n.id)!);
+    const [a, b] = ['A', 'B'].map((l) => shapes.find((s) => s.label === l)!);
+    const centre = (s: { x: number; width: number }) => s.x + s.width / 2;
+    for (const bar of [fork!, join!]) {
+      expect(bar.height).toBe(8);
+      expect(bar.x).toBeCloseTo(centre(a!));
+      expect(bar.x + bar.width).toBeCloseTo(centre(b!));
+    }
+    // Fork above its branches, join below them, Ship below the join: one column top to bottom.
+    expect(fork!.y).toBeLessThan(a!.y);
+    expect(join!.y).toBeGreaterThan(a!.y + a!.height);
+    expect(shapes.find((s) => s.label === 'Ship')!.y).toBeGreaterThan(join!.y);
+    const barLines = els.filter(
+      (e) =>
+        e.type === 'arrow' &&
+        [e.from, e.to].some(
+          (end) => end.kind === 'pinned' && [fork!.id, join!.id].includes(end.elementId),
+        ) &&
+        [e.from, e.to].some(
+          (end) => end.kind === 'pinned' && [a!.id, b!.id].includes(end.elementId),
+        ),
+    );
+    expect(barLines).toHaveLength(4);
+    for (const line of barLines) expect(line).toMatchObject({ arrowStyle: 'straight' });
+    expect(barLines.some((l) => 'curvePoints' in l)).toBe(false);
+  });
+
+  // Lanes switched back and forth are the same two lanes, drawn as two bands, the flow never folded into more.
+  it('reuses each lane by name and keeps the lanes in one band', () => {
+    const r = ok(
+      uml(
+        '|Customer|\nstart\n:Place order;\n|Shop|\n:Check stock;\nfork\n:Pack;\nfork again\n:Charge;\nend fork\n|Customer|\n:Receive;\n|Shop|\n:Ship;\nstop',
+      ),
+    );
+    expect(r.graph.groups?.map((g) => g.label)).toEqual(['Customer', 'Shop']);
+    expect(r.graph.nodes.filter((n) => n.shape === 'bar-upright')).toHaveLength(2);
+    const lanes = layoutGraph(r.graph, { wholeLabels: true }).filter(
+      (e) => e.type === 'shape' && e.shape === 'lane',
+    );
+    expect(lanes.map((l) => (l as { label?: string }).label)).toEqual(['Customer', 'Shop']);
   });
 
   it('skips stray block ends and unreadable openers', () => {

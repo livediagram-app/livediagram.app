@@ -21,6 +21,8 @@ describe('graphBodyIssue', () => {
         direction: 'right',
         style: 'tree',
         lines: 'angled',
+        // A PlantUML activity's one run, never folded (plantuml-import.md "Activity").
+        fold: false,
       }),
     ).toBeNull();
   });
@@ -45,6 +47,7 @@ describe('graphBodyIssue', () => {
     expect(graphBodyIssue({ nodes, edges, style: 'radial' })).toBe(
       'graph.style: expected flow, tree, mindmap, lanes, cycle, storm, sequence or c4',
     );
+    expect(graphBodyIssue({ nodes, edges, fold: 'no' })).toBe('graph.fold: expected true or false');
     expect(graphBodyIssue({ nodes, edges, lines: 'wavy' })).toBe(
       'graph.lines: expected straight, angled or curved',
     );

@@ -131,6 +131,7 @@ const MEMBER_RULES: readonly [string, (v: unknown) => boolean, string][] = [
   ['edges', (v) => isListOf(v, isEdge), 'an array of { from, to, label? }'],
   ['groups', optional((v) => isListOf(v, isGroup)), 'an array of { id, members }'],
   ['direction', optional(isOneOf(['down', 'right'])), 'down or right'],
+  ['fold', optional((v) => typeof v === 'boolean'), 'true or false'],
   [
     'style',
     optional(isOneOf(['flow', 'tree', 'mindmap', 'lanes', 'cycle', 'storm', 'sequence', 'c4'])),

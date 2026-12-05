@@ -108,19 +108,25 @@ A graph laid out as a Mermaid flowchart is.
 
 ### Activity
 
-The current activity syntax, drawn as a top-down flowchart.
+The current activity syntax, drawn as a top-down flowchart in the order written: one run, never folded into columns
+(or its lanes into repeated bands) to fit the screen, nor rearranged into tiers (graph input's `fold: false`).
 
 - `start` a start circle, `stop` and `end` an end circle, `kill` and `detach` end the branch with nothing drawn.
 - `:text;` an action box (multi-line until the `;`; the SDL endings `|`, `<`, `>`, `/`, `]`, `}` end it too).
 - `if (c) then (yes)` a diamond, its branches joined after `endif`; `elseif`, `else (no)`; `is`, `equals` forms.
 - `while (c) is (yes)` … `endwhile (no)` a diamond with the loop back to it; `break` leaves the loop.
 - `repeat` … `repeat while (c) is (yes) not (no)` a diamond after the body, looping back to its first step.
-- `fork` / `fork again` / `end fork` (and `end merge`) bars; `split` / `split again` / `end split` without bars.
+- `fork` / `fork again` / `end fork` (and `end merge`) bars; `split` / `split again` / `end split` without bars. A
+  bar is thin and solid (UML's fork and join), spans its branches from the first's centre to the last's, and each
+  branch's line runs straight in or out of it. Where a decision's other branch sits level with a fork, the fork's bar
+  and branches move on past that step, leaving a channel either side for the lines between.
 - `switch (x)` / `case (a)` / `endswitch` a diamond, a branch per case.
 - `-> label;` labels the next line.
 - `partition`, `group`, `package`, `rectangle` and `card` blocks with `{ }` are frames.
 - Swimlanes `|Lane|` (and `|#colour|Lane|`) lay the diagram out in lanes (graph input's `lanes` style), each step in
-  the lane it was written in; with lanes, partitions are not framed and are reported.
+  the lane it was written in; with lanes, partitions are not framed and are reported. A lane named again is the same
+  lane, however often the flow switches back to it. livediagram's lanes run across the page with the flow running
+  along them (PlantUML stands them up as columns); the bars then stand upright across that flow.
 - Notes after a step become that step's note.
 
 ## The import report

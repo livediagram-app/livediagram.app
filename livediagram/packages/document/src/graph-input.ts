@@ -28,7 +28,9 @@ import { groupNestingError } from './graph-group-nesting';
 import { withOrthogonalBends } from '@liveworkspace/element-model/arrow-orthogonal';
 import { withoutNotches } from './graph-notches';
 import type { ArrowStyle } from '@liveworkspace/element-model/arrow-style';
+import { fitBars, straightBarEnds } from './graph-bars';
 import {
+  BAR_SHAPES,
   graphToElements,
   type GraphCluster,
   type GraphEdge,
@@ -62,6 +64,8 @@ import {
   WRAP_DRAWN_CROSS_COST,
   wrapToScreen,
   type FoldReturn,
+  type WrapOptions,
+  type Wrapped,
 } from './graph-wrap';
 import { withHeaderAndKey, type GraphKey } from './graph-header';
 import { layoutLanes } from './graph-lanes';
@@ -125,6 +129,9 @@ export type GraphInput = {
   lines?: ArrowStyle;
   // A sequence diagram read from Mermaid (mermaid-sequence.ts); style sequence draws it, else its nodes and edges.
   sequence?: SequenceDiagram;
+  // false: drawn as one run in the order written, as a PlantUML activity reads (plantuml-import.md "Activity"): a flow
+  // or its lanes never folded into columns or bands to fit the screen, nor a flow rearranged into tiers.
+  fold?: boolean;
 };
 
 // Up to this many nodes a graph's text is `md`, the template's size; past it `sm`, so a large system still fits.
@@ -314,10 +321,15 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
   let flowDir: LayoutDirection = direction ?? 'TB';
   // A flow without groups runs its main path down one line, side steps beside it, then folds to fit the screen
   // (graph-wrap.ts); with groups, it folds between them, each group whole.
+  // A fork's and a join's bars (graph-bars.ts), each fitted to its branches once they are placed.
+  const bars = new Set(g.nodes.filter((n) => n.shape && BAR_SHAPES.has(n.shape)).map((n) => n.id));
   const placedFlow = (dir: LayoutDirection): Element[] =>
-    g.groups?.length
-      ? flowLayout(dir)
-      : straightenSpine(flowLayout(dir), g.nodes, g.edges, flat, dir);
+    fitBars(
+      g.groups?.length
+        ? flowLayout(dir)
+        : straightenSpine(flowLayout(dir), g.nodes, g.edges, flat, dir),
+      bars,
+    );
   // Tones, line style and the angled routing: what every layout goes through once placed.
   const finish = (placed: Element[], folds: FoldReturn[], dir: LayoutDirection): Element[] => {
     // A label between two level boxes gets the gap it needs (graph-label-gaps.ts).
@@ -388,7 +400,10 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
   if (style === 'mindmap') laid = layoutMindmapGraph(graph, { look, makeEdgeId });
   else if (style === 'lanes')
     // Lanes run across the page, folded into bands when that fits the screen clearly better (graph-lanes-wrap.ts).
-    ({ elements: laid, returns } = wrapLanes(layoutLanes(graph, { look, makeEdgeId })));
+    ({ elements: laid, returns } =
+      g.fold === false
+        ? { elements: fitBars(layoutLanes(graph, { look, makeEdgeId }), bars), returns: [] }
+        : wrapLanes(layoutLanes(graph, { look, makeEdgeId })));
   else if (style === 'cycle') laid = layoutCycle(graph, { look, makeEdgeId });
   else if (style === 'flow') {
     // Auto direction: a flowchart reads down the page, as the template does; anything else takes whichever
@@ -400,14 +415,18 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
         ? [flowDir]
         : ['TB', 'LR'];
     const ends = !g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES ? endStatesOf(g) : [];
+    // One run in the order written (fold: false) is never folded to fit the screen.
+    const oneRun = g.fold === false;
+    const fit = (els: Element[], dir: LayoutDirection, options?: WrapOptions): Wrapped =>
+      oneRun ? { elements: els, returns: [], spans: [] } : wrapToScreen(els, dir, options);
     const candidates: Candidate[] = [];
     for (const dir of dirs) {
       const placed = placedFlow(dir);
-      const plain = wrapToScreen(placed, dir);
+      const plain = fit(placed, dir);
       candidates.push({ ...plain, dir });
       // A small flow without groups is also folded where its lines crossing a fold kept it whole, judged as drawn if it
       // opens large enough (graph-fold-guard.ts); and ordered without its lines back (graph-back-edges.ts).
-      if (!g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES) {
+      if (!oneRun && !g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES) {
         const folded = wrapToScreen(placed, dir, { crossCost: WRAP_DRAWN_CROSS_COST });
         const plainFit = elementsFit(withHeaderAndKey(plain.elements, header));
         if (elementsFit(withHeaderAndKey(folded.elements, header)) >= plainFit * FOLD_MIN_GAIN)
@@ -421,7 +440,7 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       }
       // A small grouped flow is also drawn with each group's own long chain folded inside its frame, unless no
       // group folds (the same drawing, not worth routing twice).
-      if (g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES) {
+      if (!oneRun && g.groups?.length && g.nodes.length <= TIERS_SMALL_MAX_NODES) {
         const folded = wrapToScreen(flowLayout(dir, true), dir);
         if (!samePlaces(folded.elements, plain.elements)) candidates.push({ ...folded, dir });
       }
@@ -432,10 +451,10 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
         layoutScore(b.elements) > layoutScore(a.elements) ? b : a,
       ).dir;
       const outer = onOuterRow(placedFlow(dir), ends, dir);
-      candidates.push({ ...wrapToScreen(outer, dir), dir, sink: true });
+      candidates.push({ ...fit(outer, dir), dir, sink: true });
     }
     // Tiers run down the page unless the caller turned the flow across.
-    if (!footHeadings && !isFlowchart(g.nodes)) {
+    if (!oneRun && !footHeadings && !isFlowchart(g.nodes)) {
       // The best few arrangements by the straight count, each drawn below: routing alone shows which crosses least.
       const drawnTiers = g.nodes.length <= TIERS_SMALL_MAX_NODES ? TIERS_DRAWN_SMALL : TIERS_DRAWN;
       const options = tierOptions(graph, { axis: flowDir, look, ...withIds() }, drawnTiers) ?? [];
@@ -492,6 +511,8 @@ function layoutGraphAs(input: GraphInput, options: LayoutGraphOptions): Element[
       }),
     );
   if (!finished) laid = finish(laid, returns, flowDir);
+  // A fork's and a join's branches run straight in to its bar (graph-bars.ts).
+  laid = straightBarEnds(laid, bars);
   // A flow's starts sit exactly on their anchors where nothing else fans there (graph-branches.ts).
   const turned = turnBack(laid, g.edges);
   return withHeaderAndKey(style === 'flow' ? withExactStarts(turned) : turned, {
