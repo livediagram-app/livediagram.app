@@ -38,6 +38,9 @@ Each service's contract is its own category's spec and blueprint. The shared con
 | accounts and the index         | `INDEX_MERGE_KEY`                                                           | each other                                                 |
 | An operator                    | `ADMIN_TOKEN` (clients, bench accounts), `MIGRATION_KEY` (the move)         | accounts; each app's migration door                        |
 
+Every shared key above is generated, topped up on each deploy and rotated by an action; a receiver accepts `<KEY>`
+or `<KEY>_NEXT` ([service-keys.md](./service-keys.md)).
+
 The details are in [sessions-and-guests.md](../../003-accounts/blueprints/sessions-and-guests.md),
 [oauth.md](../../003-accounts/blueprints/oauth.md), [tokens.md](../../003-accounts/blueprints/tokens.md) and
 [index.md](../../004-index/blueprints/index.md).
