@@ -30,8 +30,8 @@
     "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
     "@liveworkspace/telemetry": "workspace:*",
-    "better-auth": "1.7.28",
-    "jose": "^6.2.18"
+    "better-auth": "1.7.29",
+    "jose": "^6.2.19"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261201.1",

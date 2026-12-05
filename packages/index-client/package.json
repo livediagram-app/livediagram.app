@@ -19,7 +19,7 @@
   "dependencies": {
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/auth-client": "workspace:*",
-    "jose": "^6.2.18"
+    "jose": "^6.2.19"
   },
   "devDependencies": {
     "@liveworkspace/vitest-config": "workspace:^",
