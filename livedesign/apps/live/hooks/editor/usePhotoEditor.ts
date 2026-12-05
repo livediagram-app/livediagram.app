@@ -127,9 +127,13 @@ export function usePhotoEditor<V extends PagesModeView>({
   );
   useEffect(() => () => store?.clear(), [store]);
 
-  // Focus: the page pressed while in view, else the photo page taking the most of the view. Worked
-  // out as the view moves (a few pages: cheap), a render only when it changes.
-  const [pressed, setPressed] = useState<string | null>(null);
+  // Focus: the page last gone to or pressed while in view (pages mode's chosen page, so going to a page through
+  // Contents or the page keys wins over an earlier press), else the page under the middle of the view. Worked out as
+  // the view moves (a few pages: cheap), a render only when it changes.
+  const [ownChosen] = useState(() => createStateStore<string | null>(null));
+  const chosen = pagesModeView?.chosenPage ?? ownChosen;
+  const pressed = useSyncExternalStore(chosen.subscribe, chosen.get, chosen.get);
+  const setPressed = chosen.set;
   const focusId = useSyncExternalStore(
     viewport.subscribe,
     () => (pages ? photoFocusOf(pages, visibleRect(), pressed) : null),
@@ -412,16 +416,18 @@ export function usePhotoEditor<V extends PagesModeView>({
     0,
     PHOTO_MAX_PAGES - (pages?.filter((p) => p.kind === 'photo').length ?? 0),
   );
-  // Make Sizes' first new page: waited for until it is laid out, then pressed (while rendering) and framed (once that
-  // commits; a fresh object each time, so making sizes again frames again).
+  // Make Sizes' first new page: waited for until it is laid out, then gone to (once that commits; a fresh object each
+  // time, so making sizes again goes there again).
   const [sizesGoTo, setSizesGoTo] = useState<string | null>(null);
   const [sizesLanded, setSizesLanded] = useState<{ pageId: string } | null>(null);
   if (sizesGoTo && pages?.some((p) => p.id === sizesGoTo)) {
     setSizesGoTo(null);
     setSizesLanded({ pageId: sizesGoTo });
-    setPressed(sizesGoTo);
   }
-  const frameLanded = useEffectEvent((pageId: string) => focusPage?.(pageId));
+  const frameLanded = useEffectEvent((pageId: string) => {
+    setPressed(pageId);
+    focusPage?.(pageId);
+  });
   useEffect(() => {
     if (sizesLanded) frameLanded(sizesLanded.pageId);
   }, [sizesLanded]);
@@ -475,6 +481,7 @@ export function usePhotoEditor<V extends PagesModeView>({
     }),
     [
       photos,
+      setPressed,
       hasPhotoPage,
       tabId,
       focusId,

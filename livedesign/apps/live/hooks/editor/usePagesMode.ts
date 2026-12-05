@@ -5,7 +5,8 @@
 import type { ModelEditorView } from '@/hooks/editor/useModelEditor';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
 import type { LogoToolsView } from './useLogoTools';
-import { type RefObject } from 'react';
+import { useState, type RefObject } from 'react';
+import { createStateStore, type StateStore } from '@liveworkspace/workbench/lib/state-store';
 import {
   pageFitBox,
   pagesOf,
@@ -141,6 +142,10 @@ export type PagesModeView = {
   model?: ModelEditorView;
   // Absent where the viewer may not change the pages (a view role, a locked tab).
   edit?: PageEdits;
+  // The page last gone to (a Contents row, the page keys, a page just added) or pressed: a photo or model page in
+  // focus is this one while it is in view (docs/specs/031-photo/photo-pages.md "Working on a photo page"), so going
+  // to a page wins over an earlier press. Kept outside React: a go-to re-renders only what reads the focus.
+  chosenPage?: StateStore<string | null>;
 };
 
 export function usePagesMode(deps: {
@@ -169,10 +174,15 @@ export function usePagesMode(deps: {
   const { activeTab, canEdit, commitTabs } = deps;
   const tabId = activeTab.id;
   const core = useSharedPagesMode(KIT, { ...deps, itemId: deps.designId });
+  const [chosenPage] = useState(() => createStateStore<string | null>(null));
   const theme = getTheme(activeTab.theme);
   const shared = {
     pages: core.pages,
-    focusPage: core.focusPage,
+    focusPage: (pageId: string) => {
+      chosenPage.set(pageId);
+      core.focusPage(pageId);
+    },
+    chosenPage,
     fitPageInView: core.fitPageInView,
     themeBackgrounds: themeBackgroundPresets(theme),
     themeAccent: themeAccent(theme),
@@ -188,7 +198,10 @@ export function usePagesMode(deps: {
       elements: activeTab.elements,
       layers: activeTab.layers,
       commitTabs,
-      onGoTo: core.goToPage,
+      onGoTo: (pageId: string) => {
+        chosenPage.set(pageId);
+        core.goToPage(pageId);
+      },
       onLayoutPlaced: deps.clearSelection,
       mayEdit: core.mayEdit,
       toastInfo: deps.toastInfo,
