@@ -14,7 +14,7 @@ import { restorableDaysOf, TRASH_DAYS_PHRASE, trashDaysWords } from '@livediagra
 import { resolveTab } from '../addressing';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
-import { classifySource } from '../source-kind';
+import { classifySource, sayPlantUml } from '../source-kind';
 import { answerText, submitChangeset, writeFlags, type WriteFlags } from '../write';
 import { fileNewTab, TAB_FOLDER_NAME_MAX } from '@liveworkspace/agent-verbs/tab-folders';
 import { AGENT_PRODUCT } from '../agent-product';
@@ -25,7 +25,7 @@ const sourceFlags = {
   file: z
     .string()
     .optional()
-    .describe('A graph, Mermaid or elements file to fill it from, or - for stdin'),
+    .describe('A graph, Mermaid, PlantUML or elements file to fill it from, or - for stdin'),
   template: z.string().optional().describe('A template kind to build it from'),
 };
 
@@ -72,8 +72,9 @@ async function replaceSourceOf(
       status: 400,
       code: 'unknown_source',
       message: `can't tell what ${named} holds`,
-      hint: 'expected a graph, Mermaid or elements: livediagram guide build',
+      hint: 'expected a graph, Mermaid, PlantUML or elements: livediagram guide build',
     });
+  sayPlantUml(ctx, source, named, 'livediagram guide build');
   return source.body.replace!;
 }
 

@@ -7,7 +7,7 @@ import { diffView } from '@livediagram/document-views';
 import { argvToOperationLine } from '@liveworkspace/agent-verbs/argv-line';
 import { readPlainTab } from '../copies';
 import { defineVerb, VerbRefusal, type Verb, type VerbContext } from '../define';
-import { classifySource } from '../source-kind';
+import { classifySource, sayPlantUml } from '../source-kind';
 import { answerText, submitChangeset, writeFlags } from '../write';
 import { tabOf } from './shared';
 
@@ -53,13 +53,15 @@ export const changesetApply = defineVerb({
     const text = await ctx.readInput(input.file);
     const source = classifySource(text);
     ctx.log(`source ${source.kind}`);
+    const named = input.file === '-' ? 'stdin' : input.file;
     if (source.kind === 'unknown')
       throw new VerbRefusal({
         status: 400,
         code: 'unknown_source',
-        message: `can't tell what ${input.file === '-' ? 'stdin' : input.file} holds`,
-        hint: 'expected edit operations, a graph, Mermaid or elements: livediagram guide edit',
+        message: `can't tell what ${named} holds`,
+        hint: 'expected edit operations, a graph, Mermaid, PlantUML or elements: livediagram guide edit',
       });
+    sayPlantUml(ctx, source, named, 'livediagram guide edit');
     const target = await targetOf(ctx, input.doc, input.tab);
     return outputOf(await submitChangeset(ctx, target, source.body, input));
   },
