@@ -8,6 +8,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AiEditing, ReviewEvery } from '@liveknowledge/knowledge';
 import type { KnowledgeStyle } from '@liveknowledge/document';
 import { ApiError } from '@liveworkspace/workbench/lib/api/api-error';
+import { debugLog } from '@liveworkspace/workbench/lib/debug-log';
 import { useToast } from '@/hooks/ui/useToast';
 import type { KnowledgeCaller } from '@/lib/api/knowledge';
 import { knowledgeSettingsStore } from '@/lib/knowledge-settings/knowledge-settings-store';
@@ -130,7 +131,7 @@ export function useWelcomeDraft(session: WelcomeSession, doors: WelcomeDoors = W
         // The saved style back just before the theme is changed from it, so the change is one undo step.
         putBack,
       );
-      console.info('[welcome] saved', { documentId, ...changed });
+      debugLog('[welcome] saved', { documentId, ...changed });
       closeWelcome(documentId);
       toast.success(SAVED_TOAST);
     } catch (err) {

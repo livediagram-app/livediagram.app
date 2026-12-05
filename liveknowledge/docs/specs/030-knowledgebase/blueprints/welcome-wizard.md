@@ -133,7 +133,7 @@ catalogue (`lookPagePreview`).
 
 ## Observability
 
-`console.info('[welcome] saved', { documentId, theme, period, ai })` with which settings changed (booleans), and
+`debugLog('[welcome] saved', { documentId, theme, period, ai })` with which settings changed (booleans), and
 `console.warn('[welcome] save failed', { documentId, error })`.
 
 ## Testing
