@@ -59,7 +59,7 @@
     "@liveworkspace/style-guards": "workspace:^",
     "@liveworkspace/vitest-config": "workspace:^",
     "@testing-library/react": "^16.3.3",
-    "@types/react": "^19.3.2",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^31.0.1",

@@ -26,11 +26,11 @@
     "@liveworkspace/telemetry": "workspace:*"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261125.1",
-    "@types/node": "^26.6.10",
+    "@cloudflare/workers-types": "^5.20261201.1",
+    "@types/node": "^26.6.11",
     "oxlint": "^1.94.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.168.0"
+    "wrangler": "^4.170.0"
   }
 }
