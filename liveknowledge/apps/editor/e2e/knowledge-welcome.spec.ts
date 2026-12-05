@@ -35,7 +35,9 @@ test('Finish saves the theme and the Review Period and lands on the knowledgebas
   // Start Blank skips the start: the wizard comes at once.
   await page.goto('/new?blank=1');
   await expect(wizard(page)).toBeVisible({ timeout: 30_000 });
-  await wizard(page).getByRole('radio', { name: 'Ocean' }).check();
+  // The radio itself is visually hidden in its card's clipped corner: pick by clicking the card, as a person does.
+  await wizard(page).locator('[data-welcome-theme="ocean"]').click();
+  await expect(wizard(page).getByRole('radio', { name: 'Ocean' })).toBeChecked();
   await wizard(page).getByRole('button', { name: 'Next' }).click();
   await expect(
     wizard(page).getByRole('heading', { name: 'How Often Should Pages Be Reviewed?' }),
