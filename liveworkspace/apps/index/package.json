@@ -34,13 +34,13 @@
     "jose": "^6.2.19"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261125.1",
+    "@cloudflare/workers-types": "^5.20261201.1",
     "@liveworkspace/vitest-config": "workspace:^",
-    "@types/node": "^26.6.10",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "oxlint": "^1.96.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.168.0"
+    "wrangler": "^4.170.0"
   }
 }

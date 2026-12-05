@@ -23,7 +23,7 @@
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/trusted-types": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",
-    "@types/node": "^26.6.10",
+    "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.1",
     "oxlint": "^1.96.0",

@@ -27,8 +27,8 @@
     "@modelcontextprotocol/sdk": "^1.32.2"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^1.14.0",
-    "@cloudflare/workers-types": "^5.20261125.1",
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@cloudflare/workers-types": "^5.20261201.1",
     "@livedesign/api-schema": "workspace:*",
     "@livediagram/api-schema": "workspace:*",
     "@livedocuments/api-schema": "workspace:*",
@@ -37,10 +37,10 @@
     "@liveworkspace/cli-kit": "workspace:*",
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",
-    "@types/node": "^26.6.10",
+    "@types/node": "^26.6.11",
     "oxlint": "^1.96.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
-    "wrangler": "^4.168.0"
+    "wrangler": "^4.170.0"
   }
 }
