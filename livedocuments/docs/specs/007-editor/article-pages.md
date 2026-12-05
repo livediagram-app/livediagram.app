@@ -43,6 +43,13 @@ livedocuments file that holds tabs ([Document](../006-document/document.md)). Th
   A4 portrait (or the last page's paper size and orientation when it is A4, US Letter or A3), on
   plain paper, with an empty **Title** and an empty paragraph, the caret in the title, the view
   framing the page.
+- **A new article's caret** comes once its writing is on screen, which can be a moment after the
+  article is made, so it never takes focus the person has already moved: if, since the article was
+  asked for, focus has gone to a control of their choosing (a menu, the Toolbar strip, a panel), the
+  title is left alone and focus stays where they put it. Only focus on nothing, on the canvas surface
+  (not the panels floating over it), in the writing, or on the control that made the article (or, for
+  a menu's item, the button that opened the menu) gives way to the title. A keyboard user who tabs or opens a menu
+  while the article comes up keeps their place.
 - `Page.flow` names the article a page belongs to; every page of one article carries
   the same flow, and the pages of a flow always sit together in the row, in order. The writing is
   stored once, on the tab: `Tab.articles[flow]` (`ArticleFlow = { blocks, style? }`).
@@ -188,6 +195,10 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   canvas elements (copied from a canvas) lands as a drawing zone holding them. A whole Word
   document (from Word or Google Docs) comes in through the tab's Import as an article of its own
   ([Word and PowerPoint import](../020-import-export/office-import.md)).
+- **Copying lists**: copied list items keep their list. The rich copy wraps each run of bulleted or numbered items in
+  its list, a deeper level in a list inside the item before it, as any web page's list copies, so Google Docs, Word
+  or an email pastes bullets and numbers rather than bare lines. Pasted back into an article, each item keeps its own
+  kind and level.
 - **Links**: ⌘K or the toolbar opens a small field under the selection (address, then Enter).
   Hovering a link with a mouse or pen shows its address with **Open**, **Edit** and **Remove**; ⌘-press opens it in
   a new tab. A finger never opens the card by hovering (a tap's echo is no hover): in a reader's view a tap follows
@@ -304,7 +315,8 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
 - **On a phone** the toolbar is a bar fixed along the top of the canvas, across it (its controls
   scroll sideways), in the Toolbar strip's place: the strip (its menu and palette) stands aside
   while the bar shows, so the writing has the room, and comes back when the caret leaves the
-  article. The bar stays there whatever the page, the zoom or the keyboard does, and its menus
+  article's writing, even though the article is still the one worked on (a phone has nowhere off the
+  page to press), unless one of the bar's own menus is open (a menu's field takes the caret). The bar stays there whatever the page, the zoom or the keyboard does, and its menus
   open down from it.
 - **A finger on a page** (a phone or any touch screen): a finger that travels more than a few px
   (`TOUCH_PAN_SLOP`) on an article page's writing or paper pans the view, as a thumb scrolls a
@@ -509,8 +521,20 @@ undoes and copies with the text it sits in.
   caret there; Enter or Escape, or a press elsewhere, leaves it (the change is one edit), Enter
   and Escape putting the caret back after its reference. An empty note says "Footnote" to someone writing.
   A press on a reference puts the caret in its note.
-- **Removing one**: deleting its reference (Backspace after it, Delete before it, or a selection
-  holding it) removes the note with it. Emptying the note keeps an empty note.
+- **Removing one**: a footnote goes, reference and note together, in every way a person reaches for, by anyone who
+  may write (a Participant included, as removing text is writing). Each is one edit, and Undo brings the footnote
+  back whole, its note's text and its number in place.
+  - **In the writing**: Backspace with the caret just after its reference, Delete just before it, or a selection
+    holding it. The editor does this itself, never leaving it to the browser, so it works the same in every browser.
+  - **On its note**, at the page's foot: Backspace or Delete in an empty note; Backspace at the start of a note
+    with text, which first selects the whole note (so a long note is never lost to one stray key) and a second
+    Backspace or Delete removes it; and Backspace or Delete with the whole note's text selected (a triple-click,
+    ⌘A in the note). Typing over a selected note replaces its text and keeps it. Emptying a note by deleting its
+    characters one at a time keeps an empty note, which says "Footnote"; one more Backspace removes it.
+  - **Its Remove button**: resting the pointer on a note, or the caret in it, shows a small Remove Footnote button
+    (an ×, with its tooltip) at the line's end; a press removes it.
+  - Removed from its note, the caret goes back into the writing where the reference stood. The footnotes after it
+    renumber at once.
 - **For a screen reader** a reference reads "Footnote 3", and each note's region "Footnotes" with
   the notes as a list.
 - **Paste and Markdown**: a copy of writing holding references pastes them with their notes, within

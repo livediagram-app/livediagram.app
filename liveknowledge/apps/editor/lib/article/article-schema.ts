@@ -353,7 +353,7 @@ export const articleSchema = new Schema({
       toDOM: () => ['br'],
     },
     // A footnote's reference (docs/specs/007-editor/article-pages.md "Footnotes"): one atom in the text holding its
-    // note's text. Its number is the footnotes plugin's (article-footnotes.ts), drawn by its node view; it reads as
+    // note's text. Its number is the footnotes plugin's (@liveworkspace/article/article-footnote-editor), drawn by its node view; it reads as
     // no text (find, word counts). Copied within liveknowledge it pastes with its note.
     footnote: {
       inline: true,

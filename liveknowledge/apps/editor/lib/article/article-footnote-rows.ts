@@ -3,7 +3,7 @@
 // run under the notes moves to the next page whole, with its table's header row; one that already starts its page
 // splits there, each of its cells ending above the notes at its own line, the rest of every cell going on together.
 import type { Node as PMNode } from 'prosemirror-model';
-import type { FootBreak } from './article-footnotes';
+import type { FootBreak } from '@liveworkspace/article/article-footnote-editor';
 import { articleSchema } from './article-schema';
 
 const S = articleSchema;

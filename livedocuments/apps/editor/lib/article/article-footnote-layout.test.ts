@@ -6,7 +6,12 @@ import type { ArticleBlock, LaidOutPage } from '@livedocuments/document';
 import { newArticleTable } from '@livedocuments/document';
 import { blocksToDoc } from './article-convert';
 import { flowFrame } from './article-flow-geometry';
-import { footnoteKey, footnotesPlugin, setFootBreaks, type FootBreak } from './article-footnotes';
+import {
+  footnoteKey,
+  footnotesPlugin,
+  setFootBreaks,
+  type FootBreak,
+} from '@liveworkspace/article/article-footnote-editor';
 import type { FootnoteNotes, NotePage } from './article-footnote-notes';
 import {
   breakAt,

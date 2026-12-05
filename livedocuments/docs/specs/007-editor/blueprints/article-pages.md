@@ -214,9 +214,15 @@ tickTabs, undo, redo, clearSelection, openNote })` returns `ArticlesView`, or nu
 - `openNote(id, kind)`: a comment opens `openComments(id)`; an action opens its popover when the
   marker has actions, else `openAssignActionDialog(id)`.
 - A new article's title takes the caret: `usePagesMode({ onArticleCreated })` calls
-  `articles.requestFocus(flow, 'start')` (through `articleFocusRef`); the editor that takes it calls
+  `articles.requestFocus(flow, 'start', controlThatAsked())` (through `articleFocusRef`); the editor that takes it calls
   `onFocusTaken(seq)` and `focusTaken` clears the request, so a remounted editor never takes it
-  again.
+  again. `FocusRequest.from` is `controlThatAsked()` (`lib/article/article-late-focus.ts`): what had
+  focus as the article was made, or for an item of a `[role="menu"][id]` the element whose
+  `aria-controls` names that menu. Before taking focus the editor checks `focusMovedSince(from)`:
+  focus now on the body, the document element, `from`, `[data-canvas-a11y-root]` itself or inside
+  `.ProseMirror` is not the person's move; anything else is, and the request is spent without
+  moving the caret (spec "A new article's caret"). One `activeElement` read per request, never per
+  keystroke.
 - `placeAt` is `useElementCreation.placeIntentAt(intent, x, y)` (through `placeIntentAtRef`): an
   element of its default size at a canvas point, refused while edits are blocked.
 
@@ -275,6 +281,12 @@ caretOf(state))` (editable only), and `setActiveArticle({ handle, pageId, select
   Both are `articlePasteProps` (`lib/article/article-paste.ts`). A paste holding an image or
   canvas elements (`articlePasteIsCanvas`, `lib/clipboard-payload.ts`) is left to the canvas, which
   puts it into the writing as a zone.
+- **Copy** (spec "Copying lists"): `text/html` goes through the view's `clipboardSerializer`,
+  `articleClipboardSerializer` (`lib/article/article-clipboard-lists.ts`), the schema's own `DOMSerializer` whose
+  `serializeFragment` then runs `wrapListItems`: each run of the flat `list_item` `<li>`s (`data-article-list`,
+  `data-level`) is wrapped in its `<ul>` or `<ol>`, a deeper level in a list inside the item before it, a change of
+  kind at a level starting a new list, any other block closing them. It runs once per copy, never on a keystroke.
+  Pasting back reads each item's own `data-article-list` and `data-level`, which win over the lists round it.
 - **Handle** (`ArticleEditorHandle`, registered by flow): `run`, `can`, `insert`, `flush`,
   `takeBlocks` (the writing as typed), `undo`,
   `redo`, `focus`, `selection`, `claimLayout` (stamps the writer window), `caretRect`,
@@ -357,7 +369,10 @@ caretOf(state))` (editable only), and `setActiveArticle({ handle, pageId, select
   keyboard that scrolls the layout viewport never carries it off), over the Toolbar strip's place.
   While it shows, the root carries `data-article-toolbar-top` and `article-pages.css` hides
   `[data-toolbar-palette]`; `topStripInset` reads a hidden strip as no inset, so the reading frame
-  gives its room to the page.
+  gives its room to the page. On a phone, undocked, the bar stands aside (`phoneIdle`: nothing
+  rendered, no placement, so the attribute goes and the strip shows) while `useShownArticle`'s
+  `letGo` is true (the worked-on article's writing has blurred, `focused` false) and no menu of the
+  bar is open.
 - A finger on the writing or its paper (`useTouchPagePan`, given `PagesModeView.panFrom`):
   primary touch only; past `TOUCH_PAN_SLOP` it begins `panFrom()` and a `'pan'` canvas gesture and
   moves the view by the drag (one commit per frame); a release short of it is a tap (the paper's
@@ -519,7 +534,7 @@ pagesNeeded)` (adds pages like the last; removes trailing pages with no elements
 - **In the editor**: an inline atom `footnote` (`attrs.text`, `leafText` empty; `sup[data-footnote]` both ways, so
   a copy within livedocuments pastes with its note). `inlineOf` makes one per character of an `fn` run; `runsOf`
   reads one back as `{ text: '*', fn }`, and a line break after one never takes its `fn`.
-- **Numbers** (`footnotesPlugin`, `article-footnotes.ts`): state `{ refs, breaks, pending, decorations }`. `refs`
+- **Numbers** (`footnotesPlugin`, `packages/article/src/article-footnote-editor.ts`, `@liveworkspace/article/article-footnote-editor`, shared by livedocuments and liveknowledge): state `{ refs, breaks, pending, decorations }`. `refs`
   (each reference's position) is mapped through a change, and counted again only when `touchesRefs` (a step's slice
   holds a reference, or one mapped away): typing never walks the writing. A node decoration gives each its number
   (`data-n`); `FootnoteRefView` draws it as a text node, so an export draws it, after a hidden "Footnote "
@@ -577,6 +592,21 @@ pagesNeeded)` (adds pages like the last; removes trailing pages with no elements
   typed in is never rewritten. Focus leaving commits (`setNodeAttribute(pos, 'text')` then a flush); Enter or Escape
   commits and puts the caret after the reference; a line break is never typed; input past the cap is cut; a key or
   press in a note never reaches the canvas.
+- **Removing** (spec "Removing one"). In the writing: `deleteFootnoteBackward` (Backspace, empty selection,
+  `nodeBefore` a reference) and `deleteFootnoteForward` (Delete, `nodeAfter` a reference) in `articleKeymap`, ahead of
+  `backspaceAtStart` / `deleteAtEnd`, each one `tr.delete` of the atom, so no browser's own deletion beside an
+  uneditable box decides it. On a note: `FootnoteNotes.deleteKey` takes Backspace or Delete when the note is empty or
+  its whole text is selected (`wholeSelected`: the range's text is the note's), committing what was typed first (so
+  Undo restores it), then `NotesHost.remove(n)`; Backspace with the caret at the note's start and text in it selects
+  the whole note (`caretAtStart`, `selectWhole`), the next press removing it; any other key is the browser's. Each
+  `li` carries a `button.article-footnote-remove.article-chrome` (an × made node by node, Trusted Types allowing no
+  markup; `tabIndex` -1, `aria-label` and `title` "Remove Footnote"), kept in the line's layout but hidden (by
+  `visibility`) until the line is hovered or holds the focus in a box with `data-editable`; its `pointerdown` (default
+  prevented, so the focus never enters the note) calls `remove(n)` for a writer. `removing` stops the focus-out
+  commit while the host removes (the number is about to name the next note). The host (`article-view-mount.ts`)
+  takes `removeFootnoteTr(state, n)` (the reference at `refs[n - 1]` deleted, the caret at its place), focuses the
+  writing, dispatches and flushes: one commit, one undo step. Every role that may write removes (a Participant
+  included: removing is writing).
 - **Exports**: `handle.snapshot` adds each box's `snapshotWriting` (text cut at the box's foot), so PDF, PNG and SVG
   draw the notes; Word writes `w:footnoteReference` and `word/footnotes.xml` (office-export blueprint); Markdown
   writes `[^n]` and the notes after the last block (pages-for-agents blueprint).
@@ -901,6 +931,9 @@ ended`, `articles turned into pages`. Page-level edits log `[page] …` (Pages
 | Article pages read, flow fallback, kept together                                                                                                                                                                   | `packages/document/src/page.test.ts` "page kinds"                                                                             |
 | Blocks to editor and back, identity kept                                                                                                                                                                           | `apps/editor/lib/article/article-convert.test.ts`                                                                             |
 | Pasted Markdown, safe links only, plain text                                                                                                                                                                       | `../packages/article/src/article-markdown.test.ts`                                                                            |
+| A late new-article caret leaves focus the person moved (a menu's trigger, the surface and the writing excepted)                                                                                                    | `apps/editor/lib/article/article-late-focus.test.ts`                                                                          |
+| Copied list items wrapped in their `<ul>` or `<ol>` by level, pasted back with kind and level kept, a long list within its budget                                                                                  | `apps/editor/lib/article/article-clipboard-lists.test.ts`                                                                     |
+| A footnote removed beside its reference, from its note (empty, whole text selected, Backspace at its start) and by its Remove button, one edit each                                                                | `apps/editor/lib/article/article-footnotes.test.ts`, `apps/editor/lib/article/article-footnote-notes.test.ts`                 |
 | Writing synced as block ops, frames, never in tab-meta, merge keeps ours                                                                                                                                           | `apps/editor/app/document/[id]/tab-broadcast-ops.test.ts` "articles"                                                          |
 | A peer's block ops applied, malformed frames ignored, late writing for a removed article dropped, removal                                                                                                          | `apps/editor/app/document/[id]/room-op-apply.test.ts` "documents"                                                             |
 | Caret by block and offset                                                                                                                                                                                          | `apps/editor/lib/article/article-caret.test.ts`                                                                               |
@@ -936,7 +969,8 @@ ended`, `articles turned into pages`. Page-level edits log `[page] …` (Pages
 **Gaps** (spec rules with no deterministic test; browser-checked only):
 
 - "Writing": keys (Enter, Backspace, Delete, Tab, the shortcut list), Markdown as you type
-  (`articleInputRules`), the slash menu (`slashPlugin`, `filterSlashItems` order, the empty state),
+  (`articleInputRules`), the slash menu's order and empty state (`filterSlashItems`; its keys,
+  Escape closing it before the writing's own Escape, are `apps/editor/lib/article/article-slash.test.ts`),
   links (the field's normalising, the hover card), paste into an empty block and the canvas paste
   hand-off, commit timing (`ARTICLE_IDLE_COMMIT_MS`, flush on blur and before undo), undo's caret
   (`UNDO_SETTLE_MS`), merging a remote change under local typing.

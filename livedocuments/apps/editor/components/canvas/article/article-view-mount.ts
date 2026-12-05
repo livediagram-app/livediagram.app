@@ -51,8 +51,10 @@ import {
   footnoteNodeView,
   footnotesPlugin,
   insertFootnote,
-} from '@/lib/article/article-footnotes';
+  removeFootnoteTr,
+} from '@liveworkspace/article/article-footnote-editor';
 import { FootnoteNotes } from '@/lib/article/article-footnote-notes';
+import { articleClipboardSerializer } from '@/lib/article/article-clipboard-lists';
 import { commitWritingOnLeave } from '@/lib/article/article-open-edit';
 import type { ArticleEditorProps, SlashState } from './article-editor-types';
 
@@ -266,6 +268,8 @@ export function mountArticleView({
     // The canvas is not a scrolling page: ProseMirror must never scroll its ancestors.
     handleScrollToSelection: () => true,
     ...pasteProps,
+    // Copied list items keep their <ul> or <ol>, so a rich editor pastes them as a list.
+    clipboardSerializer: articleClipboardSerializer,
     // A card holds text only: a pasted table comes as a list, a page break or a zone not at all
     // (docs/specs/007-editor/flashcards.md "Text only").
     transformPasted: (slice) => {
@@ -380,6 +384,16 @@ export function mountArticleView({
     },
     resize: () => scheduleMeasure(),
     press: () => latest.current.onWritingPress(),
+    // Removed from its note: the reference goes (one edit), the caret where it stood.
+    remove: (n) => {
+      const v = viewRef.current;
+      if (!v || !latest.current.editable) return;
+      const tr = removeFootnoteTr(v.state, n);
+      if (!tr) return;
+      v.focus();
+      v.dispatch(tr);
+      flush();
+    },
   });
   // A handle for driving the writing in development (browser checks); never in production.
   if (process.env.NODE_ENV !== 'production') Reflect.set(window, '__articleView', view);

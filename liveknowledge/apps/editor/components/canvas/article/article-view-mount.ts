@@ -56,7 +56,7 @@ import {
   footnotesPlugin,
   insertFootnote,
   removeFootnoteTr,
-} from '@/lib/article/article-footnotes';
+} from '@liveworkspace/article/article-footnote-editor';
 import { FootnoteNotes } from '@/lib/article/article-footnote-notes';
 import { commitWritingOnLeave } from '@/lib/article/article-open-edit';
 import type { ArticleEditorProps, SlashState } from './article-editor-types';

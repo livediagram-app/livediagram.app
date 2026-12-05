@@ -8,7 +8,10 @@ import { TextSelection, type Command, type Plugin } from 'prosemirror-state';
 import type { MarkType } from 'prosemirror-model';
 import type { ArticleParagraphStyle } from '@liveknowledge/document';
 import { articleSchema } from './article-schema';
-import { deleteFootnoteBackward, deleteFootnoteForward } from './article-footnotes';
+import {
+  deleteFootnoteBackward,
+  deleteFootnoteForward,
+} from '@liveworkspace/article/article-footnote-editor';
 import {
   backspaceAtStart,
   clearFormatting,

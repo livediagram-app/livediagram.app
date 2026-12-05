@@ -1,12 +1,19 @@
-// Footnotes in the writing (docs/specs/007-editor/article-pages.md "Footnotes"): each reference's number, through the
-// whole article in the writing's order; the breaks that end a page's text above its notes (set by the layout pass,
-// article-footnote-layout.ts); the reference as drawn; and putting one in. The numbers and breaks are a view of the
-// writing, never stored: a reference holds its note's text and nothing else.
+// Footnotes in the writing, for livedocuments' and liveknowledge's article editors (livedocuments
+// docs/specs/007-editor/article-pages.md "Footnotes"): each reference's number, through the whole article in the
+// writing's order; the breaks that end a page's text above its notes (set by each editor's layout pass,
+// article-footnote-layout.ts); the reference as drawn; and putting one in or taking one out. The numbers and breaks
+// are a view of the writing, never stored: a reference holds its note's text and nothing else.
+//
+// The ProseMirror side of the footnotes in article-footnotes.ts. It works on any writing schema with a `footnote`
+// atom (attribute `text`) and `table_row`s, reading them by name from the state's own schema, as each product's
+// article schema differs in its other marks. Imported by path (`@liveworkspace/article/article-footnote-editor`),
+// never from the package's index, so the document packages that re-export the index carry no ProseMirror.
 import {
   Plugin,
   PluginKey,
   TextSelection,
   type Command,
+  type EditorState,
   type Transaction,
 } from 'prosemirror-state';
 import {
@@ -17,9 +24,10 @@ import {
   type NodeViewConstructor,
 } from 'prosemirror-view';
 import type { Fragment, Node as PMNode } from 'prosemirror-model';
-import { articleSchema } from './article-schema';
 
-const S = articleSchema;
+// The writing schema's node names this module reads.
+const FOOTNOTE = 'footnote';
+const TABLE_ROW = 'table_row';
 
 /** Where a page's text ends above its notes: before the text at `pos` (`block` false, a break inside a block's
  *  lines), or before the block, table row or object at `pos` (`block` true). `page`: the page (column) it ends.
@@ -48,7 +56,7 @@ type FootMeta = {
 
 export const footnoteKey = new PluginKey<FootState>('article-footnotes');
 
-const isRef = (n: PMNode) => n.type === S.nodes.footnote;
+const isRef = (n: PMNode) => n.type.name === FOOTNOTE;
 
 /** Every reference's position in `doc`, in order. O(doc). */
 export function footnoteRefs(doc: PMNode): number[] {
@@ -108,7 +116,7 @@ function decorationsOf(
   );
   for (const l of looks) {
     const row = l.row >= 0 && l.row < doc.content.size ? doc.nodeAt(l.row) : null;
-    if (row?.type === S.nodes.table_row)
+    if (row?.type.name === TABLE_ROW)
       decos.push(Decoration.node(l.row, l.row + row.nodeSize, { ...l.attrs }));
   }
   for (const b of breaks) {
@@ -279,8 +287,9 @@ export function sameFootBreak(a: FootBreak, b: FootBreak): boolean {
 export const insertFootnote: Command = (state, dispatch) => {
   const $at = state.selection.$to;
   const parent = $at.parent;
-  if (!parent.inlineContent || parent.type.spec.code) return false;
-  const ref = S.nodes.footnote.create({ text: '' });
+  const type = state.schema.nodes[FOOTNOTE];
+  if (!type || !parent.inlineContent || parent.type.spec.code) return false;
+  const ref = type.create({ text: '' });
   if (!parent.canReplaceWith($at.index(), $at.index(), ref.type)) return false;
   if (dispatch) {
     const tr = state.tr.insert($at.pos, ref);
@@ -290,6 +299,34 @@ export const insertFootnote: Command = (state, dispatch) => {
   }
   return true;
 };
+
+/** Backspace with the caret just after a reference: the reference goes, its note with it (spec "Removing one"). The
+ *  editor's own, never the browser's, which treats an uneditable box beside the caret differently in each. */
+export const deleteFootnoteBackward: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  if (!empty || !$from.nodeBefore || !isRef($from.nodeBefore)) return false;
+  if (dispatch) dispatch(state.tr.delete($from.pos - 1, $from.pos).scrollIntoView());
+  return true;
+};
+
+/** Delete with the caret just before a reference: the reference goes, its note with it. */
+export const deleteFootnoteForward: Command = (state, dispatch) => {
+  const { $from, empty } = state.selection;
+  if (!empty || !$from.nodeAfter || !isRef($from.nodeAfter)) return false;
+  if (dispatch) dispatch(state.tr.delete($from.pos, $from.pos + 1).scrollIntoView());
+  return true;
+};
+
+/** Footnote `n` (its number) removed from its note: the reference goes and the caret stands where it stood. Null
+ *  when there is no such footnote. */
+export function removeFootnoteTr(state: EditorState, n: number): Transaction | null {
+  const pos = footnoteKey.getState(state)?.refs[n - 1];
+  const node = pos === undefined ? null : state.doc.nodeAt(pos);
+  if (pos === undefined || !node || !isRef(node)) return null;
+  const tr = state.tr.delete(pos, pos + 1);
+  tr.setSelection(TextSelection.create(tr.doc, pos));
+  return tr.scrollIntoView();
+}
 
 // A reference as drawn: its number, raised, read out as "Footnote 3". The number is a text node, so an export draws
 // it as written; the words for a screen reader are chrome an export leaves out.

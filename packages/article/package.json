@@ -12,7 +12,10 @@
     "./*": "./src/*.ts"
   },
   "dependencies": {
-    "@liveworkspace/model-core": "workspace:*"
+    "@liveworkspace/model-core": "workspace:*",
+    "prosemirror-model": "^1.25.13",
+    "prosemirror-state": "^1.4.4",
+    "prosemirror-view": "^1.44.0"
   },
   "scripts": {
     "lint": "oxlint",
@@ -26,6 +29,7 @@
     "@liveworkspace/vitest-config": "workspace:*",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.0.1",
     "oxlint": "^1.96.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"

@@ -65,7 +65,7 @@ import { canSendHere } from '@liveworkspace/workbench/components/send-to-plan/se
 import { SendToPlanMenuIcon } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
 import { sendArticleWords } from '@liveworkspace/workbench/components/send-to-plan/article-send-dom';
 import { ARTICLE_BLOCK_INSERT_EVENT } from '@/lib/article/article-telemetry';
-import { insertFootnote } from '@/lib/article/article-footnotes';
+import { insertFootnote } from '@liveworkspace/article/article-footnote-editor';
 import {
   insertTable,
   tableCommand,
@@ -137,7 +137,7 @@ export function PageToolbar({
   onInsert?: (flow: string, what: ObjectInsert) => void;
 }) {
   // Which article it is for, worked on, hovered or kept docked (page-toolbar-presence.ts).
-  const { active, dock, shown } = useShownArticle(articlePages);
+  const { active, dock, shown, letGo } = useShownArticle(articlePages);
   const [open, setOpen] = useState<Open>(null);
   const linkRequest = useArticleLinkRequest();
   // ⌘K in the writing opens the link field.
@@ -172,15 +172,19 @@ export function PageToolbar({
   if (open === 'table' && !shown?.selection.inTable) setOpen(null);
 
   const phone = useIsMobileViewport();
+  // On a phone the bar is up while the caret is in the writing, or while one of its own menus is
+  // open (a menu's field takes the caret): with the caret gone it gives the Toolbar strip back (its
+  // menu and palette), as there is nowhere off the page to press on a phone.
+  const phoneIdle = phone && !dock && letGo && open === null;
   const bar = usePageToolbarPlacement({
-    pageId: dock ? null : (shown?.pageId ?? null),
+    pageId: dock || phoneIdle ? null : (shown?.pageId ?? null),
     phone,
     topRoomOf,
   });
 
   // Send to Plan's words, read as a press on the bar starts: a tap may clear them before its click lands.
   const sendPress = useArticleSendPress(() => shown?.handle.state() ?? null);
-  if (!shown) return null;
+  if (!shown || phoneIdle) return null;
   const { handle, selection } = shown;
   // A card: no Insert, no margin notes (a note is an element in its margin).
   const card = articlePages.some((p) => p.flow === handle.flow && p.card === true);

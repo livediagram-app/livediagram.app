@@ -7,6 +7,10 @@ import { baseKeymap, chainCommands } from 'prosemirror-commands';
 import { TextSelection, type Command, type Plugin } from 'prosemirror-state';
 import type { MarkType } from 'prosemirror-model';
 import type { ArticleParagraphStyle } from '@livedocuments/document';
+import {
+  deleteFootnoteBackward,
+  deleteFootnoteForward,
+} from '@liveworkspace/article/article-footnote-editor';
 import { articleSchema } from './article-schema';
 import {
   backspaceAtStart,
@@ -142,8 +146,8 @@ export function articleKeymap(host: {
     keymap({
       Enter: enter,
       'Shift-Enter': lineBreak,
-      Backspace: chainCommands(undoInputRule, backspaceAtStart),
-      Delete: deleteAtEnd,
+      Backspace: chainCommands(undoInputRule, deleteFootnoteBackward, backspaceAtStart),
+      Delete: chainCommands(deleteFootnoteForward, deleteAtEnd),
       Tab: tab,
       'Shift-Tab': shiftTab,
       'Mod-b': toggleBold,

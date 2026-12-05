@@ -13,6 +13,7 @@ import { Selection } from 'prosemirror-state';
 import { EditorView } from 'prosemirror-view';
 import { applyArticleOps, diffArticleFlow, type ArticleFlow } from '@livedocuments/document';
 import { docToBlocks } from '@/lib/article/article-convert';
+import { focusMovedSince } from '@/lib/article/article-late-focus';
 import {
   insertBlocksAfterCaret,
   sameSelectionState,
@@ -44,7 +45,7 @@ import { caretCanvasRect, writingScale } from './article-editor-handle';
 import { track } from '@/lib/telemetry';
 import { slashInsertEvent } from '@/lib/article/article-telemetry';
 import { insertTable } from '@/lib/article/article-table-commands';
-import { insertFootnote } from '@/lib/article/article-footnotes';
+import { insertFootnote } from '@liveworkspace/article/article-footnote-editor';
 import { FootnoteNotes } from '@/lib/article/article-footnote-notes';
 import type { ArticleEditorProps } from './article-editor-types';
 import { measureArticleLayout } from './article-measure';
@@ -374,6 +375,11 @@ export default function ArticleEditor(props: ArticleEditorProps) {
   useEffect(() => {
     const view = viewRef.current;
     if (!view || !request || request.flow !== props.flow || !props.editable) return;
+    // A late caret leaves focus the person has moved since it was asked for (a menu opened as the article came up).
+    if (request.from !== undefined && focusMovedSince(request.from)) {
+      props.onFocusTaken?.(request.seq);
+      return;
+    }
     const sel =
       request.at === 'start' ? Selection.atStart(view.state.doc) : Selection.atEnd(view.state.doc);
     view.dispatch(view.state.tr.setSelection(sel));

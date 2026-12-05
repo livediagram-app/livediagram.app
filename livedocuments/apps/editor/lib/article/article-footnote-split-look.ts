@@ -7,7 +7,11 @@
 // an opaque cover would hide a page's own background.
 import type { EditorView } from 'prosemirror-view';
 import { columnAt, type flowFrame } from './article-flow-geometry';
-import { footnoteKey, setSplitRowLooks, type SplitRowLook } from './article-footnotes';
+import {
+  footnoteKey,
+  setSplitRowLooks,
+  type SplitRowLook,
+} from '@liveworkspace/article/article-footnote-editor';
 import type { FootSplit } from './article-footnote-layout';
 
 /** One part of a broken row as laid out (layout px): its page (column), its top and its height. */
