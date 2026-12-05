@@ -9,6 +9,8 @@ describe('dropImportHint', () => {
     );
     expect(dropImportHint({ name: 'plan.mmd' })).toContain('a Mermaid file');
     expect(dropImportHint({ name: 'notes.md' })).toContain('a Markdown file');
+    expect(dropImportHint({ name: 'seq.puml' })).toContain('a PlantUML file');
+    expect(dropImportHint({ name: 'flow.plantuml' })).toContain('a PlantUML file');
     expect(dropImportHint({ name: 'tab.json' })).toContain('a livediagram export');
   });
 

@@ -201,8 +201,11 @@ Changeset writes (`element *`, `changeset apply`, `tab add`, `push`) take the wr
 1. Build the body. Element verbs turn their words into one line-form operation with `argvToOperationLine` (CLI23)
    and parse it locally with `parseEditOperations`. `changeset apply` reads `-f <file>` or stdin and classifies it
    with `classifySource` (CLI71): `operations` sends `{ operations }` (line or JSON form), `replace`, `graph`,
-   `mermaid` and `elements` send `{ replace: { … } }`; an unrecognised file exits 1 ("can't tell what <file> holds:
-   expected edit operations, a graph, Mermaid or elements").
+   `mermaid` and `elements` send `{ replace: { … } }`; a PlantUML file (its first line `@startuml`) is read on the
+   caller's machine by `readPlantUml` ([PlantUML import](../../020-import-export/plantuml-import.md)) and sends the
+   graph it makes as `{ replace: { graph } }`, its skipped lines printed to stderr as a note, a PlantUML text with
+   nothing to draw refused in the reader's words; an unrecognised file exits 1 ("can't tell what <file> holds:
+   expected edit operations, a graph, Mermaid, PlantUML or elements").
 2. Base: `--base <rev>` sends `{ rev }` with the fingerprints of the read copy at that revision when one exists;
    otherwise the latest read copy's `baseFromCopy`: `{ rev, elements }`, `elements` holding `elementFingerprint`
    (which leaves out `LIVE_ELEMENT_FIELDS`) of every element. The api checks the fingerprints of its `targets` only.
@@ -947,7 +950,7 @@ hosts) and sends the count to <host>. Turn it off: livediagram telemetry off, or
 | Unknown flag              | `unknown flag <flag> for "<command>"`                                      | `livediagram <command> --help`                                                                  |
 | Not found                 | `no <document\|tab> matches "<x>"`, nearest lines                          | `livediagram document ls` / `livediagram tab ls <doc>`                                          |
 | Ambiguous                 | `"<x>" matches <n> <documents\|tabs>`, candidates                          | the command with the first candidate's ref                                                      |
-| Unknown `-f` content      | `can't tell what <file> holds`                                             | `expected edit operations, a graph, Mermaid or elements: livediagram guide edit`                |
+| Unknown `-f` content      | `can't tell what <file> holds`                                             | `expected edit operations, a graph, Mermaid, PlantUML or elements: livediagram guide edit`      |
 | Conflict                  | `<n> elements changed since rev <base> (now <rev>):`, `  <ref> (<reason>)` | `re-read: livediagram tab view <doc> --tab <t>`                                                 |
 | Held                      | `<n> elements are selected by people:`, `  <ref> (<name>)`                 | `retry later, or add --wait-held 30`                                                            |
 | Stale (`--strict`)        | `"<tab>" changed since rev <base> (now <rev>)`                             | `re-read: livediagram tab view <doc> --tab <t>`                                                 |

@@ -83,6 +83,29 @@ describe('document create', () => {
     expect(documentCreate.quiet!(out)).toEqual(['new-1']);
   });
 
+  it('creates a tab from a PlantUML file as the graph it reads, and refuses one with nothing to draw', async () => {
+    const { seen, route } = recorder((_, __, body) => {
+      const b = body as { id: string; name: string; tabs: unknown[] };
+      return Response.json({ document: { id: b.id, name: b.name, tabs: b.tabs } }, { status: 201 });
+    });
+    const files: Record<string, string> = {
+      'a.puml': '@startuml\nclass A\nA <|-- B\n@enduml',
+      'e.puml': '@startuml\n@enduml',
+    };
+    const notices: string[] = [];
+    const ctx = {
+      ...contextOf(fakeApi({ '/documents': route }), [], [], { readInput: async (p) => files[p]! }),
+      notice: (line: string) => notices.push(line),
+    };
+    await documentCreate.run!(ctx, { name: 'Classes', file: 'a.puml' });
+    const tab = (seen[0]!.body as { tabs: { graph: { edges: unknown[] } }[] }).tabs[0]!;
+    expect(tab.graph.edges).toEqual([{ from: 'B', to: 'A', head: 'triangle-hollow' }]);
+    expect(notices).toEqual([]);
+    expect(
+      await documentCreate.run!(ctx, { name: 'E', file: 'e.puml' }).catch((e: unknown) => e),
+    ).toMatchObject({ status: 400, message: 'e.puml: The PlantUML text holds no diagram.' });
+  });
+
   it('says how many tabs landed', async () => {
     const api = fakeApi({
       '/documents': () =>

@@ -10,11 +10,19 @@ describe('graphBodyIssue', () => {
     expect(
       graphBodyIssue({
         nodes: [...nodes, { id: 'c', shape: 'entity', fields: [{ name: 'id', type: 'uuid' }] }],
-        edges: [{ ...edges[0], line: 'dashed', ends: 'both', head: 'circle' }],
+        edges: [
+          { ...edges[0], line: 'dashed', ends: 'both', head: 'circle' },
+          // The UML ends a PlantUML class diagram draws (plantuml-import.md "Class").
+          { from: 'b', to: 'a', head: 'triangle-hollow' },
+          { from: 'c', to: 'a', head: 'diamond' },
+          { from: 'c', to: 'b', head: 'diamond-hollow' },
+        ],
         groups: [{ id: 'g', label: 'Group', members: ['a'] }],
         direction: 'right',
         style: 'tree',
         lines: 'angled',
+        // A PlantUML activity's one run, never folded (plantuml-import.md "Activity").
+        fold: false,
       }),
     ).toBeNull();
   });
@@ -39,6 +47,7 @@ describe('graphBodyIssue', () => {
     expect(graphBodyIssue({ nodes, edges, style: 'radial' })).toBe(
       'graph.style: expected flow, tree, mindmap, lanes, cycle, storm, sequence or c4',
     );
+    expect(graphBodyIssue({ nodes, edges, fold: 'no' })).toBe('graph.fold: expected true or false');
     expect(graphBodyIssue({ nodes, edges, lines: 'wavy' })).toBe(
       'graph.lines: expected straight, angled or curved',
     );

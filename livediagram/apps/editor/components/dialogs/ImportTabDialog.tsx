@@ -91,6 +91,15 @@ const FORMATS: {
     placeholder: 'flowchart TD\n  A([Start]) --> B{OK?}\n  B -->|yes| C[Ship]\n  B -->|no| A',
   },
   {
+    // docs/specs/020-import-export/plantuml-import.md.
+    key: 'plantuml',
+    title: 'PlantUML',
+    description: 'A sequence, class, component or activity diagram, laid out fresh.',
+    placeholder:
+      '@startuml\nactor Customer\nCustomer -> Shop: Place order\nShop --> Customer: Receipt\n@enduml',
+    note: { article: 'importTabs', label: 'See what carries over from PlantUML' },
+  },
+  {
     key: 'markdown',
     title: 'Markdown',
     description: 'A .md outline of headings and lists, drawn as a tree.',
@@ -365,12 +374,19 @@ const FORMAT_LOGOS: Partial<Record<Format, BrandLogoMark>> = {
   drawio: DRAWIO_LOGO,
 };
 
+// A text badge's word where it is not the format's own key.
+const BADGE_LABELS: Partial<Record<Format, string>> = {
+  markdown: 'md',
+  visio: 'vsdx',
+  plantuml: 'puml',
+};
+
 function FormatIcon({ kind }: { kind: Format }) {
   // A tool with a logo shows it; livediagram's own JSON, Markdown and infrastructure files, and the formats with no
   // mark of their own, keep a text badge.
   const logo = FORMAT_LOGOS[kind];
   if (logo) return <BrandLogo mark={logo} />;
-  const label = kind === 'markdown' ? 'md' : kind === 'visio' ? 'vsdx' : kind;
+  const label = BADGE_LABELS[kind] ?? kind;
   return (
     <svg width="36" height="20" viewBox="0 0 36 20" aria-hidden>
       <rect

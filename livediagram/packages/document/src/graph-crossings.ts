@@ -8,6 +8,7 @@ import { pathsCross } from '@liveworkspace/element-model/arrow-path-hits';
 import { elementsFit } from './graph-wrap';
 import { segmentHitsBox } from './graph-look-routes';
 import { isBoxed, type BoxedElement, type Element } from './index';
+import { RectGrid } from './rect-grid';
 
 export const CROSSINGS_MAX_ARROWS = 400;
 // What each crossing pair of lines, or line through a group it does not join, costs a layout's fit to the screen.
@@ -91,7 +92,12 @@ export function framePassings(elements: readonly Element[]): number {
  */
 export function boxPassings(elements: readonly Element[]): number {
   const boxes = new Map(elements.filter(isBoxed).map((b) => [b.id, b] as const));
-  const solid = [...boxes.values()].filter((b) => !(b.type === 'shape' && b.shape === 'frame'));
+  // The solid boxes filed by where they are (rect-grid.ts): a line asks only the boxes its bounds reach, not every box
+  // on the board, which made this count lines times boxes.
+  const solid = new RectGrid<BoxedElement>();
+  for (const b of boxes.values())
+    if (!(b.type === 'shape' && b.shape === 'frame'))
+      solid.add(b, b.x, b.y, b.x + b.width, b.y + b.height);
   const mid = (b: BoxedElement) => ({ x: b.x + b.width / 2, y: b.y + b.height / 2 });
   let n = 0;
   for (const el of elements) {
@@ -99,7 +105,10 @@ export function boxPassings(elements: readonly Element[]): number {
     const [a, b] = [boxes.get(el.from.elementId), boxes.get(el.to.elementId)];
     if (!a || !b || a === b) continue;
     const [p, q] = [mid(a), mid(b)];
-    for (const o of solid) if (o !== a && o !== b && segmentHitsBox(p, q, o)) n++;
+    solid.some(p.x, p.y, q.x, q.y, (o) => {
+      if (o !== a && o !== b && segmentHitsBox(p, q, o)) n++;
+      return false;
+    });
   }
   return n;
 }

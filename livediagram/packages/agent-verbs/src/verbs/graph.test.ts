@@ -27,6 +27,16 @@ describe('graphOfSource', () => {
     ]);
   });
 
+  it('reads PlantUML, telling its skipped lines, and puts them at the head of the lint', () => {
+    const said: string[] = [];
+    const text = '@startuml\n[Web] --> [Api]\n== x ==\n@enduml';
+    expect(graphOfSource(text, 'c.puml', (l) => said.push(l)).nodes).toHaveLength(2);
+    expect(said).toEqual([expect.stringContaining('“== x ==”')]);
+    expect(graphOfSource(text, 'c.puml').edges).toHaveLength(1);
+    expect(graphLint(text, 'c.puml', undefined, () => {}).text).toMatch(/^Note: Lines livediagram/);
+    expect(() => graphOfSource('@startuml\n@enduml', 'e.puml')).toThrow('e.puml: The PlantUML');
+  });
+
   it('refuses edit operations, a malformed graph and unsupported Mermaid, naming the file', () => {
     expect(() => graphOfSource('rm n1', 'ops.txt')).toThrow('ops.txt holds no graph or Mermaid');
     expect(() => graphOfSource('{"name":"x"}', 'x.json')).toThrow(
