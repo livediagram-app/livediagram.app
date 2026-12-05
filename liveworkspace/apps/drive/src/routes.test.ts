@@ -393,6 +393,17 @@ describe('the index’s and accounts’ calls', () => {
     expect(h.alarm.at).toBe(h.clock.now() + 30_000);
   });
 
+  it('takes the new key beside the old while a rotation runs, and neither alone once dropped', async () => {
+    const path = `/app/people/${PERSON}`;
+    const rotating = { ...ENV, DRIVE_KEY_ACCOUNTS_NEXT: 'accounts-key-next' } as unknown as Env;
+    for (const bearer of ['accounts-key', 'accounts-key-next'])
+      expect((await call(path, { method: 'DELETE', bearer, env: rotating })).status).toBe(404);
+    const promoted = { ...ENV, DRIVE_KEY_ACCOUNTS: 'accounts-key-next' } as unknown as Env;
+    expect(
+      (await call(path, { method: 'DELETE', bearer: 'accounts-key', env: promoted })).status,
+    ).toBe(401);
+  });
+
   it('forgets a deleted account with accounts’ key, 404 when it never connected', async () => {
     const path = `/app/people/${PERSON}`;
     expect((await call(path, { method: 'DELETE', bearer: 'index-key' })).status).toBe(401);

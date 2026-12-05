@@ -111,7 +111,7 @@ The repo's shape isn't accidental. Three rules keep the stack honest:
 
 - **Static-only frontends.** Next.js apps use `output: 'export'`. No SSR, no Node runtime, no Next.js API routes. Server logic goes in the api worker. Breaking this breaks Cloudflare Pages deploys.
 - **Reuse over duplication.** Shared types, UI primitives, configs, and the document data model live in `packages/`, never copy-pasted across apps. If two apps need the same thing, it lives in `packages/` on first occurrence.
-- **No secrets in source.** The repo is public; secrets travel via env vars (`.env.local`), `wrangler secret put`, and GitHub Actions repo secrets. See [Secrets policy](../specs/002-project-scope/secrets-policy.md).
+- **No secrets in source.** The repo is public; secrets travel via env vars (`.env.local`), Worker secrets (`corepack pnpm keys install`), and GitHub Actions repo secrets. See [Secrets policy](../specs/002-project-scope/secrets-policy.md).
 
 ## Auth model in one sentence
 

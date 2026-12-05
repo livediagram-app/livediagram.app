@@ -152,7 +152,7 @@ both environments it returns `{"emailEnabled":true}` on staging as on production
 
 ## Secrets
 
-Worker secrets are per environment: staging's are set with `wrangler secret put --env staging` and are never
+Worker secrets are per environment: staging's are set by `corepack pnpm keys install --env staging` (service keys generated, third-party ones asked for once) and are never
 production's (its own accounts client and resource, its own `MEDIA_KEY` for staging liveworkspace's media service, its
 own `TELEMETRY_KEY` on the api, the same value as `LIVEDESIGN_TELEMETRY_KEY` on staging's liveworkspace-mcp). A deploy writes no secret, so they survive every deploy
 ([Secrets policy](../002-project-scope/secrets-policy.md)).

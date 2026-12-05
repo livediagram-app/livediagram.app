@@ -416,9 +416,9 @@ code, and it takes the route `liveworkspace.app/api/telemetry*` only, so the res
 databases are `liveworkspace-telemetry` and `liveworkspace-telemetry-staging`, with their ids in
 `apps/telemetry/wrangler.toml`. The dashboard ships with the site ([site.md](../010-site/site.md)).
 
-Secrets are set once per environment with `wrangler secret put` and survive every deploy: one key per app,
+Secrets are set once per environment by `corepack pnpm keys install` or a deploy's top-up (liveworkspace/docs/specs/001-platform-scope/service-keys.md) and survive every deploy: one key per app,
 `TELEMETRY_KEY_LIVEDIAGRAM`, `TELEMETRY_KEY_LIVEPLANNER`, `TELEMETRY_KEY_LIVEDOCUMENTS`,
-`TELEMETRY_KEY_LIVEDESIGN` and `TELEMETRY_KEY_LIVEHUDDLE` (each `openssl rand -hex 32`), with the same value as that app's api and mcp
+`TELEMETRY_KEY_LIVEDESIGN` and `TELEMETRY_KEY_LIVEHUDDLE` (each generated), with the same value as that app's api and mcp
 Workers' `TELEMETRY_KEY`. The apps reach the service over HTTPS, not a service binding.
 
 ## Adding an app

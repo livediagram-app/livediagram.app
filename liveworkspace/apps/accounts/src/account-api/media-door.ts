@@ -3,8 +3,8 @@
 // lifecycle"), and which uploaders are a team's joined members, for its one-off move of pictures from before team
 // galleries (liveworkspace/docs/specs/006-media/media.md "Team galleries").
 
+import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import type { Env } from '../env.ts';
-import { sameSecret } from '../secrets.ts';
 import { error, json, readBody } from './http.ts';
 
 // The most ids one call may ask about.
@@ -14,10 +14,10 @@ export const MAX_TEAM_MEMBER_PAIRS = 100;
 
 // Anything but a POST with the media service's key: 404 without a key set, else 401.
 async function refusedCaller(request: Request, env: Env): Promise<Response | null> {
-  const key = env.ACCOUNTS_KEY_MEDIA?.trim();
+  const keys = serviceKeys(env, 'ACCOUNTS_KEY_MEDIA');
   const sent = request.headers.get('Authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1];
-  if (request.method !== 'POST' || !key) return error(404, 'not_found');
-  if (!sent || !(await sameSecret(sent, key))) return error(401, 'unauthorized');
+  if (request.method !== 'POST' || keys.length === 0) return error(404, 'not_found');
+  if (!(await matchesServiceKey(sent, keys))) return error(401, 'unauthorized');
   return null;
 }
 

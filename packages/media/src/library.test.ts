@@ -385,7 +385,7 @@ describe('the internal door to the old shape libraries', () => {
     { id: 'L', name: 'AWS', createdAt: 1, updatedAt: 1, items: [ITEM, { ...ITEM, id: 'j' }] },
   ];
   const ask = (init: {
-    key?: string;
+    key?: string | (string | undefined)[];
     auth?: string;
     owner?: string;
     method?: string;
@@ -415,6 +415,15 @@ describe('the internal door to the old shape libraries', () => {
     expect((await ask({ auth: 'Bearer wrong' })).status).toBe(401);
     expect((await ask({ key: undefined })).status).toBe(401);
     expect((await ask({ owner: 'guest:abc' })).status).toBe(400);
+    expect((await ask({ auth: '' })).status).toBe(401);
+  });
+
+  it('takes the media key or its _NEXT while a rotation runs', async () => {
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    expect((await ask({ key: ['old', 'k'] })).status).toBe(200);
+    expect((await ask({ key: ['k', undefined, ' '] })).status).toBe(200);
+    expect((await ask({ key: ['old', 'new'] })).status).toBe(401);
+    expect((await ask({ key: [] })).status).toBe(401);
     expect((await ask({ method: 'POST' })).status).toBe(404);
   });
 

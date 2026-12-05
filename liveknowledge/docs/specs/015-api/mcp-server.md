@@ -726,8 +726,8 @@ the api binding `LIVEKNOWLEDGE_API` (the package's `API`) and the scratch KV `OA
 `TELEMETRY_KEY` is liveknowledge' Worker key for liveworkspace's central telemetry service
 (liveworkspace/docs/specs/008-telemetry/telemetry.md): §4.12's posts go there directly, with no Origin, and the key is what
 lets them speak for liveknowledge.app. It **must match** the api worker's and the service's
-`TELEMETRY_KEY_LIVEKNOWLEDGE`; a mismatch is silent (the posts are simply not stored), so set the same value on
-the api and `liveworkspace-mcp` (as `LIVEKNOWLEDGE_TELEMETRY_KEY`) with `wrangler secret put`. `TELEMETRY_URL` names the service (unset is production's).
+`TELEMETRY_KEY_LIVEKNOWLEDGE`; a mismatch is silent (the posts are simply not stored), so the value is
+generated and set on every holder by `corepack pnpm keys install` or a deploy's top-up (liveworkspace/docs/specs/001-platform-scope/service-keys.md) on the api and `liveworkspace-mcp` (as `LIVEKNOWLEDGE_TELEMETRY_KEY`), never copied by hand. `TELEMETRY_URL` names the service (unset is production's).
 See [Secrets policy](../002-project-scope/secrets-policy.md) for the secrets table.
 
 ### 4.14 Tool annotations (behaviour hints)

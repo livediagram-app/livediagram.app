@@ -11,7 +11,7 @@ This is non-negotiable. The same rule applies to README examples, test fixtures,
 | Environment            | Mechanism                                                         |
 | ---------------------- | ----------------------------------------------------------------- |
 | Local development      | `.env.local` (gitignored) per app/worker                          |
-| Cloudflare Workers     | `wrangler secret put`, never in `wrangler.toml`                   |
+| Cloudflare Workers     | `corepack pnpm keys install`, never in `wrangler.toml`            |
 | CI / Deploy            | The monorepo's GitHub repository secret, below                    |
 | Client-side JS bundles | **Only** values prefixed `NEXT_PUBLIC_*` that are safe to publish |
 
@@ -27,7 +27,7 @@ A deploy writes code and plain vars only: the worker secrets below are set on ea
 
 ## Worker secrets
 
-Provisioned with `wrangler secret put` (production), `wrangler secret put --env staging` ([Staging environment](../016-platform/staging-environment.md): worker secrets are per-environment, so staging's copy of a value is never production's), or `.dev.vars` (local dev, gitignored), **never** `[vars]`, which is plain text in a public repo. Every one is optional: absent, its feature degrades rather than breaking (local dev, staging; see [03](open-source-and-business-model.md)).
+Provisioned with `corepack pnpm keys install --env production` or `--env staging` (liveworkspace/docs/specs/001-platform-scope/service-keys.md: every service key generated and set on exactly its Workers, every third-party secret asked for once; [Staging environment](../016-platform/staging-environment.md): worker secrets are per-environment, so staging's copy of a value is never production's), or `.dev.vars` (local dev, gitignored), **never** `[vars]`, which is plain text in a public repo. Every one is optional: absent, its feature degrades rather than breaking (local dev, staging; see [03](open-source-and-business-model.md)).
 
 | Secret                                          | Worker          | Absent means                                                                                                                                                                                                                                                                                                                 |
 | ----------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -81,7 +81,7 @@ NEXT_PUBLIC_API_BASE=
 ## If a secret leaks
 
 1. **Rotate immediately** in the relevant provider (the accounts Worker's client secret, Cloudflare, etc.).
-2. Update the secret in the env-var store (`wrangler secret put`, Pages dashboard).
+2. A leaked service key (one the Workers share): run the **Rotate service keys** action for its environment. A third-party secret: set the new value on the Worker that holds it (`wrangler secret put`, with `--env staging` for staging) and in `.self-host/secrets.<environment>.json`, so the next `corepack pnpm keys install` keeps it.
 3. Force-push and `git filter-repo` are **not** sufficient: rotation comes first because Git history is forever public.
 4. Open a tracking note in specs (or wherever incidents live, TBD) to document what leaked, when, and what was rotated.
 

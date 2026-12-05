@@ -3,6 +3,7 @@
 // pages, which read the gallery from here, and each app's own Worker publishes its documents here and
 // keeps them in step. The documents themselves never leave their app.
 
+import { serviceKeysHandler } from '@liveworkspace/api-kit/service-keys';
 import { API_PATH } from './config';
 import { handleApp } from './app-routes';
 import { communityEnabled, type Env } from './env';
@@ -97,4 +98,6 @@ const worker = {
   },
 };
 
-export default worker;
+// Through the service keys' wrapper (liveworkspace/docs/specs/001-platform-scope/service-keys.md): while a rotation
+// switches this Worker's senders, its handlers and Durable Objects read each key's new value.
+export default serviceKeysHandler(worker);

@@ -17,6 +17,7 @@
 // whatever else it holds (`k`), with no cap when it asks for none: the room keeps the id on the socket, so revoking
 // the token closes exactly the sockets its tickets opened (public-api-and-tokens.md "Revoking a token").
 
+import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { isLevel, type GrantClaims, type Level } from '@liveworkspace/index-client';
 import type { IndexEnv, IndexService } from './service';
 
@@ -152,8 +153,12 @@ export async function openRoomTicket(
   let cap: Level | null = null;
   let token: string | null = null;
   if (ticket.startsWith(SEALED_PREFIX)) {
-    if (!env.INDEX_KEY) return null;
-    const facts = await unseal(env.INDEX_KEY, ticket.slice(SEALED_PREFIX.length));
+    // Sealed under INDEX_KEY, or under INDEX_KEY_NEXT while a rotation runs (liveworkspace/docs/specs/
+    // 001-platform-scope/service-keys.md), so a ticket outlives the switch.
+    let facts: Awaited<ReturnType<typeof unseal>> = null;
+    for (const key of serviceKeys(env, 'INDEX_KEY')) {
+      facts ??= await unseal(key, ticket.slice(SEALED_PREFIX.length));
+    }
     if (!facts) return null;
     grant = facts.g;
     // unseal let an empty cap through only with no pairing.

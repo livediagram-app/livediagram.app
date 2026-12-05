@@ -116,7 +116,7 @@ any moment: `{"emailEnabled":true}` on both.
 
 ## Secrets
 
-Staging's workers carry their own values of each secret, set with `wrangler secret put --env staging`, never
+Staging's workers carry their own values of each secret, set by `corepack pnpm keys install --env staging` (service keys generated, third-party ones asked for once), never
 production's: `ACCOUNTS_URL`, `API_RESOURCE`, `ACCOUNTS_CLIENT_ID`, `ACCOUNTS_CLIENT_SECRET` (staging's own OAuth
 client), `INDEX_KEY` (staging liveworkspace's `INDEX_KEY_LIVEKNOWLEDGE`), `TELEMETRY_KEY` (on api, and as `LIVEKNOWLEDGE_TELEMETRY_KEY` on staging's one MCP, the same
 value, staging telemetry's `TELEMETRY_KEY_LIVEKNOWLEDGE`) and `MEDIA_KEY` (staging media's `MEDIA_KEY_LIVEKNOWLEDGE`;

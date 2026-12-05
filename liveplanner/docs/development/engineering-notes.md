@@ -22,7 +22,7 @@ See [Local development](local-development.md). The short version: clone, `pnpm i
 - **Tabs are spaces**: 2-space indent, Prettier-enforced.
 - **No em dashes**. Use commas, colons, or parentheses. (The repo has a hard rule against em dashes in code, comments, commits, and copy.)
 - **Reuse over duplication**. If two apps need the same thing (UI component, util, type, schema), it lives in [`packages/`](../../packages/), not copied into each app. Extract on first cross-app occurrence.
-- **No secrets in source**, ever. All secrets travel via env vars, `wrangler secret put`, or GitHub Actions secrets. See [`docs/specs/002-project-scope/secrets-policy.md`](../specs/002-project-scope/secrets-policy.md).
+- **No secrets in source**, ever. All secrets travel via env vars, Worker secrets (`corepack pnpm keys install`), or GitHub Actions secrets. See [`docs/specs/002-project-scope/secrets-policy.md`](../specs/002-project-scope/secrets-policy.md).
 - **Comments explain WHY, not WHAT.** A comment that describes what the next line does is noise; a comment that explains a non-obvious constraint, a workaround for a specific bug, or a behaviour that would surprise a reader is gold.
 
 ## Before you commit

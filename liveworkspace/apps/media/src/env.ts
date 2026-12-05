@@ -1,3 +1,4 @@
+import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import type { App } from '@liveworkspace/index-client';
 import { MEDIA_APPS, type MediaApp } from '@liveworkspace/media';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
@@ -69,6 +70,11 @@ const KEY_OF: Record<MediaApp, keyof Env> = {
 export function appKey(env: Env, app: MediaApp): string | undefined {
   const key = env[KEY_OF[app]];
   return typeof key === 'string' && key.trim() !== '' ? key : undefined;
+}
+
+/** The keys a call from `app` may carry: its key, and its `_NEXT` while a rotation runs (service-keys.md). */
+export function appKeys(env: Env, app: MediaApp): string[] {
+  return serviceKeys(env, KEY_OF[app]);
 }
 
 // The apps that can use the service: those given a key.

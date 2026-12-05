@@ -4,9 +4,9 @@
 //     identity to attach a Google account to. So is anything else, an API token included;
 //   - the index and accounts, each by its own key (DRIVE_KEY_INDEX, DRIVE_KEY_ACCOUNTS), compared in constant time.
 
+import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { createPersonVerifier } from '@liveworkspace/auth-client';
-import { timingSafeEqual } from '@liveworkspace/index-app/timing-safe';
-import { accountsUrl, audiences, setting, type Env } from './env';
+import { accountsUrl, audiences, type Env } from './env';
 
 type Verify = ReturnType<typeof createPersonVerifier>;
 
@@ -39,10 +39,14 @@ export async function accountOf(request: Request, env: Env): Promise<string | nu
   return claims?.kind === 'account' ? claims.userId : null;
 }
 
-/** Whether a request carries `key` (unset: nobody does). */
-export async function carriesKey(request: Request, key: string | undefined): Promise<boolean> {
-  const expected = setting(key);
-  const token = bearerOf(request);
-  if (!expected || !token) return false;
-  return timingSafeEqual(token, expected);
+/** Whether a request carries the key `name`, or its `_NEXT` while a rotation runs (none set: nobody does). */
+export async function carriesKey(
+  request: Request,
+  env: Env,
+  name: ServiceKeyName,
+): Promise<boolean> {
+  return matchesServiceKey(bearerOf(request), serviceKeys(env, name));
 }
+
+/** The keys the mirror receives. */
+export type ServiceKeyName = 'DRIVE_KEY_INDEX' | 'DRIVE_KEY_ACCOUNTS';

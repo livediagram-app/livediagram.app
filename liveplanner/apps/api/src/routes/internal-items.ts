@@ -13,6 +13,7 @@
 // export door alone with DATA_EXPORT_KEY, in every format, and reads a plan's boards and Sheets as CSV and its
 // comment threads through the `csv` and `comments` formats. A notice is worked out off the index's path: a share link made (the first-share milestone),
 // or someone's first time in through a link (the owner's "someone joined" email, and Project·Joined).
+import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import {
   askIndexCommunityStates,
   JOINED_TELEMETRY_TYPE,
@@ -48,14 +49,14 @@ export function handleInternalItems(
   waitUntil: (promise: Promise<unknown>) => void = (p) => void p,
 ): Promise<Response> {
   return handle(request, {
-    key: env.INDEX_KEY,
-    exportKey: env.MEDIA_KEY,
-    driveKey: env.DRIVE_KEY,
-    dataExportKey: env.DATA_EXPORT_KEY,
+    key: serviceKeys(env, 'INDEX_KEY'),
+    exportKey: serviceKeys(env, 'MEDIA_KEY'),
+    driveKey: serviceKeys(env, 'DRIVE_KEY'),
+    dataExportKey: serviceKeys(env, 'DATA_EXPORT_KEY'),
     app: 'liveplanner',
-    migrationKey: env.MIGRATION_KEY,
+    migrationKey: serviceKeys(env, 'MIGRATION_KEY'),
     // The Community's sweep calls its door with the same key this api publishes with (liveworkspace community.md).
-    communityKey: env.COMMUNITY_KEY,
+    communityKey: serviceKeys(env, 'COMMUNITY_KEY'),
     waitUntil,
     verifyGrant: (grant, id) => indexService.verifyGrant(env, grant, id),
     handlers: {

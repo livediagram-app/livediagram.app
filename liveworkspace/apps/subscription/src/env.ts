@@ -1,3 +1,4 @@
+import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import type { KeysFetcher } from '@liveworkspace/auth-client';
 import { proEnabled, type SubscriptionApp } from '@liveworkspace/subscription';
 
@@ -75,6 +76,11 @@ const APP_KEY = {
 
 export function appKey(env: Env, app: SubscriptionApp): string | undefined {
   return env[APP_KEY[app]]?.trim() || undefined;
+}
+
+/** The keys a call from `app` may carry: its key, and its `_NEXT` while a rotation runs (service-keys.md). */
+export function appKeys(env: Env, app: SubscriptionApp): string[] {
+  return serviceKeys(env, APP_KEY[app]);
 }
 
 export function subscriptionEnabled(env: Pick<Env, 'PRO_ENABLED'>): boolean {

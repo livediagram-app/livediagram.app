@@ -57,6 +57,7 @@
     "./room-presence-relay": "./src/room-presence-relay.ts",
     "./room-roster": "./src/room-roster.ts",
     "./sealed": "./src/sealed.ts",
+    "./service-keys": "./src/service-keys.ts",
     "./tab-delta-door": "./src/tab-delta-door.ts",
     "./tab-order": "./src/tab-order.ts",
     "./tab-swap": "./src/tab-swap.ts",

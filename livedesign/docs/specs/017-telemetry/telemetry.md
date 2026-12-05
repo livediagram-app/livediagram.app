@@ -170,12 +170,12 @@ When a feature is removed, the dashboard drops its events from the summary the m
 ## Routing & deploy
 
 - **Router** ([Router app](../016-platform/router-app.md)): `/telemetry` and everything under it answer `301` to the central dashboard with `?app=livedesign.app` (`TELEMETRY_DASHBOARD_URL` names staging's and local dev's).
-- **Deploy** ([Deployment](../016-platform/deployment.md)): nothing of telemetry deploys from livedesign. `TELEMETRY_KEY` is a secret set on the api with `wrangler secret put`, and the same value on liveworkspace-mcp as `LIVEDESIGN_TELEMETRY_KEY`; the hosted profile turns telemetry on and names `TELEMETRY_URL`. The central service deploys from liveworkspace.
+- **Deploy** ([Deployment](../016-platform/deployment.md)): nothing of telemetry deploys from livedesign. `TELEMETRY_KEY` is a service key on the api, with the same value on liveworkspace-mcp as `LIVEDESIGN_TELEMETRY_KEY`, generated and set on every holder by `corepack pnpm keys install` or a deploy's top-up (liveworkspace/docs/specs/001-platform-scope/service-keys.md); the hosted profile turns telemetry on and names `TELEMETRY_URL`. The central service deploys from liveworkspace.
 
 ## Provisioning (one-time, owner only)
 
-1. In liveworkspace, provision the telemetry service and give it livedesign's key as `TELEMETRY_KEY_LIVEDESIGN` ([liveworkspace telemetry](../../../../liveworkspace/docs/specs/008-telemetry/telemetry.md) "First deploy").
-2. Set the same value as the `TELEMETRY_KEY` secret on `livedesign-api`, and as `LIVEDESIGN_TELEMETRY_KEY` on `liveworkspace-mcp` (and their `-staging` Workers), with `wrangler secret put`.
+1. Run `corepack pnpm keys install` for each environment (or let the next deploy top it up): it generates livedesign's key and sets it as `TELEMETRY_KEY_LIVEDESIGN` on the telemetry service, `TELEMETRY_KEY` on `livedesign-api` and `LIVEDESIGN_TELEMETRY_KEY` on `liveworkspace-mcp` (liveworkspace/docs/specs/001-platform-scope/service-keys.md).
+2. Nothing to copy by hand: the manifest holds the three names to one value.
 3. Turn telemetry on: livedesign.app's deploys do it through the hosted profile. Another deployment sets `TELEMETRY_ENABLED = "true"` in `apps/api/wrangler.toml [vars]` and `NEXT_PUBLIC_TELEMETRY_ENABLED=true` for the live, help and marketing builds. Leaving them unset keeps telemetry off, the default.
 
 ## Privacy posture

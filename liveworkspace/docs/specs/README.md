@@ -16,7 +16,7 @@ Paths in these specs are relative to `liveworkspace/` (`apps/accounts/…`), exc
 
 ## Categories
 
-- ./001-platform-scope/README.md - when you need the why: what the platform is, what it owns and what each app keeps
+- ./001-platform-scope/README.md - when you need the why: what the platform is, what it owns and what each app keeps, and the keys its Workers share (generated, topped up on deploy, rotated by an action)
 - ./002-architecture/README.md - when touching how the services fit together: one origin, routes, environments, deploys, local ports, wiring an app to the platform
 - ./003-accounts/README.md - when working on sign-in, sessions, guests, teams, API tokens, OAuth and the device grant, settings, profiles or email
 - ./004-index/README.md - when working on the One Explorer's index: items, folders, sharing, grants, the Inbox, the event log and History, the Trash, default folders, guest merges
