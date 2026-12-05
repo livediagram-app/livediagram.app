@@ -46,7 +46,9 @@ const isEdge = (e: unknown) =>
   optional(isString)(e.label) &&
   optional(isOneOf(['solid', 'dashed', 'thick']))(e.line) &&
   optional(isOneOf(['to', 'none', 'both', 'from']))(e.ends) &&
-  optional(isOneOf(['triangle', 'circle', 'cross']))(e.head);
+  optional(
+    isOneOf(['triangle', 'circle', 'cross', 'triangle-hollow', 'diamond', 'diamond-hollow']),
+  )(e.head);
 
 const isGroup = (g: unknown) =>
   isRecord(g) &&

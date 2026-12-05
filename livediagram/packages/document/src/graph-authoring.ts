@@ -69,8 +69,10 @@ export type GraphEdge = {
   // ordinary directed arrow.
   ends?: 'to' | 'none' | 'both' | 'from';
   // Head marker: 'circle' → hollow circle, 'cross' → the open-V head (the
-  // closest marker to Mermaid's x terminal). Omitted = the filled triangle.
-  head?: 'triangle' | 'circle' | 'cross';
+  // closest marker to Mermaid's x terminal). Omitted = the filled triangle. The UML ends a PlantUML class diagram
+  // draws (docs/specs/020-import-export/plantuml-import.md "Class"): 'triangle-hollow' inheritance, 'diamond'
+  // composition, 'diamond-hollow' aggregation.
+  head?: 'triangle' | 'circle' | 'cross' | 'triangle-hollow' | 'diamond' | 'diamond-hollow';
   // The ER ends (docs/specs/020-import-export/mermaid.md "ER diagram coverage"): each table's cardinality where the
   // line meets it, its start's and its end's. Set, they take over from `head`.
   er?: { from: ErShape; to: ErShape };
@@ -120,6 +122,9 @@ export function edgeToArrow(e: GraphEdge, id: string): ArrowElement {
     ...(e.ends && e.ends !== 'to' ? { arrowEnds: e.ends } : {}),
     ...(e.head === 'circle' ? { arrowheadShape: 'circle-hollow' as const } : {}),
     ...(e.head === 'cross' ? { arrowheadShape: 'line' as const } : {}),
+    ...(e.head === 'triangle-hollow' || e.head === 'diamond' || e.head === 'diamond-hollow'
+      ? { arrowheadShape: e.head }
+      : {}),
     ...(e.er ? { arrowheadShape: e.er.to, arrowheadStartShape: e.er.from } : {}),
   };
 }
