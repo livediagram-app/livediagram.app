@@ -4,7 +4,7 @@
 // drift from what an upload meets, whatever changed the rows (an upload, a delete, a release, the sweeps, a copy, a
 // guest's merge, an account's deletion).
 
-import { timingSafeEqual } from '@liveworkspace/index-app/timing-safe';
+import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { MEDIA_APP_HEADER } from '@liveworkspace/media';
 import {
   isOwnerScope,
@@ -24,10 +24,9 @@ import { badRequest, json, notFound } from './http';
  */
 export async function isSubscriptionCaller(request: Request, env: Env): Promise<boolean> {
   if (request.headers.get(MEDIA_APP_HEADER) !== MEDIA_USAGE_CALLER) return false;
-  const expected = env.SUBSCRIPTION_KEY?.trim();
   const token = request.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!proEnabled(env.PRO_ENABLED) || !expected || !token) return false;
-  return timingSafeEqual(token, expected);
+  if (!proEnabled(env.PRO_ENABLED)) return false;
+  return matchesServiceKey(token, serviceKeys(env, 'SUBSCRIPTION_KEY'));
 }
 
 /** The media owner a subscription scope's pictures and walkthroughs are kept under: an account's own id, or a

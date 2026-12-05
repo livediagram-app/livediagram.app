@@ -1,3 +1,4 @@
+import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { addressRange, visitorAddress } from '@liveworkspace/sites/network';
 import type { Env } from './env.ts';
 
@@ -36,13 +37,13 @@ async function emailOf(request: Request): Promise<string | null> {
 // only beside the routers' secret (WORKSPACE_PROXY_SECRET); a caller naming one without it is counted by its own
 // connection, and can't rotate made-up addresses past the limit.
 export function networkOf(request: Request, env: Pick<Env, 'WORKSPACE_PROXY_SECRET'>): string {
-  const { address, via } = visitorAddress(request, env.WORKSPACE_PROXY_SECRET);
+  const { address, via } = visitorAddress(request, serviceKeys(env, 'WORKSPACE_PROXY_SECRET'));
   return via ? `via:${address}` : address;
 }
 
 // The visitor's range (an IPv4 /24 or an IPv6 /48), counted the same way, for a door a person could otherwise
 // dodge by changing address.
 export function rangeOf(request: Request, env: Pick<Env, 'WORKSPACE_PROXY_SECRET'>): string {
-  const { address, via } = visitorAddress(request, env.WORKSPACE_PROXY_SECRET);
+  const { address, via } = visitorAddress(request, serviceKeys(env, 'WORKSPACE_PROXY_SECRET'));
   return via ? `via:${addressRange(address)}` : addressRange(address);
 }

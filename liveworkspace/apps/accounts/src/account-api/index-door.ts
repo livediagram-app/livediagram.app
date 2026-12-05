@@ -1,8 +1,8 @@
 // The account API's door for the index (account-api.ts).
 
+import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import type { Env } from '../env.ts';
 import { USER_ID } from '../ids.ts';
-import { sameSecret } from '../secrets.ts';
 import { MAX_PROFILE_IDS, readProfiles } from '../profiles.ts';
 import { teamsClaim } from '../teams.ts';
 import { error, json, readBody } from './http.ts';
@@ -34,9 +34,9 @@ export async function handleIndexPeople(request: Request, env: Env): Promise<Res
 
 // The index's doors: a POST with the key it shares with accounts, or a refusal.
 async function refuseIndexCall(request: Request, env: Env): Promise<Response | null> {
-  const key = env.INDEX_MERGE_KEY?.trim();
   const sent = request.headers.get('Authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1];
   if (request.method !== 'POST') return error(404, 'not_found');
-  if (!key || !sent || !(await sameSecret(sent, key))) return error(401, 'unauthorized');
+  if (!(await matchesServiceKey(sent, serviceKeys(env, 'INDEX_MERGE_KEY'))))
+    return error(401, 'unauthorized');
   return null;
 }

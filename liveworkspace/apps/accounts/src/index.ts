@@ -1,3 +1,4 @@
+import { serviceKeysHandler, serviceKeysObject } from '@liveworkspace/api-kit/service-keys';
 import {
   oauthProviderAuthServerMetadata,
   oauthProviderOpenIdConfigMetadata,
@@ -75,7 +76,10 @@ import { resealAiKeys } from './ai-keys/store.ts';
 import { aiKeySecrets } from './ai-keys/seal.ts';
 
 // The workbench store's Durable Object class, bound as WORKBENCH (wrangler.toml).
-export { WorkbenchStore } from './workbench/durable-object.ts';
+import { WorkbenchStore as WorkbenchStoreObject } from './workbench/durable-object.ts';
+// Through the service keys' wrapper (liveworkspace/docs/specs/001-platform-scope/service-keys.md): while a rotation
+// switches this Worker's senders, its handlers and Durable Objects read each key's new value.
+export const WorkbenchStore = serviceKeysObject(WorkbenchStoreObject);
 
 // The accounts API. Only the paths routed to this Worker reach it (wrangler.toml): /api/auth/*,
 // /api/account/* (teams and API tokens, account-api.ts) and the two discovery documents. Every page, the sign-in pages included, is the static site's
@@ -321,7 +325,7 @@ async function serve(incoming: Request, env: Env, ctx: ExecutionContext): Promis
   return new Response('Not found', { status: 404 });
 }
 
-export default {
+const worker = {
   // One guard for the whole request (liveworkspace/docs/specs/002-architecture/architecture.md "When a request fails").
   // A browser page load on a sign-in route that fails, by a throw or an error answer, gets a page with a way back
   // instead (liveworkspace/docs/specs/003-accounts/sign-in.md "When signing in fails on a page").
@@ -444,6 +448,8 @@ export default {
     });
   },
 } satisfies ExportedHandler<Env>;
+
+export default serviceKeysHandler(worker);
 
 // One cron step: a failure is logged and the run goes on to the next, so one broken step never starves the rest.
 async function step(name: string, run: () => Promise<void>): Promise<void> {

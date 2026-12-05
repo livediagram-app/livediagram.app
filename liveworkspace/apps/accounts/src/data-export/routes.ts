@@ -5,6 +5,7 @@
 //   POST /api/account/internal/data-export/ready  the export service, EXPORT_KEY_ACCOUNTS: send the email
 // The admin check is accounts' own records, never a token's claim, at the start, at the ready email and at the
 // download.
+import { matchesServiceKey, serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import {
   exportFileName,
   exportKeyOf,
@@ -18,7 +19,6 @@ import {
 import { sendEmail } from '../email.ts';
 import type { Env } from '../env.ts';
 import { readOwnProfile } from '../profiles.ts';
-import { sameSecret } from '../secrets.ts';
 import { readSettings } from '../settings.ts';
 import { exportEmail } from './email.ts';
 import { checkLink, linkUrl } from './link.ts';
@@ -251,10 +251,10 @@ function parseReady(body: unknown): ExportReadyCall | null {
 
 /** `POST /api/account/internal/data-export/ready`: the export service says an export finished; the email goes. */
 export async function handleDataExportReady(request: Request, env: Env): Promise<Response> {
-  const expected = env.EXPORT_KEY_ACCOUNTS?.trim();
+  const keys = serviceKeys(env, 'EXPORT_KEY_ACCOUNTS');
   const sent = request.headers.get('Authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1];
-  if (request.method !== 'POST' || !expected) return error(404, 'not_found');
-  if (!sent || !(await sameSecret(sent, expected))) return error(401, 'unauthorized');
+  if (request.method !== 'POST' || keys.length === 0) return error(404, 'not_found');
+  if (!(await matchesServiceKey(sent, keys))) return error(401, 'unauthorized');
   const call = parseReady(await request.json().catch(() => null));
   if (!call) return error(400, 'invalid_body');
   // A team's goes only to someone still its admin: demoted, removed or the team deleted while it ran, no email.

@@ -3,6 +3,7 @@
 // is read as it is; nothing is written. Each shape is drawn as the Shape Libraries page draws it, a retired kind as its
 // outline.
 
+import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { renderElementsToSvg, type Tab } from '@livehuddle/document';
 import { resolveIconExportArt, resolveStickerArt } from '@liveworkspace/icons/resolve';
 import { handleLegacyShapeLibrariesDoor } from '@liveworkspace/media';
@@ -13,7 +14,7 @@ import type { Env } from '../types';
 export function handleInternalShapeLibraries(request: Request, env: Env): Promise<Response> {
   return handleLegacyShapeLibrariesDoor({
     request,
-    key: env.MEDIA_KEY,
+    key: serviceKeys(env, 'MEDIA_KEY'),
     read: (owner) => personStore(env, owner).shapeLibraries(),
     draw: (item) =>
       renderElementsToSvg(

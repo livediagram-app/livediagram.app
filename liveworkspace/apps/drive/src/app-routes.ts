@@ -53,7 +53,7 @@ export async function handleApp(
 ): Promise<Response> {
   if (segments[1] === 'changes' && segments.length === 2 && request.method === 'POST') {
     if (!driveConfigured(env)) return fail('drive_not_configured');
-    if (!(await carriesKey(request, env.DRIVE_KEY_INDEX))) return fail('unauthorised');
+    if (!(await carriesKey(request, env, 'DRIVE_KEY_INDEX'))) return fail('unauthorised');
     const body = await readObject(request);
     if (!body || !isPersonId(body.personId)) return fail('invalid_request');
     await deps.mirrors(body.personId).signal(body.personId);
@@ -61,7 +61,7 @@ export async function handleApp(
   }
   if (segments[1] === 'people' && segments.length === 3 && request.method === 'DELETE') {
     if (!driveConfigured(env)) return fail('drive_not_configured');
-    if (!(await carriesKey(request, env.DRIVE_KEY_ACCOUNTS))) return fail('unauthorised');
+    if (!(await carriesKey(request, env, 'DRIVE_KEY_ACCOUNTS'))) return fail('unauthorised');
     const personId = segments[2];
     if (!isPersonId(personId)) return fail('invalid_request');
     const had = await deps.mirrors(personId).disconnect(personId);

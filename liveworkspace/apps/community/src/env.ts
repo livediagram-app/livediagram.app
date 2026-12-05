@@ -1,3 +1,4 @@
+import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import type { CommunityApp } from '@liveworkspace/community';
 
 type RateLimiter = { limit: (input: { key: string }) => Promise<{ success: boolean }> };
@@ -60,6 +61,11 @@ const APP_KEY = {
 
 export function appKey(env: Env, app: CommunityApp): string | undefined {
   return env[APP_KEY[app]];
+}
+
+/** The keys a call from `app` may carry: its key, and its `_NEXT` while a rotation runs (service-keys.md). */
+export function appKeys(env: Env, app: CommunityApp): string[] {
+  return serviceKeys(env, APP_KEY[app]);
 }
 
 const APP_ORIGIN = {

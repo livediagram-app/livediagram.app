@@ -6,6 +6,7 @@
 //   GET    /internal/exports/<key>/file                   the zip, streamed from R2
 //   DELETE /internal/exports/<key>                        stop it and delete its file
 
+import { keysOf, matchesServiceKey, type KeyChoice } from '@liveworkspace/api-kit/service-keys';
 import {
   EXPORT_SERVICE_PATH,
   EXPORT_STATUS_KEYS_MAX,
@@ -14,8 +15,6 @@ import {
   type ExportView,
   type StartExportCall,
 } from '@liveworkspace/data-export';
-import { timingSafeEqual } from '@liveworkspace/index-app/timing-safe';
-import { setting } from './env';
 import { objectKey } from './job/store';
 
 /** The object's RPC, as the routes call it. */
@@ -28,7 +27,7 @@ export interface ExportObject {
 }
 
 export type RouteDeps = {
-  key: string | undefined;
+  key: KeyChoice;
   object: (key: string) => ExportObject;
   // The zip's bytes, or null when there is none.
   file: (r2Key: string) => Promise<{ body: ReadableStream; size: number } | null>;
@@ -97,11 +96,10 @@ function decodedKey(segment: string | undefined): string | null {
 export async function handle(request: Request, deps: RouteDeps): Promise<Response> {
   const url = new URL(request.url);
   if (!url.pathname.startsWith(EXPORT_SERVICE_PATH)) return notFound();
-  const expected = setting(deps.key);
+  const keys = keysOf(deps.key);
   const token = request.headers.get('Authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1];
-  if (!expected) return notFound();
-  if (!token || !(await timingSafeEqual(token, expected)))
-    return json({ error: 'unauthorized' }, 401);
+  if (keys.length === 0) return notFound();
+  if (!(await matchesServiceKey(token, keys))) return json({ error: 'unauthorized' }, 401);
 
   const rest = url.pathname.slice(EXPORT_SERVICE_PATH.length).split('/').filter(Boolean);
   if (rest.length === 0 && request.method === 'POST') {
