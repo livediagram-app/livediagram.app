@@ -102,8 +102,17 @@ export function readPlantUmlActivity(lines: readonly string[]): PlantUmlActivity
   const link = (from: Tail[], to: string) => {
     for (const t of from) edges.push({ from: t.id, to, ...(t.label ? { label: t.label } : {}) });
   };
-  const innermost = <K extends Block['kind']>(kind: K) =>
-    blocks.findLast((b): b is Extract<Block, { kind: K }> => b.kind === kind);
+  // The innermost open block of the kinds asked (a backward loop: findLast is past some consumers' lib target).
+  const innermostOf = <K extends Block['kind']>(
+    ...kinds: K[]
+  ): Extract<Block, { kind: K }> | undefined => {
+    for (let i = blocks.length - 1; i >= 0; i--) {
+      const b = blocks[i]!;
+      if ((kinds as Block['kind'][]).includes(b.kind)) return b as Extract<Block, { kind: K }>;
+    }
+    return undefined;
+  };
+  const innermost = <K extends Block['kind']>(kind: K) => innermostOf(kind);
   const closes = <K extends Block['kind']>(kind: K): Extract<Block, { kind: K }> | null => {
     const top = blocks.at(-1);
     if (top?.kind !== kind) return null;
@@ -255,10 +264,7 @@ export function readPlantUmlActivity(lines: readonly string[]): PlantUmlActivity
       continue;
     }
     if (word === 'break') {
-      const loop = blocks.findLast(
-        (b): b is Extract<Block, { kind: 'while' | 'repeat' }> =>
-          b.kind === 'while' || b.kind === 'repeat',
-      );
+      const loop = innermostOf('while', 'repeat');
       if (!loop) {
         skipped.push(raw);
         continue;
