@@ -210,13 +210,28 @@ export async function apiSetReviewPeriod(
 
 /** Set the knowledgebase's AI Editing (docs/specs/030-knowledgebase/ai-editing.md): the level, the option beside it,
  *  or both. Answers the settings as stored. An Editor in person only: anyone else is refused with 403. */
-export async function apiSetAiEditing(
+export function apiSetAiEditing(
   who: KnowledgeCaller,
   documentId: string,
   change: { aiEditing?: KnowledgeAiEditing; aiEditUnverifies?: boolean },
 ): Promise<KnowledgeSettingsWire> {
+  return apiSetKnowledgeSettings(who, documentId, change);
+}
+
+/** Set any of the knowledgebase's settings in one write (the welcome wizard's Finish, welcome-wizard.md): the Review
+ *  Period, AI Editing's level and its option, only the fields given. Answers the settings as stored. An Editor; the
+ *  AI fields in person only, anyone else refused with 403. */
+export async function apiSetKnowledgeSettings(
+  who: KnowledgeCaller,
+  documentId: string,
+  change: {
+    reviewEvery?: KnowledgeReviewEvery;
+    aiEditing?: KnowledgeAiEditing;
+    aiEditUnverifies?: boolean;
+  },
+): Promise<KnowledgeSettingsWire> {
   const res = await write(who, knowledgeUrl(documentId, 'knowledge-settings'), 'PUT', change);
-  const answer = await expectOk<KnowledgeSettingsResponse>(res, 'set ai editing', expected);
+  const answer = await expectOk<KnowledgeSettingsResponse>(res, 'set knowledge settings', expected);
   return answer.knowledgeSettings;
 }
 

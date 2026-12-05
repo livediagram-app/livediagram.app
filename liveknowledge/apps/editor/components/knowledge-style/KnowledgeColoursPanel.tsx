@@ -20,7 +20,8 @@ import { useDocumentColours } from '@/hooks/ui/useDocumentColours';
 import { knowledgeThemeAccent } from '@/lib/knowledge-style/knowledge-accent';
 import { PANEL_HEIGHT, themeName } from '@/lib/knowledge-style/knowledge-style-words';
 import { lookPagePreview } from '@/lib/knowledge-style/look-page-preview';
-import { THEMES, getTheme, themePresetColors } from '@/lib/themes';
+import { LISTED_THEMES, withTheme } from '@/lib/knowledge-style/knowledge-looks';
+import { getTheme, themePresetColors } from '@/lib/themes';
 import { PAGE_GROUND } from '@/lib/view-backdrop';
 import { useKnowledgeStylePanel } from './knowledge-style-context';
 
@@ -29,7 +30,7 @@ const THEME_ACCENT = 'theme';
 /** How many themes one carousel page holds: three to a row, two rows, as the looks. */
 const THEMES_PER_PAGE = 6;
 // Every theme a picker lists: the seasonal ones are worn only through their looks.
-const LISTED: readonly string[] = THEMES.filter((t) => !t.seasonal).map((t) => t.id);
+const LISTED = LISTED_THEMES;
 
 const withoutAccent = (style: KnowledgeStyle): KnowledgeStyle => {
   const { accent: _accent, ...rest } = style;
@@ -42,7 +43,7 @@ export function KnowledgeColoursPanel() {
   const { appearance } = useAppearance();
   const yours = useDocumentColours();
   // A theme is picked with its own accent: one picked within the theme before does not follow it.
-  const setTheme = eased((theme: string) => change({ ...withoutAccent(style), theme }, 'Colours'));
+  const setTheme = eased((theme: string) => change(withTheme(style, theme), 'Colours'));
   const themeAccent = knowledgeThemeAccent(style.theme);
   // Each theme's page, in the knowledgebase's typefaces, size and heading style; drawn when its card first mounts.
   const previewOf = useMemo(() => {
@@ -50,7 +51,7 @@ export function KnowledgeColoursPanel() {
     return (theme: string) => {
       let preview = drawn.get(theme);
       if (!preview) {
-        preview = lookPagePreview({ ...withoutAccent(style), theme }, appearance);
+        preview = lookPagePreview(withTheme(style, theme), appearance);
         drawn.set(theme, preview);
       }
       return preview;
