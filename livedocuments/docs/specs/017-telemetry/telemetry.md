@@ -216,12 +216,12 @@ Charts render in inline SVG (a line with a shaded selected-window span and a das
 ## Routing & deploy
 
 - **Router** ([08](../016-platform/router-app.md)): `/telemetry` and everything under it answer `301` to the central dashboard with `?app=livedocuments.app` (`TELEMETRY_DASHBOARD_URL` names staging's and local dev's).
-- **Deploy** ([10](../016-platform/deployment.md)): nothing of telemetry deploys from here. `TELEMETRY_KEY` is a Worker secret on the api and mcp, set with `wrangler secret put` per environment and kept across deploys ([Secrets policy](../002-project-scope/secrets-policy.md)); the central service deploys from liveworkspace.
+- **Deploy** ([10](../016-platform/deployment.md)): nothing of telemetry deploys from here. `TELEMETRY_KEY` is a Worker secret on the api and mcp, generated per environment by `corepack pnpm keys install` or a deploy's top-up and kept across deploys ([Secrets policy](../002-project-scope/secrets-policy.md)); the central service deploys from liveworkspace.
 
 ## Provisioning (one-time, owner only)
 
 1. In liveworkspace, provision the telemetry service and give it livedocuments' key as `TELEMETRY_KEY_LIVEDOCUMENTS` ([liveworkspace telemetry](../../../../liveworkspace/docs/specs/008-telemetry/telemetry.md) "Provisioning").
-2. Set the same value as `TELEMETRY_KEY` on the api worker (`wrangler secret put TELEMETRY_KEY`, and again with `--env staging` with staging's key), and as `LIVEDOCUMENTS_TELEMETRY_KEY` on liveworkspace's one MCP Worker, which counts `Mcp·Used` for this app.
+2. The same value is `TELEMETRY_KEY` on the api worker and `LIVEDOCUMENTS_TELEMETRY_KEY` on liveworkspace's one MCP Worker, which counts `Mcp·Used` for this app: `corepack pnpm keys install` (each environment) or a deploy's top-up sets all three (liveworkspace/docs/specs/001-platform-scope/service-keys.md).
 3. Turn telemetry on: livedocuments.app's deploys do it through the hosted profile. Another deployment sets `TELEMETRY_ENABLED = "true"` in `apps/api/wrangler.toml [vars]` and `NEXT_PUBLIC_TELEMETRY_ENABLED=true` for the live, help and marketing builds. Leaving them unset keeps telemetry off, the default.
 
 ## Privacy posture

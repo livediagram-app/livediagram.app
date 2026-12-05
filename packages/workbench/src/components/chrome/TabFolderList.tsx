@@ -8,7 +8,7 @@
 // row into the folder editor (Work Tracker 1566), New Folder's editor again with the folder's name and colour filled
 // in, where Save (or Enter) renames and recolours it in one change and Cancel (or Esc) puts the row back.
 
-import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useId, useRef, useState, type ReactNode } from 'react';
 import { lucideFolderX, lucidePlus } from '@liveworkspace/icons/lucide';
 import type { TabFolderColour } from '@liveworkspace/api-schema/tab-folder-colour';
 import type { TabFolderSummary } from '@liveworkspace/element-model/tab-folders';
@@ -369,10 +369,16 @@ export function TabFolderList({
   };
   // The folder went while its editor was open (a collaborator renamed it, or its last tab left): the editor goes too.
   const editingGone = editing !== null && !folders.some((f) => f.name === editing);
+  // Closed while rendering (as React derives state from a change in its inputs); its Escape holds let go once that
+  // commits (letting go twice, after a handler's edit(null), is a no-op).
+  if (editingGone) setEditing(null);
+  const releaseEditor = useEffectEvent(() => {
+    hold('edit', false);
+    hold('colour:edit', false);
+  });
   useEffect(() => {
-    if (editingGone) edit(null);
-    // oxlint-disable-next-line react/exhaustive-deps -- closes once on the folder going
-  }, [editingGone]);
+    if (editing === null) releaseEditor();
+  }, [editing]);
   // Leaving the editor hands focus back to the row's Edit button (under its new name after a rename).
   const backToEdit = (name: string) =>
     requestAnimationFrame(() =>

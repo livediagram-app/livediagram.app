@@ -39,6 +39,9 @@ editor carried 247 findings and 73 suppressions; at zero they are errors, so no 
   and set state only from their callbacks. External stores are read with `useSyncExternalStore`: the
   guest id (`subscribeGuestSelfId`), the guest-data migration (`subscribeGuestMigration`), the URL,
   the help article's headings.
+- **A system an effect makes and disposes** (the photo editor's session, the model page's WebGL scene) is held in a
+  store of the hook's own (`createStateStore`, `../packages/workbench/src/lib/state-store.ts`) and read with
+  `useSyncExternalStore`: its making renders once, as `setState` did, and the effect sets no state.
 - **An element a popover anchors to** is held in state through a callback ref, so the first render that
   has the element has it. A floating element re-positions through `useReposition(measure)`, with
   `measure` memoised, so its dependencies are checked.

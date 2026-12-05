@@ -1,5 +1,6 @@
 // The contract of the index's internal doors into an app's items (./internal): the handlers an app supplies, what
 // they are given and answer, and the export door's formats and ETags. Re-exported from ./internal.
+import type { KeyChoice } from '@liveworkspace/api-kit/service-keys';
 import type {
   AutomationDoorGrants,
   AutomationStepHandler,
@@ -250,20 +251,22 @@ export const IMPORT_MAX_BYTES = 32 * 1024 * 1024;
 export const IMPORT_NAME_MAX = 1000;
 
 export type InternalItemsOptions = {
-  key: string | undefined;
+  // Each key is one value or the list `serviceKeys(env, NAME)` gives (`NAME` and `NAME_NEXT`, while a rotation runs:
+  // liveworkspace/docs/specs/001-platform-scope/service-keys.md).
+  key: KeyChoice;
   // The app's name as the migration's payloads carry it (`MigrationRoomPayload.app`): needed by the migration door.
   app?: MigrationApp;
   // The app's MIGRATION_KEY, which the migrate tool calls with (docs/migration.md "Tooling"): the migration door
   // alone. Set only for the migration, and removed after it.
-  migrationKey?: string | undefined;
+  migrationKey?: KeyChoice;
   // A second key the export door alone takes: the app's MEDIA_KEY, which liveworkspace's previews call it with.
-  exportKey?: string | undefined;
+  exportKey?: KeyChoice;
   // The app's DRIVE_KEY, which liveworkspace's Drive mirror calls with: the export door and the import door alone.
-  driveKey?: string | undefined;
+  driveKey?: KeyChoice;
   // The app's DATA_EXPORT_KEY, which liveworkspace's data export calls with: the export door alone, every format.
-  dataExportKey?: string | undefined;
+  dataExportKey?: KeyChoice;
   // The app's COMMUNITY_KEY, which the Community service's sweep calls with: the community-states door alone.
-  communityKey?: string | undefined;
+  communityKey?: KeyChoice;
   handlers: InternalItemHandlers;
   // The app's grant check (its index service's `verifyGrant`, bound to its env): the automation doors and Send to Plan's.
   verifyGrant?: AutomationDoorGrants;

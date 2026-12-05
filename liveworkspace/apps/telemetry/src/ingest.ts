@@ -2,6 +2,7 @@
 // events"). A batch names its app; only that app's closed vocabulary is stored, with a server-stamped
 // time. Always 204, because telemetry must never surface an error to the page or Worker that sent it.
 
+import { matchesServiceKey } from '@liveworkspace/api-kit/service-keys';
 import {
   isExplorerTelemetryEvent,
   isPlatformOwnTelemetryEvent,
@@ -17,8 +18,7 @@ import {
 import { clientRateKey } from '@liveworkspace/api-kit/client-ip';
 import { readCappedBody } from '@liveworkspace/api-kit/request-body';
 import { insertEvents } from './db';
-import { appKey, type Env } from './env';
-import { timingSafeEqual } from '@liveworkspace/index-app/timing-safe';
+import { appKeys, type Env } from './env';
 import { isLocalhostOrigin } from '@liveworkspace/index-app/worker-http';
 import { isSiteSettingsEvent, VOCABULARIES } from './vocabularies';
 
@@ -92,8 +92,7 @@ async function senderOf(
   const key = request.headers.get(TELEMETRY_KEY_HEADER);
   if (key !== null) {
     if (!isTelemetryApp(app)) return null;
-    const expected = appKey(env, app);
-    return expected && (await timingSafeEqual(key, expected)) ? 'server' : null;
+    return (await matchesServiceKey(key, appKeys(env, app))) ? 'server' : null;
   }
   const origin = request.headers.get('Origin');
   if (origin === null) return null;

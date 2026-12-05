@@ -11,7 +11,7 @@ const send = (
   body: unknown,
   handlers: Partial<InternalItemHandlers>,
   options: {
-    key?: string | undefined;
+    key?: string | undefined | (string | undefined)[];
     auth?: string;
     waitUntil?: (p: Promise<unknown>) => void;
   } = {},
@@ -40,6 +40,23 @@ describe('handleInternalItems', () => {
     expect(
       (await send('DELETE', '/api/internal/items/A', undefined, {}, { auth: 'nope' })).status,
     ).toBe(401);
+  });
+
+  it('takes the key or its _NEXT while a rotation runs (serviceKeys)', async () => {
+    const rotating = { key: ['old', 'new'] };
+    for (const auth of ['old', 'new'])
+      expect(
+        (await send('DELETE', '/api/internal/items/A', undefined, {}, { ...rotating, auth }))
+          .status,
+      ).toBe(200);
+    expect(
+      (await send('DELETE', '/api/internal/items/A', undefined, {}, { ...rotating, auth: 'other' }))
+        .status,
+    ).toBe(401);
+    expect(
+      (await send('DELETE', '/api/internal/items/A', undefined, {}, { key: [undefined, ''] }))
+        .status,
+    ).toBe(404);
   });
 
   it('purges one item', async () => {

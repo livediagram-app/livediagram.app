@@ -10,6 +10,7 @@
 // A visit without a password, or with one already checked here, spends nothing, so a visitor already in isn't counted
 // again on every grant renewal.
 
+import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { addressRateKey, clientRateKey } from '@liveworkspace/api-kit/client-ip';
 import { trustedClientAddress } from '@liveworkspace/sites/network';
 import { SHARE_GUESS_RETRY_AFTER_S } from './config';
@@ -30,7 +31,7 @@ export function guessVisitorOf(
   request: Request,
   env: Pick<Env, 'WORKSPACE_PROXY_SECRET'>,
 ): string | null {
-  const named = trustedClientAddress(request, env.WORKSPACE_PROXY_SECRET);
+  const named = trustedClientAddress(request, serviceKeys(env, 'WORKSPACE_PROXY_SECRET'));
   if (named) return `via:${addressRateKey(named)}`;
   if (request.headers.has('CF-Worker')) return null;
   return clientRateKey(request);

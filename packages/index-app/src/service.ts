@@ -34,7 +34,13 @@ import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 // The settings every app on the index has: the index's origin and the app's key there (a secret), and the INDEX
 // service binding its grant keys and every call to it go through (the public route only when it is missing or
 // throws: a Worker's fetch to another Worker's public route can stall, and costs a trip out to the edge and back). A Durable Object gets its Worker's env, binding and all.
-export type IndexEnv = { INDEX_ORIGIN?: string; INDEX_KEY?: string; INDEX?: KeysFetcher };
+export type IndexEnv = {
+  INDEX_ORIGIN?: string;
+  INDEX_KEY?: string;
+  // The new INDEX_KEY while a rotation runs (liveworkspace/docs/specs/001-platform-scope/service-keys.md).
+  INDEX_KEY_NEXT?: string;
+  INDEX?: KeysFetcher;
+};
 
 type GrantEnv = Pick<IndexEnv, 'INDEX_ORIGIN' | 'INDEX'>;
 

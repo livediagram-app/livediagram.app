@@ -4,7 +4,9 @@
 // preview's object URL (docs/specs/031-photo/photo-store.md "Previews"), from the cache the canvas's own preview
 // layer fills (usePhotoPreviewUrl), so a picture is fetched once for both. Without one a photo page's thumbnail is
 // the checkerboard and a picture glyph, as before its preview is made.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { useByValue } from '@liveworkspace/workbench/hooks/ui/useByValue';
+import { sameList } from '@liveworkspace/workbench/hooks/ui/usePageThumbnails';
 import type { PhotoEditorView } from '@/hooks/editor/usePhotoEditor';
 import { previewUrlFor } from './usePhotoPreviewUrl';
 
@@ -16,36 +18,42 @@ export function usePhotoThumbHrefs(
   pageIds: readonly string[],
 ): ReadonlyMap<string, string> {
   const photos = photo?.photos;
-  const key = pageIds.join(',');
+  // On the rows drawn, not the array's identity.
+  const rows = useByValue(pageIds, sameList);
   // [page id, preview id] for the drawn rows that show a photo with a preview.
   const wanted = useMemo(
     () =>
       photos
-        ? pageIds.flatMap((id) => {
+        ? rows.flatMap((id) => {
             const preview = photos[id]?.preview;
             return preview ? [[id, preview] as const] : [];
           })
         : [],
-    // oxlint-disable-next-line react/exhaustive-deps -- on the rows drawn, not the array's identity
-    [photos, key],
+    [photos, rows],
   );
   const [hrefs, setHrefs] = useState<ReadonlyMap<string, string>>(NONE);
   const scope = photo?.scope ?? null;
   const tabId = photo?.tabId ?? '';
   const store = photo?.store ?? null;
-  useEffect(() => {
-    if (!scope || wanted.length === 0) {
-      setHrefs((was) => (was.size === 0 ? was : NONE));
-      return;
-    }
-    let live = true;
-    void Promise.all(
-      wanted.map(([pageId, preview]) =>
-        previewUrlFor(scope, tabId, preview, store?.ownBlob(preview)).then(
-          (url) => [pageId, url] as const,
-        ),
+  // Nothing to picture: none, at once, while rendering.
+  const none = !scope || wanted.length === 0;
+  if (none && hrefs.size > 0) setHrefs(NONE);
+  // The scope's identity changes with each render; the effect keys on its design alone and reads it at its newest.
+  const designId = scope?.designId ?? null;
+  const load = useEffectEvent((rowsWanted: typeof wanted) =>
+    Promise.all(
+      rowsWanted.map(([pageId, preview]) =>
+        (scope
+          ? previewUrlFor(scope, tabId, preview, store?.ownBlob(preview))
+          : Promise.resolve(null)
+        ).then((url) => [pageId, url] as const),
       ),
-    ).then((all) => {
+    ),
+  );
+  useEffect(() => {
+    if (designId === null || wanted.length === 0) return;
+    let live = true;
+    void load(wanted).then((all) => {
       if (!live) return;
       const next = new Map<string, string>();
       for (const [pageId, url] of all) if (url) next.set(pageId, url);
@@ -57,7 +65,6 @@ export function usePhotoThumbHrefs(
     return () => {
       live = false;
     };
-    // oxlint-disable-next-line react/exhaustive-deps -- the scope's identity changes with each render; its values do not here
-  }, [wanted, tabId, scope?.designId]);
+  }, [wanted, tabId, designId]);
   return hrefs;
 }

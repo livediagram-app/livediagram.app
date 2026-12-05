@@ -71,7 +71,9 @@ editing share live (everyone who may edit joins them) and that no Viewer sees un
 - The top of the page shows the draft bar: who is editing (discs), "Unsaved changes" once the draft differs from the
   saved page, then **Cancel** and **Save** (primary). `Mod-S` saves; `Escape` with the caret not in a menu asks to
   Cancel; while a menu, a dialog or the drawing palette's flyout is open, Escape only closes that, and with a drawing's
-  element selected (or its label being typed) Escape lets go of that first. Save and Cancel
+  element selected (or its label being typed) Escape lets go of that first. With the caret in the writing, the first
+  Escape leaves the writing (the caret goes, [Article pages](../007-editor/article-pages.md)) and the next asks to
+  Cancel: one Escape does one thing. Save and Cancel
   let go of whatever was selected in a drawing: reading shows no selection outline and no drawing tools.
 - **The Title is always there** (owner, 2026-11-21): Backspace at its start does nothing, and an edit that would remove
   it (a selection across it deleted, a paste over it) leaves it in place, empty if its words went.

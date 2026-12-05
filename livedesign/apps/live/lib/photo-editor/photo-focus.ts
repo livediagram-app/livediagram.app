@@ -1,6 +1,8 @@
 // Which photo page is in focus (docs/specs/031-photo/photo-pages.md "Working on a photo page"): the
-// one pressed, while it is still in view; else the photo page that takes the most of the view. Only
-// the page in focus holds its layers' pixels; every other shows its preview.
+// one pressed, while it is still in view; else the page you are on (docs/specs/007-editor/pages-mode.md
+// "Back to the page you were on": the one under the middle of the view), so focus agrees with the page
+// the view lands on; else, with none under the middle, the photo page that takes the most of the view.
+// Only the page in focus holds its layers' pixels; every other shows its preview.
 import type { LaidOutPage } from '@livedesign/design';
 
 type Rect = { x: number; y: number; width: number; height: number };
@@ -35,6 +37,17 @@ export function pageFocusOf(
   if (!photos.length || !view) return null;
   const pressedPage = pressed ? photos.find((p) => p.id === pressed) : undefined;
   if (pressedPage && overlap(pressedPage.rect, view) > 0) return pressedPage.id;
+  // The page under the middle of the view: a tall Story framed between wider pages takes less of the view than its
+  // neighbours, yet it is the page you are on (and a reload lands on it).
+  const mid = { x: view.x + view.width / 2, y: view.y + view.height / 2 };
+  const under = photos.find(
+    (p) =>
+      mid.x >= p.rect.x &&
+      mid.x <= p.rect.x + p.rect.width &&
+      mid.y >= p.rect.y &&
+      mid.y <= p.rect.y + p.rect.height,
+  );
+  if (under) return under.id;
   const area = view.width * view.height;
   let best: string | null = null;
   let bestArea = 0;

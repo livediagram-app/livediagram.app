@@ -654,8 +654,8 @@ The package reads what the one MCP Worker hands it, not a `wrangler.toml` of its
 `TELEMETRY_KEY` (`LIVEPLANNER_TELEMETRY_KEY` on the one MCP) is liveplanner's Worker key for liveworkspace's central telemetry service
 (liveworkspace/docs/specs/008-telemetry/telemetry.md): §4.12's posts go there directly, with no Origin, and the key is what
 lets them speak for liveplanner.app. It **must match** the api worker's and the service's
-`TELEMETRY_KEY_LIVEPLANNER`; a mismatch is silent (the posts are simply not stored), so set the same value on
-both with `wrangler secret put`. `TELEMETRY_URL` names the service (unset is production's).
+`TELEMETRY_KEY_LIVEPLANNER`; a mismatch is silent (the posts are simply not stored), so the value is
+generated and set on every holder by `corepack pnpm keys install` or a deploy's top-up (liveworkspace/docs/specs/001-platform-scope/service-keys.md), never copied by hand. `TELEMETRY_URL` names the service (unset is production's).
 See [Secrets policy](../002-project-scope/secrets-policy.md) for the secrets table.
 
 ### 4.14 Tool annotations (behaviour hints)

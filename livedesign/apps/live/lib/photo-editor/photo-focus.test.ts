@@ -16,6 +16,19 @@ describe('photoFocusOf', () => {
   it('takes the photo page that fills most of the view', () => {
     expect(photoFocusOf(pages, { x: 300, y: 0, width: 500, height: 500 }, null)).toBe('c');
     expect(photoFocusOf(pages, { x: -10, y: -10, width: 150, height: 150 }, null)).toBe('a');
+    // None under the middle of the view (a gap between pages): the one that fills most of it.
+    expect(photoFocusOf(pages, { x: -10, y: 0, width: 400, height: 100 }, null)).toBe('a');
+  });
+
+  it('takes the page under the middle of the view over a wider neighbour that fills more of it', () => {
+    // A Story framed between two posts: the posts beside it fill more of the view, but the Story is the page you are
+    // on, and a reload that lands on it keeps it (docs/specs/007-editor/pages-mode.md "Back to the page you were on").
+    const row = [
+      page('post', 'photo', 0, 1000, 1000),
+      page('story', 'photo', 1040, 560, 1000),
+      page('wide', 'photo', 1640, 1000, 1000),
+    ];
+    expect(photoFocusOf(row, { x: 320, y: 0, width: 2000, height: 1000 }, null)).toBe('story');
   });
 
   it('keeps the pressed one while it is in view', () => {

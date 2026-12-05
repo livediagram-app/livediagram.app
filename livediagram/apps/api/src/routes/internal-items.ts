@@ -15,6 +15,7 @@
 // threads for liveworkspace's data export, which calls with DATA_EXPORT_KEY
 // (liveworkspace/docs/specs/003-accounts/data-export.md). The migration's two doors
 // take MIGRATION_KEY (docs/migration.md "Tooling"): a document's part into its room, and a person's shape libraries.
+import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import { indexService } from '../index-service';
 import {
   askIndexCommunityStates,
@@ -58,14 +59,14 @@ export function handleInternalItems(
   waitUntil: (promise: Promise<unknown>) => void = (p) => void p,
 ): Promise<Response> {
   return handle(request, {
-    key: env.INDEX_KEY,
+    key: serviceKeys(env, 'INDEX_KEY'),
     app: 'livediagram',
-    exportKey: env.MEDIA_KEY,
-    driveKey: env.DRIVE_KEY,
-    dataExportKey: env.DATA_EXPORT_KEY,
-    migrationKey: env.MIGRATION_KEY,
+    exportKey: serviceKeys(env, 'MEDIA_KEY'),
+    driveKey: serviceKeys(env, 'DRIVE_KEY'),
+    dataExportKey: serviceKeys(env, 'DATA_EXPORT_KEY'),
+    migrationKey: serviceKeys(env, 'MIGRATION_KEY'),
     // The Community's sweep calls its door with the same key this api publishes with (liveworkspace community.md).
-    communityKey: env.COMMUNITY_KEY,
+    communityKey: serviceKeys(env, 'COMMUNITY_KEY'),
     waitUntil,
     verifyGrant: (grant, id) => indexService.verifyGrant(env, grant, id),
     handlers: {

@@ -1,3 +1,4 @@
+import { serviceKeysHandler, serviceKeysObject } from '@liveworkspace/api-kit/service-keys';
 import { getPersonIdentity } from './auth/accounts';
 import { AccountsUnavailable, type ResolvedApiToken } from '@liveworkspace/auth-client/api-tokens';
 import { handleAuth } from './routes/auth';
@@ -11,7 +12,7 @@ import {
   WORKBENCH_SESSION_PREFIX,
 } from '@liveplanner/api-schema';
 import { handleTokens } from './routes/tokens';
-import { PlanRoom } from './plan-room/plan-room';
+import { PlanRoom as PlanRoomObject } from './plan-room/plan-room';
 import { handleInternalItems } from './routes/internal-items';
 import { CORS_HEADERS, forbidden, json, notFound, payloadTooLarge, rateLimited } from './responses';
 import {
@@ -67,7 +68,9 @@ import { routeToWorkspace, WORKBENCH_ROUTE } from '@liveworkspace/sites/workspac
 import { accountsFetch } from '@liveworkspace/auth-client';
 import type { Env } from './types';
 
-export { PlanRoom };
+// Through the service keys' wrapper (liveworkspace/docs/specs/001-platform-scope/service-keys.md): while a rotation
+// switches this Worker's senders, its handlers and Durable Objects read each key's new value.
+export const PlanRoom = serviceKeysObject(PlanRoomObject);
 
 // Per-owner write rate limit (security audit item). Returns true
 // when the caller is over the configured cap (wrangler.toml's
@@ -469,4 +472,4 @@ const worker = {
   },
 } satisfies ExportedHandler<Env>;
 
-export default worker;
+export default serviceKeysHandler(worker);

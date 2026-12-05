@@ -16,6 +16,7 @@ import {
   peerEditing,
   setMyEditingPage,
   useMyEditingPage,
+  useMyEditingSince,
   usePageEditors,
 } from './page-edit-store';
 
@@ -63,6 +64,18 @@ describe('who is editing', () => {
     setMyEditingPage('t1');
     act(() => setMyEditingPage(null));
     expect(result.current).toBeNull();
+  });
+
+  it('keeps when this editing session began, 0 while reading', () => {
+    const { result } = renderHook(() => useMyEditingSince());
+    expect(result.current).toBe(0);
+    act(() => setMyEditingPage('t1', 1000));
+    expect(result.current).toBe(1000);
+    // A new session on the same page starts again.
+    act(() => setMyEditingPage('t1', 2000));
+    expect(result.current).toBe(2000);
+    act(() => setMyEditingPage(null, 3000));
+    expect(result.current).toBe(0);
   });
 
   it('tells listeners who saved, by their roster name', () => {

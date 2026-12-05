@@ -11,7 +11,7 @@
 // the document's theme, so this is the folders' own small picker rather than the editor's theme colour picker, built
 // on its keyboard (useColourKeys).
 
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import { lucideCheck } from '@liveworkspace/icons/lucide';
 import type { TabFolderColour } from '@liveworkspace/api-schema/tab-folder-colour';
 import { Tooltip, lucideGlyph } from '@liveworkspace/ui';
@@ -77,9 +77,12 @@ export function FolderColourButton({
     setAnchor(null);
     onOpenChange?.(false);
   };
+  // Becoming disabled closes an open picker, set while rendering (as React derives state from a change in its
+  // inputs), and the owner hears it closed once the change commits (its Escape hold lets go; a second let-go is a no-op).
+  if (disabled && anchor) setAnchor(null);
+  const closedOnDisable = useEffectEvent(() => onOpenChange?.(false));
   useEffect(() => {
-    if (disabled && anchor) close();
-    // oxlint-disable-next-line react/exhaustive-deps -- closes once on becoming disabled
+    if (disabled) closedOnDisable();
   }, [disabled]);
 
   return (

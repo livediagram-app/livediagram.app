@@ -14,8 +14,9 @@ type StoredLibrary = Omit<LegacyShapeLibrary, 'previews'>;
 
 export type LegacyDoorInput = {
   request: Request;
-  // The app's media key; unset, the door is shut.
-  key: string | undefined;
+  // The app's media key, or the keys a rotation holds (MEDIA_KEY and MEDIA_KEY_NEXT, liveworkspace/docs/specs/
+  // 001-platform-scope/service-keys.md); none set, the door is shut.
+  key: string | undefined | readonly (string | undefined)[];
   // The owner's shape libraries, newest first, from their store.
   read: (owner: string) => Promise<StoredLibrary[]>;
   // One shape's drawing, or null when the app can't draw it.
@@ -40,7 +41,12 @@ export async function handleLegacyShapeLibrariesDoor(input: LegacyDoorInput): Pr
   const { request, key, json } = input;
   if (request.method !== 'GET') return json({ error: 'not_found' }, { status: 404 });
   const token = request.headers.get('Authorization')?.match(/^Bearer\s+(.+)$/i)?.[1];
-  if (!key || !token || !(await sameSecret(token, key))) {
+  const keys = (typeof key === 'string' || key === undefined ? [key] : key).filter(
+    (k): k is string => typeof k === 'string' && k.trim() !== '',
+  );
+  // Every key compared, whichever matched first.
+  const matches = token ? await Promise.all(keys.map((k) => sameSecret(token, k.trim()))) : [];
+  if (!matches.includes(true)) {
     return json({ error: 'unauthorized' }, { status: 401 });
   }
   const owner = new URL(request.url).searchParams.get('owner') ?? '';

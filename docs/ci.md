@@ -207,6 +207,9 @@ always()`, seen in the probe) and fails on the `cancelled` jobs it needs, so a r
 - **Deploys** (`deploy-staging.yml` and `deploy-production.yml`, both calling `deploy.yml`, which calls
   `deploy-group.yml` once per group of Workers): see [Deploys](#deploys).
 
+- **Rotate service keys** (`rotate-service-keys.yml`): only by hand, with the environment as its input; its monthly
+  schedule is written out in the file and off. See [Service keys](#service-keys).
+
 - **CodeQL** (`codeql.yml`): one Analyze job scans the whole repository (Actions and
   JavaScript/TypeScript) but its test code, on every pull request, every push to `main` and weekly on Mondays, so newly
   released queries also run against an unchanged `main`. It is an advanced setup, so the repository's
@@ -751,9 +754,40 @@ product's hosted build vars, and on staging the staging one MCP's address), buil
 hosted vars (`apps/api/hosted-vars.json`, checked on the live deployment afterwards). Where Pro is on (`PRO_ON` in
 `deploy-group.mjs`: staging and production), every Worker deploys with `--var PRO_ENABLED:true` and every site builds
 with `NEXT_PUBLIC_PRO_ENABLED=true`, over each `wrangler.toml`'s `"false"`, which a fork's deploy keeps. Secrets are not
-written: each Worker's were set on it with `wrangler secret put` and survive a deploy. The only
-credential is the repository secret **`CLOUDFLARE_API_TOKEN`**: a token for the liveworkspace account
-with Workers Scripts and D1 edit rights.
+written by the Workers' deploys: they survive a deploy. The plan job sets only the service keys that are missing
+(below). The only credential is the repository secret **`CLOUDFLARE_API_TOKEN`**: a token for the liveworkspace
+account with Workers Scripts and D1 edit rights (Workers Scripts edit covers a Worker's secrets).
+
+**Service keys** ([liveworkspace/docs/specs/001-platform-scope/service-keys.md](../liveworkspace/docs/specs/001-platform-scope/service-keys.md)).
+Every Worker secret is in one manifest, `.github/scripts/service-keys-manifest.mjs`: its holders (the Workers that
+hold it, the name each holds it under, and whether each sends it, receives it, or both), its kind (internal,
+generated; pasted, from outside, typed in once at install; manual, a one-off set by hand) and whether it rotates.
+
+- **Install.** `corepack pnpm keys install --env <staging|production>` generates every internal secret no holder has
+  and sets it on exactly its holders, and asks once for each pasted one, kept in the gitignored
+  `.self-host/secrets.<environment>.json`. `corepack pnpm keys check --env <environment>` reports what is missing.
+- **Top-up on every deploy.** After the plan, when anything is planned, the plan job installs wrangler and runs
+  `service-keys.mjs top-up`: it lists every holder's secret names (`wrangler secret list`, six at a time) and, for
+  each internal secret no holder has, generates it and sets it on every holder (`wrangler secret bulk`, the values
+  on stdin), before the first tier deploys. A secret every holder has is never touched, so production keeps its keys
+  until a rotation; one only some holders have is named in a warning, for the Rotate action to fix. A holder
+  wrangler can't find gets secrets only when this deploy ships it. Pasted secrets are never set here. The plan job's
+  limit is 10 minutes for it; a failure fails the plan, so nothing deploys without its keys.
+- **Rotate service keys** (`rotate-service-keys.yml`, `workflow_dispatch` with `staging` or `production`; a monthly
+  `schedule` is written out and commented, so it is off; concurrency group `service-keys-<environment>`, which never
+  cancels a deploy). Every internal secret marked rotatable gets a new value in three phases, one secrets update per
+  Worker each, none needing the old value: (1) each receiver gets it as `<KEY>_NEXT` and accepts both; (2) each
+  sender switches: a Worker that only sends gets it as `<KEY>`, one that also receives gets
+  `SERVICE_KEYS_SEND_NEXT=true`, so its env sends `<KEY>_NEXT` while it still accepts the old key; (3) each receiver
+  gets it as `<KEY>` and loses `<KEY>_NEXT` and the flag. Each Worker's update is retried twice. A secrets update
+  restarts that Worker's Durable Objects, so live sessions reconnect up to three times: run it off-peak. A run that
+  stops leaves everything working; it names the pairs a re-run would break until its phase 2 reaches them. Never
+  rotated, and listed as skipped: pasted and manual secrets, `BETTER_AUTH_SECRET` (it would sign everyone out), the
+  VAPID keys (push subscriptions), `AI_KEY_SECRET`, `DRIVE_TOKEN_KEY` and `WEBHOOK_KEY` (they seal stored data),
+  `GRANT_SIGNING_KEY` (outstanding grants) and the accounts client secrets.
+- **No value in any log.** Values are generated in process, piped to wrangler on stdin, masked with `::add-mask::`
+  in Actions, and scrubbed from wrangler's output; the job summary names Workers and secrets, never values. A test
+  with a fake wrangler fails if a value reaches any output.
 
 **Zone settings.** A deploy writes Workers and their routes, never a zone's settings; what the code relies on is
 recorded here, so it can't drift silently.

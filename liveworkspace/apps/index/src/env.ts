@@ -1,3 +1,4 @@
+import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import type { App } from '@liveworkspace/index-client';
 import { withoutTrailingSlashes } from '@liveworkspace/api-schema/url-slashes';
 import type { SubscriptionFetcher } from '@liveworkspace/subscription';
@@ -106,6 +107,11 @@ const setting = (value: unknown): string | undefined =>
 
 export function appKey(env: Env, app: App): string | undefined {
   return setting(env[KEY_OF[app]]);
+}
+
+/** The keys a call from `app` may carry: its key, and its `_NEXT` while a rotation runs (service-keys.md). */
+export function appKeys(env: Env, app: App): string[] {
+  return serviceKeys(env, KEY_OF[app]);
 }
 
 export function appOrigin(env: Env, app: App): string | undefined {

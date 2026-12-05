@@ -25,16 +25,28 @@ function sameProxySecret(sent: string, secret: string): boolean {
  * secret set believes it as named, so the secret can reach the routers before the receivers without every app's
  * visitors counting as their router's one address meanwhile.
  */
-export function trustedClientAddress(
-  request: Request,
-  proxySecret: string | undefined,
-): string | null {
+export function trustedClientAddress(request: Request, proxySecret: ProxySecret): string | null {
   const named = request.headers.get(WORKSPACE_CLIENT_IP_HEADER)?.trim();
   if (!named) return null;
-  const secret = proxySecret?.trim();
-  if (!secret) return named;
+  const secrets = proxySecretsOf(proxySecret);
+  if (secrets.length === 0) return named;
   const sent = request.headers.get(WORKSPACE_PROXY_SECRET_HEADER);
-  return sent !== null && sameProxySecret(sent, secret) ? named : null;
+  if (sent === null) return null;
+  // Every secret compared, whichever matched first.
+  const matches = secrets.map((secret) => sameProxySecret(sent, secret));
+  return matches.includes(true) ? named : null;
+}
+
+/**
+ * The receiver's WORKSPACE_PROXY_SECRET: one value, or the two a rotation holds (WORKSPACE_PROXY_SECRET and its _NEXT,
+ * liveworkspace/docs/specs/001-platform-scope/service-keys.md). Empty ones are unset.
+ */
+export type ProxySecret = string | undefined | readonly (string | undefined)[];
+
+function proxySecretsOf(proxySecret: ProxySecret): string[] {
+  const list =
+    typeof proxySecret === 'string' || proxySecret === undefined ? [proxySecret] : proxySecret;
+  return list.map((s) => s?.trim()).filter((s): s is string => Boolean(s));
 }
 
 /**
@@ -45,7 +57,7 @@ export function trustedClientAddress(
  */
 export function visitorAddress(
   request: Request,
-  proxySecret: string | undefined,
+  proxySecret: ProxySecret,
 ): { address: string; via: boolean } {
   const client = request.headers.has(WORKSPACE_PROXY_HEADER)
     ? trustedClientAddress(request, proxySecret)

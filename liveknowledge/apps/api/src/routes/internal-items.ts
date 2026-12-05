@@ -12,6 +12,7 @@
 // file for liveworkspace's Drive mirror, which calls it and the import door with DRIVE_KEY
 // (liveworkspace/docs/specs/005-drive/drive.md "Contracts > The apps", routes/internal-file.ts), and its comment threads
 // for liveworkspace's data export, which calls with DATA_EXPORT_KEY (liveworkspace/docs/specs/003-accounts/data-export.md).
+import { serviceKeys } from '@liveworkspace/api-kit/service-keys';
 import {
   askIndexCommunityStates,
   JOINED_TELEMETRY_TYPE,
@@ -49,12 +50,12 @@ export function handleInternalItems(
   waitUntil: (promise: Promise<unknown>) => void = (p) => void p,
 ): Promise<Response> {
   return handle(request, {
-    key: env.INDEX_KEY,
-    exportKey: env.MEDIA_KEY,
-    driveKey: env.DRIVE_KEY,
-    dataExportKey: env.DATA_EXPORT_KEY,
+    key: serviceKeys(env, 'INDEX_KEY'),
+    exportKey: serviceKeys(env, 'MEDIA_KEY'),
+    driveKey: serviceKeys(env, 'DRIVE_KEY'),
+    dataExportKey: serviceKeys(env, 'DATA_EXPORT_KEY'),
     // The Community's sweep calls its door with the same key this api publishes with (liveworkspace community.md).
-    communityKey: env.COMMUNITY_KEY,
+    communityKey: serviceKeys(env, 'COMMUNITY_KEY'),
     waitUntil,
     verifyGrant: (grant, id) => indexService.verifyGrant(env, grant, id),
     handlers: {

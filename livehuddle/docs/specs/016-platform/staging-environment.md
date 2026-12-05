@@ -152,7 +152,7 @@ Cloudflare Email Service it reports `emailEnabled: true` on staging as on produc
 ## Secrets
 
 Production's secrets are untouched. Staging's workers carry their own value of each
-secret, set with `wrangler secret put --env staging`, never production's:
+secret, set by `corepack pnpm keys install --env staging` (service keys generated, third-party ones asked for once), never production's:
 `ACCOUNTS_URL` (the accounts Worker staging signs in through), `API_RESOURCE` (staging's
 own resource, the access-token audience), `ACCOUNTS_CLIENT_ID` and
 `ACCOUNTS_CLIENT_SECRET` (staging's own OAuth client), `TELEMETRY_KEY` (on the staging api,
@@ -201,9 +201,8 @@ tiers bootstrap them in the right order: the api first, then the sites (bound to
 the api), then the router (bound to the five), exactly as production's first deploy did
 ([Deployment](deployment.md) "Deploy").
 
-**Secrets** are set once per worker with `wrangler secret put <NAME> --env staging` (the
-list under [Secrets](#secrets)), for example
-`cd apps/api && wrangler secret put MEDIA_KEY --env staging` for the media service.
+**Secrets** are set by `corepack pnpm keys install --env staging` (the list under [Secrets](#secrets)):
+it generates the service keys, such as `MEDIA_KEY` for the media service, and asks once for the third-party ones.
 
 **Hostnames**: only one worker gets one:
 

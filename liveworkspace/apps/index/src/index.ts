@@ -3,6 +3,7 @@
 // every app. Browsers reach it through their own app's router; apps' servers push summaries and comments
 // with their key; grants it signs let an app's item open without asking again.
 
+import { serviceKeysHandler, serviceKeysObject } from '@liveworkspace/api-kit/service-keys';
 import { continuePurges, FREQUENT_CRON, handlePersonPurge } from './account-purge';
 import { handleApp } from './app-routes';
 import { drainAssistantNotices, handleAssistantRevoked } from './assistant-notices';
@@ -425,8 +426,11 @@ async function step(name: string, run: () => Promise<void>): Promise<void> {
   }
 }
 
-export default worker;
+export default serviceKeysHandler(worker);
 
 // The webhook dispatcher's class, which wrangler.toml binds as WEBHOOKS: a Durable Object class must be exported by
 // the Worker's entry.
-export { WebhookDispatcher } from './webhooks/durable-object';
+import { WebhookDispatcher as WebhookDispatcherObject } from './webhooks/durable-object';
+// Through the service keys' wrapper (liveworkspace/docs/specs/001-platform-scope/service-keys.md): while a rotation
+// switches this Worker's senders, its handlers and Durable Objects read each key's new value.
+export const WebhookDispatcher = serviceKeysObject(WebhookDispatcherObject);

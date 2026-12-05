@@ -50,6 +50,24 @@ describe('trustedClientAddress', () => {
     }
   });
 
+  it('believes either secret while a rotation holds two, and neither when both are unset', () => {
+    const NEXT = 'router-secret-next-9876543210';
+    for (const proof of [SECRET, NEXT])
+      expect(
+        trustedClientAddress(request({ ...named, [WORKSPACE_PROXY_SECRET_HEADER]: proof }), [
+          SECRET,
+          NEXT,
+        ]),
+      ).toBe('203.0.113.7');
+    expect(
+      trustedClientAddress(request({ ...named, [WORKSPACE_PROXY_SECRET_HEADER]: 'guess' }), [
+        SECRET,
+        undefined,
+      ]),
+    ).toBe(null);
+    expect(trustedClientAddress(request(named), [undefined, ' '])).toBe('203.0.113.7');
+  });
+
   it('believes it as named while the receiver has no secret set (the rollout)', () => {
     expect(trustedClientAddress(request(named), undefined)).toBe('203.0.113.7');
     expect(trustedClientAddress(request(named), '  ')).toBe('203.0.113.7');

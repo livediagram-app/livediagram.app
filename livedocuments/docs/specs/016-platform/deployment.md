@@ -89,7 +89,7 @@ as `*.test.ts`.
   hosted build vars); then `pnpm exec wrangler deploy`, with `--env staging` on staging and nothing on production. The
   api has no migration step: it has no D1, and each Durable Object makes its own schema on first use
   ([API app](../015-api/api.md) "Storage").
-- **What a deploy writes.** Code and plain vars. Secrets are set on each Worker with `wrangler secret put` and survive
+- **What a deploy writes.** Code and plain vars. Secrets are set on each Worker by `corepack pnpm keys install`, each deploy tops up any missing service key, and they survive
   a deploy ([Secrets policy](../002-project-scope/secrets-policy.md)).
 
 Old and new versions briefly serve side by side while the tiers run. A Durable Object's schema change ships in its
@@ -127,8 +127,8 @@ The workflows hold one credential, the repository secret **`CLOUDFLARE_API_TOKEN
 account with Workers Scripts edit rights (and Workers Routes edit on `livedocuments.app` to change a hostname).
 
 The api's and mcp's secrets (`ACCOUNTS_URL`, `API_RESOURCE`, `ACCOUNTS_CLIENT_ID`, `ACCOUNTS_CLIENT_SECRET`,
-`INDEX_KEY`, `TELEMETRY_KEY`, `MEDIA_KEY` and the rest) are set on each Worker and environment with
-`wrangler secret put`; [Secrets policy](../002-project-scope/secrets-policy.md) holds the full table.
+`INDEX_KEY`, `TELEMETRY_KEY`, `MEDIA_KEY` and the rest) are set on each Worker and environment by
+`corepack pnpm keys install` (liveworkspace/docs/specs/001-platform-scope/service-keys.md); [Secrets policy](../002-project-scope/secrets-policy.md) holds the full table.
 
 ## Custom domain
 

@@ -1,3 +1,4 @@
+import { serviceKeysHandler, serviceKeysObject } from '@liveworkspace/api-kit/service-keys';
 import { handlePublicSite, purgePublished } from './publishing/public-site';
 import { getPersonIdentity } from './auth/accounts';
 import { AccountsUnavailable, type ResolvedApiToken } from '@liveworkspace/auth-client/api-tokens';
@@ -12,8 +13,8 @@ import {
   WORKBENCH_SESSION_PREFIX,
 } from '@liveknowledge/api-schema';
 import { handleTokens } from './routes/tokens';
-import { DocumentRoom } from './document-room/document-room';
-import { ChatWorkspace } from './chat/chat-workspace';
+import { DocumentRoom as DocumentRoomObject } from './document-room/document-room';
+import { ChatWorkspace as ChatWorkspaceObject } from './chat/chat-workspace';
 import { handleChatHooks, handleChatLink } from './chat/chat-routes';
 import { handleInternalItems } from './routes/internal-items';
 import { handleAutomationHook } from './routes/automation-hook-route';
@@ -56,7 +57,10 @@ import { routeToWorkspace, WORKBENCH_ROUTE } from '@liveworkspace/sites/workspac
 import { accountsFetch } from '@liveworkspace/auth-client';
 import type { Env } from './types';
 
-export { ChatWorkspace, DocumentRoom };
+// Through the service keys' wrapper (liveworkspace/docs/specs/001-platform-scope/service-keys.md): while a rotation
+// switches this Worker's senders, its handlers and Durable Objects read each key's new value.
+export const DocumentRoom = serviceKeysObject(DocumentRoomObject);
+export const ChatWorkspace = serviceKeysObject(ChatWorkspaceObject);
 
 // Per-owner write rate limit (security audit item). Returns true
 // when the caller is over the configured cap (wrangler.toml's
@@ -410,4 +414,4 @@ const worker = {
   },
 } satisfies ExportedHandler<Env>;
 
-export default worker;
+export default serviceKeysHandler(worker);

@@ -4,6 +4,7 @@
 // entitlement, spends from a meter and reports gauges with that app's key. With PRO_ENABLED off there is no
 // subscription service: every route answers 404 and the cron does nothing.
 
+import { serviceKeysHandler } from '@liveworkspace/api-kit/service-keys';
 import { guardRequest } from '@liveworkspace/api-kit/request-failure';
 import { under } from '@liveworkspace/index-app/worker-http';
 import { handleMock } from './billing/mock-routes';
@@ -91,4 +92,6 @@ const worker = {
   },
 };
 
-export default worker;
+// Through the service keys' wrapper (liveworkspace/docs/specs/001-platform-scope/service-keys.md): while a rotation
+// switches this Worker's senders, its handlers and Durable Objects read each key's new value.
+export default serviceKeysHandler(worker);

@@ -24,6 +24,7 @@ import { modelUi } from '@/lib/model-editor/model-ui';
 import { modelReplay } from '@/lib/model-editor/model-replay';
 import { track } from '@/lib/telemetry';
 import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
+import { createStateStore } from '@liveworkspace/workbench/lib/state-store';
 
 type Rect = { x: number; y: number; width: number; height: number };
 
@@ -120,7 +121,12 @@ export function useModelEditor<V extends PagesModeView>({
   }, [hasModelPage, rt]);
   useEffect(() => () => builder?.dispose(), [builder]);
 
-  const [pressed, setPressed] = useState<string | null>(null);
+  // The page last gone to or pressed (pages mode's chosen page, shared with photo pages): going to a page through
+  // Contents or the page keys wins over an earlier press.
+  const [ownChosen] = useState(() => createStateStore<string | null>(null));
+  const chosen = pagesModeView?.chosenPage ?? ownChosen;
+  const pressed = useSyncExternalStore(chosen.subscribe, chosen.get, chosen.get);
+  const setPressed = chosen.set;
   // While the canvas has no visible rect for a moment (a dialog over it), the page keeps its focus: losing it would
   // throw the live viewport away and make it again.
   const lastFocus = useRef<string | null>(null);
@@ -332,6 +338,7 @@ export function useModelEditor<V extends PagesModeView>({
       scope,
       meshes,
       meshLoaded,
+      setPressed,
     ],
   );
 

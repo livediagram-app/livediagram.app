@@ -155,7 +155,7 @@ Cloudflare Email Service it reports `emailEnabled: true` on staging as on produc
 ## Secrets
 
 Production's secrets are untouched. Staging's workers carry their own value of each
-secret, set with `wrangler secret put --env staging`, never production's:
+secret, set by `corepack pnpm keys install --env staging` (service keys generated, third-party ones asked for once), never production's:
 `ACCOUNTS_URL` (the accounts Worker staging signs in through), `API_RESOURCE` (staging's
 own resource, the access-token audience), `ACCOUNTS_CLIENT_ID` and
 `ACCOUNTS_CLIENT_SECRET` (staging's own OAuth client), `TELEMETRY_KEY` (on the staging api
@@ -203,9 +203,8 @@ The **workers** are not on this list: a worker is its uploaded script, so all si
 tiers bootstrap them in the right order: the api first, then the sites, then the router (bound to the five), exactly as production's first deploy did
 ([Deployment](deployment.md) "Deploy").
 
-**Secrets** are set once per worker with `wrangler secret put <NAME> --env staging` (the
-list under [Secrets](#secrets)), for example
-`cd apps/api && wrangler secret put GOOGLE_AI_STUDIO_API_KEY --env staging` for the note
+**Secrets** are set by `corepack pnpm keys install --env staging` (the list under [Secrets](#secrets)):
+it generates the service keys and asks once for the third-party ones, such as `GOOGLE_AI_STUDIO_API_KEY` for the note
 reader.
 
 **Hostnames**: only the router gets one, `staging.livediagram.app` → `livediagram-router-staging`, declared as a custom domain in its `[env.staging]` block and attached by

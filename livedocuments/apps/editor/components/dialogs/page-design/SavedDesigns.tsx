@@ -27,12 +27,13 @@ const SELECTED = 'ring-2 ring-brand-500 group-hover:ring-brand-500 dark:ring-bra
 export function useSavedDesigns(): SavedDesign[] | null {
   const library = useLibrary();
   useEffect(() => library?.ensureLoaded(), [library]);
+  // On the lists it reads, not the context object.
+  const hasLibrary = !!library;
   const apart = library?.state.apart;
   const teams = library?.state.teams;
   return useMemo(
-    () => (library && apart && teams ? savedDesignsOf(apart, teams) : null),
-    // oxlint-disable-next-line react/exhaustive-deps -- on the list it reads, not the context object
-    [apart, teams, !!library],
+    () => (hasLibrary && apart && teams ? savedDesignsOf(apart, teams) : null),
+    [apart, teams, hasLibrary],
   );
 }
 
