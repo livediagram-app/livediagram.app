@@ -14,6 +14,7 @@ import { Callout } from '@liveworkspace/ui/callout';
 import { Dialog } from '@liveworkspace/workbench/components/dialogs/Dialog';
 import { useEditorChromeStore, type EditorChromeStore } from '@/app/document/[id]/EditorContext';
 import { openAiSettingsFrom } from '@/components/ask/AiSettingsButton';
+import { useAiCreditsLine } from '@/components/ask/AiCreditsNotice';
 import { STRUCTURE_BUILT_IN_PER_PERSON_PER_DAY } from '@liveknowledge/knowledge';
 import { KnowledgeAiSource, saidOnLine } from '@/components/ask/KnowledgeAiSource';
 import { useAiSettingsState, useAskSession, type AskSession } from '@/components/ask/useAskSession';
@@ -76,6 +77,8 @@ function DialogBody({
   const chrome = useEditorChromeStore();
   const { documentId, who } = session;
   const settingsState = useAiSettingsState(documentId);
+  // With Pro on, the draft's cost in AI credits in place of the day's allowance (tiers.md); null with Pro off.
+  const creditLine = useAiCreditsLine(documentId, 'knowledgeStructure');
   const settings = settingsState.status === 'ready' ? settingsState.settings : null;
   const choice = useAskAiChoice(who, documentId);
   const [title] = useState(() => draftTitleOf(chrome, tabId));
@@ -226,7 +229,9 @@ function DialogBody({
           who={who}
           documentId={documentId}
           manageAi={session.rights.manageAi}
-          allowance={`${STRUCTURE_BUILT_IN_PER_PERSON_PER_DAY} structures a person a day.`}
+          allowance={
+            creditLine ?? `${STRUCTURE_BUILT_IN_PER_PERSON_PER_DAY} structures a person a day.`
+          }
           failure={failure}
         />
       </div>

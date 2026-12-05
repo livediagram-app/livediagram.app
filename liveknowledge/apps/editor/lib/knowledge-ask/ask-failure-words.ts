@@ -87,6 +87,15 @@ export function askFailureWords(
           'That is the most built-in AI answers one person in a day. Ask again tomorrow; search works in the meantime.',
         ),
       };
+    case 'built-in-ceiling':
+      // With Pro on, where AI credits pay: the day's abuse ceiling, never a figure (tiers.md).
+      return {
+        title: 'Built-In AI Has Done All It Can Today',
+        ...settings(
+          "That is the most built-in AI does in a day, whatever AI credits are left. Ask again tomorrow, or add your team's AI key in AI Settings.",
+          'That is the most built-in AI does in a day, whatever AI credits are left. Ask again tomorrow; search works in the meantime.',
+        ),
+      };
     case 'built-in-knowledgebase-limit':
       return {
         title: "This Knowledgebase Has Used Today's Built-In Questions",
