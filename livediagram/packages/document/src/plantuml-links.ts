@@ -5,7 +5,7 @@
 import type { GraphCluster, GraphEdge, GraphNode } from './graph-authoring';
 import { foldedEdgeEnds, framedClusters, pointEdgesAtFrames } from './mermaid-shared';
 import { ClusterNest } from './mermaid-nesting';
-import { isWordChar, skipSpaces } from './plantuml-scan';
+import { skipSpaces } from './plantuml-scan';
 
 type Decoration = 'triangle-hollow' | 'diamond' | 'diamond-hollow' | 'arrow' | 'other';
 
@@ -222,7 +222,3 @@ export class PlantUmlGraph {
     };
   }
 }
-
-/** Whether `c` can start a bare name. */
-export const startsName = (c: string | undefined) =>
-  c !== undefined && (c === '"' || isWordChar(c));

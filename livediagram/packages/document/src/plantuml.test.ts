@@ -547,6 +547,15 @@ describe('readPlantUml: component and its kin', () => {
     expect(plantUmlNotes(read).join(' ')).toContain('1 package nested');
   });
 
+  it('keeps a node and a frame that share an id, the frame renamed', () => {
+    const read = ok(
+      uml('component Api\npackage Api {\n  [Worker]\n}\nstate S : waiting\nApi --> S'),
+    );
+    expect(read.graph.nodes.find((n) => n.id === 'Api')?.label).toBe('Api');
+    expect(read.graph.groups).toEqual([{ id: 'Api_group', label: 'Api', members: ['Worker'] }]);
+    expect(read.graph.nodes.find((n) => n.id === 'S')?.label).toBe('S\nwaiting');
+  });
+
   it('skips an element keyword with no name', () => {
     expect(ok(uml('[A]\ncomponent')).skipped).toEqual(['component']);
   });
@@ -668,6 +677,13 @@ describe('readPlantUml: activity', () => {
     );
     // The orphan note sits on the start step, the last step drawn.
     expect(r.skipped).toHaveLength(13);
+  });
+
+  it('labels the next line from a styled arrow, and keeps a multi-line note', () => {
+    const r = ok(uml(':a;\n-[#red]-> go on;\n:b;\nnote right\n  first\n  second\nend note'));
+    const [a, b] = r.graph.nodes;
+    expect(r.graph.edges).toEqual([{ from: a!.id, to: b!.id, label: 'go on' }]);
+    expect(b!.note).toBe('first\nsecond');
   });
 
   it('reads `if … is … then` and a while with no label', () => {
