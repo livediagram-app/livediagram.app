@@ -950,7 +950,7 @@ hosts) and sends the count to <host>. Turn it off: livediagram telemetry off, or
 | Unknown flag              | `unknown flag <flag> for "<command>"`                                      | `livediagram <command> --help`                                                                  |
 | Not found                 | `no <document\|tab> matches "<x>"`, nearest lines                          | `livediagram document ls` / `livediagram tab ls <doc>`                                          |
 | Ambiguous                 | `"<x>" matches <n> <documents\|tabs>`, candidates                          | the command with the first candidate's ref                                                      |
-| Unknown `-f` content      | `can't tell what <file> holds`                                             | `expected edit operations, a graph, Mermaid or elements: livediagram guide edit`                |
+| Unknown `-f` content      | `can't tell what <file> holds`                                             | `expected edit operations, a graph, Mermaid, PlantUML or elements: livediagram guide edit`      |
 | Conflict                  | `<n> elements changed since rev <base> (now <rev>):`, `  <ref> (<reason>)` | `re-read: livediagram tab view <doc> --tab <t>`                                                 |
 | Held                      | `<n> elements are selected by people:`, `  <ref> (<name>)`                 | `retry later, or add --wait-held 30`                                                            |
 | Stale (`--strict`)        | `"<tab>" changed since rev <base> (now <rev>)`                             | `re-read: livediagram tab view <doc> --tab <t>`                                                 |

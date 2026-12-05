@@ -40,7 +40,7 @@ export const changesetApply = defineVerb({
   id: 'changeset.apply',
   summary: 'Apply edit operations, or a graph, from a file',
   description:
-    'Sends a file (or stdin, with -f -) as one changeset: edit operations in the line form or JSON, or a graph, Mermaid or elements that replace the tab. All or nothing; prints one result line per element, then the revision, the lint verdict and the revert command.',
+    'Sends a file (or stdin, with -f -) as one changeset: edit operations in the line form or JSON, or a graph, Mermaid, PlantUML or elements that replace the tab. All or nothing; prints one result line per element, then the revision, the lint verdict and the revert command.',
   behaviour: 'write',
   input: z.object({
     doc: docArg,

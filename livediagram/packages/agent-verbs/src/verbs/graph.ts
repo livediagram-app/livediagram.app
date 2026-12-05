@@ -79,9 +79,9 @@ export function graphLint(
 
 export const graphLintVerb = defineVerb({
   id: 'graph.lint',
-  summary: 'Lint a graph or Mermaid file before writing it',
+  summary: 'Lint a graph, Mermaid or PlantUML file before writing it',
   description:
-    'Lays a graph or Mermaid file out as the api would and prints its lint; --compare direction,groups,lines prints one line of measures per layout variant. Exits 1 when a finding is an error. Nothing is sent.',
+    'Lays a graph, Mermaid or PlantUML file out as the api would and prints its lint; --compare direction,groups,lines prints one line of measures per layout variant. Exits 1 when a finding is an error. Nothing is sent.',
   behaviour: 'read',
   local: true,
   offline: true,

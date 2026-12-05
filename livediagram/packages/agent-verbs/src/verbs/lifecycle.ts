@@ -42,7 +42,7 @@ async function send(ctx: VerbContext, path: string, init: RequestInit): Promise<
 
 const docPath = (id: string) => `/documents/${encodeURIComponent(id)}`;
 
-// What a new tab is made from: a file's graph, Mermaid or elements, a template, or nothing (an empty tab).
+// What a new tab is made from: a file's graph, Mermaid, PlantUML or elements, a template, or nothing (an empty tab).
 async function replaceSourceOf(
   ctx: VerbContext,
   input: { file?: string; template?: string },
@@ -86,7 +86,7 @@ export const documentCreate = defineVerb({
   id: 'document.create',
   summary: 'Create a document, empty or from a graph, Mermaid, elements or a template',
   description:
-    'Creates a document with one tab, compiled by the api from -f (a graph, Mermaid or elements) or --template; empty without either. Prints its ref, name and link.',
+    'Creates a document with one tab, compiled by the api from -f (a graph, Mermaid, PlantUML or elements) or --template; empty without either. Prints its ref, name and link.',
   behaviour: 'write',
   input: z.object({
     name: z.string().min(1).describe('The new document\u2019s name'),
@@ -291,7 +291,7 @@ export const tabAdd = defineVerb({
   id: 'tab.add',
   summary: 'Add a tab, empty or from a graph, Mermaid, elements or a template',
   description:
-    'Adds a tab to a document as one changeset on a new tab, filled from -f (a graph, Mermaid or elements) or --template; empty without either. Prints the tab, the result lines and the tab rm that undoes it.',
+    'Adds a tab to a document as one changeset on a new tab, filled from -f (a graph, Mermaid, PlantUML or elements) or --template; empty without either. Prints the tab, the result lines and the tab rm that undoes it.',
   behaviour: 'write',
   input: z.object({
     doc: docArg,
