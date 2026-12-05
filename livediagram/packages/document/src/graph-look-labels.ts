@@ -6,6 +6,7 @@ import { frameHeadingRect } from './auto-layout-cluster-seats';
 import { rectsIntersect, type Rect } from '@liveworkspace/model-core/geometry-primitives';
 import type { Pt } from './graph-look';
 import { isBoxed, type ArrowElement, type BoxedElement, type Element } from './index';
+import { RectGrid } from './rect-grid';
 
 // Labels on elbows (docs/specs/015-api/mcp-server.md §4.7 "Flow lines are elbows"): an elbow's midpoint sits on the
 // channel it shares with its neighbours, so their labels landed on one another. Each labelled elbow puts its label
@@ -37,6 +38,23 @@ export function placeElbowLabels(elements: Element[]): Element[] {
   const isHolder = (el: Element) =>
     el.type === 'shape' && (el.shape === 'frame' || el.shape === 'lane');
   const boxes = elements.filter((el): el is BoxedElement => isBoxed(el) && !isHolder(el));
+  // Each line's runs and each box, filed by where they are: a label spot asks only what is near it (rect-grid.ts),
+  // not every line and box in the drawing, which made this pass quadratic.
+  type Line = (typeof lines)[number];
+  const runs = new RectGrid<{ line: Line; p: Pt; q: Pt }>();
+  for (const line of lines)
+    for (let k = 1; k < line.pts.length; k += 1) {
+      const [p, q] = [line.pts[k - 1]!, line.pts[k]!];
+      runs.add({ line, p, q }, p.x, p.y, q.x, q.y);
+    }
+  const boxGrid = new RectGrid<BoxedElement>();
+  for (const b of boxes) boxGrid.add(b, b.x, b.y, b.x + b.width, b.y + b.height);
+  const plateTouches = (
+    plate: Rect,
+    test: (run: { line: Line; p: Pt; q: Pt }) => boolean,
+  ): boolean => runs.some(plate.x, plate.y, plate.x + plate.width, plate.y + plate.height, test);
+  const boxesNear = (plate: Rect, test: (b: BoxedElement) => boolean): boolean =>
+    boxGrid.some(plate.x, plate.y, plate.x + plate.width, plate.y + plate.height, test);
   // The frames and lanes a label must not straddle, and the heading each reads by: a frame's title at its top left,
   // a lane's header strip down its left.
   const holders = elements
@@ -56,19 +74,30 @@ export function placeElbowLabels(elements: Element[]): Element[] {
   const overlap = (p0: number, p1: number, q0: number, q1: number) =>
     Math.min(Math.max(p0, p1), Math.max(q0, q1)) > Math.max(Math.min(p0, p1), Math.min(q0, q1));
   // Whether a run (a to b) lies along a run of another labelled arrow: the same line within LABEL_CLEAR, overlapping.
+  // The labelled arrows' runs, filed by where they are (a run along another lies within LABEL_CLEAR of it).
+  const labelledRuns = new RectGrid<{ id: string; c: Pt; d: Pt }>();
+  for (const o of labelled) {
+    const q = paths.get(o.id)!;
+    for (let i = 0; i + 1 < q.length; i += 1) {
+      const [c, d] = [q[i + 1]!, q[i]!];
+      labelledRuns.add({ id: o.id, c, d }, c.x, c.y, d.x, d.y);
+    }
+  }
   const shared = (id: string, a: Pt, b: Pt) =>
-    labelled.some((o) => {
-      if (o.id === id) return false;
-      const q = paths.get(o.id)!;
-      return q.slice(1).some((c, i) => {
-        const d = q[i]!;
+    labelledRuns.some(
+      Math.min(a.x, b.x) - LABEL_CLEAR,
+      Math.min(a.y, b.y) - LABEL_CLEAR,
+      Math.max(a.x, b.x) + LABEL_CLEAR,
+      Math.max(a.y, b.y) + LABEL_CLEAR,
+      ({ id: other, c, d }) => {
+        if (other === id) return false;
         if (Math.abs(a.x - b.x) < 1 && Math.abs(c.x - d.x) < 1 && Math.abs(a.x - c.x) < LABEL_CLEAR)
           return overlap(a.y, b.y, c.y, d.y);
         if (Math.abs(a.y - b.y) < 1 && Math.abs(c.y - d.y) < 1 && Math.abs(a.y - c.y) < LABEL_CLEAR)
           return overlap(a.x, b.x, c.x, d.x);
         return false;
-      });
-    });
+      },
+    );
   const placed = new Map<string, ArrowElement>();
   // The plates of the labels placed so far: a later label keeps off them (two "publish" labels off one bus stood
   // over each other).
@@ -147,7 +176,8 @@ export function placeElbowLabels(elements: Element[]): Element[] {
         if (level && Math.min(f, 1 - f) * lens[i]! < width / 2 + LABEL_RUN_MARGIN / 2) continue;
         const plate = { x: cx - width / 2, y: cy - LABEL_CLEAR / 2, width, height: LABEL_CLEAR };
         const clear =
-          !boxes.some(
+          !boxesNear(
+            plate,
             (b) =>
               Math.abs(cx - (b.x + b.width / 2)) < (width + b.width) / 2 &&
               Math.abs(cy - (b.y + b.height / 2)) < (LABEL_CLEAR + b.height) / 2,
@@ -159,11 +189,12 @@ export function placeElbowLabels(elements: Element[]): Element[] {
           // Strict, off every other line too, not only labelled ones: a neighbour's drop struck a label through. A line
           // of its own bus runs the shared drop with it, its own line there.
           (!strict ||
-            !lines.some(
-              (l) =>
+            !plateTouches(
+              plate,
+              ({ line: l, p, q }) =>
                 l.id !== a.id &&
                 !(i === last && ownEnd !== null && l.end === ownEnd) &&
-                l.pts.some((p, k) => k > 0 && segmentHitsRect(l.pts[k - 1]!, p, plate)),
+                segmentHitsRect(p, q, plate),
             ));
         if (clear && !plates.some((r) => rectsIntersect(plate, r))) return f;
       }
@@ -185,14 +216,12 @@ export function placeElbowLabels(elements: Element[]): Element[] {
           const cy = p.y + (q.y - p.y) * f + n.y * reach * sign;
           const plate = { x: cx - width / 2, y: cy - LABEL_CLEAR / 2, width, height: LABEL_CLEAR };
           const clear =
-            !boxes.some((b) => rectsIntersect(plate, b)) &&
+            !boxesNear(plate, (b) => rectsIntersect(plate, b)) &&
             !holders.some(
               ({ rect, heading }) =>
                 straddles(plate, rect) || (heading !== null && rectsIntersect(plate, heading)),
             ) &&
-            !lines.some((l) =>
-              l.pts.some((pt, k) => k > 0 && segmentHitsRect(l.pts[k - 1]!, pt, plate)),
-            );
+            !plateTouches(plate, ({ p: from, q: to }) => segmentHitsRect(from, to, plate));
           if (clear && !plates.some((r) => rectsIntersect(plate, r)))
             return { f, offset: Number((reach * sign).toFixed(2)) };
         }
@@ -273,27 +302,26 @@ const straddles = (plate: Rect, rect: Rect) => {
   return rectsIntersect(near, rect) && !rectWithin(near, rect);
 };
 // Whether a segment passes through a rectangle (its interior; touching an edge does not count).
+// Liang-Barsky over the four sides in turn, written out: it runs once per line near every label spot, and the
+// arrays a loop over the sides allocated were most of this pass's garbage.
 function segmentHitsRect(a: Pt, b: Pt, r: Rect): boolean {
-  const [x0, x1, y0, y1] = [r.x, r.x + r.width, r.y, r.y + r.height];
-  let [t0, t1] = [0, 1];
   const dx = b.x - a.x;
   const dy = b.y - a.y;
-  for (const [p, q] of [
-    [-dx, a.x - x0],
-    [dx, x1 - a.x],
-    [-dy, a.y - y0],
-    [dy, y1 - a.y],
-  ] as const) {
-    if (p === 0) {
-      if (q <= 0) return false;
-      continue;
-    }
-    const t = q / p;
-    if (p < 0) t0 = Math.max(t0, t);
-    else t1 = Math.min(t1, t);
-    if (t0 >= t1) return false;
-  }
-  return true;
+  const range = { t0: 0, t1: 1 };
+  return (
+    clips(-dx, a.x - r.x, range) &&
+    clips(dx, r.x + r.width - a.x, range) &&
+    clips(-dy, a.y - r.y, range) &&
+    clips(dy, r.y + r.height - a.y, range)
+  );
+}
+// One side's clip of the range still inside (p, q as Liang-Barsky names them); false once nothing is left.
+function clips(p: number, q: number, range: { t0: number; t1: number }): boolean {
+  if (p === 0) return q > 0;
+  const t = q / p;
+  if (p < 0) range.t0 = Math.max(range.t0, t);
+  else range.t1 = Math.min(range.t1, t);
+  return range.t0 < range.t1;
 }
 const rectWithin = (a: Rect, b: Rect) =>
   a.x >= b.x && a.y >= b.y && a.x + a.width <= b.x + b.width && a.y + a.height <= b.y + b.height;

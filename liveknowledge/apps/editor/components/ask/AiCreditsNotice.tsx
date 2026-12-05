@@ -15,7 +15,7 @@ import { useOpenKnowledgeTier } from '@/lib/use-knowledge-tier';
  *  where the caller says what it says today. */
 export function useAiCreditsLine(
   documentId: string | null | undefined,
-  operation: 'knowledgeAsk' | 'knowledgeSetup' = 'knowledgeAsk',
+  operation: 'knowledgeAsk' | 'knowledgeSetup' | 'knowledgeStructure' = 'knowledgeAsk',
 ): string | null {
   const tier = useOpenKnowledgeTier();
   const credits = useAiCredits(documentId);

@@ -272,6 +272,15 @@ export * from '@liveworkspace/element-model/whiteboard';
 export * from './whiteboard-stroke';
 export * from './graph-authoring';
 export * from './mermaid';
+// PlantUML import (docs/specs/020-import-export/plantuml-import.md).
+export {
+  plantUmlNotes,
+  readPlantUml,
+  skippedPlantUmlLines,
+  startsWithPlantUml,
+  type PlantUmlKind,
+  type PlantUmlRead,
+} from './plantuml';
 export * from './duplicate';
 export * from '@liveworkspace/model-core/polyline';
 export * from '@liveworkspace/element-model/pen-stroke';

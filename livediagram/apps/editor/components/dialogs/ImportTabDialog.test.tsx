@@ -73,6 +73,25 @@ describe('ImportTabDialog, offered formats', () => {
     onClose: vi.fn(),
   };
 
+  it('offers PlantUML with its file endings and passes the pasted text to it', async () => {
+    const onImportText = vi.fn(async (): Promise<ImportOutcome> => ({ status: 'done' }));
+    const onClose = vi.fn();
+    render(<ImportTabDialog {...props} onImportText={onImportText} onClose={onClose} />);
+    const card = screen.getByRole('button', { name: /PlantUML/ });
+    expect(card.textContent).toContain('.puml');
+    fireEvent.click(card);
+    const field = await screen.findByRole('textbox');
+    expect((field as HTMLTextAreaElement).placeholder).toContain('@startuml');
+    fireEvent.change(field, { target: { value: '@startuml\nA -> B\n@enduml' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Import' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce());
+    expect(onImportText).toHaveBeenCalledWith(
+      'plantuml',
+      '@startuml\nA -> B\n@enduml',
+      expect.any(Function),
+    );
+  });
+
   it('offers only the formats it is given', () => {
     render(<ImportTabDialog {...props} formats={['json', 'mermaid']} />);
     expect(screen.getByRole('button', { name: /JSON/ })).toBeTruthy();

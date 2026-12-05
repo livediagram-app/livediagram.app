@@ -1306,9 +1306,8 @@ its description points here.
 from the same renderer and serialiser as the preview and the editor's Export. `list_changes` `{ documentId, tabId?,
 limit? }` (read) lists the document's recent [changesets](../024-agents/agent-changesets.md), and `revert_change`
 `{ documentId, changesetId }` (destructive) undoes one as a new changeset, keeping each element changed since; only an
-Editor may revert. `import_document` `{ text, format?, name? }` (write) makes a new document from Mermaid, Excalidraw
-or draw.io text through the editor's own importers (a draw.io file's pages become its tabs); PlantUML is refused with
-what to do instead. The whole contract,
+Editor may revert. `import_document` `{ text, format?, name? }` (write) makes a new document from Mermaid, Excalidraw,
+draw.io or PlantUML text through the editor's own importers (a draw.io file's pages become its tabs). The whole contract,
 limits and role table are in [Export, history and import for agents](../024-agents/mcp-export-history-import.md).
 
 ### 4.10 Prompts (discoverability)

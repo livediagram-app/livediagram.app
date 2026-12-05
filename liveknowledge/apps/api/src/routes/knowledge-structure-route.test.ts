@@ -4,6 +4,8 @@ import {
   STRUCTURE_PER_KNOWLEDGEBASE_PER_DAY,
   STRUCTURE_PER_PERSON_PER_HOUR,
 } from '@liveknowledge/knowledge';
+import { BUILT_IN_CEILING_PER_PERSON_PER_DAY } from '@liveworkspace/subscription';
+import { fakeSubscription, proEnv } from '../knowledge/tier-test-kit';
 import { fakeClaude, fakeOpenAi, knowledgeKit, type Kit, type Who } from './knowledge-test-kit';
 
 // docs/specs/030-knowledgebase/describe-to-set-up.md "Describe Structure on a page".
@@ -322,6 +324,61 @@ describe('POST pages/<tab>/describe-structure on built-in AI', () => {
       await count.spendSetupDraft(today(), STRUCTURE_BUILT_IN_PER_PERSON_PER_DAY);
     expect(await failure(await draft(kit, 'editor'))).toEqual([429, 'built-in-limit']);
     expect(ai.sent).toEqual([]);
+  });
+
+  // Work Tracker 1588 (tiers.md "Built-in AI on AI credits"): with Pro on, the owner's AI credits are the limit.
+  it('with Pro on spends one of the owner’s AI credits, and says the month in the answer', async () => {
+    const fake = fakeSubscription();
+    const kit = await builtInKit(fakeAi({ response: JSON.parse(STRUCTURE) }), {});
+    proEnv(kit.db.env, fake);
+    const res = await draft(kit, 'editor');
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      blocks: BLOCKS,
+      provider: 'built-in',
+      credits: { used: 1, limit: 50 },
+    });
+    expect(fake.to('spend')).toEqual([
+      expect.objectContaining({ owner: 'p:user_o', meter: 'aiCredits', amount: 1 }),
+    ]);
+  });
+
+  it('with Pro on goes past the day’s 10 on credits, and meets only the abuse ceiling, said with no figure', async () => {
+    const fake = fakeSubscription();
+    const ai = fakeAi({ response: JSON.parse(STRUCTURE) });
+    const kit = await builtInKit(ai, {});
+    proEnv(kit.db.env, fake);
+    const count = accountCount(kit);
+    for (let i = 0; i < STRUCTURE_BUILT_IN_PER_PERSON_PER_DAY; i += 1)
+      await count.spendSetupDraft(today(), STRUCTURE_BUILT_IN_PER_PERSON_PER_DAY);
+    // The 11th of the day drafts: credits are left.
+    expect((await draft(kit, 'editor')).status).toBe(200);
+    // At the ceiling (a Pro month, 1,000), refused with no figure and nothing spent.
+    for (let i = 0; i < BUILT_IN_CEILING_PER_PERSON_PER_DAY; i += 1)
+      if (!(await count.spendSetupDraft(today(), BUILT_IN_CEILING_PER_PERSON_PER_DAY))) break;
+    const spends = fake.to('spend').length;
+    const capped = await draft(kit, 'editor');
+    const body = await capped.json<{ error: string; message: string }>();
+    expect([capped.status, body.error]).toEqual([429, 'built-in-ceiling']);
+    expect(body.message).not.toMatch(/\d/);
+    expect(fake.to('spend')).toHaveLength(spends);
+  });
+
+  it('with Pro on refuses a used month before the model is asked, and spends nothing on a key', async () => {
+    const fake = fakeSubscription();
+    const ai = fakeAi({ response: JSON.parse(STRUCTURE) });
+    const kit = await builtInKit(ai);
+    proEnv(kit.db.env, fake);
+    fake.spent.set('p:user_o:aiCredits', 50);
+    expect(await failure(await draft(kit, 'editor'))).toEqual([429, 'ai_credits_used']);
+    expect(ai.sent).toEqual([]);
+    // The team's key: no credit, no built-in count.
+    const claude = fakeClaude(STRUCTURE);
+    vi.stubGlobal('fetch', claude.fetch);
+    await setKey(kit);
+    const before = fake.to('spend').length;
+    expect((await draft(kit, 'editor')).status).toBe(200);
+    expect(fake.to('spend')).toHaveLength(before);
   });
 
   it('refuses rather than lifting the cap when the count cannot be reached', async () => {

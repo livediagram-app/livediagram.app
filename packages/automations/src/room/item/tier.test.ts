@@ -4,6 +4,7 @@
 // The subscription service is a stand-in.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  BUILT_IN_CEILING_PER_ITEM_PER_DAY,
   ItemTier,
   subscriptionClientOf,
   type EntitlementCache,
@@ -11,7 +12,9 @@ import {
   type TierHead,
 } from '@liveworkspace/subscription';
 import { fakeSubscription, type FakeSubscription } from '@liveworkspace/subscription/testing';
-import { AI_CREDITS_UNCHECKED, AI_CREDITS_USED } from '../../ai';
+import { AI_CREDITS_UNCHECKED, AI_CREDITS_USED, aiCappedWords, aiCeilingWords } from '../../ai';
+import { aiDraftCeilingWords } from '../../ai-draft';
+import { AUTOMATION_AI_PER_DAY } from '../../limits';
 import type { ItemEvent, ItemRun } from '../../item';
 import type { AutomationsAi } from '../automation-ai';
 import { makeHookSecret, type HookCall } from '../automation-incoming';
@@ -472,6 +475,39 @@ describe('spends', () => {
     expect(w.sql.exec('SELECT asks FROM automation_ai_days').toArray()[0]).toEqual({ asks: 1 });
   });
 
+  // Work Tracker 1588 (019 "Credits first, ceilings behind"): with Pro on the credits are the limit, the day's
+  // 50 asks only an abuse ceiling said with no figure; with Pro off the day's 50 as it was.
+  const fillAi = (w: World, asks: number) =>
+    w.sql.exec(
+      'INSERT OR REPLACE INTO automation_ai_days (day, asks) VALUES (?, ?)',
+      Math.floor((Date.now() + 1000) / 86_400_000) * 86_400_000,
+      asks,
+    );
+
+  it('with Pro on runs an AI step past the day’s asks on credits, and stops only at the ceiling', async () => {
+    const w = proWorld({}, { ai: { client: ai } });
+    summarise(w);
+    fillAi(w, AUTOMATION_AI_PER_DAY);
+    const [ran] = await fire(w);
+    expect(ran!.result).toBe('done');
+    expect(fake.spent.get(`${ME}:aiCredits`)).toBe(1);
+    fillAi(w, BUILT_IN_CEILING_PER_ITEM_PER_DAY);
+    const [capped] = await fire(w);
+    expect(capped!.result).toBe('skipped');
+    expect(capped!.reason).toBe(aiCeilingWords('document'));
+    expect(capped!.reason).not.toMatch(/\d/);
+    expect(fake.spent.get(`${ME}:aiCredits`)).toBe(1);
+  });
+
+  it('with Pro off skips an AI step at the day’s asks, in its words', async () => {
+    const w = proWorld({}, { ai: { client: ai } }, false);
+    summarise(w);
+    fillAi(w, AUTOMATION_AI_PER_DAY);
+    const [capped] = await fire(w);
+    expect(capped!.result).toBe('skipped');
+    expect(capped!.reason).toBe(aiCappedWords('document'));
+  });
+
   it('skips the AI step, offering no upgrade, when the service refused the request', async () => {
     const w = proWorld({}, { ai: { client: ai } });
     summarise(w);
@@ -493,6 +529,29 @@ describe('spends', () => {
     expect(run!.result).toBe('skipped');
     expect(run!.reason).toBe(MESSAGE_RUNS_USED);
     expect(w.posted).toHaveLength(0);
+  });
+
+  it('with Pro on drafts a rule past the day’s asks on credits, refused only at the ceiling with no figure', async () => {
+    const reply = {
+      outcome: 'rule',
+      rule: { name: 'Snap', trigger: { kind: 'manual' }, conditions: [], steps: [] },
+    };
+    const client = { run: () => Promise.resolve({ response: reply }) };
+    const ask = { prompt: 'Snapshot on demand', timeZone: 'Europe/Lisbon' };
+    const w = proWorld({}, { ai: { client } });
+    fillAi(w, AUTOMATION_AI_PER_DAY);
+    expect((await call(w, 'POST', '/draft', ask)).status).toBe(200);
+    fillAi(w, BUILT_IN_CEILING_PER_ITEM_PER_DAY);
+    expect(await call(w, 'POST', '/draft', ask)).toMatchObject({
+      status: 429,
+      body: { error: 'automation_ai_capped', message: aiDraftCeilingWords('document') },
+    });
+    const off = proWorld({}, { ai: { client } }, false);
+    fillAi(off, AUTOMATION_AI_PER_DAY);
+    expect(await call(off, 'POST', '/draft', ask)).toMatchObject({
+      status: 429,
+      body: { error: 'automation_ai_capped', message: aiCappedWords('document') },
+    });
   });
 
   it('spends a credit for Describe a Rule, refusing in the tier’s numbers when the month is used', async () => {

@@ -72,18 +72,35 @@ export function seatMembersByNeighbours(
       })
       .map((n) => n.id),
   );
+  // Read once, not per frame and member: each node's members-by-group, its linked ids in edge order, and the groups
+  // with a line among their own members (a scan of every edge per member made this quadratic).
+  const membersOf = new Map<string, BoxedElement[]>();
+  for (const n of nodes) {
+    const g = clusterOf.get(n.id);
+    if (g !== undefined) (membersOf.get(g) ?? membersOf.set(g, []).get(g)!).push(n);
+  }
+  const linked = new Map<string, string[]>();
+  const linkTo = (id: string, other: string) =>
+    (linked.get(id) ?? linked.set(id, []).get(id)!).push(other);
+  const linesWithin = new Set<string>();
+  for (const e of graph.edges) {
+    linkTo(e.from, e.to);
+    if (e.to !== e.from) linkTo(e.to, e.from);
+    const g = clusterOf.get(e.from);
+    if (g !== undefined && index.has(e.from) && index.has(e.to) && clusterOf.get(e.to) === g)
+      linesWithin.add(g);
+  }
   frames.forEach((frame, f) => {
-    const members = nodes.filter((n) => clusterOf.get(n.id) === frame.id);
+    const members = membersOf.get(frame.id) ?? [];
     if (members.length === 0) return;
     const inside = new Set(members.map((m) => m.id));
-    if (graph.edges.some((e) => inside.has(e.from) && inside.has(e.to))) return;
+    if (linesWithin.has(frame.id)) return;
     const row = Math.round(mainOf(members[0]!, direction));
     if (members.some((m) => Math.round(mainOf(m, direction)) !== row)) return;
 
     const want = new Map<string, number>();
     const othersOf = (m: BoxedElement) =>
-      graph.edges
-        .flatMap((e) => (e.from === m.id ? [e.to] : e.to === m.id ? [e.from] : []))
+      (linked.get(m.id) ?? [])
         .map((id) => nodes[index.get(id) ?? -1])
         .filter((o): o is BoxedElement => !!o && !inside.has(o.id));
     // The group most of the row links to (services to their stores): a member sits by its links there, so a service's

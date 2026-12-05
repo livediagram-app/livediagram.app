@@ -28,7 +28,18 @@ import {
   type StructureRefusal,
 } from '@liveknowledge/knowledge';
 import { pageTreeRows } from '@liveknowledge/document';
-import type { KnowledgeSetupProvider, PageStructureResponse } from '@liveknowledge/api-schema';
+import type {
+  KnowledgeAiCredits,
+  KnowledgeSetupProvider,
+  PageStructureResponse,
+} from '@liveknowledge/api-schema';
+import {
+  BUILT_IN_CEILING,
+  builtInMetered,
+  builtInPersonCap,
+  creditCallerOf,
+  spendBuiltInCredit,
+} from '../knowledge/ai-credits';
 import { ASK_UNAVAILABLE_WORDS, applyingAi, askerOf, isAiRefusal } from '../knowledge/ai-settings';
 import { rowsOf, runAll } from '../knowledge/knowledge-db';
 import { ModelCallError, callModel, modelFailureWords } from '@liveworkspace/ai';
@@ -84,8 +95,11 @@ const refused = (status: number, error: string, message: string, more: object = 
 const usedOf = async (env: KnowledgeRoute['ctx']['env'], statement: SqlStatement) =>
   (await rowsOf<{ used: number }>(env, statement))[0]?.used ?? 0;
 
-const answered = (blocks: PageStructureBlock[], provider: KnowledgeSetupProvider) =>
-  json({ blocks, provider } satisfies PageStructureResponse);
+const answered = (
+  blocks: PageStructureBlock[],
+  provider: KnowledgeSetupProvider,
+  credits: KnowledgeAiCredits | null = null,
+) => json({ blocks, provider, ...(credits ? { credits } : {}) } satisfies PageStructureResponse);
 
 type Drafted =
   | { answer: 'drafted'; asks: number; blocks: PageStructureBlock[] }
@@ -154,13 +168,24 @@ export async function handleDescribeStructure(
   const log = { documentId: document.id };
   if (typeof ai === 'string') {
     const client = builtInAi(env);
-    const no = (why: (typeof BUILT_IN)[keyof typeof BUILT_IN]) =>
+    const no = (why: { status: number; error: string; message: string }) =>
       refused(why.status, why.error, why.message);
     if (!client) return no(BUILT_IN.unavailable);
-    const spent = await spendSetupDraft(env, person, now, 'structure');
+    // With Pro on, where the owner's credits pay, they are the limit and the day's 10 only an abuse ceiling.
+    const metered = builtInMetered(env, document);
+    const cap = builtInPersonCap(STRUCTURE_BUILT_IN_PER_PERSON_PER_DAY, metered);
+    const spent = await spendSetupDraft(env, person, now, 'structure', cap);
     // The count guards a bill: unreachable, the draft is refused rather than the cap lifted.
     if (spent === 'unavailable') return no(BUILT_IN.failed);
-    if (!spent) return no(BUILT_IN.limit);
+    if (!spent) return no(metered ? BUILT_IN_CEILING : BUILT_IN.limit);
+    // With Pro on, the owner's AI credit for the draft, once every cap has passed (its second ask rides it).
+    const credit = await spendBuiltInCredit(
+      env,
+      document,
+      'knowledgeStructure',
+      creditCallerOf(ctx, person),
+    );
+    if (!credit.ok) return credit.response;
     await runAll(env, counters.bump);
     const drafted = await draftOnBuiltIn(client, input);
     const told = { ...log, provider: 'built-in', asks: drafted.asks };
@@ -173,7 +198,7 @@ export async function handleDescribeStructure(
       return refused(502, NO_STRUCTURE, NO_STRUCTURE_WORDS);
     }
     console.info('[knowledge] structure drafted', { ...told, blocks: drafted.blocks.length });
-    return answered(drafted.blocks, 'built-in');
+    return answered(drafted.blocks, 'built-in', credit.credits);
   }
   // Counted before the model is called: a draft that fails still spent a call on the key.
   await runAll(env, counters.bump);

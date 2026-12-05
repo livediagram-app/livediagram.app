@@ -6,6 +6,7 @@ import type { KnowledgeStyle, PageApproval } from '@liveknowledge/document';
 import type { AgentCover, AgentPageIcon } from './pages';
 import type { KnowledgeRequiredReadingPage } from './page-reading';
 import type { KnowledgeSourceHit, AskSourceItem, KnowledgeLikelySource } from './knowledge-sources';
+import type { KnowledgeAiCredits } from './knowledge-tier';
 
 /** The Knowledgebase Style (docs/specs/030-knowledgebase/page-surface.md "Knowledgebase Style"): the one look every
  *  page is drawn in. In a document read (always whole), the `document-meta` op when it changed, and the metadata
@@ -371,6 +372,8 @@ export type PageStructureBlock =
 export type PageStructureResponse = {
   blocks: PageStructureBlock[];
   provider: KnowledgeSetupProvider;
+  /** With Pro on, on built-in AI, for the owner or the owning team: their AI credits after this draft spent one. */
+  credits?: KnowledgeAiCredits;
 };
 
 /** `POST .../pages/<tab>/describe-diagram` (send-to-diagram.md "The draft"): the words picked (at most 8,000

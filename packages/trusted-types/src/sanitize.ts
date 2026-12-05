@@ -85,8 +85,8 @@ function clean(markup: string, profile: MarkupProfile): string {
   const root = purify.sanitize(`<svg xmlns="${SVG_NS}">${markup}</svg>`, {
     ...svg,
     RETURN_DOM_FRAGMENT: true,
-  }).firstChild as Element;
-  return root.innerHTML;
+  })?.firstChild as Element | null | undefined;
+  return root?.innerHTML ?? '';
 }
 
 /** `markup` with everything that could run or load script taken out, as a plain string (the sanitised text). */

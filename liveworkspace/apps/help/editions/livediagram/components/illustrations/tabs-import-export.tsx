@@ -92,6 +92,7 @@ export function ImportWarning() {
   const cards: [string, string][] = [
     ['JSON', 'json'],
     ['Mermaid', 'mmd'],
+    ['PlantUML', 'puml'],
     ['Markdown', 'md'],
     ['Excalidraw', 'excali'],
     ['draw.io', 'drawio'],

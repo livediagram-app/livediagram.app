@@ -10,6 +10,7 @@ import {
   AI_DRAFT_STEPS_READ_MAX as STEPS_READ_MAX,
   AUTOMATION_SUBJECT_MAX,
   aiDraftCappedWords,
+  aiDraftCeilingWords,
   aiDraftName as nameOf,
   aiDraftOffTopicWords,
   aiDraftRequest as draftRequest,
@@ -55,6 +56,8 @@ const CHECKLIST_READ_MAX = 40;
 // The words a draft's refusals say about a plan (the dialog's are the editor's; these are the api's `message`).
 export const AI_DRAFT_OFF_TOPIC = aiDraftOffTopicWords('plan');
 export const AI_DRAFT_CAPPED = aiDraftCappedWords('plan');
+// With Pro on, where the owner's AI credits pay: the day's abuse ceiling met, with no figure.
+export const AI_DRAFT_CEILING = aiDraftCeilingWords('plan');
 
 // ---- What the model is sent ---------------------------------------------------------------------------------------
 

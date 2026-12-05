@@ -24,6 +24,27 @@ const DiceIcon = lucideGlyph(lucideDices, 14);
 type Card<Look> = { kind: 'mashup' } | Look;
 const MASHUP_CARD = { kind: 'mashup' } as const;
 
+// One of the finishes, at random: the Mashup card's roll within the finishes a surface keeps. Called from the Mashup
+// state's initialiser and its press, never while rendering.
+function randomFinish(finishes: readonly Finish[]): Finish | undefined {
+  return finishes[Math.floor(Math.random() * finishes.length)];
+}
+
+// A look's preview, drawn on first ask and kept for the rest of the open (one cache per appearance).
+function previewCache<Look extends TabStyleLook>(catalogue: {
+  preview: (look: Look) => { markup: string; paper: string | undefined };
+}): (look: Look) => { markup: string; paper: string | undefined } {
+  const drawn = new Map<string, { markup: string; paper: string | undefined }>();
+  return (look) => {
+    let preview = drawn.get(look.id);
+    if (!preview) {
+      preview = catalogue.preview(look);
+      drawn.set(look.id, preview);
+    }
+    return preview;
+  };
+}
+
 // The Seasonal toggle: a quiet chip beside the Finish filter, brand-tinted while on.
 const SEASONAL_TOGGLE =
   'cursor-pointer rounded-md border px-2 py-1 text-[11px] font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-300';
@@ -75,9 +96,7 @@ export function LooksCarousel<Look extends TabStyleLook, Pattern extends string>
   );
   const roll = (options: { finish?: Finish; previous?: Look }) =>
     catalogue.rollMashup(
-      options.finish || !narrowed
-        ? options
-        : { ...options, finish: finishes[Math.floor(Math.random() * finishes.length)] },
+      options.finish || !narrowed ? options : { ...options, finish: randomFinish(finishes) },
     );
   // The Mashup card rolls everyday ingredients, so it leads the everyday looks only.
   const cards: Card<Look>[] = seasonal ? [...looks] : [MASHUP_CARD, ...looks];
@@ -99,18 +118,11 @@ export function LooksCarousel<Look extends TabStyleLook, Pattern extends string>
   );
   // Drawn when a card first mounts (the page on show and its neighbours), not all at once on open: every look's
   // preview is a full export, and drawing them all up front was what a loaded machine's first render choked on.
-  const previewOf = useMemo(() => {
-    const drawn = new Map<string, { markup: string; paper: string | undefined }>();
-    return (look: Look) => {
-      let preview = drawn.get(look.id);
-      if (!preview) {
-        preview = catalogue.preview(look);
-        drawn.set(look.id, preview);
-      }
-      return preview;
-    };
+  const previewOf = useMemo(
+    () => previewCache(catalogue),
     // oxlint-disable-next-line react/exhaustive-deps -- the previews read the viewer's appearance themselves; it is a dependency so they redraw on a change
-  }, [appearance]);
+    [appearance],
+  );
   return (
     <section aria-labelledby="looks-heading" data-tour-id="tab-style-looks">
       <PagedCarousel

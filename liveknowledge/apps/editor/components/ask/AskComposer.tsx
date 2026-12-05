@@ -11,6 +11,7 @@ import type { KnowledgeCaller } from '@/lib/api/knowledge';
 import type { AiSettingsState } from '@/lib/knowledge-ask/ai-settings-store';
 import { askAiChoiceStore, askAiOf, useAskAiChoice } from '@/lib/knowledge-ask/ask-ai-choice';
 import { track } from '@/lib/telemetry';
+import { useOpenKnowledgeTier } from '@/lib/use-knowledge-tier';
 import {
   ITEM_KEY_NAME,
   useKnowledgeAiSource,
@@ -21,6 +22,8 @@ import {
 const MAX_FIELD_HEIGHT_PX = 160;
 /** Built-in AI's row in Answer With. */
 export const BUILT_IN_DETAIL = `Included, ${ASK_BUILT_IN_PER_PERSON_PER_DAY} questions a person a day`;
+/** The same with Pro on, where AI credits are the limit (tiers.md "Built-in AI on AI credits"). */
+export const BUILT_IN_CREDITS_DETAIL = 'Included, uses AI credits';
 
 export function AskComposer({
   streaming,
@@ -53,6 +56,7 @@ export function AskComposer({
 }) {
   const { line, act } = useKnowledgeAiSource({ state: ai, who, documentId, manageAi, failure });
   const choice = useAskAiChoice(who, documentId);
+  const tier = useOpenKnowledgeTier();
   // A server with no built-in AI has nothing to choose: the key answers whatever was picked before.
   const builtIn = ai.status !== 'ready' || ai.settings.builtIn;
   const view = askAiView(
@@ -79,7 +83,7 @@ export function AskComposer({
             app="liveknowledge"
             view={view}
             builtIn={builtIn}
-            builtInDetail={BUILT_IN_DETAIL}
+            builtInDetail={tier ? BUILT_IN_CREDITS_DETAIL : BUILT_IN_DETAIL}
             manage={act}
             onPick={(next) => {
               track('UI', 'Changed', next === 'built-in' ? 'AskAiBuiltIn' : 'AskAiKey');

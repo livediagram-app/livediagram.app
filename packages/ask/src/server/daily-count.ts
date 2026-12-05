@@ -1,5 +1,6 @@
 // Built-in AI's allowance for Ask AI, per account (liveworkspace/docs/specs/020-ask/ask.md "Built-in AI's
-// allowance"): ASK_BUILT_IN_PER_PERSON_PER_DAY questions a UTC day in one app, wherever the person asks.
+// allowance"): ASK_BUILT_IN_PER_PERSON_PER_DAY questions a UTC day in one app, wherever the person asks; with Pro on,
+// where someone's AI credits pay, the abuse ceiling the route hands in instead (`askDayCap`).
 //
 // The count lives in one instance of the app's existing item room Durable Object per account (no new binding, class
 // or migration), under a name no item id can take: item ids are server-minted, and none starts with `~`. The instance
@@ -70,15 +71,17 @@ async function countIn(
 }
 
 /**
- * Count one built-in question for `accountId` against today's allowance: `true` to go ahead, `false` at the cap,
- * `'unavailable'` when the count cannot be reached or there is no room namespace.
+ * Count one built-in question for `accountId` against today's allowance (`cap`, the 30 unless the route lifted it to
+ * the ceiling): `true` to go ahead, `false` at the cap, `'unavailable'` when the count cannot be reached or there is no
+ * room namespace.
  */
 export function spendAsk(
   rooms: AskCountNamespace | undefined | null,
   accountId: string,
   now: number = Date.now(),
+  cap: number = ASK_BUILT_IN_PER_PERSON_PER_DAY,
 ): Promise<boolean | 'unavailable'> {
-  return countIn(rooms, askCountName(accountId), ASK_BUILT_IN_PER_PERSON_PER_DAY, now);
+  return countIn(rooms, askCountName(accountId), cap, now);
 }
 
 /** Count one question charged to `itemId`'s owner by someone who is not the owner or the owning team, against the

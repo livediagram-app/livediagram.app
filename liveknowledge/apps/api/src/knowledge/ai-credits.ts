@@ -8,7 +8,16 @@ import {
   type KnowledgeTierRefusal,
 } from '@liveknowledge/api-schema';
 import { bumpCounter, dayOf, readCounter } from '@liveknowledge/knowledge';
-import { AI_CREDIT_COSTS, refusedByService, type SpendResult } from '@liveworkspace/subscription';
+import {
+  AI_CREDIT_COSTS,
+  BUILT_IN_CEILING_PER_PERSON_PER_DAY,
+  builtInCeilingWords,
+  builtInDailyCap,
+  itemPayer,
+  proEnabled,
+  refusedByService,
+  type SpendResult,
+} from '@liveworkspace/subscription';
 import { json } from '../responses';
 import type { DocumentEnv } from '../types';
 import { rowsOf, runAll } from './knowledge-db';
@@ -84,7 +93,36 @@ function creditOutcome(spent: SpendResult | null, own = true): CreditSpend {
 }
 
 /** The liveknowledge operations that spend AI credits. */
-type KnowledgeAiOperation = 'knowledgeAsk' | 'knowledgeConflictCheck' | 'knowledgeSetup';
+type KnowledgeAiOperation =
+  | 'knowledgeAsk'
+  | 'knowledgeConflictCheck'
+  | 'knowledgeSetup'
+  | 'knowledgeStructure'
+  | 'knowledgeDiagram';
+
+/**
+ * Whether a built-in call on this knowledgebase spends AI credits (tiers.md "Built-in AI on AI credits"): Pro on and an
+ * owner who pays. Asked before the day's counts, with no call out, since it sets their bounds: where credits pay they are
+ * the limit and the daily caps only abuse ceilings (019 "Credits first, ceilings behind"). Never for a guest's
+ * knowledgebase or one that is nobody's, which keep the caps.
+ */
+export const builtInMetered = (
+  env: Pick<DocumentEnv, 'PRO_ENABLED'>,
+  head: { ownerId?: string | null; teamId?: string | null },
+): boolean =>
+  proEnabled(env.PRO_ENABLED) &&
+  itemPayer({ owner: head.ownerId ?? null, team: head.teamId ?? null }).kind === 'owner';
+
+/** A person's day on one built-in operation: `legacy` with Pro off or where nobody pays, else the abuse ceiling. */
+export const builtInPersonCap = (legacy: number, metered: boolean): number =>
+  builtInDailyCap(legacy, metered, BUILT_IN_CEILING_PER_PERSON_PER_DAY);
+
+/** A ceiling met where credits pay (`built-in-ceiling`, 429): no figure, the credits are the limit. */
+export const BUILT_IN_CEILING = {
+  status: 429,
+  error: 'built-in-ceiling',
+  message: builtInCeilingWords("add your team's AI key in AI Settings"),
+} as const;
 
 /** What a built-in call costs from the knowledgebase's payer's month (019 "What an AI operation costs"). */
 // `caller` is who asked, or 'edit' for a conflict check an edit started (bounded by its own daily cap, and its

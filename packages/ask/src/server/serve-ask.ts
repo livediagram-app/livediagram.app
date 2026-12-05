@@ -27,7 +27,15 @@ import {
 import { readPassages } from '../passages';
 import { askRequest, readTurns } from '../request';
 import type { AskEvent, AskRefusalCode, AskSource } from '../wire';
-import { chargeAsk, type AskCreditRefusal, type AskCreditsDoor } from './ask-credits';
+import {
+  ASK_CREDITS_WORDS,
+  askDayCap,
+  askPayer,
+  chargePayer,
+  type AskCreditRefusal,
+  type AskCreditsDoor,
+  type AskPayer,
+} from './ask-credits';
 
 export type AskDoor = {
   request: Request;
@@ -40,8 +48,9 @@ export type AskDoor = {
   aiKey: (teamId: string | null) => Promise<KeyAnswer | null>;
   /** The app's `AI` binding; null where there is none. */
   builtIn: BuiltInAiBinding | null;
-  /** Counts one built-in question for the account (`spendAsk`). */
-  spend: (accountId: string, now: number) => Promise<boolean | 'unavailable'>;
+  /** Counts one built-in question for the account against `cap` (`spendAsk`): the 30, or with Pro on the ceiling
+   *  where credits pay (`askDayCap`). */
+  spend: (accountId: string, now: number, cap: number) => Promise<boolean | 'unavailable'>;
   /** With Pro on, who pays a built-in question's AI credit and how it is spent (`askCreditsOf`); null with Pro off,
    *  where nothing more is read or asked. */
   credits?: AskCreditsDoor | null;
@@ -62,7 +71,18 @@ export const ASK_WORDS = {
   notSetUp: "Built-in AI isn't set up on this server. Add your own AI key in Settings to ask.",
   limit: `You have used today's ${ASK_BUILT_IN_PER_PERSON_PER_DAY} built-in questions. Try again tomorrow, or use your own AI key.`,
   countFailed: "The built-in AI couldn't answer just now. Try again in a moment.",
+  ceiling: ASK_CREDITS_WORDS.ceiling,
 } as const;
+
+/** Who pays for a built-in question, read before the day is counted since it sets the day's bound: null with Pro
+ *  off (no door) and for a guest's item, where the 30 hold. */
+export async function builtInPayer(
+  credits: AskCreditsDoor | null | undefined,
+  accountId: string,
+  itemId: string | null,
+): Promise<AskPayer | null> {
+  return credits ? askPayer(credits, accountId, itemId) : null;
+}
 
 const EVENT_STREAM = {
   'Content-Type': 'text/event-stream; charset=utf-8',
@@ -139,13 +159,16 @@ export async function serveAsk(door: AskDoor): Promise<Response> {
     keyed = { source: own.source, provider: own.provider };
   } else {
     if (!door.builtIn) return refuse(503, 'ask_unavailable', ASK_WORDS.notSetUp);
+    // With Pro on, who pays first: where credits pay, they are the limit and the day's count is only a ceiling.
+    const payer = await builtInPayer(door.credits, accountId, itemId);
     // The allowance is built-in AI's: counted before the model is called, and only here.
-    const spent = await door.spend(accountId, now);
+    const spent = await door.spend(accountId, now, askDayCap(payer));
     if (spent === 'unavailable') return refuse(503, 'ask_unavailable', ASK_WORDS.countFailed);
-    if (!spent) return refuse(429, 'ask_built_in_limit', ASK_WORDS.limit);
+    if (!spent)
+      return refuse(429, 'ask_built_in_limit', payer ? ASK_WORDS.ceiling : ASK_WORDS.limit);
     // With Pro on, the question's AI credit too, beside the day's count and after it, before the model is called.
     if (door.credits) {
-      const refused = await chargeAsk(door.credits, accountId, itemId, now);
+      const refused = await chargePayer(door.credits, payer, now);
       if (refused) return refuse(refused.status, refused.error, refused.message, refused.more);
     }
     caller = { provider: 'built-in', ai: door.builtIn };

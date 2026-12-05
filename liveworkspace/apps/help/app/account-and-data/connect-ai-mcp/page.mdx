@@ -211,7 +211,7 @@ The AI can also take a diagram out, look back at what it changed, and bring diag
 
 - **Export a tab** (`export_document`): one tab as an SVG file, a PNG picture or Mermaid text, drawn the same way as the editor's Export, for a README, a pull request or another tool.
 - **List recent changes** (`list_changes`) and **Revert a change** (`revert_change`): see the changes AI tools and scripts made to a diagram, and undo one. Anything someone changed since is kept. Only an Editor of the diagram can revert; a Participant or a Viewer can list the changes but not undo them.
-- **Import a diagram** (`import_document`): make a new diagram from Mermaid text, an Excalidraw file or a draw.io file, read the same way as the editor's Import. Each page of a draw.io file becomes a tab. PlantUML isn't read by the AI tools yet: give the diagram as Mermaid instead.
+- **Import a diagram** (`import_document`): make a new diagram from Mermaid or PlantUML text, an Excalidraw file or a draw.io file, read the same way as the editor's Import. Each page of a draw.io file becomes a tab, and the lines of a PlantUML diagram it doesn't draw are listed in its answer.
 
 </AppNote>
 

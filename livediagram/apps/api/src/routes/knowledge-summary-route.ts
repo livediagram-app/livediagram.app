@@ -39,7 +39,7 @@ export async function handleKnowledgeSummary(ctx: DocumentRouteContext): Promise
     itemId: documentId,
     aiKey: (teamId) => personAiKey(accountCredentials(env), ctx, teamId),
     builtIn: env.AI ?? null,
-    spend: (accountId, now) => spendAsk(env.DOCUMENT_ROOM, accountId, now),
+    spend: (accountId, now, cap) => spendAsk(env.DOCUMENT_ROOM, accountId, now, cap),
     // Null with Pro off: no grant is read and the subscription service is never asked.
     credits: askCreditsOf({
       env,

@@ -18,13 +18,15 @@ as the format goes).
 
 A **bridge** is one format's two halves: a parser to a graph and a serialiser from a tab, with a capability table
 naming what the format can express. Bridges reuse the existing importers ([Mermaid](../020-import-export/mermaid.md),
+[PlantUML](../020-import-export/plantuml-import.md), whose reader is built and imports through the editor, the CLI and
+the MCP, its repository binding still planned,
 [draw.io](../020-import-export/drawio-import.md), [Excalidraw](../020-import-export/excalidraw-import-export.md)).
 
 | Format                                          | Files                                     | Directions                                                 |
 | ----------------------------------------------- | ----------------------------------------- | ---------------------------------------------------------- |
 | Mermaid flowchart                               | `.mmd`, `.mermaid`, ` ```mermaid ` fences | two-way                                                    |
 | Mermaid state, ER                               | as above                                  | in (export is flowchart text)                              |
-| PlantUML (component, activity, use case, class) | `.puml`, `.plantuml`, ` ```plantuml `     | in, then two-way per diagram type as each serialiser lands |
+| PlantUML (sequence, class, component, activity) | `.puml`, `.plantuml`, ` ```plantuml `     | in, then two-way per diagram type as each serialiser lands |
 | Graphviz DOT (code2flow, pydeps, ...)           | `.dot`, `.gv`                             | in                                                         |
 | draw.io                                         | `.drawio`, `.drawio.svg`, `.drawio.png`   | in                                                         |
 | Excalidraw                                      | `.excalidraw`                             | two-way                                                    |

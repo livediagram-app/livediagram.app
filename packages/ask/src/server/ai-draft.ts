@@ -16,8 +16,8 @@ import {
   type ModelCaller,
   type ModelRequest,
 } from '@liveworkspace/ai';
-import { chargeAsk } from './ask-credits';
-import type { AskDoor } from './serve-ask';
+import { ASK_CREDITS_WORDS, askDayCap, chargePayer } from './ask-credits';
+import { builtInPayer, type AskDoor } from './serve-ask';
 
 /** Ask's door for an operation on one item: the item is the route's own, so no item word. */
 export type ItemAiDoor = Omit<AskDoor, 'itemWord'> & { itemId: string };
@@ -32,8 +32,10 @@ export type AiDraftSharedCode = typeof AI_KEY_FAILED | 'ai_credits_used' | 'ask_
 export type AiDraftWords = {
   /** No built-in AI on this server, and no key. */
   notSetUp: string;
-  /** Today's built-in AI is used. */
+  /** Today's built-in AI is used (Pro off, or nobody's credits pay). */
   limit: string;
+  /** With Pro on, the day's abuse ceiling met while credits pay: no figure. Ask's words when not given. */
+  ceiling?: string;
   /** The day's count could not be read. */
   countFailed: string;
   /** This month's AI credits are used. */
@@ -91,16 +93,28 @@ export async function openAiDraft<C extends string>(
     };
   let caller: ModelCaller;
   let keyed: Pick<AiKeyFailure, 'source' | 'provider'> | null = null;
+  // Who pays the credit, read before the day is counted (it sets the day's bound); null on a key, with Pro off and
+  // for a guest's item.
+  let payer: Awaited<ReturnType<typeof builtInPayer>> = null;
   if (own.status === 'key') {
     caller = own.caller;
     keyed = { source: own.source, provider: own.provider };
   } else {
     if (!door.builtIn) return { refused: refuse(503, codes.unavailable, words.notSetUp) };
+    payer = await builtInPayer(door.credits, accountId, door.itemId);
     // Built-in AI's day, as Ask counts it: the operation is a question of the day's, however many asks it makes.
-    const spent = await door.spend(accountId, clock());
+    // With Pro on, where credits pay, the day's count is only an abuse ceiling.
+    const spent = await door.spend(accountId, clock(), askDayCap(payer));
     if (spent === 'unavailable')
       return { refused: refuse(503, codes.unavailable, words.countFailed) };
-    if (!spent) return { refused: refuse(429, codes.limit, words.limit) };
+    if (!spent)
+      return {
+        refused: refuse(
+          429,
+          codes.limit,
+          payer ? (words.ceiling ?? ASK_CREDITS_WORDS.ceiling) : words.limit,
+        ),
+      };
     caller = { provider: 'built-in', ai: door.builtIn };
   }
   const builtIn = keyed === null;
@@ -127,7 +141,7 @@ export async function openAiDraft<C extends string>(
     },
     async charge(cost) {
       if (!builtIn || !door.credits) return null;
-      const refused = await chargeAsk(door.credits, accountId, door.itemId, clock(), cost);
+      const refused = await chargePayer(door.credits, payer, clock(), cost);
       if (!refused) return null;
       if (refused.error === 'ai_credits_used')
         return refuse(refused.status, 'ai_credits_used', words.used, refused.more);

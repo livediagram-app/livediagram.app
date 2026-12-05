@@ -7,6 +7,8 @@ describe('AI operation costs', () => {
       knowledgeAsk: 1,
       knowledgeConflictCheck: 1,
       knowledgeSetup: 2,
+      knowledgeStructure: 1,
+      knowledgeDiagram: 1,
       automationSummary: 1,
       automationRuleDraft: 1,
       planDraft: 1,

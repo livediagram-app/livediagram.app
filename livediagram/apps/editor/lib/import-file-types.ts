@@ -6,12 +6,22 @@ import { VISIO_MAX_FILE_BYTES, VISIO_TAB_FILE_ACCEPT } from './visio/limits';
 // The files each Import format's picker takes (docs/specs/020-import-export/README.md "File types"), one table
 // for the picker's `accept` and for the words the dialog shows, so the two never disagree.
 export type ImportFileFormat =
-  'json' | 'markdown' | 'mermaid' | 'excalidraw' | 'drawio' | 'visio' | 'bpmn' | 'infra';
+  | 'json'
+  | 'markdown'
+  | 'mermaid'
+  | 'plantuml'
+  | 'excalidraw'
+  | 'drawio'
+  | 'visio'
+  | 'bpmn'
+  | 'infra';
 
 export const IMPORT_FILE_ACCEPT: Record<ImportFileFormat, string> = {
   json: '.json,application/json',
   markdown: 'text/markdown,.md,.markdown,.mdown,.mkd,text/plain',
   mermaid: '.mmd,.mermaid,.txt,text/plain',
+  // docs/specs/020-import-export/plantuml-import.md "Where it is used".
+  plantuml: '.puml,.plantuml,.pu,.iuml,.wsd,.txt,text/plain',
   excalidraw: '.excalidraw,.json,application/json,.png,image/png,.svg,image/svg+xml',
   drawio: DRAWIO_TAB_FILE_ACCEPT,
   visio: VISIO_TAB_FILE_ACCEPT,
@@ -33,6 +43,7 @@ export const IMPORT_FILE_MAX_BYTES: Record<ImportFileFormat, number> = {
   json: 50 * MiB,
   markdown: 5 * MiB,
   mermaid: 5 * MiB,
+  plantuml: 5 * MiB,
   excalidraw: 64 * MiB,
   drawio: DRAWIO_MAX_FILE_BYTES,
   visio: VISIO_MAX_FILE_BYTES,

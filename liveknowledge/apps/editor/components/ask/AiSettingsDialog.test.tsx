@@ -143,7 +143,7 @@ describe('which AI', () => {
     const group = screen.getByRole('radiogroup', { name: 'Which AI' });
     expect(group.textContent).toContain('No key to add. Uses AI credits.');
     expect(document.querySelector('[data-ai-built-in-note]')?.textContent).toBe(
-      "Questions, conflict checks, drafted pages and Describe to Set Up run on built-in AI, each spending AI credits from the owner's month (a question 1, Describe to Set Up 2), within daily limits. Your own key never spends a credit.",
+      "Questions, conflict checks, drafted pages, Describe to Set Up, Describe Structure and Send to Diagram run on built-in AI, each spending AI credits from the owner's month (a question 1, Describe to Set Up 2). Your own key never spends a credit.",
     );
     forgetKnowledgeTiersForTests();
   });

@@ -5,6 +5,8 @@
 // With Pro off the app hands no door, so nothing here runs: no grant is read and the service is never asked.
 import {
   AI_CREDIT_COSTS,
+  builtInCeilingWords,
+  builtInDailyCap,
   itemPayer,
   personScope,
   refusedByService,
@@ -14,6 +16,7 @@ import {
   type SubscriptionClient,
   type SubscriptionEnv,
 } from '@liveworkspace/subscription';
+import { ASK_BUILT_IN_PER_PERSON_PER_DAY } from '../limits';
 import type { AskRefusalCode } from '../wire';
 import { spendAskByOthers, type AskCountNamespace } from './daily-count';
 
@@ -23,7 +26,15 @@ export const ASK_CREDITS_WORDS = {
   byOthers:
     'Built-in AI here has had its fill for today. Try again tomorrow, or use your own AI key.',
   countFailed: "The built-in AI couldn't answer just now. Try again in a moment.",
+  /** With Pro on, the person's day met at its abuse ceiling: no figure, their credits are the limit (019 "Credits
+   *  first, ceilings behind"). */
+  ceiling: builtInCeilingWords(),
 } as const;
+
+/** The day's bound on a person's built-in questions: the 30 with Pro off or where nobody pays (`payer` null), else
+ *  the abuse ceiling, since the payer's credits are the limit. */
+export const askDayCap = (payer: AskPayer | null): number =>
+  builtInDailyCap(ASK_BUILT_IN_PER_PERSON_PER_DAY, payer !== null);
 
 /** The index's grant on the item for the asker, as far as paying needs it. */
 export type AskGrant = { level: string; owner?: string | null; team?: string | null };
@@ -77,7 +88,16 @@ export async function chargeAsk(
   now: number,
   cost: number = AI_CREDIT_COSTS.ask,
 ): Promise<AskCreditRefusal | null> {
-  const payer = await askPayer(door, accountId, itemId);
+  return chargePayer(door, await askPayer(door, accountId, itemId), now, cost);
+}
+
+/** `chargeAsk` with the payer already read (`askPayer`), as a route that sets the day's bound from it does. */
+export async function chargePayer(
+  door: AskCreditsDoor,
+  payer: AskPayer | null,
+  now: number,
+  cost: number = AI_CREDIT_COSTS.ask,
+): Promise<AskCreditRefusal | null> {
   if (!payer) return null;
   // Someone else's month: the item takes only so many such questions a day.
   if (payer.others !== null) {

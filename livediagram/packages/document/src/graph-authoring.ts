@@ -69,8 +69,10 @@ export type GraphEdge = {
   // ordinary directed arrow.
   ends?: 'to' | 'none' | 'both' | 'from';
   // Head marker: 'circle' → hollow circle, 'cross' → the open-V head (the
-  // closest marker to Mermaid's x terminal). Omitted = the filled triangle.
-  head?: 'triangle' | 'circle' | 'cross';
+  // closest marker to Mermaid's x terminal). Omitted = the filled triangle. The UML ends a PlantUML class diagram
+  // draws (docs/specs/020-import-export/plantuml-import.md "Class"): 'triangle-hollow' inheritance, 'diamond'
+  // composition, 'diamond-hollow' aggregation.
+  head?: 'triangle' | 'circle' | 'cross' | 'triangle-hollow' | 'diamond' | 'diamond-hollow';
   // The ER ends (docs/specs/020-import-export/mermaid.md "ER diagram coverage"): each table's cardinality where the
   // line meets it, its start's and its end's. Set, they take over from `head`.
   er?: { from: ErShape; to: ErShape };
@@ -120,6 +122,9 @@ export function edgeToArrow(e: GraphEdge, id: string): ArrowElement {
     ...(e.ends && e.ends !== 'to' ? { arrowEnds: e.ends } : {}),
     ...(e.head === 'circle' ? { arrowheadShape: 'circle-hollow' as const } : {}),
     ...(e.head === 'cross' ? { arrowheadShape: 'line' as const } : {}),
+    ...(e.head === 'triangle-hollow' || e.head === 'diamond' || e.head === 'diamond-hollow'
+      ? { arrowheadShape: e.head }
+      : {}),
     ...(e.er ? { arrowheadShape: e.er.to, arrowheadStartShape: e.er.from } : {}),
   };
 }
@@ -135,6 +140,17 @@ export function edgeToArrow(e: GraphEdge, id: string): ArrowElement {
 // needs. A diamond's text only fits its inner half, so it gets more room.
 // The side of an unlabelled circle node (see graphToElements).
 const DOT_SIZE = 28;
+// A fork or join bar (a PlantUML activity's `fork` and `end fork`): a thin solid bar across the flow, as UML draws it.
+// `bar` lies across a flow running down, `bar-upright` across one running right.
+const BAR_LENGTH = 160;
+const BAR_THICKNESS = 8;
+// A branch's step and the gap beside it, as the flow layout spaces siblings (a step 180 wide, 56 apart).
+const BAR_PER_BRANCH = 236;
+const BAR_GAP = 56;
+// Long enough to hold its branches' steps side by side while they are placed; fitted to their centres after
+// (graph-bars.ts fitBars).
+const barLength = (branches: number) => Math.max(BAR_LENGTH, branches * BAR_PER_BRANCH - BAR_GAP);
+export const BAR_SHAPES: ReadonlySet<string> = new Set(['bar', 'bar-upright']);
 const FINAL_STATE_SIZE = 34;
 const CHAR_PX = 7.4;
 // Capitals set about 30% wider than the average glyph CHAR_PX assumes, so an
@@ -306,7 +322,34 @@ export function graphToElements(
 ): Element[] {
   const nodeIds = new Set(graph.nodes.map((n) => n.id));
 
+  // A bar spans the branches it forks or joins: one step's width and gap a branch.
+  const branches = new Map<string, number>();
+  if (graph.nodes.some((n) => n.shape && BAR_SHAPES.has(n.shape))) {
+    const outs = new Map<string, number>();
+    const ins = new Map<string, number>();
+    for (const e of graph.edges) {
+      outs.set(e.from, (outs.get(e.from) ?? 0) + 1);
+      ins.set(e.to, (ins.get(e.to) ?? 0) + 1);
+    }
+    for (const n of graph.nodes)
+      branches.set(n.id, Math.max(outs.get(n.id) ?? 0, ins.get(n.id) ?? 0, 1));
+  }
   const nodes: Element[] = graph.nodes.map((n) => {
+    if (n.shape && BAR_SHAPES.has(n.shape)) {
+      const upright = n.shape === 'bar-upright';
+      const length = barLength(branches.get(n.id) ?? 1);
+      return {
+        id: n.id,
+        type: 'shape' as const,
+        shape: 'square' as const,
+        x: 0,
+        y: 0,
+        width: upright ? BAR_THICKNESS : length,
+        height: upright ? length : BAR_THICKNESS,
+        colorPreset: 'solid',
+        ...(n.note ? { note: n.note } : {}),
+      };
+    }
     const shape = coerceShapeKind(n.shape);
     // An unlabelled circle is a dot: a state diagram's start / end, or a
     // junction. Drawn at the default circle size it read as an empty box

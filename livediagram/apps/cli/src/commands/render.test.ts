@@ -107,6 +107,17 @@ describe('graph render', () => {
     expect([code, out]).toEqual([0, expect.stringMatching(/^g\.svg {2}\d+×\d+ · 1 KB\n$/)]);
   });
 
+  // PlantUML it cannot draw is named on stderr, the drawing made of the rest (plantuml-import.md "What is skipped").
+  it('draws a PlantUML file and names the lines it skipped on stderr', async () => {
+    const io = fakeIo({
+      files: { '/work/flow.puml': '@startuml\nstart\n:Pack;\nbackward :nope;\nstop\n@enduml\n' },
+    });
+    const { code, out, err } = await cli(['graph', 'render', 'flow.puml', '--svg', 'flow.svg'], io);
+    expect([code, out]).toEqual([0, expect.stringMatching(/^flow\.svg /)]);
+    expect(io.fileMap.get('flow.svg')!.data).toContain('Pack');
+    expect(err).toContain('backward :nope;');
+  });
+
   it('refuses a file that holds no graph', async () => {
     const io = fakeIo({ files: { '/work/notes.txt': 'hello' } });
     const { code, err } = await cli(['graph', 'render', 'notes.txt', '--svg', 'x.svg'], io);

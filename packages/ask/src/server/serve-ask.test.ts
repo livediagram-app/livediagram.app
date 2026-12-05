@@ -170,7 +170,8 @@ describe('POST /api/ask on built-in AI', () => {
       model: expect.any(String),
     });
     expect(aiKey).toHaveBeenCalledWith(null);
-    expect(spend).toHaveBeenCalledWith('acc_1', Date.UTC(2026, 10, 23));
+    // Pro off: the day's 30.
+    expect(spend).toHaveBeenCalledWith('acc_1', Date.UTC(2026, 10, 23), 30);
     // The model was told about a canvas, and sent the fenced passages.
     const [, input] = builtIn.run.mock.calls[0] as unknown as [
       string,
@@ -266,6 +267,56 @@ describe('POST /api/ask on built-in AI', () => {
       },
     ]);
     expect(builtIn.run).not.toHaveBeenCalled();
+  });
+
+  it('with Pro on, where credits pay, counts the day only against the abuse ceiling, said with no figure', async () => {
+    const spendCredit = vi.fn(async (): Promise<SpendResult> => ({
+      ok: true,
+      used: 31,
+      limit: 1000,
+      tier: 'pro',
+    }));
+    const credits: AskCreditsDoor = {
+      client: { spend: spendCredit },
+      teams: [],
+      grant: async () => ({ level: 'edit', owner: 'user_owner', team: null }),
+      byOthers: async () => true,
+    };
+    const spend = vi.fn(async () => true as const);
+    const res = await serveAsk(
+      doorOf({ credits, spend, request: post({ question: 'Q?', passages, itemId: 'doc_1' }) }),
+    );
+    expect((await eventsOf(res)).at(-1)!.type).toBe('done');
+    // The 31st question of the day goes ahead: the month's credits are the limit, not the 30.
+    expect(spend).toHaveBeenCalledWith('acc_1', Date.UTC(2026, 10, 23), 1000);
+    expect(spendCredit).toHaveBeenCalledWith('p:user_owner', 'aiCredits', 1);
+
+    // At the ceiling: refused in words with no figure, and no credit spent.
+    spendCredit.mockClear();
+    const capped = await serveAsk(doorOf({ credits, spend: async () => false }));
+    const body = (await capped.json()) as { error: string; message: string };
+    expect([capped.status, body]).toEqual([
+      429,
+      { error: 'ask_built_in_limit', message: ASK_WORDS.ceiling },
+    ]);
+    expect(body.message).not.toMatch(/\d/);
+    expect(spendCredit).not.toHaveBeenCalled();
+
+    // A guest's item spends nobody's credits: the 30 hold, in their words.
+    const guestItem: AskCreditsDoor = {
+      ...credits,
+      grant: async () => ({ level: 'edit', owner: 'guest_1', team: null }),
+    };
+    const guestSpend = vi.fn(async () => false as const);
+    const guest = await serveAsk(
+      doorOf({
+        credits: guestItem,
+        spend: guestSpend,
+        request: post({ question: 'Q?', passages, itemId: 'doc_g' }),
+      }),
+    );
+    expect(guestSpend).toHaveBeenCalledWith('acc_1', Date.UTC(2026, 10, 23), 30);
+    expect(await guest.json()).toEqual({ error: 'ask_built_in_limit', message: ASK_WORDS.limit });
   });
 
   it('with Pro off (no credits door), or on a key, spends no credit', async () => {

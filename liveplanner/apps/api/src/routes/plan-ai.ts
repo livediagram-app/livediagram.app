@@ -7,7 +7,14 @@
 // instruction, the tab and the reply are never logged.
 import { keyedRunner, ownKeyOf, type AiKeySource } from '@liveworkspace/ai';
 import { personAiKey } from '@liveworkspace/auth-client/ai-key';
-import { ASK_WORDS, askCreditsOf, chargeAsk, spendAsk } from '@liveworkspace/ask/server';
+import {
+  ASK_WORDS,
+  askCreditsOf,
+  askDayCap,
+  builtInPayer,
+  chargePayer,
+  spendAsk,
+} from '@liveworkspace/ask/server';
 import { AUTOMATION_KEYED_TIMEOUT_MS } from '@liveworkspace/automations/room';
 import {
   PLAN_AI_BODY_MAX,
@@ -138,11 +145,7 @@ async function askPlanAi(ctx: RouteContext): Promise<Response> {
   } else {
     const builtIn = aiClient(env);
     if (!builtIn) return refuse(503, 'plan_ai_unavailable', PLAN_AI_WORDS.notSetUp);
-    // Ask's day: a turn is one of the person's built-in questions, counted before the model is asked.
-    const spent = await spendAsk(env.PLAN_ROOM, accountId, started);
-    if (spent === 'unavailable') return refuse(503, 'plan_ai_unavailable', ASK_WORDS.countFailed);
-    if (!spent) return refuse(429, 'ask_built_in_limit', ASK_WORDS.limit);
-    // With Pro on, Ask's credit from whoever pays for the plan, after the day's count.
+    // With Pro on, who pays for the plan first: where credits pay, they are the limit, and Ask's day only a ceiling.
     const credits = askCreditsOf({
       env,
       app: 'liveplanner.app',
@@ -150,8 +153,15 @@ async function askPlanAi(ctx: RouteContext): Promise<Response> {
       teams: ctx.teams,
       grant: (id) => resolvePlanGrant(ctx, id),
     });
+    const payer = await builtInPayer(credits, accountId, projectId);
+    // Ask's day: a turn is one of the person's built-in questions, counted before the model is asked.
+    const spent = await spendAsk(env.PLAN_ROOM, accountId, started, askDayCap(payer));
+    if (spent === 'unavailable') return refuse(503, 'plan_ai_unavailable', ASK_WORDS.countFailed);
+    if (!spent)
+      return refuse(429, 'ask_built_in_limit', payer ? ASK_WORDS.ceiling : ASK_WORDS.limit);
+    // With Pro on, Ask's credit from whoever pays for the plan, after the day's count.
     if (credits) {
-      const refused = await chargeAsk(credits, accountId, projectId, started);
+      const refused = await chargePayer(credits, payer, started);
       if (refused)
         return refuse(
           refused.status,

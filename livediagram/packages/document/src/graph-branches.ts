@@ -7,8 +7,22 @@ const pinned = (end: ArrowElement['from']) => (end.kind === 'pinned' ? end.eleme
 
 // The line an arrow is drawn with, an unset stroke being solid.
 const line = (a: ArrowElement) => a.strokeStyle ?? 'solid';
-// What an arrow says, for telling apart arrows that would share a trunk: its label and its line.
-const saying = (a: ArrowElement) => `${a.label?.trim().toLowerCase() ?? ''}|${line(a)}`;
+// The marker an arrow draws at one end (a head, a UML triangle or diamond, an ER crow's foot), or none.
+const markAt = (side: 'from' | 'to', a: ArrowElement) => {
+  const ends = a.arrowEnds ?? 'to';
+  if (ends !== 'both' && ends !== side) return 'none';
+  return side === 'to'
+    ? (a.arrowheadShape ?? 'triangle')
+    : (a.arrowheadStartShape ?? a.arrowheadShape ?? 'triangle');
+};
+// How an arrow is drawn at one end, for telling apart the arrows that may share that end: its line and its marker
+// there. Ends with different markers never merge (an inheritance triangle, a composition diamond and a plain head into
+// one class's top drew as one blob at one point).
+const drawnAt = (side: 'from' | 'to', a: ArrowElement) => `${line(a)}|${markAt(side, a)}`;
+const isSolid = (drawn: string) => drawn.startsWith('solid|');
+// What an arrow says, for telling apart arrows that would share a trunk: its label and how it is drawn at that end.
+const saying = (side: 'from' | 'to', a: ArrowElement) =>
+  `${a.label?.trim().toLowerCase() ?? ''}|${drawnAt(side, a)}`;
 
 // Arrows leaving one node share one trunk, and arrows into one node one bus, the org-chart shape: each end sits exactly
 // on its anchor, so siblings' bends at the same height merge into one line. Only lines drawn alike merge: where solid
@@ -24,7 +38,7 @@ export function withExactEnds(elements: Element[]): Element[] {
   const said = new Map<string, number>();
   const styles = new Map<string, Map<string, number>>();
   const at = (side: 'from' | 'to', a: ArrowElement) => `${side}:${pinned(a[side])}`;
-  const sayingAt = (side: 'from' | 'to', a: ArrowElement) => `${at(side, a)}:${saying(a)}`;
+  const sayingAt = (side: 'from' | 'to', a: ArrowElement) => `${at(side, a)}:${saying(side, a)}`;
   for (const a of arrows)
     for (const side of ['from', 'to'] as const)
       if (a.label?.trim()) said.set(sayingAt(side, a), (said.get(sayingAt(side, a)) ?? 0) + 1);
@@ -41,14 +55,14 @@ export function withExactEnds(elements: Element[]): Element[] {
   // ones names the bus (an agent saying "publish" once), so it merges too.
   const into = new Map<string, { all: number; labelled: number }>();
   for (const a of arrows) {
-    const key = `${at('to', a)}|${line(a)}`;
+    const key = `${at('to', a)}|${drawnAt('to', a)}`;
     const n = into.get(key) ?? { all: 0, labelled: 0 };
     n.all += 1;
     if (a.label?.trim()) n.labelled += 1;
     into.set(key, n);
   }
   const namesBus = (side: 'from' | 'to', a: ArrowElement) => {
-    const n = into.get(`${at('to', a)}|${line(a)}`)!;
+    const n = into.get(`${at('to', a)}|${drawnAt('to', a)}`)!;
     return side === 'to' && n.labelled === 1 && n.all > 1;
   };
   const mergeable = (side: 'from' | 'to', a: ArrowElement) =>
@@ -58,14 +72,14 @@ export function withExactEnds(elements: Element[]): Element[] {
     for (const side of ['from', 'to'] as const) {
       if (!mergeable(side, a)) continue;
       const m = styles.get(at(side, a)) ?? styles.set(at(side, a), new Map()).get(at(side, a))!;
-      m.set(line(a), (m.get(line(a)) ?? 0) + 1);
+      m.set(drawnAt(side, a), (m.get(drawnAt(side, a)) ?? 0) + 1);
     }
   const dominant = (key: string) =>
     [...styles.get(key)!].sort(
-      ([p, n], [q, k]) => k - n || (p === 'solid' ? -1 : q === 'solid' ? 1 : p < q ? -1 : 1),
+      ([p, n], [q, k]) => k - n || (isSolid(p) ? -1 : isSolid(q) ? 1 : p < q ? -1 : 1),
     )[0]![0];
   const exact = (side: 'from' | 'to', a: ArrowElement) =>
-    mergeable(side, a) && line(a) === dominant(at(side, a));
+    mergeable(side, a) && drawnAt(side, a) === dominant(at(side, a));
   const merged = elements.map((el) => {
     if (el.type !== 'arrow') return el;
     const [start, end] = [exact('from', el), exact('to', el)];

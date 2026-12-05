@@ -44,7 +44,8 @@ export async function renderGraph(
 ): Promise<{ lines: string[] }> {
   const target = targetOf(input);
   const named = input.file === '-' ? 'stdin' : input.file;
-  const graph = graphOfSource(await readInput(input.file), named);
+  // A PlantUML file's skipped lines go to stderr, as every notice does.
+  const graph = graphOfSource(await readInput(input.file), named, (line) => io.stderr(`${line}\n`));
   const { elements } = lintGraph(graph, {
     log: (fingerprint, fields) => log(`${fingerprint} ${JSON.stringify(fields)}`),
   });

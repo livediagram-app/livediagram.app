@@ -13,7 +13,7 @@
 // after it unwritten (automation-ai.ts heldCardSteps).
 // Phase 3: an Incoming Webhook call's event runs its one rule on its card, or with no card when it named none and
 // the rule's steps need none (a blank card, `card.…` values reading nothing, no card on the run or its messages).
-import { AI_CREDIT_COSTS } from '@liveworkspace/subscription';
+import { AI_CREDIT_COSTS, itemTierMeters } from '@liveworkspace/subscription';
 import {
   AUTOMATION_CHAIN_MAX,
   AUTOMATION_DERIVED_CARDS_MAX,
@@ -459,7 +459,10 @@ export async function runRule(
           room: deps.store,
           ...(deps.env.AI_GATEWAY ? { gateway: deps.env.AI_GATEWAY } : {}),
           ...(tier && !dry
-            ? { spend: () => tier.spend('aiCredits', AI_CREDIT_COSTS.automationSummary) }
+            ? {
+                spend: () => tier.spend('aiCredits', AI_CREDIT_COSTS.automationSummary),
+                metered: itemTierMeters(tier),
+              }
             : {}),
         },
         live.ai,

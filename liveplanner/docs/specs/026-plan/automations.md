@@ -758,6 +758,11 @@ the step's card in the rule: "Uses AI: counts toward 100 a day").
 
 - A plan makes at most **100 AI calls a day** (UTC), whichever rules make them (`AUTOMATION_AI_PER_DAY`). Every call
   counts, whatever it answered; Test on a Card and a step that never called (no model, the cap) count nothing.
+- **With Pro on** (Work Tracker 1588, [019](../../../../liveworkspace/docs/specs/019-subscription/subscription.md#credits-first-ceilings-behind)), where the plan's owner's AI credits pay, the credits are the limit:
+  the 100 a day is an abuse ceiling of **5,000** (`BUILT_IN_CEILING_PER_ITEM_PER_DAY`), and the 20 drafts a day
+  likewise. A ceiling met says "Built-in AI has done all it can for this plan today" with no figure. The source lines
+  leave out the day's figure ("Rules run on built-in AI.", and none under Describe a Rule) and say the cost in credits
+  beside them. A guest's plan, which spends nobody's credits, keeps the 100 and the 20.
 - Past it, **only that step is skipped**: its line says "This plan has used its 100 AI steps today", nothing is asked,
   and the run carries on with the steps after it, a **Wait** and the steps after the Wait included. The run is
   **Skipped** with that reason when nothing else failed and no Wait holds it; a Wait it reaches holds it **Waiting** as
@@ -1606,8 +1611,9 @@ With Pro on:
   none left an AI step is skipped as the daily cap skips it, its line reading "This month's AI credits are used", and
   Describe a Rule answers **429** `automation_ai_credits_used`. Where the subscription service refuses the plan's
   own request, the step is skipped with "AI credits could not be checked, so the AI was not asked", and Describe a
-  Rule answers **503** `automation_ai_unavailable`: nothing is asked uncounted, and no upgrade is offered. The 100 AI steps a day and 20 drafts a day stay in
-  force on every tier, as safety caps. Test on a Card asks no model and spends nothing.
+  Rule answers **503** `automation_ai_unavailable`: nothing is asked uncounted, and no upgrade is offered. With Pro on, where the owner's credits pay, the 100 AI
+  steps a day and 20 drafts a day are only abuse ceilings of 5,000 each ([The daily cap](#the-daily-cap)); with Pro off
+  they hold as they were. Test on a Card asks no model and spends nothing.
 - **A guest's plan** (its owner has no account) runs on Free's limits, counted in the plan itself (at most 25 rules),
   and the subscription service is never asked about it: no entitlement, spend or count. Its runs and AI steps are not
   counted beyond the fixed bounds. The list sends `guest: true` and no `owner`, a
