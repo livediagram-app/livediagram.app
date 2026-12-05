@@ -27,7 +27,7 @@
     "@liveworkspace/style-guards": "workspace:^",
     "@liveworkspace/vitest-config": "workspace:^",
     "@testing-library/react": "^16.3.3",
-    "@types/react": "^19.3.2",
+    "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "jsdom": "^31.0.1",
     "oxlint": "^1.94.0",
