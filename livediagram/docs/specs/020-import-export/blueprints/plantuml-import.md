@@ -2,23 +2,24 @@
 
 Derived from [PlantUML import](../plantuml-import.md).
 
-| File                                                              | Role                                                                                           |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `packages/document/src/plantuml-scan.ts`                          | `plantUmlStatements` (first diagram, comments, styling, title), `plantUmlKind`, token readers  |
-| `packages/document/src/plantuml-sequence.ts`                      | `readPlantUmlSequence`: participants, messages, activations, `return`, notes, fragments        |
-| `packages/document/src/plantuml-class.ts`                         | `readPlantUmlClass`: records and rows, relations, packages; `readElementNote`                  |
-| `packages/document/src/plantuml-component.ts`                     | `readPlantUmlComponent`: elements and short forms, frames, links, `[*]` and `(*)`, state lines |
-| `packages/document/src/plantuml-activity.ts`                      | `readPlantUmlActivity`: the tails and the block stack, lanes, partitions                       |
-| `packages/document/src/plantuml-links.ts`                         | `readLink`, `edgeOf` (the decorated end as the arrow's end), `PlantUmlGraph`                   |
-| `packages/document/src/plantuml.ts`                               | `readPlantUml` (the caps, `PlantUmlRead`), `skippedPlantUmlLines`, `plantUmlNotes`             |
-| `packages/document/src/graph-authoring.ts`                        | `GraphEdge.head` takes `triangle-hollow`, `diamond`, `diamond-hollow`                          |
-| `packages/edit-operations/src/graph-body.ts`                      | The api's graph check accepts those heads (the CLI sends PlantUML as a graph)                  |
-| `apps/editor/hooks/persistence/useTabImport.ts`                   | The `plantuml` format: lazy import, `layoutGraph` with whole labels, one replace, telemetry    |
-| `apps/editor/lib/text-import-report.ts`                           | `plantUmlImportOutcome`, `PLANTUML_REPORT_SUBTITLE`                                            |
-| `apps/editor/lib/import-file-types.ts`, `lib/drop-import-hint.ts` | The picker's endings and cap; a dropped `.puml` pointed at Import                              |
-| `apps/editor/components/dialogs/ImportTabDialog.tsx`              | The PlantUML card and its `puml` badge                                                         |
-| `packages/agent-verbs/src/source-kind.ts`                         | `classifySource`: `plantuml` (a graph body and notes) or `unreadable`; `sayPlantUml`           |
-| `apps/mcp/src/import-tab.ts`                                      | `fromPlantUml`: `readPlantUml`, `graphInputOf({ graph })`, `buildGraphTab`, the notes          |
+| File                                                              | Role                                                                                                                 |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `packages/document/src/plantuml-scan.ts`                          | `plantUmlStatements` (first diagram, comments, styling, title), `plantUmlKind`, token readers                        |
+| `packages/document/src/plantuml-sequence.ts`                      | `readPlantUmlSequence`: participants, messages, activations, `return`, notes, fragments                              |
+| `packages/document/src/plantuml-class.ts`                         | `readPlantUmlClass`: records and rows, relations, packages; `readElementNote`                                        |
+| `packages/document/src/plantuml-component.ts`                     | `readPlantUmlComponent`: elements and short forms, frames, links, `[*]` and `(*)`, state lines                       |
+| `packages/document/src/plantuml-activity.ts`                      | `readPlantUmlActivity`: the tails and the block stack, lanes, partitions                                             |
+| `packages/document/src/plantuml-links.ts`                         | `readLink`, `edgeOf` (the decorated end as the arrow's end), `PlantUmlGraph`                                         |
+| `packages/document/src/plantuml.ts`                               | `readPlantUml` (the caps, `PlantUmlRead`), `skippedPlantUmlLines`, `plantUmlNotes`                                   |
+| `packages/document/src/graph-authoring.ts`                        | `GraphEdge.head` takes `triangle-hollow`, `diamond`, `diamond-hollow`                                                |
+| `packages/document/src/rect-grid.ts`                              | `RectGrid`: boxes and lines filed by cell, so the layout's label, crossing and parting passes read only what is near |
+| `packages/edit-operations/src/graph-body.ts`                      | The api's graph check accepts those heads (the CLI sends PlantUML as a graph)                                        |
+| `apps/editor/hooks/persistence/useTabImport.ts`                   | The `plantuml` format: lazy import, `layoutGraph` with whole labels, one replace, telemetry                          |
+| `apps/editor/lib/text-import-report.ts`                           | `plantUmlImportOutcome`, `PLANTUML_REPORT_SUBTITLE`                                                                  |
+| `apps/editor/lib/import-file-types.ts`, `lib/drop-import-hint.ts` | The picker's endings and cap; a dropped `.puml` pointed at Import                                                    |
+| `apps/editor/components/dialogs/ImportTabDialog.tsx`              | The PlantUML card and its `puml` badge                                                                               |
+| `packages/agent-verbs/src/source-kind.ts`                         | `classifySource`: `plantuml` (a graph body and notes) or `unreadable`; `sayPlantUml`                                 |
+| `apps/mcp/src/import-tab.ts`                                      | `fromPlantUml`: `readPlantUml`, `graphInputOf({ graph })`, `buildGraphTab`, the notes                                |
 
 ## Behaviour and state
 

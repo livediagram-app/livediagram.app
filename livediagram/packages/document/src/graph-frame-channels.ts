@@ -16,9 +16,21 @@ const FRAME_CLEAR = 20;
 // Space between two runs moved into one room (as graph-look-channels.ts spreads a gap's channels).
 const CHANNEL_GAP = 14;
 
-// How many of `others` a route crosses, as the lint counts them.
-const crossingsOf = (route: readonly Pt[], others: readonly (readonly Pt[])[]) =>
-  others.filter((o) => pathsCross(route, o)).length;
+// A route's bounds: two routes can cross only where their bounds meet.
+type Bounds = { x0: number; y0: number; x1: number; y1: number };
+const boundsOf = (route: readonly Pt[]): Bounds => {
+  const b = { x0: Infinity, y0: Infinity, x1: -Infinity, y1: -Infinity };
+  for (const p of route) {
+    b.x0 = Math.min(b.x0, p.x);
+    b.y0 = Math.min(b.y0, p.y);
+    b.x1 = Math.max(b.x1, p.x);
+    b.y1 = Math.max(b.y1, p.y);
+  }
+  return b;
+};
+// Bounds that are not finite (a point off the canvas) always meet: the filter never drops a line pathsCross would count.
+const boundsMeet = (a: Bounds, b: Bounds) =>
+  !(a.x0 > b.x1 || b.x0 > a.x1 || a.y0 > b.y1 || b.y0 > a.y1);
 
 type Run = { el: ArrowElement; from: Pt; to: Pt; at: number; lo: number; hi: number };
 
@@ -79,7 +91,17 @@ export function channelsOffFrames(elements: Element[], axis: 'TB' | 'LR'): Eleme
   // Every other line as drawn, to count what a moved run would cross (a few runs a drawing, each against the lines).
   const lines = elements.filter((el): el is ArrowElement => el.type === 'arrow');
   const drawn = new Map(lines.map((a) => [a.id, arrowRoutePoints(a, elements)] as const));
-  const others = (id: string) => lines.filter((a) => a.id !== id).map((a) => drawn.get(a.id)!);
+  const bounds = new Map([...drawn].map(([id, route]) => [id, boundsOf(route)] as const));
+  // How many of the other lines, as drawn now, a route crosses, as the lint counts them; the lines whose bounds miss
+  // the route's are passed over unread (reading every line for every run made this quadratic in the lines).
+  const crossingsOf = (route: readonly Pt[], id: string) => {
+    const own = boundsOf(route);
+    let n = 0;
+    for (const a of lines)
+      if (a.id !== id && boundsMeet(own, bounds.get(a.id)!) && pathsCross(route, drawn.get(a.id)!))
+        n += 1;
+    return n;
+  };
   const moved = new Map<string, ArrowElement>();
   for (const room of rooms.values()) {
     const centre = (room.edge + room.far) / 2;
@@ -107,11 +129,11 @@ export function channelsOffFrames(elements: Element[], axis: 'TB' | 'LR'): Eleme
               { x: at, y: r.to.y },
             ];
       const next = through(r.el, points, elements);
-      const near = others(r.el.id);
       const route = arrowRoutePoints(next, elements);
-      if (crossingsOf(route, near) > crossingsOf(drawn.get(r.el.id)!, near)) return;
+      if (crossingsOf(route, r.el.id) > crossingsOf(drawn.get(r.el.id)!, r.el.id)) return;
       moved.set(r.el.id, next);
       drawn.set(r.el.id, route);
+      bounds.set(r.el.id, boundsOf(route));
     });
   }
   return elements.map((el) => moved.get(el.id) ?? el);

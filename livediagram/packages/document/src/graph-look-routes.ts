@@ -219,19 +219,24 @@ export function segmentHitsBox(a: Pt, b: Pt, box: BoxedElement, inset = 4): bool
   // against every box), so no arrays are made per call.
   if (Math.max(a.x, b.x) < x0 || Math.min(a.x, b.x) > x1) return false;
   if (Math.max(a.y, b.y) < y0 || Math.min(a.y, b.y) > y1) return false;
-  // Liang-Barsky clip of the segment against the inset rectangle.
+  // Liang-Barsky clip of the segment against the inset rectangle, one side at a time with no closure made per call.
   const dx = b.x - a.x;
   const dy = b.y - a.y;
   let t0 = 0;
   let t1 = 1;
-  const clip = (p: number, q: number): boolean => {
-    if (p === 0) return q >= 0;
+  for (let side = 0; side < 4; side++) {
+    const p = side === 0 ? -dx : side === 1 ? dx : side === 2 ? -dy : dy;
+    const q = side === 0 ? a.x - x0 : side === 1 ? x1 - a.x : side === 2 ? a.y - y0 : y1 - a.y;
+    if (p === 0) {
+      if (q < 0) return false;
+      continue;
+    }
     const r = q / p;
     if (p < 0) t0 = Math.max(t0, r);
     else t1 = Math.min(t1, r);
-    return t0 <= t1;
-  };
-  return clip(-dx, a.x - x0) && clip(dx, x1 - a.x) && clip(-dy, a.y - y0) && clip(dy, y1 - a.y);
+    if (t0 > t1) return false;
+  }
+  return true;
 }
 
 // A container (a frame, lane or boundary) is a backdrop the loop may cross; it never pushes the track out.

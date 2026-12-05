@@ -146,17 +146,20 @@ The reader is one pass over the lines, each read left to right by a hand-written
 repeats next to each other, since pasted text is untrusted and CodeQL flags those as polynomial). The graph it makes is
 held to the layout's caps ([Mermaid](mermaid.md#limits): 500 nodes, 1,000 connections) and a sequence to its own.
 
-Measured 2026-12-05 (`packages/document/src/plantuml.perf.test.ts`, CPU time in Node, the least of five runs):
+Measured 2026-12-05 (`packages/document/src/plantuml.perf.test.ts`, CPU time in Node, the least of five runs, every
+thread of the process counted, so the first runs also pay the compiler and the collector):
 
-| Step (a 500-line file)                                       | Measured  | Budget in the test |
-| ------------------------------------------------------------ | --------- | ------------------ |
-| Read a sequence (20 participants, 200 messages)              | 0.8 ms    | 50 ms              |
-| Read a class diagram (100 classes)                           | 0.7 ms    | 50 ms              |
-| Read a component diagram (200 components in 25 packages)     | 2.7 ms    | 50 ms              |
-| Read an activity diagram (83 decisions)                      | 0.9 ms    | 50 ms              |
-| Read and lay out the sequence                                | 13.5 ms   | 50 ms              |
-| Read and lay out the component diagram                       | 173 ms    | 500 ms             |
-| A 50,000-character line built to stall a backtracking reader | 0 to 7 ms | 200 ms             |
+| Step (a 500-line file)                                       | Measured      | Budget in the test |
+| ------------------------------------------------------------ | ------------- | ------------------ |
+| Read any kind                                                | 0.7 to 2.7 ms | 50 ms              |
+| Read and lay out a sequence (20 participants, 200 messages)  | 3 ms          | 50 ms              |
+| Read and lay out a class diagram (100 classes)               | 30 ms         | 50 ms              |
+| Read and lay out a component diagram (200 in 25 packages)    | 68 ms         | 200 ms             |
+| Read and lay out an activity diagram (83 decisions)          | 100 ms        | 200 ms             |
+| A 50,000-character line built to stall a backtracking reader | 0 to 7 ms     | 200 ms             |
 
-Reading is never the cost: laying a large graph out is, and that is the layout a Mermaid flowchart of the same size
-takes (a class diagram of 100 records 61 ms, an activity of 334 steps 240 ms), bounded by the same caps.
+Reading is never the cost: laying a large graph out is, the layout a Mermaid flowchart of the same size takes. Once
+warm (the least of 25 runs) a component diagram lays out in 27 ms and an activity diagram in 32 ms; the five-run
+figures above are higher because the code is still being compiled while they run. Each of the layout's passes reads
+only what lies near the line or label it places (a grid of the boxes and lines, `rect-grid.ts`), so doubling the
+file about doubles the time, which the test also checks (under 3.2 times).
