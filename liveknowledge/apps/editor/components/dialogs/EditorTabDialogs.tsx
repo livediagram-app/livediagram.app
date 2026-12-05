@@ -24,6 +24,7 @@ import { SetupWhenOpen } from '@/components/setup/SetupHost';
 import { DescribeStructureWhenOpen } from '@/components/describe-structure/DescribeStructureHost';
 import { usePublishingOpen } from '@/lib/publishing/publish-open';
 import { useAiEditingOpen } from '@/lib/knowledge-settings/ai-editing-open';
+import { WelcomeHost } from '@/components/welcome/WelcomeHost';
 
 const ExportTabDialog = dynamic(
   () => import('@/components/dialogs/ExportTabDialog').then((m) => m.ExportTabDialog),
@@ -83,6 +84,8 @@ export function EditorTabDialogs() {
       <DescribeStructureWhenOpen />
       <PublishWhenOpen />
       <AiEditingWhenOpen />
+      {/* The welcome wizard (welcome-wizard.md): a new knowledgebase's creator, after its start. */}
+      <WelcomeHost />
     </>
   );
 }
