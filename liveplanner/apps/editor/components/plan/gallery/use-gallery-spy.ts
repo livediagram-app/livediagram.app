@@ -32,7 +32,7 @@ function sectionInView(box: HTMLElement): string | null {
 }
 
 export function useGallerySpy(
-  list: RefObject<HTMLElement | null>,
+  listRef: RefObject<HTMLElement | null>,
   first: string | null,
   resetOn: unknown,
 ) {
@@ -40,12 +40,12 @@ export function useGallerySpy(
 
   // The list's onScroll (and after the list is put back, as Add Field's is on coming back from a kind's form).
   const spy = () => {
-    if (list.current) setCurrent(sectionInView(list.current));
+    if (listRef.current) setCurrent(sectionInView(listRef.current));
   };
 
   // Scrolls a section to the list's top (smoothly, unless reduced motion is asked for, or `instant`) and marks it.
   const goTo = (key: string, instant = false) => {
-    const box = list.current;
+    const box = listRef.current;
     const el = box?.querySelector<HTMLElement>(`[data-gallery-section="${key}"]`);
     if (!box || !el) return;
     const top = sectionTop(box, el);
@@ -55,13 +55,17 @@ export function useGallerySpy(
     setCurrent(key);
   };
 
-  // A search may drop the current section: back to the first, at the top. On a new search only, never as the
+  // A search may drop the current section: back to the first (set while rendering, as React derives state from a
+  // change in its inputs), at the top (the list scrolled once the change commits). On a new search only, never as the
   // sections' contents change under it.
-  useEffect(() => {
+  const [searched, setSearched] = useState(resetOn);
+  if (!Object.is(searched, resetOn)) {
+    setSearched(resetOn);
     setCurrent(first);
-    list.current?.scrollTo?.({ top: 0 });
-    // oxlint-disable-next-line react/exhaustive-deps -- on a new search only, never as the sections change under it
-  }, [resetOn]);
+  }
+  useEffect(() => {
+    listRef.current?.scrollTo?.({ top: 0 });
+  }, [listRef, searched]);
 
   return { current, spy, goTo };
 }

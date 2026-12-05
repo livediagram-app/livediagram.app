@@ -114,7 +114,24 @@ function layOut(tops: Record<string, number>) {
 
 describe('Pick', () => {
   it('opens on the search: every kind and variant a tile under its category, with its line and a sample', () => {
+    // Laid out as a browser opens it, at the top: the list's top at 100 and every category below it.
+    const rects = vi
+      .spyOn(HTMLElement.prototype, 'getBoundingClientRect')
+      .mockImplementation(function (this: HTMLElement) {
+        const top = this.hasAttribute('data-gallery-list') ? 100 : 10_000;
+        return {
+          top,
+          bottom: top + 10,
+          left: 0,
+          right: 10,
+          x: 0,
+          y: top,
+          width: 10,
+          height: 10,
+        } as DOMRect;
+      });
     open();
+    rects.mockRestore();
     expect(document.activeElement).toBe(search());
     expect(screen.getByRole('heading', { name: 'Add a Field' })).toBeTruthy();
     expect(screen.getByRole('dialog', { name: 'Add a Field' })).toBeTruthy();

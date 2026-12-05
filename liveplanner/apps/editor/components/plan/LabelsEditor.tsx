@@ -7,7 +7,7 @@
 // a plan label only by case takes the plan's spelling. The menu is drawn over the page (AnchoredPopover, focus left
 // in the field), so the side column never clips it.
 import { isComposingKey } from '@liveworkspace/ui';
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useId, useMemo, useState, type KeyboardEvent } from 'react';
 import {
   ITEM_LABEL_MAX,
   ITEM_LABELS_MAX,
@@ -46,17 +46,19 @@ export function LabelsEditor({
     ? value.filter((l): l is string => typeof l === 'string')
     : [];
   const listId = useId();
-  const boxRef = useRef<HTMLDivElement>(null);
+  // The field the menu anchors to, held in state through a callback ref, so the first render that has it has it.
+  const [anchor, setAnchor] = useState<HTMLDivElement | null>(null);
   const [draft, setDraft] = useState('');
   const [open, setOpen] = useState(false);
   // The highlighted option; null follows the text (the first label starting with it, else Create).
   const [picked, setPicked] = useState<number | null>(null);
 
-  // One pass over the plan's labels per keystroke: no card is read here.
+  // One pass over the plan's labels per keystroke: no card is read here. Keyed on the card's labels' text, as `labels`
+  // is a fresh array each render.
+  const labelsText = labels.join('\n');
   const { matches, creatable } = useMemo(
-    () => matchLabels(suggestions, draft, labels),
-    // oxlint-disable-next-line react/exhaustive-deps -- `labels` is a fresh array each render; its text is what matters
-    [suggestions, draft, labels.join('\n')],
+    () => matchLabels(suggestions, draft, labelsText ? labelsText.split('\n') : []),
+    [suggestions, draft, labelsText],
   );
   const query = draft.trim().replace(/^#/, '');
   const options = matches.length + (creatable ? 1 : 0);
@@ -115,9 +117,8 @@ export function LabelsEditor({
     } else if (e.key === 'Tab') setOpen(false);
   };
 
-  const anchor = boxRef.current;
   return (
-    <div ref={boxRef} className="w-full">
+    <div ref={setAnchor} className="w-full">
       <ChipField
         compact
         id={id}
