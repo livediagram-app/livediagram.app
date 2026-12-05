@@ -99,7 +99,8 @@ ai_key_failed` with `aiKey { source, provider, kind }` (`keyFailedResponse`), ne
 - **The count** (`plan-draft-count.ts`): one instance of the worker's existing `PLAN_ROOM` namespace per account,
   named `~plan-drafts:<account id>` (no plan id starts with `~`: they are server-minted UUIDs), so there is no new
   binding, class or migration, as livediagram's daily reader cap keeps its count in a reserved `PERSON_STORE`
-  instance. Its one RPC, `PlanRoom.spendPlanDraft(day, cap)`, reads and writes one storage key (`plan-drafts`, `{
+  instance (with Pro on and a payer, `draftMetered`, the cap handed in is `draftDayCap(true)`, the 1,000 ceiling,
+  refused in `draftCeilingWords`). Its one RPC, `PlanRoom.spendPlanDraft(day, cap)`, reads and writes one storage key (`plan-drafts`, `{
 day, count }`) and never touches the plan schema, so the instance stays a room with no plan: no route, index push
   or alarm reads it. True when the draft may go ahead (and is counted), false at the cap. Only a draft's first ask is
   counted; its second rides it. A stub that throws refuses the draft (503), so a fault never lifts the cap.

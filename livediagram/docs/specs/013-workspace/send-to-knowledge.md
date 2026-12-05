@@ -42,7 +42,8 @@ on the platform's summariser: the diagram's team's key for a joined member, else
 - **Credits** with Pro on: 1, paid by the diagram's owner (its team) for an Editor or a Participant, by a Viewer
   themself, spent only once the model has answered; at most 20 a day charged to one diagram by people who are not its
   owner (the same count as Ask's).
-- **Limits**: built-in AI counts toward Ask's 30 questions a person a day; the platform's caps on the selection.
+- **Limits**: built-in AI counts toward Ask's 30 questions a person a day (with Pro on, where credits pay, the credits
+  are the limit and the 30 an abuse ceiling of 1,000); the platform's caps on the selection.
 
 ## The chip
 

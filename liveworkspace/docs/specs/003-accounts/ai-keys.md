@@ -218,7 +218,8 @@ person follows [Which key wins](#which-key-wins), and says which AI it runs on.
 - **Built-in AI's allowances are built-in AI's.** Daily caps and counts (Describe a Plan's and Describe a Form's
   drafts a day, an item's AI asks a day, livediagram's photo reader's daily budget) are spent only by a call on
   built-in AI. A call on a key counts toward none of them; the per-network rate limits that keep a server up still
-  apply.
+  apply. With Pro on, where AI credits pay, the credits are the limit and these caps only abuse ceilings
+  ([subscription.md](../019-subscription/subscription.md) "Credits first, ceilings behind").
 - **A key that fails says so.** A call on a key the provider refuses (`bad-key`, `no-credit`,
   `model-unavailable`) or that will not open is answered `ai_key_failed` with `aiKey: { source, provider, kind }`
   and the kind's fixed words, never the provider's. It never falls back to built-in AI. Other failures on a key (busy,

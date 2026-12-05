@@ -188,8 +188,9 @@ headings (up to 6), parent }`, and which AI answered (`provider`: `built-in`, `a
   counted in the room beside Ask's counters); one request, 4,000 output tokens at most. **On built-in AI also** 10
   a person a UTC day across every knowledgebase (`SETUP_BUILT_IN_PER_PERSON_PER_DAY`, liveplanner's per-account
   draft count of 10), since liveknowledge pays for those: a new knowledgebase never buys another ten. That count
-  guards a bill, so a fault reaching it refuses the suggestion rather than lifting the cap. A built-in call that
-  takes over 60 seconds is given up.
+  guards a bill, so a fault reaching it refuses the suggestion rather than lifting the cap. With Pro on, where the
+  owner's AI credits pay, the 10 is an abuse ceiling of 1,000 instead and the credits are the limit
+  ([tiers.md](tiers.md) "Built-in AI on AI credits"). A built-in call that takes over 60 seconds is given up.
 - **Failures read in words.** On the team's key: bad key, no credit, rate limited, overloaded, refused, in the
   words Ask uses. On built-in AI: "Built-in AI Is Not Set Up Here" (a deployment with no `AI` binding; adding the
   team's key in AI Settings is the way on), "You Have Used Today's 10 Built-In Suggestions" (try tomorrow, or add
@@ -259,8 +260,12 @@ will sit under, a line under each on what goes there, and where it helps a list,
   person who may edit pages; an API token is refused with 403 `needs_a_person`; a person without an account, 403.
 - **Limits.** 10 a person an hour and 50 a knowledgebase a day, whichever AI answers (`STRUCTURE_*`, the room's
   counters). On built-in AI also **10 a person a UTC day** across every knowledgebase, counted apart from Describe to
-  Set Up's suggestions; that count guards a bill, so a fault reaching it refuses rather than lifts the cap. On
-  built-in AI a reply that does not read is asked once more, counted once. 2,000 output tokens at most.
+  Set Up's suggestions; that count guards a bill, so a fault reaching it refuses rather than lifts the cap. With Pro
+  on a built-in draft spends **1 AI credit** from the owner's month (`AI_CREDIT_COSTS.knowledgeStructure`, Work
+  Tracker 1588), after the caps and before the model, as Ask's do; the 10 is then an abuse ceiling of 1,000 and the
+  credits are the limit ([tiers.md](tiers.md) "Built-in AI on AI credits"). The dialog's quiet line says "Uses 1 AI
+  credit" with Pro on, "10 structures a person a day." with it off. On built-in AI a reply that does not read is asked
+  once more, counted once. 2,000 output tokens at most.
 - **Failures in words**, in a callout in the dialog: "Built-In AI Is Not Set Up Here", "You Have Used Today's 10
   Built-In Drafts", "You Have Asked for 10 Structures This Hour", "The AI Could Not Draft This Page" (a reply with no
   heading that reads, or built-in AI not answering), and on the team's key the words Ask uses for a bad key, no credit,
