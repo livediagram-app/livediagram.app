@@ -26,7 +26,7 @@ const MASHUP_CARD = { kind: 'mashup' } as const;
 
 // One of the finishes, at random: the Mashup card's roll within the finishes a surface keeps. Called from the Mashup
 // state's initialiser and its press, never while rendering.
-function randomFinish(finishes: readonly Finish[]): Finish {
+function randomFinish(finishes: readonly Finish[]): Finish | undefined {
   return finishes[Math.floor(Math.random() * finishes.length)];
 }
 
@@ -96,9 +96,7 @@ export function LooksCarousel<Look extends TabStyleLook, Pattern extends string>
   );
   const roll = (options: { finish?: Finish; previous?: Look }) =>
     catalogue.rollMashup(
-      options.finish || !narrowed
-        ? options
-        : { ...options, finish: randomFinish(finishes) },
+      options.finish || !narrowed ? options : { ...options, finish: randomFinish(finishes) },
     );
   // The Mashup card rolls everyday ingredients, so it leads the everyday looks only.
   const cards: Card<Look>[] = seasonal ? [...looks] : [MASHUP_CARD, ...looks];

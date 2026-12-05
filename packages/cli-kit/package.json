@@ -60,7 +60,7 @@
     "@resvg/resvg-wasm": "^2.6.2",
     "@types/node": "^26.6.11",
     "@vitest/coverage-v8": "^5.1.2",
-    "oxlint": "^1.96.0",
+    "oxlint": "^1.94.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

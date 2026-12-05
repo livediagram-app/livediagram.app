@@ -28,7 +28,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261201.1",
     "@types/node": "^26.6.11",
-    "oxlint": "^1.96.0",
+    "oxlint": "^1.94.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2",
     "wrangler": "^4.170.0"
