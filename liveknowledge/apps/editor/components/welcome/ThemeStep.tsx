@@ -5,10 +5,10 @@
 // dark (the Colours panel's cards). Native radios in one group: the arrow keys move and choose, one click picks.
 import { useId, useMemo } from 'react';
 import type { KnowledgeStyle } from '@liveknowledge/document';
-import { builtMarkup, htmlProps } from '@liveworkspace/trusted-types';
 import { useAppearance } from '@/hooks/ui/useAppearance';
 import { LISTED_THEMES, withTheme } from '@/lib/knowledge-style/knowledge-looks';
 import { themeName } from '@/lib/knowledge-style/knowledge-style-words';
+import { ThemePagePreview } from '@/components/knowledge-style/ThemePagePreview';
 import { lookPagePreview } from '@/lib/knowledge-style/look-page-preview';
 
 const CARD =
@@ -60,12 +60,7 @@ export function ThemeStep({
               onChange={() => onPick(id)}
               className="peer sr-only"
             />
-            <span
-              aria-hidden
-              className="block aspect-[220/84] w-full overflow-hidden [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
-              style={{ backgroundColor: preview.paper }}
-              {...htmlProps(builtMarkup(preview.markup))}
-            />
+            <ThemePagePreview preview={preview} className="aspect-[220/84] w-full" />
             <span
               className={`flex min-h-10 items-center gap-2 border-t px-2.5 py-1.5 text-[13px] font-semibold ${
                 on
