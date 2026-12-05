@@ -6,7 +6,6 @@
 // take: the theme's own, or one picked with the one colour picker. A new theme starts on its own accent.
 import { useMemo } from 'react';
 import { legibleOn, type KnowledgeStyle } from '@liveknowledge/document';
-import { builtMarkup, htmlProps } from '@liveworkspace/trusted-types';
 import { SECTION_LABEL } from '@liveworkspace/workbench/components/dialogs/tab-style/LooksHome';
 import { PagedCarousel } from '@liveworkspace/workbench/components/primitives/PagedCarousel';
 import { easedStyleChange as eased } from '@liveworkspace/workbench/lib/tab-style-ease';
@@ -20,16 +19,18 @@ import { useDocumentColours } from '@/hooks/ui/useDocumentColours';
 import { knowledgeThemeAccent } from '@/lib/knowledge-style/knowledge-accent';
 import { PANEL_HEIGHT, themeName } from '@/lib/knowledge-style/knowledge-style-words';
 import { lookPagePreview } from '@/lib/knowledge-style/look-page-preview';
-import { THEMES, getTheme, themePresetColors } from '@/lib/themes';
+import { LISTED_THEMES, withTheme } from '@/lib/knowledge-style/knowledge-looks';
+import { getTheme, themePresetColors } from '@/lib/themes';
 import { PAGE_GROUND } from '@/lib/view-backdrop';
 import { useKnowledgeStylePanel } from './knowledge-style-context';
+import { ThemePagePreview } from './ThemePagePreview';
 
 // The theme accent's id in the colour picker: a knowledgebase on it stores no accent of its own.
 const THEME_ACCENT = 'theme';
 /** How many themes one carousel page holds: three to a row, two rows, as the looks. */
 const THEMES_PER_PAGE = 6;
 // Every theme a picker lists: the seasonal ones are worn only through their looks.
-const LISTED: readonly string[] = THEMES.filter((t) => !t.seasonal).map((t) => t.id);
+const LISTED = LISTED_THEMES;
 
 const withoutAccent = (style: KnowledgeStyle): KnowledgeStyle => {
   const { accent: _accent, ...rest } = style;
@@ -58,7 +59,7 @@ export function KnowledgeColoursPanel() {
   const { appearance } = useAppearance();
   const yours = useDocumentColours();
   // A theme is picked with its own accent: one picked within the theme before does not follow it.
-  const setTheme = eased((theme: string) => change({ ...withoutAccent(style), theme }, 'Colours'));
+  const setTheme = eased((theme: string) => change(withTheme(style, theme), 'Colours'));
   const themeAccent = knowledgeThemeAccent(style.theme);
   // Each theme's page, in the knowledgebase's typefaces, size, spacing and heading style; drawn when its card first
   // mounts. The theme and the accent are the card's own, not the style's, so a fresh set only when the rest changes.
@@ -93,12 +94,7 @@ export function KnowledgeColoursPanel() {
                   : 'border border-slate-200 bg-white hover:border-brand-300 dark:border-slate-700 dark:bg-slate-800 dark:hover:border-brand-500/60'
               }`}
             >
-              <span
-                aria-hidden
-                className="block h-20 w-full overflow-hidden [&>svg]:block [&>svg]:h-full [&>svg]:w-full"
-                style={{ backgroundColor: preview.paper }}
-                {...htmlProps(builtMarkup(preview.markup))}
-              />
+              <ThemePagePreview preview={preview} className="h-20 w-full" />
               <span className="px-2.5 py-1.5 text-[13px] font-semibold text-slate-800 dark:text-slate-100">
                 {themeName(theme)}
               </span>

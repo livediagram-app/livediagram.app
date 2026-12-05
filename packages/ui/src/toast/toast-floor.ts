@@ -142,6 +142,9 @@ export function toastPlacement(input: {
   let edge: number | null = null;
   let onLine = false;
   let floorAbove = 0;
+  // The leftmost side on the line, and the top of the tallest: a start column's toast ends short of it (or above it).
+  let lineLeft = Infinity;
+  let lineTop = h;
   for (const r of sides) {
     if (r.width <= 0 || r.height <= 0) continue;
     if (r.top >= h || (r.top < h / 2 && !r.beside)) continue;
@@ -155,17 +158,30 @@ export function toastPlacement(input: {
       // On the cluster's line wherever it is: a centred toast 8px lower than Undo read as out of line.
       bottom = Math.max(bottom, h - (r.top + r.height));
       onLine = true;
+      lineLeft = Math.min(lineLeft, r.left);
+      lineTop = Math.min(lineTop, r.top);
     }
     if (r.right <= left || r.left >= right) continue;
     edge = Math.max(edge ?? 0, w - r.left + TOAST_FLOOR_GAP_PX);
   }
   if (floorAbove > bottom) return { bottom: Math.round(floorAbove), right: null };
   // A start column: on the side's line, at the column's left edge instead of beside the side.
-  if (onLine && start && start.width > 0)
+  // Its right edge stops 8px short of the side, so a toast never covers a button in it (liveknowledge's Describe
+  // Structure, left of Edit); with less than a toast's narrowest between them, it stands above the side instead.
+  if (onLine && start && start.width > 0) {
+    const from = start.left + TOAST_EDGE_PX;
+    const room = lineLeft - TOAST_FLOOR_GAP_PX - from;
+    if (room >= TOAST_MIN_BESIDE_PX)
+      return {
+        bottom: Math.round(bottom),
+        right: Math.round(w - lineLeft + TOAST_FLOOR_GAP_PX),
+        left: Math.round(from),
+      };
     return {
-      bottom: Math.round(bottom),
+      bottom: Math.round(Math.max(bottom, h - lineTop + TOAST_FLOOR_GAP_PX)),
       right: null,
-      left: Math.round(start.left + TOAST_EDGE_PX),
+      left: Math.round(from),
     };
+  }
   return { bottom: Math.round(bottom), right: edge === null ? null : Math.round(edge) };
 }

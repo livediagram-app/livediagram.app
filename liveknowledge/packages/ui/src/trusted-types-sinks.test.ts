@@ -15,7 +15,7 @@ describeTrustedTypesSinks({
   builderMarkup: [
     'apps/editor/app/pre-hydration-scripts.ts',
     'apps/editor/components/canvas/layout-render-thumb.tsx',
-    'apps/editor/components/knowledge-style/KnowledgeColoursPanel.tsx',
+    'apps/editor/components/knowledge-style/ThemePagePreview.tsx',
     'apps/editor/lib/stale-html-guard.ts',
     'packages/ui/src/appearance/appearance-storage.ts',
   ],

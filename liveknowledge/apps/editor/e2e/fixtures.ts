@@ -7,6 +7,7 @@ import {
 } from '@playwright/test';
 import type { StoredDocument, StoredTab } from './stored';
 import { DEBUG_STORAGE_KEY } from '../lib/workbench-keys';
+import { WELCOME_OFF_KEY } from '../lib/knowledge-welcome/welcome-offer';
 
 // Shared fixture (docs/specs/003-system-architecture/e2e-smoke.md): every smoke test fails on an uncaught
 // exception or unhandled rejection surfaced to the page — the class the
@@ -73,13 +74,32 @@ export async function markModeToursSeen(context: BrowserContext): Promise<void> 
 // Signed-in and workbench runs sign their pages in (signed-in/session.ts, the workbench pairing): no guest for them.
 const PAGES_SIGN_IN = process.env.E2E_SIGNED_IN === '1' || process.env.E2E_WORKBENCH === '1';
 
-export const test = base.extend<{ pageErrors: string[]; freshVisitor: boolean }>({
+// The welcome wizard (docs/specs/030-knowledgebase/welcome-wizard.md) follows every new knowledgebase's start: off for
+// every page of the context, so a spec that makes a knowledgebase lands on it as before. knowledge-welcome.spec.ts
+// turns it on (`welcomeWizard: true`).
+export async function turnOffWelcome(context: BrowserContext): Promise<void> {
+  await context.addInitScript((key) => {
+    try {
+      sessionStorage.setItem(key, '1');
+    } catch {
+      // No storage: no wizard is offered either.
+    }
+  }, WELCOME_OFF_KEY);
+}
+
+export const test = base.extend<{
+  pageErrors: string[];
+  freshVisitor: boolean;
+  welcomeWizard: boolean;
+}>({
   // A test of the first visit itself opts out of holdMintedGuest (docs/specs/003-system-architecture/e2e-smoke.md
   // "Every test opens as a returning guest"); e2e/guest-first.test.ts keeps it to that one test.
   freshVisitor: [false, { option: true }],
-  context: async ({ context, freshVisitor }, use) => {
+  welcomeWizard: [false, { option: true }],
+  context: async ({ context, freshVisitor, welcomeWizard }, use) => {
     await enableDebugLogs(context);
     await markModeToursSeen(context);
+    if (!welcomeWizard) await turnOffWelcome(context);
     if (!freshVisitor && !PAGES_SIGN_IN) await holdMintedGuest(context);
     await use(context);
   },
