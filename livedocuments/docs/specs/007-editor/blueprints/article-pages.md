@@ -214,9 +214,15 @@ tickTabs, undo, redo, clearSelection, openNote })` returns `ArticlesView`, or nu
 - `openNote(id, kind)`: a comment opens `openComments(id)`; an action opens its popover when the
   marker has actions, else `openAssignActionDialog(id)`.
 - A new article's title takes the caret: `usePagesMode({ onArticleCreated })` calls
-  `articles.requestFocus(flow, 'start')` (through `articleFocusRef`); the editor that takes it calls
+  `articles.requestFocus(flow, 'start', controlThatAsked())` (through `articleFocusRef`); the editor that takes it calls
   `onFocusTaken(seq)` and `focusTaken` clears the request, so a remounted editor never takes it
-  again.
+  again. `FocusRequest.from` is `controlThatAsked()` (`lib/article/article-late-focus.ts`): what had
+  focus as the article was made, or for an item of a `[role="menu"][id]` the element whose
+  `aria-controls` names that menu. Before taking focus the editor checks `focusMovedSince(from)`:
+  focus now on the body, the document element, `from`, `[data-canvas-a11y-root]` itself or inside
+  `.ProseMirror` is not the person's move; anything else is, and the request is spent without
+  moving the caret (spec "A new article's caret"). One `activeElement` read per request, never per
+  keystroke.
 - `placeAt` is `useElementCreation.placeIntentAt(intent, x, y)` (through `placeIntentAtRef`): an
   element of its default size at a canvas point, refused while edits are blocked.
 
@@ -925,6 +931,7 @@ ended`, `articles turned into pages`. Page-level edits log `[page] …` (Pages
 | Article pages read, flow fallback, kept together                                                                                                                                                                   | `packages/document/src/page.test.ts` "page kinds"                                                                             |
 | Blocks to editor and back, identity kept                                                                                                                                                                           | `apps/editor/lib/article/article-convert.test.ts`                                                                             |
 | Pasted Markdown, safe links only, plain text                                                                                                                                                                       | `../packages/article/src/article-markdown.test.ts`                                                                            |
+| A late new-article caret leaves focus the person moved (a menu's trigger, the surface and the writing excepted)                                                                                                    | `apps/editor/lib/article/article-late-focus.test.ts`                                                                          |
 | Copied list items wrapped in their `<ul>` or `<ol>` by level, pasted back with kind and level kept, a long list within its budget                                                                                  | `apps/editor/lib/article/article-clipboard-lists.test.ts`                                                                     |
 | A footnote removed beside its reference, from its note (empty, whole text selected, Backspace at its start) and by its Remove button, one edit each                                                                | `apps/editor/lib/article/article-footnotes.test.ts`, `apps/editor/lib/article/article-footnote-notes.test.ts`                 |
 | Writing synced as block ops, frames, never in tab-meta, merge keeps ours                                                                                                                                           | `apps/editor/app/document/[id]/tab-broadcast-ops.test.ts` "articles"                                                          |

@@ -43,6 +43,13 @@ livedocuments file that holds tabs ([Document](../006-document/document.md)). Th
   A4 portrait (or the last page's paper size and orientation when it is A4, US Letter or A3), on
   plain paper, with an empty **Title** and an empty paragraph, the caret in the title, the view
   framing the page.
+- **A new article's caret** comes once its writing is on screen, which can be a moment after the
+  article is made, so it never takes focus the person has already moved: if, since the article was
+  asked for, focus has gone to a control of their choosing (a menu, the Toolbar strip, a panel), the
+  title is left alone and focus stays where they put it. Only focus on nothing, on the canvas surface
+  (not the panels floating over it), in the writing, or on the control that made the article (or, for
+  a menu's item, the button that opened the menu) gives way to the title. A keyboard user who tabs or opens a menu
+  while the article comes up keeps their place.
 - `Page.flow` names the article a page belongs to; every page of one article carries
   the same flow, and the pages of a flow always sit together in the row, in order. The writing is
   stored once, on the tab: `Tab.articles[flow]` (`ArticleFlow = { blocks, style? }`).

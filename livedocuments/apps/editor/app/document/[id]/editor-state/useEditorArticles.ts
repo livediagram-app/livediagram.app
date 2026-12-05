@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react';
 import { isBoxed, elementActions } from '@livedocuments/document';
 import { useArticles } from '@/hooks/editor/useArticles';
 import { articleTitleName } from '@/lib/article/article-document-name';
+import { controlThatAsked } from '@/lib/article/article-late-focus';
 import { pageDeckControls } from '@/lib/page-deck-controls';
 import { useElementCreation } from '../useElementCreation';
 import { useAssignRef, useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
@@ -91,7 +92,10 @@ export function useEditorArticles({
       scrollIntoView(x, y, w, h);
     },
   });
-  useAssignRef(articleFocusRef, (flow: string) => articles?.requestFocus(flow, 'start'));
+  // A new article's caret, asked for as it is made: it leaves focus the person moves while the writing comes up.
+  useAssignRef(articleFocusRef, (flow: string) =>
+    articles?.requestFocus(flow, 'start', controlThatAsked()),
+  );
   // Set once element creation exists (below): an Insert at the caret places through it.
   const placeIntentAtRef = useRef<ReturnType<typeof useElementCreation>['placeIntentAt'] | null>(
     null,
