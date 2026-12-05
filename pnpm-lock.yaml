@@ -43,8 +43,8 @@ importers:
         specifier: ^0.28.1
         version: 0.28.2
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       oxlint-tsgolint:
         specifier: ^7.0.2008
         version: 7.0.2009
@@ -73,8 +73,8 @@ importers:
         specifier: ^0.28.1
         version: 0.28.2
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       oxlint-tsgolint:
         specifier: ^7.0.2008
         version: 7.0.2009
@@ -194,8 +194,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       ts-json-schema-generator:
         specifier: ^2.10.0
         version: 2.10.0
@@ -252,8 +252,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -445,8 +445,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -548,8 +548,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -621,8 +621,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -664,8 +664,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -719,8 +719,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -768,8 +768,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -814,8 +814,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -854,8 +854,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -909,8 +909,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -928,8 +928,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -953,8 +953,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -981,8 +981,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1018,8 +1018,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1042,8 +1042,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1076,8 +1076,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1122,8 +1122,8 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1150,8 +1150,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1226,8 +1226,8 @@ importers:
         specifier: ^16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1247,8 +1247,8 @@ importers:
         specifier: ^0.28.1
         version: 0.28.2
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       oxlint-tsgolint:
         specifier: ^7.0.2008
         version: 7.0.2009
@@ -1343,8 +1343,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/telemetry
       jose:
-        specifier: ^6.2.18
-        version: 6.2.18
+        specifier: ^6.2.19
+        version: 6.2.19
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^5.20261125.1
@@ -1371,8 +1371,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       ts-json-schema-generator:
         specifier: ^2.10.0
         version: 2.10.0
@@ -1438,8 +1438,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1649,8 +1649,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -1752,8 +1752,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -1828,8 +1828,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1868,8 +1868,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1920,8 +1920,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1957,8 +1957,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -1991,8 +1991,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2031,8 +2031,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2074,8 +2074,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2108,8 +2108,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2148,8 +2148,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2188,8 +2188,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2207,8 +2207,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2232,8 +2232,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2260,8 +2260,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2288,8 +2288,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2316,8 +2316,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2362,8 +2362,8 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2390,8 +2390,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2466,8 +2466,8 @@ importers:
         specifier: ^16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2487,8 +2487,8 @@ importers:
         specifier: ^0.28.1
         version: 0.28.2
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       oxlint-tsgolint:
         specifier: ^7.0.2008
         version: 7.0.2009
@@ -2608,8 +2608,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       ts-json-schema-generator:
         specifier: ^2.10.0
         version: 2.10.0
@@ -2666,8 +2666,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -2877,8 +2877,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -2980,8 +2980,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -3053,8 +3053,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3096,8 +3096,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3148,8 +3148,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3191,8 +3191,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3231,8 +3231,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3277,8 +3277,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3314,8 +3314,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3357,8 +3357,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3376,8 +3376,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3401,8 +3401,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3435,8 +3435,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3478,8 +3478,8 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3506,8 +3506,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3579,8 +3579,8 @@ importers:
         specifier: ^16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -3600,8 +3600,8 @@ importers:
         specifier: ^0.28.1
         version: 0.28.2
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       oxlint-tsgolint:
         specifier: ^7.0.2008
         version: 7.0.2009
@@ -3690,8 +3690,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/telemetry
       jose:
-        specifier: ^6.2.18
-        version: 6.2.18
+        specifier: ^6.2.19
+        version: 6.2.19
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^5.20261125.1
@@ -3718,8 +3718,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       ts-json-schema-generator:
         specifier: ^2.10.0
         version: 2.10.0
@@ -3902,8 +3902,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -4008,8 +4008,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -4051,8 +4051,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -4094,8 +4094,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -4152,8 +4152,8 @@ importers:
         specifier: ^16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -4198,8 +4198,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -4232,8 +4232,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -4272,8 +4272,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -4291,8 +4291,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -4316,8 +4316,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -4350,8 +4350,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -4396,8 +4396,8 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -4430,8 +4430,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -4506,8 +4506,8 @@ importers:
         specifier: ^16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -4527,8 +4527,8 @@ importers:
         specifier: ^0.28.1
         version: 0.28.2
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       oxlint-tsgolint:
         specifier: ^7.0.2008
         version: 7.0.2009
@@ -4642,8 +4642,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       ts-json-schema-generator:
         specifier: ^2.10.0
         version: 2.10.0
@@ -4703,8 +4703,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -4917,8 +4917,8 @@ importers:
         specifier: ^31.0.0
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -5026,8 +5026,8 @@ importers:
         specifier: ^31.0.0
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -5096,8 +5096,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5139,8 +5139,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5191,8 +5191,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5231,8 +5231,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5271,8 +5271,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5317,8 +5317,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5354,8 +5354,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5394,8 +5394,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5413,8 +5413,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5453,8 +5453,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5484,8 +5484,8 @@ importers:
         specifier: ^31.0.0
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5512,8 +5512,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5546,8 +5546,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5589,8 +5589,8 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5617,8 +5617,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5693,8 +5693,8 @@ importers:
         specifier: ^16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -5714,8 +5714,8 @@ importers:
         specifier: ^0.28.1
         version: 0.28.2
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       oxlint-tsgolint:
         specifier: ^7.0.2008
         version: 7.0.2009
@@ -5841,8 +5841,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       ts-json-schema-generator:
         specifier: ^2.10.0
         version: 2.10.0
@@ -5899,8 +5899,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6095,8 +6095,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -6198,8 +6198,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -6274,8 +6274,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6317,8 +6317,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6378,8 +6378,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6424,8 +6424,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6464,8 +6464,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6495,8 +6495,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6514,8 +6514,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/oxlint-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6539,8 +6539,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6567,8 +6567,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6604,8 +6604,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6650,8 +6650,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6681,8 +6681,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6709,8 +6709,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6743,8 +6743,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6801,8 +6801,8 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6838,8 +6838,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6914,8 +6914,8 @@ importers:
         specifier: ^16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -6927,7 +6927,7 @@ importers:
     dependencies:
       '@better-auth/oauth-provider':
         specifier: 1.7.16
-        version: 1.7.16(patch_hash=vckmdrjq5auxkzluf5ovfr6igq)(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.28(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))
+        version: 1.7.16(patch_hash=vckmdrjq5auxkzluf5ovfr6igq)(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))
       '@liveworkspace/ai':
         specifier: workspace:^
         version: link:../../../packages/ai
@@ -6962,11 +6962,11 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/telemetry
       better-auth:
-        specifier: 1.7.28
-        version: 1.7.28(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
+        specifier: 1.7.29
+        version: 1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
       jose:
-        specifier: ^6.2.18
-        version: 6.2.18
+        specifier: ^6.2.19
+        version: 6.2.19
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^5.20261125.1
@@ -6981,8 +6981,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tsx:
         specifier: ^4.20.6
         version: 4.23.15
@@ -7036,8 +7036,8 @@ importers:
         specifier: ^0.28.1
         version: 0.28.2
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -7073,11 +7073,11 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       jose:
-        specifier: ^6.2.18
-        version: 6.2.18
+        specifier: ^6.2.19
+        version: 6.2.19
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -7131,11 +7131,11 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       jose:
-        specifier: ^6.2.18
-        version: 6.2.18
+        specifier: ^6.2.19
+        version: 6.2.19
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -7186,8 +7186,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -7376,8 +7376,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -7430,8 +7430,8 @@ importers:
         specifier: workspace:*
         version: link:../../../packages/telemetry
       jose:
-        specifier: ^6.2.18
-        version: 6.2.18
+        specifier: ^6.2.19
+        version: 6.2.19
     devDependencies:
       '@cloudflare/workers-types':
         specifier: ^5.20261125.1
@@ -7446,8 +7446,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -7519,8 +7519,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -7565,8 +7565,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -7623,8 +7623,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -7654,8 +7654,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -7871,8 +7871,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       tailwindcss:
         specifier: ^4.3.5
         version: 4.3.5
@@ -7914,8 +7914,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -7954,11 +7954,11 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       jose:
-        specifier: ^6.2.18
-        version: 6.2.18
+        specifier: ^6.2.19
+        version: 6.2.19
       oxlint:
-        specifier: ^1.93.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8009,8 +8009,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8034,8 +8034,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8080,8 +8080,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -8120,8 +8120,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8163,8 +8163,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8187,8 +8187,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.93.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8208,8 +8208,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8254,8 +8254,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8279,8 +8279,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8316,8 +8316,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8344,8 +8344,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8408,8 +8408,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -8435,8 +8435,8 @@ importers:
         specifier: workspace:*
         version: link:../sites
       jose:
-        specifier: ^6.2.18
-        version: 6.2.18
+        specifier: ^6.2.19
+        version: 6.2.19
     devDependencies:
       '@liveworkspace/vitest-config':
         specifier: workspace:*
@@ -8445,8 +8445,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8500,8 +8500,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8576,8 +8576,8 @@ importers:
         specifier: ^16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -8616,8 +8616,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -8662,8 +8662,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -8708,8 +8708,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8733,8 +8733,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8761,8 +8761,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8816,8 +8816,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -8846,8 +8846,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -8876,8 +8876,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8904,8 +8904,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8932,8 +8932,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8966,8 +8966,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -8990,8 +8990,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9011,8 +9011,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9045,8 +9045,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9067,8 +9067,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9143,8 +9143,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -9167,8 +9167,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9189,8 +9189,8 @@ importers:
         specifier: workspace:*
         version: link:../vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9262,8 +9262,8 @@ importers:
         specifier: ^16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -9299,8 +9299,8 @@ importers:
         specifier: 1.80.0
         version: 1.80.0
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9348,8 +9348,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9366,8 +9366,8 @@ importers:
         specifier: workspace:*
         version: link:../auth-client
       jose:
-        specifier: ^6.2.18
-        version: 6.2.18
+        specifier: ^6.2.19
+        version: 6.2.19
     devDependencies:
       '@liveworkspace/vitest-config':
         specifier: workspace:^
@@ -9376,8 +9376,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9400,8 +9400,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9473,8 +9473,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -9528,8 +9528,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9553,8 +9553,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9574,8 +9574,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9598,8 +9598,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9642,8 +9642,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9654,11 +9654,11 @@ importers:
   packages/oxlint-config:
     dependencies:
       '@oxlint/plugins':
-        specifier: ^1.94.0
-        version: 1.94.0
+        specifier: ^1.96.0
+        version: 1.96.0
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       oxlint-tsgolint:
         specifier: ^7.0.2008
         version: 7.0.2009
@@ -9688,8 +9688,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9718,8 +9718,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9730,8 +9730,8 @@ importers:
   packages/settings:
     devDependencies:
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9803,8 +9803,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -9834,8 +9834,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -9889,8 +9889,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -9923,8 +9923,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       vitest:
         specifier: ^5.0.1
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.10)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
@@ -9948,8 +9948,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       vitest:
         specifier: ^5.0.1
         version: 5.1.2(@opentelemetry/api@1.10.0)(@types/node@26.6.10)(@vitest/coverage-v8@5.1.2)(jsdom@31.0.1(@noble/hashes@2.4.0))(vite@8.3.5(@types/node@26.6.10)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
@@ -9973,8 +9973,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(vitest@5.1.2)
       oxlint:
-        specifier: ^1.88.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -10016,8 +10016,8 @@ importers:
         specifier: ^31.0.0
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.93.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -10047,8 +10047,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -10065,8 +10065,8 @@ importers:
         specifier: ^26.6.10
         version: 26.6.10
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -10087,8 +10087,8 @@ importers:
         specifier: workspace:*
         version: link:../vitest-config
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -10117,8 +10117,8 @@ importers:
         specifier: ^19.3.0
         version: 19.3.0(@types/react@19.3.2)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -10135,8 +10135,8 @@ importers:
   packages/trusted-types:
     dependencies:
       dompurify:
-        specifier: ^3.5.0
-        version: 3.5.0
+        specifier: ^3.5.1
+        version: 3.5.1
     devDependencies:
       '@liveworkspace/vitest-config':
         specifier: workspace:*
@@ -10148,8 +10148,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -10203,8 +10203,8 @@ importers:
         specifier: ^16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -10243,8 +10243,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       typescript:
         specifier: ^7.0.2
         version: 7.0.2
@@ -10317,8 +10317,8 @@ importers:
         specifier: ^31.0.1
         version: 31.0.1(@noble/hashes@2.4.0)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -10435,8 +10435,8 @@ importers:
         specifier: ^16.4.6
         version: 16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       oxlint:
-        specifier: ^1.94.0
-        version: 1.94.0(oxlint-tsgolint@7.0.2009)
+        specifier: ^1.96.0
+        version: 1.96.0(oxlint-tsgolint@7.0.2009)
       react:
         specifier: ^19.3.1
         version: 19.3.1
@@ -10465,12 +10465,16 @@ packages:
       zod:
         optional: true
 
-  '@babel/code-frame@7.29.7':
-    resolution: {integrity: sha512-Aup7aUOfpbAUg2ROOJN6Iw5f9DMBlzu0mIkm/malLQFN/YQgO48wCj0Kxa3sEHJvPVFg7siR+qRInwXd2qhQKw==}
+  '@babel/code-frame@7.29.17':
+    resolution: {integrity: sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-string-parser@7.29.15':
     resolution: {integrity: sha512-C2FuapQ2Kh1OnVHAoLi5rD3GBJ8COb9Q609T6HEpLqaBAo560PDP5OxBE5dCI/h951MBO/+bCUYU5SZ+8ZlV+w==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/helper-validator-identifier@7.29.17':
+    resolution: {integrity: sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-validator-identifier@7.29.7':
@@ -10490,6 +10494,10 @@ packages:
     resolution: {integrity: sha512-LKBjGopxrQE0aFucNL69OyyyF143MOWUULEOftU3oCgyD35Sy84UUpVnt/sNvTb7ZmCyALSt7om+fojlW35zYQ==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/runtime@7.29.17':
+    resolution: {integrity: sha512-CvlZdpED5dsu21yK0DfpXksJWt1zeW09lY49hp7P9cA5Qedx/QkwEs1PfluSJjijH9i94oT9LmtgGWlPY8ISzw==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/types@7.29.15':
     resolution: {integrity: sha512-/XKpKDakL//LZ66bq1XsZOswuqeI5MZqPLDu18o3XdkU1fNJ7bdPtzgnc4ZNS+bBGHV0FJG8jjb8SwcC3nNVQQ==}
     engines: {node: '>=6.9.0'}
@@ -10498,8 +10506,8 @@ packages:
     resolution: {integrity: sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==}
     engines: {node: '>=18'}
 
-  '@better-auth/core@1.7.28':
-    resolution: {integrity: sha512-hg2RD1FWup0zAbdVG+LqOquho7LW166OzcQXFp05a/GKlLZyYzhSDussFd5Rlzh8sNnwWKeiSK5Wz3QEBzoWWA==}
+  '@better-auth/core@1.7.29':
+    resolution: {integrity: sha512-zLDC4nUtBz7t3uPM+TG6OukkALYQYi+IxWjBNX59ynSiyHomXLj0q2dDe6k61y3mFzhSAdDYhjZ/0D0W/LGcyw==}
     peerDependencies:
       '@better-auth/utils': ^0.4.2 || ^0.5.0
       '@better-fetch/fetch': 1.3.3
@@ -10512,36 +10520,36 @@ packages:
       '@opentelemetry/api':
         optional: true
 
-  '@better-auth/drizzle-adapter@1.7.28':
-    resolution: {integrity: sha512-L8Xw/3hDpXvEZwlPAOogpgFSQ8sPunGQM3BG6dFXWZkXRIXjp3ZJOITu2oS2oWkIRn7L/8V1FGJJY6pbqYmraQ==}
+  '@better-auth/drizzle-adapter@1.7.29':
+    resolution: {integrity: sha512-CiIWG+ahxEhVAKgOVHoclzPFrDEGJhTOPk/CvHRCnFS/06bVdk/bTXFd4U5NUfjeXnaA5W2A4A2+zOMCR9walg==}
     peerDependencies:
-      '@better-auth/core': ^1.7.28
+      '@better-auth/core': ^1.7.29
       '@better-auth/utils': ^0.4.2 || ^0.5.0
       drizzle-orm: ^0.45.2 || >=1.0.0-rc.1 <2.0.0
     peerDependenciesMeta:
       drizzle-orm:
         optional: true
 
-  '@better-auth/kysely-adapter@1.7.28':
-    resolution: {integrity: sha512-4YVzRfcGtyrFaltk0Nv9TnN6bba2KUxP6pSmw+lqt5KO6vnXSg1gpTGAgZwuMKhpvVLvnO7Eilc+CWXet2c3Gg==}
+  '@better-auth/kysely-adapter@1.7.29':
+    resolution: {integrity: sha512-jPYkt84dAvsVTyBSEQ8o7hyYnpXxhvsa53AP8sRzvxC1M9BrBWFr+2YQposy+4SgfcPVJCbwlLhTl8YN8pAGqg==}
     peerDependencies:
-      '@better-auth/core': ^1.7.28
+      '@better-auth/core': ^1.7.29
       '@better-auth/utils': ^0.4.2 || ^0.5.0
       kysely: ^0.28.17 || ^0.29.0
     peerDependenciesMeta:
       kysely:
         optional: true
 
-  '@better-auth/memory-adapter@1.7.28':
-    resolution: {integrity: sha512-LPGyUbkQDinwRq7bE42sVeNvy8Q4ynear6TZwkZF34OAheaTsfKZnvIVFMjUZkIJ+Japv9ziALD4x15OZtyoJA==}
+  '@better-auth/memory-adapter@1.7.29':
+    resolution: {integrity: sha512-uMqyezB5wNuB+E0MjDQwh8XxnJgrYB3kw4eDIWCeFDhxwEI/Vxop8Qz8MIu31BN21ivP01FAwuuTvegmRVRjuQ==}
     peerDependencies:
-      '@better-auth/core': ^1.7.28
+      '@better-auth/core': ^1.7.29
       '@better-auth/utils': ^0.4.2 || ^0.5.0
 
-  '@better-auth/mongo-adapter@1.7.28':
-    resolution: {integrity: sha512-k1jaHxALobvohPHtt1qjhQKCAVtINVT88ae7b3ZPh7QSM+otuPDlh4MuNhT+RZ/4DNYa6UL30Fq6HhpetzaqqA==}
+  '@better-auth/mongo-adapter@1.7.29':
+    resolution: {integrity: sha512-oTxEGVpqkGT1maS49+5l66+w1Ly9Qxe0rR1hZxM+j6csgBR/9jhhB4L+9MTUp7HensdFsFrahs8YJZ0AF4DSjw==}
     peerDependencies:
-      '@better-auth/core': ^1.7.28
+      '@better-auth/core': ^1.7.29
       '@better-auth/utils': ^0.4.2 || ^0.5.0
       mongodb: ^6.0.0 || ^7.0.0
     peerDependenciesMeta:
@@ -10557,10 +10565,10 @@ packages:
       better-auth: ^1.7.16
       better-call: 1.4.5
 
-  '@better-auth/prisma-adapter@1.7.28':
-    resolution: {integrity: sha512-30Q/+HMqwsFQ+HeLLUwZ01F52Dh6F65Syl4o88QoNDn1VN9CFDvhPl2lojHr2dREzQoRlov6VMZBE/PMrFoB+w==}
+  '@better-auth/prisma-adapter@1.7.29':
+    resolution: {integrity: sha512-0hslQE28c8CF3p1hIf1D/vVBQOm8DO40JLPV4uGLXSZlB1wqmuLOBOZ7wbPiw2NHggJm8WBRbO1WJ9JYL7ROYQ==}
     peerDependencies:
-      '@better-auth/core': ^1.7.28
+      '@better-auth/core': ^1.7.29
       '@better-auth/utils': ^0.4.2 || ^0.5.0
       '@prisma/client': ^5.0.0 || ^6.0.0 || ^7.0.0
       prisma: ^5.0.0 || ^6.0.0 || ^7.0.0
@@ -10570,10 +10578,10 @@ packages:
       prisma:
         optional: true
 
-  '@better-auth/telemetry@1.7.28':
-    resolution: {integrity: sha512-a798mVvOqvUHEikjggFDLnxgm+1MJI7f03eslJc4zp/vElsNw9TC2gnT4Flg/BeLuemMe8liD5SRJmM3TaG9XQ==}
+  '@better-auth/telemetry@1.7.29':
+    resolution: {integrity: sha512-0XVUsU6Gr+v0QaF6VK9Lu+EOn/fMLCWR/YvCXSZvoqimn7+8WDXNdJcfREXCIaLTnDDmS8a+lFNNzBVQt+3r2w==}
     peerDependencies:
-      '@better-auth/core': ^1.7.28
+      '@better-auth/core': ^1.7.29
       '@better-auth/utils': ^0.4.2 || ^0.5.0
       '@better-fetch/fetch': 1.3.3
 
@@ -10853,8 +10861,20 @@ packages:
     cpu: [arm64]
     os: [darwin]
 
+  '@img/sharp-darwin-arm64@0.35.6':
+    resolution: {integrity: sha512-KYADSb7k/uEBsH4qROTt7d3Kyw/6EhJ7U3cfAnS3lNLahelMWpLkCNkkYQEcC0fvo2B5v4zbRS+iNvcARKS57A==}
+    engines: {node: '>=20.9.0'}
+    cpu: [arm64]
+    os: [darwin]
+
   '@img/sharp-darwin-x64@0.35.5':
     resolution: {integrity: sha512-+BR255RhDlpygUpOc/Jdt1nT6DQ3XG/ERo5wbcdOf5Q320dKtPCKPLR1LJs9VGXRaMa8l1uUa0tkCNOXiAxZUw==}
+    engines: {node: '>=20.9.0'}
+    cpu: [x64]
+    os: [darwin]
+
+  '@img/sharp-darwin-x64@0.35.6':
+    resolution: {integrity: sha512-JmPryNzWaIMVgJp0wtGH9Cnzg2y9iZBCh0ZpydpjX81GrrJ6TV5fdZ2iqY/41dzXZNi7zUfNCrOEO/gyxb9WzA==}
     engines: {node: '>=20.9.0'}
     cpu: [x64]
     os: [darwin]
@@ -10864,8 +10884,18 @@ packages:
     engines: {node: '>=20.9.0'}
     os: [freebsd]
 
+  '@img/sharp-freebsd-wasm32@0.35.6':
+    resolution: {integrity: sha512-LJKJXPzEEodPm/sxojGM3Hyw+ZRLEyiGWb7kbFSKp45Myu5z6Nz8AtXvPxRPYLqrovf57fVx2vMJjp8QpyK1kw==}
+    engines: {node: '>=20.9.0'}
+    os: [freebsd]
+
   '@img/sharp-libvips-darwin-arm64@1.3.4':
     resolution: {integrity: sha512-5R89nBYiRdUlSWJxPhO+GVtaXzXSxKnRu/xqMn3KTA3L9EB9Oy/P+Nn2f2vlhPuUdy/Zusb2DarbyTpGCfEDuw==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@img/sharp-libvips-darwin-arm64@1.3.5':
+    resolution: {integrity: sha512-MJiGpG6czDeMzK6UdnrrCLYJEouGtLtsqiZZK8MOk0i+GPuKQ+lcpt7Hdi28h5Q0PLGpgTSm1AdWtAxSn6CD+A==}
     cpu: [arm64]
     os: [darwin]
 
@@ -10874,8 +10904,18 @@ packages:
     cpu: [x64]
     os: [darwin]
 
+  '@img/sharp-libvips-darwin-x64@1.3.5':
+    resolution: {integrity: sha512-jFJxbGYWkY2heVwjNBMGq0C3p/iXO185mnTXXHmMsSU++/gUJRKRaeyEkNXAMq4/G5S+0wgI9cgJi6uPI+N1xw==}
+    cpu: [x64]
+    os: [darwin]
+
   '@img/sharp-libvips-linux-arm64@1.3.4':
     resolution: {integrity: sha512-Y3dgX/6lE2QhQb+Gxy0WZxfg9MEm/JBjamZpS2IklP7xIQoKN4hzAm7KcMVGtaVDt3neE9OKBC7vAfonA/Lr1A==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@img/sharp-libvips-linux-arm64@1.3.5':
+    resolution: {integrity: sha512-uobFASVW42cKPBb+Vzk/ISzq9POzJ2BurZFvZqamTctzBxcAHc8mOBg3m+kxywHoDaOFziZeTg6uCcMv3s3vkA==}
     cpu: [arm64]
     os: [linux]
 
@@ -10884,8 +10924,18 @@ packages:
     cpu: [arm]
     os: [linux]
 
+  '@img/sharp-libvips-linux-arm@1.3.5':
+    resolution: {integrity: sha512-rxz62CIW3nu8nVQtjNzLsxU3I590vF3KyD5WIlGAxkFRAF8SRgCxuwJDxMUDFoRXDohHFuBO9l3KNOBY4FfPzQ==}
+    cpu: [arm]
+    os: [linux]
+
   '@img/sharp-libvips-linux-ppc64@1.3.4':
     resolution: {integrity: sha512-Le6boB8Tai0Nis+gIxIpKx68UDVVIqdR8Tin5Yf1z2LJJQLDJvCDRqRu+jC2qCoD+eIomonmOwB4smBRxfVpYQ==}
+    cpu: [ppc64]
+    os: [linux]
+
+  '@img/sharp-libvips-linux-ppc64@1.3.5':
+    resolution: {integrity: sha512-GGNQrxW1GlzSrAYU1s0e6Uf8w24xefGnqxdeC5nebMq/3vG5zhn1nejvUOEmCP97K2W8OnE3jkz+mJiYZonR9g==}
     cpu: [ppc64]
     os: [linux]
 
@@ -10894,8 +10944,18 @@ packages:
     cpu: [riscv64]
     os: [linux]
 
+  '@img/sharp-libvips-linux-riscv64@1.3.5':
+    resolution: {integrity: sha512-GPkVkpYZ0SUIntq4rVW5rdw9MDYCMHnRk4rk7jUb9kyBHaK4hZIyzaco5c4scbcOrihrx00ju2moYIVwaQb76g==}
+    cpu: [riscv64]
+    os: [linux]
+
   '@img/sharp-libvips-linux-s390x@1.3.4':
     resolution: {integrity: sha512-ra/mB6MikESDUO7Yg+Mi95bFBb9GsObURuhnOv3OqknjGe9sZrG8tCe9q0xSIGrtLgvgw0gKnFWcK4blSgQOuQ==}
+    cpu: [s390x]
+    os: [linux]
+
+  '@img/sharp-libvips-linux-s390x@1.3.5':
+    resolution: {integrity: sha512-euEyiYAiYzQsQaMiD2ozdHIhv6z7zpQAQ/+DF4U+rK+WX5O/HOtoUG4gzE9RDG3SnH14fjmb0doIETOmSXIXnQ==}
     cpu: [s390x]
     os: [linux]
 
@@ -10904,8 +10964,18 @@ packages:
     cpu: [x64]
     os: [linux]
 
+  '@img/sharp-libvips-linux-x64@1.3.5':
+    resolution: {integrity: sha512-3VGDsRGFGVidz6AIeLWYxNlo6yZizVkEr0O3dgex6rsNHtCm6jgIj6bseSfOamn8Nq/Hcw6JZ9TxTT5ASjy+Sg==}
+    cpu: [x64]
+    os: [linux]
+
   '@img/sharp-libvips-linuxmusl-arm64@1.3.4':
     resolution: {integrity: sha512-hvulFwtjUcagsis6BBxHwGFwWoNZjgYmULGVrZcyfNbjA8hKILbRxGg15/7w5HDyXHXUos/j6baAWqnCyQ2DWA==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@img/sharp-libvips-linuxmusl-arm64@1.3.5':
+    resolution: {integrity: sha512-9HL8D3phclHet2O7tYDc2iCvXWwK53K2Aq8vAhyRP0sGlaaPkNrjPSIHB0Zv70OV/k2XEOfM/R/TOQZf5YqTuA==}
     cpu: [arm64]
     os: [linux]
 
@@ -10914,8 +10984,19 @@ packages:
     cpu: [x64]
     os: [linux]
 
+  '@img/sharp-libvips-linuxmusl-x64@1.3.5':
+    resolution: {integrity: sha512-jqKulDPZucLJvnGhItA8h48eIiV8NbN5pPhYfv2KOYAA7JhuKSLIyrkhXcSoOpeTGpp6M9ALEPWR3WSD1lWTFg==}
+    cpu: [x64]
+    os: [linux]
+
   '@img/sharp-linux-arm64@0.35.5':
     resolution: {integrity: sha512-LYVx5JTsOM2CBzmxreh+nl64/3H6Xb09iSLknqH47z2T2DFFxDeFLP5y4dJwe6H7uGQlHPyEEtIqyo3DYsRwdQ==}
+    engines: {node: '>=20.9.0'}
+    cpu: [arm64]
+    os: [linux]
+
+  '@img/sharp-linux-arm64@0.35.6':
+    resolution: {integrity: sha512-XcdFuf3VFqBnbe6GzK2HJVrm4qxZFjvVt7MUO3+kIY2vVVt92/6RgnFlyYPr2jIMMYh2L0u3y6Cu51W+vlDeXg==}
     engines: {node: '>=20.9.0'}
     cpu: [arm64]
     os: [linux]
@@ -10926,8 +11007,20 @@ packages:
     cpu: [arm]
     os: [linux]
 
+  '@img/sharp-linux-arm@0.35.6':
+    resolution: {integrity: sha512-Bt+upJ9wz8U77LRFAX+Js8m4YV77rSJzQaproiujWp+iuGixrb5K7fiB45r4z6Ggr2bNKtwOTAAYz/QwfLtGjw==}
+    engines: {node: '>=20.9.0'}
+    cpu: [arm]
+    os: [linux]
+
   '@img/sharp-linux-ppc64@0.35.5':
     resolution: {integrity: sha512-QVxAAq8evVRI9ia2vqgwrmWucn5Dfv+JdWzj75pD8omHLPSP7f8p20O8jxzjCcuCEQEOtYOZUmX1hkiZ0kdevA==}
+    engines: {node: '>=20.9.0'}
+    cpu: [ppc64]
+    os: [linux]
+
+  '@img/sharp-linux-ppc64@0.35.6':
+    resolution: {integrity: sha512-kjOL3DyNNtMZp/yMMNjak5F0LrAB0tdkI23mq5vLBqKBbT/z4+Xm3BIt588j/1OIuj2/zT37B6HuuL65KLDUJQ==}
     engines: {node: '>=20.9.0'}
     cpu: [ppc64]
     os: [linux]
@@ -10938,8 +11031,20 @@ packages:
     cpu: [riscv64]
     os: [linux]
 
+  '@img/sharp-linux-riscv64@0.35.6':
+    resolution: {integrity: sha512-Py3xmzx9Kdfon125Y8mhUxty+8HT002EZvXpO/5ChlBUssL7/wTsdioqe90ssgcKUacBIY6XPWDCNy3ga3vO7g==}
+    engines: {node: '>=20.9.0'}
+    cpu: [riscv64]
+    os: [linux]
+
   '@img/sharp-linux-s390x@0.35.5':
     resolution: {integrity: sha512-UZasTOFiYzotTsGOCu42BfUzP6Tu6Do/947iRm1RsLKvlllxwGcn4RN27LibGWceix4Y+Pmw3jsnTcCQIgWjqA==}
+    engines: {node: '>=20.9.0'}
+    cpu: [s390x]
+    os: [linux]
+
+  '@img/sharp-linux-s390x@0.35.6':
+    resolution: {integrity: sha512-zaUowlVkx7BNhLh4FwTiR3rPK24BzgdS31V2FBdYZPVPqCjevlWj+UyoEvAjUEsaVAIBBWvJ3ykExLgMAIz/rQ==}
     engines: {node: '>=20.9.0'}
     cpu: [s390x]
     os: [linux]
@@ -10950,8 +11055,20 @@ packages:
     cpu: [x64]
     os: [linux]
 
+  '@img/sharp-linux-x64@0.35.6':
+    resolution: {integrity: sha512-z3/TzV7HWy04uyYKJwZPoUIbiKeFhDZCfDbnSs8QidcXNT+EIWm5TqveYCRqcpN3prdZsG4rp58ImdPZXmeKQQ==}
+    engines: {node: '>=20.9.0'}
+    cpu: [x64]
+    os: [linux]
+
   '@img/sharp-linuxmusl-arm64@0.35.5':
     resolution: {integrity: sha512-9HbMclmI1zlNkFRs3z9/eBtDjfD0sGlrX1z6b1qwmiFY5ElDLh4BC0LPBdVp7z1DXFiKlIcznf+ZlsuZzLxQqg==}
+    engines: {node: '>=20.9.0'}
+    cpu: [arm64]
+    os: [linux]
+
+  '@img/sharp-linuxmusl-arm64@0.35.6':
+    resolution: {integrity: sha512-1Zm1Fls7MArY5PYUDb9NXjm12oKCmhMoT0gd2u+gIzzXURtEe00Z7iBOYmgHmeSOk2vnQt1mQ73wvnRoWLT5Ag==}
     engines: {node: '>=20.9.0'}
     cpu: [arm64]
     os: [linux]
@@ -10962,8 +11079,18 @@ packages:
     cpu: [x64]
     os: [linux]
 
+  '@img/sharp-linuxmusl-x64@0.35.6':
+    resolution: {integrity: sha512-PW4giS1EckJ9xRssMaqByoapbipIlHqeisneFxzyMfe6DzWm7l0n7P/6pYXisNKVG0YCLpGi2O7SHlap0qn7Fg==}
+    engines: {node: '>=20.9.0'}
+    cpu: [x64]
+    os: [linux]
+
   '@img/sharp-wasm32@0.35.5':
     resolution: {integrity: sha512-Ptsga1su4tQx+LLF1ECS9U6nz5kmrXKo6XVbtR48Ke3ZRxxgaWBu7IDtEe1quo8hiupwm6WFqxVlXaSf7IINGQ==}
+    engines: {node: '>=20.9.0'}
+
+  '@img/sharp-wasm32@0.35.6':
+    resolution: {integrity: sha512-rHnklXQRJbyqcbSXK6mKSep9M9XM70xtiYQfwmlgzlWDgXutzvDXRL8Si2lYleuypW1VENqZoupsiKJEaS0kjg==}
     engines: {node: '>=20.9.0'}
 
   '@img/sharp-webcontainers-wasm32@0.35.5':
@@ -10971,8 +11098,19 @@ packages:
     engines: {node: '>=20.9.0'}
     cpu: [wasm32]
 
+  '@img/sharp-webcontainers-wasm32@0.35.6':
+    resolution: {integrity: sha512-N7Bw58M1wpNGLdW7i0PQ79Mrp9btFePJEee68kD1ucxBcMbEwbQHGrzClqDZ1S7eNDK5LuSqs661VwW9LilAlA==}
+    engines: {node: '>=20.9.0'}
+    cpu: [wasm32]
+
   '@img/sharp-win32-arm64@0.35.5':
     resolution: {integrity: sha512-X4t7g+7ZA5DKblCBEXGjUqqemj4vczING/5viFwAL8h4N3qYeyjwdCvRLHi4EdOUI+2Z7UFlp1VM+p/AuEtm6Q==}
+    engines: {node: '>=20.9.0'}
+    cpu: [arm64]
+    os: [win32]
+
+  '@img/sharp-win32-arm64@0.35.6':
+    resolution: {integrity: sha512-KpzGhqW+gri4DQI2qWNSWFluXyX6Ads+9I+zAvfTzBJGPV77M8fx7pNSrt/U9LiYpgQwLFxINl0QpKckYD5h3A==}
     engines: {node: '>=20.9.0'}
     cpu: [arm64]
     os: [win32]
@@ -10983,8 +11121,20 @@ packages:
     cpu: [ia32]
     os: [win32]
 
+  '@img/sharp-win32-ia32@0.35.6':
+    resolution: {integrity: sha512-c/6yly6sQDY0C4f95WJ798K6pkzVETMrxCoWeaZAS7G/GKdQAgJXZZ410KhTle0xsmVYn1APJgiuSERRIgX4FQ==}
+    engines: {node: ^20.9.0}
+    cpu: [ia32]
+    os: [win32]
+
   '@img/sharp-win32-x64@0.35.5':
     resolution: {integrity: sha512-x76eH0vEiHlcMQu8Y8IenntaACtddpT6W0wmXtWrnKcnKI7ME5DdgqhAD6SEWOEl1v2zDvkZDhFA9KnURwpfqg==}
+    engines: {node: '>=20.9.0'}
+    cpu: [x64]
+    os: [win32]
+
+  '@img/sharp-win32-x64@0.35.6':
+    resolution: {integrity: sha512-EUgDbmorr4LYwGXHxhioVad3HkCu3kFVuuDzIQqEKrk6XwOCxXEIgqQchMdZpzfb1rnWLa/jDlC2ZLU5hz6zNQ==}
     engines: {node: '>=20.9.0'}
     cpu: [x64]
     os: [win32]
@@ -11161,122 +11311,122 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@oxlint/binding-android-arm-eabi@1.94.0':
-    resolution: {integrity: sha512-730FKSBsKg/NawYnpI3gXRroXptOVqY32iYBPLUZaSx0vgYzOeiNtwojZL4gJdzo9wDvHUlstShmGRHrWcbRYg==}
+  '@oxlint/binding-android-arm-eabi@1.96.0':
+    resolution: {integrity: sha512-SCINGNIfxMCeONnTjTQdm27XYY3zWv5olN/RIJmoTbMgphJ8JkZMeivswWqPdjwYpTAuskGNpHbevtECumuIxg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [android]
 
-  '@oxlint/binding-android-arm64@1.94.0':
-    resolution: {integrity: sha512-8v8TICIiZpXLot1HSq5+vsG9NEKQ5czQBYlUqJR75OVfFDr3cGOmRU/CtHDWnS4tm8nW+Z4Y357qGToSfYqFvA==}
+  '@oxlint/binding-android-arm64@1.96.0':
+    resolution: {integrity: sha512-jmRRp4pThMoYheXzhDrEMOHMU6X0geGSzJznkF2xhE9l0aViXNBvZrWasR5WLc3FXlc0rQAtV/o9mH1wosXZGQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [android]
 
-  '@oxlint/binding-darwin-arm64@1.94.0':
-    resolution: {integrity: sha512-NePcRMO/ltt1Pnytohl6pl0bd/QyRX8HbpptuDz9LK7FTsFD4lKxDMBt7di9k6IFLO0J05jO2nm7wGqIh6dRHA==}
+  '@oxlint/binding-darwin-arm64@1.96.0':
+    resolution: {integrity: sha512-RxRoSJY2xa9/dKRzPv1rLn36OvaCwu7Qg9o+NhrSIP7FkLWackAkfbf+5bcgIC5H1r78sdWUvVAIDJKDdfkXPg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [darwin]
 
-  '@oxlint/binding-darwin-x64@1.94.0':
-    resolution: {integrity: sha512-QV+m+OaEgLmYyillvP1wKXhMm6tDZEWx3vG7Wjmx9ybg15+6YMfqzvp6e+uPukC6zNywuule0vMn0fZgihZzZA==}
+  '@oxlint/binding-darwin-x64@1.96.0':
+    resolution: {integrity: sha512-pokl9aeRHG0ke37GooIG/Jjd5bIFx9TDZ9//JkO0KDROJ3MIGz+KD9/hlq6siE40+auswpyaolZ4xNqzaX1VWw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [darwin]
 
-  '@oxlint/binding-freebsd-x64@1.94.0':
-    resolution: {integrity: sha512-KVZjca581nrV6P71kZ9M1otBib9LH0IMn9rr4mrnbRp18V0HiZhBHbU26gji/Ieq2G34qMacnMc3zrmKmvWqWA==}
+  '@oxlint/binding-freebsd-x64@1.96.0':
+    resolution: {integrity: sha512-zV8oqk0kzAFa8hsiBXz431E9DvYZuhIOveTKk7bgKmeYy1KixJ//iwdBMvD6+IGq0HAxxX2eCAbdzecC2Qsrpw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [freebsd]
 
-  '@oxlint/binding-linux-arm-gnueabihf@1.94.0':
-    resolution: {integrity: sha512-AMQtgQJk8DgdIV+qaQ5sFoHAko4iKa8zo+gYqELy2grtU8hXWB08DAGB3u90aQL1YSxbd3zqHjgcODBHDFyzBQ==}
+  '@oxlint/binding-linux-arm-gnueabihf@1.96.0':
+    resolution: {integrity: sha512-hT4CHT09eiWrwIikLjqiQrcjF1lASaRrJR4rGwXhHQcXC8Z5ohkDOy897tV/+UK/RkDvhtX3YOV3LGultcJTxg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [linux]
 
-  '@oxlint/binding-linux-arm-musleabihf@1.94.0':
-    resolution: {integrity: sha512-ZLzoGVGAmQkp9leeB5rNxAXLcvlmkmd/GY71LKd5uikk+28NEApY3S2FB3pq6MkfOCFFnFg6QgD9lJIjd07D0Q==}
+  '@oxlint/binding-linux-arm-musleabihf@1.96.0':
+    resolution: {integrity: sha512-ro+mX13ijz/Z2IIstN3TnPjoOzMZmvvS6xj/RIkyWZJveU/W5WkuFkISb81M7dxVDywHNUUljs9kGXL+ZpCkAA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm]
     os: [linux]
 
-  '@oxlint/binding-linux-arm64-gnu@1.94.0':
-    resolution: {integrity: sha512-N1dW6o7cY90hLVkDsvz8nWIFOwbO+n272pvW7uLYB7u47HagJVnLChfK6QA9dWFdiPudud9zfksVUOciHc5PNA==}
+  '@oxlint/binding-linux-arm64-gnu@1.96.0':
+    resolution: {integrity: sha512-kpJqgwJ4xCzg0HiZr0IqPumqoskk7z9m+epDKC8cxuC6sS5GeX0u8XpuotC7BKto0htzq+AmpZ6/LPIqOJ2J2w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
 
-  '@oxlint/binding-linux-arm64-musl@1.94.0':
-    resolution: {integrity: sha512-7tCF4OV/bGDQ2xxgb+sDI97SpmmDrUII4JxTG553voJVA9cnkbXSGSXzo78Ax73BuhEOPoQc2Qi6VrfT0cDG2A==}
+  '@oxlint/binding-linux-arm64-musl@1.96.0':
+    resolution: {integrity: sha512-sPqrWFuk8IsDx5ftGQVCaxRfnR95b3aXFQrknHDsb0W6UGYkhmhU6ZcirV/9Etyf44dAYo3ZMyA30bRow1sz5w==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [linux]
 
-  '@oxlint/binding-linux-ppc64-gnu@1.94.0':
-    resolution: {integrity: sha512-B5vUHE4wNisVEuaYxwFUn6tY+vw7A+9APxxqGKI+UmP3yKLpkhnt0qsaCrzjpX55F8rCRHBaTvIDdYo32NE36g==}
+  '@oxlint/binding-linux-ppc64-gnu@1.96.0':
+    resolution: {integrity: sha512-41bcNpgz0TDw2bPseL18MWtiyxrkadp5XVqRPr3TmGSDO2NpXdrHQ3UbXOiSpi5Dko7H22iNg9kcl/q/TZrcWA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ppc64]
     os: [linux]
 
-  '@oxlint/binding-linux-riscv64-gnu@1.94.0':
-    resolution: {integrity: sha512-/U0b15+c4hTodo8YhEqDlQ6OjnGKvc8igjM/mh23ukqqCUBKiBCaxqUV8bcaofK9uZ+f8wCygkyXLS6LN25YSA==}
+  '@oxlint/binding-linux-riscv64-gnu@1.96.0':
+    resolution: {integrity: sha512-XsuYByplvx4CjLwBTDNiWEB3Igk1NVgg0jqndZA9Op59ssCqO9PYZmg8af+GMOfrOtpdiFiGnogi0PfvCihGrg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [riscv64]
     os: [linux]
 
-  '@oxlint/binding-linux-riscv64-musl@1.94.0':
-    resolution: {integrity: sha512-ba94Vwl0qOnwXIXNDR33AEbLXuX++ckM74t+9Te7CiPSPAHivhOYyeEkUAicrvOEei1pxXkWggLbFeBFFBTuHA==}
+  '@oxlint/binding-linux-riscv64-musl@1.96.0':
+    resolution: {integrity: sha512-J+JcvoObB6gsi3TxaY8tu0gc2ZEcxYbKz7t0N85RurdEU1ubXHTJqKOe8D5aH3KPSmlT3+8f81UhVI4qF4WoUQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [riscv64]
     os: [linux]
 
-  '@oxlint/binding-linux-s390x-gnu@1.94.0':
-    resolution: {integrity: sha512-GVwwwms3O8pdgbCiPavwq2vltyB4661GkDz6kJduZ0E5nsSJUDJ0svaP+ePYpuDVYi4+K1qhCKnWa/Ec8I4LUA==}
+  '@oxlint/binding-linux-s390x-gnu@1.96.0':
+    resolution: {integrity: sha512-wON5n7KlNpVWMhzYt9G3Ew2iuL6hHt0LV69dg51quv78mx7jOWFZp/+2ny2vARWl1542RRSip70hb7DAj2yy+Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [s390x]
     os: [linux]
 
-  '@oxlint/binding-linux-x64-gnu@1.94.0':
-    resolution: {integrity: sha512-iUfCFJN8ZIresSnpTfiIkhF3s8X+XA4I9KJ249QwR2QYTMwh0+pla1pj1xaFi+HtR9McjM4Jaemf70HzX7ilOQ==}
+  '@oxlint/binding-linux-x64-gnu@1.96.0':
+    resolution: {integrity: sha512-AURdLIDjJvUK1XjWtnQI6TJs8F3SAQOFsDeL3QQChNwKAWbCZmT4jjflXMb6hjTY6NS1mnP1Z2sWz/yLI1BvTg==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
 
-  '@oxlint/binding-linux-x64-musl@1.94.0':
-    resolution: {integrity: sha512-RqWVeWpDACS4Oh0m21OBmy+CQ50CbbhuHFmNNPVS2P/4R3d188MjEuEuV7So82/tAM8UAT+UuMDtRDESd9NJ7g==}
+  '@oxlint/binding-linux-x64-musl@1.96.0':
+    resolution: {integrity: sha512-4+qtiKtCov+b8psbs4/O3nOtNh40bZN/QYxjjmOgV7OHmcD8rBwJqV4AeeXGZ/pSUCGNYGm1sQtiy4AAhJ5xqQ==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [linux]
 
-  '@oxlint/binding-openharmony-arm64@1.94.0':
-    resolution: {integrity: sha512-K/2DHOUoypwYVqzxJMRPdMuBKjAetZEAsGPP7rHimd+2+5J1TxM+17pG8kw+ayH4+rqBXiPd+H9wgPcU+fF77A==}
+  '@oxlint/binding-openharmony-arm64@1.96.0':
+    resolution: {integrity: sha512-eYZmZlTFgwz3c0+nLlZc+QdFTJJQ9B98vvLSk8LPJm+edhhiuLOe6jIUiLWwc52s95GKz5US05cAsVd8e5BzOA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [openharmony]
 
-  '@oxlint/binding-win32-arm64-msvc@1.94.0':
-    resolution: {integrity: sha512-hYOCaOJiB4ZCGswBWKl3JQrhqu6mnC5DCUw/1UMNzRXgsHIJ0V226J43LAVICVIDGlhFUZTYShFW+wHWpt6qCQ==}
+  '@oxlint/binding-win32-arm64-msvc@1.96.0':
+    resolution: {integrity: sha512-elsIvBZeDYDO3swjXGBh8kGrsVrlcDNv6X2+ASA7q02UPuAWjH5F8urTa2d32c+f7l9MFohMokdWZ82pV+oZ9Q==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [arm64]
     os: [win32]
 
-  '@oxlint/binding-win32-ia32-msvc@1.94.0':
-    resolution: {integrity: sha512-1l1FDlzbPmAeDoZ8UGspOE2dOmz1ZL6SlDsvOmRCmWSQjCdTy5LzUepS8mO/SGpAoz4D6WAt/yNZAUyHqbkmkQ==}
+  '@oxlint/binding-win32-ia32-msvc@1.96.0':
+    resolution: {integrity: sha512-Sl6tX5MdGZ886jSHmeg71ijhtsELauPl4ii4pfAtrQV3W7uj+v5QF1eAZB74KySWt6sdZuNDyjfhaKGaCf6NWA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [ia32]
     os: [win32]
 
-  '@oxlint/binding-win32-x64-msvc@1.94.0':
-    resolution: {integrity: sha512-I3eZdd4bemIJQDNv9XDV/FEofDxIoN32tzCv98wIgLdW05EqxZb5hF4AwPrRzHD/dQhl0n7KgPy5AQPfM0HWrA==}
+  '@oxlint/binding-win32-x64-msvc@1.96.0':
+    resolution: {integrity: sha512-gLx6y/CsxfNZdfBfSLbVHB75AHDfV2/XdilDqPgh7oNRL6y72s75TCbMt500km+Mk5izFYNYXX8+LYR6U4n/zA==}
     engines: {node: ^20.19.0 || >=22.12.0}
     cpu: [x64]
     os: [win32]
 
-  '@oxlint/plugins@1.94.0':
-    resolution: {integrity: sha512-YT6htikBOBQ00XDxZpRZLZ0anEDo7h9s4+YvjRU0/Ng/cLd0D6SZQ3tsms4g/GDer/z8UKlegC5iptEfyRXJcw==}
+  '@oxlint/plugins@1.96.0':
+    resolution: {integrity: sha512-BeFxs0TMVwJgHRbGGRsnTqgCgs3nst0VcCirPJAlxxezvJekrL321ZIpyQ5TwP3QomZtYzeL494gys/kmeM1ZQ==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
   '@playwright/test@1.65.1':
@@ -11977,8 +12127,8 @@ packages:
   bcp-47@2.1.2:
     resolution: {integrity: sha512-wsv86UuNFuPnVieKLyECTT+CP1WSAHeoIg5P3xu2kA9Z+7fVPoKt7dxzSeEhtJel0AI+NW3fIW3KtTKQKUCngg==}
 
-  better-auth@1.7.28:
-    resolution: {integrity: sha512-Ux3LBegiy6O8txablum7sGB4+6SXefOeEoiiHbs8Aj0bOmW6uPNgzLj8BTNZV1Ov10UmH7CFf0fvgqX9TUeIjQ==}
+  better-auth@1.7.29:
+    resolution: {integrity: sha512-UuLwvDBfg3dNMNfV8lubu13LNLhLtHMZbUVAn9nkTQ/a2pk+Keto+U7ZXbiP3k98GZ+fYWc/HX8Rv81iA+wGvg==}
     peerDependencies:
       '@lynx-js/react': '*'
       '@prisma/client': ^5.0.0 || ^6.0.0 || ^7.0.0
@@ -12233,8 +12383,8 @@ packages:
   dom-accessibility-api@0.5.16:
     resolution: {integrity: sha512-X7BJ2yElsnOJ30pZF4uIIDfBEVgF4XEBxL9Bxhy6dnrm5hkzqmsWHGTiHqRiITNhMyFLyAiWndIJP7Z1NTteDg==}
 
-  dompurify@3.5.0:
-    resolution: {integrity: sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw==}
+  dompurify@3.5.1:
+    resolution: {integrity: sha512-9fRTM0QJhaSDzR2y4Ym59AW3J3wvNIsQrFQmDilCsExEA/Daks2t5UXh75tE38PB7v8S2/3+JP1UT89Zo9YvEg==}
 
   dotenv@16.3.1:
     resolution: {integrity: sha512-IPzF4w4/Rd94bA9imS68tZBaYyBWSCE47V1RGuMrB94iyTOIEwRmVL2x/4An+6mETpLrKJ5hQkB8W4kFAadeIQ==}
@@ -12622,6 +12772,9 @@ packages:
 
   jose@6.2.18:
     resolution: {integrity: sha512-doV4thUwgkrycJH4yLeqwTGIIZphHl+pk7CPReuMIhYhncmgzdko85MaCG4YQFTxqMFr1/oEH32tZuKKovcDEg==}
+
+  jose@6.2.19:
+    resolution: {integrity: sha512-NnThKzdK4dJTUQOBoMB0bF3Xmw4EtbFTo4xzeLaoBwcuOdBVDQcKB3/86DUTWjVMXkZOdaqZVo2OU6DllhS+9Q==}
 
   js-tokens@10.0.2:
     resolution: {integrity: sha512-DXL98F5NsFBwDz7kcb4UUlrg9ePDgBCPjK4inUYi5gahxsTrKNW8Oh6F3WAuh7hntbP41EL/DkUYccRsDfLQLQ==}
@@ -13110,12 +13263,12 @@ packages:
     resolution: {integrity: sha512-KlIxq6cR8+O71Q9iUyFbkFat98FPfKwXMUIYXl91sdD2Cb4vBCDzviB9Yafk9OyUmYMGpqiDegn+aaGwHYCiog==}
     hasBin: true
 
-  oxlint@1.94.0:
-    resolution: {integrity: sha512-Fnt+3wSKRhtLmvgRfxgRX0excSPCoyiXRol4eWKZLtXxWMQtwQ3KjKQUYXOw5loyinfnZfGzh4RCYf7opfL0vw==}
+  oxlint@1.96.0:
+    resolution: {integrity: sha512-jyiSvUjzM6GPHNbNQSk9ov63KDusn7FJaIX4LqxJYN/VnRrEgwMplyZaoAfmVclfzxCmVhaIXLixnRJ2IAa0Hw==}
     engines: {node: ^20.19.0 || >=22.12.0}
     hasBin: true
     peerDependencies:
-      oxlint-tsgolint: '>=7.0.2007'
+      oxlint-tsgolint: '>=7.0.2008'
       vite-plus: '*'
     peerDependenciesMeta:
       oxlint-tsgolint:
@@ -13362,6 +13515,11 @@ packages:
     engines: {node: '>=10'}
     hasBin: true
 
+  semver@7.8.6:
+    resolution: {integrity: sha512-9lpSSU4Mly3mrtruwLs1eLK6+gzbzqeBFwRNjIjE+9LuDpWdYctrQlQ3ej1Ilgi7gknpsTRnPoLP8DpCHqHIJw==}
+    engines: {node: '>=10'}
+    hasBin: true
+
   send@1.2.1:
     resolution: {integrity: sha512-1gnZf7DFcoIcajTjTwjwuDjzuz4PPcY2StKPlsGAQ1+YH20IRVrBaXSWmdjowTJ6u8Rc01PoYOGHXfP1mYcZNQ==}
     engines: {node: '>= 18'}
@@ -13382,6 +13540,15 @@ packages:
 
   sharp@0.35.5:
     resolution: {integrity: sha512-Ywn4OnzGukp7CDMrp08RQ50YKmuwG47brZgIVPTvBaaAfQlRlygrRqSrxdCiL9M+LlzLBiJ68IR1QqvzHyjC7g==}
+    engines: {node: '>=20.9.0'}
+    peerDependencies:
+      '@types/node': '*'
+    peerDependenciesMeta:
+      '@types/node':
+        optional: true
+
+  sharp@0.35.6:
+    resolution: {integrity: sha512-6MTx2/BiKtKIqmYG49Rovjaw9pSk/CM8w4Dy6gMCPFKw+ZpK/icwIJQnEGlkIzCR+HS4arUBzxNM6sE9CgNyeA==}
     engines: {node: '>=20.9.0'}
     peerDependencies:
       '@types/node': '*'
@@ -13419,6 +13586,10 @@ packages:
 
   source-map-js@1.2.4:
     resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
+    engines: {node: '>=6.0.0'}
+
+  source-map-js@1.3.0:
+    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
     engines: {node: '>=6.0.0'}
 
   source-map@0.7.6:
@@ -13881,13 +14052,15 @@ snapshots:
     optionalDependencies:
       zod: 4.6.7
 
-  '@babel/code-frame@7.29.7':
+  '@babel/code-frame@7.29.17':
     dependencies:
-      '@babel/helper-validator-identifier': 7.29.7
+      '@babel/helper-validator-identifier': 7.29.17
       js-tokens: 4.0.0
       picocolors: 1.1.1
 
   '@babel/helper-string-parser@7.29.15': {}
+
+  '@babel/helper-validator-identifier@7.29.17': {}
 
   '@babel/helper-validator-identifier@7.29.7': {}
 
@@ -13899,6 +14072,8 @@ snapshots:
 
   '@babel/runtime@7.29.16': {}
 
+  '@babel/runtime@7.29.17': {}
+
   '@babel/types@7.29.15':
     dependencies:
       '@babel/helper-string-parser': 7.29.15
@@ -13906,59 +14081,59 @@ snapshots:
 
   '@bcoe/v8-coverage@1.0.2': {}
 
-  '@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5)':
+  '@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5)':
     dependencies:
       '@better-auth/utils': 0.5.1
       '@better-fetch/fetch': 1.3.3
       '@standard-schema/spec': 1.1.0
       better-call: 1.4.6(zod@4.6.7)
-      jose: 6.2.18
+      jose: 6.2.19
       kysely: 0.29.9
       nanostores: 1.5.5
       zod: 4.6.7
     optionalDependencies:
       '@opentelemetry/api': 1.10.0
 
-  '@better-auth/drizzle-adapter@1.7.28(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)':
+  '@better-auth/drizzle-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)':
     dependencies:
-      '@better-auth/core': 1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.1
 
-  '@better-auth/kysely-adapter@1.7.28(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(kysely@0.29.9)':
+  '@better-auth/kysely-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(kysely@0.29.9)':
     dependencies:
-      '@better-auth/core': 1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.1
     optionalDependencies:
       kysely: 0.29.9
 
-  '@better-auth/memory-adapter@1.7.28(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)':
+  '@better-auth/memory-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)':
     dependencies:
-      '@better-auth/core': 1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.1
 
-  '@better-auth/mongo-adapter@1.7.28(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)':
+  '@better-auth/mongo-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)':
     dependencies:
-      '@better-auth/core': 1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.1
 
-  '@better-auth/oauth-provider@1.7.16(patch_hash=vckmdrjq5auxkzluf5ovfr6igq)(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.28(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))':
+  '@better-auth/oauth-provider@1.7.16(patch_hash=vckmdrjq5auxkzluf5ovfr6igq)(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2))(better-call@1.4.6(zod@4.6.7))':
     dependencies:
-      '@better-auth/core': 1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.1
       '@better-fetch/fetch': 1.3.3
-      better-auth: 1.7.28(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
+      better-auth: 1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2)
       better-call: 1.4.6(zod@4.6.7)
-      jose: 6.2.18
+      jose: 6.2.19
       zod: 4.6.7
 
-  '@better-auth/prisma-adapter@1.7.28(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)':
+  '@better-auth/prisma-adapter@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)':
     dependencies:
-      '@better-auth/core': 1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.1
 
-  '@better-auth/telemetry@1.7.28(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)':
+  '@better-auth/telemetry@1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)':
     dependencies:
-      '@better-auth/core': 1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.1
       '@better-fetch/fetch': 1.3.3
 
@@ -14153,9 +14328,19 @@ snapshots:
       '@img/sharp-libvips-darwin-arm64': 1.3.4
     optional: true
 
+  '@img/sharp-darwin-arm64@0.35.6':
+    optionalDependencies:
+      '@img/sharp-libvips-darwin-arm64': 1.3.5
+    optional: true
+
   '@img/sharp-darwin-x64@0.35.5':
     optionalDependencies:
       '@img/sharp-libvips-darwin-x64': 1.3.4
+    optional: true
+
+  '@img/sharp-darwin-x64@0.35.6':
+    optionalDependencies:
+      '@img/sharp-libvips-darwin-x64': 1.3.5
     optional: true
 
   '@img/sharp-freebsd-wasm32@0.35.5':
@@ -14163,34 +14348,69 @@ snapshots:
       '@img/sharp-wasm32': 0.35.5
     optional: true
 
+  '@img/sharp-freebsd-wasm32@0.35.6':
+    dependencies:
+      '@img/sharp-wasm32': 0.35.6
+    optional: true
+
   '@img/sharp-libvips-darwin-arm64@1.3.4':
+    optional: true
+
+  '@img/sharp-libvips-darwin-arm64@1.3.5':
     optional: true
 
   '@img/sharp-libvips-darwin-x64@1.3.4':
     optional: true
 
+  '@img/sharp-libvips-darwin-x64@1.3.5':
+    optional: true
+
   '@img/sharp-libvips-linux-arm64@1.3.4':
+    optional: true
+
+  '@img/sharp-libvips-linux-arm64@1.3.5':
     optional: true
 
   '@img/sharp-libvips-linux-arm@1.3.4':
     optional: true
 
+  '@img/sharp-libvips-linux-arm@1.3.5':
+    optional: true
+
   '@img/sharp-libvips-linux-ppc64@1.3.4':
+    optional: true
+
+  '@img/sharp-libvips-linux-ppc64@1.3.5':
     optional: true
 
   '@img/sharp-libvips-linux-riscv64@1.3.4':
     optional: true
 
+  '@img/sharp-libvips-linux-riscv64@1.3.5':
+    optional: true
+
   '@img/sharp-libvips-linux-s390x@1.3.4':
+    optional: true
+
+  '@img/sharp-libvips-linux-s390x@1.3.5':
     optional: true
 
   '@img/sharp-libvips-linux-x64@1.3.4':
     optional: true
 
+  '@img/sharp-libvips-linux-x64@1.3.5':
+    optional: true
+
   '@img/sharp-libvips-linuxmusl-arm64@1.3.4':
     optional: true
 
+  '@img/sharp-libvips-linuxmusl-arm64@1.3.5':
+    optional: true
+
   '@img/sharp-libvips-linuxmusl-x64@1.3.4':
+    optional: true
+
+  '@img/sharp-libvips-linuxmusl-x64@1.3.5':
     optional: true
 
   '@img/sharp-linux-arm64@0.35.5':
@@ -14198,9 +14418,19 @@ snapshots:
       '@img/sharp-libvips-linux-arm64': 1.3.4
     optional: true
 
+  '@img/sharp-linux-arm64@0.35.6':
+    optionalDependencies:
+      '@img/sharp-libvips-linux-arm64': 1.3.5
+    optional: true
+
   '@img/sharp-linux-arm@0.35.5':
     optionalDependencies:
       '@img/sharp-libvips-linux-arm': 1.3.4
+    optional: true
+
+  '@img/sharp-linux-arm@0.35.6':
+    optionalDependencies:
+      '@img/sharp-libvips-linux-arm': 1.3.5
     optional: true
 
   '@img/sharp-linux-ppc64@0.35.5':
@@ -14208,9 +14438,19 @@ snapshots:
       '@img/sharp-libvips-linux-ppc64': 1.3.4
     optional: true
 
+  '@img/sharp-linux-ppc64@0.35.6':
+    optionalDependencies:
+      '@img/sharp-libvips-linux-ppc64': 1.3.5
+    optional: true
+
   '@img/sharp-linux-riscv64@0.35.5':
     optionalDependencies:
       '@img/sharp-libvips-linux-riscv64': 1.3.4
+    optional: true
+
+  '@img/sharp-linux-riscv64@0.35.6':
+    optionalDependencies:
+      '@img/sharp-libvips-linux-riscv64': 1.3.5
     optional: true
 
   '@img/sharp-linux-s390x@0.35.5':
@@ -14218,9 +14458,19 @@ snapshots:
       '@img/sharp-libvips-linux-s390x': 1.3.4
     optional: true
 
+  '@img/sharp-linux-s390x@0.35.6':
+    optionalDependencies:
+      '@img/sharp-libvips-linux-s390x': 1.3.5
+    optional: true
+
   '@img/sharp-linux-x64@0.35.5':
     optionalDependencies:
       '@img/sharp-libvips-linux-x64': 1.3.4
+    optional: true
+
+  '@img/sharp-linux-x64@0.35.6':
+    optionalDependencies:
+      '@img/sharp-libvips-linux-x64': 1.3.5
     optional: true
 
   '@img/sharp-linuxmusl-arm64@0.35.5':
@@ -14228,12 +14478,27 @@ snapshots:
       '@img/sharp-libvips-linuxmusl-arm64': 1.3.4
     optional: true
 
+  '@img/sharp-linuxmusl-arm64@0.35.6':
+    optionalDependencies:
+      '@img/sharp-libvips-linuxmusl-arm64': 1.3.5
+    optional: true
+
   '@img/sharp-linuxmusl-x64@0.35.5':
     optionalDependencies:
       '@img/sharp-libvips-linuxmusl-x64': 1.3.4
     optional: true
 
+  '@img/sharp-linuxmusl-x64@0.35.6':
+    optionalDependencies:
+      '@img/sharp-libvips-linuxmusl-x64': 1.3.5
+    optional: true
+
   '@img/sharp-wasm32@0.35.5':
+    dependencies:
+      '@emnapi/runtime': 1.11.3
+    optional: true
+
+  '@img/sharp-wasm32@0.35.6':
     dependencies:
       '@emnapi/runtime': 1.11.3
     optional: true
@@ -14243,13 +14508,27 @@ snapshots:
       '@img/sharp-wasm32': 0.35.5
     optional: true
 
+  '@img/sharp-webcontainers-wasm32@0.35.6':
+    dependencies:
+      '@img/sharp-wasm32': 0.35.6
+    optional: true
+
   '@img/sharp-win32-arm64@0.35.5':
+    optional: true
+
+  '@img/sharp-win32-arm64@0.35.6':
     optional: true
 
   '@img/sharp-win32-ia32@0.35.5':
     optional: true
 
+  '@img/sharp-win32-ia32@0.35.6':
+    optional: true
+
   '@img/sharp-win32-x64@0.35.5':
+    optional: true
+
+  '@img/sharp-win32-x64@0.35.6':
     optional: true
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
@@ -14417,64 +14696,64 @@ snapshots:
   '@oxlint-tsgolint/win32-x64@7.0.2009':
     optional: true
 
-  '@oxlint/binding-android-arm-eabi@1.94.0':
+  '@oxlint/binding-android-arm-eabi@1.96.0':
     optional: true
 
-  '@oxlint/binding-android-arm64@1.94.0':
+  '@oxlint/binding-android-arm64@1.96.0':
     optional: true
 
-  '@oxlint/binding-darwin-arm64@1.94.0':
+  '@oxlint/binding-darwin-arm64@1.96.0':
     optional: true
 
-  '@oxlint/binding-darwin-x64@1.94.0':
+  '@oxlint/binding-darwin-x64@1.96.0':
     optional: true
 
-  '@oxlint/binding-freebsd-x64@1.94.0':
+  '@oxlint/binding-freebsd-x64@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-arm-gnueabihf@1.94.0':
+  '@oxlint/binding-linux-arm-gnueabihf@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-arm-musleabihf@1.94.0':
+  '@oxlint/binding-linux-arm-musleabihf@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-arm64-gnu@1.94.0':
+  '@oxlint/binding-linux-arm64-gnu@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-arm64-musl@1.94.0':
+  '@oxlint/binding-linux-arm64-musl@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-ppc64-gnu@1.94.0':
+  '@oxlint/binding-linux-ppc64-gnu@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-riscv64-gnu@1.94.0':
+  '@oxlint/binding-linux-riscv64-gnu@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-riscv64-musl@1.94.0':
+  '@oxlint/binding-linux-riscv64-musl@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-s390x-gnu@1.94.0':
+  '@oxlint/binding-linux-s390x-gnu@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-x64-gnu@1.94.0':
+  '@oxlint/binding-linux-x64-gnu@1.96.0':
     optional: true
 
-  '@oxlint/binding-linux-x64-musl@1.94.0':
+  '@oxlint/binding-linux-x64-musl@1.96.0':
     optional: true
 
-  '@oxlint/binding-openharmony-arm64@1.94.0':
+  '@oxlint/binding-openharmony-arm64@1.96.0':
     optional: true
 
-  '@oxlint/binding-win32-arm64-msvc@1.94.0':
+  '@oxlint/binding-win32-arm64-msvc@1.96.0':
     optional: true
 
-  '@oxlint/binding-win32-ia32-msvc@1.94.0':
+  '@oxlint/binding-win32-ia32-msvc@1.96.0':
     optional: true
 
-  '@oxlint/binding-win32-x64-msvc@1.94.0':
+  '@oxlint/binding-win32-x64-msvc@1.96.0':
     optional: true
 
-  '@oxlint/plugins@1.94.0': {}
+  '@oxlint/plugins@1.96.0': {}
 
   '@playwright/test@1.65.1':
     dependencies:
@@ -14723,8 +15002,8 @@ snapshots:
 
   '@testing-library/dom@10.4.2':
     dependencies:
-      '@babel/code-frame': 7.29.7
-      '@babel/runtime': 7.29.16
+      '@babel/code-frame': 7.29.17
+      '@babel/runtime': 7.29.17
       '@types/aria-query': 5.0.4
       aria-query: 5.3.0
       dom-accessibility-api: 0.5.16
@@ -15039,22 +15318,22 @@ snapshots:
       is-alphanumerical: 2.0.1
       is-decimal: 2.0.1
 
-  better-auth@1.7.28(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2):
+  better-auth@1.7.29(@opentelemetry/api@1.10.0)(next@16.4.6(@opentelemetry/api@1.10.0)(@playwright/test@1.65.1)(@types/node@26.6.10)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(vitest@5.1.2):
     dependencies:
-      '@better-auth/core': 1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5)
-      '@better-auth/drizzle-adapter': 1.7.28(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
-      '@better-auth/kysely-adapter': 1.7.28(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(kysely@0.29.9)
-      '@better-auth/memory-adapter': 1.7.28(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
-      '@better-auth/mongo-adapter': 1.7.28(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
-      '@better-auth/prisma-adapter': 1.7.28(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
-      '@better-auth/telemetry': 1.7.28(@better-auth/core@1.7.28(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.18)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)
+      '@better-auth/core': 1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5)
+      '@better-auth/drizzle-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
+      '@better-auth/kysely-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(kysely@0.29.9)
+      '@better-auth/memory-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
+      '@better-auth/mongo-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
+      '@better-auth/prisma-adapter': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)
+      '@better-auth/telemetry': 1.7.29(@better-auth/core@1.7.29(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.10.0)(better-call@1.4.6(zod@4.6.7))(jose@6.2.19)(kysely@0.29.9)(nanostores@1.5.5))(@better-auth/utils@0.5.1)(@better-fetch/fetch@1.3.3)
       '@better-auth/utils': 0.5.1
       '@better-fetch/fetch': 1.3.3
       '@noble/ciphers': 2.4.0
       '@noble/hashes': 2.4.0
       better-call: 1.4.6(zod@4.6.7)
       defu: 6.1.7
-      jose: 6.2.18
+      jose: 6.2.19
       kysely: 0.29.9
       nanostores: 1.5.5
       zod: 4.6.7
@@ -15250,7 +15529,7 @@ snapshots:
 
   dom-accessibility-api@0.5.16: {}
 
-  dompurify@3.5.0:
+  dompurify@3.5.1:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
@@ -15781,6 +16060,8 @@ snapshots:
   jiti@2.7.0: {}
 
   jose@6.2.18: {}
+
+  jose@6.2.19: {}
 
   js-tokens@10.0.2: {}
 
@@ -16423,7 +16704,7 @@ snapshots:
       '@types/ndarray': 1.1.0
       ndarray: 1.1.1
       ndarray-ops: 1.2.2
-      sharp: 0.35.5(@types/node@26.6.10)
+      sharp: 0.35.6(@types/node@26.6.10)
     transitivePeerDependencies:
       - '@types/node'
 
@@ -16521,27 +16802,27 @@ snapshots:
       '@oxlint-tsgolint/win32-arm64': 7.0.2009
       '@oxlint-tsgolint/win32-x64': 7.0.2009
 
-  oxlint@1.94.0(oxlint-tsgolint@7.0.2009):
+  oxlint@1.96.0(oxlint-tsgolint@7.0.2009):
     optionalDependencies:
-      '@oxlint/binding-android-arm-eabi': 1.94.0
-      '@oxlint/binding-android-arm64': 1.94.0
-      '@oxlint/binding-darwin-arm64': 1.94.0
-      '@oxlint/binding-darwin-x64': 1.94.0
-      '@oxlint/binding-freebsd-x64': 1.94.0
-      '@oxlint/binding-linux-arm-gnueabihf': 1.94.0
-      '@oxlint/binding-linux-arm-musleabihf': 1.94.0
-      '@oxlint/binding-linux-arm64-gnu': 1.94.0
-      '@oxlint/binding-linux-arm64-musl': 1.94.0
-      '@oxlint/binding-linux-ppc64-gnu': 1.94.0
-      '@oxlint/binding-linux-riscv64-gnu': 1.94.0
-      '@oxlint/binding-linux-riscv64-musl': 1.94.0
-      '@oxlint/binding-linux-s390x-gnu': 1.94.0
-      '@oxlint/binding-linux-x64-gnu': 1.94.0
-      '@oxlint/binding-linux-x64-musl': 1.94.0
-      '@oxlint/binding-openharmony-arm64': 1.94.0
-      '@oxlint/binding-win32-arm64-msvc': 1.94.0
-      '@oxlint/binding-win32-ia32-msvc': 1.94.0
-      '@oxlint/binding-win32-x64-msvc': 1.94.0
+      '@oxlint/binding-android-arm-eabi': 1.96.0
+      '@oxlint/binding-android-arm64': 1.96.0
+      '@oxlint/binding-darwin-arm64': 1.96.0
+      '@oxlint/binding-darwin-x64': 1.96.0
+      '@oxlint/binding-freebsd-x64': 1.96.0
+      '@oxlint/binding-linux-arm-gnueabihf': 1.96.0
+      '@oxlint/binding-linux-arm-musleabihf': 1.96.0
+      '@oxlint/binding-linux-arm64-gnu': 1.96.0
+      '@oxlint/binding-linux-arm64-musl': 1.96.0
+      '@oxlint/binding-linux-ppc64-gnu': 1.96.0
+      '@oxlint/binding-linux-riscv64-gnu': 1.96.0
+      '@oxlint/binding-linux-riscv64-musl': 1.96.0
+      '@oxlint/binding-linux-s390x-gnu': 1.96.0
+      '@oxlint/binding-linux-x64-gnu': 1.96.0
+      '@oxlint/binding-linux-x64-musl': 1.96.0
+      '@oxlint/binding-openharmony-arm64': 1.96.0
+      '@oxlint/binding-win32-arm64-msvc': 1.96.0
+      '@oxlint/binding-win32-ia32-msvc': 1.96.0
+      '@oxlint/binding-win32-x64-msvc': 1.96.0
       oxlint-tsgolint: 7.0.2009
 
   parse-entities@4.0.2:
@@ -16610,7 +16891,7 @@ snapshots:
     dependencies:
       nanoid: 3.3.20
       picocolors: 1.1.1
-      source-map-js: 1.2.4
+      source-map-js: 1.3.0
 
   prettier@3.10.1: {}
 
@@ -16862,6 +17143,8 @@ snapshots:
 
   semver@7.8.5: {}
 
+  semver@7.8.6: {}
+
   send@1.2.1:
     dependencies:
       debug: 4.4.3
@@ -16928,6 +17211,39 @@ snapshots:
       '@img/sharp-win32-x64': 0.35.5
       '@types/node': 26.6.10
 
+  sharp@0.35.6(@types/node@26.6.10):
+    dependencies:
+      '@img/colour': 1.1.0
+      detect-libc: 2.1.2
+      semver: 7.8.6
+    optionalDependencies:
+      '@img/sharp-darwin-arm64': 0.35.6
+      '@img/sharp-darwin-x64': 0.35.6
+      '@img/sharp-freebsd-wasm32': 0.35.6
+      '@img/sharp-libvips-darwin-arm64': 1.3.5
+      '@img/sharp-libvips-darwin-x64': 1.3.5
+      '@img/sharp-libvips-linux-arm': 1.3.5
+      '@img/sharp-libvips-linux-arm64': 1.3.5
+      '@img/sharp-libvips-linux-ppc64': 1.3.5
+      '@img/sharp-libvips-linux-riscv64': 1.3.5
+      '@img/sharp-libvips-linux-s390x': 1.3.5
+      '@img/sharp-libvips-linux-x64': 1.3.5
+      '@img/sharp-libvips-linuxmusl-arm64': 1.3.5
+      '@img/sharp-libvips-linuxmusl-x64': 1.3.5
+      '@img/sharp-linux-arm': 0.35.6
+      '@img/sharp-linux-arm64': 0.35.6
+      '@img/sharp-linux-ppc64': 0.35.6
+      '@img/sharp-linux-riscv64': 0.35.6
+      '@img/sharp-linux-s390x': 0.35.6
+      '@img/sharp-linux-x64': 0.35.6
+      '@img/sharp-linuxmusl-arm64': 0.35.6
+      '@img/sharp-linuxmusl-x64': 0.35.6
+      '@img/sharp-webcontainers-wasm32': 0.35.6
+      '@img/sharp-win32-arm64': 0.35.6
+      '@img/sharp-win32-ia32': 0.35.6
+      '@img/sharp-win32-x64': 0.35.6
+      '@types/node': 26.6.10
+
   shebang-command@2.0.0:
     dependencies:
       shebang-regex: 3.0.0
@@ -16965,6 +17281,8 @@ snapshots:
   smol-toml@1.9.1: {}
 
   source-map-js@1.2.4: {}
+
+  source-map-js@1.3.0: {}
 
   source-map@0.7.6: {}
 

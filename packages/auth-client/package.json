@@ -28,12 +28,12 @@
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/sites": "workspace:*",
-    "jose": "^6.2.18"
+    "jose": "^6.2.19"
   },
   "devDependencies": {
     "@liveworkspace/vitest-config": "workspace:*",
     "@types/node": "^26.6.10",
-    "oxlint": "^1.94.0",
+    "oxlint": "^1.96.0",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }
