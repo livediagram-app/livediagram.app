@@ -805,6 +805,10 @@ export const EXACT: Readonly<Record<string, string>> = {
   // Ask, Insights, verification, search and getting around (docs/specs/030-knowledgebase).
   'UI|Used|StartBlank':
     "Someone picked Blank Knowledgebase on a new knowledgebase's start, to write from an empty first page.",
+  'UI|Used|KnowledgeWelcomeFinished':
+    "A new knowledgebase's creator finished its welcome wizard, saving the theme, AI Editing and Review Period they chose.",
+  'UI|Used|KnowledgeWelcomeSkipped':
+    "A new knowledgebase's creator skipped its welcome wizard, keeping the default theme, AI Editing and Review Period.",
   'UI|Used|AskQuestion': 'Someone asked the knowledgebase a question in Ask. Never the words.',
   'UI|Used|HomeAsk': 'Someone asked a question from the box on Home, opening it in Ask.',
   'UI|Ended|AskStopped': 'Someone stopped Ask while it was still writing an answer.',

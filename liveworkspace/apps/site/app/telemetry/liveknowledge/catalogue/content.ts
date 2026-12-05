@@ -95,6 +95,16 @@ export const STARTED_BLANK = chart(
   { types: ['StartBlank'] },
 );
 
+// The welcome wizard after a new knowledgebase's start (docs/specs/030-knowledgebase/welcome-wizard.md): finished,
+// saving its theme, AI Editing and Review Period, or skipped, keeping the defaults.
+export const WELCOME_WIZARD = chart(
+  'UI',
+  'Used',
+  'Welcome Wizard',
+  'A new knowledgebase’s welcome wizard finished (its choices saved) or skipped (the defaults kept).',
+  { types: ['KnowledgeWelcomeFinished', 'KnowledgeWelcomeSkipped'], rising: 'neutral' },
+);
+
 // Document lifecycle.
 export const DOCUMENTS_LOADED: Metric = {
   category: 'Document',
@@ -272,6 +282,7 @@ export const DOCUMENT_ACTIONS: MetricStack = {
     DOCUMENTS_DUPLICATED,
     TEMPLATE_LINKS,
     STARTED_BLANK,
+    WELCOME_WIZARD,
     CREATED_OFFLINE,
   ],
   headline: [DOCUMENTS_CREATED, DOCUMENTS_RENAMED, DOCUMENTS_DELETED, DOCUMENTS_DUPLICATED],
