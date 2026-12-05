@@ -969,7 +969,8 @@ ended`, `articles turned into pages`. Page-level edits log `[page] …` (Pages
 **Gaps** (spec rules with no deterministic test; browser-checked only):
 
 - "Writing": keys (Enter, Backspace, Delete, Tab, the shortcut list), Markdown as you type
-  (`articleInputRules`), the slash menu (`slashPlugin`, `filterSlashItems` order, the empty state),
+  (`articleInputRules`), the slash menu's order and empty state (`filterSlashItems`; its keys,
+  Escape closing it before the writing's own Escape, are `apps/editor/lib/article/article-slash.test.ts`),
   links (the field's normalising, the hover card), paste into an empty block and the canvas paste
   hand-off, commit timing (`ARTICLE_IDLE_COMMIT_MS`, flush on blur and before undo), undo's caret
   (`UNDO_SETTLE_MS`), merging a remote change under local typing.
