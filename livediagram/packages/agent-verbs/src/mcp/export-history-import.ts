@@ -19,11 +19,10 @@ export const IMPORT_DEFAULT_NAME = 'Imported diagram';
 
 export const EXPORT_FORMATS = ['svg', 'png', 'mermaid'] as const;
 export type ExportFormat = (typeof EXPORT_FORMATS)[number];
-// Read: mermaid, excalidraw and drawio. Accepted so the refusal can say what to do instead: plantuml.
 export const IMPORT_FORMATS = ['mermaid', 'excalidraw', 'drawio', 'plantuml'] as const;
 export type ImportFormat = (typeof IMPORT_FORMATS)[number];
-/** The formats import_document reads (every one but those it refuses with what to give instead). */
-export const IMPORT_READ_FORMATS = ['mermaid', 'excalidraw', 'drawio'] as const;
+/** The formats import_document reads: every one it takes. */
+export const IMPORT_READ_FORMATS = IMPORT_FORMATS;
 
 const documentId = z.string().describe('The document id (from find_documents).');
 const url = z.string().describe('Link that opens the document in the livediagram editor.');
@@ -165,16 +164,14 @@ export const importDocumentShape = {
     .max(IMPORT_TEXT_MAX_CHARS)
     .describe(
       'The diagram as text: Mermaid (flowchart, sequenceDiagram, stateDiagram, erDiagram), an Excalidraw ' +
-        'file’s JSON (.excalidraw), or a draw.io file’s XML (.drawio or .xml, plain or compressed pages, or a ' +
-        `.drawio.svg), up to ${IMPORT_TEXT_MAX_CHARS.toLocaleString('en-GB')} characters.`,
+        'file’s JSON (.excalidraw), a draw.io file’s XML (.drawio or .xml, plain or compressed pages, or a ' +
+        '.drawio.svg), or PlantUML (@startuml: sequence, class, component, use case, state or activity), ' +
+        `up to ${IMPORT_TEXT_MAX_CHARS.toLocaleString('en-GB')} characters.`,
     ),
   format: z
     .enum(IMPORT_FORMATS)
     .optional()
-    .describe(
-      'mermaid, excalidraw or drawio; read from the text when left out. plantuml is not read yet: the answer ' +
-        'says what to give instead.',
-    ),
+    .describe('mermaid, excalidraw, drawio or plantuml; read from the text when left out.'),
   name: nameField(
     'Name for the new document; the text’s own title, else "Imported diagram", when left out.',
   ).optional(),
@@ -204,10 +201,10 @@ export const mcpImportDocument = mcpTool('import_document', {
   behaviour: 'write',
   title: 'Import a diagram',
   description:
-    'Make a new document from a diagram drawn in another tool: Mermaid text, an Excalidraw file’s JSON or a ' +
-    'draw.io file’s XML, read by the same importers as the editor’s Import (an Excalidraw drawing keeps its ' +
-    'colours and opens in Draw mode; each draw.io page becomes a tab). Returns the link and a PNG of the first ' +
-    'tab. PlantUML is not read yet.',
+    'Make a new document from a diagram drawn in another tool: Mermaid or PlantUML text, an Excalidraw file’s ' +
+    'JSON or a draw.io file’s XML, read by the same importers as the editor’s Import (an Excalidraw drawing keeps ' +
+    'its colours and opens in Draw mode; each draw.io page becomes a tab). Lines it does not draw are counted in ' +
+    'notes. Returns the link and a PNG of the first tab.',
   inputSchema: importDocumentShape,
   outputSchema: importDocumentOutput,
 });

@@ -2,8 +2,15 @@
 // format read from the text, then the editor's own importer. Mermaid goes the graph path create_document takes
 // (graphInputOf, buildGraphTab); Excalidraw the reader and the board scene landing the editor's Import runs
 // (@livediagram/board-scene), as a whiteboard tab at the origin, as importBoardsAsDocuments builds one; draw.io the
-// editor's importer (@livediagram/drawio-import), one tab per page, as the Explorer's Import makes a document of a file.
-import { buildGraphTab, truncateName, type Tab } from '@livediagram/document';
+// editor's importer (@livediagram/drawio-import), one tab per page, as the Explorer's Import makes a document of a file;
+// PlantUML the editor's reader (readPlantUml), its graph the graph path Mermaid takes.
+import {
+  buildGraphTab,
+  plantUmlNotes,
+  readPlantUml,
+  truncateName,
+  type Tab,
+} from '@livediagram/document';
 import { IMPORT_DEFAULT_NAME, type ImportFormat } from '@livediagram/agent-verbs/mcp';
 import { sceneFromExcalidrawText } from '@livediagram/board-scene/excalidraw/read-text';
 import { landBoardScene } from '@livediagram/board-scene/land';
@@ -22,10 +29,6 @@ export const IMPORT_DRAWIO_MAX_INFLATED_BYTES = 16 * 1024 * 1024;
 export const DRAWIO_TOO_LARGE =
   'Could not read the draw.io file: it inflates past what one import reads here (16 MB). Split its pages into ' +
   'smaller files, or import it in the livediagram editor (Import, draw.io), which reads up to 50 MB.';
-
-export const PLANTUML_NOT_YET =
-  'PlantUML is not read here yet. Give the diagram as Mermaid text instead: a sequence diagram as ' +
-  '"sequenceDiagram", a class or component diagram’s boxes and links as a "flowchart".';
 
 /** The format a text is in, read from how it opens: draw.io's own sniff first (its XML, a .drawio.svg, its JSON). */
 export function sniffImportFormat(text: string): ImportFormat {
@@ -63,6 +66,17 @@ function fromMermaid(text: string, tabId: string): ImportedTabs {
   if (!input.graph) return { ok: false, error: input.error! };
   const tab = buildGraphTab(tabId, IMPORT_DEFAULT_NAME, input.graph, undefined);
   return { ok: true, tabs: [tab], title: input.graph.title ?? null, notes: input.notes ?? [] };
+}
+
+function fromPlantUml(text: string, tabId: string): ImportedTabs {
+  const read = readPlantUml(text);
+  if (!read.ok) return { ok: false, error: `Could not read the PlantUML: ${read.error}` };
+  // Through the graph input's own checks and icon notes, as a graph argument goes (graph-input-of.ts).
+  const input = graphInputOf({ graph: read.graph });
+  if (!input.graph) return { ok: false, error: `Could not read the PlantUML: ${input.error}` };
+  const tab = buildGraphTab(tabId, IMPORT_DEFAULT_NAME, input.graph, undefined);
+  const title = read.graph.title ?? read.graph.sequence?.title ?? null;
+  return { ok: true, tabs: [tab], title, notes: [...plantUmlNotes(read), ...(input.notes ?? [])] };
 }
 
 function fromExcalidraw(text: string, tabId: string, mintId: () => string): ImportedTabs {
@@ -132,7 +146,7 @@ export async function importedTabs(
 ): Promise<ImportedTabs> {
   switch (format) {
     case 'plantuml':
-      return { ok: false, error: PLANTUML_NOT_YET };
+      return fromPlantUml(text, tabId);
     case 'drawio':
       return fromDrawio(text, tabId, mintId);
     case 'mermaid':

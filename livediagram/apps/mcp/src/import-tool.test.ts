@@ -23,7 +23,6 @@ import { connectTestClient } from './mcp-test-client';
 import {
   DRAWIO_TOO_LARGE,
   IMPORT_DRAWIO_MAX_INFLATED_BYTES,
-  PLANTUML_NOT_YET,
   importedTabs,
   sniffImportFormat,
 } from './import-tab';
@@ -213,14 +212,40 @@ describe('import_document', () => {
     expect(result.content[0]!.text).toBe(DRAWIO_TOO_LARGE);
   });
 
-  it('refuses PlantUML with what to give instead, named or sniffed', async () => {
-    for (const args of [
-      { text: '@startuml\nA -> B\n@enduml' },
-      { text: 'anything', format: 'plantuml' },
-    ]) {
+  it('makes a document from PlantUML, named or sniffed, its skipped lines counted in notes', async () => {
+    const text =
+      '@startuml\ntitle Login\nactor User\nUser -> Api: sign in\n== later ==\nApi --> User: ok\n@enduml';
+    for (const args of [{ text }, { text, format: 'plantuml' }]) {
       const { result, created } = await call(args);
+      expect(result.isError).toBeFalsy();
+      expect(result.structuredContent).toMatchObject({ format: 'plantuml', name: 'Login' });
+      expect(result.structuredContent!.notes).toEqual([
+        'Lines livediagram does not draw from PlantUML yet, skipped: “== later ==” (1 in all).',
+      ]);
+      expect(JSON.stringify(created[0]!.tabs[0]!.elements)).toContain('sign in');
+    }
+  });
+
+  it('draws a PlantUML class, component and activity diagram', async () => {
+    for (const [body, label] of [
+      ['class Order {\n +id : UUID\n}\nOrder <|-- BigOrder', 'BigOrder'],
+      ['[Web] --> [Api] : calls', 'calls'],
+      ['start\n:Check stock;\nif (Ok?) then (yes)\n:Ship;\nendif\nstop', 'Check stock'],
+    ]) {
+      const { result, created } = await call({ text: `@startuml\n${body}\n@enduml` });
+      expect(result.isError).toBeFalsy();
+      expect(JSON.stringify(created[0]!.tabs[0]!.elements)).toContain(label);
+    }
+  });
+
+  it('refuses PlantUML with nothing to draw, or a kind it does not read, and writes nothing', async () => {
+    for (const [text, words] of [
+      ['@startuml\n@enduml', 'Could not read the PlantUML: The PlantUML text holds no diagram.'],
+      ['@startmindmap\n* root\n@endmindmap', 'Could not read the PlantUML: PlantUML @startmindmap'],
+    ]) {
+      const { result, created } = await call({ text });
       expect(result.isError).toBe(true);
-      expect(result.content[0]!.text).toBe(PLANTUML_NOT_YET);
+      expect(result.content[0]!.text).toContain(words);
       expect(created).toEqual([]);
     }
   });
