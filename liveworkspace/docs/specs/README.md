@@ -39,6 +39,7 @@ Paths in these specs are relative to `liveworkspace/` (`apps/accounts/…`), exc
 - ./021-mcp/README.md - when working on the one liveworkspace MCP server: one connection to every app's tools, the core verbs, tool names, per-app consent, the tool-pick eval
 - ./022-interface-design/README.md - when adding, renaming or moving an action every app shares (share, rename, duplicate, Trash, restore, export, search, recent, copy link): the parity matrix, its rule and the shared Keyboard section; Undo, not confirm, for what can be taken back, and every confirm sorted; the microphone on every AI prompt field
 - ./023-cli/README.md - when working on the one CLI: the `liveworkspace` npm package every app's commands ship in, its commands, shared sign-in, config, updates and publishing
+- ./024-chat-apps/README.md - when working on a Slack app or a Teams bot of any app: request checks, replay, escaping, account links, private answers, tokens, `@liveworkspace/chat`
 
 ## Workflow
 
