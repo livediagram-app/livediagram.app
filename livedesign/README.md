@@ -41,7 +41,7 @@ The whole stack runs on Cloudflare Workers (Static Assets for the Next.js apps).
 - **Specs first**: every product decision lives in [`docs/specs/`](docs/specs/). Write or update the spec before the code. See [docs/development/contributing.md](docs/development/contributing.md).
 - **Static-only frontends**: Next.js `output: 'export'`. Server logic goes in the api worker, never in Next.js.
 - **Reuse over duplication**: shared code lives in [`packages/`](packages/), never copied across apps.
-- **No secrets in source**: the repo is public. Env vars, `wrangler secret put`, GitHub Actions secrets only. See [`docs/specs/002-project-scope/secrets-policy.md`](docs/specs/002-project-scope/secrets-policy.md).
+- **No secrets in source**: the repo is public. Env vars, Worker secrets (`corepack pnpm keys install`), GitHub Actions secrets only. See [`docs/specs/002-project-scope/secrets-policy.md`](docs/specs/002-project-scope/secrets-policy.md).
 
 ## Security
 

@@ -1373,8 +1373,8 @@ The package reads what the one MCP Worker hands it (liveworkspace/docs/specs/021
 
 The telemetry key is what lets §4.12's telemetry posts reach the liveworkspace telemetry service directly: a Worker sends no
 Origin, so the key is how the service knows the batch is livediagram's. The value **must match** the api worker's
-`TELEMETRY_KEY` and the service's `TELEMETRY_KEY_LIVEDIAGRAM`, and a mismatch is silent, so set the same value on each with
-`wrangler secret put` and check it with `wrangler secret list`. See
+`TELEMETRY_KEY` and the service's `TELEMETRY_KEY_LIVEDIAGRAM`, and a mismatch is silent, so the value is generated and set on every holder by `corepack pnpm keys install` or a deploy's top-up (liveworkspace/docs/specs/001-platform-scope/service-keys.md),
+never copied by hand; `corepack pnpm keys check` reports a missing one. See
 [Secrets policy](../002-project-scope/secrets-policy.md) for the secrets table.
 
 ### 4.14 Tool annotations (behaviour hints)
