@@ -116,6 +116,9 @@ describe('readPlantUml speed', () => {
       );
       expect(ratio).toBeLessThan(cpuRatioCeiling(3.2));
     },
+    // Several whole imports a side, timed by CPU: on a loaded runner the wall clock can pass vitest's default 5 s
+    // while the CPU ratio stays well inside its ceiling.
+    60_000,
   );
 
   // Lines a backtracking pattern would stall on: each must still read in linear time.
