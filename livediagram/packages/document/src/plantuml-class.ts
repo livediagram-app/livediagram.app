@@ -227,7 +227,7 @@ export function readPlantUmlClass(lines: readonly string[]): PlantUmlClassRead {
     }
     if (lower === 'top to bottom direction') continue;
     if (word === 'package' || word === 'namespace') {
-      const rest = withoutDecoration(line.slice(word.length).replace('{', ''));
+      const rest = withoutDecoration(line.slice(word.length).replaceAll('{', ''));
       const name = readName(rest, 0);
       if (!name || !line.endsWith('{')) {
         skipped.push(line);
