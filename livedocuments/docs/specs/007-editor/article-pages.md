@@ -188,6 +188,10 @@ footnote's reference (see "Footnotes"). Code blocks keep plain text.
   canvas elements (copied from a canvas) lands as a drawing zone holding them. A whole Word
   document (from Word or Google Docs) comes in through the tab's Import as an article of its own
   ([Word and PowerPoint import](../020-import-export/office-import.md)).
+- **Copying lists**: copied list items keep their list. The rich copy wraps each run of bulleted or numbered items in
+  its list, a deeper level in a list inside the item before it, as any web page's list copies, so Google Docs, Word
+  or an email pastes bullets and numbers rather than bare lines. Pasted back into an article, each item keeps its own
+  kind and level.
 - **Links**: ⌘K or the toolbar opens a small field under the selection (address, then Enter).
   Hovering a link with a mouse or pen shows its address with **Open**, **Edit** and **Remove**; ⌘-press opens it in
   a new tab. A finger never opens the card by hovering (a tap's echo is no hover): in a reader's view a tap follows

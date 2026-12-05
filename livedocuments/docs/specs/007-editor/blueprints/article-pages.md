@@ -275,6 +275,12 @@ caretOf(state))` (editable only), and `setActiveArticle({ handle, pageId, select
   Both are `articlePasteProps` (`lib/article/article-paste.ts`). A paste holding an image or
   canvas elements (`articlePasteIsCanvas`, `lib/clipboard-payload.ts`) is left to the canvas, which
   puts it into the writing as a zone.
+- **Copy** (spec "Copying lists"): `text/html` goes through the view's `clipboardSerializer`,
+  `articleClipboardSerializer` (`lib/article/article-clipboard-lists.ts`), the schema's own `DOMSerializer` whose
+  `serializeFragment` then runs `wrapListItems`: each run of the flat `list_item` `<li>`s (`data-article-list`,
+  `data-level`) is wrapped in its `<ul>` or `<ol>`, a deeper level in a list inside the item before it, a change of
+  kind at a level starting a new list, any other block closing them. It runs once per copy, never on a keystroke.
+  Pasting back reads each item's own `data-article-list` and `data-level`, which win over the lists round it.
 - **Handle** (`ArticleEditorHandle`, registered by flow): `run`, `can`, `insert`, `flush`,
   `takeBlocks` (the writing as typed), `undo`,
   `redo`, `focus`, `selection`, `claimLayout` (stamps the writer window), `caretRect`,
@@ -916,6 +922,8 @@ ended`, `articles turned into pages`. Page-level edits log `[page] …` (Pages
 | Article pages read, flow fallback, kept together                                                                                                                                                                   | `packages/document/src/page.test.ts` "page kinds"                                                                             |
 | Blocks to editor and back, identity kept                                                                                                                                                                           | `apps/editor/lib/article/article-convert.test.ts`                                                                             |
 | Pasted Markdown, safe links only, plain text                                                                                                                                                                       | `../packages/article/src/article-markdown.test.ts`                                                                            |
+| Copied list items wrapped in their `<ul>` or `<ol>` by level, pasted back with kind and level kept, a long list within its budget                                                                                  | `apps/editor/lib/article/article-clipboard-lists.test.ts`                                                                     |
+| A footnote removed beside its reference, from its note (empty, whole text selected, Backspace at its start) and by its Remove button, one edit each                                                                | `apps/editor/lib/article/article-footnotes.test.ts`, `apps/editor/lib/article/article-footnote-notes.test.ts`                 |
 | Writing synced as block ops, frames, never in tab-meta, merge keeps ours                                                                                                                                           | `apps/editor/app/document/[id]/tab-broadcast-ops.test.ts` "articles"                                                          |
 | A peer's block ops applied, malformed frames ignored, late writing for a removed article dropped, removal                                                                                                          | `apps/editor/app/document/[id]/room-op-apply.test.ts` "documents"                                                             |
 | Caret by block and offset                                                                                                                                                                                          | `apps/editor/lib/article/article-caret.test.ts`                                                                               |

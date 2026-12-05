@@ -54,6 +54,7 @@ import {
   removeFootnoteTr,
 } from '@/lib/article/article-footnotes';
 import { FootnoteNotes } from '@/lib/article/article-footnote-notes';
+import { articleClipboardSerializer } from '@/lib/article/article-clipboard-lists';
 import { commitWritingOnLeave } from '@/lib/article/article-open-edit';
 import type { ArticleEditorProps, SlashState } from './article-editor-types';
 
@@ -267,6 +268,8 @@ export function mountArticleView({
     // The canvas is not a scrolling page: ProseMirror must never scroll its ancestors.
     handleScrollToSelection: () => true,
     ...pasteProps,
+    // Copied list items keep their <ul> or <ol>, so a rich editor pastes them as a list.
+    clipboardSerializer: articleClipboardSerializer,
     // A card holds text only: a pasted table comes as a list, a page break or a zone not at all
     // (docs/specs/007-editor/flashcards.md "Text only").
     transformPasted: (slice) => {
