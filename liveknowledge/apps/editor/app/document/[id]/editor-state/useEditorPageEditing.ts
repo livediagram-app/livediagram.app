@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { useLatest } from '@liveworkspace/workbench/hooks/ui/useLatest';
 import { guestName } from '@liveknowledge/knowledge';
 import {
   draftDiffers,
@@ -23,6 +24,7 @@ import {
   setLeaveGuard,
   notePageSaved,
   myEditingPage,
+  useMyEditingSince,
   usePageEditors,
 } from '@/lib/page-edit/page-edit-store';
 import { takeReadAgain } from '@/lib/required-reading/read-again';
@@ -78,13 +80,15 @@ export function useEditorPageEditing({
     loaded: activeTabLoadState === 'ready',
   });
   // When this editing session began, and whose draft it opened onto: the bar says "Unsaved changes from Priya, 2
-  // hours ago" for a draft someone left, and "Unsaved changes" for one made in this session.
-  const sessionRef = useRef<{ tabId: string; since: number } | null>(null);
-  const tabsNow = useRef(tabs);
-  tabsNow.current = tabs;
+  // hours ago" for a draft someone left, and "Unsaved changes" for one made in this session (kept with the page this
+  // editor is editing, in the page-edit store).
+  const sessionSince = useMyEditingSince();
+  // The tabs at their newest, for the handlers and the room's callbacks.
+  const tabsNow = useLatest(tabs);
   const realOf = (id: string): Tab | undefined => tabsNow.current.find((t) => t.id === id);
 
   const enter = (tabId: string | null) => {
+    const since = tabId === null ? 0 : Date.now();
     pageEditRef.current =
       tabId === null
         ? null
@@ -98,14 +102,13 @@ export function useEditorPageEditing({
               now: () => Date.now(),
             },
           };
-    sessionRef.current = tabId === null ? null : { tabId, since: Date.now() };
     // Leaving edit mode lets go of a drawing's selected element: reading shows no selection outline.
     if (tabId === null) {
       setEditingId(null);
       setSelectedId(null);
     }
     setEditingTabIdState(tabId);
-    setMyEditingPage(tabId);
+    setMyEditingPage(tabId, since);
     roomRef.current?.send({ kind: 'op', op: { kind: 'page-editing', tabId } });
   };
   // Undo belongs to one editing session: it never reaches behind Edit, nor undoes a Save or a Discard.
@@ -244,8 +247,7 @@ export function useEditorPageEditing({
     const typed = flushWriting(real);
     return pageEditDirty(tabsNow.current, tabId, savedFlowOf(real), typed, throughLens);
   };
-  const leaveRef = useRef({ unsavedNow, save });
-  leaveRef.current = { unsavedNow, save };
+  const leaveRef = useLatest({ unsavedNow, save });
   useEffect(() => {
     setLeaveGuard((_to, go) => {
       if (!leaveRef.current.unsavedNow()) {
@@ -273,7 +275,7 @@ export function useEditorPageEditing({
       setLeaveGuard(null);
       window.removeEventListener('beforeunload', onUnload);
     };
-  }, [confirm]);
+  }, [confirm, leaveRef]);
   // The editor closing tells the room nothing more: its socket goes with it. This browser forgets the mode.
   useEffect(() => () => setMyEditingPage(null), []);
 
@@ -309,21 +311,20 @@ export function useEditorPageEditing({
   }, [editorsHere, activeId, mayEdit]);
 
   // A peer's save, told to whoever is editing that page.
-  const editingNow = useRef(editingTabId);
-  editingNow.current = editingTabId;
+  const editingNow = useLatest(editingTabId);
   useEffect(
     () =>
       onPeerSaved((tabId, name) => {
         if (editingNow.current !== tabId) return;
         debugLog('[page-edit] peer saved', { tabId });
-        toast.info(`${name} saved ${toastName(realOf(tabId)?.name) ?? 'the page'}`);
+        const tab = tabsNow.current.find((t) => t.id === tabId);
+        toast.info(`${name} saved ${toastName(tab?.name) ?? 'the page'}`);
       }),
-    [toast],
+    [toast, editingNow, tabsNow],
   );
 
   // E to Edit, Mod-S to Save, Escape to Cancel (blueprint "Presentation and UX" "Keys").
-  const latest = useRef({ start, save, cancel, editing: editingTabId !== null, mayEdit });
-  latest.current = { start, save, cancel, editing: editingTabId !== null, mayEdit };
+  const latest = useLatest({ start, save, cancel, editing: editingTabId !== null, mayEdit });
   useEffect(() => {
     // Whether a menu, dialog or flyout was open as the key went down: the window's capture phase runs before any
     // of them closes on the same Escape.
@@ -359,14 +360,14 @@ export function useEditorPageEditing({
       window.removeEventListener('keydown', onKeyCapture, true);
       window.removeEventListener('keydown', onKey);
     };
-  }, []);
+  }, [latest]);
 
   const editing = editingTabId !== null && editingTabId === pageTab.id;
   return {
     pageEditing: {
       editing,
       mayEdit,
-      since: editing ? (sessionRef.current?.since ?? 0) : 0,
+      since: editing ? sessionSince : 0,
       agentChanges: editing ? savedChangesUnderDraft(pageTab) : 0,
       start,
       save,
