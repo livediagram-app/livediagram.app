@@ -9,6 +9,8 @@ import {
 } from '../plan-draft-count';
 import { fakeSubscription, proEnv, type FakeSubscription } from '../plan-room/tier/test-tier';
 import type { AutomationsAi, Env } from '../types';
+import { BUILT_IN_CEILING_PER_PERSON_PER_DAY } from '@liveworkspace/subscription';
+import { draftDayCap, draftMetered } from './draft-credits';
 import { handleFormDrafts } from './form-drafts';
 import { handlePlanDrafts } from './plan-drafts';
 import { makeTestRouteContext } from './test-route-context';
@@ -134,12 +136,42 @@ describe.each(['plan', 'form'] as const)('Describe a %s', (kind) => {
     expect((await draft(kind, {}, 'user_b')).status).toBe(429);
   });
 
-  it('keeps the day’s cap in force on every tier, spending no credit past it', async () => {
+  // Work Tracker 1588 (019 "Credits first, ceilings behind"): credits are the limit, the day's 10 only a ceiling.
+  it('goes past the day’s 10 on credits, and meets only the abuse ceiling, said with no figure', async () => {
     world({ 'p:user_a': 'pro' });
+    for (let i = 0; i < 11; i += 1) expect((await draft(kind)).status).toBe(200);
+    expect(fake.to('spend')).toHaveLength(11);
+    // At the ceiling (a Pro month, 1,000): refused, no credit spent, and no "today's 10".
+    counts.get(planDraftCountName('user_a'))!.set(PLAN_DRAFT_COUNT_KEY, {
+      day: new Date().toISOString().slice(0, 10),
+      count: BUILT_IN_CEILING_PER_PERSON_PER_DAY,
+    });
+    const capped = await draft(kind);
+    expect(capped.status).toBe(429);
+    const body = await capped.json<PlanDraftErrorBody>();
+    expect(body.error).toBe(`${kind}_draft_capped`);
+    expect(body.message).toMatch(/^Built-in AI has done all it can for you today\./);
+    expect(body.message).not.toMatch(/\d/);
+    expect(fake.to('spend')).toHaveLength(11);
+  });
+
+  it('keeps the day’s 10, in their words, with Pro off', async () => {
+    world();
     for (let i = 0; i < 10; i += 1) expect((await draft(kind)).status).toBe(200);
     const capped = await draft(kind);
     expect(capped.status).toBe(429);
-    expect((await capped.json<PlanDraftErrorBody>()).error).toBe(`${kind}_draft_capped`);
-    expect(fake.to('spend')).toHaveLength(10);
+    expect((await capped.json<PlanDraftErrorBody>()).message).toContain('10 AI drafts');
+  });
+});
+
+describe('the day’s bound on drafts', () => {
+  it('is the 10 with Pro off or for a guest’s plan, the ceiling where credits pay', () => {
+    const on = { PRO_ENABLED: 'true' };
+    expect(draftMetered({}, null)).toBe(false);
+    expect(draftMetered(on, 'nobody')).toBe(false);
+    expect(draftMetered(on, null)).toBe(true);
+    expect(draftMetered(on, 't:team_1')).toBe(true);
+    expect(draftDayCap(false)).toBe(10);
+    expect(draftDayCap(true)).toBe(1000);
   });
 });

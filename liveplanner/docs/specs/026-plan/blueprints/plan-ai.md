@@ -35,8 +35,9 @@ changes, dropped, provider, role }` (`dropped`: the changes `readPlanAi` left ou
 `sign_in_required`); the body within `PLAN_AI_BODY_MAX` and its fields within their caps (`400 plan_ai_invalid`);
 `resolvePlanGrant` on `projectId` (none or trashed `403 plan_ai_no_access`), whose level is the role; the AI by Ask's
 rule (`body.ai === 'built-in'`, else `ownKeyOf(personAiKey(..., teamId))`, a refused key `keyFailedResponse`); on
-built-in AI Ask's day (`spendAsk`, `429 ask_built_in_limit` in `ASK_WORDS.limit`, unreadable `503`) then, with Pro on,
-Ask's credit (`askCreditsOf`, `chargeAsk`, its refusal as `ai_credits_used`, `ask_by_others_limit` or
+built-in AI the payer first (`builtInPayer`), then Ask's day (`spendAsk` against `askDayCap(payer)`, `429
+ask_built_in_limit` in `ASK_WORDS.limit`, or `ASK_WORDS.ceiling` where credits pay; unreadable `503`) then, with Pro on,
+Ask's credit (`askCreditsOf`, `chargePayer`, its refusal as `ai_credits_used`, `ask_by_others_limit` or
 `plan_ai_unavailable`); then `askForDraft` (two asks at most, the second with the check's words), reporting
 `Plan·Ran·PlanAi` for each. A model failure on a key is `keyFailedResponse`, else `503 plan_ai_unavailable`; a reply
 that never read `422 plan_ai_unreadable`. It logs `[plan-ai] asked` with the answer, kind, role, asks, time, and the

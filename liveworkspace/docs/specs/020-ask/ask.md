@@ -157,6 +157,14 @@ not set up and points to a key.
 The count lives in one instance of the app's existing item room Durable Object per account, named `~ask-ai:<account>`
 (no item id starts with `~`): no new binding, class or migration. It holds only the day and how many.
 
+That is Pro off. **With Pro on** (Work Tracker 1588; [subscription](../019-subscription/subscription.md) "Credits
+first, ceilings behind"), a question that spends someone's AI credits meets the month's credits, not the 30: the same
+count holds an abuse ceiling of **1,000 a person a day** (`BUILT_IN_CEILING_PER_PERSON_PER_DAY`), a whole Pro month,
+which no one meets in normal use. At it the question is refused, `429 ask_built_in_limit`, with no figure: "Built-in
+AI has done all it can for you today. Try again tomorrow, or use your own AI key." A question on a guest's item, which
+spends nobody's credits, keeps the 30. Every operation that asks on Ask's rules (Send to Knowledge Base's summary,
+livedocuments' Describe a Page, livedesign's model AI, liveplanner's Plan AI) counts the same way.
+
 ## AI credits
 
 With Pro on ([subscription](../019-subscription/subscription.md) "What an AI operation costs"), a question on built-in
@@ -169,12 +177,13 @@ AI also spends **1 AI credit** (`AI_CREDIT_COSTS.ask`), as liveknowledge's Ask d
 - **Who pays: the item's owner**, the team for a team's item, by the one rule every app follows (`itemPayer`), for
   an asker whose grant on the item is **Editor** or **Participant**. A **Viewer is lent nothing**: their questions
   spend their own credits. So does a question whose item the index will not name for them. A **guest's item** spends
-  nobody's credits: the 30 a day is all it has. The payer is the index's word on the item, never the request's.
+  nobody's credits: the 30 a day is all it has, Pro on or off. The payer is the index's word on the item, never the request's.
 - **A share link is never a way to spend the owner's month unbounded**: people who are not the owner (or the owning
   team's members) charge at most **20 questions a day** to one item, counted in the room instance
   `~ask-ai-others:<item>`. Past it: `429 ask_by_others_limit`, "Built-in AI here has had its fill for today. Try
   again tomorrow, or use your own AI key."
-- **The order**: the person's 30 a day, then the item's 20 by others, then the credit, then the model. A refused
+- **The order**: who pays (the index's grant, read first, since it sets the day's bound), the person's day (the 30,
+  or the ceiling when credits are spent), then the item's 20 by others, then the credit, then the model. A refused
   credit is not spent; the places taken in the day's counts are not given back (they only err safe).
 - **Credits used**: `429 ai_credits_used`, "This month's AI credits are used. Your own AI key still answers.", with `limit: 'aiCreditsPerMonth'`,
   the payer's `owner` scope (the asker is signed in, and asks which action they may take) and the owner's `used` and

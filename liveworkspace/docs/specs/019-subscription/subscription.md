@@ -148,13 +148,14 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
 - **Public Knowledgebases** (owner, 2026-11-22): the knowledgebases an owner has published to the web at once,
   counted as Public Roadmaps are (liveknowledge/docs/specs/030-knowledgebase/publishing.md "Tiers"). Every other
   part of Publish to the Web works on every tier.
-- **A credit spend sits beside an app's own hourly and daily caps**, never in place of them (liveknowledge's Ask and
-  conflict check caps, liveplanner's AI steps a day, Ask AI's 30 questions a person a day). Those are abuse bounds and hold on every tier.
+- **With Pro on, AI credits are the limit people meet** (Work Tracker 1588): a built-in AI operation that spends
+  credits meets its month's credits first, never a fixed daily cap. Its daily caps become abuse ceilings, set so a
+  Pro month of credits can be spent ("Credits first, ceilings behind" below). The hourly caps, and the caps that
+  hold on every path (a key's too), stay as they are. With Pro off the daily caps and their words are as they were.
 - **A call minute** is one person in a call for one minute. Nobody limits how many people join a call. Pro has
   5,000 (owner, 2026-11-22, down from 10,000) so the smallest team, three members pooling 7,500, never has fewer
   than one person on Pro.
-- **Largest Image** and the per-day safety caps that existed before Pro (100 AI steps a day per plan, the hourly form
-  and email caps) stay in force beside the tier limits.
+- **Largest Image** and the hourly form and email caps stay in force beside the tier limits.
 - An owner over a new limit keeps what they have: an owner with 30 rules on Free keeps all 30 running and cannot
   add another until they hold fewer than 25. While they hold more rules than their tier allows, a rule that is off cannot
   be switched on (owner, 2026-11-22): the refusal says how many they hold and how many the tier allows. At the limit
@@ -187,6 +188,8 @@ spend these amounts and the screens say them from one table (`AI_CREDIT_COSTS` i
 | liveknowledge: Ask a question, Draft a Page (built-in) | 1                    | 8,000 tokens of passages read, 2,000 written        |
 | liveknowledge: a conflict check after an edit          | 1                    | five pairs of passages, 2,000 tokens written        |
 | liveknowledge: Describe to Set Up (built-in)           | 2                    | 4,000 tokens written; a second ask, if needed, free |
+| liveknowledge: Describe Structure (built-in)           | 1                    | 2,000 tokens written; a second ask, if needed, free |
+| liveknowledge: Send to Diagram (built-in)              | 1                    | 3,000 tokens written; a second ask, if needed, free |
 | Automations: one run of a Summarise step               | 1                    | 300 tokens written                                  |
 | Automations: Describe a Rule                           | 1                    | 1,500 tokens written                                |
 | liveplanner: Describe a Plan, Describe a Form          | 1                    | 2,000 tokens written                                |
@@ -213,7 +216,29 @@ spend these amounts and the screens say them from one table (`AI_CREDIT_COSTS` i
   characters of passages and the earlier turns. The **item's owner pays** (the team for a team's item) for an Editor
   or a Participant, as every other limit does; a **Viewer is lent nothing** and spends their own; a guest's item
   spends nobody's. People who are not the owner or the owning team charge at most 20 questions a day to one item.
-  Ask's own 30 built-in questions a person a day hold beside it ([Ask AI](../020-ask/ask.md) "AI credits").
+  Ask's 30 built-in questions a person a day hold only with Pro off; with it on they are an abuse ceiling
+  ([Ask AI](../020-ask/ask.md) "AI credits").
+
+### Credits first, ceilings behind
+
+Owner, 2026-12-05 (Work Tracker 1588): with Pro on, a person on Free or Pro meets their month's AI credits, never
+"today's 10". Every built-in operation in the table above spends its credits, and the fixed daily caps that came
+before Pro become **abuse ceilings**: bounds no one meets in normal use, there so a fault (the subscription service
+out of reach, which lets a spend through unmetered) or a script cannot run built-in AI without end.
+
+- **The ceilings** (`BUILT_IN_CEILING_PER_PERSON_PER_DAY` and `BUILT_IN_CEILING_PER_ITEM_PER_DAY` in
+  `@liveworkspace/subscription`): a cap per person a day is lifted to 1,000, a whole Pro month of credits, so a
+  person could spend their month in one day and still not meet it; a cap per item a day (a knowledgebase's built-in
+  questions, a plan's or a space's AI steps and rule drafts) is lifted to 5,000, five Pro months, room for a busy
+  team. A cap already higher stays.
+- **Only where credits are spent.** A ceiling replaces a cap only when the operation spends someone's credits: Pro
+  on, built-in AI, and an item with a payer. A guest's item, which spends nobody's, keeps the daily cap, and with
+  Pro off every cap is as it was.
+- **A key spends nothing and meets no built-in cap**, as before: the caps and ceilings count built-in AI alone.
+- **The words.** The month used is said as it always is ("This month's AI credits are used."). A ceiling met says
+  so without a figure ("Built-in AI has done all it can for you today. Try again tomorrow, or use your own AI key."),
+  so nobody with credits left is told of today's 10. The quiet line before an operation says its cost in credits
+  with Pro on, and the daily allowance with it off.
 
 ## Price
 

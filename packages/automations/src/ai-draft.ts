@@ -32,6 +32,10 @@ export const AI_DRAFT_UNREADABLE =
 export const AI_DRAFT_FAILED = "The AI couldn't answer just now. Try again in a moment.";
 export const aiDraftCappedWords = (item: string): string =>
   `This ${item} has drafted ${AI_DRAFT_PER_DAY} rules today. Try again tomorrow, or build the rule yourself.`;
+// With Pro on, where the owner's AI credits pay, the day's drafts and AI asks are only abuse ceilings (019 "Credits
+// first, ceilings behind", room/ai-caps.ts): met, the draft says so with no figure.
+export const aiDraftCeilingWords = (item: string): string =>
+  `Built-in AI has done all it can for this ${item} today. Try again tomorrow, or build the rule yourself.`;
 
 // ---- What the model is sent ------------------------------------------------------------------------------------------
 

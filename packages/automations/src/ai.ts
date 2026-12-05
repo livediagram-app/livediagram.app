@@ -19,6 +19,9 @@ export const AI_UNREADABLE = "The AI's reply couldn't be read";
 // `item`: what the app calls it ("space", "design").
 export const aiCappedWords = (item: string): string =>
   `This ${item} has used its ${AUTOMATION_AI_PER_DAY} AI steps today`;
+// The same with Pro on, where AI credits pay and the day's count is only an abuse ceiling: no figure.
+export const aiCeilingWords = (item: string): string =>
+  `Built-in AI has done all it can for this ${item} today`;
 // The owner's AI credits for the month are used (liveworkspace/docs/specs/019-subscription/subscription.md "Tiers and
 // limits", Pro on only): the step is skipped as the day's cap skips it, and a draft is refused with these words.
 export const AI_CREDITS_USED = "This month's AI credits are used";

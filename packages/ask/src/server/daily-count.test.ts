@@ -49,6 +49,9 @@ describe("built-in AI's allowance", () => {
     expect(spendAskRpc).toHaveBeenCalledWith('2026-11-23', ASK_BUILT_IN_PER_PERSON_PER_DAY);
     spendAskRpc.mockResolvedValueOnce(false);
     expect(await spendAsk(rooms, 'acc_1')).toBe(false);
+    // With Pro on, where credits pay, the route hands in the abuse ceiling instead.
+    await spendAsk(rooms, 'acc_1', Date.UTC(2026, 10, 23), 1000);
+    expect(spendAskRpc).toHaveBeenLastCalledWith('2026-11-23', 1000);
   });
 
   it("counts others' questions on an item's owner in the item's own instance, with its cap", async () => {

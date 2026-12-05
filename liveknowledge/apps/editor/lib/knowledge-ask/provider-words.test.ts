@@ -90,6 +90,14 @@ describe('a failure names the provider where it is the provider own', () => {
     expect(askFailureWords('built-in-knowledgebase-limit', { manageAi: false }).text).toContain(
       '100 questions',
     );
+    // With Pro on, where AI credits pay, the day's abuse ceiling: no figure (Work Tracker 1588).
+    const ceiling = askFailureWords('built-in-ceiling', { manageAi: true });
+    expect(ceiling.title).toBe('Built-In AI Has Done All It Can Today');
+    expect(ceiling.text).toContain("your team's AI key");
+    expect(ceiling.title + ceiling.text).not.toMatch(/\d/);
+    expect(askFailureWords('built-in-ceiling', { manageAi: false }).text).toContain(
+      'search works in the meantime',
+    );
     // A refusal kind is the route's, whichever AI: built-in AI's limit is not a model failure.
     expect(
       askFailureWords('person-limit', { manageAi: true, provider: 'built-in' }).title,

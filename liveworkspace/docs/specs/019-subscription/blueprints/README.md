@@ -374,6 +374,16 @@ How each caller copes with a refusal by the service (`refusedByService`):
 | livediagram, a photo read                           | 503 `ai_not_configured`; no model asked                                                                                                                                            |
 | media                                               | Reads entitlements only: an owner reads as Free                                                                                                                                    |
 
+### Built-in AI ceilings
+
+`built-in-ceilings.ts` (spec "Credits first, ceilings behind"): `BUILT_IN_CEILING_PER_PERSON_PER_DAY` (1,000, a Pro
+month) and `BUILT_IN_CEILING_PER_ITEM_PER_DAY` (5,000); `builtInDailyCap(legacy, metered, ceiling)` answers the day's
+bound a route hands its counter (the legacy cap unless metered, then the higher of the two); `itemTierMeters(tier)` is
+metered for a room's `ItemTier` (on, with a payer); `builtInCeilingWords(way)` says the ceiling with no figure. Every
+counter already took its cap as an argument (`spendAsk`, `spendSetupDraft`, `spendPlanDraft`, the room's AI day), so no
+binding, class or migration changed. Metered is decided before the count: Ask reads its payer (`builtInPayer`) first,
+liveknowledge `builtInMetered(env, head)`, liveplanner `draftMetered(env, payer)`, a room `itemTierMeters`.
+
 ## The sweep
 
 Hourly (`17 * * * *`), `sweepSubscriptions`, and nothing when `PRO_ENABLED` is off.

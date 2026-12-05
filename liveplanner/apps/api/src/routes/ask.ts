@@ -22,7 +22,7 @@ export async function handleAsk(ctx: RouteContext): Promise<Response> {
     // The caller's own key, or their team's: null for a token or a workbench session, which run on built-in AI.
     aiKey: (teamId) => personAiKey(accountCredentials(env), ctx, teamId),
     builtIn: env.AI ?? null,
-    spend: (accountId, now) => spendAsk(env.PLAN_ROOM, accountId, now),
+    spend: (accountId, now, cap) => spendAsk(env.PLAN_ROOM, accountId, now, cap),
     // Null with Pro off: no grant is read and the subscription service is never asked.
     credits: askCreditsOf({
       env,

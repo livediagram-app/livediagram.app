@@ -5,14 +5,32 @@
 // draft that is nobody's plan yet (Describe a Plan, a form with no plan) spends the signed-in person's own. With Pro
 // off nothing is asked.
 import type { TierLimitRefusal } from '@liveplanner/api-schema';
+import { PLAN_DRAFT_PER_DAY } from '@liveplanner/items';
 import {
   AI_CREDIT_COSTS,
+  builtInCeilingWords,
+  builtInDailyCap,
+  proEnabled,
   personScope,
   refusedByService,
   type OwnerScope,
   subscriptionClientOf,
 } from '@liveworkspace/subscription';
 import type { Env } from '../types';
+
+/** Whether a built-in draft spends AI credits (Pro on, and someone pays: not a guest's plan). Where it does, the
+ *  credits are the limit and the day's 10 only an abuse ceiling (019 "Credits first, ceilings behind"). */
+export const draftMetered = (
+  env: Pick<Env, 'PRO_ENABLED'>,
+  payer: OwnerScope | 'nobody' | null = null,
+): boolean => proEnabled(env.PRO_ENABLED) && payer !== 'nobody';
+
+/** The account's day of built-in drafts: the 10 with Pro off or where nobody pays, else the abuse ceiling. */
+export const draftDayCap = (metered: boolean): number =>
+  builtInDailyCap(PLAN_DRAFT_PER_DAY, metered);
+
+/** The ceiling met, with Pro on: no figure, the credits are the limit. `way`: the step on. */
+export const draftCeilingWords = (way: string): string => builtInCeilingWords(way);
 
 /**
  * One credit spent from `payer`'s month (the person's own when no payer is named): null when the draft may go ahead,

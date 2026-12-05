@@ -48,6 +48,7 @@ const MODEL_KINDS = new Set([
   ...AI_UNAVAILABLE_KINDS,
   'ai_credits_used',
   'ai_by_others_limit',
+  'built-in-ceiling',
 ]);
 
 /** A failure in words. `manageAi`: whether the person may open AI Settings (an Editor). */

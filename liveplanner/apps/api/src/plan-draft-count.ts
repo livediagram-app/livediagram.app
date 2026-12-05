@@ -1,6 +1,7 @@
 // Describe a Plan's count per account (docs/specs/026-plan/describe-a-plan.md "Limits and cost"; blueprint
 // describe-a-plan.md "The count"). No plan exists on the server when Start Planning asks, so the plan's own AI steps
-// can't cap it: each account has PLAN_DRAFT_PER_DAY drafts a UTC day, wherever it asks.
+// can't cap it: each account has PLAN_DRAFT_PER_DAY drafts a UTC day, wherever it asks. With Pro on, where AI credits
+// pay, the route lifts that to the abuse ceiling (draft-credits.ts `draftDayCap`): the credits are the limit.
 //
 // The count lives in one instance of the worker's existing PLAN_ROOM Durable Object per account (no new binding,
 // class or migration), under a name no plan id can take: plan ids are server-minted UUIDs, and none starts with `~`.
@@ -59,12 +60,13 @@ export async function spendPlanDraft(
   env: Pick<Env, 'PLAN_ROOM'>,
   accountId: string,
   now: number = Date.now(),
+  cap: number = PLAN_DRAFT_PER_DAY,
 ): Promise<boolean | 'unavailable'> {
   const ns = env.PLAN_ROOM as Env['PLAN_ROOM'] | undefined;
   if (!ns) return 'unavailable';
   try {
     const store = ns.get(ns.idFromName(planDraftCountName(accountId))) as unknown as CountRpc;
-    return await store.spendPlanDraft(utcDay(now), PLAN_DRAFT_PER_DAY);
+    return await store.spendPlanDraft(utcDay(now), cap);
   } catch (err) {
     console.warn(
       '[plan-draft] count_unavailable',

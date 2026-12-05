@@ -9,13 +9,13 @@ import {
   AI_CREDITS_UNCHECKED,
   AI_CREDITS_USED,
   AI_DRAFT_CAPPED,
+  AI_DRAFT_CEILING,
   AI_DRAFT_OFF_TOPIC,
   AI_DRAFT_PER_DAY,
   AI_DRAFT_PROMPT_MAX,
   AI_DRAFT_FAILED,
   AI_DRAFT_UNREADABLE,
   AI_NOT_SET_UP,
-  AUTOMATION_AI_PER_DAY,
   aiDraftPlan,
   aiDraftRequest,
   isRuleTimeZone,
@@ -28,7 +28,8 @@ import type {
   AutomationError,
   AutomationErrorBody,
 } from '@liveplanner/api-schema';
-import { AI_CREDIT_COSTS, refusedByService } from '@liveworkspace/subscription';
+import { AI_CREDIT_COSTS, itemTierMeters, refusedByService } from '@liveworkspace/subscription';
+import { automationAiPerDay } from '@liveworkspace/automations/room';
 import { listItems } from '../db/items';
 import { getProjectMeta } from '../db/projects';
 import { json } from '../responses';
@@ -72,11 +73,15 @@ export async function draftRule(ctx: PlanRouteContext, g: Gated): Promise<Respon
   if (!client) return refuse(503, 'automation_ai_unavailable', AI_NOT_SET_UP);
   const sql = g.hook.sql();
   const started = Date.now();
+  // With Pro on, where the plan's owner's credits pay, they are the limit and the day's counts only abuse ceilings.
+  const metered = !ai.keyed && itemTierMeters(g.tier);
+  const aiPerDay = automationAiPerDay(metered);
+  const capped = metered ? AI_DRAFT_CEILING : AI_CAPPED;
   // On a key nothing of the plan's or its owner's is spent: no daily caps, no AI credit.
   if (!ai.keyed) {
-    if (aiToday(sql, started) >= AUTOMATION_AI_PER_DAY)
-      return refuse(429, 'automation_ai_capped', AI_CAPPED);
-    if (draftsToday(sql, started) >= AI_DRAFT_PER_DAY)
+    if (aiToday(sql, started) >= aiPerDay) return refuse(429, 'automation_ai_capped', capped);
+    // The day's drafts count toward its AI asks too, so with Pro on the asks' ceiling bounds them as well.
+    if (!metered && draftsToday(sql, started) >= AI_DRAFT_PER_DAY)
       return refuse(429, 'automation_ai_capped', AI_DRAFT_CAPPED);
     // One of the plan's owner's AI credits for the draft (spec "Tiers", Pro on only), before the model is asked: its
     // second ask rides it, and it is never given back.
@@ -129,8 +134,8 @@ export async function draftRule(ctx: PlanRouteContext, g: Gated): Promise<Respon
     // plan was read counts. A first ask past them is refused as the check above; a second is not made, the draft
     // didn't read.
     if (!ai.keyed) {
-      if (aiToday(sql, Date.now()) >= AUTOMATION_AI_PER_DAY) {
-        if (n === 0) return refuse(429, 'automation_ai_capped', AI_CAPPED);
+      if (aiToday(sql, Date.now()) >= aiPerDay) {
+        if (n === 0) return refuse(429, 'automation_ai_capped', capped);
         break;
       }
       countDraftAsk(sql, Date.now(), n > 0);

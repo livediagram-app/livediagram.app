@@ -88,27 +88,37 @@ from the owner's month, what the platform's table says it costs
 ([subscription.md](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) "What an AI operation
 costs"), shown before it starts. Your own Claude or OpenAI key, set on a knowledgebase in your own work or a team's, never spends a credit.
 
-- **What each costs:** an Ask question 1 (Draft a Page is one), a conflict check 1 (whatever pairs it reads), and a
-  Describe to Set Up suggestion 2 (it may write twice as much; its second ask, when the first cannot be read, is free).
+- **What each costs:** an Ask question 1 (Draft a Page is one), a conflict check 1 (whatever pairs it reads), a
+  Describe to Set Up suggestion 2 (it may write twice as much; its second ask, when the first cannot be read, is free),
+  a Describe Structure draft 1 and a Send to Diagram draft 1 (Work Tracker 1588; each one's second ask is free).
+- **Credits are the limit people meet** (Work Tracker 1588; 019 "Credits first, ceilings behind"). The built-in daily
+  caps (30 questions a person and 100 a knowledgebase, 10 setups, 10 structures and 10 diagrams a person) hold with Pro
+  off. With Pro on, for a knowledgebase whose owner pays, they become abuse ceilings: 1,000 a person a day for each
+  (`BUILT_IN_CEILING_PER_PERSON_PER_DAY`, a whole Pro month) and 5,000 built-in questions a knowledgebase a day
+  (`BUILT_IN_CEILING_PER_ITEM_PER_DAY`). At a ceiling the call is refused `built-in-ceiling` (429): "Built-in AI has
+  done all it can for you today. Try again tomorrow, or add your team's AI key in AI Settings.", no figure. The hourly
+  caps and the caps on every path (a key's too) are unchanged. A guest's knowledgebase, which spends nobody's credits,
+  keeps the daily caps.
 - **Charged to the owner by someone else, at most 20 a day** (owner's AI credits, per knowledgebase): an Ask or a
-  setup by anyone who is not the owner (or, for a team's knowledgebase, one of its members) first passes a daily cap
+  setup, structure or diagram by anyone who is not the owner (or, for a team's knowledgebase, one of its members) first passes a daily cap
   of 20 such operations, as livediagram's photo reads by others do, so a share link is never a way to spend the
-  owner's month (019 "Who pays for an item"). Past it Ask and Set Up are refused (`ai_by_others_limit`, 429): "Built-in
+  owner's month (019 "Who pays for an item"). Past it they are refused (`ai_by_others_limit`, 429): "Built-in
   AI here has had its fill for today. Try again tomorrow, or add your own AI key." Conflict checks an edit starts keep
   their own daily cap.
 - **Spent after the caps pass and before the model is asked**, so a credit is never spent on a call a cap refuses.
   It is not given back when the call fails. A guest's knowledgebase and one that is nobody's spend nothing; the caps
   are all they have.
-- **When the month's credits are used**, Ask and Describe to Set Up are refused (`ai_credits_used`, 429, with
+- **When the month's credits are used**, Ask, Describe to Set Up, Describe Structure and Send to Diagram are refused (`ai_credits_used`, 429, with
   `limit: 'aiCreditsPerMonth'`, and `used` and `max` for the owner or the owning team alone). The conflict check skips that check, says nothing, and is owed again
   after the next edit. When the subscription service refuses the api's own request (its key), the call is refused as
   "AI credits could not be checked" (503), with no upgrade offered.
 - **AI Settings says so.** With Pro on, Built-In AI reads "No key to add. Uses AI credits." and its note "Questions,
-  conflict checks, drafted pages and Describe to Set Up run on built-in AI, each spending AI credits from the owner's
-  month (a question 1, Describe to Set Up 2), within daily limits. Your own key never spends a credit." Your Own Key
+  conflict checks, drafted pages, Describe to Set Up, Describe Structure and Send to Diagram run on built-in AI, each
+  spending AI credits from the owner's month (a question 1, Describe to Set Up 2). Your own key never spends a credit." Your Own Key
   is offered on every tier, with no Pro mark.
-- **What people see.** Under the Ask box and beside Set Up, a quiet line says what the next one costs: "Uses 1 AI credit" under
-  Ask, "Uses 2 AI credits" beside Set Up. Conflict checks start themselves after an edit, so AI Knowledge's Conflicts
+- **What people see.** Under the Ask box, beside Set Up and in Describe Structure, a quiet line says what the next one
+  costs: "Uses 1 AI credit" under Ask and in Describe Structure, "Uses 2 AI credits" beside Set Up; Ask's AI menu
+  says "Included, uses AI credits" for Built-In AI. With Pro off these say the daily allowance, as before. Conflict checks start themselves after an edit, so AI Knowledge's Conflicts
   card says "Each check after an edit uses 1 AI credit." on built-in AI. Once an answer has
   told the owner (or a member of the owning team; nobody else is sent the figures, 019 "What a collaborator is told") their month, the line adds "· 962 left this month" (the Ask stream's
   `X-AI-Credits: <used>/<limit>` header, and the setup answer's `credits`). On a key, the line reads as it does
