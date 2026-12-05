@@ -201,8 +201,11 @@ Changeset writes (`element *`, `changeset apply`, `tab add`, `push`) take the wr
 1. Build the body. Element verbs turn their words into one line-form operation with `argvToOperationLine` (CLI23)
    and parse it locally with `parseEditOperations`. `changeset apply` reads `-f <file>` or stdin and classifies it
    with `classifySource` (CLI71): `operations` sends `{ operations }` (line or JSON form), `replace`, `graph`,
-   `mermaid` and `elements` send `{ replace: { … } }`; an unrecognised file exits 1 ("can't tell what <file> holds:
-   expected edit operations, a graph, Mermaid or elements").
+   `mermaid` and `elements` send `{ replace: { … } }`; a PlantUML file (its first line `@startuml`) is read on the
+   caller's machine by `readPlantUml` ([PlantUML import](../../020-import-export/plantuml-import.md)) and sends the
+   graph it makes as `{ replace: { graph } }`, its skipped lines printed to stderr as a note, a PlantUML text with
+   nothing to draw refused in the reader's words; an unrecognised file exits 1 ("can't tell what <file> holds:
+   expected edit operations, a graph, Mermaid, PlantUML or elements").
 2. Base: `--base <rev>` sends `{ rev }` with the fingerprints of the read copy at that revision when one exists;
    otherwise the latest read copy's `baseFromCopy`: `{ rev, elements }`, `elements` holding `elementFingerprint`
    (which leaves out `LIVE_ELEMENT_FIELDS`) of every element. The api checks the fingerprints of its `targets` only.
