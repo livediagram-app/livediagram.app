@@ -14,7 +14,7 @@ import { restorableDaysOf, TRASH_DAYS_PHRASE, trashDaysWords } from '@livediagra
 import { resolveTab } from '../addressing';
 import { defineVerb, VerbRefusal, type VerbContext } from '../define';
 import { shortestUniquePrefixes } from '@liveworkspace/agent-verbs/refs';
-import { classifySource } from '../source-kind';
+import { classifySource, sayPlantUml } from '../source-kind';
 import { answerText, submitChangeset, writeFlags, type WriteFlags } from '../write';
 import { fileNewTab, TAB_FOLDER_NAME_MAX } from '@liveworkspace/agent-verbs/tab-folders';
 import { AGENT_PRODUCT } from '../agent-product';
@@ -25,7 +25,7 @@ const sourceFlags = {
   file: z
     .string()
     .optional()
-    .describe('A graph, Mermaid or elements file to fill it from, or - for stdin'),
+    .describe('A graph, Mermaid, PlantUML or elements file to fill it from, or - for stdin'),
   template: z.string().optional().describe('A template kind to build it from'),
 };
 
@@ -42,7 +42,7 @@ async function send(ctx: VerbContext, path: string, init: RequestInit): Promise<
 
 const docPath = (id: string) => `/documents/${encodeURIComponent(id)}`;
 
-// What a new tab is made from: a file's graph, Mermaid or elements, a template, or nothing (an empty tab).
+// What a new tab is made from: a file's graph, Mermaid, PlantUML or elements, a template, or nothing (an empty tab).
 async function replaceSourceOf(
   ctx: VerbContext,
   input: { file?: string; template?: string },
@@ -72,8 +72,9 @@ async function replaceSourceOf(
       status: 400,
       code: 'unknown_source',
       message: `can't tell what ${named} holds`,
-      hint: 'expected a graph, Mermaid or elements: livediagram guide build',
+      hint: 'expected a graph, Mermaid, PlantUML or elements: livediagram guide build',
     });
+  sayPlantUml(ctx, source, named, 'livediagram guide build');
   return source.body.replace!;
 }
 
@@ -85,7 +86,7 @@ export const documentCreate = defineVerb({
   id: 'document.create',
   summary: 'Create a document, empty or from a graph, Mermaid, elements or a template',
   description:
-    'Creates a document with one tab, compiled by the api from -f (a graph, Mermaid or elements) or --template; empty without either. Prints its ref, name and link.',
+    'Creates a document with one tab, compiled by the api from -f (a graph, Mermaid, PlantUML or elements) or --template; empty without either. Prints its ref, name and link.',
   behaviour: 'write',
   input: z.object({
     name: z.string().min(1).describe('The new document\u2019s name'),
@@ -290,7 +291,7 @@ export const tabAdd = defineVerb({
   id: 'tab.add',
   summary: 'Add a tab, empty or from a graph, Mermaid, elements or a template',
   description:
-    'Adds a tab to a document as one changeset on a new tab, filled from -f (a graph, Mermaid or elements) or --template; empty without either. Prints the tab, the result lines and the tab rm that undoes it.',
+    'Adds a tab to a document as one changeset on a new tab, filled from -f (a graph, Mermaid, PlantUML or elements) or --template; empty without either. Prints the tab, the result lines and the tab rm that undoes it.',
   behaviour: 'write',
   input: z.object({
     doc: docArg,

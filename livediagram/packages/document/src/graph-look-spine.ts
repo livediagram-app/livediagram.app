@@ -4,7 +4,7 @@
 import { edgeKey } from '@liveworkspace/element-model/auto-layout';
 import type { GraphEdge } from './graph-authoring';
 import { isBackdrop, pinnedId, segmentHitsBox, type Routes } from './graph-look-routes';
-import { inCount, MAIN_EXIT, outEdges, reachOf, type LookNode } from './graph-look-tones';
+import { MAIN_EXIT, reachOf, type LookNode } from './graph-look-tones';
 import { isBoxed, type ArrowElement, type BoxedElement, type Element } from './index';
 
 // The spine straightened (docs/specs/015-api/mcp-server.md §4.7 "Flow lines are elbows"): the main path, from
@@ -25,12 +25,18 @@ export function straightenSpine(
   };
   const cross = (b: BoxedElement) => (axis === 'TB' ? b.x + b.width / 2 : b.y + b.height / 2);
   const reach = reachOf(edges);
-  const start = nodes.find((n) => boxes.has(n.id) && inCount(edges, n.id) === 0);
+  // Each node's edges out and count of edges in, read once rather than over every edge per step.
+  const exitsOf = new Map<string, GraphEdge[]>();
+  for (const e of edges) (exitsOf.get(e.from) ?? exitsOf.set(e.from, []).get(e.from)!).push(e);
+  const ins = new Map<string, number>();
+  for (const e of edges) if (e.to !== e.from) ins.set(e.to, (ins.get(e.to) ?? 0) + 1);
+  const exits = (id: string) => exitsOf.get(id) ?? [];
+  const start = nodes.find((n) => boxes.has(n.id) && (ins.get(n.id) ?? 0) === 0);
   if (!start) return elements;
   const spine: string[] = [start.id];
   const onSpine = new Set(spine);
   for (let at = start.id; ;) {
-    const ways = outEdges(edges, at).filter(
+    const ways = exits(at).filter(
       (e) =>
         !flat.has(edgeKey(e.from, e.to)) &&
         !onSpine.has(e.to) &&
@@ -48,23 +54,27 @@ export function straightenSpine(
   const centres = spine.map((id) => cross(boxes.get(id)!)).sort((a, b) => a - b);
   const line = centres[Math.floor(centres.length / 2)]!;
   const moved = new Map<string, BoxedElement>();
-  const overlaps = (b: BoxedElement, skip: ReadonlySet<string>) =>
-    [...boxes.values()].some(
-      (o) =>
+  // No copy of the boxes per question: this runs for every spine step's group.
+  const overlaps = (b: BoxedElement, skip: ReadonlySet<string>) => {
+    for (const o of boxes.values())
+      if (
         !skip.has(o.id) &&
         !isBackdrop(o) &&
         o.x < b.x + b.width &&
         o.x + o.width > b.x &&
         o.y < b.y + b.height &&
-        o.y + o.height > b.y,
-    );
+        o.y + o.height > b.y
+      )
+        return true;
+    return false;
+  };
   for (const id of spine) {
     const b = boxes.get(id)!;
     const delta = line - cross(b);
     if (Math.abs(delta) < 1) continue;
     const group = [
       id,
-      ...outEdges(edges, id)
+      ...exits(id)
         .filter((e) => flat.has(edgeKey(e.from, e.to)))
         .map((e) => e.to),
     ];

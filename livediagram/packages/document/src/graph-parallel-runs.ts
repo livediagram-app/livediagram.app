@@ -10,6 +10,7 @@ import { arrowRoutePoints } from '@liveworkspace/element-model/arrow-label-layou
 import { anchorPosition } from '@liveworkspace/element-model/geometry';
 import { through } from './graph-look-routes';
 import { isBoxed, type Anchor, type ArrowElement, type BoxedElement, type Element } from './index';
+import { RectGrid } from './rect-grid';
 
 type Pt = { x: number; y: number };
 
@@ -43,13 +44,23 @@ function strikes(a: Pt, b: Pt, box: BoxedElement): boolean {
   );
 }
 
-function clear(pts: readonly Pt[], boxes: readonly BoxedElement[], ends: ReadonlySet<string>) {
-  for (let i = 1; i < pts.length; i++)
-    for (const b of boxes) {
-      // A line's own ends sit on their boxes' outlines: only its first and last runs may touch them.
-      if (ends.has(b.id) && (i === 1 || i === pts.length - 1)) continue;
-      if (strikes(pts[i - 1]!, pts[i]!, b)) return false;
-    }
+// The boxes a line must keep out of, filed by where they are (rect-grid.ts): a run asks only the boxes near it.
+type Boxes = RectGrid<BoxedElement>;
+
+function boxGrid(boxes: readonly BoxedElement[]): Boxes {
+  const grid = new RectGrid<BoxedElement>();
+  for (const b of boxes) grid.add(b, b.x, b.y, b.x + b.width, b.y + b.height);
+  return grid;
+}
+
+function clear(pts: readonly Pt[], boxes: Boxes, ends: ReadonlySet<string>) {
+  for (let i = 1; i < pts.length; i++) {
+    const [a, b] = [pts[i - 1]!, pts[i]!];
+    const edge = i === 1 || i === pts.length - 1;
+    // A line's own ends sit on their boxes' outlines: only its first and last runs may touch them.
+    if (boxes.some(a.x, a.y, b.x, b.y, (box) => !(edge && ends.has(box.id)) && strikes(a, b, box)))
+      return false;
+  }
   return true;
 }
 
@@ -61,7 +72,11 @@ const routeOf = (a: ArrowElement, elements: Element[]) => arrowRoutePoints(a, el
 
 // --- Ends fanned on one anchor --------------------------------------------------------------------------------------
 
-function spreadFannedEnds(elements: Element[], boxes: readonly BoxedElement[]): Element[] {
+function spreadFannedEnds(
+  elements: Element[],
+  boxes: readonly BoxedElement[],
+  grid: Boxes,
+): Element[] {
   const fans = new Map<string, { arrow: ArrowElement; end: 'from' | 'to' }[]>();
   for (const el of elements) {
     if (!angled(el)) continue;
@@ -127,7 +142,7 @@ function spreadFannedEnds(elements: Element[], boxes: readonly BoxedElement[]): 
       const end = pts.length - 1;
       for (let j = Math.max(1, r.from); j <= end; j++) pts[j]![across] = at[across];
       pts[end] = at;
-      if (!clear(pts, boxes, endsOf(r.arrow))) {
+      if (!clear(pts, grid, endsOf(r.arrow))) {
         ok = false;
         break;
       }
@@ -168,9 +183,10 @@ function middleRuns(a: ArrowElement, pts: readonly Pt[]): Seg[] {
   return out;
 }
 
-function partChannels(elements: Element[], boxes: readonly BoxedElement[]): Element[] {
-  let out = elements;
+function partChannels(elements: Element[], boxes: Boxes): Element[] {
+  const out = elements;
   const arrows = out.filter(angled);
+  const byId = new Map(arrows.map((a) => [a.id, a]));
   const pts = new Map(arrows.map((a) => [a.id, routeOf(a, out).map((p) => ({ ...p }))]));
   const segs = arrows.flatMap((a) => middleRuns(a, pts.get(a.id)!));
   const changed = new Set<string>();
@@ -188,8 +204,7 @@ function partChannels(elements: Element[], boxes: readonly BoxedElement[]): Elem
         const moved = route.map((p) => ({ ...p }));
         moved[seg.i - 1]![seg.axis] += by;
         moved[seg.i]![seg.axis] += by;
-        const arrow = out.find((e) => e.id === seg.id) as ArrowElement;
-        if (!clear(moved, boxes, endsOf(arrow))) return false;
+        if (!clear(moved, boxes, endsOf(byId.get(seg.id)!))) return false;
         pts.set(seg.id, moved);
         seg.at += by;
         changed.add(seg.id);
@@ -200,12 +215,24 @@ function partChannels(elements: Element[], boxes: readonly BoxedElement[]): Elem
         if (!tryMove(b, -sign * push)) tryMove(a, sign * push);
       } else tryMove(b, -sign * push * 2);
     }
-  for (const id of changed) {
-    const arrow = out.find((e) => e.id === id) as ArrowElement;
-    const drawn = through(arrow, pts.get(id)!.slice(1, -1), out);
-    out = out.map((e) => (e.id === id ? drawn : e));
+  if (changed.size === 0) return out;
+  // A redrawn line keeps its ends, so where every end sits (and how ends fan on a shared anchor) reads the same
+  // before and after the others are redrawn: each is drawn against the elements as they came, in one pass. Unless an
+  // end sits on another arrow, whose route a redraw moves: then each is drawn against those before it, one by one.
+  if (
+    out.some((e) => e.type === 'arrow' && (e.from.kind === 'on-arrow' || e.to.kind === 'on-arrow'))
+  ) {
+    let next = out;
+    for (const id of changed) {
+      const arrow = next.find((e) => e.id === id) as ArrowElement;
+      const drawn = through(arrow, pts.get(id)!.slice(1, -1), next);
+      next = next.map((e) => (e.id === id ? drawn : e));
+    }
+    return next;
   }
-  return out;
+  return out.map((e) =>
+    e.type === 'arrow' && changed.has(e.id) ? through(e, pts.get(e.id)!.slice(1, -1), out) : e,
+  );
 }
 
 /** Lines that ride side by side moved clearly apart: fanned ends spread over their side, close channels parted. */
@@ -214,7 +241,8 @@ export function partParallelRuns(elements: Element[]): Element[] {
   const boxes = elements
     .filter(isBoxed)
     .filter((b) => !(b.type === 'shape' && b.shape === 'frame'));
-  let out = spreadFannedEnds(elements, boxes);
-  for (let pass = 0; pass < PASSES; pass++) out = partChannels(out, boxes);
+  const grid = boxGrid(boxes);
+  let out = spreadFannedEnds(elements, boxes, grid);
+  for (let pass = 0; pass < PASSES; pass++) out = partChannels(out, grid);
   return out;
 }
