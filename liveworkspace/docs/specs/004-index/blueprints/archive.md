@@ -99,7 +99,8 @@ event. Naming neither keeps `a:<owner>` whatever the title. A move out tells the
 - `sweepEmpty` adds `archived_at IS NULL` (IDX43).
 - Guest merge: `scope` becomes `a:<account>` for the guest's archived items.
 - Collab push (`collab-push.ts`) for an archived item answers `204` and writes nothing.
-- Connected tabs: an archived host or target opens as missing, as a trashed one does.
+- Connected tabs: an archived host or target opens as missing (a trashed target's tab leaves its hosts instead:
+  [connected-tabs.md](../connected-tabs.md#when-the-file-goes-to-the-trash)).
 - `GET /items/:id`, `POST /items/lookup`: unchanged; `archivedAt` is on the item.
 - Open sessions (Work Tracker 1242): each app's `standing` handler (`routes/internal-items.ts`) closes the item's
   room on `archived && !trashed`: `closeArchivedSessions` (`@liveworkspace/api-kit/room-access-client`) posts

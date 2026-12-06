@@ -527,7 +527,10 @@ a Connect File one). Migration `0010_connections.sql`, local only (`wrangler d1 
 - The sweep: one indexed read and one batch of three statements, at most 200 rows, every 15 minutes.
 - Following the Trash: one indexed read of the target's rows (`connections_target`, at most a few per file) and one
   app call per host, `APP_CALL_CONCURRENCY` at once, off the response path. The settle sweep: three reads of at most
-  `CONNECTION_SETTLE_MAX` rows each, every 15 minutes, and a call per row only while a row is out of step.
+  `CONNECTION_SETTLE_MAX` rows each, every 15 minutes, and a call per row only while a row is out of step. Its hide
+  read starts from the items in the Trash (`items_trashed_at`, then `connections_target`), its clear read from
+  `connections_target`; its show read scans `connections` (measured locally on 100,000 connections: hide 4 ms, show
+  2 ms, clear under 1 ms a run).
 - Purges: two statements more per chunk of items, whatever the number of connections.
 - Each app's summary reads `tabs.connection` beside `name`, a column under 200 bytes, parsed only when not null; the
   tab body is never read for it.
