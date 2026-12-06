@@ -1,7 +1,7 @@
 # Blueprint: Publish to the Web
 
 Derived from [Publish to the Web](../publishing.md). The spec decides; this file adds the engineering precision.
-Rules are numbered P1 to P38 and each maps to a test (Testing).
+Rules are numbered P1 to P41 and each maps to a test (Testing).
 
 ## Domain and naming
 
@@ -28,6 +28,7 @@ an identifier of this feature.
 | Writing to safe HTML                       | `packages/knowledge/src/publish/publish-writing.ts`                                           |
 | The site's pages (HTML, CSS, sitemap)      | `packages/knowledge/src/publish/publish-site.ts`, `publish-site-css.ts`, `publish-sitemap.ts` |
 | The site's tree rows and glyphs (P39, P40) | `packages/knowledge/src/publish/publish-site-tree.ts`, `publish-site-icons.ts`                |
+| The ways around the site (P41)             | `packages/knowledge/src/publish/publish-site-nav.ts`                                          |
 | The theme's accent (moved from the editor) | `packages/document/src/knowledge-accent.ts`                                                   |
 | Wire types                                 | `packages/api-schema/src/publishing.ts`                                                       |
 | The snapshot's tables                      | `apps/api/src/publishing/published-schema.ts`                                                 |
@@ -129,6 +130,22 @@ an identifier of this feature.
 - **P40 The badge** (`footer .badge`): the liveknowledge mark (`brandMarkSvg` from `@liveworkspace/brand/svg`,
   compact, its colours following the reader's appearance, ids prefixed `lk-`) and "Published with liveknowledge",
   linking to `https://www.liveknowledge.app`. Drawn once per module and reused.
+- **P41 The editorial layout** (owner, 2026-12-06). One reading column of `COLUMN_PX` (680) in a three-track grid
+  (`.layout`): the left margin (`.rail-left`, 200 px) holds On This Page, read from the drawn writing's own
+  `<h2 id>` and `<h3 id>` (`outlineOf`, a linear scan, at most 40), and Inside This Page (the direct subpages); the
+  right margin (`.rail-right`, 240 px, shown from 1600 px) lists the section's pages (the top-level ancestor's
+  children). A cover runs full width above, and the sheet (`.sheet`) overlaps its foot by 96 px. The masthead
+  (`.mast`) holds the name, up to `MASTHEAD_SECTIONS` (6) section tabs (`.tab`, the top-level pages but the front
+  page unless it has subpages; the rest under More), each with a menu (`.menu`, `MENU_PAGES` 8 pages of
+  `MENU_SUBPAGES` 4 subpages, shown on `:hover` and `:focus-within`), the search form and Contents (the front
+  page's `#contents`; on a phone the drawer's label). The byline reads minutes at `WORDS_PER_MINUTE` (200). Under a
+  page: a top-level page's descendants two levels down as numbered contents (`siteNav` numbers them once, the front
+  page skipped unless it has subpages), a deeper page's children as cards, then Elsewhere (siblings) and the pager.
+  The front page is the home (`.sheet.home`): the name, the title, the writers and date, a large search, its
+  writing, then Contents (every section, pages and subpages) and Recently Updated (`RECENT_PAGES` 3, by `savedAt`).
+  The footer is the index (`FOOTER_PAGES` 6 per section) and the badge. The tree answer carries each page's
+  `description` and `savedAt`, both already public (the meta description and the sitemap). Drawing a 500 page site
+  stays under 250 ms and 400 KB (`publish-site-nav.test.ts` "cost").
 - **P31 A zone's figure** (`zoneFigure`, Work Tracker 1346): the zone's rect where it last stood
   (`zoneCanvasRect` over the tab's laid out pages) and its elements (`zoneMemberIds`), drawn by the shared renderer
   (`renderElementsToSvg`) in the knowledgebase's style (`tabInKnowledgeStyle`), framed to the rect with no
@@ -332,6 +349,7 @@ nosniff` and `Referrer-Policy: strict-origin-when-cross-origin`.
 | P7                        | `site-addresses.test.ts`                                                                                                                                                                                                                                                                                                        |
 | P10, P17, P19             | `published-snapshot.test.ts`                                                                                                                                                                                                                                                                                                    |
 | P16, P39, P40             | `publish-pages.test.ts` "a page" (rows, nesting, the fold inside the row, the cards, the badge, no script)                                                                                                                                                                                                                      |
+| P41                       | `publish-site-nav.test.ts` (numbering, outline, minutes, masthead and menus with their caps, margins, foot, front page, search's places, cost)                                                                                                                                                                                  |
 | P11, P12, P13, P22        | `publish-writing.test.ts`                                                                                                                                                                                                                                                                                                       |
 | P14                       | `published-snapshot.test.ts` "writers"                                                                                                                                                                                                                                                                                          |
 | P15, P16, P20, P21, P23   | `public-site.test.ts`                                                                                                                                                                                                                                                                                                           |
