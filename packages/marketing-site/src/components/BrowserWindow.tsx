@@ -89,7 +89,7 @@ export function BrowserWindow({
           <svg viewBox="0 0 16 16" className="size-2.5 shrink-0 text-slate-500" fill="currentColor">
             <path d="M4.5 7V5.5a3.5 3.5 0 0 1 7 0V7h.5a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm1.6 0h3.8V5.5a1.9 1.9 0 0 0-3.8 0z" />
           </svg>
-          <span className="truncate">
+          <span className="min-w-0 truncate">
             <span className="font-medium text-slate-700 dark:text-slate-200">{host}</span>
             <span className="text-slate-400 dark:text-slate-500">{path}</span>
           </span>

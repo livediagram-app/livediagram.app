@@ -19,6 +19,8 @@
 @source '../../../../livediagram/packages/ui/src/icons';
 /* Every app's logo (components/landing/AppLogo.tsx): its dark-mode accent and shimmer. */
 @source '../../../../packages/brand/src';
+/* The Comparison page's tool tiles: each tool's tone (packages/comparisons/src/looks.ts). */
+@source '../../../../packages/comparisons/src/looks.ts';
 /* The account menu, shared with every app's marketing header. */
 @source '../../../../packages/account-menu/src';
 /* The Settings panel: the shared Settings view, and livediagram's dialog close button. */

@@ -47,7 +47,7 @@ export function Promises() {
         </p>
 
         {/* 18 cells over 3 columns, 16 over 2: every row full. */}
-        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-14 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 [&>*]:min-w-0">
           <Tile
             className="sm:col-span-2 lg:row-span-2"
             art={<AccountArt />}
@@ -168,7 +168,7 @@ function Tile({
       className={`flex flex-col rounded-3xl border border-slate-200 bg-slate-50 p-4 sm:p-5 dark:border-slate-800 dark:bg-slate-900 ${className}`}
     >
       {side ? (
-        <div className="grid items-center gap-6 p-1 lg:grid-cols-2 lg:gap-10 lg:p-2">
+        <div className="grid items-center gap-6 p-1 lg:grid-cols-2 lg:gap-10 lg:p-2 [&>*]:min-w-0">
           {words}
           {side}
         </div>
