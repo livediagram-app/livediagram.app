@@ -52,6 +52,13 @@ export const ITEM_LOOKUP_IDS_MAX = 200;
 // liveworkspace/docs/specs/007-community/community.md "The sweep"): at most this many posts a request.
 export const COMMUNITY_STATES_MAX = 100;
 
+// The scopes of a shared tab's holders (`POST /app/item-scopes`, one-explorer-contracts.md "A shared tab stays in one
+// scope"): at most this many ids a request, more than a drain's holders (DRAIN_SHARES) and the item itself.
+export const ITEM_SCOPES_MAX = 100;
+
+// An item's scope as the index has it: its team, else its owner.
+export type ItemScopeAnswer = { id: string; team: string | null; owner: string };
+
 // Where a Community post's item stands, as the index reads it: `gone` (missing, another app's, archived, a closed
 // account's, or its link no longer the item's), `away` (in the Trash, or not the post owner's), `closed` (in a team or
 // behind a share password) or `public`.

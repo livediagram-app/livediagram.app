@@ -5,13 +5,14 @@
 // what a body keeps beside it. A body is the tab alone: a board's cards and a Sheet's cells are rows of the plan, and
 // stay with it.
 
-import { createTabShares } from '@liveworkspace/index-app';
+import { createTabShares, indexScopeLookup } from '@liveworkspace/index-app';
 import type { SharedTabsSummary } from '@liveplanner/api-schema';
 import type { Element, Tab } from '@liveplanner/project';
 import { sheetRefIds, sheetRefReplaceStatements } from '../db/sheet-refs';
 import { tabStatsOfData, tabStatsStatement } from '../db/tab-stats';
 import { tabWriteStatements } from '../db/tabs';
 import type { PlanEnv } from '../types';
+import { indexAppClient } from '../index-service';
 
 export type { ShareAnswer, ShareMessage, SharedTabCopy } from '@liveworkspace/index-app';
 
@@ -29,6 +30,9 @@ export const planShares = createTabShares<PlanEnv>({
   db: (env) => env.PLAN_DB,
   linkTable: 'plan_tabs',
   itemColumn: 'plan_id',
+  // A holder is sent the tab only while it is in this item's scope, as the index has it now (@liveworkspace/index-app
+  // tab-share-scopes.ts): the same team, or the same person's own items.
+  scopes: (env) => indexScopeLookup(indexAppClient(env)),
   // A tab taken in is stored as any new tab is: body, place, stats, sheet references, saved time.
   insertTab: (env, planId, tab, orderIndex) =>
     tabWriteStatements(

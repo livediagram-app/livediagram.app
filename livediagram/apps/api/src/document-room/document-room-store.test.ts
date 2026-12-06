@@ -68,9 +68,20 @@ const indexFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       expiresAt: 9e12,
     });
   }
+  // A shared tab's drain asks each holder's scope: the document's owner, or the team a test moved it to.
+  if (path.endsWith('/app/item-scopes')) {
+    const { ids } = await req.json<{ ids: string[] }>();
+    return Response.json({
+      scopes: ids
+        .filter((id) => ownerOf(id) !== null)
+        .map((id) => ({ id, team: teamOf.get(id) ?? null, owner: ownerOf(id) })),
+    });
+  }
   return Response.json({ ok: true });
 };
+const teamOf = new Map<string, string>();
 beforeEach(() => {
+  teamOf.clear();
   indexCalls.length = 0;
   vi.stubGlobal('fetch', indexFetch);
 });
@@ -675,6 +686,51 @@ describe('a tab shared between documents', () => {
     expect(holders(w, 'A')).toEqual([]);
     expect(await sharedTabs(w, 'A')).toEqual({ tabs: 0, documents: 0 });
     expect(labels(w, 'A')).toEqual(['From A']);
+  });
+
+  // A link made before a shared tab stayed in one scope (or one left behind by a move into a team): the next drain
+  // detaches the holder in another scope and sends it nothing of the tab
+  // (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "A shared tab stays in one scope").
+  it('detaches a holder that is in another team now, without sending it the tab', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    const w = world({ INDEX_KEY: 'index-key' });
+    await createDocument(w, 'TA', [{ id: 't1', name: 'Board', elements: [box('a', 'From A')] }]);
+    await createDocument(w, 'TB', [{ id: 'tb', name: 'Own', elements: [] }]);
+    expect((await link(w, 'TB', 't1', 'TA')).status).toBe(200);
+    // Ids of their own: the room's scope answers are kept a minute, across tests too.
+    teamOf.set('TA', 'team-1');
+    expect((await save(w, 'TA', 'Team only')).status).toBe(200);
+    await drain(w, 'TA');
+    expect(labels(w, 'TB')).toEqual(['From A']);
+    expect(holders(w, 'TA')).toEqual([]);
+    expect(holders(w, 'TB')).toEqual([]);
+    expect(warn).toHaveBeenCalledWith(
+      '[tab-shares] detached',
+      expect.objectContaining({ to: 'TB' }),
+    );
+    // B's edits stay in B.
+    expect((await save(w, 'TB', 'Mine')).status).toBe(200);
+    await drain(w, 'TB');
+    expect(labels(w, 'TA')).toEqual(['Team only']);
+  });
+
+  it('refuses to link a tab of a team canvas into a personal one', async () => {
+    const w = await twoDocuments();
+    const teamGrant = `G.${btoa(JSON.stringify({ item: 'B', sub: OWNER, level: 'edit', tab: null, team: 'team-1', owner: OWNER, exp: 9e9 }))}`;
+    const res = await w.send(
+      'POST',
+      '/api/documents/B/tabs/t1/link',
+      { from: 'A' },
+      {
+        ...as(OWNER),
+        'X-Index-Grant': teamGrant,
+      },
+    );
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: 'different_scope' });
+    expect(labels(w, 'B', 't1')).toBeNull();
+    expect(holders(w, 'A')).toEqual([]);
   });
 
   it('grants the holder taking it in the images its sender may serve, and no others', async () => {

@@ -6,6 +6,7 @@ import {
   INDEX_APP_HEADER,
   type App,
   type CommunityStateAnswer,
+  type ItemScopeAnswer,
   type CommunityStateAsk,
 } from './constants';
 import type {
@@ -187,6 +188,10 @@ export function createIndexAppClient({ app, key, baseUrl, fetch: doFetch }: Inde
       ).gone,
     communityStates: async (posts: readonly CommunityStateAsk[]): Promise<CommunityStateAnswer[]> =>
       (await post<{ states: CommunityStateAnswer[] }>('/community/states', { posts })).states,
+    // The team and owner of up to ITEM_SCOPES_MAX of this app's items (a shared tab's drain): ids the index does not
+    // know as this app's are left out. Read only.
+    itemScopes: async (ids: readonly string[]): Promise<ItemScopeAnswer[]> =>
+      (await post<{ scopes: ItemScopeAnswer[] }>('/item-scopes', { ids })).scopes,
   };
 }
 

@@ -1139,7 +1139,7 @@ its team when it has one, else its owner.
   again like a failed send. An app with no index key (local tests) skips the check.
 - The holder receiving a body does not ask again: every holder runs the same check before it sends.
 
-`POST /app/item-scopes` takes `{ids}` (1 to 50 item ids, `ITEM_SCOPES_MAX`) with the app's key and answers
+`POST /app/item-scopes` takes `{ids}` (1 to 100 item ids, `ITEM_SCOPES_MAX`) with the app's key and answers
 `{scopes: [{id, team, owner}]}` for those of the ids that are items of the calling app, in the Trash or not; an id
 it does not know, or another app's, is left out. Read only.
 
