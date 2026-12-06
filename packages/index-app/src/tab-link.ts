@@ -8,17 +8,31 @@
 // stops anyone putting one into an item they cannot edit. The source's grant is the index's to give: the request
 // carries the target's alone.
 //
+// Both items must be in one scope (tab-share-scopes.ts): the same team, or both personal items of the same owner, as
+// the two grants name them. A tab of a team's item never goes into another team's item or anyone's own, nor back.
+//
 // The app supplies its grants and the two items' rooms; this decides and runs the steps, so the four apps answer
 // alike: 400 with no `from` or `from` the target itself, 403 without the access above, 404 for a `from` or tab that
-// is not there, 409 when the tab is already held by MAX_TAB_HOLDERS items, and the tab as the target now holds it.
+// is not there, 403 `different_scope` for items in two scopes, 409 when the tab is already held by MAX_TAB_HOLDERS
+// items, and the tab as the target now holds it.
 
+import { sameItemScope } from './tab-share-scopes';
 import { MAX_TAB_HOLDERS, type SharedTabCopy } from './tab-shares';
 
-// What a grant says, as an app's route reads it (its own access shape mapped onto this).
-export type TabLinkAccess = { level: string; tab: string | null; shareCode: string | null };
+// What a grant says, as an app's route reads it (its own access shape mapped onto this): the level, the one tab it is
+// confined to, the share code it came through, and the item's team and owner as the index named them.
+export type TabLinkAccess = {
+  level: string;
+  tab: string | null;
+  shareCode: string | null;
+  team: string | null;
+  owner: string | null;
+};
 
 // May the caller link tabs into or out of the item they hold `access` on? Full edit access of their own.
-export function mayLinkTabs(access: TabLinkAccess | null | undefined): boolean {
+export function mayLinkTabs(
+  access: Pick<TabLinkAccess, 'level' | 'tab' | 'shareCode'> | null | undefined,
+): boolean {
   return !!access && access.level === 'edit' && access.shareCode === null && access.tab === null;
 }
 
@@ -47,6 +61,7 @@ export type TabLinkInput<T> = {
 
 export type TabLinkOutcome<T> =
   | { ok: true; tab: T }
+  // `error`: `forbidden`, `different_scope`, `not_found`, `too_many_holders`, or the 400's reason.
   | { ok: false; status: 400 | 403 | 404 | 409; error: string }
   | { ok: false; response: Response };
 
@@ -61,6 +76,8 @@ export async function linkSharedTab<T>(input: TabLinkInput<T>): Promise<TabLinkO
   if (source instanceof Response) return { ok: false, response: source };
   if (source === 'missing') return { ok: false, status: 404, error: 'not_found' };
   if (!mayLinkTabs(source)) return { ok: false, status: 403, error: 'forbidden' };
+  if (!sameItemScope(input.target, source))
+    return { ok: false, status: 403, error: 'different_scope' };
 
   // Already here (linked before, or the same id by chance): answered as it is, as a repeat link always was.
   const held = await input.held();

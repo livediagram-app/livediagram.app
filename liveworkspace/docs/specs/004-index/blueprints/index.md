@@ -147,6 +147,7 @@ is `{}`).
 | `/app/items/:id/{summary,events,collab/:tab,forms/:tab,forms/:tab/seen}`, `/app/forms/:code`, `/app/items/:id/forms/:tab/seen/:person` | PUT, GET                      | [inbox.md](inbox.md), [events.md](events.md) |
 | `/app/people/:id/count`                                                                                                                | GET                           | [sharing.md](sharing.md) (notices)           |
 | `/app/community/states`                                                                                                                | POST                          | [sharing.md](sharing.md)                     |
+| `/app/item-scopes`                                                                                                                     | POST                          | this file (`item-scopes.ts`)                 |
 | `/app/people/:id/drive`                                                                                                                | GET, PUT, DELETE              | this file                                    |
 | `/app/migration/handoff`                                                                                                               | POST                          | [guest-merge.md](guest-merge.md)             |
 | `/internal/merge`                                                                                                                      | POST                          | [guest-merge.md](guest-merge.md)             |
@@ -258,9 +259,11 @@ a notice queue's two lines are literals in its own file, written by `notice-queu
 | `warn`  | `[notify-email] the sender allowance could not be`    | `notify-claims.ts`     |
 | `warn`  | `[room-purge] did not reach the room`                 | `purge.ts`             |
 | `info`  | `[room-purge] purged`                                 | `purge.ts`             |
+| `warn`  | `[tab-shares] detached`                               | `tab-shares.ts`        |
 | `warn`  | `[tab-shares] leave failed`                           | `tab-shares.ts`        |
 | `warn`  | `[tab-shares] parked`                                 | `tab-shares.ts`        |
 | `warn`  | `[tab-shares] send failed`                            | `tab-shares.ts`        |
+| `warn`  | `[tab-shares] scopes unavailable`                     | `tab-shares.ts`        |
 | `warn`  | `[teams] accounts unreachable; the claim stands`      | `teams.ts`             |
 | `error` | `[teams] create_failed`                               | `teams.ts`             |
 | `warn`  | `[teams] create_refused`                              | `teams.ts`             |
@@ -292,6 +295,7 @@ a notice queue's two lines are literals in its own file, written by `notice-queu
 | `liveworkspace/apps/index/src/inbox.ts`             | The Inbox (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Inbox"): across every app, open actions and cards assigned to or by me, unresolved threads (an element's or a car…                            |
 | `liveworkspace/apps/index/src/index.ts`             | liveworkspace's index (liveworkspace/docs/specs/004-index/index-service.md): one Worker on liveworkspace.app/api/index holding where every Canvas, Plan, Document and Design is and who ca…                            |
 | `liveworkspace/apps/index/src/items.ts`             | Items (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "Items"): listing, making, reading, renaming and moving, the Trash, copies, opens and grants.                                                      |
+| `liveworkspace/apps/index/src/item-scopes.ts`       | `POST /app/item-scopes`: the team and owner of up to 100 of the calling app's items, for a shared tab's drain (one-explorer-contracts.md "A shared tab stays in one scope")                                            |
 | `liveworkspace/apps/index/src/local-db-hint.ts`     | A local database behind the migrations says so: in development a failed request on a missing table or column logs the fix                                                                                              |
 | `liveworkspace/apps/index/src/items/shared.ts`      | What the item routes share: `clientIpOf`, `DEFAULT_TITLE`, `EMPTY_TRASH_MAX`                                                                                                                                           |
 | `liveworkspace/apps/index/src/items/list-routes.ts` | Listing items and the Trash: filters, list specs, `handleList`, `handleTrash`                                                                                                                                          |
@@ -362,6 +366,7 @@ a notice queue's two lines are literals in its own file, written by `notice-queu
 | `packages/index-app/src/room-ticket.ts`             | A socket's ticket into an item's room (`…/ws?t=`) and its renewals: the index's grant, encrypted for a workbench or a view-only client (`{ pairing: null, cap }`, opened as `cap`; one-explorer-contracts.md "Grants") |
 | `packages/index-app/src/service.ts`                 | An app's api reaching liveworkspace's index (liveworkspace/docs/specs/004-index/one-explorer.md, one-explorer-contracts.md): where every item is and who may open it                                                   |
 | `packages/index-app/src/tab-link.ts`                | "Add to <Item>": `POST /api/<items>/:target/tabs/:tabId/link {from}` shares a tab of another of the caller's items (`from`) into `target` (tab-shares.ts)                                                              |
+| `packages/index-app/src/tab-share-scopes.ts`        | A shared tab stays in one scope: `sameItemScope`, and the drain's short-lived cache of the index's answers (`POST /app/item-scopes`)                                                                                   |
 | `packages/index-app/src/tab-shares.ts`              | A tab shared between items: one tab in several of a person's items at once, an edit in any reaching the others (each app's "Add to <Item>", its `tab-<item>-many-to-many.m…                                            |
 | `packages/index-app/src/tabs.ts`                    | An item's tabs alone (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "An item's tabs"): `GET /api/<items>/:id/tabs` answers `{ tabs: [{ id, name, kind }] }`, in the item's …                            |
 | `packages/index-app/src/teams.ts`                   | Team access for an app on the index (liveworkspace/docs/specs/003-accounts/accounts.md "Teams"): an app keeps no copy of teams.                                                                                        |
@@ -642,6 +647,9 @@ Migrations, in order:
 | `GRANT_CACHE_MAX`               | `1000`                                                                                 | `service.ts`                          |
 | `MAX_TAB_HOLDERS`               | `20`                                                                                   | `tab-shares.ts`                       |
 | `DRAIN_SHARES`                  | `50`                                                                                   | `tab-shares.ts`                       |
+| `SCOPE_CACHE_MS`                | `60_000`                                                                               | `tab-share-scopes.ts`                 |
+| `SCOPE_CACHE_MAX`               | `1000`                                                                                 | `tab-share-scopes.ts`                 |
+| `ITEM_SCOPES_MAX`               | `100`                                                                                  | `index-client` `constants.ts`         |
 | `ITEM_TABS_SEGMENT`             | `'tabs'`                                                                               | `tabs.ts`                             |
 | `MISS_RECHECK_MS`               | `2_000`                                                                                | `teams.ts`                            |
 | `FRESH_TEAMS_MS`                | `30_000`                                                                               | `teams.ts`                            |

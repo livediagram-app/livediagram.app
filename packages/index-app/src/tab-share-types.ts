@@ -1,6 +1,8 @@
 // The shapes and the schema of a tab shared between items (tab-shares.ts, which re-exports all of it): the caps, the
 // tables and trigger in each item's SQLite, the messages holders send each other, and what the app configures.
 
+import type { ItemScopeLookup } from './tab-share-scopes';
+
 // The items one tab may be held by at once, the first included. Each join tells every earlier holder, so a tab held
 // by n items has sent about n²/2 small `join` messages over its life, and a write to it is n - 1 calls.
 export const MAX_TAB_HOLDERS = 20;
@@ -78,6 +80,10 @@ export type SharedTabBody = { id: string; name: string; data: string; updatedAt:
 export type ShareDb = Pick<D1Database, 'prepare' | 'batch'>;
 
 export type TabSharesConfig<E> = {
+  // The index's answer for the scopes of some items (`POST /app/item-scopes`), which a drain checks each holder's
+  // against this item's before sending it anything (tab-share-scopes.ts). Null, or left out: no index to ask (local
+  // tests), and nothing is checked.
+  scopes?: (env: E) => ItemScopeLookup | null;
   // The item's SQLite (its D1-shaped facade) in the env the app's code runs with.
   db: (env: E) => ShareDb;
   // The app's link table and its item column (`document_tabs`, `document_id`).
@@ -108,7 +114,8 @@ export type TabSharesConfig<E> = {
   };
 };
 
-export type ShareDrain = { sent: number; failed: number; more: boolean };
+// `detached`: holders found in another scope and dropped (tab-share-scopes.ts), each a (tab, holder) pair.
+export type ShareDrain = { sent: number; failed: number; more: boolean; detached: number };
 export type SharedTabsCount = { tabs: number; items: number };
 
 // The send a drain makes: one call to the item `to`'s Durable Object (its `receiveShares` RPC).

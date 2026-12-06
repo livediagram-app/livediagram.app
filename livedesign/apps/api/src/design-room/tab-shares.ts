@@ -4,7 +4,7 @@
 // trigger-filled outbox, and the later write wins. This is livedesign's part of it: how a tab taken in is stored,
 // what a body keeps beside it, and the images and photo blobs a body may carry.
 
-import { createTabShares } from '@liveworkspace/index-app';
+import { createTabShares, indexScopeLookup } from '@liveworkspace/index-app';
 import type { SharedTabsSummary } from '@livedesign/api-schema';
 import type { Tab } from '@livedesign/design';
 import { photoBlobIdsOf } from '@livedesign/photo-engine';
@@ -18,6 +18,7 @@ import { tabStatsOfData, tabStatsStatement } from '../db/tab-stats';
 import { tabWriteStatements } from '../db/tabs';
 import type { DesignEnv } from '../types';
 import { sharedTabComponents, takeSharedTabComponents } from './component-share';
+import { indexAppClient } from '../index-service';
 
 export type { ShareAnswer, ShareMessage, SharedTabCopy } from '@liveworkspace/index-app';
 
@@ -47,6 +48,9 @@ export const designShares = createTabShares<DesignEnv>({
   db: (env) => env.DESIGN_DB,
   linkTable: 'design_tabs',
   itemColumn: 'design_id',
+  // A holder is sent the tab only while it is in this item's scope, as the index has it now (@liveworkspace/index-app
+  // tab-share-scopes.ts): the same team, or the same person's own items.
+  scopes: (env) => indexScopeLookup(indexAppClient(env)),
   // A tab taken in is stored as any new tab is: body, place, stats, image references, saved time.
   insertTab: (env, designId, tab, orderIndex) =>
     tabWriteStatements(
