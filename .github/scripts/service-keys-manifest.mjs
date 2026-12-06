@@ -256,6 +256,11 @@ const platform = [
     'AI_KEY_SECRET_PREVIOUS',
     "AI_KEY_SECRET's previous value, only while its own rotation runs",
   ),
+  pasted(
+    'community',
+    'COMMUNITY_TEAM_ACCOUNTS',
+    'the account ids whose Community posts wear the Team mark (comma separated)',
+  ),
   pasted('drive', 'GOOGLE_CLIENT_SECRET', "the Drive mirror's Google OAuth client secret"),
   pasted('drive', 'GOOGLE_PICKER_KEY', "the Google Picker's API key"),
   pasted('drive', 'GOOGLE_APP_ID', "the Google Cloud project number (the Picker's app id)"),

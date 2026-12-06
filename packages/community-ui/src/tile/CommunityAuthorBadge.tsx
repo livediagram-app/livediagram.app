@@ -2,7 +2,7 @@
 
 import type { CommunityAuthor } from '@liveworkspace/community';
 import { IDENTITY_FILL, identityVars } from '../identity-fill';
-import { GlyphDisc, HoverCard } from '@liveworkspace/ui';
+import { Chip, GlyphDisc, HoverCard } from '@liveworkspace/ui';
 
 // The one initial shown for an author (docs/specs/025-community/community.md).
 export function communityAuthorInitial(name: string): string {
@@ -47,9 +47,12 @@ export function CommunityAuthorBadge({
 export function CommunityTeamMark() {
   return (
     <HoverCard title="Team" description="Builds the apps.">
-      <span className="inline-flex h-[18px] shrink-0 items-center rounded-full bg-violet-100 px-1.5 text-[11px] font-semibold leading-none text-violet-700 dark:bg-violet-500/20 dark:text-violet-200">
+      <Chip
+        height={18}
+        className="bg-violet-100 px-1.5 text-[11px] font-semibold leading-none text-violet-700 dark:bg-violet-500/20 dark:text-violet-200"
+      >
         Team
-      </span>
+      </Chip>
     </HoverCard>
   );
 }
