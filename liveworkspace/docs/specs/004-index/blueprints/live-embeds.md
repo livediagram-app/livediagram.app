@@ -80,8 +80,10 @@ fixed)`, handed to the face by `LiveEmbedTabProvider` (`@liveworkspace/workbench
   `:root[data-frame-layout]`.
 - Each target's `WorkbenchPage` wraps a live embed's editor in `data-live-embed-frame` (`display: contents`); its
   `globals.css` hides `[data-live-embed-frame] [data-zoom-cluster]`.
-- `EmbedChrome` draws its Open in <App> badge only with a share code, so a live embed's frame (none) shows the tab
-  switcher alone; livediagram's canvas lands on Fit to Screen in any embed (`embedMode`), never the phone focus.
+- `EmbedChrome` (one component, `packages/workbench/src/components/chrome/EmbedChrome.tsx`, each target binding its
+  name and share view) draws its Open in <App> badge only with a share code, so a live embed's frame (none) shows
+  the tab switcher alone, its menu fitted to the room above the switcher (Work Tracker 1600); livediagram's canvas
+  lands on Fit to Screen in any embed (`embedMode`), never the phone focus.
 - Redeem (`POST sessions` at the target app) uses `sessionTokenFacts`: for `EMBED_TOKEN_ID`, read-only and no expiry
   of its own, so the role is `view` and the session lasts `LIVE_EMBED_SESSION_TTL_MS`.
 - The app's session check (`POST internal/workbench/session`) uses `sessionTokenFacts` likewise: `level: 'view'`.

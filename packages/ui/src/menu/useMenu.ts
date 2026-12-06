@@ -23,6 +23,7 @@ import {
   itemLabel,
   menuItemsOf,
   ownsFocus,
+  revealInMenu,
   tabbableNeighbour,
 } from './menu-dom';
 import {
@@ -214,9 +215,13 @@ export function useMenu({
     // runs, so focus has already fallen to the body and ownsFocus can no longer see it was here.
     const doc = element.ownerDocument;
     let holding = element.contains(doc.activeElement);
-    const onFocusIn = () => {
+    // Focus moves with preventScroll (the page never jumps), so a scrolling menu brings the row
+    // focus reaches into view itself: the arrows, typeahead, and the entry focus lands on at open.
+    const onFocusIn = (e: FocusEvent) => {
       holding = true;
+      if (e.target instanceof HTMLElement) revealInMenu(element, e.target);
     };
+    if (doc.activeElement instanceof HTMLElement) revealInMenu(element, doc.activeElement);
     const onFocusOut = (e: FocusEvent) => {
       if (e.relatedTarget instanceof Node && !element.contains(e.relatedTarget)) holding = false;
     };

@@ -17,6 +17,8 @@
     "./components/chrome/phone-apps/phone-apps-section": "./src/components/chrome/phone-apps/phone-apps-section.ts",
     "./components/item-call/useItemCallAction": "./src/components/item-call/useItemCallAction.ts",
     "./components/ask/AskCitationBar": "./src/components/ask/AskCitationBar.tsx",
+    "./components/chrome/EmbedChrome": "./src/components/chrome/EmbedChrome.tsx",
+    "./components/chrome/embed-tab-menu-fit": "./src/components/chrome/embed-tab-menu-fit.ts",
     "./components/chrome/ShareVisibilityButton": "./src/components/chrome/ShareVisibilityButton.tsx",
     "./components/chrome/VisibilityLegend": "./src/components/chrome/VisibilityLegend.tsx",
     "./components/chrome/share-states": "./src/components/chrome/share-states.tsx",
