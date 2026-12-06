@@ -70,19 +70,23 @@ livedocuments (decided: one comment system, no anchor column on `page_threads`).
 writing, so the anchor moves with the text through any edit, live co-editing included, never by character offset.
 
 - **While reading** (decided; edit mode keeps the formatting bar's Comment and Assign Action, ⌘⌥M): an Editor or a
-  Participant who picks words in the writing with a mouse, a pen or a trackpad gets a small **selection bar** the
-  moment the press lets go: two buttons, **Comment** (a speech bubble, indigo) and **Add Action** (a tick in a ring,
-  emerald), on a white card (slate-900 in dark mode) with the app's shadow, 8 px above the words' first line, centred
-  on them, or under their last line when there is no room above. Each button's tooltip names it and its key:
-  "Comment (⌘⌥M)", "Add Action (⌘⌥A)" (Ctrl+Alt elsewhere); the keys work too while words are picked, without the
-  bar. Hover tints a button in its note's colour, focus shows the brand ring, and the bar rises in with a 120 ms fade
-  (none under reduced motion). The bar goes when the words go, on Escape, on a scroll that takes the words away, and
-  on a press anywhere else. Not offered for words in the Title, in a table's cell (a note marks a block's own runs),
-  across the meta row or the foot, or for a Viewer or a link visitor who may only view.
-- **On a touch screen** no bar floats over the words: the browser's own callout sits there and no page may replace it
-  ([The selection menu](../../../../liveworkspace/docs/specs/004-index/send-to-plan.md#the-selection-menu)). The
-  docked selection menu gains **Comment** and **Add Action** rows, after Copy, so a long press, then a tap on the
-  menu, comments without fighting the callout. Right-click on desktop shows the same rows.
+  Participant who picks words in the writing gets **Comment** (a speech bubble) and **Add Action** (a tick in a ring)
+  as rows of the one **selection menu** ([The selection menu](../../../../liveworkspace/docs/specs/004-index/send-to-plan.md#the-selection-menu)),
+  grouped with **Send to Plan** and **Send to Diagram** after Copy: no separate bar floats over the words (owner,
+  2026-12-06, Work Tracker 1597: "these should be in the context menu inside like Send to Plan is"). With a mouse, a
+  pen or a trackpad the menu opens by itself the moment the press that picked the words lets go, under their last
+  line where the press let go, leaving focus where it was (so ⌘C and the keys still reach the words); a right-click
+  on the words, or the menu key, opens the same menu. Each row shows its key: "⌘⌥M" and "⌘⌥A" (Ctrl+Alt elsewhere),
+  and the keys work while words are picked without the menu. The menu goes when the words go, on Escape, and on a
+  press anywhere else. It opens by itself only where the rows would show: a Viewer or a link visitor who may only
+  view picks words with no menu, as before (a right-click still gives them Copy and the sends where they may send).
+- **Where no note goes** (the Title, a table's cell; a note marks a block's own runs): the menu opened there (a
+  right-click, a long press) shows Comment and Add Action greyed with the reason under each ("Not available in the
+  Title", "Not available in a table", as the edit toolbar says it), and a press that picks them opens no menu by itself. Words across
+  the meta row or the foot are outside the writing and get no rows at all.
+- **On a touch screen** the menu docks to the screen's edge as it does for Send to Plan, clear of the browser's own
+  callout, with the same rows in the same order, so a long press, then a tap on the menu, comments without fighting
+  the callout.
 - **What it does:** the words get the note's mark and its marker appears in the margin, in one edit straight into
   the page as saved (no draft, no Edit): a comment is not an edit of the page. Comment opens the marker's thread with
   its composer focused; Add Action opens the Assign Action dialog (assignee, optional due date). Both write the same
@@ -137,12 +141,12 @@ one compact card each, on the page's ground as a thread's card is:
 
 ### Share roles (comments on the writing)
 
-| Action                                                   | Editor | Participant | Viewer | Link visitor (view) | Link visitor (edit) |
-| -------------------------------------------------------- | ------ | ----------- | ------ | ------------------- | ------------------- |
-| See the highlights, the markers and the list             | yes    | yes         | yes    | yes                 | yes                 |
-| Open a note's thread or action                           | yes    | yes         | yes    | yes                 | yes                 |
-| Selection bar, menu rows, ⌘⌥M / ⌘⌥A: Comment, Add Action | yes    | yes         | no     | no                  | yes                 |
-| Reply, resolve, reopen; assign, complete an action       | yes    | yes         | no     | no                  | yes                 |
+| Action                                              | Editor | Participant | Viewer | Link visitor (view) | Link visitor (edit) |
+| --------------------------------------------------- | ------ | ----------- | ------ | ------------------- | ------------------- |
+| See the highlights, the markers and the list        | yes    | yes         | yes    | yes                 | yes                 |
+| Open a note's thread or action                      | yes    | yes         | yes    | yes                 | yes                 |
+| Selection menu rows, ⌘⌥M / ⌘⌥A: Comment, Add Action | yes    | yes         | no     | no                  | yes                 |
+| Reply, resolve, reopen; assign, complete an action  | yes    | yes         | no     | no                  | yes                 |
 
 Gated on `can.takePart` in the editor and by the room and the api as every element thread is, with a test per role.
 
@@ -155,8 +159,8 @@ ref. Starting a note on some words from an agent is not built (an agent comments
 
 ### Telemetry (comments on the writing)
 
-`Element·Added` typed `ArticleComment` or `ArticleAction` as in edit mode, and `UI·Used ReadingNoteBar`,
-`UI·Used ReadingNoteMenu` or `UI·Used ReadingNoteKey` for where it came from; a card in the list opened as
+`Element·Added` typed `ArticleComment` or `ArticleAction` as in edit mode, and `UI·Used ReadingNoteMenu` or
+`UI·Used ReadingNoteKey` for where it came from (`ReadingNoteBar` named the floating bar this menu replaced); a card in the list opened as
 `UI·Used OpenNoteFromComments`.
 
 ### Performance (comments on the writing)
