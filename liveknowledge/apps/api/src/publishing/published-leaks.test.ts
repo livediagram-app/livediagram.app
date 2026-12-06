@@ -182,7 +182,15 @@ describe('what is never published', () => {
         'tree',
       ]);
       for (const entry of answer.site.tree)
-        expect(Object.keys(entry).sort()).toEqual(['address', 'icon', 'parent', 'title']);
+        // Its first words and last save are the page's own public meta description and sitemap date.
+        expect(Object.keys(entry).sort()).toEqual([
+          'address',
+          'description',
+          'icon',
+          'parent',
+          'savedAt',
+          'title',
+        ]);
       if (answer.page)
         expect(Object.keys(answer.page).sort()).toEqual([
           'address',

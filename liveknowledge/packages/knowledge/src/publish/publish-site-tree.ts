@@ -13,6 +13,10 @@ export type SiteTreeEntry = {
   icon: string | null;
   /** The parent page's address; null at the top. */
   parent: string | null;
+  /** Its first words (the meta description), for the contents and the subpage cards; absent draws none. */
+  description?: string;
+  /** When it was last saved, for the contents and Recently Updated; absent draws none. */
+  savedAt?: number;
 };
 
 export const UNTITLED_PAGE = 'Untitled Page';

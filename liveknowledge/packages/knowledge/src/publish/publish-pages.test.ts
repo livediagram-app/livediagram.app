@@ -209,7 +209,7 @@ describe('a page', () => {
     );
     expect(html).not.toContain('noindex');
     expect(html).toContain(
-      '<nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="/kb/acme/guides"><span class="glyph" aria-hidden="true">📘</span>Guides</a></li></ol></nav>',
+      '<nav class="path" aria-label="Breadcrumb"><ol><li><a href="/kb/acme/guides">Guides</a></li></ol></nav>',
     );
     expect(html).toContain(
       '<details open><summary class="row" style="--level:1"><span class="fold" aria-hidden="true"><svg class="chevron"',
@@ -220,15 +220,15 @@ describe('a page', () => {
     expect(html).toContain('Updated 21 November 2026');
     expect(html).not.toContain('Written by');
     expect(html).not.toContain('<script');
-    expect(html).toContain('<main id="main"><article class="column">');
+    expect(html).toContain('<main id="main"><div class="layout">');
   });
 
   it('opens the page with its cover band, as the snapshot drew it (P33)', () => {
     const cover = '<div class="cover"><img src="/kb/acme/media/pic" alt=""></div>';
     const html = renderSitePage(view(), page({ cover }));
-    expect(html).toContain(`<main id="main">${cover}<article class="column">`);
+    expect(html).toContain(`<main id="main">${cover}<div class="layout over-cover">`);
     expect(renderSitePage(view(), page({ cover: '' }))).toContain(
-      '<main id="main"><article class="column">',
+      '<main id="main"><div class="layout">',
     );
   });
 
@@ -248,9 +248,13 @@ describe('a page', () => {
     expect(html).toContain('<link rel="canonical" href="https://www.liveknowledge.app/kb/acme">');
     expect(html).toContain('<meta name="description" content="Start Here">');
     expect(html).toContain('<p class="icon" aria-hidden="true">👋</p>');
-    expect(html).toContain('Written by Ana and Ben');
-    expect(html).toContain('<a class="pager-card next" rel="next" href="/kb/acme/guides">');
-    expect(html).not.toContain('class="crumbs"');
+    // The front page is the home: its writers and date under the title, Contents in the pager's place.
+    expect(html).toContain(
+      '<p class="home-meta">Written by Ana and Ben · Updated 21 November 2026</p>',
+    );
+    expect(html).not.toContain('class="pager"');
+    expect(html).toContain('<section id="contents"');
+    expect(html).not.toContain('class="path"');
     expect(html).toContain('<details><summary class="row" style="--level:1">');
   });
 
@@ -280,7 +284,8 @@ describe('a page', () => {
       parent: i === 0 ? null : `p${i - 1}`,
     }));
     const html = renderSitePage(view({ tree: deep }), page({ address: 'p11', title: 'P11' }));
-    const nav = html.slice(html.indexOf('<nav class="side"'), html.indexOf('</nav>'));
+    const side = html.indexOf('<nav class="side"');
+    const nav = html.slice(side, html.indexOf('</nav>', side));
     expect(nav).not.toContain('href="/kb/acme/p8"');
     expect(nav).toContain('href="/kb/acme/p7"');
   });
@@ -300,9 +305,9 @@ describe('search and the not found page', () => {
       { address: 'start-here', title: 'Start Here', snippet: '' },
     ]);
     expect(found).toContain(
-      '<a href="/kb/acme/setup">Untitled Page</a><p>Run <mark>setup</mark> &lt;now&gt;</p>',
+      '<a href="/kb/acme/setup"><span class="r-where">Guides</span><span class="r-title">Untitled Page</span><span class="r-snippet">Run <mark>setup</mark> &lt;now&gt;</span></a>',
     );
-    expect(found).toContain('<a href="/kb/acme">Start Here</a></li>');
+    expect(found).toContain('<a href="/kb/acme"><span class="r-title">Start Here</span></a></li>');
     expect(found).toContain('<title>Search: setup · Acme &lt;Help&gt;</title>');
   });
 
