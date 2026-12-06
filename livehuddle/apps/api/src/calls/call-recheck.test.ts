@@ -134,6 +134,18 @@ describe('CallRecheck', () => {
     expect(kit.closed).toEqual([['S-c', ['5']]]);
   });
 
+  it('keeps checking everyone when one person is touched after a save', async () => {
+    const kit = setup([s('a', 'S-a'), s('c', 'S-c')]);
+    kit.walk('a', 1150, 300);
+    kit.walk('c', 5000, 5000);
+    await kit.grant('S-c', ['5', 'S-a']);
+    kit.recheck.touch(null);
+    // A later touch of one person does not narrow the pending check back to them.
+    kit.recheck.touch('a');
+    await kit.tick();
+    expect(kit.closed).toEqual([['S-c', ['5']]]);
+  });
+
   it('closes what a lowered hand no longer carries, and a stopped screen', async () => {
     const sessions = [s('ed', 'S-ed', 'edit'), s('pt', 'S-pt'), s('vw', 'S-vw', 'view')];
     const kit = setup(sessions);

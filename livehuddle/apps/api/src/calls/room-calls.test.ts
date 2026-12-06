@@ -387,4 +387,13 @@ describe('RoomCalls touches', () => {
     const grants = new Map([['S-ed', new Map([['1', { sessionId: 'S-pt', trackName: 'mic' }]])]]);
     expect(calls.recheck(grants, new Set()).size).toBe(0);
   });
+
+  it('skips a connection that never joined the call', () => {
+    const { calls, walk } = setup([...sessions, s('lurker', 'participate')]);
+    walk('pt', 500, 300);
+    walk('ed', 500, 1200);
+    walk('lurker', 500, 1200);
+    const grants = new Map([['S-ed', new Map([['1', { sessionId: 'S-pt', trackName: 'mic' }]])]]);
+    expect([...calls.recheck(grants, null)]).toEqual([['S-ed', ['1']]]);
+  });
 });
