@@ -46,7 +46,10 @@ the `trashed` row already says who sent it there).
 
 Each row: the team, its kind, the app (the document's; `liveworkspace` for a team's own and a connection's), who did it
 (their id, and the name accounts sent for a team event), whom a team event is about (`personId`), the document's id
-and its name then, the event's detail, and when. A row of a document that is later deleted keeps its id and name.
+and its name then, the event's detail, and when. An invitation (`team_invite_sent`) is about an address, not an
+account: accounts sends no `personId` for it, and the read never names one for it either (rows written before that
+change may still hold the invited account's id, which the read ignores), so the row says the address the admin
+typed and never who holds it. A row of a document that is later deleted keeps its id and name.
 
 ## How it is written
 
@@ -92,7 +95,9 @@ hour-old claim.
   (milliseconds; `from` inclusive, `to` exclusive).
 - **Pages**: `limit` rows (50 by default, at most 100) and `nextCursor` for the next page, or null at the end.
 - **Each row**: its id, kind and app; who did it (`actor`: their id and name) and whom a team event is about
-  (`subject`); the document's id and its name then; the event's detail; and when.
+  (`subject`); the document's id and its name then; the event's detail; and when. An invitation's row has no
+  `subject` and no `detail.personId` (its `detail.memberName`, the address typed, says whom), in the JSON and the
+  CSV alike.
 - **Names come from accounts** on each read, as the person is named now, members who have left included (they still
   have an account). A name accounts doesn't know falls back to the one accounts sent with the event; a closed
   account's rows read `deleted` with no name, as everywhere else.

@@ -312,6 +312,11 @@ events wait: each cron run first drops the oldest beyond that, so with no index 
 days, the outbox stays bounded (`trimEventOutbox`). An event carries the name of the person who acted, and for a
 member's event their name or address, so the audit log can say who without asking accounts.
 
+An invitation's event (`team_invite_sent`, sent or resent) names only the address the admin typed
+(`detail.memberName`), never the account that holds it (no `detail.personId`). Otherwise any signed-in person could
+make a team, invite an address and read back the real name and account id behind it in the audit log. The person
+is named from `team_joined` on, once they accept.
+
 ## Guests
 
 Someone using an app without an account is a guest, and the guest is the same person in every app
@@ -762,6 +767,13 @@ belong to the account rather than to a browser. The accounts side is `src/end-se
    was no refresh token to send or the accounts site didn't answer.
 3. The page goes to `next` (a full-page visit: the only way an app on another site reaches liveworkspace.app's
    cookie), else straight to `<path>`.
+
+**This browser's phone notifications go with it.** Before it asks to sign out, while the session still holds, every
+sign-out (an editor's, a marketing page's account menu, the Explorer on an app's address, and liveworkspace.app's
+own) forgets this browser's push subscription on this address, so the next person to use the browser never sees the
+last one's "Maya mentioned you in …" ([push.md "Signing out"](push.md#signing-out)). One shared helper does it
+(`forgetPushDevice`, `@liveworkspace/auth-client/push-sign-out`), and it costs nothing in a browser with no
+subscription.
 
 **Signed out of this app only.** When `next` is null after a person's own Sign Out (the accounts site didn't answer
 within 5 s, or there was no refresh token), only this app signed out, and the page says so where it lands rather than

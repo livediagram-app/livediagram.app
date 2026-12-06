@@ -95,11 +95,37 @@ app is its own subscription), which the list shows with its own app, so either c
 createdAt, lastSentAt }] }`, newest first. `publicKey` is the deployment's VAPID public key, what the browser subscribes with;
   null when phone notifications are off here (then `POST` answers `503 push_not_configured`).
 - **Removing** is `DELETE /api/account/push/devices/<id>`, the person's own devices only (`404` otherwise).
+- **Removing this browser's** is `DELETE /api/account/push/devices` `{ endpoint }`, answered `200 { removed: true }`:
+  the device with that push service endpoint, only when it is the caller's (`404 not_found` otherwise, so nobody
+  learns or removes another account's device by its endpoint; `400 invalid_endpoint` for an address that is no push
+  service's). What signing out sends ([Signing out](#signing-out)).
 - **Both doors.** These answer the session on liveworkspace.app (a write from its own origin) and the app's bearer
   on an app's address and in the editors (through `/api/workspace/account/*`), like the profile.
 - **Gone devices.** A push service that answers `404` or `410` has dropped the subscription, and the device is
   removed. One whose stored keys no longer encrypt is removed too.
 - **Closing an account** removes its devices with it (`ON DELETE CASCADE`).
+
+### Signing out
+
+A push subscription belongs to the browser, not to the session, so without this a browser kept getting the last
+person's notifications after they signed out, and the next person to use it saw them. Every sign-out
+([accounts.md "Signing out"](accounts.md#signing-out)) first runs `forgetPushDevice`
+(`@liveworkspace/auth-client/push-sign-out`), one helper for every page:
+
+1. It reads this address's subscription (`serviceWorker.getRegistration('/')`, then `pushManager.getSubscription()`).
+   None (the common case, and every browser that never turned phone notifications on): it does nothing more, with no
+   request and without registering the worker.
+2. It asks accounts to remove the device by its endpoint (`DELETE /push/devices` `{ endpoint }`), while the session
+   still holds: through the app's bearer door with a token the app's `POST /api/auth/token` answers (an editor, a
+   marketing page, the Explorer on an app's address; the editors pass the token they already hold), or the session
+   door on liveworkspace.app. It waits at most 3 seconds (`PUSH_FORGET_TIMEOUT_MS`), and a refusal or no answer
+   never holds the sign-out.
+3. It unsubscribes the browser, whatever accounts answered, and forgets which device was this one (the Settings
+   list's This Device mark). An unsubscribed endpoint is dead at its push service, so a row accounts could not
+   remove goes at the next send (the `404` or `410` above).
+
+No server-side backstop: `push_device` does not record the session that registered a row, and tying the two would
+take a migration, so the end of a session leaves rows alone and the browser's own unsubscribe is what stops delivery.
 
 ## Sending
 

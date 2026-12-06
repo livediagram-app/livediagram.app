@@ -10,6 +10,7 @@ Scope, by file:
 | `packages/settings/src/push.ts`                                | The contract: kinds, switches, limits, wire shapes, paths              |
 | `packages/settings/src/account.ts`                             | `PUSH_ROWS`: the four switches as the Settings panel words them        |
 | `packages/auth-client/src/push.ts`                             | `sendPush`: an app's server asking accounts to send                    |
+| `packages/auth-client/src/push-sign-out.ts`                    | `forgetPushDevice`: every sign-out drops this browser's subscription   |
 | `packages/index-app/src/push.ts`                               | `createPusher`: who hears of a comment or an assignment, for every app |
 | `liveworkspace/apps/accounts/src/push/web-push.ts`             | RFC 8291 encryption and RFC 8292 VAPID on Web Crypto                   |
 | `liveworkspace/apps/accounts/src/push/devices.ts`              | `push_device`: register, list, remove, look up, settle                 |
@@ -43,6 +44,10 @@ Scope, by file:
   notifications go in one `deps.send` (one `sendPush`). `pushComment` is `pushComments` of one.
 - **sendPush**: one request for up to `MAX_PUSH_NOTIFICATIONS`, more split into requests of that size, all at once;
   any refusal throws.
+- **Sign-out** (`forgetPushDevice`): `getRegistration('/')` then `getSubscription()`; none, done. Else the caller's
+  `remove(endpoint)` (`DELETE /push/devices {endpoint}`, `removeDeviceByEndpoint`: `DELETE ... WHERE endpoint = ? AND
+user_id = ?`) raced against `PUSH_FORGET_TIMEOUT_MS` (3,000), then `unsubscribe()` and the This Device mark
+  (`PUSH_THIS_DEVICE_KEY`) cleared, whatever the answer. Never throws.
 - **Service worker**: `push` shows `PushMessage` with the site's icon and `data.url`; `notificationclick` focuses a
   client already at that URL, else `clients.openWindow(url)`. No `fetch` listener.
 
@@ -53,6 +58,7 @@ Scope, by file:
 | `GET /api/account/push/devices`        | session, bearer    | `{ publicKey: string \| null, devices: PushDevice[] }`                            |
 | `POST /api/account/push/devices`       | session, bearer    | `201 { device }`; `400 invalid_endpoint\|invalid_keys`; `503 push_not_configured` |
 | `DELETE /api/account/push/devices/:id` | session, bearer    | `{ id }`; `404 not_found`                                                         |
+| `DELETE /api/account/push/devices`     | session, bearer    | body `{ endpoint }`: `{ removed: true }`; `400 invalid_endpoint`; `404 not_found` |
 | `POST /api/account/internal/push`      | client credentials | `202 { accepted }`; `400 <reason>`; `403 client_has_no_app`                       |
 
 `400` reasons for `/internal/push`: `notifications_required`, `too_many_notifications`, `invalid_user`,

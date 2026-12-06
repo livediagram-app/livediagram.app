@@ -49,9 +49,10 @@ illustration alone was looked at: drawn to a PNG from the same coordinates, ligh
   `OWN_DUE_PAGES` (10) a knowledgebase; none for a caller with no account). Home merges them, the longest overdue
   first, so the section costs no request beyond the summaries. **Still Right** hides the row at once and calls
   `apiVerifyPage`; a refusal or a failure brings the row back with the toast "Could not verify “<title>”. Try
-  again."; once it lands, that one knowledgebase's summary is read again with `cache: 'reload'` (the route's answer
-  is `private, max-age=60`, so a plain read, or a reload of Home inside the minute, would list the page again) and
-  its card's numbers follow. Measured (`knowledge-search-routes.test.ts`): the summary of a full knowledgebase, 500
+  again."; once it lands, that one knowledgebase's summary is read again past the kept promise (`cache: 'reload'`,
+  harmless now that the route's answer is `private, no-store` and the browser keeps no copy of its own) and its
+  card's numbers follow. The tab's per-account cache is the only minute-long one: the browser's would be keyed by the
+  address alone, so a reload after another account signed in would show the last one's Yours to Review. Measured (`knowledge-search-routes.test.ts`): the summary of a full knowledgebase, 500
   pages of 4,000 characters, every one the caller's and due, takes 3 ms of CPU, held under `cpuBudgetMs(150)`.
 - **Search** (`useHomeSearch`): from `HOME_SEARCH_MIN_CHARS` (2), after `SEARCH_DEBOUNCE_MS` (150), one
   `apiSearchKnowledge` per knowledgebase shown, all at once, each with the effect's `AbortSignal`; the next words
