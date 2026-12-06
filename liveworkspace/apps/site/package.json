@@ -34,6 +34,7 @@
     "@liveworkspace/api-schema": "workspace:*",
     "@liveworkspace/auth-client": "workspace:*",
     "@liveworkspace/brand": "workspace:*",
+    "@liveworkspace/comparisons": "workspace:*",
     "@liveworkspace/community": "workspace:*",
     "@liveworkspace/community-ui": "workspace:*",
     "@liveworkspace/data-export": "workspace:^",

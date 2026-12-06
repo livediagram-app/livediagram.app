@@ -7734,6 +7734,9 @@ importers:
       '@liveworkspace/community-ui':
         specifier: workspace:*
         version: link:../../../packages/community-ui
+      '@liveworkspace/comparisons':
+        specifier: workspace:*
+        version: link:../../../packages/comparisons
       '@liveworkspace/data-export':
         specifier: workspace:^
         version: link:../../../packages/data-export

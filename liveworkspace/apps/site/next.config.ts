@@ -49,6 +49,7 @@ const nextConfig: NextConfig = {
     '@liveknowledge/api-schema',
     '@liveworkspace/account-menu',
     '@liveworkspace/auth-client',
+    '@liveworkspace/comparisons',
     '@liveworkspace/explorer',
     '@liveworkspace/index-client',
     '@liveworkspace/sites',
