@@ -2,12 +2,14 @@
 
 // Make Plan Cards' preview (docs/specs/013-workspace/make-plan-cards.md "The preview"): a plan, board and column as Send
 // to Plan's picker offers them, how lanes land, and one row a card, every one ticked, with the shapes no longer on the
-// tab offered (unticked) for the Trash. Nothing is written until Make Cards. Centred, a bottom sheet on a phone.
+// tab offered (unticked) for the Trash. Its Cards choice makes one card with a checklist instead, through Send to Plan's
+// own route (Work Tracker 1594). Nothing is written until Make Cards. Centred, a bottom sheet on a phone.
 import { useEffect, useEffectEvent, useId, useMemo, useState } from 'react';
 import {
   IndexError,
   type AutomationTargetDescription,
   type Item,
+  type PlanSend,
 } from '@liveworkspace/index-client';
 import { Tooltip } from '@livediagram/ui';
 import { Button, DialogFooter, SegmentedToggle, Select } from '@liveworkspace/ui';
@@ -27,6 +29,7 @@ import {
   addSends,
   refreshSends,
 } from '@liveworkspace/workbench/components/send-to-plan/send-store';
+import { chipWords, openSentCard } from '@liveworkspace/workbench/components/send-to-plan/SentChip';
 import { SearchInput } from '@liveworkspace/workbench/components/primitives/SearchInput';
 import { useToast } from '@liveworkspace/workbench/hooks/ui/useToast';
 import { indexClient } from '@liveworkspace/workbench/lib/index-client';
@@ -34,9 +37,12 @@ import { LinkTabsOption } from '@liveworkspace/workbench/components/link-tabs/Li
 import { useLinkTabs } from '@liveworkspace/workbench/components/link-tabs/useLinkTabs';
 import { track } from '@/lib/telemetry';
 import {
+  checklistAsk,
+  CHECKLIST_ROWS_MAX,
   defaultLaneMode,
   makeAsk,
   makePreview,
+  type CardsMode,
   type LaneMode,
   type MakeRow,
   type MakeShape,
@@ -52,7 +58,13 @@ const ROWS_SHOWN = 200;
 
 type Client = Pick<
   typeof indexClient,
-  'listItems' | 'automationTarget' | 'makePlanCards' | 'newPlanForSend' | 'linkedTabs' | 'linkTabs'
+  | 'listItems'
+  | 'automationTarget'
+  | 'makePlanCards'
+  | 'sendToPlan'
+  | 'newPlanForSend'
+  | 'linkedTabs'
+  | 'linkTabs'
 >;
 type Boards = NonNullable<AutomationTargetDescription['boards']>;
 const NO_BOARDS: Boards = [];
@@ -115,6 +127,9 @@ export function MakePlanCardsDialog({
   const [board, setBoard] = useState(remembered?.board ?? '');
   const [column, setColumn] = useState(remembered?.column ?? '');
   const [laneMode, setLaneMode] = useState<LaneMode | null>(null);
+  const [mode, setMode] = useState<CardsMode>('each');
+  // One Card with a Checklist refused as already sent to this plan: its card, until the plan changes.
+  const [existing, setExisting] = useState<{ planId: string; send: PlanSend } | null>(null);
   const [ticked, setTicked] = useState<ReadonlySet<string>>(
     () => new Set(shapes.map((s) => s.element)),
   );
@@ -206,9 +221,16 @@ export function MakePlanCardsDialog({
       }),
     [shapes, ticked, lanes, columns, planId, source.tabId, sends, removed],
   );
-  const trashing = preview.removed.filter((s) => trash.has(s.card.id)).length;
-  const nothing = preview.made + preview.updated + trashing === 0;
-  const ready = !!plan && target.state === 'ready' && !!board && !!column && !making && !nothing;
+  const checklist = mode === 'checklist';
+  const rowsTicked = preview.made + preview.updated;
+  const tooMany = checklist && rowsTicked > CHECKLIST_ROWS_MAX;
+  const sentBefore = checklist && existing?.planId === planId ? existing.send : null;
+  const trashing = checklist ? 0 : preview.removed.filter((s) => trash.has(s.card.id)).length;
+  const nothing = rowsTicked + trashing === 0;
+  const ready =
+    !!plan && target.state === 'ready' && !!board && !!column && !making && !nothing && !tooMany;
+  // The checklist's title row: the first ticked one.
+  const titleRow = checklist ? (preview.rows.find((r) => r.ticked)?.element ?? null) : null;
 
   const needle = filter.trim().toLowerCase();
   const shown = needle
@@ -230,8 +252,43 @@ export function MakePlanCardsDialog({
     }
   };
 
+  // One Card with a Checklist: Send to Plan's own route, one card, a send a shape (make-plan-cards.md step 2).
+  const makeChecklist = async (p: { id: string; title: string }) => {
+    const ask = checklistAsk({ shapes, ticked, board, column, source, again: !!sentBefore });
+    if (!ask) return;
+    setMaking(true);
+    setError(null);
+    try {
+      const { sends } = await client.sendToPlan(p.id, ask);
+      addSends(sends);
+      rememberSend(source.itemId, {
+        planId: p.id,
+        planTitle: p.title,
+        board,
+        column,
+        at: Date.now(),
+      });
+      track('UI', 'Created', 'SendToPlan');
+      void linkTabs.finish(p.id, { source: sourceTitle, target: p.title });
+      const first = sends[0];
+      toast.success(
+        `A card with a checklist in ${p.title || 'the plan'}`,
+        first ? { action: { label: 'Open Card', onSelect: () => openSentCard(first) } } : {},
+      );
+      onClose();
+    } catch (err) {
+      track('UI', 'Refused', 'SendToPlan');
+      setMaking(false);
+      const send =
+        err instanceof IndexError && err.code === 'already_sent' ? err.detail?.send : null;
+      if (send) setExisting({ planId: p.id, send: send as PlanSend });
+      else setError(refusal(err));
+    }
+  };
+
   const make = async () => {
     if (!plan || !ready) return;
+    if (checklist) return makeChecklist(plan);
     setMaking(true);
     setError(null);
     try {
@@ -290,16 +347,30 @@ export function MakePlanCardsDialog({
       return next;
     });
 
-  const parts = [
-    preview.made ? `make ${plural(preview.made, 'card')}` : '',
-    preview.updated ? `update ${plural(preview.updated, 'card')}` : '',
-    preview.links ? plural(preview.links, 'Blocked By link') : '',
-    trashing ? `${trashing} to the Trash` : '',
-    preview.loops ? `${preview.loops} left out (a loop)` : '',
-  ]
-    .filter(Boolean)
-    .join(', ');
-  const summary = parts.charAt(0).toUpperCase() + parts.slice(1);
+  const parts = checklist
+    ? [`make 1 card with a checklist of ${rowsTicked}`]
+    : [
+        preview.made ? `make ${plural(preview.made, 'card')}` : '',
+        preview.updated ? `update ${plural(preview.updated, 'card')}` : '',
+        preview.links ? plural(preview.links, 'Blocked By link') : '',
+        trashing ? `${trashing} to the Trash` : '',
+        preview.loops ? `${preview.loops} left out (a loop)` : '',
+      ];
+  const summaryText = parts.filter(Boolean).join(', ');
+  const summary = tooMany
+    ? `A checklist holds at most ${CHECKLIST_ROWS_MAX} rows: untick ${plural(rowsTicked - CHECKLIST_ROWS_MAX, 'shape')}.`
+    : `${summaryText.charAt(0).toUpperCase()}${summaryText.slice(1)}.`;
+  const makeLabel = making
+    ? checklist
+      ? 'Making Card…'
+      : 'Making Cards…'
+    : checklist
+      ? sentBefore
+        ? 'Make Again'
+        : 'Make Card'
+      : preview.made === 0 && preview.updated > 0
+        ? 'Update Cards'
+        : 'Make Cards';
 
   return (
     <Dialog open onClose={onClose} titleId={titleId} size="3xl" phoneSheet className="max-h-[92vh]">
@@ -344,7 +415,27 @@ export function MakePlanCardsDialog({
                 onColumn={setColumn}
               />
             ) : null}
-            {hasLanes ? (
+            {shapes.length > 1 ? (
+              <SegmentedToggle
+                label="Cards"
+                value={mode}
+                onChange={setMode}
+                options={[
+                  {
+                    value: 'each',
+                    label: 'One Card Each',
+                    description: 'A card a shape, arrows as Blocked By.',
+                  },
+                  {
+                    value: 'checklist',
+                    label: 'One Card with a Checklist',
+                    description:
+                      'One card titled from the first, every shape a row of its checklist.',
+                  },
+                ]}
+              />
+            ) : null}
+            {hasLanes && !checklist ? (
               <SegmentedToggle
                 label="Lanes Become"
                 value={lanes}
@@ -402,6 +493,8 @@ export function MakePlanCardsDialog({
               more={Math.max(0, shown.length - ROWS_SHOWN)}
               filtered={needle !== ''}
               onToggle={toggle}
+              checklist={checklist}
+              titleRow={titleRow}
             />
             {preview.cut ? (
               <p className="text-xs text-slate-500 dark:text-slate-400">
@@ -409,7 +502,7 @@ export function MakePlanCardsDialog({
                 {preview.rows.length} shapes.
               </p>
             ) : null}
-            {preview.removed.length ? (
+            {preview.removed.length && !checklist ? (
               <fieldset className="flex flex-col gap-2" data-plan-cards-removed="">
                 <legend className={`${LABEL} mb-2`}>Removed from the diagram</legend>
                 <ul className="divide-y divide-slate-100 rounded-lg border border-amber-200 dark:divide-slate-800 dark:border-amber-500/30">
@@ -445,6 +538,19 @@ export function MakePlanCardsDialog({
                 </p>
               </fieldset>
             ) : null}
+            {sentBefore ? (
+              <div data-already-sent="">
+                <Callout
+                  tone="success"
+                  size="md"
+                  role="status"
+                  action={{ label: 'Open Card', onSelect: () => openSentCard(sentBefore) }}
+                >
+                  Already sent: <span className="font-semibold">{sentBefore.card.title}</span> ·{' '}
+                  {chipWords(sentBefore)}. Making again makes another card.
+                </Callout>
+              </div>
+            ) : null}
             {error ? (
               <Callout tone="error" size="md" role="alert">
                 {error}
@@ -454,20 +560,16 @@ export function MakePlanCardsDialog({
         </div>
         <DialogFooter>
           <p
-            className="mr-auto hidden min-w-0 truncate text-xs text-slate-500 sm:block dark:text-slate-400"
+            className={`mr-auto hidden min-w-0 truncate text-xs sm:block ${tooMany ? 'text-amber-700 dark:text-amber-300' : 'text-slate-500 dark:text-slate-400'}`}
             data-plan-cards-summary=""
           >
-            {nothing ? 'Tick the shapes to make into cards.' : `${summary}.`}
+            {nothing ? 'Tick the shapes to make into cards.' : summary}
           </p>
           <Button type="button" variant="secondary" onClick={onClose} className="shrink-0">
             Cancel
           </Button>
           <Button type="submit" disabled={!ready} className="shrink-0 whitespace-nowrap">
-            {making
-              ? 'Making Cards…'
-              : preview.made === 0 && preview.updated > 0
-                ? 'Update Cards'
-                : 'Make Cards'}
+            {makeLabel}
           </Button>
         </DialogFooter>
       </form>
@@ -582,11 +684,17 @@ function CardRows({
   more,
   filtered,
   onToggle,
+  checklist,
+  titleRow,
 }: {
   rows: readonly MakeRow[];
   more: number;
   filtered: boolean;
   onToggle: (element: string) => void;
+  // One Card with a Checklist: rows are checklist rows, so lanes, dates, links and updates say nothing.
+  checklist: boolean;
+  // The row whose words title the one card.
+  titleRow: string | null;
 }) {
   if (rows.length === 0)
     return (
@@ -600,9 +708,10 @@ function CardRows({
       data-plan-cards-rows=""
     >
       {rows.map((row) => {
-        const lands = landsWords(row);
-        const dates =
-          row.start && row.due && row.start !== row.due
+        const lands = checklist ? null : landsWords(row);
+        const dates = checklist
+          ? ''
+          : row.start && row.due && row.start !== row.due
             ? `${dayWords(row.start)} – ${dayWords(row.due)}`
             : row.due
               ? `Due ${dayWords(row.due)}`
@@ -631,10 +740,17 @@ function CardRows({
                     </span>
                   ) : null}
                   {dates ? <span>{dates}</span> : null}
-                  {row.waits ? <span>Waits on {row.waits}</span> : null}
+                  {row.waits && !checklist ? <span>Waits on {row.waits}</span> : null}
                 </span>
               </span>
-              {row.updates ? (
+              {row.element === titleRow ? (
+                <span
+                  className="mt-0.5 shrink-0 rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 ring-1 ring-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:ring-slate-700"
+                  data-plan-cards-title-row=""
+                >
+                  <span className="text-optical-line">Card Title</span>
+                </span>
+              ) : row.updates && !checklist ? (
                 <Tooltip label={`Updates ${row.updates.card.title}`}>
                   <span className="mt-0.5 shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[11px] font-medium text-brand-700 ring-1 ring-brand-200 dark:bg-brand-500/10 dark:text-brand-300 dark:ring-brand-500/30">
                     <span className="text-optical-line">Updates Card</span>

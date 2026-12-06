@@ -54,6 +54,7 @@ function client(over: Record<string, unknown> = {}) {
     makePlanCards: vi
       .fn()
       .mockResolvedValue({ sends: [sent('a')], made: 2, updated: 0, trashed: 1, skipped: 0 }),
+    sendToPlan: vi.fn().mockResolvedValue({ sends: [sent('a')] }),
     newPlanForSend: vi.fn().mockResolvedValue({ item: plan('N', 'Plan from Roadmap') }),
     linkedTabs: vi.fn().mockResolvedValue({ source: 'can', target: 'can' }),
     linkTabs: vi.fn().mockResolvedValue({ source: 'made', target: 'made' }),
@@ -296,5 +297,125 @@ describe('connect as tabs', () => {
     fireEvent.click(makeButton());
     await waitFor(() => expect(closed).toHaveBeenCalled());
     expect(off.linkTabs).not.toHaveBeenCalled();
+  });
+});
+
+// One Card with a Checklist (make-plan-cards.md "The preview" step 2, Work Tracker 1594): one card through Send to
+// Plan's route, the first ticked shape its title, every ticked shape a checklist row, no Blocked By, lanes or trash.
+describe('one card with a checklist', () => {
+  const sendClient = (over: Record<string, unknown> = {}) =>
+    client({ sendToPlan: vi.fn().mockResolvedValue({ sends: [sent('a')] }), ...over });
+  const pickChecklist = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: /Launch/ }));
+    await waitFor(() =>
+      expect(screen.getByLabelText<HTMLSelectElement>('Column').value).toBe('To Do'),
+    );
+    fireEvent.click(screen.getByRole('button', { name: /^One Card with a Checklist/ }));
+    return screen.findByRole('button', { name: /Make Card$|Make Again/ });
+  };
+
+  it('makes one card titled from the first shape, every shape a row, and no links', async () => {
+    const c = sendClient();
+    const onClose = vi.fn();
+    open(c, { onClose, removed: [{ send: sent('gone', 'card-gone', 'Removed card') }] });
+    const group = screen.getByRole('group', { name: 'Cards' });
+    expect(
+      within(group)
+        .getByRole('button', { name: /^One Card Each/ })
+        .getAttribute('aria-pressed'),
+    ).toBe('true');
+    const make = await pickChecklist();
+    // Lanes, dates, links and the removed cards say nothing for one card.
+    expect(screen.queryByRole('group', { name: 'Lanes Become' })).toBeNull();
+    expect(screen.queryByText('Waits on 1')).toBeNull();
+    expect(screen.queryByText('No column called Design')).toBeNull();
+    expect(screen.queryByText('Removed card')).toBeNull();
+    const titled = document.querySelector('[data-plan-cards-title-row]')!;
+    expect(titled.closest('label')!.textContent).toContain('Shape a');
+    expect(screen.getByText('Make 1 card with a checklist of 2.')).toBeTruthy();
+    // Unticking the first row moves the title to the next.
+    fireEvent.click(screen.getByRole('checkbox', { name: /Shape a/ }));
+    expect(
+      document.querySelector('[data-plan-cards-title-row]')!.closest('label')!.textContent,
+    ).toContain('Shape b');
+    fireEvent.click(screen.getByRole('checkbox', { name: /Shape a/ }));
+    fireEvent.click(make);
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect(c.makePlanCards).not.toHaveBeenCalled();
+    expect(c.sendToPlan).toHaveBeenCalledWith('P', {
+      board: 'b1',
+      column: 'To Do',
+      cards: [
+        {
+          title: 'Shape a',
+          checklist: ['Shape a', 'Shape b'],
+          places: [
+            expect.objectContaining({
+              app: 'livediagram',
+              itemId: 'D',
+              tabId: 't1',
+              elementId: 'a',
+            }),
+            expect.objectContaining({ elementId: 'b', label: 'Roadmap tab', text: 'Shape b' }),
+          ],
+        },
+      ],
+    });
+    const card = (c.sendToPlan.mock.calls[0] as [string, { cards: object[] }])[1].cards[0]!;
+    expect(card).not.toHaveProperty('blockedBy');
+    expect(track).toHaveBeenCalledWith('UI', 'Created', 'SendToPlan');
+    expect(toast.success).toHaveBeenCalledWith(
+      'A card with a checklist in Launch',
+      expect.anything(),
+    );
+    const opened = vi.spyOn(window, 'open').mockImplementation(() => null);
+    (toast.success.mock.calls[0]![1] as { action: { onSelect: () => void } }).action.onSelect();
+    expect(opened).toHaveBeenCalledWith(
+      'https://lp/project/P#item=card-a',
+      '_blank',
+      'noopener,noreferrer',
+    );
+  });
+
+  it('offers to make again when a shape was already sent, then sends again', async () => {
+    const c = sendClient({
+      sendToPlan: vi
+        .fn()
+        .mockRejectedValueOnce(
+          new IndexError(409, 'already_sent', null, null, null, { send: sent('a') }),
+        )
+        .mockResolvedValueOnce({ sends: [] }),
+    });
+    const onClose = vi.fn();
+    open(c, { onClose });
+    fireEvent.click(await pickChecklist());
+    expect(await screen.findByText(/Making again makes another card/)).toBeTruthy();
+    const opened = vi.spyOn(window, 'open').mockImplementation(() => null);
+    fireEvent.click(screen.getByRole('button', { name: 'Open Card' }));
+    expect(opened).toHaveBeenCalledWith(
+      'https://lp/project/P#item=card-a',
+      '_blank',
+      'noopener,noreferrer',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Make Again' }));
+    await waitFor(() => expect(onClose).toHaveBeenCalled());
+    expect((c.sendToPlan.mock.calls[1] as [string, { again?: boolean }])[1].again).toBe(true);
+    expect(toast.success).toHaveBeenCalledWith('A card with a checklist in Launch', {});
+  });
+
+  it('says why a checklist send was refused', async () => {
+    const c = sendClient({ sendToPlan: vi.fn().mockRejectedValue(new IndexError(403, 'x')) });
+    open(c);
+    fireEvent.click(await pickChecklist());
+    expect(await screen.findByText("You can't add cards to this plan.")).toBeTruthy();
+    expect(track).toHaveBeenCalledWith('UI', 'Refused', 'SendToPlan');
+  });
+
+  it('waits past 50 rows and says to untick some', async () => {
+    const many = Array.from({ length: 52 }, (_, i) => shape(`s${i}`));
+    open(sendClient(), { shapes: many });
+    const make = await pickChecklist();
+    expect(make.hasAttribute('disabled')).toBe(true);
+    expect(screen.getByText('A checklist holds at most 50 rows: untick 2 shapes.')).toBeTruthy();
   });
 });
