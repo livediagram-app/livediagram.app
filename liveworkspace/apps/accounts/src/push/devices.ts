@@ -138,6 +138,20 @@ export async function removeDevice(db: D1Database, userId: string, id: string): 
   return (result.meta.changes ?? 0) > 0;
 }
 
+/** Removes the account's device with this push service endpoint (this browser's, as it signs out); false when the
+ *  account has none, so another account's endpoint is neither removed nor told apart from an unknown one. */
+export async function removeDeviceByEndpoint(
+  db: D1Database,
+  userId: string,
+  endpoint: string,
+): Promise<boolean> {
+  const result = await db
+    .prepare('DELETE FROM push_device WHERE endpoint = ? AND user_id = ?')
+    .bind(endpoint, userId)
+    .run();
+  return (result.meta.changes ?? 0) > 0;
+}
+
 /** Every device of these accounts, in one query (at most MAX_PUSH_DEVICES each). */
 export async function devicesOf(
   db: D1Database,

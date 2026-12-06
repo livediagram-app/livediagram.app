@@ -220,6 +220,43 @@ describe('the device routes', () => {
     expect((await call('/push/devices/nope', { method: 'DELETE' })).status).toBe(404);
   });
 
+  it('removes this browser’s device by its endpoint as it signs out, only the caller’s own', async () => {
+    const keys = await subscriptionKeys();
+    for (const n of [1, 2]) {
+      const made = await call('/push/devices', {
+        method: 'POST',
+        body: { endpoint: endpoint(n), keys },
+      });
+      expect(made.status).toBe(201);
+    }
+    const ada = signedIn;
+    const forget = (body: unknown, headers?: Record<string, string>) =>
+      call('/push/devices', { method: 'DELETE', body, ...(headers ? { headers } : {}) });
+
+    // Another account can neither remove Ada's device by its endpoint nor tell it from an unknown one.
+    signedIn = { id: 'user_bea', name: 'Bea', email: 'bea@example.com', emailVerified: true };
+    const refused = await forget({ endpoint: endpoint(1) });
+    expect(refused.status).toBe(404);
+    expect(await refused.json()).toEqual({ error: 'not_found' });
+    expect((await forget({ endpoint: endpoint('unknown') })).status).toBe(404);
+
+    signedIn = ada;
+    expect((await forget({ endpoint: 'https://evil.example/push' })).status).toBe(400);
+    expect((await forget({})).status).toBe(400);
+    expect(
+      (await forget({ endpoint: endpoint(1) }, { origin: 'https://evil.example' })).status,
+    ).toBe(403);
+    const removed = await forget({ endpoint: endpoint(1) });
+    expect(removed.status).toBe(200);
+    expect(await removed.json()).toEqual({ removed: true });
+    expect((await forget({ endpoint: endpoint(1) })).status).toBe(404);
+    // Only that one went.
+    const listed = (await (await call('/push/devices')).json()) as { devices: unknown[] };
+    expect(listed.devices).toHaveLength(1);
+    signedIn = null;
+    expect((await forget({ endpoint: endpoint(2) })).status).toBe(401);
+  });
+
   it('refuses a bad registration, a write from another site, signed out, and a path it has not', async () => {
     expect((await call('/push/devices', { method: 'POST', body: { endpoint: 'x' } })).status).toBe(
       400,
