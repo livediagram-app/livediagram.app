@@ -11,8 +11,6 @@ import {
 import { fakeSubscription, type FakeSubscription } from '../test-subscription-service';
 import {
   CALL_MINUTE_MS,
-  CALL_ORPHAN_GRACE_MS,
-  CALL_ORPHANS_MAX,
   CALL_UNVERIFIED_PEOPLE_MAX,
   CallMeter,
   GUEST_SPACE,
@@ -54,9 +52,9 @@ function setup(options: { service?: FakeSubscription | null; stored?: CallMeterS
     defer: (p) => void work.push(p),
   });
   /** A person's connection proves a session, and the room's background work settles. */
-  const prove = async (sessionId: string, person: string, replaced: string | null = null) => {
+  const prove = async (sessionId: string, person: string) => {
     sessions.set(sessionId, person);
-    meter.proved(sessionId, replaced);
+    meter.proved();
     await settled();
   };
   const settled = async () => {
@@ -109,10 +107,8 @@ describe('with Pro off', () => {
     expect(await kit.meter.admit(OWNER)).toEqual({ ok: true, low: false });
     kit.sessions.set('S-a', 'ada');
     kit.sessions.set('S-b', 'ben');
-    kit.meter.proved('S-a', null);
-    kit.meter.proved('S-b', 'S-old');
-    kit.meter.left('S-a');
-    kit.meter.dropped('S-b');
+    kit.meter.proved();
+    kit.meter.proved();
     kit.meter.forget();
     await kit.meter.alarm(START + 10 * CALL_MINUTE_MS);
     expect(kit.meter.due()).toBeNull();
@@ -156,7 +152,7 @@ describe('a minute is one person in a call for one minute', () => {
     const kit = await call();
     await kit.prove('S-a2', 'ada');
     // A renewed session, a re-proof and a rejoin inside the minute cost nothing more.
-    await kit.prove('S-b2', 'ben', 'S-b');
+    await kit.prove('S-b2', 'ben');
     kit.sessions.delete('S-b');
     await kit.prove('S-b2', 'ben');
     expect(await kit.meter.admit(OWNER)).toEqual({ ok: true, low: false });
@@ -327,13 +323,13 @@ describe('people without an account', () => {
     await kit.meter.admit(OWNER);
     // One visitor opens a hundred connections, each a "person" of its own.
     for (let n = 0; n < 100; n += 1) kit.sessions.set(`v${n}`, unverifiedPerson(`conn-${n}`));
-    kit.meter.proved('v0', null);
+    kit.meter.proved();
     await kit.settled();
     expect(service.used.get(OWNER)).toBe(CALL_UNVERIFIED_PEOPLE_MAX);
     // Leaving and coming back as new connections inside the minute costs nothing more.
     kit.sessions.clear();
     for (let n = 100; n < 200; n += 1) kit.sessions.set(`v${n}`, unverifiedPerson(`conn-${n}`));
-    kit.meter.proved('v100', null);
+    kit.meter.proved();
     await kit.settled();
     expect(service.used.get(OWNER)).toBe(CALL_UNVERIFIED_PEOPLE_MAX);
     // The next minute pays for ten again, never a hundred.
@@ -348,7 +344,7 @@ describe('people without an account', () => {
     await kit.meter.admit(OWNER);
     for (let n = 0; n < 15; n += 1) kit.sessions.set(`v${n}`, unverifiedPerson(`conn-${n}`));
     for (let n = 0; n < 25; n += 1) kit.sessions.set(`a${n}`, `account-${n}`);
-    kit.meter.proved('a0', null);
+    kit.meter.proved();
     await kit.settled();
     expect(service.used.get(OWNER)).toBe(25 + CALL_UNVERIFIED_PEOPLE_MAX);
   });
@@ -397,7 +393,6 @@ describe("a guest's Space", () => {
       used: FREE - 83,
       spent: null,
       lowTold: false,
-      orphans: [],
     };
     const kit = setup({ stored });
     await kit.meter.restore();
@@ -498,7 +493,7 @@ describe('a very large call', () => {
     await kit.meter.restore();
     await kit.meter.admit(OWNER);
     for (let person = 0; person < 2500; person += 1) kit.sessions.set(`s${person}`, `p${person}`);
-    kit.meter.proved('s0', null);
+    kit.meter.proved();
     await kit.settled();
     const amounts = service.spends().map((spend) => spend.amount);
     expect(amounts).toEqual([1000, 1000, 500]);
@@ -516,7 +511,7 @@ describe('a very large call', () => {
     await kit.meter.restore();
     await kit.meter.admit(OWNER);
     for (let person = 0; person < 1500; person += 1) kit.sessions.set(`s${person}`, `p${person}`);
-    kit.meter.proved('s0', null);
+    kit.meter.proved();
     await kit.settled();
     // A thousand, then the two hundred left of the five hundred asked for.
     expect(service.spends().map((spend) => spend.amount)).toEqual([1000, 500, 200]);
@@ -525,47 +520,6 @@ describe('a very large call', () => {
     await kit.minute();
     expect(kit.told.at(-1)).toEqual({ kind: 'call-minutes', state: 'used' });
     expect(await kit.meter.read(OWNER)).toMatchObject({ used: 1200, limit: 1200, paused: true });
-  });
-});
-
-describe('a session nobody holds any more', () => {
-  it('is closed at Realtime after the grace, unless a connection proves it again', async () => {
-    const kit = await call();
-    kit.sessions.delete('S-b');
-    kit.meter.dropped('S-b');
-    expect(kit.meter.due()).toBe(START + CALL_ORPHAN_GRACE_MS);
-    // The socket reconnected and proved the same session: nothing is closed.
-    await kit.prove('S-b', 'ben');
-    expect(kit.meter.due()).toBe(START + CALL_MINUTE_MS);
-
-    kit.sessions.delete('S-a');
-    kit.meter.dropped('S-a');
-    kit.clock.now += CALL_ORPHAN_GRACE_MS;
-    await kit.meter.alarm(kit.clock.now);
-    await kit.settled();
-    expect(kit.severed).toEqual(['S-a']);
-  });
-
-  it('closes a session that said it left, and one a renewal replaced, but never one still held', async () => {
-    const kit = await call();
-    kit.meter.left('S-a');
-    kit.sessions.delete('S-a');
-    await kit.prove('S-b2', 'ben', 'S-b');
-    // Still on a connection (a second tab holds it): left alone.
-    kit.clock.now += CALL_ORPHAN_GRACE_MS;
-    await kit.meter.alarm(kit.clock.now);
-    await kit.settled();
-    expect(kit.severed).toEqual(['S-a']);
-    expect(kit.saved.at(-1)?.orphans).toEqual([]);
-  });
-
-  it('remembers a bounded number of them, closing the oldest at once past it', async () => {
-    const kit = setup();
-    await kit.meter.restore();
-    for (let i = 0; i <= CALL_ORPHANS_MAX; i++) kit.meter.dropped(`S-${i}`);
-    await kit.settled();
-    expect(kit.severed).toEqual(['S-0']);
-    expect(kit.saved.at(-1)?.orphans).toHaveLength(CALL_ORPHANS_MAX);
   });
 });
 
@@ -579,7 +533,6 @@ describe('the room hibernating', () => {
       used: 40,
       spent: null,
       lowTold: false,
-      orphans: [],
     };
     const kit = setup({ stored });
     await kit.meter.restore();
@@ -593,11 +546,30 @@ describe('the room hibernating', () => {
     expect(kit.meter.due()).toBeNull();
   });
 
+  it('hands over the sessions a meter stored before they moved to the orphans, and saves without them', async () => {
+    const stored = {
+      owner: OWNER,
+      month: '2026-11',
+      tickAt: null,
+      paid: [],
+      used: 40,
+      spent: null,
+      lowTold: false,
+      orphans: [{ id: 'S-old', due: START }],
+    } as CallMeterState;
+    const kit = setup({ stored });
+    expect(await kit.meter.restore()).toEqual([{ id: 'S-old', due: START }]);
+    await kit.prove('S-a', 'ada');
+    await kit.prove('S-b', 'ben');
+    expect(kit.saved.at(-1)).not.toHaveProperty('orphans');
+    expect(await setup({ service: null }).meter.restore()).toEqual([]);
+    expect(await setup({}).meter.restore()).toEqual([]);
+  });
+
   it('starts fresh when it was never restored, and waits for that before it counts a proof', async () => {
     const kit = setup();
     kit.sessions.set('S-a', 'ada');
-    kit.meter.proved('S-a', null);
-    kit.meter.dropped('S-a');
+    kit.meter.proved();
     expect(kit.meter.due()).toBeNull();
     expect(await kit.meter.admit(OWNER)).toEqual({ ok: true, low: false });
     expect(await kit.meter.read(TEAM)).toEqual({

@@ -25,7 +25,9 @@ export async function restoreRoom(room: DocumentRoom): Promise<void> {
   restoreContentState(room, await storage.get<number>(MAINTENANCE_KEY));
   // Visits a restart left open (room-attendance.ts): only when the room starts with nobody connected.
   sweepStaleAttendance(room);
-  // The call meter's minute and the sessions it has still to close (nothing is read with Pro off).
-  await room.callMeter.restore();
+  // The call meter's minute (nothing is read with Pro off), and the call sessions still to close, Pro on or off,
+  // with any a meter stored before they moved out of it.
+  const legacyOrphans = await room.callMeter.restore();
+  await room.callOrphans.restore(legacyOrphans);
   room.armAlarm();
 }

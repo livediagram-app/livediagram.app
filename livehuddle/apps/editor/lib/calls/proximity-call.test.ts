@@ -9,6 +9,7 @@ import {
   receiveCallOp,
   receiveLetSpeak,
   receiveStopShare,
+  receiveCallClosed,
   receiveCallsMode,
   resetCallMedia,
   resetCallPeers,
@@ -54,6 +55,7 @@ const sfu = vi.hoisted(() => ({
     replaceTrack: ReturnType<typeof vi.fn>;
     want: ReturnType<typeof vi.fn>;
     close: ReturnType<typeof vi.fn>;
+    closedByRoom: ReturnType<typeof vi.fn>;
   }[],
 }));
 const graph = vi.hoisted(() => ({
@@ -78,6 +80,7 @@ vi.mock('./sfu-session', () => ({
     replaceTrack = vi.fn(async () => {});
     want = vi.fn();
     close = vi.fn();
+    closedByRoom = vi.fn();
     constructor(
       _caller: unknown,
       _session: unknown,
@@ -954,6 +957,20 @@ describe('ProximityCall video and screens', () => {
     call.stop();
     // A call that has ended ignores it.
     receiveStopShare('ed', stop);
+  });
+
+  // meeting-rooms-and-stage.md "Trust": the room closed subscriptions it would no longer allow.
+  it('hands the room’s close of subscriptions to the running connection, and to nothing once stopped', async () => {
+    const { call } = makeCall();
+    await speak(call);
+    const live = sfu.instances.at(-1)!;
+    receiveCallClosed('system', { kind: 'call-closed', mids: ['3'] });
+    receiveCallClosed('pt', { kind: 'call-closed', mids: ['4'] });
+    receiveCallClosed('system', { kind: 'call-closed', mids: [] });
+    expect(live.closedByRoom.mock.calls).toEqual([[['3']]]);
+    call.stop();
+    receiveCallClosed('system', { kind: 'call-closed', mids: ['5'] });
+    expect(live.closedByRoom).toHaveBeenCalledTimes(1);
   });
 
   it('a cancelled picker is no error, and only an Editor shares', async () => {

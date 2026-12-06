@@ -38,6 +38,7 @@ import { documentHasTab } from '../db/tabs';
 import { callsMode } from '../calls/calls-mode';
 import { CallsModeWatch } from '../calls/calls-mode-watch';
 import { RoomCalls, type HearingAnswer, type HearingAsk } from '../calls/room-calls';
+import type { CallGrant, CallGrantEntry } from '../calls/call-grants';
 import type { CallAdmission, CallMinutesReading, CallsPayer } from '../calls/call-meter';
 import {
   ItemDb,
@@ -90,7 +91,10 @@ import {
 import { restoreRoom } from './room-restore';
 import * as rpc from './room-rpc';
 import {
+  newCallGrants,
   newCallMeter,
+  newCallOrphans,
+  newCallRecheck,
   newFacilitator,
   newInternalRoom,
   newParticipantWrites,
@@ -117,7 +121,7 @@ import { alarm, armAlarm, purge } from './room-lifecycle';
 import { roomMessage } from './room-message';
 import { broadcastSystemOp, sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
 import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
-import { callSessions, storedTabRev } from './room-call-sessions';
+import { callSessions, endCallsOf, storedTabRev } from './room-call-sessions';
 import {
   broadcastPresence,
   clearAgentsFor,
@@ -335,11 +339,17 @@ export class DocumentRoom extends DurableObject<Env> {
     now: () => Date.now(),
     sessions: () => callSessions(this),
     readTab: (tabId, knownRev) => storedTabRev(this, tabId, knownRev),
+    touch: (presenceId) => this.callRecheck.touch(presenceId),
   });
   // The Space's Call Minutes meter (docs/specs/012-collaboration/call-minutes.md "The meter"; calls/call-meter.ts):
   // with Pro on, one minute spent from the owner's month for each person in a call, at the start of each minute.
   // With Pro off it does nothing: no storage, no alarm, no request.
   readonly callMeter = newCallMeter(this);
+  // What the room let each call session receive, the hearing check again while those stand, and the sessions no
+  // connection holds, closed once their grace runs out, Pro on or off (meeting-rooms-and-stage.md "Trust").
+  readonly callGrants = newCallGrants(this);
+  readonly callOrphans = newCallOrphans(this);
+  readonly callRecheck = newCallRecheck(this);
   // The sample streams, walking characters and cursors (docs/specs/015-api/api.md "A busy room bounds its
   // presence fan-out"): sent to a character's tab only, and coalesced per socket in a busy room.
   readonly presenceRelay = new PresenceRelay<WebSocket, AvatarRelaySession>({
@@ -678,6 +688,11 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   closeSessionsOfChangedLink(op: unknown): void {
+    // The link's holders lose their call at Realtime with their sockets (meeting-rooms-and-stage.md "Trust").
+    const { kind, code } = (op ?? {}) as { kind?: unknown; code?: unknown };
+    if ((kind === 'share-revoked' || kind === 'share-rescoped') && typeof code === 'string') {
+      endCallsOf(this, (session) => session.shareCode === code);
+    }
     closeSessionsOfChangedLink(this, op);
   }
 
@@ -757,6 +772,38 @@ export class DocumentRoom extends DurableObject<Env> {
     // The owner's month of call minutes is used: nobody may receive anything (the route answers 429).
     if (this.callMeter.paused) return asks.map(() => 'minutes-used');
     return this.calls.hearing(subscriberSession, asks);
+  }
+
+  // The tracks route, once Realtime accepted a subscribe: what this session was granted, on which mids, so the room
+  // can close it again once it may no longer be heard (meeting-rooms-and-stage.md "Trust").
+  async callsGranted(
+    documentId: string,
+    subscriberSession: string,
+    grants: CallGrantEntry[],
+  ): Promise<void> {
+    this.bindDocument(documentId);
+    await this.callGrants.record(subscriberSession, grants);
+    this.callRecheck.noteGranted();
+  }
+
+  // The close route: the subscriber closed these mids itself.
+  async callsReleased(
+    documentId: string,
+    subscriberSession: string,
+    mids: string[],
+  ): Promise<void> {
+    this.bindDocument(documentId);
+    await this.callGrants.release(subscriberSession, mids);
+  }
+
+  // The layer route: what this session was granted on each mid, or null where it was granted nothing.
+  async callsGrantsOf(
+    documentId: string,
+    subscriberSession: string,
+    mids: string[],
+  ): Promise<(CallGrant | null)[]> {
+    this.bindDocument(documentId);
+    return this.callGrants.lookup(subscriberSession, mids);
   }
 
   // The calls routes' question for a publish, a renegotiation and a layer switch, asked only with Pro on: is the

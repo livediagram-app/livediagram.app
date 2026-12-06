@@ -320,3 +320,57 @@ describe('tabCallsOf', () => {
     }
   });
 });
+
+// meeting-rooms-and-stage.md "Trust": whoever a change concerns is touched, so their standing subscriptions are
+// checked again; nothing is touched for a change no answer reads.
+describe('RoomCalls touches', () => {
+  const sessions = [s('ed', 'edit', 'S-ed'), s('pt', 'participate', 'S-pt')];
+
+  it('touches a walker, and every hand they let speak', () => {
+    const touch = vi.fn();
+    const { calls, walk } = setup(sessions, { touch });
+    walk('ed', 100, 100);
+    expect(touch.mock.calls).toEqual([['ed']]);
+    calls.noteHand('pt', hand(true));
+    calls.letSpeak('ed', letSpeak('pt'));
+    touch.mockClear();
+    walk('ed', 200, 100);
+    expect(touch.mock.calls).toEqual([['ed'], ['pt']]);
+    // Leaving touches them the same way.
+    touch.mockClear();
+    calls.forget('ed');
+    expect(touch.mock.calls).toEqual([['ed'], ['pt']]);
+  });
+
+  it('touches a hand let speak once it goes down or is taken back, a stopped share, and nothing else', () => {
+    const touch = vi.fn();
+    const { calls } = setup(sessions, { touch });
+    calls.noteHand('pt', hand(true));
+    calls.noteHand('pt', hand(false));
+    calls.letSpeak('ed', letSpeak('pt', false));
+    calls.stopShare('pt');
+    expect(touch).not.toHaveBeenCalled();
+    calls.noteHand('pt', hand(true));
+    calls.letSpeak('ed', letSpeak('pt'));
+    calls.noteHand('pt', hand(false));
+    expect(touch.mock.calls).toEqual([['pt']]);
+    calls.noteHand('pt', hand(true));
+    calls.letSpeak('ed', letSpeak('pt'));
+    calls.letSpeak('ed', letSpeak('pt', false));
+    calls.noteTrack('pt', {
+      kind: 'call-track',
+      tabId: 't',
+      track: null,
+      screen: { sessionId: 'S-pt', trackName: 'screen', token: 'tok' },
+    });
+    calls.stopShare('pt');
+    expect(touch.mock.calls).toEqual([['pt'], ['pt'], ['pt']]);
+  });
+
+  it('rechecks nothing without grants or touches', () => {
+    const { calls } = setup(sessions);
+    expect(calls.recheck(new Map(), null).size).toBe(0);
+    const grants = new Map([['S-ed', new Map([['1', { sessionId: 'S-pt', trackName: 'mic' }]])]]);
+    expect(calls.recheck(grants, new Set()).size).toBe(0);
+  });
+});

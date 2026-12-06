@@ -251,6 +251,35 @@ refused` and nothing is delivered. The browser's own check stays. The room keeps
   sender's presence id and roster `key` (`CallSessionHolder.key`), and its hearing check follows the person the same
   way the browsers do: a reconnected granter's new session passes for them. A `key` is claimed, but following it adds
   no reach: the session it finds must itself be one the room would accept a let-speak from.
+- **What was granted.** After Realtime accepts a subscribe, the tracks route records each accepted track with the
+  room over RPC `callsGranted(documentId, subscriberSession, [{ mid, sessionId, trackName }])`. `CallGrants`
+  (`apps/api/src/calls/call-grants.ts`) keeps them in the room's storage, one key per subscriber session
+  (`call-grants:<sessionId>`, `{ [mid]: [publisherSession, trackName] }`), a newer grant on a `mid` replacing the
+  older, at most `CALL_GRANTS_PER_SESSION` (128) a session (the oldest goes). `PUT calls/close` forgets its `mid`s
+  (`callsReleased`); closing a session at Realtime (`severSession`, from the meter, the orphans or an access change)
+  drops its key.
+- **The recheck** (`apps/api/src/calls/call-recheck.ts`, `CallRecheck`). `RoomCalls` touches a presence id on each
+  `avatar` op and on leaving (with every hand that walker let speak), on a hand let speak going down or being taken
+  back, and on a stopped share; the room touches everyone on a `tab-saved` op. The first touch arms one timer, `CALL_RECHECK_MS` (1 s); when it fires, `RoomCalls.recheck`
+  builds the world once and asks `hearingVerdict` again for each recorded grant whose subscriber or publisher was
+  touched (every grant after a touch of everyone). A grant is closed when the answer is `apart`, `unplaced` or
+  `stopped`; a subscriber or publisher no connection holds is skipped (the orphans close it). Each subscriber's closed
+  `mid`s go to Realtime in one forced `tracks/close`, are forgotten, and are sent to the subscriber's socket as
+  `{ kind: 'call-closed', mids }` from `system`. Logged `[calls] recheck closed <count>`. Touches while a recheck runs
+  arm the next one after it.
+- **Losing access** (`endCallsOf` in `room-call-sessions.ts`). Before the room closes sockets for an access change
+  (`closeSessionsForAccessChange`), a changed share link (`closeSessionsOfChangedLink`), a trashing
+  (`closeAllIfTrashed`) or a purge, it clears each closing socket's `callSession` (so the hearing check knows no such
+  subscriber), takes it out of the orphans, and severs it at Realtime at once.
+- **Orphans with Pro off.** `CallOrphans` (`apps/api/src/calls/call-orphans.ts`, moved out of the meter) runs
+  whether or not Pro is on: a dropped or replaced session is closed at Realtime `CALL_ORPHAN_GRACE_MS` (30 s) later
+  unless a connection proves it again; one that said it left, at once. Its list is one storage key, `call-orphans`
+  (at most `CALL_ORPHANS_MAX`, 64), and its due time joins the room's alarm. A meter state stored before the move
+  hands its `orphans` over on restore.
+- **The layer switch.** `PUT calls/layer` reads each entry's `mid` and layer, asks the room `callsGrantsOf(documentId,
+subscriberSession, mids)`, and sends Realtime `tracks/update` only for the `mid`s the room granted to a camera
+  (`cam`), naming the granted publisher and track; any other is answered `{ mid, errorCode: 'track_refused' }` in
+  place. None granted: no Realtime call.
 
 ## Performance and limits
 
@@ -282,6 +311,11 @@ refused` and nothing is delivered. The browser's own check stays. The room keeps
   per tab asked about; the tab's JSON is parsed again only when its revision moved. Measured on a loaded laptop: 1,600
   verdicts 31 ms CPU (about 19 µs each), 100 subscribes of 16 tracks in a room of 100 31 ms (about 0.3 ms each).
   Positions are kept per presence (bounded by the room's connections) and forgotten on close.
+- **The recheck** runs at most once per `CALL_RECHECK_MS` (1 s) however many steps arrive, and only for grants whose
+  subscriber or publisher moved (all of them after a tab save). It costs CPU only (verdicts, no storage read once the
+  grants are loaded, which is one `list` per room wake); a Realtime request is made only for a subscriber with a
+  verdict that flipped. A room without recorded grants arms no timer. Grants are bounded by 128 a session and by
+  the room's connections; each subscribe adds one RPC and one storage write, each close one RPC.
 
 ## Observability
 
@@ -319,6 +353,11 @@ room`; the browser counts `CallNotHeard`.
 | Server verdicts: rooms, booths, margins, tabs, grace, stages, let-speak                 | `apps/api/src/calls/call-hearing.test.ts`                                                                                        |
 | Room state by role: hearing, let-speak, stopped shares, tab cache, cost                 | `apps/api/src/calls/room-calls.test.ts`                                                                                          |
 | The route answers `not_heard` in place, fails open                                      | `apps/api/src/calls/subscribe-hearing.test.ts`, `routes/calls.test.ts`                                                           |
+| Grants recorded, replaced by `mid`, bounded, released, dropped                          | `apps/api/src/calls/call-grants.test.ts`                                                                                         |
+| Walking into a closed room closes the standing subscription; no request without a flip  | `apps/api/src/calls/call-recheck.test.ts`                                                                                        |
+| Orphans closed after the grace with Pro off; access change severs at once               | `apps/api/src/calls/call-orphans.test.ts`, `apps/api/src/document-room-calls.test.ts`                                            |
+| Layer switch refuses a `mid` not granted, names the granted publisher                   | `apps/api/src/routes/calls.test.ts`                                                                                              |
+| `call-closed` ends the track and holds it back                                          | `apps/editor/lib/calls/sfu-session.test.ts`                                                                                      |
 | Through the real room: proof kept, hearing, let-speak refused, stop-share               | `apps/api/src/document-room-calls.test.ts`                                                                                       |
 | The shared geometry                                                                     | `packages/document/src/call-geometry.test.ts`                                                                                    |
 | `not_heard` held back and retried with backoff; the call re-proves                      | `apps/editor/lib/calls/sfu-session.test.ts`, `proximity-call.test.ts`                                                            |

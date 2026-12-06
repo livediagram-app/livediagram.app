@@ -25,6 +25,7 @@ import type { DocumentFileImport } from './document-room/document-file';
 import type { RouteIdentity } from './document-room/document-route';
 import type { ShareAnswer, ShareMessage, SharedTabCopy } from './document-room/tab-shares';
 import type { HearingAnswer, HearingAsk } from './calls/room-calls';
+import type { CallGrant, CallGrantEntry } from './calls/call-grants';
 import type { CallAdmission, CallMinutesReading, CallsPayer } from './calls/call-meter';
 import type { MigrationDoorAnswer, MigrationRoomPayload } from '@liveworkspace/migration';
 import type { ConnectedTabOutcome, DisconnectedTabOutcome } from '@liveworkspace/index-app';
@@ -116,6 +117,11 @@ type DocumentRoomClient = {
   markItemCall(callId: string | null): Promise<void>;
   // The calls mint route's question (calls/room-calls.ts, #483): may this call session receive these tracks now?
   callsHearing(subscriberSession: string, asks: HearingAsk[]): Promise<HearingAnswer[]>;
+  // What Realtime accepted for a subscriber, its own close, and what it was granted on each mid (calls/call-grants.ts,
+  // meeting-rooms-and-stage.md "Trust").
+  callsGranted(subscriberSession: string, grants: CallGrantEntry[]): Promise<void>;
+  callsReleased(subscriberSession: string, mids: string[]): Promise<void>;
+  callsGrantsOf(subscriberSession: string, mids: string[]): Promise<(CallGrant | null)[]>;
   // Call Minutes (calls/call-meter.ts, docs/specs/012-collaboration/call-minutes.md), asked only with Pro on: may a
   // join go ahead for the Space's owner, and the owner's month as the room knows it.
   callsAdmit(owner: CallsPayer): Promise<CallAdmission>;
@@ -170,6 +176,9 @@ export function documentRoom(
     sourceChanged: (change) => room.sourceChanged(documentId, change),
     markItemCall: (callId) => room.markItemCall(documentId, callId),
     callsHearing: (subscriber, asks) => room.callsHearing(documentId, subscriber, asks),
+    callsGranted: (subscriber, grants) => room.callsGranted(documentId, subscriber, grants),
+    callsReleased: (subscriber, mids) => room.callsReleased(documentId, subscriber, mids),
+    callsGrantsOf: (subscriber, mids) => room.callsGrantsOf(documentId, subscriber, mids),
     callsAdmit: (owner) => room.callsAdmit(documentId, owner),
     callMinutes: (owner) => room.callMinutes(documentId, owner),
     callsPaused: () => room.callsPaused(documentId),
@@ -238,6 +247,17 @@ type DocumentRoomRpc = {
     subscriberSession: string,
     asks: HearingAsk[],
   ): Promise<HearingAnswer[]>;
+  callsGranted(
+    documentId: string,
+    subscriberSession: string,
+    grants: CallGrantEntry[],
+  ): Promise<void>;
+  callsReleased(documentId: string, subscriberSession: string, mids: string[]): Promise<void>;
+  callsGrantsOf(
+    documentId: string,
+    subscriberSession: string,
+    mids: string[],
+  ): Promise<(CallGrant | null)[]>;
   callsAdmit(documentId: string, owner: CallsPayer): Promise<CallAdmission>;
   callMinutes(documentId: string, owner: CallsPayer): Promise<CallMinutesReading | null>;
   callsPaused(documentId: string): Promise<boolean>;
