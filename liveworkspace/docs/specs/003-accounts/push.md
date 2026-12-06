@@ -50,8 +50,9 @@ The app checks each of these before it asks accounts to send (`createPusher` in 
 - **Only someone who can read the item.** The owner of a personal item, the joined people of a team item's team, or
   someone the index grants it with no team in hand (a share link they opened before; a link with a password counts).
   A team item's maker is one of its team's people like anyone else: once they leave or are removed, the item's
-  `ownerId` no longer reaches them (the shared "may this person read this item now" check, below). An invited person
-  who has not joined, someone removed from the team, or someone whose link was turned off hears nothing. This follows the
+  `ownerId` no longer reaches them (the shared "may this person read this item now" check, `createItemReaders`,
+  [one-explorer-contracts.md](../004-index/one-explorer-contracts.md) "Who gets what"). An invited person who has
+  not joined, someone removed from the team, or someone whose link was turned off hears nothing. This follows the
   share roles: an Editor, a Participant and a Viewer can all read, so all can be told; nobody without one is.
 - **A mention only from inside the team.** As for the email: the item is a team's, the author one of its joined
   people, and each person mentioned one of its people (`teamTargets`); anyone else a comment names is skipped.

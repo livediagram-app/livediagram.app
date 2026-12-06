@@ -11,6 +11,7 @@ Scope, by file:
 | `packages/settings/src/account.ts`                             | `PUSH_ROWS`: the four switches as the Settings panel words them        |
 | `packages/auth-client/src/push.ts`                             | `sendPush`: an app's server asking accounts to send                    |
 | `packages/index-app/src/push.ts`                               | `createPusher`: who hears of a comment or an assignment, for every app |
+| `packages/index-app/src/item-readers.ts`                       | `createItemReaders`: may this person read this item now (every send)   |
 | `liveworkspace/apps/accounts/src/push/web-push.ts`             | RFC 8291 encryption and RFC 8292 VAPID on Web Crypto                   |
 | `liveworkspace/apps/accounts/src/push/devices.ts`              | `push_device`: register, list, remove, look up, settle                 |
 | `liveworkspace/apps/accounts/src/push/deliver.ts`              | Checking an app's notifications; sending them after the answer         |
@@ -38,8 +39,10 @@ Scope, by file:
 - **Deliver** (`deliverPush`): VAPID pair or nothing (`skipped`); quiet-hours hook; settings and devices read at once;
   one post per (notification, device) whose switch is not stored `false`; capped; pooled; settled in one batch.
 - **Pusher** (`createPusher`): `pushComments` takes a save's comments on one item; for each it picks mention, then
-  `threadReply`, then `comment` per person; checks readers (owner, joined team member, else `indexGrants`); drops
-  present people. The team read and each person's `indexGrants` are memoised for the call, and every comment's
+  `threadReply`, then `comment` per person; checks readers (`readsWithoutIndex`: a personal item's owner or a team
+  item's joined member, its maker only while joined; else `indexGrants`); drops present people. The team read is
+  held `TEAM_READERS_CACHE_MS` per team and env (`cachedTeamPeople`), each person's `indexGrants` memoised for the
+  call, and every comment's
   notifications go in one `deps.send` (one `sendPush`). `pushComment` is `pushComments` of one.
 - **sendPush**: one request for up to `MAX_PUSH_NOTIFICATIONS`, more split into requests of that size, all at once;
   any refusal throws.
