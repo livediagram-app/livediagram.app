@@ -204,7 +204,7 @@ glyph-per-module split (#1525) saved 2.8 KiB. `/explorer` is below its baseline 
 panels moved out of its first load. The page's HTML (51.7 KiB gzipped on `/`) is not part of this budget.
 
 The site's `build` ends with `scripts/first-load-budget.ts` (`lib/first-load/budget.ts`): it sums the same numbers
-from `out/` and fails the build when `/` passes 212 KiB or `/explorer` 384 KiB. `app/first-load-lazy.test.ts` keeps
+from `out/` and fails the build when `/` passes 216 KiB or `/explorer` 388 KiB. `app/first-load-lazy.test.ts` keeps
 the error files' imports light and the check in the build.
 
 **The root error boundary reads light or dark off the page it replaces (2026-11-14, Work Tracker 772).**
@@ -266,6 +266,13 @@ the widgets' names and the Add Widget button. Measured from production builds: m
 then 382.3 KiB in 24. Most of the 1.5 KiB is the bundler splitting existing shared code into one more script, not
 new code: the first cut, with each widget its own chunk and the dialog's logic eager, measured 382.5 KiB. The budget
 is 384 KiB.
+
+**Next 16.5 raises `/` to 216 KiB and `/explorer` to 388 KiB (2026-12-06, Work Tracker 1601).** The upgrade from
+Next 16.4.6 to 16.5.0 changes no site code. Measured from production builds of main at #2470 before and after: `/`
+211.7 to 214.3 KiB (12 to 13 scripts) and `/explorer` 382.0 to 384.4 KiB (23 to 22 scripts). On `/`, 1.8 KiB is
+Next's own runtime (its React and router chunks and Turbopack's runtime) and 0.7 KiB is Turbopack 16.5 splitting one
+shared chunk of 20.7 KiB in two. Neither is site code to make lazy, so the budgets move by the same few KiB of room
+they had: 216 and 388 KiB.
 
 **Closing a toast stays inside the budget (2026-11-20, #2058).** Closing a toast now dismisses it (it fades in place
 and leaves the notification list) and a popover risen from the bottom chrome is a toast floor. The toast provider,
