@@ -126,7 +126,7 @@ export function EmbedChrome({
                       closeMenu();
                     }}
                     className={
-                      'block w-full shrink-0 truncate px-3 py-1.5 text-left text-[11px] leading-4 font-medium transition outline-none ' +
+                      'block w-full shrink-0 truncate px-3 py-1.5 text-left text-[11px] leading-4 font-medium transition outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand-500 dark:focus-visible:ring-brand-400 ' +
                       (active
                         ? 'bg-brand-50 text-brand-700 focus-visible:bg-brand-100 dark:bg-brand-500/15 dark:text-brand-200 dark:focus-visible:bg-brand-500/25'
                         : 'text-slate-600 hover:bg-slate-100 focus-visible:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 dark:focus-visible:bg-slate-800')
