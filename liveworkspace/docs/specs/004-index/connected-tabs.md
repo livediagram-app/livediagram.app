@@ -316,8 +316,9 @@ app's logo and the host's title, on the pass under its link): the connected tab 
 A connected tab follows its file in and out of the Trash, in every host, both ways and in every app (Work Tracker
 1599; owner, 2026-12-06): deleting a file never leaves a dead tab to clean up by hand, in place after place.
 
-- **Into the Trash.** Moving the target to the Trash (Delete in any Explorer or editor, an empty item tidied away, a
-  Space made by Call whose call ended) takes its connected tab out of every item it was connected to, at once. Everyone
+- **Into the Trash.** Moving the target to the Trash (Delete in any Explorer or editor, a Space made by Call whose
+  call ended) takes its connected tab out of every item it was connected to, at once; an empty item tidied away by
+  the daily clean-up takes it out at the next sweep (below). Everyone
   with a host open sees the tab go, as when someone removes a tab. The connection and its pass stay on the index,
   unused while the file is in the Trash (a file in the Trash opens for no one). A host whose open tab it was lands on
   its first tab, as when anyone removes the open tab: never a blank view, and nothing opens by itself, so no reload

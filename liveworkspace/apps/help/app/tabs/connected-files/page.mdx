@@ -83,11 +83,21 @@ A connected tab sits on the tab bar like any other: drag it to reorder, and put 
 
 **Remove Tab** in its menu removes the tab and nothing else: the file stays exactly as it was. Its share link is deleted with it, so anyone it let in is let out again. Undo brings the tab back, without its link: it offers **Connect Again**.
 
+## When a connected file goes to the Trash
+
+A connected tab follows its file. Delete the file (move it to the Trash) and its tab leaves every <Noun /> it was connected to straight away, for everyone with one open; nobody has to remove it by hand, place after place. Anyone who had that tab open lands on the first tab. If the tab was a <Noun />'s only tab, an empty **Tab 1** takes its place.
+
+Restore the file from the Trash and its tab comes back in each of those places, still connected: no **Connect Again** needed. It returns at the end of the tab bar, named after the file, out of any tab folder. Its share link is the one it had; a link removed while the file was in the Trash is not made again, so the tab then offers **Connect Again**.
+
+Delete the file forever (or empty the Trash, or let its time in the Trash run out) and its connections and their share links are deleted for good.
+
+The same goes the other way: when this <Noun /> goes to the Trash, its tab in every file it is connected to (a tab back from **Connect both files**, or a tab from **Connect as tabs**) goes with it, and comes back when it is restored.
+
 ## When a connected tab needs attention
 
 A small amber dot on the tab means it opens nothing just now. Its page says why:
 
-- **This file is no longer there.** The file was moved to the Trash or deleted. Remove the tab.
+- **This file is no longer there.** The file was just moved to the Trash or deleted, and the tab is about to leave by itself (within a quarter of an hour at most). **Remove Tab** takes it away now.
 - **This connection's link was removed.** The file's owner ended its link from its Share dialog. **Connect Again** makes a new one.
 - **Connect this copy.** The tab came with a copy of the <Noun /> or an import, so it does not open the file yet. **Connect Again** connects it here.
 - **Connected files open when you are online.** A <Noun /> saved only Offline, or no network.
