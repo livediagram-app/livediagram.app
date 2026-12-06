@@ -11,12 +11,12 @@ from the code. Paths are relative to `livehuddle/`.
 | `packages/api-schema/src/call-control.ts`                         | `CallSessionOp.left`, kept by `parseCallSession` only when exactly `true`                                                                     |
 | `packages/api-schema/src/room-op-kinds.ts`                        | `call-minutes` in `SYSTEM_OP_KINDS`: the room drops one sent by a client                                                                      |
 | `@liveworkspace/subscription`                                     | `subscriptionClientOf(env, 'livehuddle.app')`: the api's subscription client, on the package's one entitlement cache per isolate              |
-| `apps/api/src/calls/call-meter.ts`                                | `CallMeter`: the room's meter. `admit`, `proved`, `left`, `dropped`, `alarm`, `due`, `read`, `restore`, `forget`                              |
+| `apps/api/src/calls/call-meter.ts`                                | `CallMeter`: the room's meter. `admit`, `proved`, `alarm`, `due`, `read`, `restore`, `forget`                                                 |
 | `apps/api/src/calls/realtime-api.ts`                              | `sessionMids` (`GET sessions/:id`), `severSession` (force-close every track of a session, in batches of 64)                                   |
 | `apps/api/src/routes/calls.ts`                                    | `callsPayer(grant)`, the admit before `mintSession`, `GET calls/minutes`                                                                      |
 | `apps/api/src/document-room/document-room.ts`                     | `callMeter` (the host wiring), the RPCs `callsAdmit` and `callMinutes`, `restore` in the constructor                                          |
 | `apps/api/src/document-room/room-call-sessions.ts`                | `noteCallSession` (a proof counts the person in; `left` takes them out), `callSessionHolders`                                                 |
-| `apps/api/src/document-room/room-roster.ts`                       | `dropSession`: a closed connection's session goes to the meter (`dropped`)                                                                    |
+| `apps/api/src/document-room/room-roster.ts`                       | `dropSession`: a closed connection's session goes to the orphans (`dropped`)                                                                  |
 | `apps/api/src/document-room/room-lifecycle.ts`                    | `armAlarm` adds `callMeter.due()`; `alarm` runs `callMeter.alarm(now)`; `purge` forgets the meter                                             |
 | `apps/api/src/room-scope.ts`                                      | `call-minutes` reaches a tab-scoped session                                                                                                   |
 | `apps/editor/lib/api/calls.ts`                                    | `CallsApiError.minutesUsed`, `apiCallMinutes`                                                                                                 |
@@ -36,16 +36,15 @@ from the code. Paths are relative to `livehuddle/`.
 One key in the room's Durable Object storage, `call-meter` (`CALL_METER_KEY`), written after a step only when the
 step changed it. Never read or written with Pro off.
 
-| Field     | Meaning                                                                                                           |
-| --------- | ----------------------------------------------------------------------------------------------------------------- |
-| `owner`   | Who pays (`p:<accountId>` or `t:<teamId>`), as the last join's grant named them                                   |
-| `month`   | The UTC month (`2026-11`) the fields below belong to                                                              |
-| `tickAt`  | When the next minute is paid; null while no call runs                                                             |
-| `paid`    | The collab keys whose current minute is paid                                                                      |
-| `used`    | What the service last said the owner has used; null until it has said                                             |
-| `spent`   | `{ used, limit }` of the refusal that ended the month, else null                                                  |
-| `lowTold` | The room has said the month is running low                                                                        |
-| `orphans` | `{ id, due }`: sessions no connection holds, and when each is closed at Realtime. At most 64 (`CALL_ORPHANS_MAX`) |
+| Field     | Meaning                                                                         |
+| --------- | ------------------------------------------------------------------------------- |
+| `owner`   | Who pays (`p:<accountId>` or `t:<teamId>`), as the last join's grant named them |
+| `month`   | The UTC month (`2026-11`) the fields below belong to                            |
+| `tickAt`  | When the next minute is paid; null while no call runs                           |
+| `paid`    | The collab keys whose current minute is paid                                    |
+| `used`    | What the service last said the owner has used; null until it has said           |
+| `spent`   | `{ used, limit }` of the refusal that ended the month, else null                |
+| `lowTold` | The room has said the month is running low                                      |
 
 Who is in a call is never stored: it is read from the connections (`callSessionHolders`: each socket's
 `callSession`, keyed by its `collabKey`), which survive hibernation in their attachments.
@@ -71,12 +70,12 @@ other events meanwhile. A step that throws does not wedge the next.
   was, and the next alarm asks again.
 - **`exhaust`**: sets `spent`, clears `tickAt` and `paid`, broadcasts `{ kind: 'call-minutes', state: 'used', owner,
 used, limit }` and severs every held session.
-- **`proved(sessionId, replaced)`** (`noteCallSession`): takes the session out of `orphans`, orphans the one it
-  replaced, and runs `settle(false)` in the background.
-- **`left(sessionId)`**, **`dropped(sessionId)`**: orphan the session, due now or in 30 seconds
-  (`CALL_ORPHAN_GRACE_MS`).
+- **`proved(sessionId)`** (`noteCallSession`): runs `settle(false)` in the background.
 - **`alarm(now)`**: when `tickAt` is due, clears `paid` and `tickAt` and settles (which sets the next tick only with
-  two or more people). Then severs each due orphan that no connection holds.
+  two or more people).
+- Sessions that dropped, were replaced or said they left are closed by `CallOrphans`
+  (`apps/api/src/calls/call-orphans.ts`), Pro on or off ([meeting rooms blueprint](meeting-rooms-and-stage.md#security-and-trust)).
+  A `call-meter` value stored before that move still carries `orphans`: `restore` hands them to `CallOrphans`.
 
 ## Routes
 

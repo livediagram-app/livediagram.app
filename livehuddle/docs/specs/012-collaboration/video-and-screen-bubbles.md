@@ -304,7 +304,11 @@ fails its parser.
   needs an Editor or a Participant; a screen publish an Editor (**403 `calls_editor_only`**).
 - A subscribe's locators may name any of the three tracks; a camera subscription asks for the small layer.
 - `PUT /calls/layer` `{ sessionId, sessionToken, tracks: [{ mid, sessionId, trackName, rid }] }` switches this
-  session's camera subscriptions between `h` and `f` (Realtime's `tracks/update`). Camera tracks only.
+  session's camera subscriptions between `h` and `f` (Realtime's `tracks/update`). Camera tracks only. Only each
+  `mid` and its layer are read: the route asks the room which camera it granted this session on that `mid` and names
+  that one to Realtime, whatever `sessionId` and `trackName` the browser sent. A `mid` the room never granted this
+  session, or not a camera's, is answered `{ mid, errorCode: 'track_refused' }` in its place and never asked of
+  Realtime ([Meeting rooms and the stage](meeting-rooms-and-stage.md#trust)).
 
 ## Cost
 

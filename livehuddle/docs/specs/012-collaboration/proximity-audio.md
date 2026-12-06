@@ -246,8 +246,14 @@ TURN key, and makes every call on the browser's behalf, after checking the calle
   subscriber may not hear now is answered with `errorCode: 'not_heard'` in its place, and the rest are subscribed as
   asked. A subscribe refused whole (a malformed batch, the service down) holds its tracks back as `not_heard` does,
   so the browser asks again after a wait and never on every step.
+  Each subscription Realtime accepts is then recorded with the room (whose track, on which `mid`), so the room can
+  close it again once the subscriber may no longer hear it ([Meeting rooms and the stage](meeting-rooms-and-stage.md#trust)).
 - `PUT /api/documents/:id/calls/renegotiate`: the browser's answer to an offer the SFU made.
-- `PUT /api/documents/:id/calls/close`: stop subscriptions or the microphone, by `mid`.
+- `PUT /api/documents/:id/calls/close`: stop subscriptions or the microphone, by `mid`. The room forgets the
+  subscriptions on those `mid`s.
+- The room's `call-closed` op `{ kind: 'call-closed', mids }`, to the subscriber's own connection alone: the room
+  closed these subscriptions at Realtime, since the subscriber may no longer hear them. The browser stops playing or
+  showing each and treats it as `not_heard`. The room's alone: one sent by a client is dropped.
 
 Every route answers **503 `calls_off`** while calls are off (close excepted while the kill switch alone pauses
 them), **404** without a grant on the Space, **403 `community_link`** through a Community post's link (its
