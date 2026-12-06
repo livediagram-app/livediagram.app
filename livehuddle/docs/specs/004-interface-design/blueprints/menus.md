@@ -31,7 +31,7 @@ Scope, by file:
 | `../packages/workbench/src/components/canvas/LockedElementMenu.tsx`         | Command menu, no trigger                                                                                                    |
 | `apps/editor/components/chrome/ZoomMenu.tsx`                                | Hover-open command menu with a button of its own                                                                            |
 | `../packages/workbench/src/components/chrome/AuthControls.tsx`              | Account command menu                                                                                                        |
-| `apps/editor/components/chrome/EmbedChrome.tsx`                             | Embed tab command menu                                                                                                      |
+| `apps/editor/components/chrome/EmbedChrome.tsx`                             | Embed tab command menu, binding the shared `EmbedChrome` (workbench `components/chrome`)                                    |
 | `../packages/explorer/src/dialogs/share/CopyMenu.tsx`                       | Command menu, or control menu when it carries a header control                                                              |
 | `livediagram/apps/editor/components/canvas/whiteboard/ColourPicker.tsx`     | Custom colour command menu; its own focus and Escape deleted                                                                |
 | `apps/editor/hooks/canvas/useEditorKeyboardShortcuts.ts`                    | Canvas shortcuts stand down inside a menu surface                                                                           |

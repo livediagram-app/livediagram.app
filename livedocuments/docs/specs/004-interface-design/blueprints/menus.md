@@ -30,7 +30,7 @@ Scope, by file:
 | `apps/editor/components/chrome/TabMenu.tsx`                                 | Tab and Canvas control menu: binds the workbench's one `TabMenu` (closed by `useMenuDismiss`)                               |
 | `apps/editor/components/chrome/ZoomMenu.tsx`                                | Hover-open command menu with a button of its own                                                                            |
 | `../packages/workbench/src/components/chrome/AuthControls.tsx`              | Account command menu                                                                                                        |
-| `apps/editor/components/chrome/EmbedChrome.tsx`                             | Embed tab command menu                                                                                                      |
+| `apps/editor/components/chrome/EmbedChrome.tsx`                             | Embed tab command menu, binding the shared `EmbedChrome` (workbench `components/chrome`)                                    |
 | `apps/editor/hooks/canvas/useEditorKeyboardShortcuts.ts`                    | Canvas shortcuts stand down inside a menu surface                                                                           |
 | `apps/editor/lib/element-names.ts`                                          | `shapeKindLabel`: names the Shape tiles of the element and selection menus                                                  |
 | `packages/ui/src/SiteSwitcher.tsx`                                          | Site switcher command menu (the logo's, [site switcher](../../../../../liveworkspace/docs/specs/010-site/site-switcher.md)) |

@@ -33,7 +33,7 @@ Scope, by file:
 | `apps/editor/components/chrome/ZoomMenu.tsx`                                | Hover-open command menu with a button of its own                                                                            |
 | `apps/editor/components/chrome/editor-mode/ModeMenuChip.tsx`                | One-of-a-set command menu (beside the menu button and on a start's rail); its own key handling deleted                      |
 | `../packages/workbench/src/components/chrome/AuthControls.tsx`              | Account command menu                                                                                                        |
-| `apps/editor/components/chrome/EmbedChrome.tsx`                             | Embed tab command menu                                                                                                      |
+| `apps/editor/components/chrome/EmbedChrome.tsx`                             | Embed tab command menu, binding the shared `EmbedChrome` (workbench `components/chrome`)                                    |
 | `../packages/explorer/src/dialogs/share/CopyMenu.tsx`                       | Command menu, or control menu when it carries a header control                                                              |
 | `apps/editor/components/canvas/whiteboard/ColourPicker.tsx`                 | Custom colour command menu; its own focus and Escape deleted                                                                |
 | `apps/editor/hooks/canvas/useEditorKeyboardShortcuts.ts`                    | Canvas shortcuts stand down inside a menu surface                                                                           |
