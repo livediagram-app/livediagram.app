@@ -89,6 +89,12 @@ describe('outlinePeople', () => {
       name: `P${OUTLINE_PEOPLE_MAX + 4}`,
     });
     expect(await outlinePeople(reads(team, 'Ada'), 'u1', 't1')).toHaveLength(OUTLINE_PEOPLE_MAX);
+    // A maker past the cap with no name is Someone.
+    const unnamed = team.map((p, i) =>
+      i === OUTLINE_PEOPLE_MAX + 4 ? { ...p, name: undefined } : p,
+    );
+    const last = await outlinePeople(reads(unnamed, 'Ada'), `p${OUTLINE_PEOPLE_MAX + 4}`, 't1');
+    expect(last.at(-1)).toEqual({ id: `p${OUTLINE_PEOPLE_MAX + 4}`, name: 'Someone' });
   });
 });
 

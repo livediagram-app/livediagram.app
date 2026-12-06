@@ -121,7 +121,8 @@ import { alarm, armAlarm, purge } from './room-lifecycle';
 import { roomMessage } from './room-message';
 import { broadcastSystemOp, sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
 import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
-import { callSessions, endCallsOf, storedTabRev } from './room-call-sessions';
+import * as callsRpc from './room-calls-rpc';
+import { callSessions, endCallsOfChangedLink, storedTabRev } from './room-call-sessions';
 import {
   broadcastPresence,
   clearAgentsFor,
@@ -688,11 +689,7 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   closeSessionsOfChangedLink(op: unknown): void {
-    // The link's holders lose their call at Realtime with their sockets (meeting-rooms-and-stage.md "Trust").
-    const { kind, code } = (op ?? {}) as { kind?: unknown; code?: unknown };
-    if ((kind === 'share-revoked' || kind === 'share-rescoped') && typeof code === 'string') {
-      endCallsOf(this, (session) => session.shareCode === code);
-    }
+    endCallsOfChangedLink(this, op);
     closeSessionsOfChangedLink(this, op);
   }
 
@@ -761,74 +758,36 @@ export class DocumentRoom extends DurableObject<Env> {
     dropSession(this, ws);
   }
 
-  // The mint route's question (docs/specs/012-collaboration/meeting-rooms-and-stage.md "Trust", #483): may this call
-  // session receive these tracks now? One answer per track.
-  async callsHearing(
+  // ---------- RPC, the calls routes' questions to the room (room-calls-rpc.ts)
+
+  callsHearing(
     documentId: string,
-    subscriberSession: string,
+    subscriber: string,
     asks: HearingAsk[],
   ): Promise<HearingAnswer[]> {
-    this.bindDocument(documentId);
-    // The owner's month of call minutes is used: nobody may receive anything (the route answers 429).
-    if (this.callMeter.paused) return asks.map(() => 'minutes-used');
-    return this.calls.hearing(subscriberSession, asks);
+    return callsRpc.hearing(this, documentId, subscriber, asks);
   }
-
-  // The tracks route, once Realtime accepted a subscribe: what this session was granted, on which mids, so the room
-  // can close it again once it may no longer be heard (meeting-rooms-and-stage.md "Trust").
-  async callsGranted(
-    documentId: string,
-    subscriberSession: string,
-    grants: CallGrantEntry[],
-  ): Promise<void> {
-    this.bindDocument(documentId);
-    await this.callGrants.record(subscriberSession, grants);
-    this.callRecheck.noteGranted();
-    // A step taken while Realtime answered was checked before this grant existed: check the subscriber's grants again.
-    for (const ws of this.state.getWebSockets()) {
-      const session = this.readSession(ws);
-      if (session?.callSession === subscriberSession) this.callRecheck.touch(session.presenceId);
-    }
+  callsGranted(documentId: string, subscriber: string, grants: CallGrantEntry[]): Promise<void> {
+    return callsRpc.granted(this, documentId, subscriber, grants);
   }
-
-  // The close route: the subscriber closed these mids itself.
-  async callsReleased(
-    documentId: string,
-    subscriberSession: string,
-    mids: string[],
-  ): Promise<void> {
-    this.bindDocument(documentId);
-    await this.callGrants.release(subscriberSession, mids);
+  callsReleased(documentId: string, subscriber: string, mids: string[]): Promise<void> {
+    return callsRpc.released(this, documentId, subscriber, mids);
   }
-
-  // The layer route: what this session was granted on each mid, or null where it was granted nothing.
-  async callsGrantsOf(
+  callsGrantsOf(
     documentId: string,
-    subscriberSession: string,
+    subscriber: string,
     mids: string[],
   ): Promise<(CallGrant | null)[]> {
-    this.bindDocument(documentId);
-    return this.callGrants.lookup(subscriberSession, mids);
+    return callsRpc.grantsOf(this, documentId, subscriber, mids);
   }
-
-  // The calls routes' question for a publish, a renegotiation and a layer switch, asked only with Pro on: is the
-  // Space's owner's month of call minutes used? (A subscribe learns the same from callsHearing, in its one call.)
-  async callsPaused(documentId: string): Promise<boolean> {
-    this.bindDocument(documentId);
-    return this.callMeter.paused;
+  callsPaused(documentId: string): Promise<boolean> {
+    return callsRpc.paused(this, documentId);
   }
-
-  // The mint route's question before a session (docs/specs/012-collaboration/call-minutes.md "A join is admitted
-  // first"): has the Space's owner call minutes left? Asked only with Pro on.
-  async callsAdmit(documentId: string, owner: CallsPayer): Promise<CallAdmission> {
-    this.bindDocument(documentId);
-    return this.callMeter.admit(owner);
+  callsAdmit(documentId: string, owner: CallsPayer): Promise<CallAdmission> {
+    return callsRpc.admit(this, documentId, owner);
   }
-
-  // The owner's month of call minutes as the room knows it (the minutes read). Null with Pro off.
-  async callMinutes(documentId: string, owner: CallsPayer): Promise<CallMinutesReading | null> {
-    this.bindDocument(documentId);
-    return this.callMeter.read(owner);
+  callMinutes(documentId: string, owner: CallsPayer): Promise<CallMinutesReading | null> {
+    return callsRpc.minutes(this, documentId, owner);
   }
 
   noteMultiplayer(): void {

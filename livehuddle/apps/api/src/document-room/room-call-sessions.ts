@@ -182,3 +182,12 @@ export async function severCall(room: DocumentRoom, sessionId: string): Promise<
   const env = realtimeOf(room);
   if (env) await severSession(env, sessionId);
 }
+
+/** A share link revoked or rescoped: its holders lose their call at Realtime with their sockets
+ *  (meeting-rooms-and-stage.md "Trust"). */
+export function endCallsOfChangedLink(room: DocumentRoom, op: unknown): void {
+  const { kind, code } = (op ?? {}) as { kind?: unknown; code?: unknown };
+  if ((kind === 'share-revoked' || kind === 'share-rescoped') && typeof code === 'string') {
+    endCallsOf(room, (session) => session.shareCode === code);
+  }
+}
