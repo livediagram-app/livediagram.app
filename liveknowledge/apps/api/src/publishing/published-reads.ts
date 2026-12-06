@@ -60,7 +60,14 @@ export type PublishedAnswer =
       savedAt?: Record<string, number>;
     };
 
-type TreeRow = { address: string; title: string; icon: string | null; parent: string | null };
+type TreeRow = {
+  address: string;
+  title: string;
+  icon: string | null;
+  parent: string | null;
+  description: string;
+  savedAt: number;
+};
 type PageRow = Omit<PublishedPageAnswer, 'writers'> & { writers: string };
 
 const TITLE_WEIGHT = 10;
@@ -111,7 +118,8 @@ export async function readPublished(
     readDocumentMeta(env, documentId),
     db
       .prepare(
-        `SELECT p.address AS address, p.title AS title, p.icon AS icon, parent.address AS parent
+        `SELECT p.address AS address, p.title AS title, p.icon AS icon, parent.address AS parent,
+                p.description AS description, p.saved_at AS savedAt
            FROM published_pages p LEFT JOIN published_pages parent ON parent.tab = p.parent
           ORDER BY p.position`,
       )

@@ -1,6 +1,6 @@
 // The public page's layout (docs/specs/030-knowledgebase/publishing.md "The public site", blueprint P16, P39, P40):
-// the editor's sidebar rows with the fold inside the row, the Previous and Next cards, the badge with its mark, the
-// phone's drawer, and never a script.
+// the phone drawer's rows with the fold inside the row, the Previous and Next cards, the badge with its mark, and never
+// a script. The masthead, margins and foot are publish-site-nav.test.ts (P41).
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_KNOWLEDGE_STYLE } from '@liveknowledge/document';
 import { siteCss, siteLook } from './publish-site-css';
@@ -42,7 +42,7 @@ const sideOf = (html: string) =>
     html.indexOf('</nav>', html.indexOf('<nav class="side"')),
   );
 
-describe('the sidebar', () => {
+describe('the drawer', () => {
   it('draws each page as one row, indented by its level', () => {
     const side = sideOf(renderSitePage(view(), page()));
     expect(side).toContain(
@@ -99,7 +99,7 @@ describe('the sidebar', () => {
 });
 
 describe('the head, the cards and the badge', () => {
-  it('draws the name beside its initial, the search with its magnifier, and the Pages drawer', () => {
+  it('draws the name beside its initial, the search with its magnifier, and the Contents drawer', () => {
     const html = renderSitePage(view(), page());
     expect(html).toContain(
       '<span class="brand-mark" aria-hidden="true">A</span><span class="brand-name">acme &lt;Help&gt;</span>',
@@ -128,9 +128,9 @@ describe('the head, the cards and the badge', () => {
     expect(html).toContain(
       '<a class="pager-card next" rel="next" href="/kb/acme/api"><span class="way">Next<svg class="arrow"',
     );
+    // The front page is the home: Contents takes the pager's place.
     const front = renderSitePage(view(), page({ address: 'welcome', title: 'Welcome' }));
-    expect(front).not.toContain('pager-card previous');
-    expect(front).toContain('<span class="to"><span class="text">Getting Started</span></span>');
+    expect(front).not.toContain('class="pager"');
     const last = renderSitePage(view(), page({ address: 'release', title: 'Release' }));
     expect(last).toContain('<span class="to"><span class="text">Guides</span></span>');
     expect(last).not.toContain('pager-card next');
@@ -139,7 +139,7 @@ describe('the head, the cards and the badge', () => {
   it('closes with the badge and the liveknowledge mark', () => {
     const html = renderSitePage(view(), page());
     expect(html).toContain(
-      `<footer class="foot"><a class="badge" href="https://www.liveknowledge.app" rel="noopener">${liveknowledgeMarkSvg()}<span>Published with <strong>liveknowledge</strong></span></a></footer>`,
+      `<div class="foot-badge"><a class="badge" href="https://www.liveknowledge.app" rel="noopener">${liveknowledgeMarkSvg()}<span>Published with <strong>liveknowledge</strong></span></a></div></footer>`,
     );
     expect(liveknowledgeMarkSvg()).toMatch(
       /^<svg class="badge-mark" width="18" height="18" aria-hidden="true"/,
@@ -187,7 +187,7 @@ describe('catalogue icons', () => {
   const LINE =
     '<svg class="art" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M3 10l9-7 9 7"/></svg>';
 
-  it('draws a line icon as inline SVG in the row, the head, the cards and the breadcrumb', () => {
+  it('draws a line icon as inline SVG in the row, the head and the cards', () => {
     const home = renderSitePage(
       iconView(),
       page({ address: 'home', title: 'Home', icon: 'i:house' }),
@@ -201,7 +201,7 @@ describe('catalogue icons', () => {
       page({ address: 'brand', title: 'Brand', icon: 'i:brand' }),
     );
     expect(brand).toContain(
-      `<a href="/kb/acme"><span class="glyph" aria-hidden="true">${LINE}</span>Home</a>`,
+      '<nav class="path" aria-label="Breadcrumb"><ol><li><a href="/kb/acme">Home</a></li></ol></nav>',
     );
     expect(brand).toContain(
       `<span class="to"><span class="glyph" aria-hidden="true">${LINE}</span><span class="text">Home</span></span>`,

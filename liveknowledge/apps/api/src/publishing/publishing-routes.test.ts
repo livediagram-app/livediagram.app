@@ -191,7 +191,9 @@ describe('the public site', () => {
     expect(again.res.headers.get('Location')).toBe('/kb/handbook');
 
     const search = await read(kit, '/kb/handbook/search?q=tuesdays');
-    expect(search.text).toContain('<a href="/kb/handbook">Deploys</a><p>');
+    expect(search.text).toContain(
+      '<a href="/kb/handbook"><span class="r-title">Deploys</span><span class="r-snippet">',
+    );
     expect(search.text).toContain('<mark>Tuesdays</mark>');
     expect(search.res.headers.get('X-Robots-Tag')).toBe('noindex, follow');
     expect((await read(kit, '/kb/handbook/search?q=%22%20OR%20*')).text).toContain(
