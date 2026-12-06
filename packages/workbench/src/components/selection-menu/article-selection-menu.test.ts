@@ -553,6 +553,34 @@ describe('on a touch screen', () => {
     unbind();
   });
 
+  it('docks no menu again over the thread a Comment row opened, and docks for a later pick', () => {
+    vi.useFakeTimers();
+    const { dom, view } = writing();
+    const note = vi.fn();
+    const unregister = setSelectionNoteEntry({ canNote: () => true, note });
+    const unbind = bindSelectionMenu(view, () => false);
+    press(dom, 'touch');
+    pick(dom, 4);
+    changed();
+    vi.advanceTimersByTime(DOCK_SETTLE_MS);
+    const comment = currentSelectionMenu()!.actions.comment!;
+    closeSelectionMenu();
+    // The row's tap cleared the words; the note picks them again for its mark.
+    comment();
+    expect(note).toHaveBeenCalledWith('comment', dom);
+    changed();
+    vi.advanceTimersByTime(DOCK_SETTLE_MS);
+    expect(currentSelectionMenu()).toBeNull();
+    // Later, a new long press docks it as ever.
+    vi.advanceTimersByTime(DOCK_SETTLE_MS * 2);
+    pick(dom, 5);
+    changed();
+    vi.advanceTimersByTime(DOCK_SETTLE_MS);
+    expect(currentSelectionMenu()).toMatchObject({ docked: true });
+    unbind();
+    unregister();
+  });
+
   it('docks nothing once the words went, or where it can’t send, and a mouse’s words never dock', () => {
     vi.useFakeTimers();
     const { dom, view } = writing();

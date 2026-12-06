@@ -205,6 +205,9 @@ export function bindSelectionMenu(view: SelectionView, editable: () => boolean):
   let quiet = false;
   let frame = 0;
   let settle: ReturnType<typeof setTimeout> | null = null;
+  // When a row last put a note on the words: picking them again for it (restore) is no new pick, so a touch's menu
+  // doesn't dock again over the thread or the Assign Action dialog it opened.
+  let notedAt = Number.NEGATIVE_INFINITY;
 
   // The menu is this writing's while the session may send its words, or note them.
   const menuHere = () => canSendHere() || canNoteHere(view.dom);
@@ -247,6 +250,7 @@ export function bindSelectionMenu(view: SelectionView, editable: () => boolean):
     const noted = (verb: (() => void) | null) =>
       verb
         ? () => {
+            notedAt = Date.now();
             restore();
             verb();
           }
@@ -331,6 +335,7 @@ export function bindSelectionMenu(view: SelectionView, editable: () => boolean):
 
   const dock = () => {
     settle = null;
+    if (Date.now() - notedAt <= DOCK_SETTLE_MS * 2) return;
     const live = livePick(view);
     if (!live || !menuHere()) return;
     show(
