@@ -80,6 +80,8 @@ ticks it.
 
 **Making again** opens on the same plan and board: shapes with a live card read **Updates Card** and update that card's
 title, Start, Due and labels and add its new Blocked By links (its column stays the plan's). New shapes add cards.
+A shape whose live card is shared with other shapes (a One Card with a Checklist made from several) is no one shape's
+to update: its row makes a new card, and the checklist card stays as it is.
 
 ## The chip
 

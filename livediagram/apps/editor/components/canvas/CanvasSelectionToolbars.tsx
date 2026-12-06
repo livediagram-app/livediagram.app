@@ -36,7 +36,7 @@ import type { Selection } from '@liveworkspace/workbench/lib/selection-store';
 import { selectionMoving, useCanvasGesture } from '@liveworkspace/workbench/lib/canvas-gesture';
 import type { CanvasProps } from '@/components/canvas/Canvas.types';
 import { FloatingToolbar } from '@liveworkspace/workbench/components/chrome/FloatingToolbar';
-import { MultiSelectionToolbar } from '@/components/canvas/MultiSelectionToolbar';
+import { MultiSelectionToolbar, multiToolbarActs } from '@/components/canvas/MultiSelectionToolbar';
 import { libraryDraftOf } from '@/lib/library-draft';
 import { WEB_ROW_ACTION } from '@/lib/web-row-actions';
 import { flowchartStepToolbarFor } from '@/components/flowchart/flowchart-step-toolbar';
@@ -54,6 +54,7 @@ import { useFaceControls } from '@/components/canvas/collab/face-controls';
 // What the toolbars read while nothing is selected: never drawn, so any fixed view will do.
 const RESTING_VIEW: View = { zoom: 1, offset: { x: 0, y: 0 } };
 const multiOf = (s: Selection) => s.multiSelectedIds;
+const NO_ELEMENTS: CanvasProps['elements'] = [];
 
 // Canvas passes its props and what the selection is derived from; the toolbars read the selection
 // from the store, so a selection change re-renders them and not the canvas.
@@ -109,6 +110,13 @@ export function CanvasSelectionToolbars({
     onOpenElementContextMenu,
     onOpenMultiContextMenu,
   } = props;
+  // The multi-selection's members, read once and only while its toolbar may show.
+  const multiElements = showMultiToolbar
+    ? elements.filter((el) => multiSelectedIds.has(el.id))
+    : NO_ELEMENTS;
+  // A read-only session's (Participant, Viewer) multi-selection toolbar holds only the sends, as its single popover
+  // does, so it shows only when one of them applies (make-plan-cards.md "Who sees what").
+  const multiShown = showMultiToolbar && multiToolbarActs(readOnly, multiElements);
   // An element kind's own verbs go to the top of its element menu, not this toolbar (element-kind-tools.tsx).
   // Mind map (docs/specs/009-elements/mind-node.md): Add Child / Add Sibling, not on a locked node (growing re-lays the
   // map); a Participant grows maps too. Flowchart (docs/specs/009-elements/flowchart.md): Add Step / Add Branch, Step
@@ -313,8 +321,8 @@ export function CanvasSelectionToolbars({
           zoom. Anchored on `multiToolbarBounds` (which spans arrows too) rather
           than the boxed-only resize box, so an arrow-only / mixed marquee still
           gets the toolbar — and its "More" entry into the Flow / animate menu.
-          Gated on a true marquee multi-selection (2+), never in view-only. */}
-      {showMultiToolbar && multiToolbarBounds && canvasTool !== 'spotlight' ? (
+          Gated on a true marquee multi-selection (2+); read-only, only its sends. */}
+      {multiShown && multiToolbarBounds && canvasTool !== 'spotlight' ? (
         <div
           className="pointer-events-none absolute inset-0 z-[var(--z-overlay)] origin-center"
           style={{
@@ -333,16 +341,11 @@ export function CanvasSelectionToolbars({
             title={`Selected Elements (${multiSelectedIds.size})`}
           >
             <MultiSelectionToolbar
-              allLocked={elements
-                .filter((el) => multiSelectedIds.has(el.id))
-                .every((el) => el.locked === true)}
-              selectedElements={elements.filter((el) => multiSelectedIds.has(el.id))}
+              readOnly={readOnly}
+              allLocked={multiElements.every((el) => el.locked === true)}
+              selectedElements={multiElements}
               onDuplicate={props.onDuplicateMultiSelected}
-              onSaveToLibrary={
-                readOnly
-                  ? undefined
-                  : () => libraryDraftOf(elements.filter((el) => multiSelectedIds.has(el.id)))
-              }
+              onSaveToLibrary={readOnly ? undefined : () => libraryDraftOf(multiElements)}
               onDelete={props.onDeleteMultiSelected}
               onToggleLock={props.onToggleLockMultiSelected}
               onFilter={readOnly ? undefined : props.onFilterMultiSelected}

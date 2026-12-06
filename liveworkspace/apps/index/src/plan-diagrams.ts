@@ -174,6 +174,16 @@ async function makePlanCards(ctx: RouteContext, planId: string): Promise<Respons
     ).results ?? [];
   const cardOfRef = new Map<string, string>();
   for (const r of live) if (!cardOfRef.has(r.ref)) cardOfRef.set(r.ref, r.card_id);
+  // A card several shapes share (One Card with a Checklist) is no one shape's to overwrite: those make cards of their
+  // own (diagrams-and-plans.md "Make Plan Cards: the route"). The preview reads the same (make-plan-rows.ts).
+  const refsOfCard = new Map<string, Set<string>>();
+  for (const r of live) {
+    const refs = refsOfCard.get(r.card_id) ?? new Set<string>();
+    refs.add(r.ref);
+    refsOfCard.set(r.card_id, refs);
+  }
+  for (const [ref, card] of cardOfRef)
+    if ((refsOfCard.get(card)?.size ?? 0) > 1) cardOfRef.delete(ref);
   const ours = new Set(live.map((r) => r.card_id));
   // Make Plan Cards takes back only cards this diagram made in this plan.
   if (ask.trash?.some((id) => !ours.has(id))) return badRequest();

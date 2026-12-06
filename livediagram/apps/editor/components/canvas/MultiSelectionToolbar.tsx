@@ -1,6 +1,8 @@
 import type { Element } from '@livediagram/document';
 import { SelectionSendToPlanButton } from '@/components/plan-cards/SelectionSendToPlanButton';
 import { SendToKnowledgeButton } from '@liveworkspace/workbench/components/send-to-knowledge/SendToKnowledgeButton';
+import { canSendKnowledgeHere } from '@liveworkspace/workbench/components/send-to-knowledge/send-to-knowledge-entry';
+import { canSendElements } from '@liveworkspace/workbench/components/send-to-plan/send-menu-item';
 import { captureSelected } from '@/lib/knowledge-send';
 import {
   DuplicateIcon,
@@ -19,6 +21,9 @@ import {
 } from '@liveworkspace/workbench/components/canvas/toolbar-buttons';
 
 type MultiSelectionToolbarProps = {
+  // A read-only session's (Participant, Viewer) toolbar: only the sends, as its single popover holds
+  // (docs/specs/013-workspace/make-plan-cards.md "Who sees what"). Nothing that edits, locks or deletes.
+  readOnly?: boolean;
   // True when EVERY member is locked. The Lock button reads as Unlock only then, since a click unlocks only a
   // fully locked selection (anything unlocked, and it locks them all). Delete protects locked members and
   // removes the rest, so it only goes fully dead when nothing's deletable.
@@ -41,10 +46,15 @@ type MultiSelectionToolbarProps = {
   onOpenContextMenu?: (screenX: number, screenY: number) => void;
 };
 
+/** Whether the toolbar has anything to offer: always for an editing session; read-only, only while a send applies. */
+export const multiToolbarActs = (readOnly: boolean, selected: readonly Element[]): boolean =>
+  !readOnly || canSendElements(selected) || canSendKnowledgeHere();
+
 // The marquee multi-selection action buttons. Rendered bare (no shell) so the
 // caller can host them in a FloatingToolbar that floats over the selection
 // with a title; the shell + count live there.
 export function MultiSelectionToolbar({
+  readOnly = false,
   allLocked,
   selectedElements,
   onDuplicate,
@@ -59,6 +69,16 @@ export function MultiSelectionToolbar({
   // trailing divider must share the SAME predicate — gating on `onFilter`
   // alone leaves a stray divider when the funnel button self-hides.
   const filterable = !!onFilter && buildFilterGroups(selectedElements).length >= 2;
+  if (readOnly)
+    return (
+      <>
+        <SelectionSendToPlanButton elements={selectedElements} className={TOOLBAR_BTN} />
+        <SendToKnowledgeButton
+          capture={() => captureSelected(selectedElements.map((el) => el.id))}
+          className={TOOLBAR_BTN}
+        />
+      </>
+    );
   return (
     <>
       {onOpenContextMenu ? (
