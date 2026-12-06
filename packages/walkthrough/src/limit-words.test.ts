@@ -33,10 +33,10 @@ describe('whether a limit was met', () => {
 describe('at the stored limit', () => {
   it('tells the owner what Free keeps and what Pro does', () => {
     expect(storedLimitSentence(5, owner)).toBe(
-      'You have 5 walkthroughs, the most Free keeps. Delete one to record another, or keep as many as you like with Pro.',
+      'You have 5 walkthroughs, the most Free keeps. Delete one to record another, or keep up to 250 with Pro.',
     );
     expect(storedLimitSentence(5, { tier: 'free', upgradeTo: 'team' })).toContain(
-      'or keep as many as you like with Pro for Teams.',
+      'or keep up to 250 with Pro for Teams.',
     );
   });
 

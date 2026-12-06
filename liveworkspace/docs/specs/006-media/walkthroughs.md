@@ -254,8 +254,8 @@ longest the caller may record on this item, how many they have stored, how many 
 scope whose tier set the length (`owner`) and the scope whose tier set how many are kept (`storedOwner`, always the
 recorder's own). The recorder stops at `maxMs` and the dock counts against it ("4:12 / 5:00"); with Pro off, or from a
 door that sends no limits, it uses `WALKTHROUGH_MAX_MS`. With `stored` at `storedLimit` the Record button gives way to
-a notice: "You have 5 walkthroughs, the most Free keeps. Delete one to record another, or keep as many as you like
-with Pro." A recording that stopped at the length limit says, once saved, "Saved at 5:00" over "Your walkthrough
+a notice: "You have 5 walkthroughs, the most Free keeps. Delete one to record another, or keep up to 250 with
+Pro." A recording that stopped at the length limit says, once saved, "Saved at 5:00" over "Your walkthrough
 reached Free's 5 minutes and is saved in full. Pro records up to 30 minutes." The offer (**See Pro**, **Upgrade to
 Pro**) is only for someone who may upgrade the owner named. While a tier above records longer, the list's foot says so
 before anything is recorded and after, over Record Walkthrough (owner, 2026-11-22): "Free records up to 5 minutes.

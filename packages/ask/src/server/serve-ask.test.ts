@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { answerEvents, errorResponse, fakeFetch, streamResponse } from '@liveworkspace/ai/testing';
 import type { KeyAnswer } from '@liveworkspace/ai';
-import type { SpendResult } from '@liveworkspace/subscription';
+import { BUILT_IN_CEILING_PER_PERSON_PER_DAY, type SpendResult } from '@liveworkspace/subscription';
 import { readEvents } from '../events';
 import { ASK_MAX_BODY_CHARS, ASK_MAX_QUESTION_CHARS } from '../limits';
 import { isAskEvent, type AskEvent } from '../wire';
@@ -288,7 +288,11 @@ describe('POST /api/ask on built-in AI', () => {
     );
     expect((await eventsOf(res)).at(-1)!.type).toBe('done');
     // The 31st question of the day goes ahead: the month's credits are the limit, not the 30.
-    expect(spend).toHaveBeenCalledWith('acc_1', Date.UTC(2026, 10, 23), 1000);
+    expect(spend).toHaveBeenCalledWith(
+      'acc_1',
+      Date.UTC(2026, 10, 23),
+      BUILT_IN_CEILING_PER_PERSON_PER_DAY,
+    );
     expect(spendCredit).toHaveBeenCalledWith('p:user_owner', 'aiCredits', 1);
 
     // At the ceiling: refused in words with no figure, and no credit spent.
