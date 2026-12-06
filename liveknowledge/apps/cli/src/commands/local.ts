@@ -26,11 +26,12 @@ import { CliError } from '../output/cli-error';
 import { EXIT } from '@liveworkspace/cli-kit/exit-codes';
 
 export function guideOf(topic: string | undefined): { text: string } {
+  const width = Math.max(...GUIDE_TOPIC_NAMES.map((t) => t.length)) + 2;
   if (topic === undefined || !isGuideTopic(topic))
     return {
       text: [
         'Guides: liveknowledge guide <topic>',
-        ...GUIDE_TOPIC_NAMES.map((t) => `  ${t.padEnd(12)}${GUIDE_TOPICS[t].summary}`),
+        ...GUIDE_TOPIC_NAMES.map((t) => `  ${t.padEnd(width)}${GUIDE_TOPICS[t].summary}`),
       ].join('\n'),
     };
   return { text: GUIDE_TOPICS[topic].text };

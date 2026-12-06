@@ -307,7 +307,7 @@ export const exportAll = defineVerb({
   files: true,
   summary: 'Every design to files, for backups and docs',
   description:
-    'Writes every design the token can read: <slug>.livedesign.json (json, the default), and per tab <slug>/<tab-slug>.svg, .png or .md. Prints the paths written, then the totals.',
+    'Writes every design the token can read: <slug>.livedesign.json (json, the default), and per tab <slug>/<tab-slug>.svg and .png when asked for. Prints the paths written, then the totals.',
   behaviour: 'read',
   local: true,
   input: z.object({
@@ -329,7 +329,7 @@ export const exportAll = defineVerb({
     positionals: [],
     examples: [
       'livedesign export --all --to backup',
-      'livedesign export --all --to docs --format svg,md',
+      'livedesign export --all --to docs --format svg,png',
     ],
     prints: 'the paths written, then <n> designs · <m> files',
   },

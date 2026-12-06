@@ -15,6 +15,10 @@ import { eraseToken, loadToken, saveToken, type SavedToken } from './keychain';
 // What the credentials need of a product: its command and its environment variables' prefix.
 type Product = Pick<CliProduct, 'name' | 'envPrefix' | 'home'>;
 
+// The fix to offer when a command needs a credential and there is none: sign in, or the one token every app reads first.
+export const signInHint = (product: Pick<CliProduct, 'name'>): string =>
+  `${product.name} auth login, or set LIVEWORKSPACE_TOKEN`;
+
 export type CredentialDetails = {
   host: string;
   tokenId: string;

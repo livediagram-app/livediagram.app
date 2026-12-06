@@ -169,7 +169,7 @@ Precedence, highest first:
 
 1. `LIVEKNOWLEDGE_TOKEN` env (agents, CI, chat sandboxes). Never echoed.
 2. Stored credential for the active profile (§8).
-3. None: read commands against public share links still work (`liveknowledge tab read https://liveknowledge.app/document/shared?s=…`), everything else exits 4 with one line: `not signed in: run "liveknowledge auth login" or set LIVEKNOWLEDGE_TOKEN`.
+3. None: read commands against public share links still work (`liveknowledge tab read https://liveknowledge.app/document/shared?s=…`), everything else exits 4 with one line: `not signed in: run "liveknowledge auth login" or set LIVEWORKSPACE_TOKEN`.
 
 No `--token` flag: it lands in shell history and in agent transcripts.
 

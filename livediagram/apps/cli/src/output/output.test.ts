@@ -97,7 +97,7 @@ describe('failureOf', () => {
       exit: EXIT.auth,
       code: 'token_revoked',
       message: `${HOST} did not accept the credential (token_revoked)`,
-      hint: 'livediagram auth login --with-token, or set LIVEDIAGRAM_TOKEN',
+      hint: 'livediagram auth login, or set LIVEWORKSPACE_TOKEN',
     });
     expect(failureOf(apiError(403, { error: 'read_only' }), HOST)).toMatchObject({
       message: 'refused: read_only',

@@ -97,7 +97,7 @@ describe('failureOf', () => {
       exit: EXIT.auth,
       code: 'token_revoked',
       message: `${HOST} did not accept the credential (token_revoked)`,
-      hint: 'liveplanner auth login --with-token, or set LIVEPLANNER_TOKEN',
+      hint: 'liveplanner auth login, or set LIVEWORKSPACE_TOKEN',
     });
     expect(failureOf(apiError(403, { error: 'read_only' }), HOST)).toMatchObject({
       message: 'refused: read_only',
