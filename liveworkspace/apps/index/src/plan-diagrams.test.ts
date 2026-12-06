@@ -170,6 +170,37 @@ describe('Make Plan Cards', () => {
     expect(h.appCalls.filter(isDoor)).toEqual([]);
   });
 
+  it('leaves a card several shapes share alone: its shapes make new cards, a card of one shape still updates', async () => {
+    const { ada, plan, doc } = await world();
+    // One Card with a Checklist: e1 and e2 share card1; e3 has card3 of its own.
+    h.appAnswer = madeAnswer([
+      { element: 'e1', id: 'card1', made: true },
+      { element: 'e2', id: 'card1', made: true },
+      { element: 'e3', id: 'card3', made: true },
+    ]);
+    await make(ada.auth, plan.id, makeAsk(doc.id));
+    h.appCalls = [];
+    h.appAnswer = madeAnswer([
+      { element: 'e1', id: 'card4', made: true },
+      { element: 'e3', id: 'card3', made: false },
+    ]);
+    const res = await make(
+      ada.auth,
+      plan.id,
+      makeAsk(doc.id, {
+        cards: [
+          { element: 'e1', title: 'Design', text: 'Design' },
+          { element: 'e3', title: 'Ship', text: 'Ship' },
+        ],
+      }),
+    );
+    expect(res.status).toBe(201);
+    const [door] = h.appCalls.filter(isDoor);
+    const cards = (door!.body as { cards: { element: string; cardId?: string }[] }).cards;
+    expect(cards.find((c) => c.element === 'e1')!.cardId).toBeUndefined();
+    expect(cards.find((c) => c.element === 'e3')!.cardId).toBe('card3');
+  });
+
   it('needs Edit on the whole plan: a Viewer, a tab link or no access never reaches liveplanner', async () => {
     const { ada, ben, plan, doc } = await world();
     await visit(ada.auth, doc.id, ben.auth, 'view');

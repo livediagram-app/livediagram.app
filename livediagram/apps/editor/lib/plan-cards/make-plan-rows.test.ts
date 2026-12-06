@@ -79,6 +79,25 @@ describe('makePreview', () => {
     expect(p.removed.map((s) => s.id)).toEqual(['s-x']);
   });
 
+  it('makes a new card for a shape whose card others share, and still updates a card of one', () => {
+    const two = [shape('a'), shape('b'), shape('c')];
+    const shared = (element: string): PlanSend => ({ ...send(element), card: send('a').card });
+    const p = makePreview({
+      shapes: two,
+      ticked: all(two),
+      laneMode: 'none',
+      columns: COLUMNS,
+      planId: 'P',
+      tabId: 'tab',
+      sends: [shared('a'), shared('b'), send('c')],
+      removed: [],
+    });
+    expect(p.rows[0]!.updates).toBeNull();
+    expect(p.rows[1]!.updates).toBeNull();
+    expect(p.rows[2]).toMatchObject({ updates: { id: 's-c' } });
+    expect([p.made, p.updated]).toEqual([2, 1]);
+  });
+
   it('lands lanes as labels, counts nothing unticked, and offers nothing without a plan', () => {
     const p = makePreview({
       shapes,

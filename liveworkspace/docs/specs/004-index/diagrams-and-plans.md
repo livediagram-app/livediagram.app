@@ -50,7 +50,8 @@ chip, every Sent From row, the Trash rules and the purges hold as they do for a 
 The index checks, in order: the person's **Edit on the whole plan** (as Send to Plan), their **read on the diagram**
 (any level), the per-person limit (`KIT_RUN_LIMITER`, key `plan-make:<person>`), and that the source holds no more than
 `PLAN_SENDS_PER_SOURCE_MAX` sends after it. It reads the diagram's live sends in this plan by ref: a card whose shape
-already has one is an **update** of that card. Every id in `trash` must be a live card one of this diagram's sends
+already has one is an **update** of that card, unless that card is shared with other shapes (a One Card with a
+Checklist send made it from several): no one shape may overwrite it, so that shape makes a card of its own. Every id in `trash` must be a live card one of this diagram's sends
 names in this plan, or the ask is refused (`400`): Make Plan Cards can only take back cards it made.
 
 liveplanner's door makes, updates and trashes the cards as the person (below) and answers each card's id, title,

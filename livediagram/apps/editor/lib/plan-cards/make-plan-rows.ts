@@ -133,9 +133,19 @@ export function makePreview({
 }): MakePreview {
   const kept = shapes.slice(0, PLAN_MAKE_CARDS_MAX);
   const live = new Map<string, PlanSend>();
-  if (planId)
+  if (planId) {
+    // A card several shapes share (One Card with a Checklist) is no one shape's to update: those make new cards, as
+    // the index reads it (diagrams-and-plans.md "Make Plan Cards: the route").
+    const refsOfCard = new Map<string, Set<string>>();
     for (const s of sends)
-      if (s.plan.id === planId && s.kind === 'element' && !live.has(s.ref)) live.set(s.ref, s);
+      if (s.plan.id === planId && s.kind === 'element') {
+        if (!live.has(s.ref)) live.set(s.ref, s);
+        const refs = refsOfCard.get(s.card.id) ?? new Set<string>();
+        refs.add(s.ref);
+        refsOfCard.set(s.card.id, refs);
+      }
+    for (const [ref, s] of live) if ((refsOfCard.get(s.card.id)?.size ?? 0) > 1) live.delete(ref);
+  }
   const { waitsOn, loops } = keptLinks(kept, ticked);
   let made = 0;
   let updated = 0;
