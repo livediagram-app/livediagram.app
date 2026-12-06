@@ -1,7 +1,8 @@
 // @vitest-environment jsdom
 // The selection menu as drawn (liveworkspace/docs/specs/004-index/send-to-plan.md "The selection menu"): Cut, Copy and
-// Paste with their shortcuts, then Send to Plan and Send to Diagram; only the rows the words can take; a row's press
-// closes it and does its verb; Escape closes it wherever focus is.
+// Paste with their shortcuts, then one group: Comment and Add Action where the app notes words, Send to Plan and Send to
+// Diagram; only the rows the words can take; a row's press closes it and does its verb; Escape closes it wherever
+// focus is.
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { SelectionMenuHost } from './SelectionMenu';
@@ -21,7 +22,7 @@ const verbs = (over: Partial<SelectionMenuActions> = {}): SelectionMenuActions =
   ...over,
 });
 
-function open(actions: SelectionMenuActions, docked = false) {
+function open(actions: SelectionMenuActions, docked = false, quiet = false) {
   const anchor = document.createElement('div');
   document.body.append(anchor);
   act(() => {
@@ -30,6 +31,7 @@ function open(actions: SelectionMenuActions, docked = false) {
       at: { x: 40, y: 60 },
       placement: 'below-start',
       docked,
+      quiet,
       actions,
     });
   });
@@ -68,7 +70,57 @@ describe('the selection menu', () => {
     expect(screen.queryByRole('menu')).toBeNull();
   });
 
-  it('adds Comment and Add Action after Paste where the app notes the words, and leaves out the sends it may not make', async () => {
+  it('groups Comment and Add Action with the sends, before Send to Plan, in one group after Copy', async () => {
+    vi.stubGlobal('navigator', { ...navigator, clipboard: { readText: vi.fn() } });
+    render(<SelectionMenuHost />);
+    open(verbs({ cut: null, paste: null, comment: vi.fn(), addAction: vi.fn() }));
+    const menu = await screen.findByRole('menu');
+    const rows = (await screen.findAllByRole('menuitem')).map((r) => r.textContent);
+    expect(rows).toEqual([
+      expect.stringMatching(/^Copy/),
+      expect.stringMatching(/^Comment/),
+      expect.stringMatching(/^Add Action/),
+      'Send to Plan',
+      'Send to Diagram',
+    ]);
+    // One line between Copy and the rest, none between the notes and the sends.
+    expect(menu.querySelectorAll('[role="separator"]')).toHaveLength(1);
+  });
+
+  it('draws the line after Copy only when rows follow it', async () => {
+    render(<SelectionMenuHost />);
+    open(verbs({ cut: null, paste: null, sendToPlan: null, sendToDiagram: null }));
+    let menu = await screen.findByRole('menu');
+    expect(menu.querySelectorAll('[role="separator"]')).toHaveLength(0);
+    act(() => closeSelectionMenu());
+    open(verbs({ cut: null, paste: null, sendToPlan: null }));
+    menu = await screen.findByRole('menu');
+    expect(menu.querySelectorAll('[role="separator"]')).toHaveLength(1);
+  });
+
+  it('greys Comment and Add Action with the reason where these words take no note', async () => {
+    render(<SelectionMenuHost />);
+    open(verbs({ cut: null, paste: null, noteWhy: 'Not available in a table' }));
+    const comment = await screen.findByRole('menuitem', { name: /^Comment/ });
+    expect(comment.getAttribute('aria-disabled')).toBe('true');
+    expect(comment.textContent).toBe('CommentNot available in a table');
+    const action = screen.getByRole('menuitem', { name: /^Add Action/ });
+    expect(action.getAttribute('aria-disabled')).toBe('true');
+    fireEvent.click(action);
+    expect(currentSelectionMenu()).not.toBeNull();
+  });
+
+  it('opened by the press that picked the words, shows its keys and moves no focus', async () => {
+    render(<SelectionMenuHost />);
+    const before = document.activeElement;
+    open(verbs({ comment: vi.fn(), addAction: vi.fn() }), false, true);
+    const comment = await screen.findByRole('menuitem', { name: /^Comment/ });
+    expect(comment.textContent).toMatch(/(⌘⌥M|Ctrl\+Alt\+M)$/);
+    await new Promise((done) => setTimeout(done, 50));
+    expect(document.activeElement).toBe(before);
+  });
+
+  it('adds Comment and Add Action after Copy where the app notes the words, and leaves out the sends it may not make', async () => {
     vi.stubGlobal('navigator', { ...navigator, clipboard: { readText: vi.fn() } });
     render(<SelectionMenuHost />);
     const actions = verbs({

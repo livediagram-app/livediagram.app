@@ -23,6 +23,8 @@ import {
   dockSpot,
   livePick,
   onWords,
+  PICK_GAP_PX,
+  pickSpot,
   screenBox,
   type SelectionView,
 } from './article-selection-menu';
@@ -317,6 +319,24 @@ describe('a right-click', () => {
     setSendHere({ app: 'liveknowledge', tabId: 't1' });
   });
 
+  it('greys the note rows with the app’s reason where the session may note but not these words', () => {
+    const { dom, view } = writing();
+    const unregister = setSelectionNoteEntry({
+      canNote: () => false,
+      whyNot: () => 'Not available in a table',
+      note: vi.fn(),
+    });
+    const unbind = bindSelectionMenu(view, () => false);
+    pick(dom, 4);
+    expect(rightClick(dom)).toBe(true);
+    const { actions } = currentSelectionMenu()!;
+    expect(actions.comment).toBeNull();
+    expect(actions.addAction).toBeNull();
+    expect(actions.noteWhy).toBe('Not available in a table');
+    unbind();
+    unregister();
+  });
+
   it('leaves the browser’s menu off the words, with nothing picked, with Shift, or where it can’t send', () => {
     const { dom, view } = writing();
     const unbind = bindSelectionMenu(view, () => false);
@@ -533,6 +553,34 @@ describe('on a touch screen', () => {
     unbind();
   });
 
+  it('docks no menu again over the thread a Comment row opened, and docks for a later pick', () => {
+    vi.useFakeTimers();
+    const { dom, view } = writing();
+    const note = vi.fn();
+    const unregister = setSelectionNoteEntry({ canNote: () => true, note });
+    const unbind = bindSelectionMenu(view, () => false);
+    press(dom, 'touch');
+    pick(dom, 4);
+    changed();
+    vi.advanceTimersByTime(DOCK_SETTLE_MS);
+    const comment = currentSelectionMenu()!.actions.comment!;
+    closeSelectionMenu();
+    // The row's tap cleared the words; the note picks them again for its mark.
+    comment();
+    expect(note).toHaveBeenCalledWith('comment', dom);
+    changed();
+    vi.advanceTimersByTime(DOCK_SETTLE_MS);
+    expect(currentSelectionMenu()).toBeNull();
+    // Later, a new long press docks it as ever.
+    vi.advanceTimersByTime(DOCK_SETTLE_MS * 2);
+    pick(dom, 5);
+    changed();
+    vi.advanceTimersByTime(DOCK_SETTLE_MS);
+    expect(currentSelectionMenu()).toMatchObject({ docked: true });
+    unbind();
+    unregister();
+  });
+
   it('docks nothing once the words went, or where it can’t send, and a mouse’s words never dock', () => {
     vi.useFakeTimers();
     const { dom, view } = writing();
@@ -587,5 +635,140 @@ describe('the menu closed from its own side', () => {
     expect(currentSelectionMenu()!.id).toBe(other);
     unbind();
     expect(currentSelectionMenu()!.id).toBe(other);
+  });
+});
+
+// A press letting go, as the browser sends it.
+const letGo = (
+  target: EventTarget,
+  init: { x?: number; button?: number; pointerType?: string } = {},
+) => {
+  const e = new MouseEvent('pointerup', {
+    bubbles: true,
+    button: init.button ?? 0,
+    clientX: init.x ?? 40,
+  });
+  Object.defineProperty(e, 'pointerType', { value: init.pointerType ?? 'mouse' });
+  target.dispatchEvent(e);
+};
+
+describe('opened by the press that picked the words (Work Tracker 1597)', () => {
+  beforeEach(() => {
+    vi.stubGlobal('requestAnimationFrame', (f: FrameRequestCallback) => {
+      f(0);
+      return 1;
+    });
+    vi.stubGlobal('cancelAnimationFrame', () => {});
+  });
+
+  it('opens quietly under the words’ last line where the press let go, where the app notes them', () => {
+    const { dom, view } = writing();
+    const unregister = setSelectionNoteEntry({ canNote: () => true, note: vi.fn() });
+    const unbind = bindSelectionMenu(view, () => false);
+    pick(dom, 4);
+    // A pointer the browser leaves unnamed counts as a mouse.
+    letGo(dom, { x: 40, pointerType: '' });
+    const menu = currentSelectionMenu()!;
+    expect(menu).toMatchObject({
+      quiet: true,
+      docked: false,
+      placement: 'below-start',
+      at: { x: 40, y: LINE.bottom + PICK_GAP_PX },
+    });
+    expect(menu.actions.comment).not.toBeNull();
+    expect(menu.actions.sendToPlan).not.toBeNull();
+    unbind();
+    unregister();
+  });
+
+  it('opens nothing by itself in an app with no note rows, for a touch, a right button or no words', () => {
+    const { dom, view } = writing();
+    const unbind = bindSelectionMenu(view, () => false);
+    pick(dom, 4);
+    letGo(dom);
+    expect(currentSelectionMenu()).toBeNull();
+    const unregister = setSelectionNoteEntry({ canNote: () => true, note: vi.fn() });
+    letGo(dom, { pointerType: 'touch' });
+    letGo(dom, { button: 2 });
+    expect(currentSelectionMenu()).toBeNull();
+    document.getSelection()!.removeAllRanges();
+    letGo(dom);
+    expect(currentSelectionMenu()).toBeNull();
+    unbind();
+    unregister();
+  });
+
+  it('never opens again from a press on the menu itself', () => {
+    const { dom, view } = writing();
+    const unregister = setSelectionNoteEntry({ canNote: () => true, note: vi.fn() });
+    const unbind = bindSelectionMenu(view, () => false);
+    pick(dom, 4);
+    const row = document.createElement('div');
+    row.setAttribute(SELECTION_MENU_ATTR, '');
+    document.body.append(row);
+    letGo(row);
+    expect(currentSelectionMenu()).toBeNull();
+    unbind();
+    unregister();
+  });
+
+  it('goes on a press anywhere else and on a scroll, while a right-click’s menu stays through a scroll', () => {
+    const { dom, view } = writing();
+    const unregister = setSelectionNoteEntry({ canNote: () => true, note: vi.fn() });
+    const unbind = bindSelectionMenu(view, () => false);
+    pick(dom, 4);
+    letGo(dom);
+    expect(currentSelectionMenu()).not.toBeNull();
+    press(dom);
+    expect(currentSelectionMenu()).toBeNull();
+    letGo(dom);
+    expect(currentSelectionMenu()).not.toBeNull();
+    window.dispatchEvent(new Event('scroll'));
+    expect(currentSelectionMenu()).toBeNull();
+    expect(rightClick(dom)).toBe(true);
+    window.dispatchEvent(new Event('scroll'));
+    expect(currentSelectionMenu()).not.toBeNull();
+    unbind();
+    unregister();
+  });
+  it('stays through a side panel’s scroll, and goes on a scroll of the box the writing scrolls in', () => {
+    const { dom, view } = writing();
+    const scroller = document.createElement('div');
+    dom.replaceWith(scroller);
+    scroller.append(dom);
+    const panel = document.createElement('div');
+    document.body.append(panel);
+    const unregister = setSelectionNoteEntry({ canNote: () => true, note: vi.fn() });
+    const unbind = bindSelectionMenu(view, () => false);
+    pick(dom, 4);
+    letGo(dom);
+    panel.dispatchEvent(new Event('scroll'));
+    expect(currentSelectionMenu()).not.toBeNull();
+    scroller.dispatchEvent(new Event('scroll'));
+    expect(currentSelectionMenu()).toBeNull();
+    unbind();
+    unregister();
+    panel.remove();
+  });
+});
+
+describe('where a pick’s menu opens', () => {
+  it('holds the x to the last line, under it', () => {
+    const { dom } = writing();
+    const range = pick(dom, 4);
+    const lines = [
+      { left: 0, right: 200, top: 100, bottom: 120, width: 200, height: 20 },
+      { left: 0, right: 60, top: 120, bottom: 140, width: 60, height: 20 },
+    ];
+    range.getClientRects = () => lines as unknown as DOMRectList;
+    expect(pickSpot(range, 150)).toEqual({ x: 60, y: 140 + PICK_GAP_PX });
+    expect(pickSpot(range, 30)).toEqual({ x: 30, y: 140 + PICK_GAP_PX });
+  });
+
+  it('falls back to the words’ box when no line has a size', () => {
+    const { dom } = writing();
+    const range = pick(dom, 4);
+    range.getClientRects = () => [] as unknown as DOMRectList;
+    expect(pickSpot(range, 500)).toEqual({ x: LINE.right, y: LINE.bottom + PICK_GAP_PX });
   });
 });

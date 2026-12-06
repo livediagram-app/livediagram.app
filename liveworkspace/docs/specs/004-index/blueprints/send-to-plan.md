@@ -138,7 +138,10 @@ article-send-dom.ts    a sent block's chip in an article's writing, and sendArti
 The selection menu (send-to-plan.md "The selection menu", Work Tracker 1462), `src/components/selection-menu/`:
 
 ```
-selection-menu-store.ts    the one open request (anchor, point, placement, docked, the rows' verbs), a module relay
+selection-menu-store.ts    the one open request (anchor, point, placement, docked, quiet, the rows' verbs and noteWhy),
+                           a module relay
+selection-note-entry.ts    setSelectionNoteEntry({ canNote, whyNot?, note }) (liveknowledge's Comment and Add Action);
+                           selectionNoteVerb, canNoteHere, selectionNoteWhyNot (the reason only where canNote is false)
 article-selection-menu.ts  bindSelectionMenu(view, editable), bound by articleSentSpec's view: `contextmenu` on the
                            writing (a mouse or pen on the words picked, or the keyboard's menu key; never a touch's,
                            Shift, or a session that can't send), the menu key's `contextmenu` on the document (focus
@@ -147,14 +150,20 @@ article-selection-menu.ts  bindSelectionMenu(view, editable), bound by articleSe
                            rows began within PRESS_HOLD_MS); dockScreen() is the visual viewport inside the writing's
                            scrolling box, its foot raised past controls floating over it (elementFromPoint, at most
                            DOCK_CLEAR_STEPS); dockSpot() centres the menu at that foot, or its top while the words sit
-                           in the bottom DOCK_ROOM_PX
+                           in the bottom DOCK_ROOM_PX. Where canNoteHere (an app with note rows), a non-touch, button-0
+                           `pointerup` off the menu opens it the next frame, `quiet` (no focus moved), at pickSpot()
+                           (the words' last line, PICK_GAP_PX 6 under it, x held to that line); a non-touch
+                           `pointerdown` off the menu closes it, and a `scroll` (capture) of the page or of a box
+                           holding the writing closes a quiet one; a side panel's scroll leaves it (Work Tracker 1597)
 selection-clipboard.ts     runClipboardCommand (execCommand copy/cut), writeClipboardText (the fallback; a cut deletes
                            only once the words are on it), pasteClipboard (clipboard.read, else readText, into
                            view.pasteHTML / pasteText with a ClipboardEvent carrying a DataTransfer)
 SelectionMenu.tsx          SelectionMenuHost, mounted by SendToPlanHost while the session may send; the shared
-                           PortalMenu at the request's point, plain rows with keyLabel shortcuts (none docked), Paste
-                           greyed without a clipboard read, Escape on the document closes it, the first row takes focus
-                           off-dock (even from the writing being edited), none docked
+                           PortalMenu at the request's point, plain rows with keyLabel shortcuts (none docked): Cut,
+                           Copy, Paste, a separator, then one group of Comment, Add Action (greyed with noteWhy as
+                           MenuActionRow's `why` line where the words take no note), Send to Plan, Send to Diagram;
+                           Paste greyed without a clipboard read, Escape on the document closes it, the first row
+                           takes focus off-dock (even from the writing being edited), none docked or quiet
 ```
 
 Touch (send-to-plan.md "On a touch screen"): SendWordsButton, SendWordsToDiagramButton and each app's article page

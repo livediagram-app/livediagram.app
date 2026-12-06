@@ -8,6 +8,9 @@ export type SelectionNoteKind = 'comment' | 'action';
 export type SelectionNoteEntry = {
   /** Whether the words picked in this writing may take a note now (the session's role, the page, where they are). */
   canNote: (writing: HTMLElement) => boolean;
+  /** Why these words take no note though the session may note them elsewhere in this writing (the Title, a table's
+   *  cell), or null: the menu then shows the rows greyed with this reason. */
+  whyNot?: (writing: HTMLElement) => string | null;
   /** Puts a note of this kind on the words picked in this writing, and opens it. */
   note: (kind: SelectionNoteKind, writing: HTMLElement) => void;
 };
@@ -34,3 +37,7 @@ export function selectionNoteVerb(
 
 /** Whether these words may take a note at all (the menu opens for it where the session sends nothing). */
 export const canNoteHere = (writing: HTMLElement): boolean => !!entry?.canNote(writing);
+
+/** Why the words picked in this writing take no note, where the session may note but not there; null otherwise. */
+export const selectionNoteWhyNot = (writing: HTMLElement): string | null =>
+  entry && !entry.canNote(writing) ? (entry.whyNot?.(writing) ?? null) : null;

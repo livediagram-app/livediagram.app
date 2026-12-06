@@ -149,8 +149,8 @@ Send to Plan or Send to Diagram did nothing). The same entries show in the same 
 ## The selection menu
 
 Words picked in an article's writing (livedocuments' and liveknowledge's, read or edited) get their own menu in place
-of the browser's (Work Tracker 1462). It holds **Cut**, **Copy** and **Paste**, then **Send to Plan** and **Send to
-Diagram**:
+of the browser's (Work Tracker 1462). It holds **Cut**, **Copy** and **Paste**, then (with liveknowledge's **Comment** and **Add Action** first)
+**Send to Plan** and **Send to Diagram**:
 
 - **Opened by a right-click on the words picked** (or the keyboard's menu key, Shift+F10, with words picked), at the
   pointer, or under the words from the keyboard, its first row focused (while editing too, so Arrow keys and Enter
@@ -177,12 +177,17 @@ Diagram**:
   the browser has no clipboard to read.
 - **Send to Plan** and **Send to Diagram** open their pickers with the words picked and the block they start in, as
   the page toolbar's do. Send to Diagram shows only in an app that drafts diagrams.
-- **Comment** and **Add Action**, after Copy and Paste, in an app that puts notes on words while they are read
-  (liveknowledge, [Comments on the writing](../../../../liveknowledge/docs/specs/030-knowledgebase/page-comments.md#comments-on-the-writing)):
-  the app registers them (`setSelectionNoteEntry`) and they show only while it says the session may note these words.
-  Elsewhere the rows are absent, and the menu opens for them alone where the session may note but not send.
-- **Only while the session may send** (the "Who may send" above). Where it can't (a guest, Offline, an embed,
-  Community), the browser's own menu is left alone, since the custom one would only repeat it.
+- **Comment** and **Add Action**, grouped with the sends before Send to Plan, in an app that puts notes on words
+  while they are read (liveknowledge, [Comments on the writing](../../../../liveknowledge/docs/specs/030-knowledgebase/page-comments.md#comments-on-the-writing)):
+  the app registers them (`setSelectionNoteEntry`) and they show only while it says the session may note these words;
+  where the session may note but not here (the app names why: a Title, a table), they show greyed with that reason
+  under them. Elsewhere the rows are absent, and the menu opens for them alone where the session may note but not
+  send. Where the rows show, a press with a mouse, a pen or a trackpad that picks the words opens the menu by itself
+  as it lets go (Work Tracker 1597), under the words' last line where it let go, leaving focus where it was; a press
+  anywhere else closes it. An app with no note rows (livedocuments) keeps the menu to the right-click.
+- **Only while the session may send** (the "Who may send" above) **or note the words.** Where it can do neither (a
+  guest with no note rows, Offline, an embed, Community), the browser's own menu is left alone, since the custom one
+  would only repeat it. A guest who may comment in liveknowledge gets the menu with Copy, Comment and Add Action.
 - Escape, a press outside it, or the words going close it; a row's press closes it and does its verb.
 
 ## Agents

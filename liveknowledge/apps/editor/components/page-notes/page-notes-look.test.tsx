@@ -1,8 +1,13 @@
 // @vitest-environment jsdom
 // docs/specs/030-knowledgebase/page-comments.md "Comments on the writing": the notes' style sheet drawn from the page
-// as this editor draws it, a card's press bringing the words into view and opening the note, and the bar going with
-// Escape, a press elsewhere and a scroll that takes the words away.
+// as this editor draws it, a card's press bringing the words into view and opening the note, and no bar of its own
+// over picked words: their Comment and Add Action are the selection menu's rows (Work Tracker 1597), told apart in
+// telemetry from the keys.
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import {
+  selectionNoteVerb,
+  selectionNoteWhyNot,
+} from '@liveworkspace/workbench/components/selection-menu/selection-note-entry';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newArticleNote, type Element } from '@liveknowledge/document';
 import {
@@ -54,11 +59,11 @@ afterEach(() => {
   document.body.innerHTML = '';
 });
 
-function storeWith(openNote = vi.fn()) {
+function storeWith(openNote = vi.fn(), addReadingNote = vi.fn(() => true)) {
   return createEditorChromeStore({
     activeTab,
     can: resolveEditorCapabilities('edit'),
-    pagesMode: { articles: { addReadingNote: vi.fn(() => true), openNote } },
+    pagesMode: { articles: { addReadingNote, openNote } },
   } as unknown as EditorContextValue);
 }
 
@@ -100,48 +105,67 @@ describe('the notes around the writing', () => {
     expect(track).toHaveBeenCalledWith('UI', 'Used', 'OpenNoteFromComments');
   });
 
-  it('lets the bar go on Escape, a press elsewhere, and a scroll that takes the words away', async () => {
+  it('floats no bar over picked words; the menu’s rows and the keys note them, each counted', () => {
+    track.mockClear();
     document.body.innerHTML =
       '<div class="article-flow" data-readonly="" data-article-flow="f"><p id="p">Some words here</p></div>';
+    const addReadingNote = vi.fn(() => true);
     render(
-      <EditorChromeContext.Provider value={storeWith()}>
+      <EditorChromeContext.Provider value={storeWith(vi.fn(), addReadingNote)}>
         <PageNotesLook />
       </EditorChromeContext.Provider>,
     );
-    const show = async () => {
-      const range = document.createRange();
-      range.setStart(document.getElementById('p')!.firstChild!, 0);
-      range.setEnd(document.getElementById('p')!.firstChild!, 4);
-      document.getSelection()!.removeAllRanges();
-      document.getSelection()!.addRange(range);
-      act(() => {
-        document.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'mouse' }));
-      });
-      return screen.findByRole('toolbar');
-    };
-    await show();
-    fireEvent.keyDown(document, { key: 'Escape' });
-    expect(screen.queryByRole('toolbar')).toBeNull();
-    await show();
+    const writing = document.querySelector<HTMLElement>('.article-flow')!;
+    // Nothing picked: no verb and no reason.
+    expect(selectionNoteVerb(writing, 'comment')).toBeNull();
+    expect(selectionNoteWhyNot(writing)).toBeNull();
+    const range = document.createRange();
+    range.setStart(document.getElementById('p')!.firstChild!, 0);
+    range.setEnd(document.getElementById('p')!.firstChild!, 4);
+    document.getSelection()!.removeAllRanges();
+    document.getSelection()!.addRange(range);
     act(() => {
-      document.body.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+      document.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'mouse' }));
     });
     expect(screen.queryByRole('toolbar')).toBeNull();
-    await show();
-    act(() => {
-      window.dispatchEvent(new Event('scroll'));
-    });
-    expect(screen.getByRole('toolbar')).toBeTruthy();
-    wordsTop = -400;
-    act(() => {
-      window.dispatchEvent(new Event('scroll'));
-    });
-    expect(screen.queryByRole('toolbar')).toBeNull();
-    await show();
-    act(() => {
-      document.getSelection()!.removeAllRanges();
-      document.dispatchEvent(new Event('selectionchange'));
-    });
-    expect(screen.queryByRole('toolbar')).toBeNull();
+    selectionNoteVerb(writing, 'comment')!();
+    expect(addReadingNote).toHaveBeenCalledWith('f', 'comment');
+    expect(track).toHaveBeenCalledWith('UI', 'Used', 'ReadingNoteMenu');
+    const mac = /Mac|iPhone|iPad/.test(navigator.platform);
+    fireEvent.keyDown(document, { code: 'KeyA', altKey: true, metaKey: mac, ctrlKey: !mac });
+    expect(addReadingNote).toHaveBeenLastCalledWith('f', 'action');
+    expect(track).toHaveBeenCalledWith('UI', 'Used', 'ReadingNoteKey');
+    // Another key, or the keys with nothing picked, do nothing.
+    fireEvent.keyDown(document, { code: 'KeyB', altKey: true, metaKey: mac, ctrlKey: !mac });
+    document.getSelection()!.removeAllRanges();
+    fireEvent.keyDown(document, { code: 'KeyM', altKey: true, metaKey: mac, ctrlKey: !mac });
+    expect(addReadingNote).toHaveBeenCalledTimes(2);
+  });
+
+  it('counts nothing when the writing refuses the note (a page locked since)', () => {
+    track.mockClear();
+    document.body.innerHTML =
+      '<div class="article-flow" data-readonly=""><p id="p">Some words here</p></div>';
+    render(
+      <EditorChromeContext.Provider
+        value={storeWith(
+          vi.fn(),
+          vi.fn(() => false),
+        )}
+      >
+        <PageNotesLook />
+      </EditorChromeContext.Provider>,
+    );
+    const range = document.createRange();
+    range.setStart(document.getElementById('p')!.firstChild!, 0);
+    range.setEnd(document.getElementById('p')!.firstChild!, 4);
+    document.getSelection()!.removeAllRanges();
+    document.getSelection()!.addRange(range);
+    const writing = document.querySelector<HTMLElement>('.article-flow')!;
+    // No flow named on the writing: nothing written, nothing counted.
+    selectionNoteVerb(writing, 'comment')!();
+    writing.dataset.articleFlow = 'f';
+    selectionNoteVerb(writing, 'action')!();
+    expect(track).not.toHaveBeenCalledWith('UI', 'Used', 'ReadingNoteMenu');
   });
 });

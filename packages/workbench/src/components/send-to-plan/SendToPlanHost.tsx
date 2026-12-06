@@ -63,10 +63,12 @@ type SendToPlanHostProps = {
 };
 
 export function SendToPlanHost(props: SendToPlanHostProps) {
-  // The selection menu, beside whichever picker is open: only while this session may send (its entries are sends).
+  // The selection menu, beside whichever picker is open: drawn whenever an item is open, since it opens only where
+  // the session may send the words or note them (article-selection-menu's menuHere), and a guest who may comment
+  // sends nothing but still gets Comment and Add Action (Work Tracker 1597).
   return (
     <>
-      {props.enabled && props.itemId ? <SelectionMenuHost /> : null}
+      {props.itemId ? <SelectionMenuHost /> : null}
       <SendPickers {...props} />
     </>
   );

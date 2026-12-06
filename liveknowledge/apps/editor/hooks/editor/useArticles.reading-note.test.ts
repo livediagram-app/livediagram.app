@@ -115,7 +115,7 @@ describe('a note put on words while reading', () => {
 });
 
 describe('a note put while reading, then left', () => {
-  const putOne = () => {
+  const putOne = (kind: 'comment' | 'action' = 'comment') => {
     handle.markNote.mockImplementation((id: string) => ({
       blocks: [
         { id: 'p', type: 'paragraph', runs: [{ text: 'Ships ' }, { text: 'Tuesday', note: id }] },
@@ -123,7 +123,7 @@ describe('a note put while reading, then left', () => {
       place: { id, index: 0, y: 40, height: 20 },
     }));
     const s = setup(page());
-    act(() => void s.view.addReadingNote('a', 'comment'));
+    act(() => void s.view.addReadingNote('a', kind));
     const id = String(handle.markNote.mock.calls[0]![0]);
     const written = s.commitTabs.mock.calls[0]![0]([{ ...page(), locked: undefined }])[0]!;
     return { ...s, id, written };
@@ -167,5 +167,47 @@ describe('a note put while reading, then left', () => {
     const { written, commitTabs, rerender } = putOne();
     rerender({ activeTab: written, openNoteId: null });
     expect(commitTabs).toHaveBeenCalledTimes(1);
+  });
+
+  it('goes when the Assign Action dialog is cancelled with no one assigned', () => {
+    const { id, written, commitTabs, openNote, rerender } = putOne('action');
+    expect(openNote).toHaveBeenCalledWith(id, 'action');
+    rerender({ activeTab: written, openNoteId: id });
+    rerender({ activeTab: written, openNoteId: null });
+    expect(commitTabs).toHaveBeenCalledTimes(2);
+    const next = commitTabs.mock.calls[1]![0]([written])[0]!;
+    expect(next.elements).toEqual([]);
+    expect(articlesOf(next).a!.blocks).toEqual(blocks);
+  });
+
+  it('drops the first too when a second note opens over its empty thread, once both are left', () => {
+    const { id, written, commitTabs, view, rerender } = putOne();
+    rerender({ activeTab: written, openNoteId: id });
+    act(() => void view.addReadingNote('a', 'comment'));
+    const second = String(handle.markNote.mock.calls[1]![0]);
+    expect(second).not.toBe(id);
+    const both = commitTabs.mock.calls[1]![0]([written])[0]!;
+    // The thread moves on to the second note: the first, holding nothing, goes then.
+    rerender({ activeTab: both, openNoteId: second });
+    expect(commitTabs).toHaveBeenCalledTimes(3);
+    const firstGone = commitTabs.mock.calls[2]![0]([both])[0]!;
+    expect(firstGone.elements.map((e) => e.id)).toEqual([second]);
+    rerender({ activeTab: firstGone, openNoteId: null });
+    expect(commitTabs).toHaveBeenCalledTimes(4);
+    expect(commitTabs.mock.calls[3]![0]([firstGone])[0]!.elements).toEqual([]);
+  });
+
+  it('drops it from its own page when another page is open by the time it is left', () => {
+    const { id, written, commitTabs, rerender } = putOne();
+    rerender({ activeTab: written, openNoteId: id });
+    const other = { ...page(), id: 'other' };
+    rerender({ activeTab: other, openNoteId: null });
+    expect(commitTabs).toHaveBeenCalledTimes(2);
+    const [mine, theirs] = commitTabs.mock.calls[1]![0]([written, other]);
+    expect(mine!.elements).toEqual([]);
+    expect(theirs).toBe(other);
+    // A tab list with no change to make is handed back as it was.
+    const untouched = [other];
+    expect(commitTabs.mock.calls[1]![0](untouched)).toBe(untouched);
   });
 });

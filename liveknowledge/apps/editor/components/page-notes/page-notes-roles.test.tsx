@@ -1,11 +1,22 @@
 // @vitest-environment jsdom
 // docs/specs/030-knowledgebase/page-comments.md "Comments on the writing", "Share roles (comments on the writing)", as
-// the editor draws them: an Editor, a Participant and an edit link's guest (each `can.takePart`) get the reading
-// selection bar, its keys and the selection menu's rows; a Viewer and a view link's visitor get none of them, and read
-// the notes listed under Comments like everyone. The room and the api gate the element threads as they always have.
-import { act, fireEvent, render, screen, within } from '@testing-library/react';
+// the editor draws them: an Editor, a Participant and an edit link's guest (each `can.takePart`) get Comment and Add
+// Action in the one selection menu (opened by the press that picked the words, a right-click, a long press) and the
+// keys; a Viewer and a view link's visitor get none of them, and read the notes listed under Comments like everyone.
+// The room and the api gate the element threads as they always have.
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  bindSelectionMenu,
+  type SelectionView,
+} from '@liveworkspace/workbench/components/selection-menu/article-selection-menu';
+import {
+  closeSelectionMenu,
+  currentSelectionMenu,
+} from '@liveworkspace/workbench/components/selection-menu/selection-menu-store';
 import { canNoteHere } from '@liveworkspace/workbench/components/selection-menu/selection-note-entry';
+import { setSendSource } from '@liveworkspace/workbench/components/send-to-plan/send-store';
+import { setSendHere } from '@liveworkspace/workbench/components/send-to-plan/send-to-plan-entry';
 import { createElementAction } from '@liveknowledge/document';
 import {
   EditorChromeContext,
@@ -15,7 +26,7 @@ import {
 import { resolveEditorCapabilities } from '@/lib/editor-capabilities';
 import type { PageNote } from '@/lib/page-notes/page-notes';
 import { PageCommentsView } from '@/components/page-comments/PageComments';
-import { ReadingNoteBar } from './ReadingNoteBar';
+import { ReadingNoteEntry } from './ReadingNoteEntry';
 
 const NOW = Date.UTC(2026, 10, 26, 12);
 const LEVELS = {
@@ -54,12 +65,13 @@ beforeEach(() => {
   vi.stubGlobal('cancelAnimationFrame', () => {});
 });
 afterEach(() => {
+  closeSelectionMenu();
   vi.unstubAllGlobals();
   document.getSelection()?.removeAllRanges();
   document.body.innerHTML = '';
 });
 
-function drawBar(who: Who) {
+function drawEntry(who: Who) {
   const addReadingNote = vi.fn(() => true);
   const store = createEditorChromeStore({
     can: resolveEditorCapabilities(LEVELS[who]),
@@ -67,69 +79,132 @@ function drawBar(who: Who) {
   } as unknown as EditorContextValue);
   const host = document.createElement('div');
   host.innerHTML =
-    '<div class="article-flow" data-readonly="" data-article-flow="f"><p id="p">The release train leaves on Tuesday.</p></div>';
+    '<div class="article-flow" data-readonly="" data-article-flow="f"><h1 id="h">Release</h1><p id="p">The release train leaves on Tuesday.</p><table><tbody><tr><td id="td">A cell</td></tr></tbody></table></div>';
   document.body.appendChild(host);
   const view = render(
     <EditorChromeContext.Provider value={store}>
-      <ReadingNoteBar />
+      <ReadingNoteEntry />
     </EditorChromeContext.Provider>,
   );
   const writing = host.querySelector<HTMLElement>('.article-flow')!;
-  const pickWords = () => {
-    const text = document.getElementById('p')!.firstChild!;
+  // The writing's view as the selection menu reads it (each block one id).
+  const pmView = {
+    dom: writing,
+    isDestroyed: false,
+    state: {
+      doc: {
+        content: { size: 100 },
+        resolve: () => ({ depth: 1, node: () => ({ attrs: { id: 'b1' } }) }),
+      },
+      tr: { deleteSelection: vi.fn() },
+    },
+    posAtDOM: () => 1,
+    dispatch: vi.fn(),
+    focus: vi.fn(),
+    pasteHTML: vi.fn(),
+    pasteText: vi.fn(),
+  } as unknown as SelectionView;
+  const unbind = bindSelectionMenu(pmView, () => false);
+  const pickWords = (id = 'p', to = 17) => {
+    const text = document.getElementById(id)!.firstChild!;
     const range = document.createRange();
-    range.setStart(text, 4);
-    range.setEnd(text, 17);
+    range.setStart(text, id === 'p' ? 4 : 0);
+    range.setEnd(text, to);
     const sel = document.getSelection()!;
     sel.removeAllRanges();
     sel.addRange(range);
   };
-  return { ...view, addReadingNote, writing, pickWords };
+  return { ...view, addReadingNote, writing, pickWords, unbind };
 }
 
-describe('the reading selection bar, by role', () => {
+// A mouse's press letting go, as the browser sends it.
+const letGo = (pointerType = 'mouse') => {
+  const e = new MouseEvent('pointerup', { bubbles: true, button: 0, clientX: 420 });
+  Object.defineProperty(e, 'pointerType', { value: pointerType });
+  act(() => {
+    document.dispatchEvent(e);
+  });
+};
+
+describe('Comment and Add Action in the selection menu, by role', () => {
   for (const who of WRITERS)
-    it(`shows Comment and Add Action to ${who === 'editor' ? 'an' : 'a'} ${who} once the press lets go`, async () => {
-      const { addReadingNote, pickWords } = drawBar(who);
+    it(`opens the menu with them for ${who === 'editor' ? 'an' : 'a'} ${who} once the press lets go`, () => {
+      const { addReadingNote, pickWords, unbind } = drawEntry(who);
       pickWords();
-      act(() => {
-        document.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'mouse' }));
-      });
-      const bar = await screen.findByRole('toolbar', { name: 'Comment on these words' });
-      fireEvent.click(within(bar).getByRole('button', { name: /^Add Action/ }));
+      letGo();
+      const menu = currentSelectionMenu()!;
+      expect(menu.quiet).toBe(true);
+      expect(menu.actions.comment).toBeTruthy();
+      expect(menu.actions.noteWhy).toBeNull();
+      menu.actions.addAction!();
       expect(addReadingNote).toHaveBeenCalledWith('f', 'action');
-      expect(screen.queryByRole('toolbar')).toBeNull();
+      unbind();
     });
 
-  it('floats no bar over a touch’s words: the docked menu carries the rows', () => {
-    const { pickWords, writing } = drawBar('editor');
+  it('floats nothing over the words: no toolbar, the one menu carries the rows', () => {
+    const { pickWords, unbind } = drawEntry('editor');
     pickWords();
-    act(() => {
-      document.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'touch' }));
-    });
+    letGo();
     expect(screen.queryByRole('toolbar')).toBeNull();
-    expect(canNoteHere(writing)).toBe(true);
+    expect(document.querySelector('[data-reading-note-bar]')).toBeNull();
+    unbind();
   });
 
-  it('puts a comment on the words with ⌘⌥M (Ctrl+Alt+M), no bar needed', () => {
-    const { addReadingNote, pickWords } = drawBar('participant');
+  it('leaves a touch’s words to the docked menu, which carries the same rows', () => {
+    const { pickWords, writing, unbind } = drawEntry('editor');
     pickWords();
+    letGo('touch');
+    expect(currentSelectionMenu()).toBeNull();
+    expect(canNoteHere(writing)).toBe(true);
+    unbind();
+  });
+
+  it('greys them with the reason in the Title and a table’s cell, and opens nothing by itself there', () => {
+    // The menu a right-click opens there is the sends' (a session that may send).
+    setSendSource('K', null, { planSends: vi.fn().mockResolvedValue({ sends: [] }) });
+    setSendHere({ app: 'liveknowledge', tabId: 't1' });
+    const { pickWords, writing, unbind } = drawEntry('editor');
+    pickWords('td', 6);
+    letGo();
+    expect(currentSelectionMenu()).toBeNull();
+    expect(canNoteHere(writing)).toBe(false);
+    fireEvent.contextMenu(writing, { clientX: 410, clientY: 310, button: 2 });
+    expect(currentSelectionMenu()!.actions.noteWhy).toBe('Not available in a table');
+    expect(currentSelectionMenu()!.actions.comment).toBeNull();
+    act(() => closeSelectionMenu());
+    pickWords('h', 7);
+    fireEvent.contextMenu(writing, { clientX: 410, clientY: 310, button: 2 });
+    expect(currentSelectionMenu()!.actions.noteWhy).toBe('Not available in the Title');
+    unbind();
+    setSendHere(null);
+    setSendSource(null);
+  });
+
+  it('puts a comment on the words with ⌘⌥M (Ctrl+Alt+M), and the menu goes', () => {
+    const { addReadingNote, pickWords, unbind } = drawEntry('participant');
+    pickWords();
+    letGo();
+    expect(currentSelectionMenu()).not.toBeNull();
     const mac = /Mac|iPhone|iPad/.test(navigator.platform);
     fireEvent.keyDown(document, { code: 'KeyM', altKey: true, metaKey: mac, ctrlKey: !mac });
     expect(addReadingNote).toHaveBeenCalledWith('f', 'comment');
+    expect(currentSelectionMenu()).toBeNull();
+    unbind();
   });
 
   for (const who of READERS)
-    it(`offers a ${who} nothing: no bar, no keys, no menu rows`, () => {
-      const { addReadingNote, pickWords, writing } = drawBar(who);
+    it(`offers a ${who} nothing: no menu on the pick, no keys, no rows`, () => {
+      const { addReadingNote, pickWords, writing, unbind } = drawEntry(who);
       pickWords();
-      act(() => {
-        document.dispatchEvent(new PointerEvent('pointerup', { pointerType: 'mouse' }));
-      });
+      letGo();
       fireEvent.keyDown(document, { code: 'KeyM', altKey: true, metaKey: true, ctrlKey: true });
-      expect(screen.queryByRole('toolbar')).toBeNull();
+      expect(currentSelectionMenu()).toBeNull();
       expect(addReadingNote).not.toHaveBeenCalled();
       expect(canNoteHere(writing)).toBe(false);
+      pickWords('td', 6);
+      fireEvent.contextMenu(writing, { clientX: 410, clientY: 310, button: 2 });
+      expect(currentSelectionMenu()).toBeNull();
+      unbind();
     });
 });
 

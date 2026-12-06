@@ -14,6 +14,8 @@ export type SelectionMenuActions = {
   // A note on the words (selection-note-entry): only in an app that registered one, for a session that may note.
   comment?: (() => void) | null;
   addAction?: (() => void) | null;
+  // Why the words take no note here though the session may note (the Title, a table): the two rows show greyed with it.
+  noteWhy?: string | null;
 };
 
 export type SelectionMenuAsk = {
@@ -24,6 +26,9 @@ export type SelectionMenuAsk = {
   placement: 'below-start' | 'above-start';
   // Docked to the screen's edge on a touch screen, clear of the browser's own callout.
   docked: boolean;
+  // Opened by the press that picked the words as it let go: focus stays where it was (so ⌘C and the note keys still
+  // reach the words), and any other press or a scroll lets it go.
+  quiet?: boolean;
   actions: SelectionMenuActions;
 };
 

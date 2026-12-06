@@ -228,25 +228,32 @@ export function useArticles(deps: {
   });
   // A note put on words while reading (putNote), until its thread or Assign dialog has opened and closed again. Left
   // holding nothing, it goes, mark and marker in one commit (docs/specs/030-knowledgebase/page-comments.md "Comments on
-  // the writing"), so an abandoned press never leaves a tint on the saved page.
-  const freshNote = useRef<{ id: string; seen: boolean } | null>(null);
+  // the writing"), so an abandoned press never leaves a tint on the saved page. Every such note is watched, not only the
+  // newest: a second note put while the first's thread is still open (a key, a menu docked again on a phone) moves the
+  // open thread on, and the first, left holding nothing, goes too. Each is dropped from its own tab, the page it was
+  // put on, even when another page is open by then.
+  const freshNotes = useRef(new Map<string, { tabId: string; seen: boolean }>());
   const openNoteId = deps.openNoteId ?? null;
   useEffect(() => {
-    const fresh = freshNote.current;
-    if (!fresh) return;
-    if (openNoteId === fresh.id) {
-      fresh.seen = true;
-      return;
+    for (const [id, fresh] of freshNotes.current) {
+      if (openNoteId === id) {
+        fresh.seen = true;
+        continue;
+      }
+      if (!fresh.seen) continue;
+      freshNotes.current.delete(id);
+      const d = latest.current;
+      // On the open page, nothing to do when it holds a conversation now (or is gone): no commit at all.
+      if (fresh.tabId === d.activeTab.id) {
+        const el = d.activeTab.elements.find((e) => e.id === id);
+        if (!el || noteHoldsConversation(el)) continue;
+      }
+      d.commitTabs((ts) => {
+        const next = ts.map((t) => (t.id === fresh.tabId ? withAbandonedNoteDropped(t, id) : t));
+        return next.every((t, i) => t === ts[i]) ? ts : next;
+      });
+      debugLog('[article] abandoned note dropped', { id });
     }
-    if (!fresh.seen) return;
-    freshNote.current = null;
-    const d = latest.current;
-    const el = d.activeTab.elements.find((e) => e.id === fresh.id);
-    if (!el || noteHoldsConversation(el)) return;
-    d.commitTabs((ts) =>
-      ts.map((t) => (t.id === d.activeTab.id ? withAbandonedNoteDropped(t, fresh.id) : t)),
-    );
-    debugLog('[article] abandoned note dropped', { id: fresh.id });
   }, [openNoteId]);
   const [focusRequest, setFocusRequest] = useState<FocusRequest>(null);
   const seq = useRef(0);
@@ -625,7 +632,7 @@ export function useArticles(deps: {
           return { ...written, elements: [...written.elements, newArticleNote(id, kind, corner)] };
         }),
       );
-      if (reading) freshNote.current = { id, seen: false };
+      if (reading) freshNotes.current.set(id, { tabId, seen: false });
       d.openNote(id, kind);
       debugLog('[article] margin note added', { tabId, flow, kind, reading });
       return true;
