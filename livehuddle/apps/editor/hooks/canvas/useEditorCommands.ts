@@ -94,6 +94,7 @@ export function useEditorCommands(open: boolean): {
     openSettingsOn,
     canvasTool,
     setCanvasTool,
+    can,
   } = ctx;
 
   // Offline documents (docs/specs/006-document/offline-mode.md) have nothing on the server to share, so the
@@ -134,6 +135,7 @@ export function useEditorCommands(open: boolean): {
       canShare: canShareDocument,
       isOffline,
       canvasTool,
+      alwaysWalks: can.alwaysWalks,
     }),
     [
       isReadOnly,
@@ -147,6 +149,7 @@ export function useEditorCommands(open: boolean): {
       canShareDocument,
       isOffline,
       canvasTool,
+      can.alwaysWalks,
     ],
   );
 

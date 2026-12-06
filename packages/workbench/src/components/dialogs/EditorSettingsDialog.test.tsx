@@ -138,7 +138,8 @@ describe('EditorSettingsDialog This app or All', () => {
     expect(account().profile).toBeDefined();
     expect(account().renderTokens).toBeDefined();
     expect(account().cloudSync).not.toBeNull();
-    expect(account().phone).toBeNull();
+    // No Phone host of its own: the panel adds its Phone section beside API Tokens (EditorSettingsDialog.phone.test).
+    expect(account().phone).toBeUndefined();
     expect(account().emails).toBe(true);
     // Reset All Settings reaches the account where All does.
     expect(panel.props!.own).toEqual([CATEGORY]);

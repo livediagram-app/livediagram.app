@@ -159,9 +159,10 @@ export function EditorSettingsDialog<C, P extends object>({
             }
           : null,
       ...(profile ? { profile } : {}),
+      // An account's tools, only where All is offered. Phone notifications come with them: no `phone` is handed in, so
+      // the shared panel adds its own Phone section over this editor's bearer door, labelled with this app, for an
+      // account it offers API Tokens to, and none for a guest (liveworkspace/docs/specs/003-accounts/push.md "Settings").
       ...(allowAll ? accountPanels : {}),
-      // Phone notifications stay each editor's own (none here).
-      phone: null,
       emails: emailEnabled,
       cloudSync,
     }),

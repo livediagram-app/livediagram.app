@@ -77,6 +77,14 @@ export const SUPPORT_ARTICLE_ICONS: Record<string, ReactNode> = {
       <Prims prims={lucideMail} />
     </Glyph>
   ),
+  // A phone with a dot on its corner: a notification arriving on the device. `mobile` is the plain phone.
+  'phone-notifications': (
+    <Glyph>
+      <rect x="4" y="3" width="11" height="18" rx="2" />
+      <path d="M8 18h3" />
+      <circle cx="18.5" cy="6.5" r="2.8" />
+    </Glyph>
+  ),
   // ---- Supported devices ----
   // Three siblings, told apart by proportion: that IS the subject.
   desktop: (

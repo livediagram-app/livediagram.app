@@ -13,7 +13,14 @@ export const articles: Article[] = [
       'phone push mobile notification notifications notify device iphone ipad android install installable app pwa home screen add to turn on mention reply comment action assigned alert web browser',
     category: 'Account and Data',
     categorySlug: 'account-and-data',
-    apps: ['livediagram', 'livedocuments'],
+    apps: [
+      'livediagram',
+      'liveplanner',
+      'livedocuments',
+      'livedesign',
+      'livehuddle',
+      'liveknowledge',
+    ],
     byApp: {
       livediagram: { title: 'Phone Notifications and Installing the App' },
     },

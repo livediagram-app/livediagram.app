@@ -51,6 +51,9 @@ export type CommandContext = {
   isOffline: boolean;
   // The canvas tool in force, so the command for the CURRENT side (Edit or Walk) is dropped.
   canvasTool: string;
+  // Held walking with no way out: a Participant and a Viewer (`can.alwaysWalks`; avatar-mode.md "A Participant and a
+  // Viewer are always in it"). Search offers them neither side of the toggle, as they have no toggle.
+  alwaysWalks?: boolean;
 };
 
 // The handlers the commands call. Injected by useEditorCommands; each is the
@@ -84,7 +87,8 @@ export type CommandHandlers = {
 // The two sides of the Edit | Walk toggle (docs/specs/008-canvas/avatar-mode.md "The Edit | Walk toggle"), as Search
 // offers them: the one not in force. Neither writes to the document, so both stay for a read-only Editor. There are no
 // other tool commands: Hand, Eraser and Format Painter left with the Selection Mode picker, and the Format Painter
-// left livehuddle later. A session held walking never gets Edit to work (useCanvasTool's hold refuses it).
+// left livehuddle later. A session held walking (a Participant, a Viewer) is offered neither: the ways out are an
+// Editor's alone, and useCanvasTool's hold would refuse Edit anyway.
 export const CANVAS_TOOLS: { id: string; name: string; keywords: string }[] = [
   {
     id: 'select',
@@ -99,6 +103,7 @@ export const CANVAS_TOOLS: { id: string; name: string; keywords: string }[] = [
 ];
 
 function toolCommands(ctx: CommandContext, h: CommandHandlers): EditorCommand[] {
+  if (ctx.alwaysWalks) return [];
   return CANVAS_TOOLS.filter((t) => t.id !== ctx.canvasTool).map((t) => ({
     id: `tool:${t.id}`,
     name: t.name,

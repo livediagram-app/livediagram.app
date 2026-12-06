@@ -112,7 +112,7 @@ describe('SettingsCategoryPane tours', () => {
     expect(screen.queryByRole('switch', { name: /Workshop/ })).toBeNull();
     // The shared explanation sits once, under the section heading.
     expect(screen.getByRole('heading', { name: 'Offer Again' })).toBeTruthy();
-    expect(screen.getAllByText(/Start a tour from the Start Tour button/)).toHaveLength(1);
+    expect(screen.getAllByText(/Start a tour from the Get Started button/)).toHaveLength(1);
     fireEvent.click(avatar);
     expect(track).toHaveBeenCalledWith('UI', 'Toggled', 'AvatarTourSeenOff');
     expect(onChange).toHaveBeenCalledWith({ avatarTourSeen: false });
