@@ -168,6 +168,11 @@ describe('the Rules list', () => {
       runsPerDay: 1000,
       rulesMax: 50,
     });
+    // A guest's item whose tier holds any number of rules keeps the item's own bound.
+    expect(automationLimitsOf({ guest: true, limit: () => null as never })).toEqual({
+      runsPerDay: 1000,
+      rulesMax: 50,
+    });
   });
 });
 
