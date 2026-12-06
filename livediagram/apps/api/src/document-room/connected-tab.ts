@@ -46,6 +46,12 @@ export async function removeConnectedDocumentTab(
   return removeConnectedTabOf(env.DOCUMENT_DB, documentId, connectionId, {
     linkTable: 'document_tabs',
     itemColumn: 'document_id',
+    // An item whose only tab it is gets an empty one first, stored as the reverse write stores one, so a file moved
+    // to the Trash never leaves a dead tab behind (connected-tabs.md "When the file goes to the Trash").
+    insertTab: (tabId, name, orderIndex) =>
+      tabWriteStatements(env, documentId, { id: tabId, name, elements: [] }, orderIndex, {
+        advance: true,
+      }),
     deleteTab: (tabId) => deleteTabRow(env, documentId, tabId, { keepLast: true }),
   });
 }

@@ -7,6 +7,7 @@ import {
 } from '@liveworkspace/index-client';
 import { connectionLeftKeyOf } from '@liveworkspace/index-app';
 import { sqliteD1, type SqliteD1 } from '../test-sqlite-d1';
+import { deleteTabRow } from '../db/tabs';
 import type { ItemGrant } from '../index-service';
 import { makeTestRouteContext } from './test-route-context';
 import { handleDocuments } from './documents';
@@ -360,6 +361,25 @@ describe("the index's removal of a linked tab (Connect as tabs)", () => {
     const op = (await connectedTabArrival(db.env, 'D')) as { tabs: { id: string }[] };
     expect(op.tabs.map((t) => t.id)).not.toContain(tabId);
     expect(await removeConnectedDocumentTab(db.env, 'D', CONNECTION.id)).toBe('absent');
+  });
+
+  it('gives an item whose only tab it is an empty Tab 1 first (Work Tracker 1599)', async () => {
+    const db = await canvas();
+    const made = await addConnectedDocumentTab(db.env, 'D', {
+      name: 'Roadmap',
+      connection: CONNECTION,
+    });
+    const tabId = (made as { tabId: string }).tabId;
+    expect(await deleteTabRow(db.env, 'D', 't1', { keepLast: true })).toBeTruthy();
+    expect(await removeConnectedDocumentTab(db.env, 'D', CONNECTION.id)).toBe('removed');
+    const op = (await connectedTabArrival(db.env, 'D')) as {
+      tabs: { id: string; name: string; connection?: unknown }[];
+    };
+    expect(op.tabs).toHaveLength(1);
+    expect(op.tabs[0]).toMatchObject({ name: 'Tab 1' });
+    expect(op.tabs[0]!.id).not.toBe(tabId);
+    expect(op.tabs[0]!.connection).toBeUndefined();
+    expect(removals(db)).toEqual([connectionLeftKeyOf({ connectionId: CONNECTION.id, tabId })]);
   });
 
   it('is not_found for a canvas not started', async () => {
