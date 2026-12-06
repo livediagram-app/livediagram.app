@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { parseConfig } from './config-file';
-import { resolveCredential } from './credentials';
+import { resolveCredential, signInHint } from './credentials';
 import { debugLog } from './debug';
 import { envSetting, suiteProduct } from './product';
 import { resolveProfile } from './profiles';
@@ -87,5 +87,10 @@ describe('an app inside the suite', () => {
       stderrIsTTY: true,
     });
     expect(skipReason(quiet, DIAGRAM)).toBe('opted-out');
+  });
+
+  it('offers the one sign-in fix, naming the suite token', () => {
+    expect(signInHint(DIAGRAM)).toBe('livediagram auth login, or set LIVEWORKSPACE_TOKEN');
+    expect(signInHint(PLANNER)).toBe('liveplanner auth login, or set LIVEWORKSPACE_TOKEN');
   });
 });

@@ -919,7 +919,7 @@ hosts) and sends the count to <host>. Turn it off: liveplanner telemetry off, or
 
 | Situation                 | `error:`                                                                   | `hint:`                                                                                         |
 | ------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| No credential             | `not signed in to <host>`                                                  | `liveplanner auth login, or set LIVEPLANNER_TOKEN`                                              |
+| No credential             | `not signed in to <host>`                                                  | `liveplanner auth login, or set LIVEWORKSPACE_TOKEN`                                            |
 | Host without sign-in      | `<host> has no sign-in, so the CLI cannot act there`                       | none                                                                                            |
 | Host without OAuth server | `<host> has no sign-in server for the CLI`                                 | `create a token in Settings › API Tokens, then pipe it to: liveplanner auth login --with-token` |
 | Below the floor           | `<host> accepts writes from liveplanner <min> or later; this is <v>`       | `UPGRADE_HINT`: `npm install -g liveworkspace@latest, or npx liveworkspace@latest`              |

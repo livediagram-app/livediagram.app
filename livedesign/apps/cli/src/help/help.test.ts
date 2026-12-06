@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { COMMAND_ALIASES, defineVerb, RESOURCES, TOP_LEVEL, VERBS } from '@livedesign/agent-verbs';
+import {
+  COMMAND_ALIASES,
+  defineVerb,
+  EXPORT_FORMATS,
+  RESOURCES,
+  TOP_LEVEL,
+  VERBS,
+} from '@livedesign/agent-verbs';
 import { estimateTokens } from '@livedesign/design-views';
 import {
   HELP_RESOURCE_MAX_TOKENS,
@@ -76,5 +83,15 @@ describe('help for writes', () => {
       '  -f, --file <text>  The file to send, or - for stdin',
     );
     expect(topHelp()).toMatch(/\n {2}changeset +apply \(edit\), ls, show, revert\n/);
+  });
+});
+
+describe('export help', () => {
+  it('offers only the formats export accepts', () => {
+    const help = verbHelp(VERBS.find((v) => v.id === 'export')!);
+    expect(help).not.toMatch(/\.md\b|svg,md/);
+    for (const format of EXPORT_FORMATS) expect(help).toContain(format);
+    const example = /export .*--format ([a-z,]+)/.exec(help)![1]!;
+    for (const format of example.split(',')) expect(EXPORT_FORMATS).toContain(format);
   });
 });

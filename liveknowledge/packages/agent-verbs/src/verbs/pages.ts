@@ -67,7 +67,7 @@ export const pageLs = defineVerb({
   id: 'page.ls',
   summary: "List a tab's pages and articles",
   description:
-    'Prints the pages view of a Pages tab: each page with its rectangle on the canvas and the refs on it, each article as Markdown, and the layouts on offer.',
+    'Prints the pages view of a knowledgebase page\u2019s tab: each page with its rectangle on the canvas and the refs on it, each article as Markdown, and the layouts on offer.',
   behaviour: 'read',
   input: z.object({
     doc: docArg,
@@ -87,7 +87,7 @@ export const pageLs = defineVerb({
   text: ({ text }) => [text],
   cli: {
     positionals: ['doc'],
-    examples: ['liveknowledge page ls "Pitch deck"', 'liveknowledge page ls 3f9c --tab Slides'],
+    examples: ['liveknowledge page ls "Team wiki"', 'liveknowledge page ls 3f9c --tab Handbook'],
     prints: 'the pages view as the api serves it',
   },
 });

@@ -119,6 +119,7 @@ describe('run', () => {
       code: 4,
       err: expect.stringContaining('not signed in to https://www.liveplanner.app'),
     });
+    expect(none.err).toContain('hint: liveplanner auth login, or set LIVEWORKSPACE_TOKEN');
     const guestOnly = fakeIo({
       env: { LIVEPLANNER_TOKEN: TOKEN },
       routes: [() => Response.json({ aiEnabled: false })],

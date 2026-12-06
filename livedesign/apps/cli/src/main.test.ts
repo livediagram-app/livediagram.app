@@ -139,6 +139,7 @@ describe('run', () => {
       code: 4,
       err: expect.stringContaining('not signed in to https://www.livedesign.app'),
     });
+    expect(none.err).toContain('hint: livedesign auth login, or set LIVEWORKSPACE_TOKEN');
     const guestOnly = fakeIo({
       env: { LIVEDESIGN_TOKEN: TOKEN },
       routes: [() => Response.json({})],

@@ -84,3 +84,12 @@ describe('help for writes', () => {
     expect(topHelp()).toMatch(/\n {2}changeset +apply \(edit\), ls, show, revert\n/);
   });
 });
+
+describe('knowledgebase wording', () => {
+  it('describes the page resource and its examples without slides or a pitch deck', () => {
+    const page = RESOURCES.find((r) => r.name === 'page')!;
+    const text = [page.summary, verbHelp(VERBS.find((v) => v.id === 'page.ls')!)].join('\n');
+    expect(text).not.toMatch(/slide|infographic|pitch/i);
+    expect(text).toContain('liveknowledge page ls "Team wiki"');
+  });
+});

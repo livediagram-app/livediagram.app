@@ -167,7 +167,7 @@ Precedence, highest first:
 
 1. `LIVEPLANNER_TOKEN` env (agents, CI, chat sandboxes). Never echoed.
 2. Stored credential for the active profile (§8).
-3. None: read commands against public share links still work (`liveplanner tab read https://liveplanner.app/project/shared?s=…`), everything else exits 4 with one line: `not signed in: run "liveplanner auth login" or set LIVEPLANNER_TOKEN`.
+3. None: read commands against public share links still work (`liveplanner tab read https://liveplanner.app/project/shared?s=…`), everything else exits 4 with one line: `not signed in: run "liveplanner auth login" or set LIVEWORKSPACE_TOKEN`.
 
 No `--token` flag: it lands in shell history and in agent transcripts.
 

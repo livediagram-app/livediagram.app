@@ -167,7 +167,7 @@ Precedence, highest first:
 
 1. `LIVEDIAGRAM_TOKEN` env (agents, CI, chat sandboxes). Never echoed.
 2. Stored credential for the active profile (§8).
-3. None: read commands against public share links still work (`livediagram tab read https://livediagram.app/document/shared?s=…`), everything else exits 4 with one line: `not signed in: run "livediagram auth login" or set LIVEDIAGRAM_TOKEN`.
+3. None: read commands against public share links still work (`livediagram tab read https://livediagram.app/document/shared?s=…`), everything else exits 4 with one line: `not signed in: run "livediagram auth login" or set LIVEWORKSPACE_TOKEN`.
 
 No `--token` flag: it lands in shell history and in agent transcripts.
 

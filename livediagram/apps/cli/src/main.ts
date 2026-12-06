@@ -2,6 +2,8 @@
 // the verb's input, the profile and credential, the host's capabilities, the handler, and what it prints. The
 // exit code is one of eight; stdout carries data only.
 
+import { signInHint } from '@liveworkspace/cli-kit/credentials';
+import { PRODUCT } from './product';
 import { graphLint, renderSkill, type Verb, type VerbContext } from '@livediagram/agent-verbs';
 import { DOCUMENT_FORMAT } from '@livediagram/api-schema';
 import { resolveCredential } from './auth/credentials';
@@ -126,7 +128,7 @@ async function runOnline(
       exit: EXIT.auth,
       code: 'auth',
       message: `not signed in to ${profile.host}`,
-      hint: 'livediagram auth login --with-token, or set LIVEDIAGRAM_TOKEN',
+      hint: signInHint(PRODUCT),
     });
   // `api` writes unless it only reads.
   const writes =

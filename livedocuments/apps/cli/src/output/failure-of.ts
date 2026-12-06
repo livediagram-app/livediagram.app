@@ -1,6 +1,8 @@
 // Any thrown thing as the failure the CLI reports (docs/specs/015-api/cli.md "Exit codes", blueprint CLI14-16):
 // its exit code, a stable code, one line, candidates and a runnable fix. Never a stack trace.
 
+import { signInHint } from '@liveworkspace/cli-kit/credentials';
+import { PRODUCT } from '../product';
 import { AddressError, VerbRefusal } from '@livedocuments/agent-verbs';
 import { ApiError } from '@liveworkspace/api-client';
 import { CliError, type CliFailure } from './cli-error';
@@ -48,10 +50,7 @@ function apiFailure(err: ApiError, host: string): CliFailure {
           err.status === 401
             ? `${host} did not accept the credential (${code})`
             : `refused: ${code}`,
-        hint:
-          err.status === 401
-            ? 'livedocuments auth login --with-token, or set LIVEDOCUMENTS_TOKEN'
-            : 'livedocuments auth status',
+        hint: err.status === 401 ? signInHint(PRODUCT) : 'livedocuments auth status',
       };
     case EXIT.rateLimited:
       return {

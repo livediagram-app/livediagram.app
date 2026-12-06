@@ -930,7 +930,7 @@ hosts) and sends the count to <host>. Turn it off: livedesign telemetry off, or 
 
 | Situation                 | `error:`                                                                   | `hint:`                                                                                        |
 | ------------------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| No credential             | `not signed in to <host>`                                                  | `livedesign auth login, or set LIVEDESIGN_TOKEN`                                               |
+| No credential             | `not signed in to <host>`                                                  | `livedesign auth login, or set LIVEWORKSPACE_TOKEN`                                            |
 | Host without sign-in      | `<host> has no sign-in, so the CLI cannot act there`                       | none                                                                                           |
 | Host without OAuth server | `<host> has no sign-in server for the CLI`                                 | `create a token in Settings › API Tokens, then pipe it to: livedesign auth login --with-token` |
 | Below the floor           | `<host> accepts writes from livedesign <min> or later; this is <v>`        | `UPGRADE_HINT`: `npm install -g liveworkspace@latest, or npx liveworkspace@latest`             |

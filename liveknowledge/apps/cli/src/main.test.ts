@@ -147,6 +147,7 @@ describe('run', () => {
       code: 4,
       err: expect.stringContaining('not signed in to https://www.liveknowledge.app'),
     });
+    expect(none.err).toContain('hint: liveknowledge auth login, or set LIVEWORKSPACE_TOKEN');
     const guestOnly = fakeIo({
       env: { LIVEKNOWLEDGE_TOKEN: TOKEN },
       routes: [() => Response.json({})],
@@ -248,6 +249,8 @@ describe('a profile on another host', () => {
 describe('the local verbs', () => {
   it('print the guides and the skill without a host', async () => {
     expect((await cli(['guide'], fakeIo())).out).toContain('Guides: liveknowledge guide <topic>');
+    // A topic name longer than the column still gets a space before its summary.
+    expect((await cli(['guide'], fakeIo())).out).toMatch(/^ {2}knowledgebase {2}\S/m);
     expect((await cli(['guide', 'edit'], fakeIo())).out).toContain('Edit a tab');
     expect((await cli(['skill', 'print'], fakeIo())).out).toBe(renderSkill());
   });
