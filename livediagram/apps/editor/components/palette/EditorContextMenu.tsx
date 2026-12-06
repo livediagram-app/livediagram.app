@@ -67,6 +67,7 @@ import { ShapeIcon } from '@/components/primitives/shape-icon';
 import { SizeSection } from '@liveworkspace/workbench/components/palette/SizeSection';
 
 import { OpacityRow } from '@/components/palette/context-menu-rows';
+import { SplitShapesMenuIcon } from '@/components/palette/context-menu-icons';
 import { MoveToLayerRow } from '@/components/palette/MoveToLayerRow';
 import type { EditorContextMenuProps } from './EditorContextMenu.types';
 import { useContextMenuScaffold } from '@liveworkspace/workbench/components/palette/useContextMenuScaffold';
@@ -399,6 +400,15 @@ export function EditorContextMenu(props: EditorContextMenuProps) {
               ))}
             </div>
           </MenuAccordionSection>
+        ) : null}
+        {/* Split into Shapes (docs/specs/008-canvas/split-and-combine.md): the placement band's last row, a verb that
+            closes the menu as it runs. Drawn only where the text lists two or more items, for an Editor. */}
+        {props.onSplitShape && (props.splitCount ?? 0) > 1 && !esNote ? (
+          <MenuActionRow
+            icon={<SplitShapesMenuIcon />}
+            label={`Split into ${props.splitCount} Shapes`}
+            onClick={props.onSplitShape}
+          />
         ) : null}
         {/* ── Appearance group: Presets / Progress / Animation / Colours / Border ──
             Skipped entirely for an event-storming note: its colour, text
