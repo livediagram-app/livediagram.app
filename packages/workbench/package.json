@@ -1077,7 +1077,7 @@
     "test:coverage": "vitest run --coverage && vitest-budgets"
   },
   "peerDependencies": {
-    "next": "^16.4.6",
+    "next": "^16.5.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
@@ -1116,7 +1116,7 @@
     "@types/react-dom": "^19.3.0",
     "fake-indexeddb": "^6.2.8",
     "jsdom": "^31.0.1",
-    "next": "^16.4.6",
+    "next": "^16.5.0",
     "oxlint": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

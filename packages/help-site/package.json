@@ -38,8 +38,8 @@
     "@liveworkspace/ui": "workspace:*"
   },
   "peerDependencies": {
-    "@next/mdx": "^16.4.6",
-    "next": "^16.4.6",
+    "@next/mdx": "^16.5.0",
+    "next": "^16.5.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
   },
@@ -48,14 +48,14 @@
     "@liveworkspace/oxlint-config": "workspace:*",
     "@liveworkspace/style-guards": "workspace:*",
     "@liveworkspace/vitest-config": "workspace:*",
-    "@next/mdx": "^16.4.6",
+    "@next/mdx": "^16.5.0",
     "@testing-library/react": "^16.3.3",
     "@types/mdx": "^2.0.13",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "jsdom": "^31.0.1",
-    "next": "^16.4.6",
+    "next": "^16.5.0",
     "oxlint": "^1.96.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
