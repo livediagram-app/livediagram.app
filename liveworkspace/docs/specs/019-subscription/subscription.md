@@ -552,7 +552,7 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   dismissed, and does not come back on a reload.
 - **You're Back on Free:** when a person opens Subscription within 30 days of their paid tier ending, a card over
   their tier says Pro has ended and nothing was deleted, and lists what works differently now with where each
-  stands: Automation Runs (Lower Limit), Image Storage (Uploads Paused when over Free's storage,
+  stands: Automation Runs (Lower Limit), Automation Rules (Lower Limit, down from unlimited), Image Storage (Uploads Paused when over Free's storage,
   otherwise Lower Limit) and Version History and Snapshots (Lower Limit). Go Pro Again opens the upgrade dialog;
   Dismiss ends it for good. The service says it: the summary of an owner whose paid tier ended in the last 30 days
   carries when it ended (`endedAt`) and the tier it was, from the subscription's own row, so every browser says the
