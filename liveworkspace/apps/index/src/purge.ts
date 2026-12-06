@@ -13,13 +13,15 @@ import {
   TOMBSTONES_PER_RUN,
 } from './config';
 import { hostedPassStatements } from './connection-rows';
+import { goneConnectionsStatement } from './connection-trash';
 import { sendDriveSignals, touchItem, type DriveTouched } from './drive';
 import type { Env } from './env';
 import { deletedAuditStatement } from './team-audit';
 
 type Purgeable = { id: string; app: App };
 
-// Statements per D1 batch: two per item, two for the chunk's connected tabs' passes, and one for the audit log.
+// Statements per D1 batch: two per item, two for the chunk's connected tabs' passes, one for the connections to them
+// already out of their hosts, and one for the audit log.
 const ITEMS_PER_BATCH = 50;
 
 // Who deleted them for good, for the team audit log (team-audit.ts); the Trash's own sweep names no one.
@@ -38,6 +40,9 @@ export async function purgeRows(
     await db.batch([
       // Passes the chunk's connected tabs made on other items go first; the connections cascade with the items.
       ...hostedPassStatements(db, JSON.stringify(ids)),
+      // Connections to the chunk whose tab is out of its host (the Trash took it) go now; one still in a host waits,
+      // its target null, for the sweep to take the tab out first (connection-trash.ts).
+      goneConnectionsStatement(db, JSON.stringify(ids)),
       // A team item deleted by a person is in its team's audit log, read before its row goes.
       ...(audit ? [deletedAuditStatement(db, ids, audit.actorId, now, audit.detail)] : []),
       ...chunk.flatMap((item) => [

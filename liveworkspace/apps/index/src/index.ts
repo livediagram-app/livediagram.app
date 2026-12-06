@@ -19,6 +19,7 @@ import { callerOf, isGrantRoute } from './auth';
 import { sendDriveSignals, type DriveTouched } from './drive';
 import { API_PATH, JWKS_MAX_AGE_S } from './config';
 import { sweepUnconfirmedConnections } from './connection-doors';
+import { settleConnectedTabs } from './connection-trash';
 import { makeBeside } from './beside';
 import { handleConnection, makeConnection } from './connections';
 import { handleLinkedTabs } from './linked-tabs';
@@ -375,6 +376,14 @@ const worker = {
         console.info(
           '[index] unconfirmed connections swept',
           await sweepUnconfirmedConnections(env),
+        );
+      });
+      // Connected tabs out of step with their target's Trash: a host a move missed, and dead tabs from before
+      // (connection-trash.ts).
+      await step('connected tabs', async () => {
+        console.info(
+          '[index] connected tabs settled',
+          JSON.stringify(await settleConnectedTabs(env)),
         );
       });
       // Revoked AI tools the apps have not heard of yet (assistant-notices.ts).

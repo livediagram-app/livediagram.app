@@ -493,13 +493,16 @@ describe('opening a connection', () => {
     // Its owner still goes straight to it.
     expect((await open(id, grant, ada.auth)).status).toBe(200);
 
+    // In the Trash: a host its app has not yet taken the tab out of says so (connection-trash.ts).
     await call(`/items/${target.id}`, { method: 'DELETE', auth: ada.auth });
     expect(await body(await open(id, grant, ada.auth))).toEqual({
       error: 'connection_target_gone',
     });
+    await settle();
+    // Purged: the connection, its tab out of the host already, goes with it.
     await call(`/items/${target.id}?permanent=true`, { method: 'DELETE', auth: ada.auth });
-    expect(rows('connections', 'id = ?', id)[0]).toMatchObject({ target_item_id: null });
-    expect((await open(id, grant, ada.auth)).status).toBe(410);
+    expect(rows('connections', 'id = ?', id)).toEqual([]);
+    expect((await open(id, grant, ada.auth)).status).toBe(404);
   });
 
   it('treats a lapsed pass as removed', async () => {

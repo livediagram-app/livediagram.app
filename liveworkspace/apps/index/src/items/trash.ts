@@ -2,6 +2,7 @@
 // move, the same for an Explorer Delete (DELETE /items/:id) and a Space made by Call whose call ended
 // (item-call-sweep.ts), and for a restore (POST /items/:id/restore).
 
+import { hideConnectedTabs, settleSoon, showConnectedTabs } from '../connection-trash';
 import { touchItem, type DriveTouched } from '../drive';
 import type { Env } from '../env';
 import { signalKnowledgeSources } from '../knowledge-sources';
@@ -9,7 +10,8 @@ import type { ItemRow } from '../rows';
 import { tellStanding } from '../standing';
 
 /** After `row` moved into the Trash at `at`: its owner's Drive mirror, its app (which stops what it runs on its own
- *  clock for it) and the knowledgebases reading it (knowledge-sources.md "Keeping in step"). */
+ *  clock for it), the knowledgebases reading it (knowledge-sources.md "Keeping in step") and every item holding a
+ *  connected tab for it, which takes the tab out (connected-tabs.md "When the file goes to the Trash"). */
 export function afterTrashed(
   env: Env,
   waitUntil: (promise: Promise<unknown>) => void,
@@ -24,6 +26,7 @@ export function afterTrashed(
     at,
   });
   waitUntil(signalKnowledgeSources(env, row.id, true));
+  waitUntil(settleSoon(hideConnectedTabs(env, [row.id])));
 }
 
 /** After `row` came out of the Trash at `at`: the same three hear it, each the other way round. Its app starts its
@@ -44,4 +47,6 @@ export function afterRestored(
     at,
   });
   waitUntil(signalKnowledgeSources(env, row.id));
+  // Its connected tabs back in every host still holding the connection.
+  waitUntil(settleSoon(showConnectedTabs(env, [row.id])));
 }

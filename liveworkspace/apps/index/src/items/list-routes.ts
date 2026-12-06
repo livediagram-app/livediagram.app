@@ -27,6 +27,7 @@ import { teamFilter, reachableFolder } from '../folders';
 import { badRequest, forbidden, notFound, json } from '../http';
 import { type ListFilters, type ListSpec, listItems } from '../lists';
 import { purgeRows, drainTombstonesSoon } from '../purge';
+import { clearGoneConnections, settleSoon } from '../connection-trash';
 import type { ItemRow } from '../rows';
 import { extendListedDates } from '../trash-retention';
 import { EMPTY_TRASH_MAX } from './shared';
@@ -224,6 +225,8 @@ export async function handleTrash(ctx: PersonContext): Promise<Response> {
   if (results.length > 0) {
     const ids = results.slice(0, PURGE_NOW_MAX).map((r) => r.id);
     ctx.waitUntil(drainTombstonesSoon(env, ids));
+    // Connected tabs for them still in a host (connection-trash.ts).
+    ctx.waitUntil(settleSoon(clearGoneConnections(env)));
   }
   console.info('[index] emptied trash', {
     scope: team ? 'team' : 'personal',
