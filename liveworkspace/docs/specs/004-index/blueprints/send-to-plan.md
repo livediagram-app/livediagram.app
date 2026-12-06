@@ -153,8 +153,8 @@ article-selection-menu.ts  bindSelectionMenu(view, editable), bound by articleSe
                            in the bottom DOCK_ROOM_PX. Where canNoteHere (an app with note rows), a non-touch, button-0
                            `pointerup` off the menu opens it the next frame, `quiet` (no focus moved), at pickSpot()
                            (the words' last line, PICK_GAP_PX 6 under it, x held to that line); a non-touch
-                           `pointerdown` off the menu closes it, and a `scroll` (capture, outside the menu) closes a
-                           quiet one (Work Tracker 1597)
+                           `pointerdown` off the menu closes it, and a `scroll` (capture) of the page or of a box
+                           holding the writing closes a quiet one; a side panel's scroll leaves it (Work Tracker 1597)
 selection-clipboard.ts     runClipboardCommand (execCommand copy/cut), writeClipboardText (the fallback; a cut deletes
                            only once the words are on it), pasteClipboard (clipboard.read, else readText, into
                            view.pasteHTML / pasteText with a ClipboardEvent carrying a DataTransfer)

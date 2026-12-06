@@ -31,7 +31,7 @@ storage, route or room op.
   `whyNot(writing)` answers `noNoteWhy` (`NO_NOTE_IN_TITLE`, `NO_NOTE_IN_TABLE`) for the same session and writing.
 - **Menu opened by the pick** (Work Tracker 1597): the workbench's `bindSelectionMenu` opens the one selection menu,
   quiet, on a non-touch `pointerup` wherever `canNoteHere`, so a Viewer's pick and a pick in the Title or a table open
-  nothing by themselves. It goes on the words leaving, a `pointerdown` off it, Escape, a scroll, a row's press. No bar
+  nothing by themselves. It goes on the words leaving, a `pointerdown` off it, Escape, a scroll that moves the words (not a side panel's), a row's press. No bar
   floats (the reading selection bar, `ReadingNoteBar`, is gone).
 - **Keys** (they close the open menu): `noteKeyOf` reads `KeyM` (comment) and `KeyA` (action) with Alt and the platform's modifier (Meta on an
   Apple device, Ctrl elsewhere), no Shift, by `code`.

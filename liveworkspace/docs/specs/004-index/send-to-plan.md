@@ -185,8 +185,9 @@ of the browser's (Work Tracker 1462). It holds **Cut**, **Copy** and **Paste**, 
   send. Where the rows show, a press with a mouse, a pen or a trackpad that picks the words opens the menu by itself
   as it lets go (Work Tracker 1597), under the words' last line where it let go, leaving focus where it was; a press
   anywhere else closes it. An app with no note rows (livedocuments) keeps the menu to the right-click.
-- **Only while the session may send** (the "Who may send" above). Where it can't (a guest, Offline, an embed,
-  Community), the browser's own menu is left alone, since the custom one would only repeat it.
+- **Only while the session may send** (the "Who may send" above) **or note the words.** Where it can do neither (a
+  guest with no note rows, Offline, an embed, Community), the browser's own menu is left alone, since the custom one
+  would only repeat it. A guest who may comment in liveknowledge gets the menu with Copy, Comment and Add Action.
 - Escape, a press outside it, or the words going close it; a row's press closes it and does its verb.
 
 ## Agents

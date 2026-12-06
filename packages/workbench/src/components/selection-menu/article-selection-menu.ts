@@ -290,9 +290,13 @@ export function bindSelectionMenu(view: SelectionView, editable: () => boolean):
     });
   };
 
-  // A scroll takes the words from under the menu a pick opened (the menu's own scrolling aside).
+  // A scroll that moves the words takes them from under the menu a pick opened: the page's, or a box the writing
+  // scrolls in. A side panel's scroll (the page tree, Page Info) leaves the words, and the menu, where they are.
   const onScroll = (e: Event) => {
-    if (open !== null && quiet && !inMenu(e.target)) close();
+    if (open === null || !quiet) return;
+    // The page itself (the document, the window) is no element.
+    const t = e.target;
+    if (!(t instanceof Element) || t.contains(view.dom)) close();
   };
 
   const onContextMenu = (e: MouseEvent) => {

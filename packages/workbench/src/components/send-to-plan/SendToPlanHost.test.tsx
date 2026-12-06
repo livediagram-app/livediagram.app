@@ -12,6 +12,7 @@ vi.mock('../../lib/index-client', () => ({ indexClient: { planSends, listItems }
 vi.mock('../../hooks/ui/useToast', () => ({ useToast: () => ({ success: vi.fn() }) }));
 
 import { SendToPlanHost } from './SendToPlanHost';
+import { closeSelectionMenu, openSelectionMenu } from '../selection-menu/selection-menu-store';
 import {
   canSendHere,
   onSendToPlan,
@@ -65,6 +66,48 @@ describe('SendToPlanHost', () => {
     act(ask);
     expect(planSends).not.toHaveBeenCalled();
     expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('draws the selection menu for a session that may note words but not send them (a guest)', () => {
+    render(<SendToPlanHost app="liveknowledge" itemId="D" title="Handbook" enabled={false} />);
+    const comment = vi.fn();
+    act(() => {
+      openSelectionMenu({
+        anchor: document.body,
+        at: { x: 10, y: 10 },
+        placement: 'below-start',
+        docked: false,
+        quiet: true,
+        actions: {
+          cut: null,
+          copy: vi.fn(),
+          paste: null,
+          sendToPlan: null,
+          sendToDiagram: null,
+          comment,
+          addAction: vi.fn(),
+        },
+      });
+    });
+    expect(screen.getByRole('menuitem', { name: /Comment/ })).toBeTruthy();
+    expect(screen.queryByRole('menuitem', { name: /Send to Plan/ })).toBeNull();
+    act(() => closeSelectionMenu());
+    expect(screen.queryByRole('menuitem', { name: /Comment/ })).toBeNull();
+  });
+
+  it('draws no selection menu before an item is open', () => {
+    render(<SendToPlanHost app="liveknowledge" itemId={null} title="Handbook" enabled />);
+    act(() => {
+      openSelectionMenu({
+        anchor: document.body,
+        at: { x: 10, y: 10 },
+        placement: 'below-start',
+        docked: false,
+        actions: { cut: null, copy: vi.fn(), paste: null, sendToPlan: null, sendToDiagram: null },
+      });
+    });
+    expect(screen.queryByRole('menuitem')).toBeNull();
+    act(() => closeSelectionMenu());
   });
 
   it('lets a menu send the element on the tab shown, only while the host is up', () => {

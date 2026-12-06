@@ -703,6 +703,25 @@ describe('opened by the press that picked the words (Work Tracker 1597)', () => 
     unbind();
     unregister();
   });
+  it('stays through a side panel’s scroll, and goes on a scroll of the box the writing scrolls in', () => {
+    const { dom, view } = writing();
+    const scroller = document.createElement('div');
+    dom.replaceWith(scroller);
+    scroller.append(dom);
+    const panel = document.createElement('div');
+    document.body.append(panel);
+    const unregister = setSelectionNoteEntry({ canNote: () => true, note: vi.fn() });
+    const unbind = bindSelectionMenu(view, () => false);
+    pick(dom, 4);
+    letGo(dom);
+    panel.dispatchEvent(new Event('scroll'));
+    expect(currentSelectionMenu()).not.toBeNull();
+    scroller.dispatchEvent(new Event('scroll'));
+    expect(currentSelectionMenu()).toBeNull();
+    unbind();
+    unregister();
+    panel.remove();
+  });
 });
 
 describe('where a pick’s menu opens', () => {
