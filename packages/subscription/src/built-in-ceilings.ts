@@ -6,7 +6,7 @@
 import { TIER_LIMITS } from './tiers';
 
 /** With Pro on, the most of one built-in AI operation one person may run in a UTC day, when credits pay for it: a
- *  whole Pro month of AI credits (1,000), so nobody meets it before their month is spent. */
+ *  whole Pro month of AI credits (500), so nobody meets it before their month is spent. */
 export const BUILT_IN_CEILING_PER_PERSON_PER_DAY = TIER_LIMITS.pro.aiCreditsPerMonth;
 
 /** With Pro on, the most built-in AI calls one item (a knowledgebase, a plan, a space) may take in a UTC day, when

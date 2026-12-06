@@ -43,7 +43,8 @@ export function rowToImage(row: ImageRow): MediaImage {
   };
 }
 
-export type Caps = { maxImages: number | null; maxBytes: number | null };
+// The bytes an owner may store; null is no cap. Images are never capped by how many (owner, 2026-12-06).
+export type Caps = { maxBytes: number | null };
 
 // The owner's uploads, newest first: every one (the data export), or its pictures alone (an app's gallery, which
 // never offers a PDF: media.md "PDFs").
@@ -99,9 +100,8 @@ export async function insertImage(
   const createdAt = Date.now();
   const result = await env.MEDIA_DB.prepare(
     `INSERT OR IGNORE INTO images (id, owner, app, content_type, byte_size, width, height, sha256, original_name, created_at, document, source)
-     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?13, ?14
-     WHERE (?11 IS NULL OR (SELECT COUNT(*) FROM images WHERE owner = ?2) < ?11)
-       AND (?12 IS NULL OR (SELECT COALESCE(SUM(byte_size), 0) FROM images WHERE owner = ?2) + ?5 <= ?12)`,
+     SELECT ?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?12, ?13
+     WHERE (?11 IS NULL OR (SELECT COALESCE(SUM(byte_size), 0) FROM images WHERE owner = ?2) + ?5 <= ?11)`,
   )
     .bind(
       row.id,
@@ -114,7 +114,6 @@ export async function insertImage(
       row.sha256,
       row.original_name,
       createdAt,
-      caps.maxImages,
       caps.maxBytes,
       row.document,
       row.source,

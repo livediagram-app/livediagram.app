@@ -16,7 +16,9 @@ const NOVEMBER = Date.UTC(2026, 10, 20, 12);
 describe('numbers', () => {
   it('writes a meter’s count, and what the tier above allows', () => {
     expect(usedOf(205, 1000)).toBe('205 of 1,000');
-    expect(tierAbove('automationRules', 'pro')).toBe('500');
+    expect(tierAbove('automationRunsPerMonth', 'pro')).toBe('5,000');
+    // Unlimited on Pro: nothing to say of a number.
+    expect(tierAbove('automationRules', 'pro')).toBeNull();
     expect(tierAbove('aiCreditsPerMonth', 'team')).toBe('500 a member');
     expect(tierAbove('ownAiKey', 'pro')).toBeNull();
   });
@@ -31,7 +33,7 @@ describe('AI credits', () => {
   it('says when the month starts again, and what the tier above has to someone who may move to it', () => {
     expect(creditsUsedWords(OWNER, NOVEMBER, false, 'en-GB')).toEqual({
       sentence: 'This month’s AI credits are used. They start again on 1 December.',
-      offer: 'Pro has 1,000 a month.',
+      offer: 'Pro has 500 a month.',
     });
     expect(creditsUsedWords(ADMIN, NOVEMBER, false, 'en-GB').offer).toBe(
       'Pro for Teams has 500 a member a month.',

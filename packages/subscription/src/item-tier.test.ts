@@ -8,6 +8,7 @@ import {
   tierOn,
   type TierHead,
 } from './item-tier';
+import { GUEST_LIMITS } from './item-payer';
 import { tierRefusal } from './tier-refusal';
 import { fakeSubscription, type FakeSubscription } from './testing/fake.test-kit';
 
@@ -86,17 +87,19 @@ describe('with Pro on', () => {
     expect(tier.limit('automationRules', 50)).toBe(50);
     expect(await tierOn({ TIER: tier })).toBe(tier);
     expect(tier.owner).toBe('p:user_ada');
-    expect(tier.limit('automationRules', 50)).toBe(500);
+    // Pro holds as many rules as it likes: no limit at all, never the legacy one.
+    expect(tier.limit('automationRules', 50)).toBeNull();
+    expect(tier.limit('automationRunsPerMonth', 50)).toBe(5000);
     expect(tier.fresh()).toBe(true);
     now += 59_000;
     await tierOn({ TIER: tier });
     expect(fake.to('entitlement')).toHaveLength(1);
     now += 2_000;
     expect(tier.fresh()).toBe(false);
-    expect(tierRefusal(tier, 'automationRules', 500, 500)).toEqual({
-      limit: 'automationRules',
-      used: 500,
-      max: 500,
+    expect(tierRefusal(tier, 'automationRunsPerMonth', 5000, 5000)).toEqual({
+      limit: 'automationRunsPerMonth',
+      used: 5000,
+      max: 5000,
     });
   });
 
@@ -107,7 +110,9 @@ describe('with Pro on', () => {
     expect(tier.fresh()).toBe(false);
     await tier.refresh();
     expect(tier.owner).toBe('t:team_1');
-    expect(tier.limit('automationRules', 50)).toBe(750);
+    expect(tier.limit('automationRunsPerMonth', 50)).toBe(7500);
+    // Rules are not pooled by seats: a team's are unlimited, as Pro's.
+    expect(tier.limit('automationRules', 50)).toBeNull();
   });
 
   it('has nothing to read for a plan that is nobody’s yet', async () => {
@@ -128,11 +133,11 @@ describe('with Pro on', () => {
 
   it('spends from the owner’s meters', async () => {
     const tier = tierOf(true);
-    expect(await tier.spend('aiCredits')).toMatchObject({ ok: true, used: 1, limit: 1000 });
+    expect(await tier.spend('aiCredits')).toMatchObject({ ok: true, used: 1, limit: 500 });
     expect(await tier.spend('automationRuns', 3)).toMatchObject({
       ok: true,
       used: 3,
-      limit: 10_000,
+      limit: 5000,
     });
     expect(fake.to('spend').map((c) => c['owner'])).toEqual(['p:user_ada', 'p:user_ada']);
   });
@@ -167,8 +172,9 @@ describe('with Pro on', () => {
     const tier = tierOf(true);
     head = { ownerId: 'user_bo', teamId: null, name: 'Launch' };
     await tier.refresh();
-    expect(await tier.claim('publicRoadmaps', 'A:b1')).toMatchObject({ ok: true });
-    expect(await tier.claim('publicRoadmaps', 'A:b2')).toMatchObject({ ok: false, limit: 1 });
+    // Free publishes none: refused at once, and the refusal is still told.
+    expect(await tier.claim('publicRoadmaps', 'A:b1')).toMatchObject({ ok: false, limit: 0 });
+    expect(await tier.claim('publicRoadmaps', 'A:b2')).toMatchObject({ ok: false, limit: 0 });
     // Refused, and still told: nothing to ask again inside the minute.
     expect(tier.told('A:b2', true)).toBe(true);
     now += 61_000;
@@ -184,12 +190,17 @@ describe('with Pro on', () => {
     expect(tier.owner).toBeNull();
     expect(tier.fresh()).toBe(true);
     expect(tier.limit('automationRules', 50)).toBe(25);
-    expect(tier.limit('automationRunsPerMonth', null)).toBe(500);
+    expect(tier.limit('automationRunsPerMonth', null)).toBe(250);
     // Nothing is spent or counted for it (its per-item bounds hold); a roadmap is counted in the plan.
     expect(await tier.spend('aiCredits')).toBeNull();
     expect(await tier.spend('automationRuns', 2)).toBeNull();
     expect(await tier.count('rules', 'A', 3, true)).toBeNull();
-    expect(await tier.claim('publicRoadmaps', 'A:b1', 0)).toMatchObject({ ok: true, used: 1 });
+    // Free publishes none, so a guest's roadmap is refused whatever it holds.
+    expect(await tier.claim('publicRoadmaps', 'A:b1', 0)).toMatchObject({
+      ok: false,
+      used: 0,
+      limit: 0,
+    });
     expect(await tier.claim('publicRoadmaps', 'A:b2', 1)).toMatchObject({ ok: false, used: 1 });
     await tier.release('publicRoadmaps', 'A:b1');
     tier.recount('rules', 'A', 2);
@@ -201,7 +212,25 @@ describe('with Pro on', () => {
     expect(tier.fresh()).toBe(false);
     await tier.refresh();
     expect(tier.guest).toBe(false);
-    expect(tier.limit('automationRules', 50)).toBe(500);
+    expect(tier.limit('automationRules', 50)).toBeNull();
+  });
+
+  it('lets a guest’s item publish without bound where Free has no limit on it', async () => {
+    const tier = tierOf(true);
+    head = { ownerId: 'guest_abc', teamId: null, name: 'Launch' };
+    const was = GUEST_LIMITS.publicRoadmaps;
+    GUEST_LIMITS.publicRoadmaps = null;
+    try {
+      expect(await tier.claim('publicRoadmaps', 'A:b1', 40)).toEqual({
+        ok: true,
+        used: 41,
+        limit: null,
+        tier: 'free',
+      });
+    } finally {
+      GUEST_LIMITS.publicRoadmaps = was;
+    }
+    expect(fake.calls).toEqual([]);
   });
 
   it('spends and claims for the owner the plan has now, never the one it last read', async () => {
@@ -228,7 +257,7 @@ describe('with Pro on', () => {
     expect(await tier.recheck()).toBe(false);
     now += RECHECK_EVERY_MS;
     expect(await tier.recheck()).toBe(true);
-    expect(tier.limit('automationRules', 50)).toBe(500);
+    expect(tier.limit('automationRules', 50)).toBeNull();
     // A service answer that names another tier makes the limits stale at once.
     fake.tiers.set('p:user_bo', 'free');
     await tier.spend('aiCredits');
@@ -256,50 +285,49 @@ describe('with Pro on', () => {
   it('settles the item’s counts once, again only where one changed, and for the owner it has now', async () => {
     const tier = tierOf(true);
     // Never told before (an item from before Pro was on): read the limits, then tell every count, never refused.
-    await tier.settle('A', { pages: 12, rules: 3 });
+    await tier.settle('A', { rules: 3 });
     await Promise.all(deferred);
-    expect([...fake.items]).toEqual([
-      ['p:user_ada:pages:A', 12],
-      ['p:user_ada:rules:A', 3],
-    ]);
+    expect([...fake.items]).toEqual([['p:user_ada:rules:A', 3]]);
     expect(fake.to('entitlement')).toHaveLength(1);
-    // The same numbers again: nothing to tell.
-    await tier.settle('A', { pages: 12, rules: 3 });
-    expect(fake.to('item-count')).toHaveLength(2);
-    // One changed (a page added on the Worker), one told by the room since: only the one that differs goes.
-    tier.recount('rules', 'A', 2);
-    await tier.settle('A', { pages: 13, rules: 2 });
+    // The same number again: nothing to tell.
+    await tier.settle('A', { rules: 3 });
+    expect(fake.to('item-count')).toHaveLength(1);
+    // One changed (a rule added on the Worker): only that goes.
+    await tier.settle('A', { rules: 5 });
     await Promise.all(deferred);
-    expect(fake.to('item-count')).toHaveLength(4);
-    expect(fake.items.get('p:user_ada:pages:A')).toBe(13);
+    expect(fake.to('item-count')).toHaveLength(2);
+    expect(fake.items.get('p:user_ada:rules:A')).toBe(5);
     // A count that is not a number is left alone; a zero is told, and drops the row.
-    await tier.settle('A', { pages: Number.NaN, rules: 0 });
+    await tier.settle('A', { rules: Number.NaN });
+    expect(fake.to('item-count')).toHaveLength(2);
+    await tier.settle('A', { rules: 0 });
     await Promise.all(deferred);
     expect(fake.items.has('p:user_ada:rules:A')).toBe(false);
-    // The item moved to a team: its counts go to the team, though the numbers are the same.
-    head = { ownerId: 'user_ada', teamId: 'team_1', name: 'Launch' };
-    await tier.settle('A', { pages: 13 });
+    // The item moved to a team: its counts go to the team, though the number is the same.
+    await tier.settle('A', { rules: 5 });
     await Promise.all(deferred);
-    expect(fake.items.get('t:team_1:pages:A')).toBe(13);
-    expect(fake.items.has('p:user_ada:pages:A')).toBe(false);
+    head = { ownerId: 'user_ada', teamId: 'team_1', name: 'Launch' };
+    await tier.settle('A', { rules: 5 });
+    await Promise.all(deferred);
+    expect(fake.items.get('t:team_1:rules:A')).toBe(5);
+    expect(fake.items.has('p:user_ada:rules:A')).toBe(false);
   });
 
   it('settles nothing for a guest’s item, one that is nobody’s, or with Pro off', async () => {
     const off = tierOf(false);
-    await off.settle('A', { pages: 3 });
+    await off.settle('A', { rules: 3 });
     expect(fake.calls).toEqual([]);
     const tier = tierOf(true);
     head = { ownerId: 'guest_abc', teamId: null, name: 'Launch' };
-    await tier.settle('A', { pages: 3 });
+    await tier.settle('A', { rules: 3 });
     head = null;
-    await tier.settle('A', { pages: 3 });
+    await tier.settle('A', { rules: 3 });
     expect(fake.calls).toEqual([]);
   });
 
   it('moves the counts it told when the item changes owner', async () => {
     const tier = tierOf(true);
     await tier.count('rules', 'A', 4, true);
-    await tier.count('pages', 'A', 0, true);
     head = { ownerId: 'user_ada', teamId: 'team_1', name: 'Launch' };
     await tier.refresh();
     await Promise.all(deferred);

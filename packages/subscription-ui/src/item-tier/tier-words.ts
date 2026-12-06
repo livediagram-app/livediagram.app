@@ -61,7 +61,7 @@ export function creditsLeftLine(used: number, limit: number): string {
 }
 
 /** The month's AI credits are used: "This month's AI credits are used. They start again on 1 December." and, for
- *  someone who may upgrade, "Pro has 1,000 a month." */
+ *  someone who may upgrade, "Pro has 500 a month." */
 export function creditsUsedWords(
   voice: TierVoice,
   now: number,

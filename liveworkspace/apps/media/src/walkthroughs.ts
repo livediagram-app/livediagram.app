@@ -408,7 +408,9 @@ async function start(
   const eventsBytes = new TextEncoder().encode(events).byteLength;
   const caps: Caps = {
     max: limits ? limits.walkthroughsStored : parsePositiveCap(env.WALKTHROUGH_MAX_PER_OWNER),
-    maxBytes: parsePositiveCap(env.WALKTHROUGH_MAX_BYTES_PER_OWNER),
+    // With Pro on the tier's count is the only limit (owner, 2026-12-06: storage is never limited by size, which is
+    // hard to read); the byte cap stays for Pro off.
+    maxBytes: limits ? null : parsePositiveCap(env.WALKTHROUGH_MAX_BYTES_PER_OWNER),
   };
   const incoming = start.mediaBytes + eventsBytes;
   const full = async () => {

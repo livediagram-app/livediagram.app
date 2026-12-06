@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   isPerMemberLimit,
   isTier,
+  firstTierWith,
   limitReached,
   limitsFor,
   PER_MEMBER_LIMITS,
@@ -26,12 +27,12 @@ describe('the tiers', () => {
 
   it("hold the spec's limits, number for number", () => {
     expect(TIER_LIMITS.free).toEqual({
-      automationRunsPerMonth: 500,
+      automationRunsPerMonth: 250,
       automationRules: 25,
-      emailToBoardPerMonth: 500,
-      formResponsesPerMonth: 500,
-      publicRoadmaps: 1,
-      publicKnowledgebases: 1,
+      emailToBoardPerMonth: 100,
+      formResponsesPerMonth: 100,
+      publicRoadmaps: 0,
+      publicKnowledgebases: 0,
       aiCreditsPerMonth: 50,
       imageStorageBytes: 500 * MB,
       imageMaxBytes: 25 * MB,
@@ -40,45 +41,42 @@ describe('the tiers', () => {
       walkthroughMaxMs: 5 * MINUTE,
       walkthroughsStored: 5,
       callMinutesPerMonth: 1000,
-      knowledgebasePages: 500,
       aiKnowledgeHistoryDays: 30,
       ownAiKey: true,
     });
     expect(TIER_LIMITS.pro).toEqual({
-      automationRunsPerMonth: 10_000,
-      automationRules: 500,
-      emailToBoardPerMonth: 10_000,
+      automationRunsPerMonth: 5000,
+      automationRules: null,
+      emailToBoardPerMonth: null,
       formResponsesPerMonth: 10_000,
-      publicRoadmaps: 10,
-      publicKnowledgebases: 10,
-      aiCreditsPerMonth: 1000,
-      imageStorageBytes: 50 * GB,
+      publicRoadmaps: null,
+      publicKnowledgebases: null,
+      aiCreditsPerMonth: 500,
+      imageStorageBytes: 25 * GB,
       imageMaxBytes: 25 * MB,
       historyDays: null,
       trashDays: 30,
       walkthroughMaxMs: 30 * MINUTE,
-      walkthroughsStored: null,
+      walkthroughsStored: 250,
       callMinutesPerMonth: 5000,
-      knowledgebasePages: 10_000,
       aiKnowledgeHistoryDays: 365,
       ownAiKey: true,
     });
     expect(TIER_LIMITS.team).toEqual({
-      automationRunsPerMonth: 5000,
-      automationRules: 250,
-      emailToBoardPerMonth: 5000,
+      automationRunsPerMonth: 2500,
+      automationRules: null,
+      emailToBoardPerMonth: null,
       formResponsesPerMonth: 5000,
       publicRoadmaps: null,
       publicKnowledgebases: null,
       aiCreditsPerMonth: 500,
-      imageStorageBytes: 50 * GB,
+      imageStorageBytes: 25 * GB,
       imageMaxBytes: 25 * MB,
       historyDays: null,
       trashDays: 30,
       walkthroughMaxMs: 30 * MINUTE,
-      walkthroughsStored: null,
+      walkthroughsStored: 250,
       callMinutesPerMonth: 2500,
-      knowledgebasePages: 5000,
       aiKnowledgeHistoryDays: 365,
       ownAiKey: true,
     });
@@ -87,16 +85,14 @@ describe('the tiers', () => {
   it('pool every account-wide count per member, and nothing else', () => {
     expect(PER_MEMBER_LIMITS).toEqual([
       'automationRunsPerMonth',
-      'automationRules',
-      'emailToBoardPerMonth',
       'formResponsesPerMonth',
       'aiCreditsPerMonth',
       'imageStorageBytes',
       'callMinutesPerMonth',
-      'knowledgebasePages',
     ]);
     expect(isPerMemberLimit('aiCreditsPerMonth')).toBe(true);
-    expect(isPerMemberLimit('automationRules')).toBe(true);
+    expect(isPerMemberLimit('automationRules')).toBe(false);
+    expect(isPerMemberLimit('emailToBoardPerMonth')).toBe(false);
     expect(isPerMemberLimit('imageStorageBytes')).toBe(true);
     expect(isPerMemberLimit('imageMaxBytes')).toBe(false);
   });
@@ -123,34 +119,31 @@ describe('the tiers', () => {
     });
     const ten = limitsFor('team', 10);
     expect(ten).toMatchObject({
-      imageStorageBytes: 500 * GB,
-      automationRunsPerMonth: 50_000,
-      automationRules: 2500,
-      emailToBoardPerMonth: 50_000,
+      imageStorageBytes: 250 * GB,
+      automationRunsPerMonth: 25_000,
       formResponsesPerMonth: 50_000,
       aiCreditsPerMonth: 5000,
       callMinutesPerMonth: 25_000,
-      knowledgebasePages: 50_000,
     });
+    // Rules and Email to Board are unlimited on Pro for Teams, so seats never touch them.
+    expect(ten.automationRules).toBeNull();
+    expect(ten.emailToBoardPerMonth).toBeNull();
     expect({
       ...ten,
-      automationRunsPerMonth: 5000,
-      automationRules: 250,
-      emailToBoardPerMonth: 5000,
+      automationRunsPerMonth: 2500,
       formResponsesPerMonth: 5000,
       aiCreditsPerMonth: 500,
-      imageStorageBytes: 50 * GB,
+      imageStorageBytes: 25 * GB,
       callMinutesPerMonth: 2500,
-      knowledgebasePages: 5000,
     }).toEqual(TIER_LIMITS.team);
   });
 
-  it("pool a team's Image Storage at 50 GB a seat, with no floor above the three-seat minimum (owner, 2026-12-01)", () => {
-    expect(limitsFor('team', 3).imageStorageBytes).toBe(150 * GB);
-    expect(limitsFor('team', 5).imageStorageBytes).toBe(250 * GB);
-    expect(limitsFor('team', 10).imageStorageBytes).toBe(500 * GB);
+  it("pool a team's Image Storage at 25 GB a seat, with no floor above the three-seat minimum (owner, 2026-12-06)", () => {
+    expect(limitsFor('team', 3).imageStorageBytes).toBe(75 * GB);
+    expect(limitsFor('team', 5).imageStorageBytes).toBe(125 * GB);
+    expect(limitsFor('team', 10).imageStorageBytes).toBe(250 * GB);
     // Fewer joined members still pool the minimum three seats.
-    expect(limitsFor('team', 1).imageStorageBytes).toBe(150 * GB);
+    expect(limitsFor('team', 1).imageStorageBytes).toBe(75 * GB);
     // Largest Image is one upload's size: it never grows with seats.
     expect(limitsFor('team', 10).imageMaxBytes).toBe(TIER_LIMITS.team.imageMaxBytes);
   });
@@ -160,6 +153,25 @@ describe('the tiers', () => {
     expect(limitReached(10, 10)).toBe(true);
     expect(limitReached(0, 0)).toBe(true);
     expect(limitReached(1e9, null)).toBe(false);
+  });
+});
+
+describe('the first tier that includes a limit', () => {
+  it('is Pro for one Free leaves out, and Free for one every tier has', () => {
+    expect(firstTierWith('publicRoadmaps')).toBe('pro');
+    expect(firstTierWith('publicKnowledgebases')).toBe('pro');
+    expect(firstTierWith('automationRules')).toBe('free');
+    expect(firstTierWith('ownAiKey')).toBe('free');
+  });
+
+  it('falls back to Pro for a limit no tier includes', () => {
+    const was = TIERS.map((tier) => TIER_LIMITS[tier].publicRoadmaps);
+    for (const tier of TIERS) TIER_LIMITS[tier].publicRoadmaps = 0;
+    try {
+      expect(firstTierWith('publicRoadmaps')).toBe('pro');
+    } finally {
+      TIERS.forEach((tier, i) => (TIER_LIMITS[tier].publicRoadmaps = was[i]!));
+    }
   });
 });
 

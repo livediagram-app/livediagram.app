@@ -106,7 +106,7 @@ describe('UpgradeDialog', () => {
         within(
           table.querySelector('[data-limit-row="automationRunsPerMonth"]') as HTMLElement,
         ).getAllByRole('cell')[0]!.textContent,
-      ).toBe(usageWords(runs, 205, 500)),
+      ).toBe(usageWords(runs, 205, 250)),
     );
     const cell = (key: string) =>
       within(table.querySelector(`[data-limit-row="${key}"]`) as HTMLElement).getAllByRole(
@@ -116,8 +116,8 @@ describe('UpgradeDialog', () => {
     expect(cell('walkthroughMaxMs')).toBe('Not applicable');
     // The same on every tier, so not compared (owner, 2026-11-23).
     expect(table.querySelector('[data-limit-row="imageMaxBytes"]')).toBeNull();
-    // Free's 500 a month, none taken yet: counted all the same.
-    expect(cell('formResponsesPerMonth')).toBe('0 of 500 this month');
+    // Free's 100 a month, none taken yet: counted all the same.
+    expect(cell('formResponsesPerMonth')).toBe('0 of 100 this month');
     expect(table.querySelector('[data-limit-row="webhookDeliveriesPerMonth"]')).toBeNull();
     // Said to a screen reader only: the eye gets a quiet cell, as the design draws it.
     expect(
@@ -132,7 +132,12 @@ describe('UpgradeDialog', () => {
     expect(info.getAttribute('aria-expanded')).toBe('false');
     fireEvent.click(info);
     expect(info.getAttribute('aria-expanded')).toBe('true');
-    expect(screen.getByRole('tooltip').textContent).toBe(row.info);
+    // The card names the limit and lists what it counts, one bullet to a point.
+    const card = screen.getByRole('tooltip');
+    expect(card.textContent).toContain(row.label);
+    expect([...card.querySelectorAll('li')].map((point) => point.textContent)).toEqual([
+      ...row.info,
+    ]);
     fireEvent.keyDown(window, { key: 'Escape' });
     expect(screen.queryByRole('tooltip')).toBeNull();
     expect(screen.getByRole('dialog', { name: 'One Upgrade, Every App' })).toBeTruthy();

@@ -32,7 +32,7 @@ ACCOUNTS_CLIENT_ID=local-liveplanner
 ACCOUNTS_CLIENT_SECRET=local-liveplanner-client-secret
 # Development only, off unless set: lowers Free's limits so each one can be met by hand (src/dev-limits.ts).
 # Uncomment it to try a limit; left as is, a local run shows Free's real figures.
-# DEV_FREE_LIMITS='{"automationRunsPerMonth":5,"automationRules":3,"emailToBoardPerMonth":3,"formResponsesPerMonth":3,"aiCreditsPerMonth":3,"callMinutesPerMonth":5,"walkthroughsStored":2,"knowledgebasePages":5}'
+# DEV_FREE_LIMITS='{"automationRunsPerMonth":5,"automationRules":3,"emailToBoardPerMonth":3,"formResponsesPerMonth":3,"aiCreditsPerMonth":3,"callMinutesPerMonth":5,"walkthroughsStored":2}'
 # Media, asked what each owner holds (Image Storage, Walkthroughs Stored) when a person reads their usage
 # (src/media-usage.ts), with SUBSCRIPTION_KEY_LIVEWORKSPACE above, which is media's SUBSCRIPTION_KEY.
 MEDIA_URL=http://localhost:8792/api/media

@@ -33,10 +33,10 @@ describe('runs a month', () => {
   it('says a used month and when it turns, offering the tier above only to someone who may move to it', () => {
     expect(runsUsedWords(OWNER, NOW, 'en-GB')).toEqual({
       sentence: 'This month’s automation runs are used. Rules run again on 1 December.',
-      offer: 'Pro has 10,000 a month.',
+      offer: 'Pro has 5,000 a month.',
     });
     expect(runsUsedWords(ADMIN, NOW, 'en-GB').offer).toBe(
-      'Pro for Teams has 5,000 a member a month.',
+      'Pro for Teams has 2,500 a member a month.',
     );
     expect(runsUsedWords(MEMBER, NOW).offer).toBe('');
     expect(runsUsedWords(PLAIN_VOICE, NOW).offer).toBe('');
@@ -45,7 +45,7 @@ describe('runs a month', () => {
   it('counts what is left as the month runs low', () => {
     expect(runsNearWords(45, OWNER)).toEqual({
       sentence: '45 automation runs left this month.',
-      offer: 'Pro gives you 10,000 a month.',
+      offer: 'Pro gives you 5,000 a month.',
     });
     expect(runsNearWords(1, PLAIN_VOICE)).toEqual({
       sentence: '1 automation run left this month.',
@@ -70,10 +70,10 @@ describe('runs a month', () => {
 describe('rules over the owner’s total', () => {
   it('names the tier and the tier above to the owner, and the team to an admin', () => {
     expect(rulesFullWords(25, 25, OWNER, 'plan', true)).toBe(
-      'You have 25 rules, the most Free holds. Delete one to add another, or hold 500 with Pro.',
+      'You have 25 rules, the most Free holds. Delete one to add another, or hold as many as you like with Pro.',
     );
     expect(rulesFullWords(25, 25, ADMIN, 'plan', true)).toBe(
-      'This team has 25 rules, the most Free holds. Delete one to add another, or hold 250 a member with Pro for Teams.',
+      'This team has 25 rules, the most Free holds. Delete one to add another, or hold as many as you like with Pro for Teams.',
     );
   });
 
@@ -91,7 +91,7 @@ describe('rules over the owner’s total', () => {
 
   it('says how far over the owner is once their tier dropped', () => {
     expect(rulesFullWords(30, 25, OWNER, 'plan', true)).toBe(
-      'You have 30 rules, and Free holds 25. Another can be added once there are fewer than 25, or hold 500 with Pro.',
+      'You have 30 rules, and Free holds 25. Another can be added once there are fewer than 25, or hold as many as you like with Pro.',
     );
     expect(rulesFullWords(30, 25, PLAIN_VOICE, 'plan', true)).toContain('more than the 25 allowed');
   });

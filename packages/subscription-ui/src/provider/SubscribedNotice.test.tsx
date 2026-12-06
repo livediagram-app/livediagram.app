@@ -58,12 +58,12 @@ describe('SubscribedNotice', () => {
     const said = screen.getByRole('status').textContent;
     expect(said).toContain('Your new limits are live in every app.');
     expect(said).toContain(
-      '10,000 automation runs a month across all your items, up from 500. A message to Slack, Teams or a webhook is one run.',
+      '5,000 automation runs a month across all your items, up from 250. A message to Slack, Teams or a webhook is one run.',
     );
-    expect(said).toContain('500 automation rules, up from 25.');
+    expect(said).toContain('Unlimited automation rules, up from 25.');
     expect(said).not.toContain('webhook deliveries');
     expect(said).toContain(
-      '1,000 AI credits a month, 50 GB of images, and every version and snapshot kept.',
+      '500 AI credits a month, 25 GB of images, and every version and snapshot kept.',
     );
     expect(screen.getByRole('link', { name: 'See Limits' }).getAttribute('href')).toBe('/pricing');
   });
@@ -74,9 +74,11 @@ describe('SubscribedNotice', () => {
     );
     const said = screen.getByRole('status').textContent;
     expect(said).toContain('The team’s new limits are live in every app.');
-    expect(said).toContain('5,000 automation runs a month for each member across the team’s items');
-    expect(said).toContain('250 automation rules for each member, up from 25.');
-    expect(said).toContain('500 AI credits a member, 50 GB of images a member');
+    expect(said).toContain('2,500 automation runs a month for each member across the team’s items');
+    // Rules are unlimited on Pro for Teams and never counted for each member.
+    expect(said).toContain('Unlimited automation rules, up from 25.');
+    expect(said).not.toContain('rules for each member');
+    expect(said).toContain('500 AI credits a member, 25 GB of images a member');
   });
 
   it('waits while the pointer rests on it or the keyboard is inside it, then runs out what was left', () => {

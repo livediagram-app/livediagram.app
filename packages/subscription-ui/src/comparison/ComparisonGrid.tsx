@@ -16,6 +16,7 @@ import { SegmentedToggle, useMediaQuery, type SegmentedOption } from '@liveworks
 import { RowAppLogo, rowAppName } from '../RowAppLogo';
 import { rowUsage, type RowUsage } from '../usage';
 import { InfoPopover } from './InfoPopover';
+import { limitArt } from './limit-art';
 
 export type ComparisonGridProps = {
   /** The table's accessible name: "What each tier allows". */
@@ -236,7 +237,12 @@ function ComparisonRow({
             <span className="min-w-0 text-sm font-medium text-slate-800 dark:text-slate-100">
               {limit.label}
             </span>
-            <InfoPopover label={`What ${limit.label} Means`}>{limit.info}</InfoPopover>
+            <InfoPopover
+              label={`What ${limit.label} Means`}
+              title={limit.label}
+              art={limitArt(limit.key)}
+              points={limit.info}
+            />
           </div>
           <span className="text-xs text-slate-500 dark:text-slate-400">{rowAppLine(limit)}</span>
           {usageUnder ? <UsageNow used={used} focused={focused} className="pt-1.5" /> : null}

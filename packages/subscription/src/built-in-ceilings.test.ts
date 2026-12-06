@@ -10,11 +10,11 @@ import { TIER_LIMITS } from './tiers';
 
 describe('built-in AI ceilings (019 "Credits first, ceilings behind")', () => {
   it('lets a whole Pro month be spent in a day before a person meets the ceiling', () => {
-    expect(BUILT_IN_CEILING_PER_PERSON_PER_DAY).toBe(1000);
+    expect(BUILT_IN_CEILING_PER_PERSON_PER_DAY).toBe(500);
     expect(BUILT_IN_CEILING_PER_PERSON_PER_DAY).toBeGreaterThanOrEqual(
       TIER_LIMITS.pro.aiCreditsPerMonth,
     );
-    expect(BUILT_IN_CEILING_PER_ITEM_PER_DAY).toBe(5000);
+    expect(BUILT_IN_CEILING_PER_ITEM_PER_DAY).toBe(2500);
   });
 
   it('keeps the cap with Pro off, or where nobody’s credits pay', () => {
@@ -23,8 +23,8 @@ describe('built-in AI ceilings (019 "Credits first, ceilings behind")', () => {
   });
 
   it('lifts the cap to the ceiling where credits pay, never lowering a higher one', () => {
-    expect(builtInDailyCap(10, true)).toBe(1000);
-    expect(builtInDailyCap(100, true, BUILT_IN_CEILING_PER_ITEM_PER_DAY)).toBe(5000);
+    expect(builtInDailyCap(10, true)).toBe(500);
+    expect(builtInDailyCap(100, true, BUILT_IN_CEILING_PER_ITEM_PER_DAY)).toBe(2500);
     expect(builtInDailyCap(2000, true)).toBe(2000);
   });
 

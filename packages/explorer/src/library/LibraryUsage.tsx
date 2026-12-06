@@ -51,7 +51,7 @@ export function usageWords(props: LibraryUsageProps): { each: string; note: stri
       : `${props.limit} ${props.limit === 1 ? 'walkthrough' : 'walkthroughs'}`;
   return {
     each: `Each up to ${minutesOf(props.maxMs)}. Your walkthroughs in every app count here.`,
-    note: `Free keeps ${kept} of up to ${minutesOf(props.maxMs)}. Pro keeps any number, up to ${minutesOf(pro.walkthroughMaxMs)}.`,
+    note: `Free keeps ${kept} of up to ${minutesOf(props.maxMs)}. Pro keeps ${pro.walkthroughsStored === null ? 'any number' : pro.walkthroughsStored.toLocaleString('en-GB')}, up to ${minutesOf(pro.walkthroughMaxMs)}.`,
   };
 }
 

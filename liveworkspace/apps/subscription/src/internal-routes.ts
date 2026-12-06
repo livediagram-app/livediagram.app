@@ -12,6 +12,7 @@ import {
   isSubscriptionApp,
   SPEND_AMOUNT_MAX,
   SUBSCRIPTION_APP_HEADER,
+  type ItemCountResult,
   type OwnerScope,
   type SubscriptionApp,
 } from '@liveworkspace/subscription';
@@ -60,8 +61,16 @@ async function gauging(env: Env, body: Body, now: number): Promise<Response> {
   return json(await (op === 'add' ? addToGauge : removeFromGauge)(db, owner, gauge, key, now));
 }
 
+// Knowledgebase Pages left the tiers (owner, 2026-12-06): a liveknowledge api from before still reports its pages, and
+// is let through, uncounted, so no page add fails while the two deploy. Remove once every api is past it.
+const RETIRED_METERS = new Set(['pages']);
+
 async function itemCount(env: Env, body: Body, now: number): Promise<Response> {
   const { owner, meter, item, used, adding } = body;
+  if (typeof meter === 'string' && RETIRED_METERS.has(meter)) {
+    const result: ItemCountResult = { ok: true, used: 0, limit: null, tier: 'free' };
+    return json(result);
+  }
   if (!isItemMeter(meter) || !isText(item, ITEM_ID_MAX) || !isWhole(used, 0, REPORTED_MAX))
     return badRequest();
   if (adding !== undefined && typeof adding !== 'boolean') return badRequest();

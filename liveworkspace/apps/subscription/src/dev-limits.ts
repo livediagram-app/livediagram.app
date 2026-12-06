@@ -1,5 +1,5 @@
 // Free's limits as this deployment gives them (subscription.md "Trying a limit locally"). In development only, the
-// var DEV_FREE_LIMITS (JSON) lowers them, so a reviewer can meet a limit by hand: 500 runs a month is three with
+// var DEV_FREE_LIMITS (JSON) lowers them, so a reviewer can meet a limit by hand: 250 runs a month is three with
 // `{"automationRunsPerMonth":3}`. Anywhere else the var is ignored and Free is the contract's own.
 
 import { TIER_LIMITS, type LimitKey, type Limits } from '@liveworkspace/subscription';

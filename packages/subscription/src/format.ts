@@ -3,7 +3,7 @@
 
 export const NUMBER = new Intl.NumberFormat('en-GB');
 
-/** 500 MB, 50 GB: decimal units, as the tiers are written. */
+/** 500 MB, 25 GB: decimal units, as the tiers are written. */
 export function formatBytes(bytes: number): string {
   if (bytes >= 1e9) return `${NUMBER.format(Math.round((bytes / 1e9) * 10) / 10)} GB`;
   return `${NUMBER.format(Math.round(bytes / 1e6))} MB`;

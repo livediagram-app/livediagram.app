@@ -25,14 +25,17 @@ export type Limits = {
   /** Automation runs that did something (a No Match costs nothing), and each message a run sends through a
    *  connection, per owner, per month, over every item in every app (owner, 2026-11-22). */
   automationRunsPerMonth: number;
-  /** The automation rules an owner holds at once, over every item in every app (owner, 2026-11-22). */
-  automationRules: number;
-  /** Emails turned into cards, per owner, per month, over every plan (owner, 2026-11-22). */
-  emailToBoardPerMonth: number;
+  /** The automation rules an owner holds at once, over every item in every app: Free's 25, unlimited on Pro, where
+   *  only runs are limited (owner, 2026-12-06). */
+  automationRules: number | null;
+  /** Emails turned into cards, per owner, per month, over every plan: Free's 100, unlimited on Pro (owner,
+   *  2026-12-06). */
+  emailToBoardPerMonth: number | null;
   /** Responses an owner's forms take, per month, over every form (owner, 2026-11-22). */
   formResponsesPerMonth: number;
+  /** Boards published as public roadmaps at once, per owner. Pro only: Free's 0 (owner, 2026-12-06). */
   publicRoadmaps: number | null;
-  /** Knowledgebases published to the web at once, per owner (owner, 2026-11-22). */
+  /** Knowledgebases published to the web at once, per owner. Pro only: Free's 0 (owner, 2026-12-06). */
   publicKnowledgebases: number | null;
   /** One credit is one AI operation, per owner, per month. */
   aiCreditsPerMonth: number;
@@ -47,8 +50,6 @@ export type Limits = {
   walkthroughsStored: number | null;
   /** One person in a call for one minute, per owner, per month. */
   callMinutesPerMonth: number;
-  /** The pages an owner holds at once, over every knowledgebase (owner, 2026-11-22). */
-  knowledgebasePages: number;
   aiKnowledgeHistoryDays: number;
   /** Whether the owner (a person, or a team) may bring their own AI (a Claude or OpenAI key), which spends no AI credits. Free on every tier
    *  (owner, 2026-11-22). */
@@ -63,12 +64,12 @@ export const TEAM_SEATS_MIN = 3;
 export const TEAM_SEATS_MAX = 200;
 
 const FREE: Limits = {
-  automationRunsPerMonth: 500,
+  automationRunsPerMonth: 250,
   automationRules: 25,
-  emailToBoardPerMonth: 500,
-  formResponsesPerMonth: 500,
-  publicRoadmaps: 1,
-  publicKnowledgebases: 1,
+  emailToBoardPerMonth: 100,
+  formResponsesPerMonth: 100,
+  publicRoadmaps: 0,
+  publicKnowledgebases: 0,
   aiCreditsPerMonth: 50,
   imageStorageBytes: 500 * MB,
   imageMaxBytes: IMAGE_MAX_BYTES,
@@ -77,27 +78,26 @@ const FREE: Limits = {
   walkthroughMaxMs: 5 * MINUTE_MS,
   walkthroughsStored: 5,
   callMinutesPerMonth: 1000,
-  knowledgebasePages: 500,
   aiKnowledgeHistoryDays: 30,
   ownAiKey: true,
 };
 
 const PRO: Limits = {
-  automationRunsPerMonth: 10_000,
-  automationRules: 500,
-  emailToBoardPerMonth: 10_000,
+  automationRunsPerMonth: 5000,
+  automationRules: null,
+  emailToBoardPerMonth: null,
   formResponsesPerMonth: 10_000,
-  publicRoadmaps: 10,
-  publicKnowledgebases: 10,
-  aiCreditsPerMonth: 1000,
-  imageStorageBytes: 50 * GB,
+  publicRoadmaps: null,
+  publicKnowledgebases: null,
+  aiCreditsPerMonth: 500,
+  imageStorageBytes: 25 * GB,
   imageMaxBytes: IMAGE_MAX_BYTES,
   historyDays: null,
   trashDays: TRASH_DAYS_PRO,
   walkthroughMaxMs: 30 * MINUTE_MS,
-  walkthroughsStored: null,
+  // 250 a person (owner, 2026-12-06), counted not measured: with Pro on no byte cap applies to walkthroughs.
+  walkthroughsStored: 250,
   callMinutesPerMonth: 5000,
-  knowledgebasePages: 10_000,
   aiKnowledgeHistoryDays: 365,
   ownAiKey: true,
 };
@@ -105,17 +105,12 @@ const PRO: Limits = {
 /** Pro for Teams before its per-member limits are pooled: those hold the figure for ONE member. */
 const TEAM: Limits = {
   ...PRO,
-  automationRunsPerMonth: 5000,
-  automationRules: 250,
-  emailToBoardPerMonth: 5000,
+  automationRunsPerMonth: 2500,
   formResponsesPerMonth: 5000,
-  publicRoadmaps: null,
-  publicKnowledgebases: null,
   aiCreditsPerMonth: 500,
-  // 50 GB a seat, pooled (owner, 2026-12-01): three seats keep 150 GB, ten 500 GB.
-  imageStorageBytes: 50 * GB,
+  // 25 GB a seat, pooled (owner, 2026-12-06; 50 GB from 2026-12-01): three seats keep 75 GB, ten 250 GB.
+  imageStorageBytes: 25 * GB,
   callMinutesPerMonth: 2500,
-  knowledgebasePages: 5000,
 };
 
 /** Each tier's limits as the comparison shows them: a team's per-member limits are for one member. */
@@ -124,13 +119,10 @@ export const TIER_LIMITS: Record<Tier, Limits> = { free: FREE, pro: PRO, team: T
 /** The limits a team's members share: the figure is per member and the team's seats multiply it. */
 export const PER_MEMBER_LIMITS = [
   'automationRunsPerMonth',
-  'automationRules',
-  'emailToBoardPerMonth',
   'formResponsesPerMonth',
   'aiCreditsPerMonth',
   'imageStorageBytes',
   'callMinutesPerMonth',
-  'knowledgebasePages',
 ] as const satisfies readonly LimitKey[];
 
 export function isPerMemberLimit(key: LimitKey): boolean {
@@ -155,4 +147,11 @@ export function limitsFor(tier: Tier, seats = TEAM_SEATS_MIN): Limits {
 /** Whether `used` has reached a limit. An unlimited limit is never reached. */
 export function limitReached(used: number, limit: number | null): boolean {
   return limit !== null && used >= limit;
+}
+
+/** The first tier that includes a limit at all: Pro for one that Free leaves out (a 0, or a `false`). */
+export function firstTierWith(key: LimitKey): Tier {
+  return (
+    TIERS.find((tier) => TIER_LIMITS[tier][key] !== 0 && TIER_LIMITS[tier][key] !== false) ?? 'pro'
+  );
 }

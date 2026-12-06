@@ -334,14 +334,14 @@ describe('the Explorer’s Walkthroughs', () => {
     });
   });
 
-  it('says any number and thirty minutes on Pro, and nothing with Pro off', async () => {
+  it('says 250 and thirty minutes on Pro, and nothing with Pro off', async () => {
     const owner = person('libpro');
     const pro = subscriptionStub({ [`p:${owner}`]: 'pro' });
     const listed = await calls({ ...db.env, ...pro.env }).listOwned(owner);
     expect(listed.ok && listed.value.limits).toMatchObject({
       maxMs: PRO.walkthroughMaxMs,
       stored: 0,
-      storedLimit: null,
+      storedLimit: PRO.walkthroughsStored,
     });
     const off = subscriptionStub();
     const plain = await calls({ ...db.env, ...off.env, PRO_ENABLED: '' }).listOwned(owner);

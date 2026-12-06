@@ -48,7 +48,7 @@ describe('a room’s tier', () => {
     expect(none.on).toBe(false);
     const tier = roomTier({ ...base, env: () => env });
     await tier.refresh();
-    expect(tier.limit('automationRules', 50)).toBe(500);
+    expect(tier.limit('automationRules', 50)).toBeNull();
     // A second room of the same app shares the isolate's read.
     const again = roomTier({ ...base, env: () => env });
     await again.refresh();

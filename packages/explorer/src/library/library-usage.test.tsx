@@ -82,10 +82,10 @@ describe('the words', () => {
     const base = { owner: ME, used: 0 } as const;
     expect(usageWords({ ...base, kind: 'images', limit: 500e6, maxImageBytes: 25e6 })).toEqual({
       each: 'Each image up to 25 MB. Your images in every app count here.',
-      note: 'Free keeps 500 MB. Pro keeps 50 GB.',
+      note: 'Free keeps 500 MB. Pro keeps 25 GB.',
     });
     expect(usageWords({ ...base, kind: 'walkthroughs', limit: 1, maxMs: 300_000 }).note).toBe(
-      'Free keeps 1 walkthrough of up to 5 minutes. Pro keeps any number, up to 30 minutes.',
+      'Free keeps 1 walkthrough of up to 5 minutes. Pro keeps 250, up to 30 minutes.',
     );
     expect(
       usageWords({ ...base, kind: 'walkthroughs', limit: null, maxMs: 1_800_000 }).note,
@@ -124,9 +124,7 @@ describe('the Walkthroughs page', () => {
     const meter = await screen.findByRole('meter', { name: 'Stored' });
     expect(meter.getAttribute('aria-valuetext')).toBe('3 of 5');
     expect(screen.getByText(/Each up to 5 minutes\./)).toBeTruthy();
-    await waitFor(() =>
-      expect(screen.getByText(/Pro keeps any number, up to 30 minutes\./)).toBeTruthy(),
-    );
+    await waitFor(() => expect(screen.getByText(/Pro keeps 250, up to 30 minutes\./)).toBeTruthy());
     expect(screen.getByText('No walkthroughs yet')).toBeTruthy();
   });
 

@@ -11,8 +11,8 @@ export interface Env {
   // The images' bytes, keyed by image id. Optional so the service answers 503 rather than crash
   // without one.
   MEDIA?: R2Bucket;
-  // Per-owner caps across every app, as decimal strings. Unset, blank, 0 or garbage is no cap.
-  IMAGE_MAX_PER_OWNER?: string;
+  // The per-owner bytes cap across every app, as a decimal string. Unset, blank, 0 or garbage is no cap. Images are
+  // never capped by how many (owner, 2026-12-06).
   IMAGE_MAX_BYTES_PER_OWNER?: string;
   // The same for walkthroughs (liveworkspace/docs/specs/006-media/walkthroughs.md "Limits"): media and events together.
   WALKTHROUGH_MAX_PER_OWNER?: string;

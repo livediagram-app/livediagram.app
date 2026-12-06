@@ -22,7 +22,7 @@ import { AUTOMATION_RUNS_PER_DAY } from '@liveworkspace/automations';
 export const RUNS_SPENT = 'Daily limit reached: rules run again tomorrow.';
 
 /** The owner's month of runs is used: "This month's automation runs are used. Rules run again on 1 December." and,
- *  for someone who may upgrade, "Pro has 10,000 a month." */
+ *  for someone who may upgrade, "Pro has 5,000 a month." */
 export function runsUsedWords(voice: TierVoice, now: number, locale?: string): TierWords {
   const above = offerAbove(voice, 'automationRunsPerMonth');
   return {
@@ -31,7 +31,7 @@ export function runsUsedWords(voice: TierVoice, now: number, locale?: string): T
   };
 }
 
-/** From 80% of the month: "45 automation runs left this month. Pro gives you 10,000 a month." */
+/** From 80% of the month: "45 automation runs left this month. Pro gives you 5,000 a month." */
 export function runsNearWords(left: number, voice: TierVoice): TierWords {
   const above = offerAbove(voice, 'automationRunsPerMonth');
   return {
@@ -67,8 +67,8 @@ const HOLDER: Record<TierVoice['whose'], string> = {
 
 /**
  * No rule may be added. `owner`: the owner's total over everything they own is at their tier's limit (the refusal's
- * numbers, or the owner's summary): "You have 25 rules, the most Free holds. Delete one to add another, or hold 500
- * with Pro." Else the item's own fixed bound, which offers no upgrade: "This plan has 50 rules, the most a plan can
+ * numbers, or the owner's summary): "You have 25 rules, the most Free holds. Delete one to add another, or hold as many
+ * as you like with Pro." Else the item's own fixed bound, which offers no upgrade: "This plan has 50 rules, the most a plan can
  * hold. Delete one to add another." Either may hold more than its limit (the tier dropped, or an item made before).
  */
 export function rulesFullWords(
@@ -84,7 +84,12 @@ export function rulesFullWords(
     return `This ${item} has ${count(held)} ${plural(held, 'rule', 'rules')}, the most a ${item} can hold. Delete one to add another.`;
   }
   const above = offerAbove(voice, 'automationRules');
-  const or = above ? `, or hold ${above.more} with ${above.name}` : '';
+  // Pro holds as many rules as you like (owner, 2026-12-06): the offer then names no number.
+  const or = above
+    ? `, or hold ${above.more} with ${above.name}`
+    : voice.offer
+      ? `, or hold as many as you like with ${voice.offer.name}`
+      : '';
   const holder = HOLDER[voice.whose];
   if (held > max)
     return `${holder} ${count(held)} rules, ${voice.tier ? `and ${voice.tier} holds ${count(max)}` : `more than the ${count(max)} allowed`}. Another can be added once there are fewer than ${count(max)}${or}.`;

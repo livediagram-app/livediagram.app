@@ -83,7 +83,7 @@ describe('with Pro off', () => {
     expect(await client.addToGauge(ADA, 'publicRoadmaps', 'b1')).toEqual({
       ok: true,
       used: 0,
-      limit: 1,
+      limit: 0,
       tier: 'free',
     });
     await client.removeFromGauge(ADA, 'publicRoadmaps', 'b1');
@@ -96,7 +96,8 @@ describe('with Pro off', () => {
   it('enforces the legacy cap, where there was one', () => {
     expect(limitOf(null, 'automationRules', 50)).toBe(50);
     expect(limitOf(null, 'formResponsesPerMonth', null)).toBeNull();
-    expect(limitOf(pro(), 'automationRules', 50)).toBe(500);
+    expect(limitOf(pro(), 'automationRules', 50)).toBeNull();
+    expect(limitOf(freeEntitlement(ADA), 'automationRules', 50)).toBe(25);
     expect(limitOf(freeEntitlement(ADA), 'historyDays', 30)).toBe(7);
   });
 });
@@ -106,15 +107,15 @@ describe('without a key', () => {
     for (const key of [undefined, '']) {
       const { client, calls } = setup(() => Response.json(pro()), { key });
       expect(await client.entitlement(ADA)).toEqual(freeEntitlement(ADA));
-      expect(await client.countItem({ owner: ADA, meter: 'pages', item: 'kb-1', used: 3 })).toEqual(
-        {
-          ok: true,
-          used: 0,
-          limit: 500,
-          tier: 'free',
-          unmetered: 'no_key',
-        },
-      );
+      expect(
+        await client.countItem({ owner: ADA, meter: 'rules', item: 'plan-1', used: 3 }),
+      ).toEqual({
+        ok: true,
+        used: 0,
+        limit: 25,
+        tier: 'free',
+        unmetered: 'no_key',
+      });
       expect(calls).toEqual([]);
     }
   });
@@ -124,7 +125,7 @@ describe('without a key', () => {
     expect(await client.spend(ADA, 'automationRuns')).toEqual({
       ok: true,
       used: 0,
-      limit: 500,
+      limit: 250,
       tier: 'free',
       unmetered: 'no_key',
     });
@@ -138,7 +139,7 @@ describe('without a key', () => {
     expect(await client.addToGauge(ADA, 'publicRoadmaps', 'b1')).toEqual({
       ok: true,
       used: 0,
-      limit: 1,
+      limit: 0,
       tier: 'free',
       unmetered: 'no_key',
     });
@@ -249,7 +250,7 @@ describe('an entitlement', () => {
     const sent = {
       ...own,
       // A key this build knows and an older service does not: absent.
-      automationRules: undefined,
+      historyDays: undefined,
       // Not numbers.
       aiCreditsPerMonth: '2000',
       imageMaxBytes: Number.NaN,
@@ -257,6 +258,8 @@ describe('an entitlement', () => {
       // `null` is unlimited only where some tier has no limit.
       automationRunsPerMonth: null,
       walkthroughsStored: null,
+      // ...and where one has, it is kept.
+      automationRules: null,
       ownAiKey: 'yes',
       // What the service did say is kept, a number where this build has none included.
       publicRoadmaps: 7,
@@ -273,7 +276,7 @@ describe('an entitlement', () => {
       seats: 4,
       limits: {
         ...own,
-        walkthroughsStored: null,
+        automationRules: null,
         publicRoadmaps: 7,
         imageStorageBytes: 123,
       },
@@ -546,7 +549,7 @@ describe('a spend', () => {
     expect(await client.spend(ADA, 'aiCredits')).toEqual({
       ok: true,
       used: 0,
-      limit: 1000,
+      limit: 500,
       tier: 'pro',
       unmetered: 'unreachable',
     });
@@ -604,7 +607,7 @@ describe('a spend', () => {
       expect(await client.spend(ADA, 'automationRuns')).toEqual({
         ok: false,
         used: 0,
-        limit: 500,
+        limit: 250,
         tier: 'free',
         unmetered: 'refused',
       });
@@ -649,7 +652,7 @@ describe('a gauge', () => {
     expect(await down.client.addToGauge(ADA, 'publicRoadmaps', 'b1')).toEqual({
       ok: true,
       used: 0,
-      limit: 1,
+      limit: 0,
       tier: 'free',
       unmetered: 'unreachable',
     });
@@ -657,7 +660,7 @@ describe('a gauge', () => {
     expect(await refused.client.addToGauge(ADA, 'publicRoadmaps', 'b1')).toEqual({
       ok: false,
       used: 0,
-      limit: 1,
+      limit: 0,
       tier: 'free',
       unmetered: 'refused',
     });

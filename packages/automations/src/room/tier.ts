@@ -23,7 +23,10 @@ import type { AutomationLimits, RunsUsed } from './automation-store';
 export const automationLimitsOf = (tier: Pick<ItemTier, 'limit' | 'guest'>): AutomationLimits => ({
   runsPerDay: AUTOMATION_RUNS_PER_DAY,
   rulesMax: tier.guest
-    ? Math.min(AUTOMATION_RULES_MAX, tier.limit('automationRules', AUTOMATION_RULES_MAX))
+    ? Math.min(
+        AUTOMATION_RULES_MAX,
+        tier.limit('automationRules', AUTOMATION_RULES_MAX) ?? AUTOMATION_RULES_MAX,
+      )
     : AUTOMATION_RULES_MAX,
 });
 

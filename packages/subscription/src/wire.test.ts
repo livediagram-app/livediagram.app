@@ -54,7 +54,7 @@ describe('the wire', () => {
     for (const meter of SPEND_METERS) expect(limits).toContain(SPEND_METER_LIMIT[meter]);
     for (const gauge of GAUGES) expect(limits).toContain(GAUGE_LIMIT[gauge]);
     for (const meter of ITEM_METERS) expect(limits).toContain(ITEM_METER_LIMIT[meter]);
-    expect(ITEM_METERS).toEqual(['rules', 'pages']);
+    expect(ITEM_METERS).toEqual(['rules']);
   });
 
   it('tells its meters apart', () => {
@@ -66,7 +66,9 @@ describe('the wire', () => {
     expect(isGauge('publicRoadmaps')).toBe(true);
     expect(isGauge('publicKnowledgebases')).toBe(true);
     expect(isGauge('aiCredits')).toBe(false);
-    expect(isItemMeter('pages')).toBe(true);
+    expect(isItemMeter('rules')).toBe(true);
+    // Retired: pages are no longer a meter.
+    expect(isItemMeter('pages')).toBe(false);
     expect(isItemMeter('formResponses')).toBe(false);
     expect(isItemMeter('publicRoadmaps')).toBe(false);
     expect(isItemMeter(undefined)).toBe(false);

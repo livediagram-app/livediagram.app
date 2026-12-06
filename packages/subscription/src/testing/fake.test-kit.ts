@@ -64,7 +64,8 @@ export function fakeSubscription(
           const used = fake.spent.get(key) ?? 0;
           const amount = Number(body['amount']);
           // All or nothing, as the service spends.
-          if (used + amount > limit) return Response.json({ ok: false, used, limit, tier });
+          if (limit !== null && used + amount > limit)
+            return Response.json({ ok: false, used, limit, tier });
           fake.spent.set(key, used + amount);
           return Response.json({ ok: true, used: used + amount, limit, tier });
         }
@@ -92,7 +93,7 @@ export function fakeSubscription(
             .reduce((sum, [, n]) => sum + n, 0);
           const used = Number(body['used']);
           const grows = body['adding'] === true && used > (fake.items.get(key) ?? 0);
-          if (grows && others + used > limit)
+          if (grows && limit !== null && others + used > limit)
             return Response.json({
               ok: false,
               used: others + (fake.items.get(key) ?? 0),

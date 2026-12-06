@@ -193,7 +193,7 @@ describe('ImageLimitNotice: storage full', () => {
     const notice = screen.getByRole('status');
     await waitFor(() =>
       expect(notice.textContent).toContain(
-        'Your images are all safe. Delete some to upload more, or get 50 GB with Pro.',
+        'Your images are all safe. Delete some to upload more, or get 25 GB with Pro.',
       ),
     );
     expect(notice.textContent).toContain('Image Storage Is Full');
@@ -209,7 +209,7 @@ describe('ImageLimitNotice: storage full', () => {
     render(page(<ImageLimitNotice refusal={{ ...FULL, owner: GARDEN }} />, 'upgrade', GARDEN));
     await waitFor(() =>
       expect(screen.getByRole('status').textContent).toContain(
-        'or get 50 GB a member with Pro for Teams.',
+        'or get 25 GB a member with Pro for Teams.',
       ),
     );
     expect(screen.getByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
