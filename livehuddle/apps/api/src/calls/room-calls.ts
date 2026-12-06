@@ -231,7 +231,8 @@ export class RoomCalls {
           continue;
         }
         world ??= this.world();
-        if (hearingVerdict(world, subscriber, publisher) !== 'heard') mids.push(mid);
+        // Only 'apart' closes: 'unplaced' (a hidden tab not seen since the room woke) keeps what was granted.
+        if (hearingVerdict(world, subscriber, publisher) === 'apart') mids.push(mid);
       }
       if (mids.length > 0) closing.set(subscriberSession, mids);
     }

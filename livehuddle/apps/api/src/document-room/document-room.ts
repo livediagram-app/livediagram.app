@@ -784,6 +784,11 @@ export class DocumentRoom extends DurableObject<Env> {
     this.bindDocument(documentId);
     await this.callGrants.record(subscriberSession, grants);
     this.callRecheck.noteGranted();
+    // A step taken while Realtime answered was checked before this grant existed: check the subscriber's grants again.
+    for (const ws of this.state.getWebSockets()) {
+      const session = this.readSession(ws);
+      if (session?.callSession === subscriberSession) this.callRecheck.touch(session.presenceId);
+    }
   }
 
   // The close route: the subscriber closed these mids itself.

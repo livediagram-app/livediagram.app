@@ -25,7 +25,8 @@ export const SNAPSHOT_GONE = 'The snapshot is gone';
 export const EMAIL_NOT_SET_UP = "Email isn't set up here";
 export const EMAIL_EMPTY = 'The email came out empty';
 export const EMAIL_NOBODY = 'Nobody started this run, so there is nobody to email';
-export const EMAIL_OWNER_GONE = "The owner has left this item's team, so there is nobody to email";
+export const EMAIL_OWNER_GONE =
+  "The owner is not one of this item's people now (they left its team, or the team could not be read), so nothing was sent";
 export const EMAIL_COUNT_FAILED = "Couldn't count today's emails, so none was sent";
 export const NAME_EMPTY = 'The name came out empty';
 // `item`: what the app calls it ("document", "Space").

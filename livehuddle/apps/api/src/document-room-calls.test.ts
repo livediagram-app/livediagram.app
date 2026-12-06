@@ -280,6 +280,23 @@ describe('standing subscriptions and lost access', () => {
     expect(realtime).toEqual([]);
   });
 
+  it('checks a grant recorded after a step it missed', async () => {
+    const { room, join, walk, prove } = newRoom(REALTIME);
+    const ed = join('ed', 'edit');
+    const vw = join('vw', 'view');
+    await prove(ed, 'S-ed');
+    await prove(vw, 'S-vw');
+    walk(ed, 100, 100);
+    walk(vw, 150, 150);
+    // The Viewer walks off while Realtime answers their subscribe; the check runs before the grant exists.
+    walk(vw, 5000, 5000);
+    await room.callRecheck.run();
+    expect(realtime).toEqual([]);
+    await room.callsGranted(DOC, 'S-vw', [{ mid: '3', sessionId: 'S-ed', trackName: 'mic' }]);
+    await room.callRecheck.run();
+    expect(realtime).toEqual(['PUT S-vw/tracks/close']);
+  });
+
   it('severs a removed person’s call at once with Pro off, before their socket closes', async () => {
     const { room, join, prove } = newRoom(REALTIME);
     const vw = join('vw', 'view');

@@ -254,7 +254,9 @@ Hearing is decided in each browser, from positions every walker already shares, 
   closes at Cloudflare Realtime each one it would now refuse. The subscriber's browser is told (`call-closed`, by
   `mid`) and treats the track as `not_heard`: it stops playing or showing it and asks again after its wait. A step
   that changes no answer costs no request to Realtime. A subscription whose publisher no connection holds is left to
-  that session's own close (below), and the room's first minute allows what it cannot place, as a subscribe does.
+  that session's own close (below). Only a pair the room places apart is closed: someone it cannot place (a hidden
+  tab not seen since the room last woke) keeps what was granted, so a quiet room never cuts an honest call. A grant
+  recorded after a step it missed is checked again as it is recorded.
   So a modified browser that keeps a subscription after its owner walks into a closed room stops receiving it about
   a second after the room hears the step.
 - **Losing access ends the call.** When the room ends someone's sessions because their access changed (a share

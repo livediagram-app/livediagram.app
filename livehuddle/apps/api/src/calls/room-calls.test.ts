@@ -367,6 +367,20 @@ describe('RoomCalls touches', () => {
     expect(touch.mock.calls).toEqual([['pt'], ['pt'], ['pt']]);
   });
 
+  it('closes only a pair placed apart, and keeps one it cannot place after its first minute', () => {
+    const { calls, walk } = setup(sessions);
+    const grants = new Map([
+      ['S-ed', new Map([['1', { sessionId: 'S-pt', trackName: 'mic' }]])],
+      ['S-vw', new Map([['2', { sessionId: 'S-pt', trackName: 'mic' }]])],
+    ]);
+    // Nobody placed (a room woken from hibernation with hidden tabs): nothing closes.
+    expect(calls.recheck(grants, null).size).toBe(0);
+    walk('pt', 500, 300);
+    walk('ed', 500, 1200);
+    // ed is placed apart from pt; vw is still unplaced and keeps its grant.
+    expect([...calls.recheck(grants, null)]).toEqual([['S-ed', ['1']]]);
+  });
+
   it('rechecks nothing without grants or touches', () => {
     const { calls } = setup(sessions);
     expect(calls.recheck(new Map(), null).size).toBe(0);
