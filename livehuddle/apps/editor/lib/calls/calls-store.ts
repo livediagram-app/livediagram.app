@@ -40,8 +40,10 @@ export {
 export {
   callMaximised,
   callMedia,
+  onCallClosed,
   onCallMaximised,
   onStopShare,
+  receiveCallClosed,
   receiveStopShare,
   resetCallMedia,
   SELF_MEDIA_ID,

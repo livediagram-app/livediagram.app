@@ -22,13 +22,8 @@ import {
 
 /** One call minute. */
 export const CALL_MINUTE_MS = 60_000;
-/** A session whose connection dropped, was replaced or said it left is closed at Realtime after this long, unless a
- *  connection holds it again (a socket that reconnects proves its session on the new one). */
-export const CALL_ORPHAN_GRACE_MS = 30_000;
 /** The room's storage key for the meter. */
 export const CALL_METER_KEY = 'call-meter';
-/** The most sessions waiting to be closed that the meter remembers: past it the oldest is closed at once. */
-export const CALL_ORPHANS_MAX = 64;
 
 /** A guest's Space: nobody at the subscription service pays, and the room counts the Space's own month. */
 export const GUEST_SPACE = 'guest';
@@ -64,15 +59,16 @@ export type CallMeterState = {
   spent: { used: number; limit: number } | null;
   /** The room has said the month is running low. */
   lowTold: boolean;
-  /** Sessions no connection holds any more, and when each is closed at Realtime. */
-  orphans: { id: string; due: number }[];
 };
+
+// A meter stored before the sessions waiting to close moved to CallOrphans (call-orphans.ts) still carries them.
+type StoredCallMeterState = CallMeterState & { orphans?: unknown };
 
 type CallMeterHost = {
   /** The subscription client, or null for a room with no env (a unit test's). */
   client: () => SubscriptionClient | null;
   now: () => number;
-  load: () => Promise<CallMeterState | undefined>;
+  load: () => Promise<StoredCallMeterState | undefined>;
   save: (state: CallMeterState) => void;
   /** Every call session a connection holds now, with the person holding it: an account's collab key, or
    *  `unverifiedPerson(...)` for someone without one. */
@@ -112,7 +108,6 @@ const fresh = (month: string): CallMeterState => ({
   used: null,
   spent: null,
   lowTold: false,
-  orphans: [],
 });
 
 export class CallMeter {
@@ -137,9 +132,17 @@ export class CallMeter {
   }
 
   /** Read the stored meter (the room's constructor, before any event). Nothing is read with Pro off. */
-  async restore(): Promise<void> {
-    if (!this.on) return;
-    this.state = (await this.host.load()) ?? fresh(monthKey(this.host.now()));
+  async restore(): Promise<unknown[]> {
+    if (!this.on) return [];
+    const stored = await this.host.load();
+    if (!stored) {
+      this.state = fresh(monthKey(this.host.now()));
+      return [];
+    }
+    // The sessions a meter stored before they moved to CallOrphans: handed over once, and dropped at the next save.
+    const { orphans, ...state } = stored;
+    this.state = state;
+    return Array.isArray(orphans) ? (orphans as unknown[]) : [];
   }
 
   /** The room was purged: nothing is remembered. */
@@ -147,13 +150,11 @@ export class CallMeter {
     this.state = this.on ? fresh(monthKey(this.host.now())) : null;
   }
 
-  /** When the room's alarm is next needed for calls: the next minute, or a session to close. Null with neither. */
+  /** When the room's alarm is next needed for the meter: the next minute. Null while no call runs. */
   due(): number | null {
     const s = this.state;
     if (!this.on || !s) return null;
-    const times = s.orphans.map((o) => o.due);
-    if (s.tickAt !== null) times.push(s.tickAt);
-    return times.length === 0 ? null : Math.min(...times);
+    return s.tickAt;
   }
 
   /**
@@ -163,7 +164,7 @@ export class CallMeter {
   admit(owner: CallsPayer): Promise<CallAdmission> {
     if (!this.on) return Promise.resolve({ ok: true, low: false });
     return this.run(async (s) => {
-      if (s.owner !== owner) Object.assign(s, fresh(s.month), { owner, orphans: s.orphans });
+      if (s.owner !== owner) Object.assign(s, fresh(s.month), { owner });
       let resumed = this.roll(s);
       if (s.spent) {
         // The month is used: calls start again once the owner's tier allows more (the client asks the service at
@@ -189,39 +190,20 @@ export class CallMeter {
     return this.on && !!s && s.spent !== null && s.month === monthKey(this.host.now());
   }
 
-  /** A connection proved a call session: it is in the call now. `replaced` is the session it held before. */
-  proved(sessionId: string, replaced: string | null): void {
+  /** A connection proved a call session: it is in the call now, and pays from its first minute. */
+  proved(): void {
     if (!this.on || !this.state) return;
-    const s = this.state;
-    s.orphans = s.orphans.filter((o) => o.id !== sessionId);
-    if (replaced && replaced !== sessionId) this.orphan(replaced, CALL_ORPHAN_GRACE_MS);
     this.host.defer(this.run((state) => this.settle(state, false)));
   }
 
-  /** A session said it left the call: closed at Realtime at the alarm's next run, if it is still not held. */
-  left(sessionId: string): void {
-    this.orphan(sessionId, 0);
-  }
-
-  /** A connection holding a session closed: the session is closed at Realtime unless a connection proves it again. */
-  dropped(sessionId: string): void {
-    this.orphan(sessionId, CALL_ORPHAN_GRACE_MS);
-  }
-
-  /** The room's alarm: pay the next minute when it is due, and close the sessions nobody holds. Safe to call early. */
+  /** The room's alarm: pay the next minute when it is due. Safe to call early. */
   async alarm(now: number): Promise<void> {
     if (this.due() === null) return;
     await this.run(async (s) => {
-      if (s.tickAt !== null && s.tickAt <= now) {
-        s.paid = [];
-        s.tickAt = null;
-        await this.settle(s, false);
-      }
-      const held = this.host.sessions();
-      const due = s.orphans.filter((o) => o.due <= now);
-      if (due.length === 0) return;
-      s.orphans = s.orphans.filter((o) => o.due > now);
-      for (const o of due) if (!held.has(o.id)) this.host.defer(this.host.sever(o.id));
+      if (s.tickAt === null || s.tickAt > now) return;
+      s.paid = [];
+      s.tickAt = null;
+      await this.settle(s, false);
     });
   }
 
@@ -378,17 +360,5 @@ export class CallMeter {
     for (const id of this.host.sessions().keys()) this.host.defer(this.host.sever(id));
     this.host.end();
     return spent;
-  }
-
-  private orphan(sessionId: string, wait: number): void {
-    const s = this.state;
-    if (!this.on || !s) return;
-    s.orphans = s.orphans.filter((o) => o.id !== sessionId);
-    s.orphans.push({ id: sessionId, due: this.host.now() + wait });
-    while (s.orphans.length > CALL_ORPHANS_MAX) {
-      this.host.defer(this.host.sever(s.orphans.shift()!.id));
-    }
-    this.host.save(s);
-    this.host.arm();
   }
 }

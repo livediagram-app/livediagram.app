@@ -1,16 +1,25 @@
 // What the room's constructor (document-room.ts) wires up, apart from its content: the item's tier, the Call Minutes
-// meter, a Participant's writes, the surface the api worker's internal endpoints act on, and the facilitator's
-// baton. Each takes the room.
+// meter, the calls' grants, recheck and orphans, a Participant's writes, the surface the api worker's internal
+// endpoints act on, and the facilitator's baton. Each takes the room.
 import { roomTier } from '@liveworkspace/automations/room';
+import { sessionMatchesAccessClose } from '@liveworkspace/api-kit/room-access';
 import { subscriptionClientOf, type ItemTier } from '@liveworkspace/subscription';
+import { CallGrants } from '../calls/call-grants';
 import { CALL_METER_KEY, CallMeter, type CallMeterState } from '../calls/call-meter';
-import { callsConfigured } from '../calls/calls-gate';
-import { severSession, type RealtimeEnv } from '../calls/realtime-api';
+import { CALL_ORPHANS_KEY, CallOrphans, type CallOrphan } from '../calls/call-orphans';
+import { CallRecheck } from '../calls/call-recheck';
+import { closeTracks, type RealtimeError } from '../calls/realtime-api';
 import { RoomFacilitator } from '../room-facilitator';
 import type { InternalRoom } from '../room-internal';
 import { RoomParticipantWrites } from '../room-participant';
 import type { DocumentRoom } from './document-room';
-import { callSessionHolders, endCallSessions } from './room-call-sessions';
+import {
+  callSessionHolders,
+  endCallSessions,
+  endCallsOf,
+  realtimeOf,
+  severCall,
+} from './room-call-sessions';
 import { renamePerson } from './room-names';
 import {
   handleAgentPresence,
@@ -48,11 +57,74 @@ export function newCallMeter(room: DocumentRoom): CallMeter {
     sessions: () => callSessionHolders(room),
     end: () => endCallSessions(room),
     tell: (op) => room.broadcast({ kind: 'op', from: 'system', op }),
-    sever: async (sessionId) => {
-      const env = room.roomEnv;
-      if (env && callsConfigured(env)) await severSession(env as RealtimeEnv, sessionId);
-    },
+    sever: (sessionId) => severCall(room, sessionId),
     arm: () => room.armAlarm(),
+    defer: (work) => room.state.waitUntil(work),
+  });
+}
+
+// What the room let each call session receive (calls/call-grants.ts): one storage key per subscriber session.
+export function newCallGrants(room: DocumentRoom): CallGrants {
+  return new CallGrants({
+    list: (prefix) => room.state.storage.list({ prefix }),
+    put: (key, value) => void room.state.storage.put(key, value),
+    delete: (key) => void room.state.storage.delete(key),
+  });
+}
+
+// The sessions no connection holds, closed at Realtime once their grace runs out, Pro on or off (calls/call-orphans.ts).
+export function newCallOrphans(room: DocumentRoom): CallOrphans {
+  return new CallOrphans({
+    now: () => Date.now(),
+    load: () => room.state.storage.get<CallOrphan[]>(CALL_ORPHANS_KEY),
+    save: (orphans) => void room.state.storage.put(CALL_ORPHANS_KEY, orphans),
+    held: (sessionId) => callSessionHolders(room).has(sessionId),
+    sever: (sessionId) => severCall(room, sessionId),
+    arm: () => room.armAlarm(),
+    defer: (work) => room.state.waitUntil(work),
+  });
+}
+
+// The most mids one forced close names (realtime-api.ts severs in the same batches).
+const CLOSE_BATCH = 64;
+
+// Close a subscriber's subscriptions at Realtime without its browser's say: true once they no longer stand (closed,
+// or the session gone), false when Realtime could not be reached and they may still.
+async function forceClose(
+  room: DocumentRoom,
+  subscriber: string,
+  mids: string[],
+): Promise<boolean> {
+  const env = realtimeOf(room);
+  if (!env) return true;
+  try {
+    for (let i = 0; i < mids.length; i += CLOSE_BATCH) {
+      await closeTracks(env, subscriber, mids.slice(i, i + CLOSE_BATCH), undefined);
+    }
+    return true;
+  } catch (error) {
+    const status = (error as RealtimeError).status;
+    // A 4xx is Realtime's word that nothing stands to close (the session or the track is gone).
+    if (status >= 400 && status < 500) return true;
+    console.warn('[calls] recheck close failed', status);
+    return false;
+  }
+}
+
+// The hearing check again while subscriptions stand (calls/call-recheck.ts): closes what the room would now refuse,
+// and tells the subscriber's own connection.
+export function newCallRecheck(room: DocumentRoom): CallRecheck {
+  return new CallRecheck({
+    grants: room.callGrants,
+    refused: (grants, touched) => room.calls.recheck(grants, touched),
+    close: (subscriber, mids) => forceClose(room, subscriber, mids),
+    tell: (subscriber, mids) => {
+      for (const ws of room.state.getWebSockets()) {
+        if (room.readSession(ws)?.callSession !== subscriber) continue;
+        room.sendTo(ws, { kind: 'op', from: 'system', op: { kind: 'call-closed', mids } });
+      }
+    },
+    schedule: (work, ms) => void setTimeout(work, ms),
     defer: (work) => room.state.waitUntil(work),
   });
 }
@@ -74,9 +146,18 @@ export function newInternalRoom(room: DocumentRoom): InternalRoom {
   return {
     broadcastSystemOp: (op) => room.broadcastSystemOp(op),
     closeSessionsOfChangedLink: (op) => room.closeSessionsOfChangedLink(op),
-    closeAllIfTrashed: (op) => closeAllIfTrashed(room, op),
+    closeAllIfTrashed: (op) => {
+      // Trashed: every call in the Space ends at Realtime with its sockets (meeting-rooms-and-stage.md "Trust").
+      if ((op as { kind?: unknown } | null)?.kind === 'document-trashed')
+        endCallsOf(room, () => true);
+      closeAllIfTrashed(room, op);
+    },
     clearAgentsFor: (op) => room.clearAgentsFor(op),
-    closeSessionsForAccessChange: (close) => closeSessionsForAccessChange(room, close),
+    closeSessionsForAccessChange: (close) => {
+      // Whoever lost access loses their call at Realtime too, at once, Pro on or off.
+      endCallsOf(room, (session) => sessionMatchesAccessClose(session, close));
+      closeSessionsForAccessChange(room, close);
+    },
     purge: () => room.purge(),
     handleAgentPresence: (req, u) => handleAgentPresence(room, req, u),
     sequenceMutation: (from, op) => room.sequenceMutation(from, op),

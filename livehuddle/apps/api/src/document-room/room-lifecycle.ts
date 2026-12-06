@@ -11,6 +11,7 @@ import { closeSockets } from '@liveworkspace/index-app/room/sessions/sockets';
 import { documentShares } from './tab-shares';
 import { forgetRoomAutomations, runRoomAutomations } from '@liveworkspace/automations/room';
 import type { DocumentRoom } from './document-room';
+import { endCallsOf } from './room-call-sessions';
 
 // The room's alarm and its end (document-room.ts): what is due when, and the purge that drops it all. Each function
 // takes the room it acts for.
@@ -21,6 +22,8 @@ import type { DocumentRoom } from './document-room';
 // That includes the document's content: its SQLite goes with everything else.
 export async function purge(room: DocumentRoom, documentId?: string): Promise<void> {
   if (documentId !== undefined) room.bindDocument(documentId);
+  // Every call in the Space ends at Realtime with its sockets (meeting-rooms-and-stage.md "Trust").
+  endCallsOf(room, () => true);
   closeSockets(room, () => [DOCUMENT_TRASHED_CLOSE, 'document-purged']);
   room.opLog = [];
   await leaveShares(room);
@@ -38,6 +41,8 @@ export async function purge(room: DocumentRoom, documentId?: string): Promise<vo
   room.maintenanceAt = null;
   room.communityAt = null;
   room.callMeter.forget();
+  room.callOrphans.forget();
+  room.callGrants.forget();
   room.head.forget();
   // Its rules went with its SQLite: nothing is heard and nothing of theirs wakes it.
   forgetRoomAutomations(room);
@@ -73,6 +78,8 @@ export function armAlarm(room: DocumentRoom): void {
     room.maintenanceAt,
     // The call meter's next minute, only while a call runs, or a session it has still to close (call-minutes.md).
     room.callMeter.due(),
+    // A call session nobody holds, to close at Realtime (call-orphans.ts), Pro on or off.
+    room.callOrphans.due(),
     room.automations.schedule.wakeAt,
   ];
   // Never sooner than a second from now, and no write when it already stands there (api-kit room-alarm.ts).
@@ -97,6 +104,7 @@ export async function alarm(room: DocumentRoom): Promise<void> {
   if (room.communityAt !== null && room.communityAt <= now) await checkCommunity(room, now);
   if (room.maintenanceAt !== null && room.maintenanceAt <= now) await maintain(room, now);
   await room.callMeter.alarm(now);
+  room.callOrphans.alarm(now);
   // The Space's rules, last of the duties. Never throws.
   await runRoomAutomations(room, Date.now());
   armAlarm(room);

@@ -29,6 +29,10 @@ const room = vi.hoisted(() => ({
   asked: [] as { subscriber: string; asks: unknown }[],
   // The Space's Community post, when it has one (docs/specs/025-community/community.md).
   post: null as null | { code: string; open: boolean },
+  // What the room recorded as granted, by subscriber session then mid (meeting-rooms-and-stage.md "Trust").
+  grants: new Map<string, Map<string, { sessionId: string; trackName: string }>>(),
+  released: [] as { subscriber: string; mids: string[] }[],
+  grantsFail: false,
 }));
 vi.mock('../document-client', () => ({
   documentRoom: () => ({
@@ -36,6 +40,24 @@ vi.mock('../document-client', () => ({
     callsHearing: async (subscriber: string, asks: { sessionId: string }[]) => {
       room.asked.push({ subscriber, asks });
       return room.answers ? room.answers(asks) : asks.map(() => 'heard');
+    },
+    callsGranted: async (
+      subscriber: string,
+      grants: { mid: string; sessionId: string; trackName: string }[],
+    ) => {
+      if (room.grantsFail) throw new Error('room unreachable');
+      const mine =
+        room.grants.get(subscriber) ?? new Map<string, { sessionId: string; trackName: string }>();
+      for (const g of grants) mine.set(g.mid, { sessionId: g.sessionId, trackName: g.trackName });
+      room.grants.set(subscriber, mine);
+    },
+    callsReleased: async (subscriber: string, mids: string[]) => {
+      if (room.grantsFail) throw new Error('room unreachable');
+      room.released.push({ subscriber, mids });
+    },
+    callsGrantsOf: async (subscriber: string, mids: string[]) => {
+      if (room.grantsFail) throw new Error('room unreachable');
+      return mids.map((mid) => room.grants.get(subscriber)?.get(mid) ?? null);
     },
   }),
 }));
@@ -113,6 +135,9 @@ beforeEach(() => {
   room.answers = null;
   room.asked = [];
   room.post = null;
+  room.grants = new Map();
+  room.released = [];
+  room.grantsFail = false;
 });
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -682,6 +707,7 @@ describe('the camera and a shared screen', () => {
 
   it('switches camera subscriptions between layers with tracks/update', async () => {
     grant = grantAt('view');
+    room.grants.set('sess1', new Map([['4', { sessionId: 'pub1', trackName: 'cam' }]]));
     const track = { mid: '4', sessionId: 'pub1', trackName: 'cam', layer: 'f' };
     const res = await call('PUT', 'layer', { ...(await listenerProof()), tracks: [track] });
     expect(res.status).toBe(200);
@@ -711,7 +737,6 @@ describe('the camera and a shared screen', () => {
       { ...proof, tracks: [{ ...ok, trackName: 'mic' }] },
       { ...proof, tracks: [{ ...ok, layer: 'q' }] },
       { ...proof, tracks: [{ ...ok, mid: 4 }] },
-      { ...proof, tracks: [{ ...ok, sessionId: '' }] },
       { ...proof, tracks: [null] },
       { ...proof, tracks: Array.from({ length: MAX_SUBSCRIBE_BATCH + 1 }, () => ok) },
       { sessionId: 'sess1', tracks: [ok] },
@@ -719,6 +744,108 @@ describe('the camera and a shared screen', () => {
       expect((await call('PUT', 'layer', body)).status).toBe(400);
     }
     expect(upstream).toEqual([]);
+  });
+
+  // meeting-rooms-and-stage.md "Trust": a layer switch names only the camera the room granted on that mid, never the
+  // publisher the browser sent, so it can never bind a track the subscriber was not allowed.
+  it('switches only what the room granted, whatever publisher the browser names', async () => {
+    grant = grantAt('view');
+    room.grants.set(
+      'sess1',
+      new Map([
+        ['4', { sessionId: 'pub1', trackName: 'cam' }],
+        ['5', { sessionId: 'pub2', trackName: 'mic' }],
+      ]),
+    );
+    answer = () => Response.json({ requiresImmediateRenegotiation: false, tracks: [{ mid: '4' }] });
+    const proof = await listenerProof();
+    const res = await call('PUT', 'layer', {
+      ...proof,
+      tracks: [
+        // A foreign publisher on a mid granted to someone else's camera: the granted one is named.
+        { mid: '4', sessionId: 'private-pub', trackName: 'cam', layer: 'f' },
+        // A mid never granted: refused in place.
+        { mid: '9', sessionId: 'private-pub', trackName: 'cam', layer: 'f' },
+        // A mid granted a microphone: no layers, refused.
+        { mid: '5', sessionId: 'pub2', trackName: 'cam', layer: 'f' },
+      ],
+    });
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      requiresImmediateRenegotiation: false,
+      tracks: [
+        { mid: '4' },
+        { mid: '9', errorCode: 'track_refused' },
+        { mid: '5', errorCode: 'track_refused' },
+      ],
+    });
+    expect(upstream).toHaveLength(1);
+    expect((upstream[0]!.body as { tracks: unknown[] }).tracks).toEqual([
+      {
+        location: 'remote',
+        mid: '4',
+        sessionId: 'pub1',
+        trackName: 'cam',
+        simulcast: {
+          preferredRid: 'f',
+          priorityOrdering: 'asciibetical',
+          ridNotAvailable: 'asciibetical',
+        },
+      },
+    ]);
+  });
+
+  it('asks nothing of Realtime when no mid was granted, or the room cannot say', async () => {
+    grant = grantAt('view');
+    const proof = await listenerProof();
+    const foreign = { mid: '4', sessionId: 'private-pub', trackName: 'cam', layer: 'f' };
+    const res = await call('PUT', 'layer', { ...proof, tracks: [foreign] });
+    expect(await res.json()).toEqual({
+      requiresImmediateRenegotiation: false,
+      tracks: [{ mid: '4', errorCode: 'track_refused' }],
+    });
+    room.grantsFail = true;
+    const unanswered = await call('PUT', 'layer', { ...proof, tracks: [foreign] });
+    expect(unanswered.status).toBe(502);
+    expect(upstream).toEqual([]);
+  });
+
+  it('records what Realtime accepted of a subscribe, and forgets what a close names', async () => {
+    grant = grantAt('view');
+    const proof = await listenerProof();
+    answer = () =>
+      Response.json({
+        tracks: [{ mid: '2', trackName: 'cam' }, { errorCode: 'nope' }],
+      });
+    await call('POST', 'tracks', {
+      ...proof,
+      subscribe: [await camera('pub1'), await camera('pub2')],
+    });
+    expect([...(room.grants.get('sess1') ?? [])]).toEqual([
+      ['2', { sessionId: 'pub1', trackName: 'cam' }],
+    ]);
+    answer = () => Response.json({ tracks: [] });
+    await call('PUT', 'close', { ...proof, mids: ['2'] });
+    expect(room.released).toEqual([{ subscriber: 'sess1', mids: ['2'] }]);
+  });
+
+  it('still answers a subscribe and a close when the room cannot record them', async () => {
+    grant = grantAt('view');
+    room.grantsFail = true;
+    const proof = await listenerProof();
+    answer = () => Response.json({ tracks: [{ mid: '2', trackName: 'cam' }] });
+    const sub = await call('POST', 'tracks', { ...proof, subscribe: [await camera('pub1')] });
+    expect(await sub.json()).toMatchObject({ tracks: [{ mid: '2' }] });
+    const close = await call('PUT', 'close', { ...proof, mids: ['2'] });
+    expect(close.status).toBe(200);
+    expect(console.warn).toHaveBeenCalledWith(
+      '[calls] grants unrecorded',
+      'Error: room unreachable',
+    );
+    expect(console.warn).toHaveBeenCalledWith(
+      '[calls] grants unreleased',
+      'Error: room unreachable',
+    );
   });
 
   it('refuses a camera, a screen and a layer change while audio only, and pauses all while off', async () => {

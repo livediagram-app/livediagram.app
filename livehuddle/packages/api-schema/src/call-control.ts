@@ -26,6 +26,16 @@ export type CallSessionOp = {
   left?: true;
 };
 
+/**
+ * The room closed these subscriptions of this connection's session at Realtime: their subscriber may no longer hear
+ * them (meeting-rooms-and-stage.md "Trust"). The room's alone, to the subscriber's connection.
+ */
+export type CallClosedOp = { kind: 'call-closed'; mids: string[] };
+
+/** The most mids one `call-closed` names (the room keeps at most 128 subscriptions a session). */
+export const CALL_CLOSED_MIDS_MAX = 128;
+const MID_MAX = 16;
+
 /** An Editor's request that `targetId` stop sharing their screen: addressed to that person alone. */
 export type CallStopShareOp = { kind: 'call-stop-share'; tabId: string; targetId: string };
 
@@ -54,4 +64,13 @@ export function parseCallStopShare(op: unknown): CallStopShareOp | null {
   if (!o || o.kind !== 'call-stop-share' || !isField(o.tabId, TAB_ID_MAX)) return null;
   if (!isField(o.targetId, PRESENCE_ID_MAX)) return null;
   return { kind: 'call-stop-share', tabId: o.tabId, targetId: o.targetId };
+}
+
+/** A `call-closed` op as the room sent it, or null. Only its mids are kept. */
+export function parseCallClosed(op: unknown): CallClosedOp | null {
+  const o = op as Partial<Record<keyof CallClosedOp, unknown>> | null;
+  if (!o || o.kind !== 'call-closed' || !Array.isArray(o.mids)) return null;
+  if (o.mids.length === 0 || o.mids.length > CALL_CLOSED_MIDS_MAX) return null;
+  if (!o.mids.every((mid) => isField(mid, MID_MAX))) return null;
+  return { kind: 'call-closed', mids: [...o.mids] };
 }

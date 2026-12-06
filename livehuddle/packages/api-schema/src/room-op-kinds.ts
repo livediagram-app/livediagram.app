@@ -140,6 +140,9 @@ export const MUTATION_OP_KINDS = [
 //
 // `call-minutes` (docs/specs/012-collaboration/call-minutes.md "The wire"): the room's own word on the Space's owner's
 // call minutes. A forged one would end everyone's call, or tell them the owner's month is used.
+//
+// `call-closed` (docs/specs/012-collaboration/meeting-rooms-and-stage.md "Trust"): the room closed some of this
+// connection's subscriptions at Realtime. A forged one would make a listener drop people they may hear.
 export const SYSTEM_OP_KINDS = [
   'share-revoked',
   'share-rescoped',
@@ -147,6 +150,7 @@ export const SYSTEM_OP_KINDS = [
   'changeset',
   'calls-mode',
   'call-minutes',
+  'call-closed',
   // The room refusing a nudge sent inside its 2 minutes (docs/specs/012-collaboration/nudge.md "The wire"), to the
   // sender alone: a client forging one could start someone's countdown, so none is relayed from a client.
   'nudge-refused',

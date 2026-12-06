@@ -13,6 +13,7 @@ import type { GameEventOp, GameInputOp } from './table-game';
 import type { BoardInkOp } from './board-ink';
 import type { CallsModeOp } from './calls-mode';
 import type { CallMinutesOp } from './call-minutes';
+import type { CallClosedOp } from './call-control';
 import type { DragPreviewPatch, DragPreviewRide } from './drag-preview';
 import type { ChangesetRoomOp } from './changesets';
 
@@ -137,6 +138,9 @@ export type RoomOp =
   | CallsModeOp
   // The Space's owner's call minutes (docs/specs/012-collaboration/call-minutes.md): system only, from the room.
   | CallMinutesOp
+  // The room closed some of this connection's subscriptions (docs/specs/012-collaboration/meeting-rooms-and-stage.md
+  // "Trust"): system only, to the subscriber alone.
+  | CallClosedOp
   // A dragger's live preview (docs/specs/008-canvas/drag-preview.md): one geometry patch per changed
   // element, or for a very large move one shared offset (`ride`, in place of `patches`, so an editor that
   // does not know it drops the op and sees the move on release); `end` says the preview is over, `landed`

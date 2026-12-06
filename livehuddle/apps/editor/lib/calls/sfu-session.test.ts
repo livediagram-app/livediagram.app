@@ -260,6 +260,39 @@ describe('SfuSession', () => {
     }
   });
 
+  // meeting-rooms-and-stage.md "Trust": the room closed a subscription it would no longer allow.
+  it('ends a track the room closed, asks the api nothing for it, and asks again only after the wait', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout'] });
+    try {
+      const { sfu, events, pc } = open();
+      const tick = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+      sfu.want([loc('a'), loc('b')]);
+      await tick(0);
+      expect(api.apiCallTracks).toHaveBeenCalledTimes(1);
+      // Mids 1 and 2 are a's and b's: the room closed a's (and names one this connection never held).
+      sfu.closedByRoom(['1', '9']);
+      expect(events.onTrackEnded).toHaveBeenCalledWith('a', 'mic');
+      expect(events.onTrackEnded).toHaveBeenCalledTimes(1);
+      expect(events.onNotHeard).toHaveBeenCalledTimes(1);
+      expect(api.apiCallClose).not.toHaveBeenCalled();
+      // An arriving track on the closed mid is nobody's now; b's still plays.
+      pc.listeners.get('track')!({ transceiver: { mid: '1' }, track: 'ta' });
+      expect(events.onTrack).not.toHaveBeenCalled();
+      // Held back like a not_heard: the next step asks nothing, the wait's end asks again.
+      sfu.want([loc('a'), loc('b')]);
+      await tick(NOT_HEARD_RETRY_MS - 1);
+      expect(api.apiCallTracks).toHaveBeenCalledTimes(1);
+      await tick(1);
+      expect(api.apiCallTracks).toHaveBeenCalledTimes(2);
+      expect(api.apiCallTracks.mock.calls[1]![1].subscribe).toEqual([loc('a')]);
+      // Nothing it holds: nothing happens.
+      sfu.closedByRoom(['42']);
+      expect(events.onNotHeard).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('waits before asking again after a request refused whole, never on every step', async () => {
     vi.useFakeTimers({ toFake: ['setTimeout'] });
     try {

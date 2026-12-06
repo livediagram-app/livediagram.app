@@ -20,6 +20,7 @@ import {
   forgetCallPeer,
   receiveLetSpeak,
   receiveStopShare,
+  receiveCallClosed,
   receiveCallOp,
   receiveCallsMode,
   callSelf,
@@ -194,6 +195,10 @@ export function receiveRoomOp(
     // ADDRESSED too: an Editor asked us to stop sharing our screen (video-and-screen-bubbles.md "Share roles").
     // The room delivers it only from an Editor; the running call checks again.
     receiveStopShare(from, op);
+  } else if (op.kind === 'call-closed') {
+    // The room closed some of our subscriptions (meeting-rooms-and-stage.md "Trust"). System-only: the store takes it
+    // from the room alone, and the running call ends each track.
+    receiveCallClosed(from, op);
   } else if (op.kind === 'avatar-say') {
     // A peer said something (docs/specs/008-canvas/avatar-mode.md "Speech bubbles"): parsed, deduped and
     // drawn by the speech layer, never written.

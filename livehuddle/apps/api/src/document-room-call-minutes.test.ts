@@ -5,7 +5,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { OwnerScope } from '@liveworkspace/subscription';
 import { forgetEntitlementsForTests } from '@liveworkspace/subscription';
-import { CALL_METER_KEY, CALL_MINUTE_MS, CALL_ORPHAN_GRACE_MS } from './calls/call-meter';
+import { CALL_METER_KEY, CALL_MINUTE_MS } from './calls/call-meter';
+import { CALL_ORPHAN_GRACE_MS } from './calls/call-orphans';
 import { sealSessionToken } from './calls/call-tokens';
 import { DocumentRoom } from './document-room/document-room';
 import { fakeSubscription, type FakeSubscription } from './test-subscription-service';
@@ -223,9 +224,14 @@ describe('with Pro off', () => {
     // Nobody sends a leave with Pro off, and one sent changes nothing.
     await space.prove(ada, 'S-ada', true);
     expect(ada.attachment.callSession).toBe('S-ada');
+    expect(realtime).toEqual([]);
+    // A dropped session is still closed at Realtime after the grace (meeting-rooms-and-stage.md "Trust"): that is
+    // the room's check on who receives media, not the meter's, and nothing is counted for it.
     space.drop(ben);
     await space.after(CALL_ORPHAN_GRACE_MS);
-    expect(realtime).toEqual([]);
+    expect(severed()).toEqual(['S-ben']);
+    expect(space.stored.has(CALL_METER_KEY)).toBe(false);
+    expect(space.service.asked).toEqual([]);
     expect(await space.room.callMinutes(DOC, OWNER)).toBeNull();
   });
 });
