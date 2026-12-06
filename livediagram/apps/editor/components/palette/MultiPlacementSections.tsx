@@ -20,7 +20,9 @@ import {
 import {
   MenuAccordionSection,
   MenuActionButton,
+  MenuActionRow,
 } from '@liveworkspace/workbench/components/primitives/PortalMenu';
+import { CombineShapesMenuIcon } from '@/components/palette/context-menu-icons';
 import { MenuTile, MenuTileGrid } from '@liveworkspace/workbench/components/primitives/MenuTiles';
 import { OpacityRow } from '@/components/palette/context-menu-rows';
 import { MoveToLayerRow } from '@/components/palette/MoveToLayerRow';
@@ -156,6 +158,15 @@ export function MultiPlacementSections({
             ))}
           </div>
         </MenuAccordionSection>
+      ) : null}
+      {/* Combine Shapes (docs/specs/008-canvas/split-and-combine.md): the placement band's last row, a verb that
+          closes the menu as it runs. Drawn only when two or more members can merge, for an Editor. */}
+      {props.onCombineShapes && (props.combineCount ?? 0) > 1 ? (
+        <MenuActionRow
+          icon={<CombineShapesMenuIcon />}
+          label={`Combine ${props.combineCount} Shapes`}
+          onClick={props.onCombineShapes}
+        />
       ) : null}
     </>
   );

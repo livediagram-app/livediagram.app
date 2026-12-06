@@ -1,0 +1,65 @@
+import { ArticleLayout } from '@/components/ArticleLayout';
+import { getSubArticles } from '@/lib/articles';
+import { helpMetadata } from '@/lib/seo';
+
+export const metadata = helpMetadata({
+  title: 'Split and Combine Shapes',
+  description:
+    'Turn one box listing several items into one box per item, arrows included, or merge several boxes back into one.',
+  path: '/help/canvas/selecting-and-grouping/split-and-combine/',
+});
+
+<ArticleLayout
+  path="canvas/selecting-and-grouping/split-and-combine"
+  title="Split and Combine Shapes"
+  description="One box per item from a list, or one box from many, in a single step you can undo."
+  categoryTitle="Canvas"
+  categorySlug="canvas"
+  parentArticle={{ title: "Selecting Many Elements", slug: "selecting-and-grouping" }}
+  subArticles={getSubArticles("selecting-and-grouping").filter((a) => a.slug !== "split-and-combine")}
+>
+
+A box often starts out holding a list: "site, help, accounts, index, media" under an arrow from the server that runs them. When the time comes to give each item its own box, you don't need to duplicate the box and retype every item. Split it instead, and combine boxes back into one when a list reads better than a grid.
+
+## Split into Shapes
+
+Right-click a shape, a text box or a sticky note whose text lists two or more items, or open its menu with the **…** button, and choose the **Split** row. It names how many shapes you will get, for example "Split into 11 Shapes", and only appears when there is something to split.
+
+- **One shape per item.** Each new shape has the same kind, colours, border, size and rotation as the original, and takes one item as its text. If an item has a word too long for that width, every shape widens a little so no word is cut in two.
+- **A tidy grid.** The shapes are laid out in rows and columns where the original stood, so they don't scatter across the <Noun />.
+- **Arrows come along.** Every arrow that touched the original now touches each new shape. An arrow from a web server to the list becomes one arrow from the server to each item.
+- **The first item keeps what was attached.** Comments, a note, a link or an assigned action stay on the first new shape.
+- **All selected.** The new shapes are selected together, so you can move or restyle them in one go.
+
+### How the items are found
+
+Items are separated by new lines, semicolons, bullets (`•`) or commas, in that order of preference:
+
+- If the text has several lines, each line is one item, and commas inside a line stay ("Paris, France" on its own line is one item).
+- Otherwise, a single line is split on semicolons if it has any, else on bullets, else on commas.
+- Leading bullets and list numbers (`- `, `* `, `• `, `1. `, `2) `, `a. `) are removed from each item.
+- A final "and" joins the list: "red, green and blue" and "red, green, and blue" both make three items. A single item such as "salt and pepper" is never split.
+- Blank items, such as the one a trailing comma leaves, are dropped.
+
+A list of more than 200 items is not offered. If a split cuts an item that held its own comma, undo once and put each item on its own line.
+
+## Combine Shapes
+
+Select two or more shapes, text boxes or sticky notes, open the selection menu with the **…** button on the selection toolbar (or right-click the selection), and choose the **Combine** row. It names how many shapes will merge, for example "Combine 4 Shapes".
+
+- **One shape, text in reading order.** The texts are joined one per line, reading row by row from the top, left to right within a row. Empty ones are left out.
+- **The first one's look.** The combined shape keeps the kind, colours and border of the first shape in reading order.
+- **Sized to fit.** It grows to hold every line, widening so no word is cut in two, and is never smaller than the shape it started from.
+- **Arrows are kept.** Every arrow that touched any of the shapes now touches the combined one. An arrow that ran between two of the combined shapes is removed, and so is an arrow that would duplicate one already there.
+
+## Undo and collaborators
+
+Each split or combine is a single step: one **Undo** (Cmd+Z or Ctrl+Z) puts everything back, arrows included. People working on the same <Noun /> see the whole change arrive at once.
+
+## Who can use them
+
+Only an Editor can split or combine shapes. A Participant or a Viewer does not see either option, because both change the structure of the board rather than its content.
+
+Mind map nodes, flowchart steps, event-storming notes, badges and locked shapes can't be split or combined: their place is part of a structure that a split would break.
+
+</ArticleLayout>

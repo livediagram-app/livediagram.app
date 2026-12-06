@@ -65,6 +65,7 @@ export const FEATURE_ENTITY_HEX: Record<string, string> = {
   'changing-theme': '#d946ef',
   'multicolour-themes': '#ec4899',
   'multi-select': '#8b5cf6',
+  'split-and-combine': '#8b5cf6',
   'link-cards': '#10b981',
   'live-status': '#10b981',
   'choosing-fonts': '#0284c7',

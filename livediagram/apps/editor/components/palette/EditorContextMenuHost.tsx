@@ -29,6 +29,7 @@ import { useColourPalette } from '@/hooks/ui/useColourPalette';
 import { getTheme, shapeColorPresets, tableColorPresets, themeChartPalette } from '@/lib/themes';
 import { canEditSankey } from '@/lib/sankey-edit';
 import { canEditSequence } from '@/lib/sequence-edit';
+import { canCombineShapes, canSplitShape } from '@/lib/split-combine/split-combine-gate';
 import { panelEnabled } from '@/lib/user-preferences';
 
 // Lazy like the other heavy editor chrome: the menu's chunk loads on the
@@ -227,6 +228,7 @@ export function EditorContextMenuHost() {
     openNote,
     openComments,
     openAssignAction,
+    splitCombine,
   } = useEditorContext();
   // The selection the menu acts on, read from the store while a menu is open: a closed menu never
   // renders for a selection change (docs/specs/008-canvas/blueprints/selection-store.md).
@@ -286,6 +288,21 @@ export function EditorContextMenuHost() {
           onTidy: flowchartActions.tidySelected,
         }
       : undefined;
+
+  // Split into Shapes and Combine Shapes (docs/specs/008-canvas/split-and-combine.md): an Editor's, on what qualifies.
+  const menuTarget =
+    contextMenu.mode === 'element'
+      ? (activeTab.elements.find((el) => el.id === contextMenu.elementId) ?? null)
+      : null;
+  const splitItems = menuTarget ? canSplitShape(can, menuTarget, splitCombine.held) : null;
+  const combineCount =
+    contextMenu.mode === 'multi' && multiSelectedIds.size > 1
+      ? canCombineShapes(
+          can,
+          activeTab.elements.filter((el) => multiSelectedIds.has(el.id)),
+          splitCombine.held,
+        )
+      : 0;
 
   // The flow the selected node's MAP grows in (docs/specs/009-elements/mind-node.md). Resolved here
   // because it lives on the tree's root, which the menu cannot walk to from
@@ -366,6 +383,24 @@ export function EditorContextMenuHost() {
         createBlocked || contextMenu.mode !== 'element'
           ? undefined
           : (kind) => setEsKindOf(contextMenu.elementId, kind)
+      }
+      splitCount={splitItems?.length}
+      onSplitShape={
+        splitItems && menuTarget
+          ? () => {
+              closeContextMenu();
+              splitCombine.splitShapeOf(menuTarget.id);
+            }
+          : undefined
+      }
+      combineCount={combineCount || undefined}
+      onCombineShapes={
+        combineCount
+          ? () => {
+              closeContextMenu();
+              splitCombine.combineSelected();
+            }
+          : undefined
       }
       onStackFront={stackSelectedFront}
       onStackBack={stackSelectedBack}

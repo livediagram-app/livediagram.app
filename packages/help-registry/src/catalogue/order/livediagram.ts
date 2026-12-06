@@ -236,6 +236,7 @@ export const ORDER: readonly string[] = [
   'palette/collaborate/decision-records',
   'palette/collaborate/roll-calls',
   'canvas/selecting-and-grouping/multi-select',
+  'canvas/selecting-and-grouping/split-and-combine',
   'canvas/text-and-fonts/choosing-fonts',
   'canvas/text-and-fonts/formatting-label-text',
   'canvas/themes/changing-theme',

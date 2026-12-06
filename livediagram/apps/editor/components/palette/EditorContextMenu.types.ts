@@ -366,6 +366,13 @@ export type EditorContextMenuProps = {
   // the kind is the notation rather than a style. Absent when the session
   // cannot edit.
   onSetEsKind?: (kind: EventStormingNoteKind) => void;
+  // Split into Shapes (docs/specs/008-canvas/split-and-combine.md): how many shapes the element's text would make,
+  // and the split. Absent when it is not offered (an Editor's alone, on a box whose text lists two or more items).
+  splitCount?: number;
+  onSplitShape?: () => void;
+  // Combine Shapes: how many of the selection would merge into one, and the combine. Absent when not offered.
+  combineCount?: number;
+  onCombineShapes?: () => void;
   // Set the selection's exact size in canvas pixels (docs/specs/008-canvas/element-size.md). Either
   // dimension alone is allowed: the omitted one is left as-is, or carried by
   // the aspect lock when that is on.

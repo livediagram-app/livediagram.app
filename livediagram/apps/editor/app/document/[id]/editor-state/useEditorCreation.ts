@@ -4,6 +4,7 @@ import { contentAddBlocked } from '@/lib/editor-capabilities';
 import { useEffect } from 'react';
 import { useWhiteboard } from '@/hooks/canvas/useWhiteboard';
 import { useSnapColours } from '@/hooks/canvas/useSnapColours';
+import { useSplitCombine } from '@/hooks/canvas/useSplitCombine';
 import { isPathEditing } from '@/lib/path-edit';
 import { usePathCommits } from '@/hooks/canvas/usePathCommits';
 import { usePaintBucket } from '@/hooks/canvas/usePaintBucket';
@@ -336,6 +337,18 @@ export function useEditorCreation({
     layerInertIds,
   });
 
+  // Split into Shapes and Combine Shapes (docs/specs/008-canvas/split-and-combine.md): one commit, one undo step each.
+  const splitCombine = useSplitCombine({
+    elements: () => activeTab.elements,
+    readSelection,
+    commit,
+    structureBlocked,
+    layerLockedIds,
+    lockedByOther,
+    setSelectedId,
+    setMultiSelectedIds,
+  });
+
   // Snap colours (docs/specs/023-draw-mode/draw-mode.md "Snap colours"): one commit, one undo step.
   const snapColours = useSnapColours({
     elements: activeTab.elements,
@@ -492,6 +505,7 @@ export function useEditorCreation({
       openCellLinkPicker,
       applyCellLink,
       narrowMultiSelection,
+      splitCombine,
       noteOpenId,
       openNote,
       pendingDraw,

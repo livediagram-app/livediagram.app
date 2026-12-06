@@ -9,6 +9,8 @@ import {
   lucideChartNoAxesColumnIncreasing,
   lucideCircleCheck,
   lucideHeartPulse,
+  lucideLayoutGrid,
+  lucideMerge,
   lucideTimer,
 } from '@liveworkspace/icons/lucide';
 import { MENU_ICON_PX } from '@liveworkspace/workbench/components/palette/context-menu-icons';
@@ -27,3 +29,8 @@ export const VoteMenuIcon = lucideGlyph(lucideCircleCheck, MENU_ICON_PX);
 // The Poll session-tool category glyph (docs/specs/012-collaboration/live-poll.md, a live tally),
 // distinct from Vote's check: a poll counts answers from people.
 export const PollMenuIcon = lucideGlyph(lucideChartNoAxesColumnIncreasing, MENU_ICON_PX);
+
+// Split into Shapes (docs/specs/008-canvas/split-and-combine.md): one box becomes a grid of them.
+export const SplitShapesMenuIcon = lucideGlyph(lucideLayoutGrid, MENU_ICON_PX);
+// Combine Shapes: several boxes run together into one.
+export const CombineShapesMenuIcon = lucideGlyph(lucideMerge, MENU_ICON_PX);
