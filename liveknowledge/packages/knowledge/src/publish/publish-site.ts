@@ -160,13 +160,14 @@ function pagerHtml(
   previous: SiteTreeEntry | undefined,
   next: SiteTreeEntry | undefined,
 ): string {
-  if (!previous && !next) return '';
+  // The front page draws no pager, so every other page in the tree has one before it.
+  if (!previous) return '';
   const e = escapeHtml;
   const card = (entry: SiteTreeEntry, way: 'previous' | 'next') =>
     `<a class="pager-card ${way}" rel="${way === 'previous' ? 'prev' : 'next'}" href="${e(pagePath(view, entry.address))}"><span class="way">${
       way === 'previous' ? `${ARROW_LEFT_SVG}Previous` : `Next${ARROW_RIGHT_SVG}`
     }</span><span class="to">${glyphHtml(entry.icon, view.iconArt)}<span class="text">${e(titleOf(entry.title))}</span></span></a>`;
-  return `<nav class="pager" aria-label="Previous and next pages">${previous ? card(previous, 'previous') : ''}${next ? card(next, 'next') : ''}</nav>`;
+  return `<nav class="pager" aria-label="Previous and next pages">${card(previous, 'previous')}${next ? card(next, 'next') : ''}</nav>`;
 }
 
 /** A published page, whole; the front page as the knowledgebase's home. */

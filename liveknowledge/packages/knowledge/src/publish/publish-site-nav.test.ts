@@ -118,6 +118,9 @@ describe('the tree read once', () => {
       { id: 'cut', text: 'Cut &amp; ship', level: 3 },
     ]);
     expect(outlineOf('<h2>No id</h2><h4 id="x">Deep</h4>')).toEqual([]);
+    expect(outlineOf('<h2 id="e"><br></h2><h3 id="k">Kept</h3><h2 id="o">Open')).toEqual([
+      { id: 'k', text: 'Kept', level: 3 },
+    ]);
     expect(readingMinutes('<p>word</p>')).toBe(1);
     expect(readingMinutes(`<p>${'word '.repeat(1000)}</p>`)).toBe(5);
   });
@@ -228,6 +231,20 @@ describe('a page', () => {
     expect(html).not.toContain('class="pager"');
     expect(html).not.toContain('<nav class="index"');
   });
+
+  it('keeps On This Page for a page with headings and no subpages, under a cover', () => {
+    const cover = '<div class="cover"></div>';
+    const html = renderSitePage(
+      view(),
+      page({ address: 'hotfix', title: 'Hotfixes', html: '<h2 id="a">A</h2>', cover }),
+    );
+    const rail = between(html, '<aside class="rail rail-left">', '</aside>');
+    expect(rail).toContain('aria-label="On this page"');
+    expect(rail).not.toContain('Inside this page');
+    expect(html).toContain('<div class="layout over-cover"><aside');
+    const front = renderSitePage(view(), page({ address: 'welcome', html: '<p>Hi</p>', cover }));
+    expect(front).toContain(`${cover}<div class="layout over-cover"><article class="sheet home">`);
+  });
 });
 
 describe('the front page', () => {
@@ -253,6 +270,13 @@ describe('the front page', () => {
       '<span class="card-where">Engineering › Release &lt;Process&gt;</span>',
     );
     expect(recent.match(/class="card"/g)).toHaveLength(3);
+    const top = renderSitePage(
+      view({ tree: tree.map((t) => (t.address === 'eng' ? { ...t, savedAt: day(9) } : t)) }),
+      page({ address: 'welcome', html: '<p>Hi</p>' }),
+    );
+    expect(between(top, 'aria-labelledby="recent-head"', '</section>')).toContain(
+      '<span class="card-body"><span class="card-title">Engineering</span>',
+    );
   });
 
   it('closes every page with the index of sections', () => {

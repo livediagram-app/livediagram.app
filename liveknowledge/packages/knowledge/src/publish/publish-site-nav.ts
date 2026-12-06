@@ -120,7 +120,7 @@ export function sectionTabsHtml(nav: SiteNav, current: string | null): string {
   });
   if (rest.length)
     tabs.push(
-      `<li class="tab"><a class="tab-link" href="${e(nav.pathOf(nav.front ?? rest[0]!.address))}#contents">More</a><div class="menu"><ul class="menu-pages">${rest
+      `<li class="tab"><a class="tab-link" href="${e(nav.pathOf(nav.front!))}#contents">More</a><div class="menu"><ul class="menu-pages">${rest
         .map((s) => `<li>${link(nav, s, 'menu-page')}</li>`)
         .join('')}</ul></div></li>`,
     );
@@ -212,7 +212,7 @@ export function rightRailHtml(nav: SiteNav, address: string): string {
 
 // A contents row: its number, its title, and for a page its first words and when it was saved.
 function contentsRow(nav: SiteNav, entry: SiteTreeEntry, full: boolean): string {
-  const n = nav.numberOf.get(entry.address) ?? '';
+  const n = nav.numberOf.get(entry.address)!;
   const sub = n.split('.').length > 2;
   const blurb =
     full && !sub && entry.description ? `<p class="c-blurb">${e(entry.description)}</p>` : '';
@@ -266,7 +266,7 @@ export function contentsHtml(nav: SiteNav): string {
   return `<section id="contents" class="home-block" aria-labelledby="contents-head"><h2 id="contents-head" class="block-head">Contents</h2><div class="chapters">${sections
     .map(
       (s) =>
-        `<div class="chapter"><a class="chapter-head" href="${e(nav.pathOf(s.address))}"><span class="chapter-num">${e(nav.numberOf.get(s.address) ?? '')}</span><span class="chapter-title">${e(titleOf(s.title))}</span></a>${
+        `<div class="chapter"><a class="chapter-head" href="${e(nav.pathOf(s.address))}"><span class="chapter-num">${e(nav.numberOf.get(s.address)!)}</span><span class="chapter-title">${e(titleOf(s.title))}</span></a>${
           nav.childrenOf(s.address).length
             ? `<ol class="contents">${rowsUnder(nav, s.address, false)}</ol>`
             : ''
@@ -279,7 +279,7 @@ export function contentsHtml(nav: SiteNav): string {
 export function recentHtml(nav: SiteNav): string {
   const recent = nav.tree
     .filter((t) => t.address !== nav.front && t.savedAt)
-    .sort((a, b) => (b.savedAt ?? 0) - (a.savedAt ?? 0))
+    .sort((a, b) => b.savedAt! - a.savedAt!)
     .slice(0, RECENT_PAGES);
   if (!recent.length) return '';
   return `<section class="home-block" aria-labelledby="recent-head"><h2 id="recent-head" class="block-head">Recently updated</h2><div class="cards">${recent
