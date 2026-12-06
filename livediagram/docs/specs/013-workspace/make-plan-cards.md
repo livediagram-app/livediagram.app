@@ -7,11 +7,15 @@ a shape and its card, the limits and the roles are the platform's.
 
 ## Where
 
-- **A selection**: the selection toolbar's **Make Plan Cards** (a plan-card glyph with a plus), beside Send to Plan,
-  when the selection holds two or more shapes or stickies with words.
+- **A selection**: the selection toolbar's **Send to Plan** (liveplanner's glyph), when the selection holds two or
+  more shapes or stickies with words (Work Tracker 1594). A multi-selection has this one entry: it opens this preview
+  read from the selection alone, never Send to Plan's picker, so the arrows, lanes, dates and earlier cards between the
+  picked shapes count. A selection with fewer than two such shapes (one shape with a text or an arrow, or words only in
+  texts and arrows) keeps Send to Plan's picker, and a single shape's Send to Plan (its element menu, or the selection
+  toolbar of a Participant or a Viewer) is Send to Plan's own, unchanged.
 - **A whole tab**: the open tab's menu (right-click the canvas, or the tab's More), **Make Plan Cards** after Export,
   when the tab holds one shape or sticky with words. The tab menu is an Editor's; a Participant or a Viewer selects the
-  shapes and uses the selection toolbar.
+  shapes and uses the selection toolbar's Send to Plan.
 
 The same sessions that may Send to Plan see them: a signed-in account, on the server, not an embed, a workbench frame
 or a Community copy. Read access to the diagram is enough; what decides is Edit on the plan.
@@ -45,19 +49,29 @@ presses Make Cards:
 
 1. **Plan**, **Board** and **Column**, exactly as Send to Plan's picker offers them (Recent plans, New Plan, a plan
    they cannot edit not listed; the plan remembered per diagram).
-2. **Lanes Become**: Columns, Labels or Nothing, shown only when the shapes sit in lanes or frames.
-3. **The cards**, one row each in the diagram's reading order (top to bottom, then left to right), every row ticked:
+2. **Cards**: **One Card Each** (the default) or **One Card with a Checklist**, as Send to Plan's picker offers them.
+   One Card with a Checklist makes a single card: the first ticked row's title is its title and every ticked row
+   (the first included) a row of its checklist, in the list's order, each shape a place of that card as a Send to Plan
+   checklist send makes it (one send per shape, through Send to Plan's route). It writes no Blocked By (a checklist's rows
+   are one card), no lanes, no dates and updates no card, so the rows drop their lane, dates, "Waits on" and Updates
+   Card words, the first ticked row says **Card Title**, and Lanes Become and Removed from the diagram are hidden. A
+   checklist holds at most 50 rows (`PLAN_SEND_CHECKLIST_MAX`): past that the foot says to untick some and Make Card
+   waits. When a ticked shape already has a live card in the plan, the first press is answered "Already sent" with
+   **Open Card** and pressing **Make Again** makes another, as the picker's Sending again.
+3. **Lanes Become**: Columns, Labels or Nothing, shown only when the shapes sit in lanes or frames.
+4. **The cards**, one row each in the diagram's reading order (top to bottom, then left to right), every row ticked:
    the title, the column or label it lands in, Start and Due, "Waits on 2", and **Updates Card** (its title on hover) where
    the shape already has a card in this plan. Unticking a row leaves that shape out (a shape that isn't a task), and any arrow to
    it. A search box narrows a list of more than eight; **Untick All** (or **Tick All** once any is unticked) sits above it.
    The first 200 rows are listed and the rest found by the search, so a 500-shape tab stays light.
-4. **Removed from the diagram**: when this tab's shapes made cards in this plan before and some of those shapes are
+5. **Removed from the diagram**: when this tab's shapes made cards in this plan before and some of those shapes are
    gone, each such card gets a row, **unticked**, "Move to Trash". Only a ticked row is trashed; nothing is ever
    deleted silently, and a trashed card can be restored from the plan's Trash.
-5. **Connect as tabs** (on unless the two files are already connected): once the cards are made, the diagram and the
+6. **Connect as tabs** (on unless the two files are already connected): once the cards are made, the diagram and the
    plan each get a connected tab that opens the other ([Connect as tabs](../../../../liveworkspace/docs/specs/004-index/connected-tabs.md#linked-from-a-send-to)).
-6. The foot sums it up ("Make 12 cards, update 3, 8 Blocked By links, 1 left out (a loop)") beside **Make Cards**,
-   which reads **Update Cards** when every row updates.
+7. The foot sums it up ("Make 12 cards, update 3, 8 Blocked By links, 1 left out (a loop)") beside **Make Cards**,
+   which reads **Update Cards** when every row updates; with One Card with a Checklist it reads "Make 1 card with a
+   checklist of 5" beside **Make Card**, which closes with Send to Plan's toast and **Open Card**.
 
 Making shows "Making cards", then closes with a toast "12 cards in Launch plan" and **Open Plan**. A refusal says why
 in the dialog, in fixed words ("You can't add cards to this plan", "That plan is full", "The plan couldn't be reached
@@ -95,12 +109,12 @@ The pill shows only to a session that may edit the diagram, and only while there
 
 ## Who sees what
 
-| Role in the diagram              | Make Plan Cards             | Chips | Changes to the plan                    |
-| -------------------------------- | --------------------------- | ----- | -------------------------------------- |
-| Editor                           | Selection toolbar, tab menu | Yes   | Offered; applied with Edit on the plan |
-| Participant                      | Selection toolbar           | Yes   | No (cannot draw arrows)                |
-| Viewer                           | Selection toolbar           | Yes   | No                                     |
-| Guest, Offline, embed, Community | None                        | No    | No                                     |
+| Role in the diagram              | Make Plan Cards                    | Chips | Changes to the plan                    |
+| -------------------------------- | ---------------------------------- | ----- | -------------------------------------- |
+| Editor                           | Selection's Send to Plan, tab menu | Yes   | Offered; applied with Edit on the plan |
+| Participant                      | Selection's Send to Plan           | Yes   | No (cannot draw arrows)                |
+| Viewer                           | Selection's Send to Plan           | Yes   | No                                     |
+| Guest, Offline, embed, Community | None                               | No    | No                                     |
 
 ## Telemetry
 
