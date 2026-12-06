@@ -13,8 +13,14 @@ import {
   type ShareUrl,
 } from '@liveworkspace/explorer';
 import type { App } from '@liveworkspace/index-client';
-import { DEFAULT_FOLDER_OPTIONS as DIAGRAM_FOLDER_OPTIONS } from '@livediagram/api-schema';
-import { TEMPLATE_FAMILIES as PLAN_FAMILIES } from '@liveplanner/api-schema';
+import {
+  DEFAULT_FOLDER_OPTIONS as DIAGRAM_FOLDER_OPTIONS,
+  type TemplateFamily as DiagramFamily,
+} from '@livediagram/api-schema';
+import {
+  TEMPLATE_FAMILIES as PLAN_FAMILIES,
+  type TemplateFamily as PlanFamily,
+} from '@liveplanner/api-schema';
 import {
   APP_ITEMS,
   APP_NAMES,
@@ -161,9 +167,14 @@ export const platformHelpHref: HelpHref = (view) => {
 
 // ---------- The filter lens's Template chip ----------------------------------------------------------------------
 
-const FAMILY_LABELS: Record<string, string> = { kanban: 'Kanban' };
-const familiesOf = (families: readonly string[]): LensOption[] =>
-  families.map((value) => ({ value, label: FAMILY_LABELS[value] ?? value }));
+// A label for every family any app files under (each api-schema's TEMPLATE_FAMILIES; livehuddle has none), so a new
+// family is a type error here until it has one, rather than a lowercase chip.
+const FAMILY_LABELS: Record<PlanFamily | DiagramFamily, string> = {
+  retrospective: 'Retrospective',
+  kanban: 'Kanban',
+};
+const familiesOf = (families: readonly (PlanFamily | DiagramFamily)[]): LensOption[] =>
+  families.map((value) => ({ value, label: FAMILY_LABELS[value] }));
 
 // The template families each app files its items' intents under (its api-schema's TEMPLATE_FAMILIES), for the
 // lens's Template chip. An app with none has no chip.

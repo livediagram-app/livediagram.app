@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The footer's Get Started button (docs/specs/007-editor/editor-tour.md "Where it appears"): the one way into the tours,
-// left of Search, named for the most relevant tour on offer, and absent with none. A press opens the shared Get Started
+// left of Tools, named for the most relevant tour on offer, and absent with none. A press opens the shared Get Started
 // popover listing every tour on offer; a host that draws its own panel (ownPanel) is started instead.
 import { centreOffsetPx } from '@liveworkspace/icons/centring';
 import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-library/react';

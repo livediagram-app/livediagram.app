@@ -147,7 +147,7 @@ export function SlideDeckPanel({
               steps={[
                 'Select what you want on the first slide.',
                 'Press New Slide; Slide Deck stays open while you pick.',
-                'Add the rest, then press Start to present.',
+                'Add the rest, then press Present.',
               ]}
               data="slide-deck"
             />

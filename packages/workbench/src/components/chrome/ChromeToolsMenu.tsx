@@ -1,7 +1,7 @@
 'use client';
 
 // The footer's Tools popover (liveworkspace/docs/specs/004-index/footer-tools-menu.md; blueprint FM1 to FM4): one
-// button, left of Search in every editor's ChromeControls, opening a popover of the tools that work on the whole item
+// button, right of Get Started in every editor's ChromeControls, opening a popover of the tools that work on the whole item
 // (Automations, Suggest, Snapshots, History) where each used to be a button of its own. It wears the dialog hero
 // header (the tools hung on a pegboard), then one row per tool: its glyph on a plate in the hero's tokens, its name,
 // one line on what it does, its count, a chevron. Drawn only while it holds a tool; its rows are worked out from state

@@ -8,6 +8,7 @@ import {
   helpHrefFor,
   platformHelpHref,
   itemHref,
+  lensTemplatesFor,
   newItemHref,
   LAST_APP_KEY,
   offlineHref,
@@ -168,5 +169,15 @@ describe('addresses the Explorer used to have', () => {
     );
     expect(arrivalNotice('?ended=archived', null)).toMatch(/^That item was archived/);
     expect(arrivalNotice('?ended=other', 'liveplanner')).toBeNull();
+  });
+});
+
+describe('lensTemplatesFor', () => {
+  it("names every one of an app's template families as its own Explorer does, never in lowercase", () => {
+    expect(lensTemplatesFor('liveplanner')).toEqual([
+      { value: 'retrospective', label: 'Retrospective' },
+      { value: 'kanban', label: 'Kanban' },
+    ]);
+    expect(lensTemplatesFor('livedocuments')).toBeUndefined();
   });
 });

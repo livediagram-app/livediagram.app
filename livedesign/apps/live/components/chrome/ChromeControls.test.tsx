@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 
-// The bottom bar's right-hand cluster (docs/specs/007-editor/live-app.md "Tab bar"): the Start Tour button leads it,
-// immediately left of Search, then Settings; with no tour on offer, Search leads.
+// The bottom bar's right-hand cluster (docs/specs/007-editor/live-app.md "Tab bar"): the Get Started button leads it,
+// immediately left of Tools, then Settings; with no tour on offer, Tools leads.
 
 import { act, cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';

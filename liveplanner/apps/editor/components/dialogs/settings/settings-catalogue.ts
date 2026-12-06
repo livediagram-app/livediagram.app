@@ -530,7 +530,7 @@ export const SETTINGS_CATEGORIES: SettingsCategorySpec[] = [
     aliases: ['/tours'],
     sectionNotes: {
       'Offer Again': {
-        note: 'Start a tour from the Start Tour button in the bottom bar, left of Search: it offers the tour for what you are working on. A switch is on until you have taken its tour; switch one back on and close Settings to take it again now.',
+        note: 'Start a tour from the Get Started button in the bottom bar, left of Tools: it offers the tour for what you are working on. A switch is on until you have taken its tour; switch one back on and close Settings to take it again now.',
       },
     },
     rows: [
