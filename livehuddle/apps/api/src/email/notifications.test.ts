@@ -7,6 +7,10 @@ import type { DocumentEnv } from '../types';
 vi.mock('../liveworkspace/notify', () => ({ notifyRecipients: vi.fn(), canvasesMadeBy: vi.fn() }));
 vi.mock('../liveworkspace/emails', () => ({ claimMilestone: vi.fn() }));
 vi.mock('../document-room/document-content', () => ({ claimCommentNotify: vi.fn() }));
+// Whether a team item's maker is still one of its team's joined people (the shared item-readers check) is read
+// from accounts, and the index is asked for anyone outside the team.
+vi.mock('../liveworkspace/team-people', () => ({ teamPeople: vi.fn() }));
+vi.mock('../liveworkspace/push', () => ({ indexGrants: vi.fn() }));
 vi.mock('./client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./client')>()),
   sendEmail: vi.fn(),
@@ -15,6 +19,9 @@ vi.mock('./client', async (importOriginal) => ({
 import { claimCommentNotify } from '../document-room/document-content';
 import { claimMilestone } from '../liveworkspace/emails';
 import { canvasesMadeBy, notifyRecipients } from '../liveworkspace/notify';
+import type { TeamPerson } from '@liveworkspace/auth-client';
+import { teamPeople } from '../liveworkspace/team-people';
+import { indexGrants } from '../liveworkspace/push';
 import { sendEmail } from './client';
 import { actionAssignedEmail, commentNotificationEmail } from './templates';
 import { notifyFirstShare, notifyMilestone, notifyNewComment } from './notifications';
@@ -23,7 +30,7 @@ const env = {
   EMAIL: { send: vi.fn(async () => ({ messageId: 'm' })) },
   APP_BASE_URL: 'https://app.test',
 } as unknown as DocumentEnv;
-const liveDoc = { id: 'd1', ownerId: 'user_u1', name: 'Roadmap' };
+const liveDoc = { id: 'd1', ownerId: 'user_u1', name: 'Roadmap', teamId: null };
 
 // These accounts have a verified address and the switch on; anyone else gets nothing (opted out, or no address).
 function reachable(addresses: Record<string, string>) {
@@ -200,5 +207,39 @@ describe('notifyFirstShare (docs/specs/014-identity/transactional-email.md #6)',
     await notifyFirstShare(env, 'user_u1');
     expect(claimMilestone).not.toHaveBeenCalled();
     expect(sendEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe('a team item\'s maker (one-explorer-contracts.md "Who gets what")', () => {
+  const teamDoc = { ...liveDoc, teamId: 'team_1' };
+  const joined = (userId: string) =>
+    ({
+      id: `m_${userId}`,
+      userId,
+      email: `${userId}@x.test`,
+      name: null,
+      role: 'member',
+      status: 'joined',
+    }) as TeamPerson;
+  // A fresh env each time: the team read is held a few seconds per env.
+  const fresh = () => ({ ...env }) as typeof env;
+
+  it('hears of a new comment while a joined member of its team', async () => {
+    reachable({ user_u1: 'owner@x.com' });
+    vi.mocked(claimCommentNotify).mockResolvedValue(true);
+    vi.mocked(teamPeople).mockResolvedValue([joined('user_u1')]);
+    await notifyNewComment(fresh(), teamDoc, 'Anna');
+    expect(sendEmail).toHaveBeenCalledOnce();
+    expect(indexGrants).not.toHaveBeenCalled();
+  });
+
+  it('hears nothing once they left or were removed from the team', async () => {
+    reachable({ user_u1: 'owner@x.com' });
+    vi.mocked(claimCommentNotify).mockResolvedValue(true);
+    vi.mocked(teamPeople).mockResolvedValue([joined('user_other')]);
+    vi.mocked(indexGrants).mockResolvedValue(false);
+    await notifyNewComment(fresh(), teamDoc, 'Anna');
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(indexGrants).toHaveBeenCalledWith(expect.anything(), 'd1', 'user_u1');
   });
 });

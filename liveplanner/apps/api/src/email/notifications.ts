@@ -29,6 +29,7 @@ import { getParticipant } from '../person/profiles';
 import { getNotificationPrefs } from '../person/settings';
 import { claimCommentNotify } from '../plan-room/plan-content';
 import type { Env, PlanEnv } from '../types';
+import { indexGrants } from '../person/push';
 import { emailEnabled, sendEmail } from './client';
 
 // At most one "new comment" email per project per this window (docs/specs/014-identity/transactional-email.md #1), so a
@@ -57,11 +58,13 @@ import {
 // the comment write. The comment text is deliberately NOT included.
 export async function notifyNewComment(
   env: PlanEnv,
-  liveDoc: { id: string; ownerId: string; name: string },
+  liveDoc: { id: string; ownerId: string; name: string; teamId: string | null },
   commenterName: string | null,
   ai = false,
 ): Promise<void> {
   if (!emailEnabled(env)) return;
+  // Only while the owner may still read it: a team item's maker who left its team hears nothing.
+  if (!(await notifier.mayRead(env, liveDoc, liveDoc.ownerId))) return;
   const to = await ownerEmail(env, liveDoc.ownerId);
   if (!to) return;
   const prefs = await getNotificationPrefs(env, liveDoc.ownerId);
@@ -79,11 +82,13 @@ export async function notifyNewComment(
 // responses"). Opt-out (notifyFormResponses), throttled per form; never blocks the response.
 export async function notifyFormResponse(
   env: PlanEnv,
-  liveDoc: { id: string; ownerId: string; name: string },
+  liveDoc: { id: string; ownerId: string; name: string; teamId: string | null },
   form: { code: string; heading: string },
   cardTitle: string,
 ): Promise<void> {
   if (!emailEnabled(env)) return;
+  // Only while the owner may still read it: a team item's maker who left its team hears nothing.
+  if (!(await notifier.mayRead(env, liveDoc, liveDoc.ownerId))) return;
   const to = await ownerEmail(env, liveDoc.ownerId);
   if (!to) return;
   const prefs = await getNotificationPrefs(env, liveDoc.ownerId);
@@ -109,10 +114,12 @@ export async function notifyFormResponse(
 // configured and the owner has an address.
 export async function notifyFormSuspended(
   env: Env,
-  liveDoc: { id: string; ownerId: string; name: string },
+  liveDoc: { id: string; ownerId: string; name: string; teamId: string | null },
   heading: string,
 ): Promise<void> {
   if (!emailEnabled(env)) return;
+  // Only while the owner may still read it: a team item's maker who left its team hears nothing.
+  if (!(await notifier.mayRead(env, liveDoc, liveDoc.ownerId))) return;
   const to = await ownerEmail(env, liveDoc.ownerId);
   if (!to) return;
   await sendEmail(env, {
@@ -134,6 +141,7 @@ const notifier = createNotifier<Env, RenderedEmail>({
   allowance: (env) => accountsAllowance(accountCredentials(env)),
   nameOf: async (env, id) => (await getParticipant(env, id))?.name ?? null,
   teamPeople,
+  indexGrants,
   addresses: (env, ids) => accountAddresses(accountCredentials(env), ids),
   settings: { join: 'notifyProjectJoin' },
   emails: {
@@ -185,7 +193,7 @@ export const notifyApprovalRequested = (
 // notice, run inside the plan's Durable Object). Opt-out (notifyProjectJoin).
 export const notifyProjectJoin = (
   env: PlanEnv,
-  plan: { id: string; ownerId: string; name: string },
+  plan: { id: string; ownerId: string; name: string; teamId: string | null },
   joinerId: string,
 ): Promise<void> => notifier.notifyJoin(env, plan, joinerId);
 

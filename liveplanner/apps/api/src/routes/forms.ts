@@ -143,7 +143,12 @@ async function fileReport(ctx: PlanRouteContext, code: string): Promise<Response
     ctx.waitUntil?.(
       notifyFormSuspended(
         ctx.env,
-        { id: opened.doc.id, ownerId: opened.doc.ownerId, name: opened.doc.name },
+        {
+          id: opened.doc.id,
+          ownerId: opened.doc.ownerId,
+          name: opened.doc.name,
+          teamId: opened.doc.teamId ?? null,
+        },
         opened.form.heading,
       ),
     );

@@ -754,6 +754,18 @@ or are removed from the team it stops answering to them as owner, in reads, gran
 the team's remaining members (its admins among them) run it. Team membership comes from the `teams` claim of the
 person's access token, and from accounts for a team the claim does not hold yet, so the index keeps no copy of teams.
 
+The same rule picks who an app tells about an item: every email, phone notification and notice an app sends to an
+item's owner or about an item (a new comment, a form response, a suspended form, someone joining, an action assigned,
+a reading reminder) goes only to someone who may read the item now. That is one shared check,
+`createItemReaders` in `@liveworkspace/index-app` (`src/item-readers.ts`), never an `ownerId` comparison: the owner of
+a personal item may; for a team item, a joined member of the item's team as accounts answers now (its team's people,
+never a token's `teams` claim, which a notification sent on someone else's request does not carry and which can be up
+to 15 minutes old), and otherwise whoever the index grants the item through a delegated ask (a share link they opened
+before). The team read is held for a few seconds per team in the isolate (`TEAM_READERS_CACHE_MS`), so a burst of
+form responses or comments makes one accounts call, not one a send; a read that fails is not held, and fails closed
+(nobody from the team, the index ask still stands). A departed maker therefore hears nothing more of the item, its
+name or what people write in it, unless a share link of theirs still opens it.
+
 ## Grants
 
 A grant is a JWT, ES256, signed by the index's own key; its public keys are at `GET /jwks`. An app's API Worker

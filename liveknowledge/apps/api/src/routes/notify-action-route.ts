@@ -18,11 +18,10 @@
 import { teamTargets, type TeamPerson } from '@liveworkspace/auth-client';
 import { getDocumentMeta } from '../db';
 import { notifyActionAssigned } from '../email/notifications';
-import { requestGrant } from '../index-service';
 import { teamPeople } from '../person/notify';
 import { isAccountOwner } from '../person/owner';
 import { getParticipant } from '../person/profiles';
-import { documentUrl, elementUrl, pusher, pushItemOf, pushTag } from '../person/push';
+import { documentUrl, elementUrl, itemReaders, pusher, pushItemOf, pushTag } from '../person/push';
 import { badRequest, forbidden, json, notFound } from '../responses';
 import { gateEdit, gateRead, readBody, requireOwner, type DocumentRouteContext } from './context';
 
@@ -52,19 +51,8 @@ async function assigneeCanOpen(
   if (document.teamId === teamId) return true;
   const userId = assignee.userId;
   if (!userId) return false;
-  if (document.ownerId === userId) return true;
-  if (document.teamId) {
-    const theirs = await teamPeople(ctx.env, document.teamId);
-    if (theirs?.some((p) => p.userId === userId && p.status === 'joined')) return true;
-  }
-  const grant = await requestGrant(
-    ctx.env,
-    { kind: 'delegate', personId: userId, teams: [] },
-    document.id,
-    null,
-  );
-  // A link with a password still lets them in once they type it.
-  return grant.ok || grant.error === 'password_required';
+  // The shared check (item-readers.ts): a team document's maker only while they are one of its team's joined people.
+  return itemReaders.mayRead(ctx.env, document, userId);
 }
 
 export async function handleNotifyAction(ctx: DocumentRouteContext, id: string): Promise<Response> {

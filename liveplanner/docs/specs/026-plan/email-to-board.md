@@ -144,8 +144,9 @@ In order; the first that fails decides:
 6. **The plan and the board**: the plan not archived and not in the Trash, the board still on a tab with a first
    column. Else refused, "No such address."
 7. **Who Can Send**: with **Plan Members**, the sender's address (the header `From:`, which DMARC vouches for) must
-   be the verified address of the plan's owner or of a joined member of its team, asked of accounts on every
-   message. Else **refused and counted**: "This board only takes mail from its plan's members." When accounts cannot
+   be the verified address of the owner of a personal plan, or of a joined member of a team plan's team (its maker
+   only while they are one: once they leave or are removed, their mail is refused like anyone else's), asked of
+   accounts on every message. Else **refused and counted**: "This board only takes mail from its plan's members." When accounts cannot
    say, refused: "Couldn't check the sender. Send it again later."
 8. **The address's rates**: at most **100 cards an hour** to one address, and **20 an hour from one sender** to one
    address. Else refused, "Too many messages to this address. Try again later."

@@ -357,7 +357,7 @@ async function claimNumber(
 function accepted(
   ctx: PlanRouteContext,
   r: {
-    doc: { id: string; ownerId: string; name: string };
+    doc: { id: string; ownerId: string; name: string; teamId?: string | null };
     form: Pick<FormDefinition, 'heading'>;
     code: string;
     number: number;
@@ -375,7 +375,7 @@ function accepted(
     ctx.waitUntil?.(
       notifyFormResponse(
         env,
-        { id: doc.id, ownerId: doc.ownerId, name: doc.name },
+        { id: doc.id, ownerId: doc.ownerId, name: doc.name, teamId: doc.teamId ?? null },
         { code, heading: form.heading },
         r.title,
       ),

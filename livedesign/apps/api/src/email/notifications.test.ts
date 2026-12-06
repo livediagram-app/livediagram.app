@@ -7,6 +7,13 @@ vi.mock('../accounts/settings', () => ({ getNotificationPrefs: vi.fn() }));
 vi.mock('../design-room/design-content', () => ({
   claimCommentNotify: vi.fn(),
 }));
+// Whether a team item's maker is still one of its team's joined people (the shared item-readers check) is read
+// from accounts, and the index is asked for anyone outside the team.
+vi.mock('../accounts/notify', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../accounts/notify')>()),
+  teamPeople: vi.fn(),
+}));
+vi.mock('../accounts/push', () => ({ indexGrants: vi.fn() }));
 vi.mock('./client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./client')>()),
   sendEmail: vi.fn(),
@@ -15,6 +22,9 @@ vi.mock('./client', async (importOriginal) => ({
 import { emailOf } from '../accounts/people';
 import { getNotificationPrefs } from '../accounts/settings';
 import { claimCommentNotify } from '../design-room/design-content';
+import type { TeamPerson } from '@liveworkspace/auth-client';
+import { teamPeople } from '../accounts/notify';
+import { indexGrants } from '../accounts/push';
 import { sendEmail } from './client';
 import { commentNotificationEmail } from './templates';
 import { notifyNewComment } from './notifications';
@@ -24,7 +34,7 @@ const env = {
   EMAIL: { send: vi.fn(async () => ({ messageId: 'm' })) },
   APP_BASE_URL: 'https://app.test',
 } as unknown as DesignEnv;
-const liveDoc = { id: 'd1', ownerId: 'u1', name: 'Roadmap' };
+const liveDoc = { id: 'd1', ownerId: 'u1', name: 'Roadmap', teamId: null };
 const allowAll = {
   notifyDesignJoin: true,
   notifyInviteResponse: true,
@@ -96,5 +106,43 @@ describe('notifyNewComment', () => {
     await notifyNewComment(env, liveDoc, 'Anna');
     expect(getNotificationPrefs).not.toHaveBeenCalled();
     expect(sendEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe('a team item\'s maker (one-explorer-contracts.md "Who gets what")', () => {
+  const teamDoc = { ...liveDoc, teamId: 'team_1' };
+  const joined = (userId: string) =>
+    ({
+      id: `m_${userId}`,
+      userId,
+      email: `${userId}@x.test`,
+      name: null,
+      role: 'member',
+      status: 'joined',
+    }) as TeamPerson;
+  // A fresh env each time: the team read is held a few seconds per env.
+  const fresh = () => ({ ...env }) as typeof env;
+
+  it('hears of a new comment while a joined member of its team', async () => {
+    vi.mocked(emailOf).mockResolvedValue('owner@x.com');
+    vi.mocked(getNotificationPrefs).mockResolvedValue(allowAll);
+    vi.mocked(claimCommentNotify).mockResolvedValue(true);
+    vi.mocked(sendEmail).mockResolvedValue({ sent: true });
+    vi.mocked(teamPeople).mockResolvedValue([joined('u1')]);
+    await notifyNewComment(fresh(), teamDoc, 'Anna');
+    expect(sendEmail).toHaveBeenCalledOnce();
+    expect(indexGrants).not.toHaveBeenCalled();
+  });
+
+  it('hears nothing once they left or were removed from the team', async () => {
+    vi.mocked(emailOf).mockResolvedValue('owner@x.com');
+    vi.mocked(getNotificationPrefs).mockResolvedValue(allowAll);
+    vi.mocked(claimCommentNotify).mockResolvedValue(true);
+    vi.mocked(sendEmail).mockResolvedValue({ sent: true });
+    vi.mocked(teamPeople).mockResolvedValue([joined('user_other')]);
+    vi.mocked(indexGrants).mockResolvedValue(false);
+    await notifyNewComment(fresh(), teamDoc, 'Anna');
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(indexGrants).toHaveBeenCalledWith(expect.anything(), 'd1', 'u1');
   });
 });

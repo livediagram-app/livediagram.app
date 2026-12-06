@@ -3,6 +3,7 @@
 // sending is accounts' (sendPush). Every call here runs off the request's path and never throws into it.
 
 import {
+  createItemReaders,
   createPusher,
   freshCommentsInThreads,
   type PushItem,
@@ -17,6 +18,13 @@ import { requestGrant } from '../index-service';
 import type { Env } from '../types';
 import { teamPeople } from './notify';
 
+// Whether the index grants this person the design with no team in hand (a share link they opened before).
+export async function indexGrants(env: Env, designId: string, personId: string): Promise<boolean> {
+  const grant = await requestGrant(env, { kind: 'delegate', personId, teams: [] }, designId, null);
+  // A link with a password still lets them in once they type it.
+  return grant.ok || grant.error === 'password_required';
+}
+
 export const pusher = createPusher<Env>({
   async send(env, notifications) {
     const credentials = accountCredentials(env);
@@ -29,17 +37,12 @@ export const pusher = createPusher<Env>({
   },
   isAccount: isAccountId,
   teamPeople,
-  async indexGrants(env, designId, personId) {
-    const grant = await requestGrant(
-      env,
-      { kind: 'delegate', personId, teams: [] },
-      designId,
-      null,
-    );
-    // A link with a password still lets them in once they type it.
-    return grant.ok || grant.error === 'password_required';
-  },
+  indexGrants,
 });
+
+// Who may read an item now (@liveworkspace/index-app item-readers.ts): every email, phone notification and notice
+// about one asks it, never an ownerId comparison, so a team item's maker hears nothing once they leave its team.
+export const itemReaders = createItemReaders<Env>({ teamPeople, indexGrants });
 
 const enc = encodeURIComponent;
 

@@ -38,6 +38,7 @@ export * from './forms';
 export * from './cards';
 export * from './item-head';
 export * from './notify-claims';
+export * from './item-readers';
 export * from './notifier';
 export * from './push';
 export * from './item-db';

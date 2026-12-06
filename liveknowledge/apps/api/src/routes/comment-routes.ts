@@ -175,7 +175,7 @@ function afterCommentPosted(ctx: DocumentRouteContext, caller: Caller, comment: 
     ctx.waitUntil?.(
       notifyNewComment(
         ctx.env,
-        { id: doc.id, ownerId: doc.ownerId, name: doc.name },
+        { id: doc.id, ownerId: doc.ownerId, name: doc.name, teamId: doc.teamId ?? null },
         comment.authorName,
         comment.ai === true,
       ),

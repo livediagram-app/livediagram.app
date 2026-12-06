@@ -91,7 +91,7 @@ function setup(opts: { reachable?: Record<string, string>; allow?: number; made?
 
 const on: Env = { email: true };
 const off: Env = { email: false };
-const item = { id: 'd1', name: 'Roadmap', ownerId: 'user_u1' };
+const item = { id: 'd1', name: 'Roadmap', ownerId: 'user_u1', teamId: null as string | null };
 const person = (id: string, userId: string | null, email: string | null): TeamPerson =>
   ({
     id,
@@ -128,6 +128,36 @@ describe('notifyJoin', () => {
     await reached.notifier.notifyJoin(on, item, 'user_u1');
     await reached.notifier.notifyJoin(off, item, 'user_anna');
     expect([...sent, ...reached.sent]).toEqual([]);
+  });
+});
+
+describe('notifyJoin on a team item (one-explorer-contracts.md "Who gets what")', () => {
+  const teamItem = { ...item, teamId: 'team_1' };
+
+  it('emails its maker while they are a joined member of its team', async () => {
+    const { notifier, sent } = setup({ reachable: { user_u1: 'owner@x.test' } });
+    await notifier.notifyJoin(on, teamItem, 'user_anna');
+    expect(sent).toHaveLength(1);
+  });
+
+  it('tells a maker who left or was removed nothing, spends no claim and names no joiner', async () => {
+    const { notifier, deps, sent, store } = setup({ reachable: { user_u1: 'owner@x.test' } });
+    vi.mocked(deps.teamPeople).mockResolvedValue([priya, invited]);
+    await notifier.notifyJoin(on, teamItem, 'user_anna');
+    expect(sent).toEqual([]);
+    expect(store.rows()).toEqual([]);
+    expect(deps.recipients).not.toHaveBeenCalled();
+  });
+
+  it('still tells a departed maker whom the index grants the item (a share link of theirs)', async () => {
+    const { notifier, deps, sent } = setup({ reachable: { user_u1: 'owner@x.test' } });
+    vi.mocked(deps.teamPeople).mockResolvedValue([priya]);
+    const indexGrants = vi.fn(async () => true);
+    const granted = createNotifier({ ...deps, indexGrants });
+    await granted.notifyJoin(on, teamItem, 'user_anna');
+    expect(indexGrants).toHaveBeenCalledWith(on, 'd1', 'user_u1');
+    expect(sent).toHaveLength(1);
+    expect(await notifier.mayRead(on, teamItem, 'user_u1')).toBe(false);
   });
 });
 

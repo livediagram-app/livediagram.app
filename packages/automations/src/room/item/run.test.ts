@@ -17,6 +17,7 @@ import {
   EMAIL_COUNT_FAILED,
   EMAIL_EMPTY,
   EMAIL_NOBODY,
+  EMAIL_OWNER_GONE,
   EMAIL_NOT_SET_UP,
   NAME_EMPTY,
   SNAPSHOT_GONE,
@@ -518,6 +519,19 @@ describe('the shared steps', () => {
       EMAIL_EMPTY,
       EMAIL_NOT_SET_UP,
     ]);
+  });
+
+  it("fail an email to a team item's owner once they have left its team, and send nothing", async () => {
+    const w = world();
+    // The outline's people leave out a team item's maker who is no longer one of its joined members.
+    w.outline.people = [{ id: BEN.id, name: BEN.name }];
+    w.rule({
+      trigger: { kind: 'joined' },
+      steps: [{ kind: 'email', to: { owner: true }, subject: 'Hi', body: 'B' }],
+    });
+    const [run] = await fire(w, joined({ by: BEN }));
+    expect(run!.reason).toBe(EMAIL_OWNER_GONE);
+    expect(w.mailed).toEqual([]);
   });
 
   it('email typed-in addresses with their own unsubscribe links, past the day’s limit Skipped', async () => {
