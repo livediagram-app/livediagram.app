@@ -750,6 +750,8 @@ In Plan mode:
     - Escape, Tab or a press outside closes the menu (Escape never closes the card); adding a label keeps it open
       for the next.
     - A label lives only while a card carries it: removing its last use forgets it, so it is no longer offered.
+    - A custom Labels field's menu works the same over its own labels: those the plan's cards carry in that field,
+      never the built-in Labels' (item-types.md "Custom field kinds").
       Counts are of the plan's cards outside the Trash; archived cards count.
   - **Checklist**: a progress bar and "2 of 5" over its steps; each step's text is edited in place, ticked with
     a rounded box, and taken off with ×; **Add a step** keeps its place for the next. A long step **wraps** onto as
