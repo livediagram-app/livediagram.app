@@ -42,9 +42,11 @@ storage, route or room op.
   `locked: true` is not a refusal. `markNote` takes the browser's selection when the view's own is empty
   (`domPicked`), adds the mark, the host commits the flow's blocks and the marker in one `commitTabs` over the real
   tab (no edit lens while reading, so it writes the saved flow), then `openNote(id, kind)`.
-- **Abandoned**: the note `addReadingNote` put is watched through `openNoteId` (the Assign dialog's note, else the
-  open thread's). Once it has opened and closed again holding nothing (`noteHoldsConversation` false),
-  `withAbandonedNoteDropped` takes its mark and its marker off in one `commitTabs`. Once per note.
+- **Abandoned**: every note `addReadingNote` put is watched (`freshNotes`, by id with its tab) through `openNoteId`
+  (the Assign dialog's note, else the open thread's). Once it has opened and is no longer the open one (closed, or a
+  second note's thread opened over it) holding nothing (`noteHoldsConversation` false), `withAbandonedNoteDropped`
+  takes its mark and its marker off its own tab in one `commitTabs`, even with another page open by then. Once per
+  note.
 - **Text deleted**: `useArticleIntake` and `write_article` (`article-write.ts`) call `withEmptyNoteMarkersRemoved`:
   only notes holding nothing lose their marker. Save keeps markers as before; Discard still drops the notes only the
   draft marked (`withDraftDiscarded`, unchanged).
