@@ -1,11 +1,11 @@
 'use client';
 
 // The selection menu (liveworkspace/docs/specs/004-index/send-to-plan.md "The selection menu", Work Tracker 1462):
-// Cut, Copy and Paste, then Comment and Add Action where the app notes words, then Send to Plan and Send to Diagram,
-// for the words picked in an article's writing. Drawn by
-// the editor's SendToPlanHost from the one open request (selection-menu-store), on the shared PortalMenu: at the
-// pointer for a right-click, under the words from the keyboard, docked to the screen's edge on a touch screen.
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+// Cut, Copy and Paste, then one group of what to do with the words: Comment and Add Action where the app notes words,
+// Send to Plan and Send to Diagram, for the words picked in an article's writing. Drawn by the editor's SendToPlanHost
+// from the one open request (selection-menu-store), on the shared PortalMenu: at the pointer for a right-click, under
+// the words from the keyboard or from the press that picked them, docked to the screen's edge on a touch screen.
+import { useEffect, useRef, useSyncExternalStore, type ReactNode } from 'react';
 import {
   lucideCircleCheck,
   lucideClipboardPaste,
@@ -58,6 +58,9 @@ export function SelectionMenuHost() {
 
 export function SelectionMenu({ request }: { request: SelectionMenuRequest }) {
   const { actions, docked } = request;
+  // Docked, or opened by the press that picked the words: focus stays where it is (moving it could clear the words a
+  // touch picked, and would take ⌘C and the note keys from words a mouse just picked).
+  const still = docked || !!request.quiet;
   const close = () => closeSelectionMenu(request.id);
   const then = (fn: () => void) => () => {
     close();
@@ -76,7 +79,7 @@ export function SelectionMenu({ request }: { request: SelectionMenuRequest }) {
   // put the caret back on the words before they act (article-selection-menu's restore).
   const rows = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (docked) return;
+    if (still) return;
     // The menu shows once it is placed, a frame or two after it mounts: keep trying until a row has focus.
     let tries = FOCUS_TRIES;
     let frame = 0;
@@ -91,9 +94,25 @@ export function SelectionMenu({ request }: { request: SelectionMenuRequest }) {
     };
     focusFirst();
     return () => cancelAnimationFrame(frame);
-  }, [docked, request.id]);
+  }, [still, request.id]);
+  // Comment and Add Action: live where the words may take a note, greyed with the reason where the session may note
+  // but not there (the Title, a table).
+  const notes = !!(actions.comment || actions.addAction || actions.noteWhy);
   // A touch screen has no keys to show.
   const keys = (k: string) => (docked ? undefined : <Keys k={k} />);
+  // Comment or Add Action: its verb on the words, or greyed with why these words take none (a greyed row never runs
+  // its press).
+  const noteRow = (label: string, icon: ReactNode, k: string, verb?: (() => void) | null) => (
+    <MenuActionRow
+      plain
+      label={label}
+      icon={icon}
+      aside={verb ? keys(k) : undefined}
+      disabled={!verb}
+      why={verb ? null : actions.noteWhy}
+      onClick={then(verb ?? close)}
+    />
+  );
   return (
     <PortalMenu
       anchor={request.anchor}
@@ -102,8 +121,7 @@ export function SelectionMenu({ request }: { request: SelectionMenuRequest }) {
       onClose={close}
       label="Selection"
       landmark="Selection actions"
-      // Docked, focus stays put: moving it could clear the words a touch picked.
-      initialFocus={docked ? 'none' : 'first'}
+      initialFocus={still ? 'none' : 'first'}
     >
       <div ref={rows} {...{ [SELECTION_MENU_ATTR]: '' }} className="contents">
         {actions.cut ? (
@@ -132,26 +150,13 @@ export function SelectionMenu({ request }: { request: SelectionMenuRequest }) {
             onClick={then(actions.paste)}
           />
         ) : null}
-        {actions.comment || actions.addAction ? <MenuGroupSeparator /> : null}
-        {actions.comment ? (
-          <MenuActionRow
-            plain
-            label="Comment"
-            icon={<CommentIcon />}
-            aside={keys('Mod-Alt-m')}
-            onClick={then(actions.comment)}
-          />
+        {notes || actions.sendToPlan || actions.sendToDiagram ? <MenuGroupSeparator /> : null}
+        {notes ? (
+          <>
+            {noteRow('Comment', <CommentIcon />, 'Mod-Alt-m', actions.comment)}
+            {noteRow('Add Action', <ActionIcon />, 'Mod-Alt-a', actions.addAction)}
+          </>
         ) : null}
-        {actions.addAction ? (
-          <MenuActionRow
-            plain
-            label="Add Action"
-            icon={<ActionIcon />}
-            aside={keys('Mod-Alt-a')}
-            onClick={then(actions.addAction)}
-          />
-        ) : null}
-        {actions.sendToPlan || actions.sendToDiagram ? <MenuGroupSeparator /> : null}
         {actions.sendToPlan ? (
           <MenuActionRow
             plain

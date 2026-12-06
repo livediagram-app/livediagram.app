@@ -1,6 +1,11 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { canNoteHere, selectionNoteVerb, setSelectionNoteEntry } from './selection-note-entry';
+import {
+  canNoteHere,
+  selectionNoteVerb,
+  selectionNoteWhyNot,
+  setSelectionNoteEntry,
+} from './selection-note-entry';
 
 let unregister = () => {};
 afterEach(() => unregister());
@@ -22,6 +27,22 @@ describe('the selection menu’s note entry', () => {
     expect(note).toHaveBeenCalledWith('action', writing);
     may = false;
     expect(selectionNoteVerb(writing, 'comment')).toBeNull();
+  });
+
+  it('names why these words take no note only where the session may note but not here', () => {
+    expect(selectionNoteWhyNot(writing)).toBeNull();
+    let may = false;
+    unregister = setSelectionNoteEntry({
+      canNote: () => may,
+      whyNot: () => 'Not here',
+      note: vi.fn(),
+    });
+    expect(selectionNoteWhyNot(writing)).toBe('Not here');
+    may = true;
+    expect(selectionNoteWhyNot(writing)).toBeNull();
+    unregister();
+    unregister = setSelectionNoteEntry({ canNote: () => false, note: vi.fn() });
+    expect(selectionNoteWhyNot(writing)).toBeNull();
   });
 
   it('is taken away by its own unregister, never by a stale one', () => {

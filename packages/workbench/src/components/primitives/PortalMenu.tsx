@@ -369,6 +369,7 @@ export function MenuActionRow({
   plain = false,
   labelStyle,
   aside,
+  why,
 }: {
   label: string;
   // A plain row's trailing mark at its right edge (a count badge), hidden from the row's name.
@@ -388,6 +389,8 @@ export function MenuActionRow({
   // menu's shape based on state the user can't see, and they'd learn the
   // menu differently each time.
   disabled?: boolean;
+  // A plain disabled row's reason, a quiet line under its label (Comment in a table: "Not available in a table").
+  why?: string | null;
 }) {
   const { itemProps } = useMenuItemProps({ disabled });
   if (disabled && plain) {
@@ -402,7 +405,12 @@ export function MenuActionRow({
         <span className="flex h-lh w-5 shrink-0 items-center justify-center [&_svg]:h-4 [&_svg]:w-4">
           {icon}
         </span>
-        <span className="min-w-0 flex-1">{label}</span>
+        <span className="min-w-0 flex-1">
+          {label}
+          {why ? (
+            <span className="block text-xs text-slate-500 dark:text-slate-400">{why}</span>
+          ) : null}
+        </span>
       </span>
     );
   }
