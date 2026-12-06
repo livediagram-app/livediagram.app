@@ -203,7 +203,7 @@ export const LANDING_SECTIONS: LandingSection[] = [
         group: 'Work together live',
         title: 'From the canvas to the plan',
         description:
-          'Send a sticky, a shape or a comment thread to a board in liveplanner as a card, and a chip on the element shows where the card stands. Or select a whole roadmap and choose Make Plan Cards: shapes become cards, arrows become what each card waits on, lanes become columns and dates become start and due dates. Make them again after a change and the same cards update.',
+          'Send a sticky, a shape or a comment thread to a board in liveplanner as a card, and a chip on the element shows where the card stands. Or select a whole roadmap and send it to a plan: shapes become cards, arrows become what each card waits on, lanes become columns and dates become start and due dates. Make them again after a change and the same cards update.',
       },
       {
         art: <CallArt />,
