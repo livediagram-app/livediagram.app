@@ -5,7 +5,6 @@ import {
   EMBED_MENU_MIN_WIDTH,
   centredScrollTop,
   embedMenuFit,
-  nearestScrollTop,
 } from './embed-tab-menu-fit';
 
 // The embed's tab menu fits its frame (docs/specs/013-workspace/embeds.md "What renders", Work Tracker 1600).
@@ -40,22 +39,5 @@ describe('centredScrollTop', () => {
     expect(
       centredScrollTop({ top: 4, height: 28 }, { scrollTop: 0, height: 200, padding: 0 }),
     ).toBe(0);
-  });
-});
-
-describe('nearestScrollTop', () => {
-  const view = { scrollTop: 100, height: 200, padding: 4 };
-
-  it('leaves a row already in view where it is', () => {
-    expect(nearestScrollTop({ top: 150, height: 28 }, view)).toBe(100);
-  });
-
-  it('scrolls up to a row above the view', () => {
-    expect(nearestScrollTop({ top: 60, height: 28 }, view)).toBe(56);
-    expect(nearestScrollTop({ top: 2, height: 28 }, view)).toBe(0);
-  });
-
-  it('scrolls down just far enough for a row below the view', () => {
-    expect(nearestScrollTop({ top: 400, height: 28 }, view)).toBe(232);
   });
 });

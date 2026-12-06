@@ -29,10 +29,17 @@ let switcherTop = 300;
 function stubLayout() {
   const isMenu = (el: Element) => el.hasAttribute('data-embed-tab-menu');
   const isRow = (el: Element) => el.getAttribute('role') === 'menuitemradio';
+  // A row's place in the menu's content; on screen it moves up by the menu's scroll (the menu's own top is 0).
+  const rowTop = (el: Element) => PAD + Array.from(el.parentElement!.children).indexOf(el) * ROW;
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
     this: HTMLElement,
   ) {
-    const top = this.getAttribute('aria-haspopup') === 'menu' ? switcherTop : 0;
+    const top =
+      this.getAttribute('aria-haspopup') === 'menu'
+        ? switcherTop
+        : isRow(this)
+          ? rowTop(this) - this.parentElement!.scrollTop
+          : 0;
     return {
       top,
       left: 120,
@@ -52,9 +59,7 @@ function stubLayout() {
     vi.spyOn(HTMLElement.prototype, name, 'get').mockImplementation(function (this: HTMLElement) {
       return get(this);
     });
-  getter('offsetTop', (el) =>
-    isRow(el) ? PAD + Array.from(el.parentElement!.children).indexOf(el) * ROW : 0,
-  );
+  getter('offsetTop', (el) => (isRow(el) ? rowTop(el) : 0));
   getter('offsetHeight', (el) => (isRow(el) ? ROW : 0));
   getter('scrollHeight', (el) => (isMenu(el) ? 2 * PAD + el.children.length * ROW : 0));
   getter('clientHeight', (el) => {

@@ -133,3 +133,30 @@ export function isTextEditFocused(): boolean {
 export function openedFromKeyboard(): boolean {
   return lastInputWasKeyboard();
 }
+
+/** The room kept around a row the keys bring into view, in px. */
+const REVEAL_PAD = 4;
+
+/**
+ * Keep a focused row in view inside a scrolling menu (M1, M4): the hooks focus with `preventScroll`, so the page (and
+ * the page around an embed's frame) never moves; this scrolls only the menu's own scrolling boxes, from the row up to
+ * the surface, by the least that shows the row. A row already in view leaves them where they are.
+ */
+export function revealInMenu(surface: HTMLElement, row: HTMLElement): void {
+  if (row === surface || !surface.contains(row)) return;
+  let box: HTMLElement | null = row.parentElement;
+  while (box) {
+    if (box.scrollHeight > box.clientHeight) {
+      const view = box.getBoundingClientRect();
+      const item = row.getBoundingClientRect();
+      // The row's place inside the box's scrolled content.
+      const top = item.top - view.top - box.clientTop + box.scrollTop;
+      const bottom = top + item.height;
+      if (top - REVEAL_PAD < box.scrollTop) box.scrollTop = Math.max(0, top - REVEAL_PAD);
+      else if (bottom + REVEAL_PAD > box.scrollTop + box.clientHeight)
+        box.scrollTop = bottom + REVEAL_PAD - box.clientHeight;
+    }
+    if (box === surface) return;
+    box = box.parentElement;
+  }
+}

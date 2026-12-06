@@ -32,11 +32,3 @@ export type RowBox = { top: number; height: number };
 export function centredScrollTop(row: RowBox, view: ScrollView): number {
   return Math.max(0, Math.round(row.top - (view.height - row.height) / 2));
 }
-
-/** The scrollTop that brings `row` just into view, or the same one when it already is (a row the keys reach). */
-export function nearestScrollTop(row: RowBox, view: ScrollView): number {
-  if (row.top - view.padding < view.scrollTop) return Math.max(0, row.top - view.padding);
-  const bottom = row.top + row.height + view.padding;
-  if (bottom > view.scrollTop + view.height) return bottom - view.height;
-  return view.scrollTop;
-}

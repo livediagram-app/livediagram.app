@@ -15,7 +15,7 @@
 import { useCallback, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { Glyph, MenuIcon, useClickOutside, useMenu, useMenuButton } from '@liveworkspace/ui';
 import { useLiveEmbedTabsFixed } from '../live-embed/useLiveEmbedTabsFixed';
-import { centredScrollTop, embedMenuFit, nearestScrollTop } from './embed-tab-menu-fit';
+import { centredScrollTop, embedMenuFit } from './embed-tab-menu-fit';
 
 // The external-link glyph, shared with each app's workbench chrome.
 export function OpenExternalIcon() {
@@ -188,23 +188,7 @@ export function EmbedTabMenu({
     window.addEventListener('resize', fit);
     return () => window.removeEventListener('resize', fit);
   }, [trigger]);
-
-  // The menu's keys move focus without scrolling (useMenu focuses with preventScroll, so the page around an
-  // embed's frame never moves); this keeps the row they reach in view inside the menu instead.
-  useLayoutEffect(() => {
-    const menu = surface.current;
-    if (!menu) return;
-    const onFocusIn = (e: FocusEvent) => {
-      const row = e.target;
-      if (!(row instanceof HTMLElement) || row === menu) return;
-      menu.scrollTop = nearestScrollTop(
-        { top: row.offsetTop, height: row.offsetHeight },
-        { scrollTop: menu.scrollTop, height: menu.clientHeight, padding: 4 },
-      );
-    };
-    menu.addEventListener('focusin', onFocusIn);
-    return () => menu.removeEventListener('focusin', onFocusIn);
-  }, []);
+  // The row the keys reach stays in view through useMenu itself (revealInMenu), as in every scrolling menu.
 
   return (
     <div

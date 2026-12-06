@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   focusablesOf,
   isInMenuSurface,
@@ -8,6 +8,7 @@ import {
   menuItemsOf,
   openedFromKeyboard,
   ownsFocus,
+  revealInMenu,
   tabbableNeighbour,
 } from './menu-dom';
 
@@ -131,5 +132,49 @@ describe('openedFromKeyboard', () => {
     expect(openedFromKeyboard()).toBe(true);
     document.dispatchEvent(new Event('pointerdown'));
     expect(openedFromKeyboard()).toBe(false);
+  });
+});
+
+describe('revealInMenu', () => {
+  // A surface holding a header and a 100 px list that scrolls 300 px of 30 px rows (jsdom has no layout).
+  function scrollingMenu() {
+    document.body.innerHTML =
+      '<div id="s" data-menu-surface="command"><p>Header</p><div id="list">' +
+      Array.from({ length: 10 }, (_, i) => `<button id="r${i}">Row ${i}</button>`).join('') +
+      '</div></div><button id="outside">Outside</button>';
+    const list = document.getElementById('list')!;
+    vi.spyOn(list, 'scrollHeight', 'get').mockReturnValue(300);
+    vi.spyOn(list, 'clientHeight', 'get').mockReturnValue(100);
+    vi.spyOn(list, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 40, 160, 100));
+    for (let i = 0; i < 10; i++) {
+      const row = document.getElementById(`r${i}`)!;
+      vi.spyOn(row, 'getBoundingClientRect').mockImplementation(
+        () => new DOMRect(0, 40 + i * 30 - list.scrollTop, 160, 30),
+      );
+    }
+    return { surface: document.getElementById('s')!, list };
+  }
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    document.body.innerHTML = '';
+  });
+
+  it('scrolls the list inside the surface down, then up, to the row, by the least it takes', () => {
+    const { surface, list } = scrollingMenu();
+    revealInMenu(surface, document.getElementById('r2')!);
+    expect(list.scrollTop).toBe(0);
+    revealInMenu(surface, document.getElementById('r5')!);
+    expect(list.scrollTop).toBe(5 * 30 + 30 + 4 - 100);
+    revealInMenu(surface, document.getElementById('r1')!);
+    expect(list.scrollTop).toBe(30 - 4);
+  });
+
+  it('leaves alone a row outside the surface, and the surface itself', () => {
+    const { surface, list } = scrollingMenu();
+    list.scrollTop = 50;
+    revealInMenu(surface, document.getElementById('outside')!);
+    revealInMenu(surface, surface);
+    expect(list.scrollTop).toBe(50);
   });
 });

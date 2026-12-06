@@ -332,6 +332,102 @@ describe('useMenu', () => {
     expect(warn).toHaveBeenCalledWith('[menu] opened with no items', expect.anything());
     warn.mockRestore();
   });
+
+  // A menu with more rows than fit scrolls itself to the row focus reaches, never the page (Work Tracker 1600).
+  it('keeps the row the keys reach in view in a scrolling menu', () => {
+    const ROW = 28;
+    const VIEW = 140; // five rows
+    const rows = Array.from({ length: 30 }, (_, i) => `Row ${i}`);
+    // jsdom has no layout: the surface is VIEW tall and scrolls a list of ROW-tall rows, the first at the top.
+    const isSurface = (el: Element) => el.hasAttribute('data-menu-surface');
+    const index = (el: Element) => Array.from(el.parentElement!.children).indexOf(el);
+    const spies = [
+      vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        return isSurface(this) ? rows.length * ROW : 0;
+      }),
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        return isSurface(this) ? VIEW : 0;
+      }),
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        const top = isSurface(this) ? 0 : index(this) * ROW - this.parentElement!.scrollTop;
+        return new DOMRect(0, top, 160, isSurface(this) ? VIEW : ROW);
+      }),
+    ];
+    try {
+      render(
+        <Menu onClose={() => {}}>
+          {rows.map((name) => (
+            <button key={name} role="menuitem" tabIndex={-1}>
+              {name}
+            </button>
+          ))}
+        </Menu>,
+      );
+      const menu = screen.getByRole('menu');
+      expect(focused()).toBe('Row 0');
+      expect(menu.scrollTop).toBe(0);
+      for (let i = 0; i < 9; i++) key('ArrowDown');
+      // Row 9 (252 to 280) and its 4 px of room, at the bottom of the 140 px view.
+      expect(focused()).toBe('Row 9');
+      expect(menu.scrollTop).toBe(9 * ROW + ROW + 4 - VIEW);
+      // A row still in view leaves the scroll alone; one above it scrolls back up to it.
+      key('ArrowUp');
+      expect(menu.scrollTop).toBe(9 * ROW + ROW + 4 - VIEW);
+      key('Home');
+      expect(focused()).toBe('Row 0');
+      expect(menu.scrollTop).toBe(0);
+      key('End');
+      expect(menu.scrollTop).toBe(rows.length * ROW + 4 - VIEW);
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
+  });
+
+  it('opens a scrolling menu with its checked entry in view', () => {
+    const ROW = 28;
+    const VIEW = 140;
+    const isSurface = (el: Element) => el.hasAttribute('data-menu-surface');
+    const spies = [
+      vi.spyOn(HTMLElement.prototype, 'scrollHeight', 'get').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        return isSurface(this) ? 30 * ROW : 0;
+      }),
+      vi.spyOn(HTMLElement.prototype, 'clientHeight', 'get').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        return isSurface(this) ? VIEW : 0;
+      }),
+      vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (
+        this: HTMLElement,
+      ) {
+        if (isSurface(this)) return new DOMRect(0, 0, 160, VIEW);
+        const i = Array.from(this.parentElement!.children).indexOf(this);
+        return new DOMRect(0, i * ROW - this.parentElement!.scrollTop, 160, ROW);
+      }),
+    ];
+    try {
+      render(
+        <Menu onClose={() => {}}>
+          {Array.from({ length: 30 }, (_, i) => (
+            <button key={i} role="menuitemradio" aria-checked={i === 20} tabIndex={-1}>
+              {`Row ${i}`}
+            </button>
+          ))}
+        </Menu>,
+      );
+      expect(focused()).toBe('Row 20');
+      expect(screen.getByRole('menu').scrollTop).toBe(20 * ROW + ROW + 4 - VIEW);
+    } finally {
+      for (const spy of spies) spy.mockRestore();
+    }
+  });
 });
 
 describe('useMenu submenus', () => {
