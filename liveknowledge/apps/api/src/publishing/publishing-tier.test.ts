@@ -81,9 +81,9 @@ function ownedBy(owner: string) {
   kit.db.sql.exec(
     "INSERT INTO test_share_links (code, document_id, role, tab_id, created_at) VALUES ('EDIT', 'kb', 'edit', NULL, 1)",
   );
-  return (method: string, payload?: unknown) =>
+  return (method: string, payload?: unknown, query = '') =>
     handleDocuments(
-      makeTestRouteContext(method, PUBLISHING, {
+      makeTestRouteContext(method, `${PUBLISHING}${query}`, {
         env: kit.db.env,
         owner: 'user_e',
         accountUserId: 'user_e',
@@ -285,6 +285,26 @@ describe('a knowledgebase with no account behind it', () => {
     expect(read).toMatchObject({ published: false, usage: { used: 0, limit: 0 }, guest: true });
     expect(read.owner).toBeUndefined();
     expect(await (await as('DELETE')).json()).toMatchObject({ usage: { used: 0, limit: 0 } });
+    expect(fake.to('gauge')).toEqual([]);
+  });
+
+  it('lets a guest’s site from before Pro answer until its first count, which takes it down', async () => {
+    await world();
+    const as = ownedBy('guest_9');
+    expect((await as('PUT', body())).status).toBe(200);
+    proEnv(kit.db.env, fake);
+    // A preview of a section counts nothing: the site from before still answers.
+    expect(await (await as('GET', undefined, '?root=deploys')).json()).toMatchObject({
+      published: true,
+      usage: { used: 1, limit: 0 },
+      guest: true,
+    });
+    // The dialog's first read counts it against Free's none: it comes down.
+    expect(await (await as('GET')).json()).toMatchObject({
+      published: false,
+      usage: { used: 0, limit: 0 },
+      guest: true,
+    });
     expect(fake.to('gauge')).toEqual([]);
   });
 
