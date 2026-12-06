@@ -116,9 +116,9 @@ person's notifications after they signed out, and the next person to use it saw 
    None (the common case, and every browser that never turned phone notifications on): it does nothing more, with no
    request and without registering the worker.
 2. It asks accounts to remove the device by its endpoint (`DELETE /push/devices` `{ endpoint }`), while the session
-   still holds: through the app's bearer door with a token the app's `POST /api/auth/token` answers (an editor, a
-   marketing page, the Explorer on an app's address; the editors pass the token they already hold), or the session
-   door on liveworkspace.app. It waits at most 3 seconds (`PUSH_FORGET_TIMEOUT_MS`), and a refusal or no answer
+   still holds: through the app's bearer door (`/api/workspace/account`) with a token the app's `POST
+/api/auth/token` answers, asked only now that there is a subscription (`askSignOut` does this for an editor, a
+   marketing page and the Explorer on an app's address), or the session door on liveworkspace.app. It waits at most 3 seconds (`PUSH_FORGET_TIMEOUT_MS`), and a refusal or no answer
    never holds the sign-out.
 3. It unsubscribes the browser, whatever accounts answered, and forgets which device was this one (the Settings
    list's This Device mark). An unsubscribed endpoint is dead at its push service, so a row accounts could not
