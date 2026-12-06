@@ -60,7 +60,7 @@ export function creditsUsedWords(now: number, locale?: string): string {
 /** For everyone else: no number, and nothing about the owner. */
 export const CREDITS_USED_PLAIN = `This month’s AI credits are used. ${ON_DEVICE}`;
 
-/** What the tier above has: "Pro has 1,000 a month." or "Pro for Teams has 500 a member a month." */
+/** What the tier above has: "Pro has 500 a month." or "Pro for Teams has 500 a member a month." */
 export function creditsOffer(tier: PaidTier): string {
   return `${TIER_NAMES[tier]} has ${tierAbove('aiCreditsPerMonth', tier)} a month.`;
 }

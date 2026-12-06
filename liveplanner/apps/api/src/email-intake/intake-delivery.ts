@@ -133,7 +133,7 @@ export async function deliverIntake(
     const spent = await tier!.spend('emailToBoard');
     if (spent && !spent.ok) {
       if (refusedByService(spent)) return 'unavailable';
-      await markMonthFull(env, planId, EMAIL_METER, month, spent.limit ?? limitNow());
+      await markMonthFull(env, planId, EMAIL_METER, month, spent.limit ?? limitNow() ?? 0);
       return 'month_limit';
     }
   }

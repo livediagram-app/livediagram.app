@@ -2,8 +2,7 @@ import { pageCount } from '@liveknowledge/document';
 import type { AgentCommentStamp } from '@liveworkspace/index-app';
 import { restoreHiddenPeople } from '@liveworkspace/api-kit/hidden-people';
 import { restoreKnowledgePeople } from '../knowledge/viewer-people';
-import { countPages, knowledgePagesMax, workerTierOf } from '../knowledge/tier-limits';
-import { tierRefusal } from '@liveworkspace/subscription';
+import { knowledgePagesMax } from '../knowledge/tier-limits';
 import { nextOrderIndex } from '@liveworkspace/api-kit/tab-order';
 import type {
   ChangesetResponse,
@@ -87,22 +86,6 @@ export async function submitChangeset(args: SubmitArgs): Promise<SubmitResult> {
         return {
           status: 409,
           body: { error: 'page_limit', message: `a knowledgebase holds at most ${max} pages` },
-        };
-      }
-      // The owner's Knowledgebase Pages over all of theirs (tiers.md), told the new count.
-      const tier = await workerTierOf(env, document);
-      const refused = await countPages(tier, document.id, pages + 1);
-      if (refused === 'unavailable')
-        return { status: 503, body: { error: 'unavailable', message: 'try again later' } };
-      if (refused) {
-        changesetLog('info', '[changeset] page-limit', where);
-        return {
-          status: 409,
-          body: {
-            error: 'page_limit',
-            message: `the owner's knowledgebases hold at most ${refused.max} pages`,
-            ...tierRefusal(tier, 'knowledgebasePages', refused.used, refused.max),
-          },
         };
       }
     }

@@ -3,9 +3,8 @@
 // another place; any other failure keeps the connection copy and Try again.
 
 import { isPlacementRejection, type PlacementRejection } from '@liveknowledge/api-schema';
-import { TIER_LIMITS } from '@liveworkspace/subscription';
+import { MAX_KNOWLEDGEBASE_PAGES } from '@liveknowledge/document';
 import { ApiError } from '@/lib/api-client';
-import { pagesTierOf } from '@/lib/knowledge-import/import-trim';
 
 export type CreateFailure = {
   // `retry` re-runs the same create; `choose` reopens /new without the refused placement; `explorer` goes back to the
@@ -34,30 +33,19 @@ const CONNECTION_FAILURE: CreateFailure = {
   actionLabel: 'Try again',
 };
 
-const count = (n: number) => n.toLocaleString('en-US');
-
-// The owner's Knowledgebase Pages are all held (docs/specs/030-knowledgebase/tiers.md "Knowledgebase Pages"): a new
-// knowledgebase starts with a page, so there is no room for it. Never the connection: a retry is refused again.
-function pagesFullCopy(body: unknown): CreateFailure {
-  const max =
-    typeof body === 'object' && body !== null && typeof (body as { max?: unknown }).max === 'number'
-      ? (body as { max: number }).max
-      : null;
-  const tier = max === null ? null : pagesTierOf(max);
-  const held = max === null ? 'all the pages your plan holds' : `${count(max)} pages`;
-  const pro = tier === 'free' ? ` Pro holds ${count(TIER_LIMITS.pro.knowledgebasePages)}.` : '';
-  return {
-    action: 'explorer',
-    eyebrow: 'Knowledgebases full',
-    title: 'No room for another knowledgebase',
-    message: `Your Knowledgebases hold ${held}, the most your plan keeps, and a new one starts with a page. Delete pages you no longer need to make room.${pro}`,
-    actionLabel: 'Back to Explorer',
-  };
-}
+// A knowledgebase made with more pages than one holds (docs/specs/030-knowledgebase/tiers.md): never the connection,
+// since a retry is refused again.
+const PAGES_FULL: CreateFailure = {
+  action: 'explorer',
+  eyebrow: 'Too many pages',
+  title: 'Couldn’t create the knowledgebase',
+  message: `A knowledgebase holds ${MAX_KNOWLEDGEBASE_PAGES.toLocaleString('en-US')} pages at most.`,
+  actionLabel: 'Back to Explorer',
+};
 
 export function createFailureCopy(error: unknown): CreateFailure {
   const code = error instanceof ApiError ? error.code : null;
-  if (code === 'page_limit' && error instanceof ApiError) return pagesFullCopy(error.body);
+  if (code === 'page_limit') return PAGES_FULL;
   if (!isPlacementRejection(code)) return CONNECTION_FAILURE;
   return {
     action: 'choose',

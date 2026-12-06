@@ -5,9 +5,9 @@
 //
 // A site answers the public only while it HOLDS a counted place: `published_site.counted` (published-snapshot.ts) is
 // set when the count takes it and cleared when its place is refused. A site never counted (published before Pro, or
-// while the service was out of reach) answers until its first count. A knowledgebase holds one site at most, so a
-// guest's is counted here alone, against Free's 1, which it always fits (019 "A guest's item"). With Pro off nothing
-// here makes a call and no mark is read.
+// while the service was out of reach) answers until its first count. A guest's knowledgebase is counted here alone,
+// against Free's limit (019 "A guest's item"): Free holds none, so with Pro on a guest's is never published. With Pro
+// off nothing here makes a call and no mark is read.
 import {
   markChangedByClaim,
   refusedByService,

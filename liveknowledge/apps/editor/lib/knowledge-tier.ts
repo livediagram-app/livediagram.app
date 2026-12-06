@@ -3,7 +3,6 @@
 // tree, the import panel and AI Knowledge read the same figures. Nothing is held with Pro off.
 import type { KnowledgeTierInfo } from '@liveknowledge/api-schema';
 import { MAX_KNOWLEDGEBASE_PAGES } from '@liveknowledge/document';
-import type { PagesBound } from './knowledge-import/import-trim';
 
 const tiers = new Map<string, KnowledgeTierInfo>();
 const listeners = new Set<() => void>();
@@ -35,38 +34,8 @@ export function knowledgeTierOf(documentId: string | null | undefined): Knowledg
 export const pagesMaxOf = (documentId: string | null | undefined): number =>
   knowledgeTierOf(documentId)?.pagesMax ?? MAX_KNOWLEDGEBASE_PAGES;
 
-// The open knowledgebase's bound with its owner's Knowledgebase Pages over every knowledgebase of theirs (tiers.md
-// "Knowledgebase Pages"), fed by the page tree (`useFeedOpenPagesBound`) once the owner's usage is known; null until
-// then, with Pro off, and for anyone the owner's usage is not theirs to see.
-let openBound: { documentId: string; bound: PagesBound } | null = null;
-const boundWaiters = new Set<() => void>();
-
-export function setOpenPagesBound(documentId: string | null, bound: PagesBound | null): void {
-  openBound = documentId && bound ? { documentId, bound } : null;
-  if (openBound) for (const done of boundWaiters) done();
-}
-
-/** What bounds the open knowledgebase's pages, when its owner's usage is known here. */
-export const openPagesBound = (): PagesBound | null =>
-  openBound && openBound.documentId === open ? openBound.bound : null;
-
-/** Resolves once the open knowledgebase's bound is known, or after `ms`: a page add asked before then waits for it. */
-export function whenOpenPagesBound(ms: number): Promise<void> {
-  if (openPagesBound()) return Promise.resolve();
-  return new Promise((resolve) => {
-    const done = () => {
-      boundWaiters.delete(done);
-      clearTimeout(timer);
-      resolve();
-    };
-    const timer = setTimeout(done, ms);
-    boundWaiters.add(done);
-  });
-}
-
-/** The most pages the open knowledgebase holds: its fixed bound, or less where its owner's limit leaves less room. */
-export const openPagesMax = (): number =>
-  Math.min(pagesMaxOf(open), openPagesBound()?.max ?? Number.POSITIVE_INFINITY);
+/** The most pages the open knowledgebase holds: its fixed bound. */
+export const openPagesMax = (): number => pagesMaxOf(open);
 
 /** The knowledgebase open on this page. */
 export const openKnowledgebase = (): string | null => open;
@@ -75,6 +44,4 @@ export const openKnowledgebase = (): string | null => open;
 export function forgetKnowledgeTiersForTests(): void {
   tiers.clear();
   open = null;
-  openBound = null;
-  boundWaiters.clear();
 }

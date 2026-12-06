@@ -31,24 +31,22 @@ describe('publishLimitOf', () => {
 });
 
 describe('publishLimitSentence', () => {
-  it('words Free’s limit with the offer, and without it', () => {
-    expect(publishLimitSentence(1, 'pro')).toBe(
-      'You have 1 public Knowledgebase, the most Free publishes. Unpublish one to publish this, or publish up to 10 with Pro.',
+  it('words Free, which publishes none, with the offer, and without it', () => {
+    expect(publishLimitSentence(0, 'pro')).toBe(
+      'Publishing to the web comes with Pro. Pro publishes as many as you like.',
     );
-    expect(publishLimitSentence(1, null)).toBe(
-      'You have 1 public Knowledgebase, the most Free publishes. Unpublish one to publish this.',
+    expect(publishLimitSentence(0, 'team')).toBe(
+      'Publishing to the web comes with Pro. Pro for Teams publishes as many as you like.',
     );
-    expect(publishLimitSentence(1, 'team')).toBe(
-      'You have 1 public Knowledgebase, the most Free publishes. Unpublish one to publish this, or publish as many as you like with Pro for Teams.',
-    );
+    expect(publishLimitSentence(0, null)).toBe('Publishing to the web comes with Pro.');
   });
 
-  it('words Pro’s limit, with nothing more to offer on Pro, and a figure no tier has', () => {
-    expect(publishLimitSentence(10, 'pro')).toBe(
-      'You have 10 public Knowledgebases, the most Pro publishes. Unpublish one to publish this.',
-    );
+  it('words a counted figure no tier has, with the offer, and without it', () => {
     expect(publishLimitSentence(3, null)).toBe(
       'You have 3 public Knowledgebases, the most it publishes. Unpublish one to publish this.',
+    );
+    expect(publishLimitSentence(1, 'pro')).toBe(
+      'You have 1 public Knowledgebase, the most it publishes. Unpublish one to publish this, or publish as many as you like with Pro.',
     );
   });
 });

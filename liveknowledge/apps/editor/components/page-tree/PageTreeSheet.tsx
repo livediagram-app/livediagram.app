@@ -162,7 +162,7 @@ export function PageTreeSheet({
           </div>
           {tree.canEdit ? (
             <div className="border-t border-slate-200 p-3 dark:border-slate-800">
-              {/* Knowledgebase Pages, with Pro on, from 80% of the limit (tiers.md), as in the sidebar: a disabled New
+              {/* The knowledgebase's 500 pages, from 80% of them (tiers.md "Pages"), as in the sidebar: a disabled New
                   Page says why. */}
               <PageTreeLimit tabs={tree.tabs} />
               {/* Describe to Set Up, while the knowledgebase is empty (describe-to-set-up.md "The control"): its

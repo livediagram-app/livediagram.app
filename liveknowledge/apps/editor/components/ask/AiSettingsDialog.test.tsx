@@ -137,7 +137,7 @@ describe('which AI', () => {
   });
 
   it('says built-in AI spends AI credits with Pro on, and a key never does', async () => {
-    setKnowledgeTier('d1', { pagesMax: 500, pagesLimit: 500, historyDays: 30 });
+    setKnowledgeTier('d1', { pagesMax: 500, historyDays: 30 });
     api.apiKnowledgeAi.mockResolvedValue(settings({ builtIn: true }));
     await open();
     const group = screen.getByRole('radiogroup', { name: 'Which AI' });

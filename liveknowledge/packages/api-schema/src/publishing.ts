@@ -26,7 +26,7 @@ export type PublishedSiteWire = {
 
 /** With Pro on (publishing.md "Tiers"): the knowledgebases the owner has published, over all of theirs, against
  *  their tier's Public Knowledgebases (`used` only when the api has just counted, `limit` null for unlimited), and
- *  that owner. A guest's knowledgebase names no owner and says `guest`: Free's 1, counted in it alone. All absent with
+ *  that owner. A guest's knowledgebase names no owner and says `guest`: Free's none, counted in it alone. All absent with
  *  Pro off. */
 export type PublishingTierSaid = {
   usage?: { used?: number; limit: number | null };

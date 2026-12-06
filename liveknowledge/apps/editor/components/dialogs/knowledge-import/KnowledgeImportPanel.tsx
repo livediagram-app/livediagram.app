@@ -83,11 +83,7 @@ export function KnowledgeImportPanel({
   return (
     <>
       {state.leftOut ? (
-        <ImportTrimmedNote
-          imported={result.imported}
-          leftOut={state.leftOut}
-          bound={state.bound ?? null}
-        />
+        <ImportTrimmedNote imported={result.imported} leftOut={state.leftOut} />
       ) : null}
       <ImportDoneStep
         result={result}

@@ -8,8 +8,6 @@ import {
   GUEST_LIMITS,
   itemPayer,
   limitOf,
-  refusedByService,
-  tierRefusal,
   type Entitlement,
   type Gauge,
   type GaugeResult,
@@ -35,38 +33,11 @@ type KnowledgeTier = Pick<ItemTier, 'on' | 'guest' | 'limit'> & {
   readonly owner: OwnerScope | null;
 };
 
-/** What tells the subscription service a knowledgebase's page count: the room's ItemTier or the Worker's tier. */
-type PagesCounter = KnowledgeTier & {
-  count(
-    meter: ItemMeter,
-    item: string,
-    used: number,
-    adding?: boolean,
-  ): Promise<ItemCountResult | null>;
-  recount(meter: ItemMeter, item: string, used: number): void;
-};
-
-/** The most pages one knowledgebase holds: a fixed bound on every tier (MAX_KNOWLEDGEBASE_PAGES, 500). The owner's
- *  Knowledgebase Pages, over every knowledgebase they own, are the service's to count (`countPages`). */
+/** The most pages one knowledgebase holds: a fixed bound on every tier (MAX_KNOWLEDGEBASE_PAGES, 500). An owner's
+ *  pages over all their knowledgebases are not limited (owner, 2026-12-06). */
 export const knowledgePagesMax = (_tier?: KnowledgeTier | null): number => MAX_KNOWLEDGEBASE_PAGES;
 
-/**
- * A knowledgebase that grows to `pages`, told to the service (tiers.md "Knowledgebase Pages"): null when it is let
- * through (Pro off, a guest's or nobody's, the service out of reach, or within the owner's limit), else the refusal:
- * `page_limit` at the owner's limit, with their total and limit, or `unavailable` when the service refused the request.
- */
-export async function countPages(
-  tier: PagesCounter | null,
-  documentId: string,
-  pages: number,
-): Promise<{ used: number; max: number } | 'unavailable' | null> {
-  const result = tier ? await tier.count('pages', documentId, pages, true) : null;
-  if (!result || result.ok) return null;
-  if (refusedByService(result)) return 'unavailable';
-  return { used: result.used, max: result.limit ?? 0 };
-}
-
-/** The knowledgebase is going for good: its pages and rules leave its owner's counts (019 "Meters": item counts),
+/** The knowledgebase is going for good: its rules leave its owner's counts (019 "Meters": item counts),
  *  told while its head still names the owner, in the background. Nothing with Pro off; a refresh never throws. */
 export async function leaveItemCounts(
   tier: Pick<ItemTier, 'on' | 'fresh' | 'refresh' | 'recount'>,
@@ -74,36 +45,20 @@ export async function leaveItemCounts(
 ): Promise<void> {
   if (!tier.on) return;
   if (!tier.fresh()) await tier.refresh();
-  tier.recount('pages', documentId, 0);
   tier.recount('rules', documentId, 0);
-}
-
-/** The answer to a page add the owner's Knowledgebase Pages refused (`countPages`). */
-export function pagesRefused(
-  tier: KnowledgeTier | null,
-  refused: { used: number; max: number } | 'unavailable',
-): Response {
-  if (refused === 'unavailable') return json({ error: 'unavailable' }, { status: 503 });
-  return json(
-    { error: 'page_limit', ...tierRefusal(tier, 'knowledgebasePages', refused.used, refused.max) },
-    { status: 409 },
-  );
 }
 
 /** The days of page reads and agents seen kept: the tier's AI Knowledge History, 90 with Pro off. */
 export const knowledgeHistoryDays = (tier: KnowledgeTier | null): number =>
   tier ? tier.limit('aiKnowledgeHistoryDays', READS_KEPT_DAYS) : READS_KEPT_DAYS;
 
-/** The document read's `knowledgeTier` (tiers.md): the most pages one knowledgebase holds, the owner's Knowledgebase
- *  Pages over all of theirs (absent for a guest's and nobody's, which keep to the bound alone), and the days of history
+/** The document read's `knowledgeTier` (tiers.md): the most pages one knowledgebase holds and the days of history
  *  kept, with who to offer an upgrade for. Null with Pro off. */
 export function knowledgeTierInfo(tier: KnowledgeTier | null): KnowledgeTierInfo | null {
   const head = tierHead(tier);
   if (!head) return null;
-  const pagesLimit = tier!.owner ? tier!.limit('knowledgebasePages', null) : null;
   return {
     pagesMax: knowledgePagesMax(tier),
-    ...(pagesLimit !== null ? { pagesLimit } : {}),
     historyDays: knowledgeHistoryDays(tier),
     ...head,
   };
@@ -237,8 +192,8 @@ export async function workerTierOf(
   return client.enabled ? WorkerTier.of(client, head) : null;
 }
 
-/** A page-tree refusal as the api answers it: 409 with the reason. `page_limit` here is the one knowledgebase's fixed
- *  bound; the owner's limit over all of theirs is `pagesRefused`'s. */
+/** A page-tree refusal as the api answers it: 409 with the reason. `page_limit` is the one knowledgebase's fixed
+ *  bound, the only page limit there is. */
 export function pageTreeConflict(reason: PageTreeRefusal): Response {
   return json({ error: reason }, { status: 409 });
 }

@@ -15,7 +15,7 @@ const SHARE_LINKS =
 const AGENTS =
   'An MCP server, a REST API with personal tokens and a command-line tool let scripts and AI agents read the plan and add, edit and move cards, sheets and forms, with their changes shown live. In AI tools that support MCP Apps, a plan opens as a live board view in the chat.';
 const FREE =
-  'liveplanner is free to start, with every feature on the free plan, no ads and no third-party trackers. A board exports as CSV, an image, a PDF or a Markdown outline, a sheet as CSV, and the whole plan as one .liveplanner file that imports back, so your work is never locked in.';
+  'liveplanner is free to start, with almost every feature on the free plan (public roadmaps come with Pro), no ads and no third-party trackers. A board exports as CSV, an image, a PDF or a Markdown outline, a sheet as CSV, and the whole plan as one .liveplanner file that imports back, so your work is never locked in.';
 const ACCOUNT =
   'Signing in is optional and free. It adds teams with shared folders, and the tools that keep working while nobody has the plan open: Automations, Email to Board and calendar feeds.';
 const SESSIONS =
@@ -46,7 +46,7 @@ const LIST: Alternative[] = [
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: 'Free (Pro adds public roadmaps and higher limits)',
         them: 'Free for up to 10 collaborators, then paid plans per user',
       },
       {
@@ -106,7 +106,7 @@ const LIST: Alternative[] = [
     faqs: [
       {
         q: 'Is liveplanner a free alternative to Trello?',
-        a: 'Yes. Every feature works on the free plan, with no trial. Paid plans raise a few limits.',
+        a: 'Yes. Almost every feature works on the free plan, with no trial. Pro adds public roadmaps and raises a few limits.',
       },
       {
         q: 'Can I move my Trello boards across?',
@@ -134,7 +134,7 @@ const LIST: Alternative[] = [
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: 'Free (Pro adds public roadmaps and higher limits)',
         them: 'Free for up to two people, then paid plans per seat',
       },
       {
@@ -165,7 +165,7 @@ const LIST: Alternative[] = [
       'Your organisation wants enterprise administration, security controls and support from one vendor.',
     ],
     usBest: [
-      'No seats needed and no feature gating: every feature works on the free plan, and nobody needs an account to start.',
+      'No seats needed: almost every feature works on the free plan, and nobody needs an account to start.',
       'A Gantt chart, due and start calendars and charts by field, all drawn live from the cards, with bars you drag to change dates.',
       SESSIONS,
       GANTT_CLASHES,
@@ -197,7 +197,7 @@ const LIST: Alternative[] = [
     faqs: [
       {
         q: 'Is liveplanner a free alternative to Asana?',
-        a: 'Yes. Nobody needs a seat to start: every feature works on the free plan, and paid plans raise a few limits.',
+        a: 'Yes. Nobody needs a seat to start: almost every feature works on the free plan, and Pro adds public roadmaps and raises a few limits.',
       },
       {
         q: 'Can I import my Asana projects?',
@@ -225,7 +225,7 @@ const LIST: Alternative[] = [
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: 'Free (Pro adds public roadmaps and higher limits)',
         them: 'Paid plans per seat from three seats, free for two',
       },
       {
@@ -267,7 +267,7 @@ const LIST: Alternative[] = [
       {
         heading: 'Boards, fields and dashboards, without seats',
         paragraphs: [
-          'Monday.com charges by seat, so adding a person to the work is a purchasing decision. In liveplanner it is a link. Every feature works on the free plan, and a guest can open a shared plan and work on it with you straight away.',
+          'Monday.com charges by seat, so adding a person to the work is a purchasing decision. In liveplanner it is a link. Almost every feature works on the free plan, and a guest can open a shared plan and work on it with you straight away.',
           'The building blocks will feel familiar: boards of cards, card types that carry the fields your team tracks, swimlanes by any field, header widgets that count what is due or stale, and Dashboard tabs that lay boards, sheets and charts out in rows of slots, each one live.',
         ],
       },
@@ -285,7 +285,7 @@ const LIST: Alternative[] = [
     faqs: [
       {
         q: 'Is liveplanner a free alternative to Monday.com?',
-        a: 'Yes. Every feature works on the free plan, with no seats needed. Paid plans raise a few limits.',
+        a: 'Yes. Almost every feature works on the free plan, with no seats needed. Pro adds public roadmaps and raises a few limits.',
       },
       {
         q: 'Can I bring my Monday.com boards across?',
@@ -313,7 +313,7 @@ const LIST: Alternative[] = [
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: 'Free (Pro adds public roadmaps and higher limits)',
         them: 'Free plan, then paid plans',
       },
       {
@@ -386,7 +386,7 @@ const LIST: Alternative[] = [
       },
       {
         q: 'Is it free?',
-        a: 'Yes. Every feature works on the free plan, with no trial. Paid plans raise a few limits.',
+        a: 'Yes. Almost every feature works on the free plan, with no trial. Pro adds public roadmaps and raises a few limits.',
       },
     ],
   },
@@ -402,7 +402,7 @@ const LIST: Alternative[] = [
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: 'Free (Pro adds public roadmaps and higher limits)',
         them: 'Free for small teams, then paid plans',
       },
       {
@@ -476,7 +476,7 @@ const LIST: Alternative[] = [
       },
       {
         q: 'Is it free?',
-        a: 'Yes. Every feature works on the free plan, with no seats needed and no trial. Paid plans raise a few limits.',
+        a: 'Yes. Almost every feature works on the free plan, with no seats needed and no trial. Pro adds public roadmaps and raises a few limits.',
       },
     ],
   },
@@ -492,7 +492,7 @@ const LIST: Alternative[] = [
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: 'Free (Pro adds public roadmaps and higher limits)',
         them: 'Free plan, then paid plans',
       },
       {
@@ -553,7 +553,7 @@ const LIST: Alternative[] = [
     faqs: [
       {
         q: 'Is liveplanner a free alternative to ClickUp?',
-        a: 'Yes. Every feature works on the free plan, with no trial. Paid plans raise a few limits.',
+        a: 'Yes. Almost every feature works on the free plan, with no trial. Pro adds public roadmaps and raises a few limits.',
       },
       {
         q: 'Does liveplanner have docs, goals and time tracking?',
@@ -581,7 +581,7 @@ const LIST: Alternative[] = [
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: 'Free (Pro adds public roadmaps and higher limits)',
         them: 'Free for up to 5 editors, then paid plans per seat',
       },
       {
@@ -640,7 +640,7 @@ const LIST: Alternative[] = [
     faqs: [
       {
         q: 'Is liveplanner a free alternative to Airtable?',
-        a: 'Yes. Every feature works on the free plan, with no seats needed and no trial. Paid plans raise a few limits.',
+        a: 'Yes. Almost every feature works on the free plan, with no seats needed and no trial. Pro adds public roadmaps and raises a few limits.',
       },
       {
         q: 'Can I bring my Airtable data across?',
@@ -668,7 +668,7 @@ const LIST: Alternative[] = [
     rows: [
       {
         label: 'Price',
-        us: 'Free, every feature (a few limits rise on paid plans)',
+        us: 'Free (Pro adds public roadmaps and higher limits)',
         them: 'Paid plans per member, after a free trial',
       },
       {
@@ -698,7 +698,7 @@ const LIST: Alternative[] = [
       'Your organisation already standardises on Smartsheet and its integrations.',
     ],
     usBest: [
-      'No seats needed and no feature gating: every feature works on the free plan.',
+      'No seats needed: almost every feature works on the free plan.',
       'A Gantt chart drawn from the cards, with bars you drag to change dates, swimlanes by any field and a line for today.',
       GANTT_CLASHES,
       'Sheet tabs beside the board, reading its cards or listing them as rows linked both ways.',
@@ -727,7 +727,7 @@ const LIST: Alternative[] = [
     faqs: [
       {
         q: 'Is liveplanner a free alternative to Smartsheet?',
-        a: 'Yes. Every feature works on the free plan, with no trial. Paid plans raise a few limits.',
+        a: 'Yes. Almost every feature works on the free plan, with no trial. Pro adds public roadmaps and raises a few limits.',
       },
       {
         q: 'Can I bring my Smartsheet sheets across?',

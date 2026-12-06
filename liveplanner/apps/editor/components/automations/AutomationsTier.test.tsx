@@ -159,17 +159,17 @@ describe('the Runs This Month meter', () => {
     list('owner');
     open('owner', undefined, { automationRuns: { used: 60 } });
     const meter = await screen.findByRole('meter', { name: 'Runs This Month' });
-    expect(meter.getAttribute('aria-valuetext')).toBe('60 of 500');
-    expect(meter.getAttribute('aria-valuemax')).toBe('500');
+    expect(meter.getAttribute('aria-valuetext')).toBe('60 of 250');
+    expect(meter.getAttribute('aria-valuemax')).toBe('250');
     expect(document.querySelector('[data-usage-meter]')).not.toBeNull();
     expect(notices()).toEqual([]);
   });
 
   it('nudges a Free owner from 80% of the month, once, with See Pro', async () => {
     list('owner');
-    open('owner', undefined, { automationRuns: { used: 455 } });
+    open('owner', undefined, { automationRuns: { used: 205 } });
     const nudge = await noticeSaying(
-      '45 automation runs left this month. Pro gives you 10,000 a month.',
+      '45 automation runs left this month. Pro gives you 5,000 a month.',
     );
     expect(within(nudge).getByRole('button', { name: 'See Pro' })).toBeTruthy();
     fireEvent.click(within(nudge).getByRole('button', { name: 'Dismiss' }));
@@ -178,9 +178,9 @@ describe('the Runs This Month meter', () => {
 
   it('once used turns amber, says when rules run again and offers the owner the upgrade', async () => {
     list('owner');
-    open('owner', undefined, { automationRuns: { used: 500 } });
+    open('owner', undefined, { automationRuns: { used: 250 } });
     const notice = await noticeSaying(USED);
-    expect(notice.textContent).toContain('Pro has 10,000 a month.');
+    expect(notice.textContent).toContain('Pro has 5,000 a month.');
     expect(within(notice).getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
     expect(document.querySelector('[data-usage-meter]')!.getAttribute('data-usage-meter')).toBe(
       'reached',
@@ -189,7 +189,7 @@ describe('the Runs This Month meter', () => {
 
   it('shows a team’s member the team’s month, pointing them at an admin', async () => {
     list('member');
-    open('member', undefined, { automationRuns: { used: 500 } });
+    open('member', undefined, { automationRuns: { used: 250 } });
     const notice = await noticeSaying('A team admin can move this team to Pro for Teams.');
     expect(notice.textContent).toContain('This month’s automation runs are used.');
     expect(within(notice).getByRole('button', { name: 'Ask an Admin' })).toBeTruthy();
@@ -198,7 +198,7 @@ describe('the Runs This Month meter', () => {
 
   it('shows a collaborator the plan’s Runs today, never the owner’s month', async () => {
     list('collaborator', { runsToday: 1000 });
-    const { calls } = open('collaborator', undefined, { automationRuns: { used: 500 } });
+    const { calls } = open('collaborator', undefined, { automationRuns: { used: 250 } });
     await waitFor(() => expect(calls.some((c) => c.path.startsWith('/owner'))).toBe(true));
     expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe(
       '1,000 of 1,000 runs today',
@@ -210,11 +210,11 @@ describe('the Runs This Month meter', () => {
 
   it('shows an owner on Pro the solid badge, and at their limit no offer', async () => {
     list('owner-pro');
-    open('owner-pro', undefined, { automationRuns: { used: 10_000 } });
+    open('owner-pro', undefined, { automationRuns: { used: 5000 } });
     const notice = await noticeSaying(/This month’s automation runs are used/);
     await waitFor(() => expect(screen.getByRole('img', { name: 'You Have Pro' })).toBeTruthy());
     expect(within(notice).queryByRole('button')).toBeNull();
-    expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('10,000 of 10,000');
+    expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('5,000 of 5,000');
   });
 });
 
@@ -223,7 +223,7 @@ describe('Automation Rules over the owner’s total', () => {
     list('owner', { rules: rules(5) });
     open('owner', undefined, { rules: { used: 25 } });
     const notice = await noticeSaying(
-      'You have 25 rules, the most Free holds. Delete one to add another, or hold 500 with Pro.',
+      'You have 25 rules, the most Free holds. Delete one to add another, or hold as many as you like with Pro.',
     );
     expect(within(notice).getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
     for (const button of screen.getAllByRole('button', { name: /New Rule/ }))

@@ -62,7 +62,7 @@ export const ACCOUNT_PITCH_ROWS: readonly PitchRow[] = [
     tone: 'amber',
     icon: PAGE,
     title: 'Open source',
-    line: 'Every feature works on Free.',
+    line: 'Almost every feature works on Free.',
   },
 ];
 

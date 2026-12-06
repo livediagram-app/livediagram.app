@@ -11,6 +11,7 @@ import {
   type TierVoice,
   type TierWords,
 } from '@liveworkspace/subscription-ui/item-tier';
+import { firstTierWith, TIER_NAMES } from '@liveworkspace/subscription';
 
 export { AI_DRAFT_CREDIT, usedOf } from '@liveworkspace/subscription-ui/item-tier';
 
@@ -20,8 +21,8 @@ const whoseMonth = (voice: TierVoice) =>
 
 // --- Email to Board ---
 
-/** The owner's month of emails to boards is used, over all their plans: "This month's 500 emails to your boards have
- *  become cards. More are turned away until 1 December, and the sender is told." and "Pro takes 10,000 a month."
+/** The owner's month of emails to boards is used, over all their plans: "This month's 100 emails to your boards have
+ *  become cards. More are turned away until 1 December, and the sender is told." and "Pro takes as many as you like."
  *  Anyone outside the owner is told no number. */
 export function emailsSpentWords(
   max: number,
@@ -37,14 +38,18 @@ export function emailsSpentWords(
       whose && voice.tier
         ? `This month’s ${tierCount(max)} emails to ${whose} boards have become cards. ${until}`
         : `This plan’s owner has used this month’s emails to boards. ${until}`,
-    offer: above ? `${above.name} takes ${above.more} a month.` : '',
+    offer: above
+      ? `${above.name} takes ${above.more} a month.`
+      : voice.offer
+        ? `${voice.offer.name} takes as many as you like.`
+        : '',
   };
 }
 
 // --- Form Responses ---
 
 /** The owner's month of responses is used, over all their forms, for whoever edits a form: "Your forms have taken
- *  Free's 500 responses for the month. This form takes responses again on 1 December, or now with 10,000 a month on
+ *  Free's 100 responses for the month. This form takes responses again on 1 December, or now with 10,000 a month on
  *  Pro."
  *  Anyone outside the owner is told no number or tier. */
 export function formMonthFullWords(
@@ -73,14 +78,35 @@ export const FORM_MONTH_PAUSED =
 
 export const ROADMAP_LIMIT_TITLE = 'Publish This Board as a Roadmap';
 export const ROADMAP_NEVER_LIMITED = 'Visitors and votes on a published roadmap are never limited.';
+/** A tier that publishes no roadmaps: "Public roadmaps come with Pro." */
+export const ROADMAPS_PRO_ONLY = `Public roadmaps come with ${TIER_NAMES[firstTierWith('publicRoadmaps')]}.`;
+
+/** A guest's plan at its limit: Free's, which publishes none, or one it holds. */
+export function roadmapGuestSentence(max: number): string {
+  return max === 0
+    ? `${ROADMAPS_PRO_ONLY} Sign in to keep this plan as your own.`
+    : 'This plan has its one public roadmap. Sign in to keep this plan as your own.';
+}
 
 /** Who holds the owner's places: one roadmap of this plan (named), several of this plan, or boards of other plans. */
 export type RoadmapHolder =
   { where: 'here'; title: string } | { where: 'here-many' } | { where: 'elsewhere' };
 
-/** Every roadmap the owner's tier allows is published: "Free publishes 1 roadmap, and "Product Roadmap" is using it.
- *  Pro publishes 10." */
+/** Every roadmap the owner's tier allows is published: "X publishes 1 roadmap, and "Product Roadmap" is using it."
+ *  A tier that publishes none: "Public roadmaps come with Pro." and "Pro publishes as many as you like." */
 export function roadmapsFullWords(max: number, holder: RoadmapHolder, voice: TierVoice): TierWords {
+  // A tier that publishes none (Free, owner 2026-12-06): no place to free, only the tier that has them.
+  if (max === 0) {
+    const above = offerAbove(voice, 'publicRoadmaps');
+    return {
+      sentence: ROADMAPS_PRO_ONLY,
+      offer: !voice.offer
+        ? ''
+        : above
+          ? `${above.name} publishes ${above.more}.`
+          : `${voice.offer.name} publishes as many as you like.`,
+    };
+  }
   const who = voice.tier ?? 'This plan’s owner';
   const using =
     max === 1

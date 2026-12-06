@@ -1,4 +1,4 @@
-import { subscriptionClientOf } from '@liveworkspace/subscription';
+import { subscriptionClientOf, type Tier } from '@liveworkspace/subscription';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BY_OTHERS_SCOPE, OWNER_CREDITS_BY_OTHERS_PER_DAY } from '../knowledge/ai-credits';
 import { runAll } from '../knowledge/knowledge-db';
@@ -53,124 +53,52 @@ function fakeAi() {
 }
 
 describe('Knowledgebase Pages', () => {
-  // The owner already holds `n` pages over their other knowledgebases.
-  const elsewhere = (fake: ReturnType<typeof fakeSubscription>, n: number) =>
-    fake.items.set(`${OWNER_SCOPE}:pages:kb_other`, n);
+  // The pages an owner holds over all their knowledgebases are not limited (tiers.md "Pages"): only the one
+  // knowledgebase's fixed bound of 500 stands, the same on every tier, and the service is never told a page count.
+  const pageCounts = (fake: ReturnType<typeof fakeSubscription>) =>
+    fake.to('item-count').filter((call) => call['meter'] === 'pages');
 
-  it('refuses a page past Free’s 500 over every knowledgebase, in the owner’s numbers, and Pro takes it', async () => {
+  it('lets a Free owner past 500 pages over all their knowledgebases add one, telling the service no count', async () => {
     const fake = fakeSubscription();
     const kit = await knowledgeKit({}, many(10));
     proEnv(kit.db.env, fake);
-    elsewhere(fake, 490);
-    // This knowledgebase's 10, as it told them before.
+    // A count told before the limit went: 490 elsewhere and this knowledgebase's 10.
+    fake.items.set(`${OWNER_SCOPE}:pages:kb_other`, 490);
     fake.items.set(`${OWNER_SCOPE}:pages:kb`, 10);
-    const refused = await create(kit);
-    expect(refused.status).toBe(409);
-    expect(await refused.json()).toEqual({
-      error: 'page_limit',
-      limit: 'knowledgebasePages',
-      used: 500,
-      max: 500,
-    });
-    fake.set(OWNER_SCOPE, 'pro');
     expect((await create(kit)).status).toBe(201);
-    expect(fake.items.get(`${OWNER_SCOPE}:pages:kb`)).toBe(11);
+    expect(pageCounts(fake)).toEqual([]);
   });
 
-  it('tells one count a page added, one a page deleted, and keeps the fixed bound of 500 on Pro', async () => {
-    const fake = fakeSubscription({ [OWNER_SCOPE]: 'pro' });
-    const kit = await knowledgeKit({}, many(10));
-    proEnv(kit.db.env, fake);
-    expect((await create(kit)).status).toBe(201);
-    expect(fake.to('item-count')).toEqual([
-      expect.objectContaining({
-        owner: OWNER_SCOPE,
-        meter: 'pages',
-        item: 'kb',
-        used: 11,
-        adding: true,
-      }),
-    ]);
-    const full = await knowledgeKit({}, many(500));
-    proEnv(full.db.env, fake);
-    const refused = await create(full);
-    expect(refused.status).toBe(409);
-    expect(await refused.json()).toEqual({ error: 'page_limit' });
+  it('keeps the fixed bound of 500 in one knowledgebase on Free and on Pro', async () => {
+    const free: Record<string, Tier> = {};
+    for (const tiers of [free, { [OWNER_SCOPE]: 'pro' as Tier }]) {
+      const fake = fakeSubscription(tiers);
+      const full = await knowledgeKit({}, many(500));
+      proEnv(full.db.env, fake);
+      const refused = await create(full);
+      expect(refused.status).toBe(409);
+      expect(await refused.json()).toEqual({ error: 'page_limit' });
+    }
   });
 
-  it('tells the new count when a page goes to the Trash, and meets the limit when it comes back', async () => {
+  it('sends a page to the Trash and brings it back without asking the service', async () => {
     const fake = fakeSubscription();
     const kit = await knowledgeKit({}, many(10));
     proEnv(kit.db.env, fake);
-    fake.items.set(`${OWNER_SCOPE}:pages:kb`, 10);
     expect((await kit.call('editor', 'DELETE', '/api/documents/kb/tabs/p3')).status).toBe(204);
-    expect(fake.items.get(`${OWNER_SCOPE}:pages:kb`)).toBe(9);
-    // The owner's other knowledgebases fill the month's room: the page stays in the Trash.
-    elsewhere(fake, 491);
-    const refused = await kit.call('editor', 'POST', '/api/documents/kb/trash/p3/restore');
-    expect(refused.status).toBe(409);
-    expect(await refused.json()).toMatchObject({
-      error: 'page_limit',
-      limit: 'knowledgebasePages',
-    });
-    elsewhere(fake, 0);
     expect((await kit.call('editor', 'POST', '/api/documents/kb/trash/p3/restore')).status).toBe(
       200,
     );
-    expect(fake.items.get(`${OWNER_SCOPE}:pages:kb`)).toBe(10);
+    expect(pageCounts(fake)).toEqual([]);
   });
 
-  it('tells the Trash’s count behind the answer, and only logs a count that could not be told', async () => {
-    const fake = fakeSubscription();
-    const behind: Promise<unknown>[] = [];
-    const kit = await knowledgeKit({}, many(10), { waitUntil: (work) => void behind.push(work) });
-    // The service answers nothing until it is let: the answer to the delete cannot be waiting on it.
-    const heldService = () => {
-      let open!: () => void;
-      const gate = new Promise<void>((resolve) => (open = resolve));
-      const fetcher: typeof fake.fetcher = {
-        fetch: async (input, init) => {
-          await gate;
-          return fake.fetcher.fetch(input, init);
-        },
-      };
-      proEnv(kit.db.env, { ...fake, fetcher });
-      return open;
-    };
-    let open = heldService();
-    expect((await kit.call('editor', 'DELETE', '/api/documents/kb/tabs/p3')).status).toBe(204);
-    expect(fake.calls).toHaveLength(0);
-    open();
-    await Promise.all(behind);
-    expect(fake.items.get(`${OWNER_SCOPE}:pages:kb`)).toBe(9);
-    // A count that cannot be read is said in the log, and the page has gone all the same.
-    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    open = heldService();
-    expect((await kit.call('editor', 'DELETE', '/api/documents/kb/tabs/p4')).status).toBe(204);
-    vi.spyOn(kit.db.env.DOCUMENT_DB, 'prepare').mockImplementation(() => {
-      throw new Error('room gone');
-    });
-    open();
-    await Promise.allSettled(behind);
-    expect(warn).toHaveBeenCalledWith('[knowledge] pages.recount.failed', {
-      error: 'Error: room gone',
-    });
-    expect(fake.items.get(`${OWNER_SCOPE}:pages:kb`)).toBe(9);
-  });
-
-  it('refuses an add the service cannot check, as unavailable', async () => {
+  it('adds a page while the service cannot be asked', async () => {
     vi.spyOn(console, 'error').mockImplementation(() => {});
     const fake = fakeSubscription();
     const kit = await knowledgeKit({}, many(10));
     proEnv(kit.db.env, fake);
-    const answer = fake.fetcher.fetch;
-    fake.fetcher.fetch = async (input, init) =>
-      String(input).endsWith('/item-count')
-        ? new Response(null, { status: 401 })
-        : answer(input, init);
-    const res = await create(kit);
-    expect(res.status).toBe(503);
-    expect(await res.json()).toEqual({ error: 'unavailable' });
+    fake.fetcher.fetch = async () => new Response(null, { status: 401 });
+    expect((await create(kit)).status).toBe(201);
   });
 
   it('counts nothing with Pro off, and asks the service nothing', async () => {
@@ -191,7 +119,6 @@ describe('Knowledgebase Pages', () => {
     proEnv(kit.db.env, fakeSubscription());
     expect(await read()).toEqual({
       pagesMax: 500,
-      pagesLimit: 500,
       historyDays: 30,
       owner: OWNER_SCOPE,
     });
@@ -322,7 +249,7 @@ describe('AI Knowledge History', () => {
 });
 
 describe('a knowledgebase going for good', () => {
-  it('takes its pages and rules off its owner’s counts, reading the owner first, and asks nothing with Pro off', async () => {
+  it('takes its rules off its owner’s counts, reading the owner first, and asks nothing with Pro off', async () => {
     const told: [string, string, number][] = [];
     let fresh = false;
     const tier = {
@@ -337,12 +264,10 @@ describe('a knowledgebase going for good', () => {
     await leaveItemCounts(tier, 'kb');
     expect(tier.refresh).toHaveBeenCalledTimes(1);
     expect(told).toEqual([
-      ['pages', 'kb', 0],
       ['rules', 'kb', 0],
-      ['pages', 'kb', 0],
       ['rules', 'kb', 0],
     ]);
     await leaveItemCounts({ ...tier, on: false }, 'kb');
-    expect(told).toHaveLength(4);
+    expect(told).toHaveLength(2);
   });
 });

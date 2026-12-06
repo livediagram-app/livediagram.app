@@ -172,6 +172,6 @@ describe('the day’s bound on drafts', () => {
     expect(draftMetered(on, null)).toBe(true);
     expect(draftMetered(on, 't:team_1')).toBe(true);
     expect(draftDayCap(false)).toBe(10);
-    expect(draftDayCap(true)).toBe(1000);
+    expect(draftDayCap(true)).toBe(500);
   });
 });

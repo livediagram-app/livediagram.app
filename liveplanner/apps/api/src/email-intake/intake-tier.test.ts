@@ -97,11 +97,11 @@ describe('with Pro off', () => {
 });
 
 describe('the owner’s month', () => {
-  it('spends one email a card, and refuses the mail past Free’s 500 in plain words', async () => {
+  it('spends one email a card, and refuses the mail past Free’s 100 in plain words', async () => {
     await world({});
-    spentThisMonth(499);
+    spentThisMonth(99);
     expect(await mail()).toBeNull();
-    expect(spent()).toBe(500);
+    expect(spent()).toBe(100);
     expect(await mail()).toBe(REJECTIONS.month_limit);
     expect(REJECTIONS.month_limit).toBe(
       'This board is not taking email right now. Try again next month.',
@@ -109,7 +109,7 @@ describe('the owner’s month', () => {
     expect(REJECTIONS.month_limit).not.toMatch(/pro|upgrade|tier|free/i);
     expect(await w.items('A')).toHaveLength(1);
     expect((await intakesOf(planEnv(), 'A'))[0]).toMatchObject({ made: 1, refused: 0 });
-    expect(await list()).toMatchObject({ month: { limit: 500, full: true }, owner: ME });
+    expect(await list()).toMatchObject({ month: { limit: 100, full: true }, owner: ME });
     // Found used, the next mail asks the service for no spend.
     const spends = fake.to('spend').length;
     expect(await mail()).toBe(REJECTIONS.month_limit);
@@ -118,22 +118,29 @@ describe('the owner’s month', () => {
 
   it('starts again on a new month', async () => {
     await world({});
-    spentThisMonth(500);
+    spentThisMonth(100);
     expect(await mail()).toBe(REJECTIONS.month_limit);
     // Last month's mark is not this month's.
     await planEnv().PLAN_DB.prepare("UPDATE plan_meters SET period = '2000-01'").run();
     spentThisMonth(0);
-    expect(await marked(500)).toBe(false);
+    expect(await marked(100)).toBe(false);
     expect(await mail()).toBeNull();
   });
 
-  it('is the team’s for a team’s plan, and the owner’s when a collaborator’s mail arrives', async () => {
-    // A Pro person's plan in a three-member Pro for Teams library: the team's 5,000 a member, pooled.
-    await world({ [ME]: 'pro', 'p:user_bo': 'pro', 't:team_1': 'team' });
+  it('is the team’s for a team’s plan, unlimited on Pro for Teams, when a collaborator’s mail arrives', async () => {
+    // A Free person's plan in a Pro for Teams library: the team's month, which has no limit (owner, 2026-12-06).
+    await world({ 't:team_1': 'team' });
     setPlanOwner(w.plans.get('A')!.db, 'A', OWNER, 'team_1');
     spentThisMonth(15_000, 't:team_1');
-    expect(await mail('bo@example.com')).toBe(REJECTIONS.month_limit);
-    expect(await list()).toMatchObject({ month: { limit: 15_000 }, owner: 't:team_1' });
+    expect(await mail('bo@example.com')).toBeNull();
+    expect(await list()).toMatchObject({ month: { limit: null, full: false }, owner: 't:team_1' });
+  });
+
+  it('takes every mail on Pro, which has no month to fill', async () => {
+    await world({ [ME]: 'pro' });
+    spentThisMonth(100_000);
+    expect(await mail()).toBeNull();
+    expect(await list()).toMatchObject({ month: { limit: null, full: false }, owner: ME });
   });
 
   it('keeps the hourly rates in force, spending nothing on the mail they refuse', async () => {
@@ -156,7 +163,7 @@ describe('the owner’s month', () => {
 
   it('takes the next mail straight after an upgrade, asking for the limits once more before it refuses', async () => {
     await world({});
-    spentThisMonth(500);
+    spentThisMonth(100);
     expect(await mail()).toBe(REJECTIONS.month_limit);
     fake.tiers.set(ME, 'pro');
     vi.useFakeTimers({ toFake: ['Date'] });
@@ -166,7 +173,7 @@ describe('the owner’s month', () => {
 
   it('still refuses straight after a recheck that changed nothing', async () => {
     await world({});
-    spentThisMonth(500);
+    spentThisMonth(100);
     expect(await mail()).toBe(REJECTIONS.month_limit);
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(Date.now() + 6_000);
@@ -176,12 +183,12 @@ describe('the owner’s month', () => {
 
   it('never passes the limit when mail arrives at once', async () => {
     await world({});
-    spentThisMonth(498);
+    spentThisMonth(98);
     const senders = ['a@x.com', 'b@x.com', 'c@x.com', 'd@x.com', 'e@x.com'];
     const answers = await Promise.all(senders.map((s) => mail(s)));
     expect(answers.filter((a) => a === null)).toHaveLength(2);
     expect(answers.filter((a) => a === REJECTIONS.month_limit)).toHaveLength(3);
-    expect(spent()).toBe(500);
+    expect(spent()).toBe(100);
   });
 
   it('tells the service no item count', async () => {

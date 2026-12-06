@@ -48,20 +48,19 @@ vi.mock('@/lib/telemetry', () => ({ track: () => {} }));
 vi.mock('@/hooks/ui/useToast', () => ({ useToast: () => ({ error: toastError }) }));
 
 const { EditorStartPanels } = await import('./EditorStartPanels');
-const { forgetKnowledgeTiersForTests, setKnowledgeTier, setOpenPagesBound } =
-  await import('@/lib/knowledge-tier');
+const { forgetKnowledgeTiersForTests, setKnowledgeTier } = await import('@/lib/knowledge-tier');
 
 beforeEach(() => {
   sessionStorage.clear();
   createStructure.mockClear();
   toastError.mockClear();
-  // The open knowledgebase's bound, as the page tree feeds it: room to spare.
+  // The open knowledgebase's bound: room to spare.
   setKnowledgeTier('kb-1', { pagesMax: 500, historyDays: 30 });
-  setOpenPagesBound('kb-1', { max: 500, account: null });
 });
 afterEach(() => {
   sessionStorage.clear();
   forgetKnowledgeTiersForTests();
+  state.value.tabs = [];
 });
 
 describe('a structure asked for by link', () => {
@@ -90,13 +89,13 @@ describe('a structure asked for by link', () => {
     expect(createStructure).toHaveBeenCalledTimes(1);
   });
 
-  it('makes nothing, and says why, when the owner’s Knowledgebase Pages leave no room for it', async () => {
-    setOpenPagesBound('kb-1', { max: 3, account: { limit: 500, whose: 'yours' } });
+  it('makes nothing, and says why, when the knowledgebase’s 500 pages leave no room for it', async () => {
+    state.value.tabs = Array.from({ length: 495 }, (_, i) => ({ id: `p${i}` }));
     queueStructurePick(TAB, 'team-handbook');
     render(<EditorStartPanels />);
     await waitFor(() => expect(toastError).toHaveBeenCalledTimes(1));
     expect(toastError).toHaveBeenCalledWith(
-      'Free holds 500 pages across your Knowledgebases, so Team Handbook’s 11 pages don’t fit.',
+      'A knowledgebase holds at most 500 pages, so Team Handbook’s 11 pages don’t fit.',
     );
     expect(createStructure).not.toHaveBeenCalled();
   });

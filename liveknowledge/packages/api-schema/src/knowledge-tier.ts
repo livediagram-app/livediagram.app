@@ -5,12 +5,10 @@
 export type KnowledgeTierOwner = string;
 
 /** The document read's `knowledgeTier`: the figures the knowledgebase's tier sets, the same for everyone. `pagesMax`
- *  is the most one knowledgebase holds (a fixed bound), `pagesLimit` the owner's Knowledgebase Pages over all of
- *  theirs (absent for a guest's and nobody's). `owner` is who an upgrade is for (absent for a guest's and for nobody's
+ *  is the most one knowledgebase holds (a fixed bound). `owner` is who an upgrade is for (absent for a guest's and for nobody's
  *  knowledgebase); `guest`: Free's limits, no offer. */
 export type KnowledgeTierInfo = {
   pagesMax: number;
-  pagesLimit?: number;
   historyDays: number;
   owner?: KnowledgeTierOwner;
   guest?: true;
@@ -18,7 +16,7 @@ export type KnowledgeTierInfo = {
 
 /** A refusal a tier limit caused, beside its `error`: which limit, what is used, and the most the tier allows. */
 export type KnowledgeTierRefusal = {
-  limit: 'knowledgebasePages' | 'aiCreditsPerMonth' | 'publicKnowledgebases';
+  limit: 'aiCreditsPerMonth' | 'publicKnowledgebases';
   used: number;
   max: number;
   guest?: true;

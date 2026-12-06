@@ -274,8 +274,7 @@ function refusesPageTreeOp(
   let stored: StoredPage[];
   try {
     stored = readStoredPagesSync(sql, id);
-    // The one knowledgebase's fixed bound: the relay cannot wait on the subscription service, so the owner's
-    // Knowledgebase Pages over all of theirs are met by the save that stores the page (tiers.md).
+    // The one knowledgebase's fixed bound, the same on every tier (tiers.md "Pages").
     reason = treeOpRefusal(stored, op, knowledgePagesMax());
   } catch {
     // No schema yet (nothing stored): there is no tree to break.

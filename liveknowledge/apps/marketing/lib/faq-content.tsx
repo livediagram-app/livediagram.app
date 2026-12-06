@@ -62,7 +62,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
       },
       {
         q: 'Is there a paid tier?',
-        a: 'Everything this site describes is free to use, built-in AI included. A paid plan only raises a few limits, such as pages per knowledgebase and how many knowledgebases you publish to the web, and a team’s own Claude or OpenAI key is free to add on any plan.',
+        a: 'Almost everything this site describes is free to use, built-in AI included. Pro adds publishing to the web and raises the limits on what costs us to run, such as AI credits, and a team’s own Claude or OpenAI key is free to add on any plan.',
       },
       {
         q: 'How do I start a knowledgebase?',

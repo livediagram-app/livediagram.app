@@ -156,12 +156,12 @@ describe('with Pro off', () => {
 });
 
 describe('the owner’s month', () => {
-  it('spends one response a response, and closes past Free’s 500 with one neutral line', async () => {
+  it('spends one response a response, and closes past Free’s 100 with one neutral line', async () => {
     world({});
     const code = await publish();
-    tookThisMonth(499);
+    tookThisMonth(99);
     expect((await respond(code)).status).toBe(201);
-    expect(spentThisMonth()).toBe(500);
+    expect(spentThisMonth()).toBe(100);
     expect(fake.to('spend')).toEqual([
       { owner: 'p:user_owner', meter: 'formResponses', amount: 1 },
     ]);
@@ -182,7 +182,7 @@ describe('the owner’s month', () => {
     // The Editor's read says it is full, and whose tier; what is used is the owner's own to read.
     expect((await tab('GET', 'form-link')).body).toMatchObject({
       link: { open: true },
-      month: { limit: 500, full: true },
+      month: { limit: 100, full: true },
       owner: 'p:user_owner',
     });
   });
@@ -190,15 +190,15 @@ describe('the owner’s month', () => {
   it('is counted over every form the owner has: another form of theirs closes it too', async () => {
     world({});
     const code = await publish();
-    tookThisMonth(500);
+    tookThisMonth(100);
     expect((await respond(code)).status).toBe(409);
-    expect(await markedFull(code, 500)).toBe(true);
+    expect(await markedFull(code, 100)).toBe(true);
   });
 
   it('allows more on Pro', async () => {
     world({ 'p:user_owner': 'pro' });
     const code = await publish();
-    tookThisMonth(500);
+    tookThisMonth(100);
     expect((await respond(code)).status).toBe(201);
     expect((await tab('GET', 'form-link')).body.month).toEqual({ limit: 10_000, full: false });
   });
@@ -206,7 +206,7 @@ describe('the owner’s month', () => {
   it('opens again by itself next month, and as soon as the owner’s tier allows more', async () => {
     world({});
     const code = await publish();
-    tookThisMonth(500);
+    tookThisMonth(100);
     expect((await respond(code)).status).toBe(409);
     // Found full last month is not this month.
     sql.sql.prepare("UPDATE form_links SET month = '2000-01'").run();
@@ -214,7 +214,7 @@ describe('the owner’s month', () => {
     expect((await pub<PublicFormResponse>('GET', code)).body.state).toBe('open');
     expect((await respond(code)).status).toBe(201);
     // Full again, then the owner subscribes: open within the minute the limits are kept.
-    tookThisMonth(500);
+    tookThisMonth(100);
     expect((await respond(code)).status).toBe(409);
     vi.useFakeTimers({ toFake: ['Date'] });
     fake.set('p:user_owner', 'pro');
@@ -227,7 +227,7 @@ describe('the owner’s month', () => {
   it('opens on the response straight after an upgrade, asking for the limits once more before it refuses', async () => {
     world({});
     const code = await publish();
-    tookThisMonth(500);
+    tookThisMonth(100);
     expect((await respond(code)).status).toBe(409);
     // The owner pays; the room and the client both still remember Free.
     fake.tiers.set('p:user_owner', 'pro');
@@ -284,7 +284,7 @@ describe('the owner’s month', () => {
   it('ignores a tier a response claims', async () => {
     world({});
     const code = await publish();
-    tookThisMonth(500);
+    tookThisMonth(100);
     const claimed = await respond(code, { tier: 'pro', limits: { formResponsesPerMonth: 9999 } });
     expect(claimed.status).toBe(409);
   });
@@ -292,11 +292,11 @@ describe('the owner’s month', () => {
   it('never spends a Preview, and takes one while the month is full', async () => {
     world({});
     const code = await publish();
-    tookThisMonth(500);
+    tookThisMonth(100);
     expect((await respond(code)).status).toBe(409);
     const preview = await tab('POST', 'form-preview', { answers: { 'q-sum': 'Try' } });
     expect(preview.status).toBe(201);
-    expect(spentThisMonth()).toBe(500);
+    expect(spentThisMonth()).toBe(100);
   });
 
   it('keeps the form’s own Response Limit and its message in force, spending nothing past it', async () => {

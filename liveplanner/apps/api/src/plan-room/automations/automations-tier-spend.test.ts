@@ -123,8 +123,8 @@ describe('messages as automation runs', () => {
 
   it('past the month: the message is not sent, the run says why and the rule is untouched', async () => {
     await world({});
-    // The run's own takes the 500th; its message has none left.
-    fake.spent.set(`${ME}:automationRuns`, 499);
+    // The run's own takes the 250th; its message has none left.
+    fake.spent.set(`${ME}:automationRuns`, 249);
     const rule = await w.rule({ name: 'Tell', steps: [{ kind: 'flag' }, notify('Launch')] });
     const run = await ran();
     expect(run).toMatchObject({ result: 'skipped', reason: MESSAGE_RUNS_USED });
@@ -146,7 +146,7 @@ describe('messages as automation runs', () => {
 
   it('send what the month has left and hold the rest, in two calls at most', async () => {
     await world({ [ME]: 'pro' });
-    fake.spent.set(`${ME}:automationRuns`, 9_998);
+    fake.spent.set(`${ME}:automationRuns`, 4_998);
     await w.rule({ name: 'Tell', steps: [notify('Launch'), notify('Sales')] });
     const run = await ran();
     expect(run).toMatchObject({ result: 'skipped', reason: MESSAGE_RUNS_USED });

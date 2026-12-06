@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { trimOffer, type PagesBound } from '@/lib/knowledge-import/import-trim';
-import { ImportTrimNotice, usePagesOffer } from './ImportTrimOffer';
+import { ImportTrimNotice } from './ImportTrimOffer';
 import type { ImportPlan } from '@liveknowledge/knowledge-import';
 import { BackBar, Button, CompactEmptyState } from '@liveknowledge/ui';
 import { Callout } from '@liveworkspace/ui/callout';
@@ -51,7 +51,6 @@ export function ImportReviewStep({
   const { summary } = plan;
   const groups = useMemo(() => issueGroups(plan), [plan]);
   // With Pro on, a plan over what the destination may hold offers the pages that fit, in place of the refusal.
-  const offer = usePagesOffer(bound);
   const over =
     bound && onTrim && summary.blocked?.reason === 'too-many-pages' ? summary.blocked : null;
   const blocked = summary.blocked && !over ? blockedCopy(summary.blocked) : null;
@@ -134,11 +133,6 @@ export function ImportReviewStep({
           <Button variant="secondary" size="md" onClick={onBack}>
             {blocked ? 'Choose Another' : over ? 'Cancel' : 'Back'}
           </Button>
-          {(over || summary.leftOut) && offer ? (
-            <Button variant="secondary" size="md" onClick={offer.open}>
-              {offer.label}
-            </Button>
-          ) : null}
           {over && over.room > 0 && bound ? (
             <Button variant="primary" size="md" busy={replanning} onClick={onTrim}>
               {trimOffer(over.found, over.room, bound).importLabel}
