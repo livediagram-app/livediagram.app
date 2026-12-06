@@ -91,6 +91,7 @@ export function RequiredFieldsDialog({
               ) : builtInFieldOfKind(f.kind) ? (
                 <BuiltInKindField
                   id={id}
+                  field={f.id}
                   label={f.label}
                   kind={f.kind}
                   multiple={holdsSeveral(f)}

@@ -1,16 +1,21 @@
 // The plan's labels as the card panel offers them (docs/specs/026-plan/plan-board.md "Working on a board"): each
-// label the plan's cards carry, with how many carry it, most used first. A label lives only while a card carries
-// it, so removing its last use forgets it. Counted once per change of the plan's cards (the host memoises it), never
-// per keystroke: matching a typed label is a pass over this list alone.
+// label the plan's cards carry in a Labels field, with how many carry it, most used first. Each Labels field keeps its
+// own pool (docs/specs/026-plan/item-types.md "Custom field kinds"): the built-in Labels', and each custom Labels
+// field's. A label lives only while a card carries it, so removing its last use forgets it. Counted once per change of
+// the plan's cards (the host memoises it), never per keystroke: matching a typed label is a pass over this list alone.
 import type { Item } from './item';
-import { itemLabels } from './item';
+import { labelsIn } from './item';
 import { isTrashed } from './board';
+import type { ItemTypeDef } from './item-types';
 
 export interface LabelUse {
   label: string;
   // The plan's cards outside the Trash that carry it.
   count: number;
 }
+
+// Each Labels field's uses, by field id.
+export type LabelUsesByField = ReadonlyMap<string, readonly LabelUse[]>;
 
 const byName = (a: string, b: string) => {
   const x = a.toLowerCase();
@@ -19,17 +24,45 @@ const byName = (a: string, b: string) => {
   return x < y ? -1 : x > y ? 1 : a < b ? -1 : 1;
 };
 
-// Every label in use, most used first, then A to Z (case aside). Cards in the Trash do not count; archived ones do.
-export function labelUsage(items: Iterable<Item>): LabelUse[] {
-  const counts = new Map<string, number>();
-  for (const item of items) {
-    if (isTrashed(item)) continue;
-    // A card holds a label once; a duplicate in its list (older data) counts once.
-    for (const l of new Set(itemLabels(item))) counts.set(l, (counts.get(l) ?? 0) + 1);
-  }
-  return [...counts]
+const ranked = (counts: Map<string, number>): LabelUse[] =>
+  [...counts]
     .map(([label, count]) => ({ label, count }))
     .sort((a, b) => b.count - a.count || byName(a.label, b.label));
+
+// Every label in use in each of `fields`, each field's most used first, then A to Z (case aside), in one pass over
+// the cards. Cards in the Trash do not count; archived ones do. Every field asked for is in the map, empty when no
+// card holds it.
+export function labelUsageByField(
+  items: Iterable<Item>,
+  fields: Iterable<string>,
+): Map<string, LabelUse[]> {
+  const counts = new Map<string, Map<string, number>>();
+  for (const f of fields) counts.set(f, new Map());
+  if (counts.size) {
+    for (const item of items) {
+      if (isTrashed(item)) continue;
+      for (const [f, c] of counts) {
+        // A card holds a label once; a duplicate in its list (older data) counts once.
+        for (const l of new Set(labelsIn(f, item))) c.set(l, (c.get(l) ?? 0) + 1);
+      }
+    }
+  }
+  const out = new Map<string, LabelUse[]>();
+  for (const [f, c] of counts) out.set(f, ranked(c));
+  return out;
+}
+
+// One Labels field's labels in use (the built-in's unless named), most used first, then A to Z (case aside).
+export function labelUsage(items: Iterable<Item>, field = 'labels'): LabelUse[] {
+  return labelUsageByField(items, [field]).get(field) ?? [];
+}
+
+// The plan's Labels fields: the built-in, then each custom field of the Labels kind, once each (types that share a
+// field share its id, so they share its pool).
+export function labelFieldsOf(types: readonly ItemTypeDef[]): string[] {
+  const out = new Set(['labels']);
+  for (const t of types) for (const c of t.custom ?? []) if (c.kind === 'labels') out.add(c.id);
+  return [...out];
 }
 
 // The plan's spelling of a typed label ("bug" for "Bug"), so a label differing only by case is never made; the

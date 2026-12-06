@@ -59,7 +59,7 @@ const ctx = (item: Item): ItemFieldContext => ({
   statuses: [],
   people: [SAM],
   canEdit: true,
-  labels: [],
+  labels: new Map(),
   onSave: vi.fn(),
   onPatch: vi.fn(),
   onOpenItem: vi.fn(),

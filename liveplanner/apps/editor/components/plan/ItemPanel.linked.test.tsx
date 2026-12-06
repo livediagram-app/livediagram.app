@@ -71,7 +71,7 @@ function props(open: Item, { types = ITEM_TYPES, groups = [], canEdit = true }: 
     types,
     statuses: [],
     people: [],
-    labels: [],
+    labels: new Map(),
     canEdit,
     onSave: noop,
     onPatch: noop,

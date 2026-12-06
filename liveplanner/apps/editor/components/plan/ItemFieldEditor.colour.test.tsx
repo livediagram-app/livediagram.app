@@ -31,7 +31,7 @@ function ctx(item: Item, over: Partial<ItemFieldContext> = {}): ItemFieldContext
     statuses: [],
     people: [],
     canEdit: true,
-    labels: [],
+    labels: new Map(),
     onSave: vi.fn(),
     onPatch: vi.fn(),
     onOpenItem: vi.fn(),

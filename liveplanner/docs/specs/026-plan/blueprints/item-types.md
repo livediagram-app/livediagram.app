@@ -714,7 +714,8 @@ withTime, { local? })` (a list of two, or text split at `/` or " to ", each end 
   (`personName`, `checklistRowsProgress`), the CSV (`board-csv.ts`) and the agents (`plan-names.ts`, refusals named
   by the field) read the custom field through it. The editor's `ItemFieldEditor` draws the built-in control for it
   (`PersonPicker` takes the field's name as `label`), `CustomKindPill.tsx` (`isBuiltInKindPill`, `customKindPill`)
-  draws it on `PlanCardFace`, and `BuiltInKindField.tsx` asks it in `RequiredFieldsDialog`.
+  draws it on `PlanCardFace`, and `BuiltInKindField.tsx` asks it in `RequiredFieldsDialog` (a Labels field's suggestions there are
+  `labelUsage(plan.items, field)`, memoised on the items and the field).
 - Comments fields (spec "Comments and Votes fields"): `builtInFieldOfKind('comments')` is `comments`, so
   `ItemFieldEditor` draws `CardThreads` for each, with `type` and `field` (only that field's threads, `threadsInField`;
   New Thread starts in it). A thread carries its field (`CardThread.field`, absent for the built-in); the thread start
@@ -968,8 +969,8 @@ retried }`.
     `required`, `notifies`) so a change of kind or shaping setting remounts it empty. `Sandbox` builds a pretend
     `ItemTypeDef` (`id` 'try-it', one custom field: the field with id 'try-it-field' and its trimmed label or
     "Field name") and `Item` (fields from `useState`), and renders the panel's own `ItemFieldEditor` in an
-    `ItemDetailsRow` (`htmlFor` per `labelsItsControl`). Its `ItemFieldContext`: `people` and, for Labels only,
-    `labelUsage(plan.items)` (memoised on the items) read from `usePlan()`; `canEdit` true; `onSave` / `onPatch`
+    `ItemDetailsRow` (`htmlFor` per `labelsItsControl`). Its `ItemFieldContext`: `people` and an empty `labels` map (a field
+    not yet added holds no labels, so its menu offers none); `canEdit` true; `onSave` / `onPatch`
     write the local fields only (resolving true); `onOpenItem` does nothing. No plan write, store or fetch is
     reached. Its wrapper `onKeyDown` calls `preventDefault` on Enter from an `<input>` (no implicit submit of the
     Shape form); `onBlurCapture` on the field's own input, for `phone` / `email` / `link`, checks the trimmed text
@@ -1192,7 +1193,8 @@ canEdit }`; `chosen` id state (the first template's, or the one just added). `md
 template)` (a stand-in `Item` holding the template's values; never stored), `onSave` and `onPatch` folded into the
   template with `withFieldValue` / `withPatch`. Rich-text fields (description, Long Text) and Checklist sit in
   `ItemPanelSection`s, the rest in `ItemDetailsRow`s (`labelsItsControl` decides `htmlFor`). Labels' suggestions
-  are `labelUsage` over the plan's items, once per editor open.
+  are `labelUsageByField(plan.items, labelFieldsOf(plan.types))`, once per editor open, each Labels field offered
+  its own.
 - Telemetry `Plan · Added · CardTemplate`, `Plan · Deleted · CardTemplate`.
 
 ## The add-card picker

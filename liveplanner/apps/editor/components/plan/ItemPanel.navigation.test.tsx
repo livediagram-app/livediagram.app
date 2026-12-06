@@ -42,7 +42,7 @@ function panel(open: Item, trail: Item[], linked: Item[], fresh = false) {
       types={ITEM_TYPES}
       statuses={[]}
       people={[]}
-      labels={[]}
+      labels={new Map()}
       canEdit
       onSave={noop}
       onPatch={noop}

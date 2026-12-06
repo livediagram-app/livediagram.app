@@ -363,7 +363,12 @@ Builds on [Items](items.md) (the item store, fields) and [Plan mode](plan-mode.m
     Whether it **notifies** its person is its own switch ([Notifies](#notifies)); whether it holds one person or
     several is another ([Holds Several](#holds-several)).
   - **A Labels field** reads and is edited as Labels (its chips, coloured by their names), offering the labels the
-    plan's cards carry; **a Colour field** as Colour (a swatch and its name, the one colour picker); **a Checklist
+    plan's cards carry **in that same field**, most used first (owner 2026-12-06, Work Tracker 1603): each Labels
+    field keeps its own pool, so a "Components" field offers the components other cards hold and the built-in
+    Labels keeps its own, and neither mixes into the other. Its spelling rule is its own too: typing "bug" takes
+    "Bug" when that field already holds it on a card. The same pool is offered wherever the field is edited: the
+    card panel, a card template and New {Type}'s required fields; filters and board lanes list the same values.
+    **A Colour field** as Colour (a swatch and its name, the one colour picker); **a Checklist
     field** as Checklist (its rows, ticked off, and "2/5" on the card).
   - <a id="percent-fields"></a>**Percent** is how far along something is: a whole number from 0 to 100, stored as a
     number under the field's id. 0 is a value (nothing done yet); no value is no value.
@@ -1675,7 +1680,7 @@ place: a Bug and a Story built on one Work type, each adding fields of its own.
       it, working, so the field can be tried before it is added ("Nothing here is saved" beside the caption). A
       Choice or Multiple Choice opens its list of the options being typed, a Date, Date and Time or Date Range its
       picker, a Person its picker of the plan's people (Custom Assignee too); Text, Long Text, Number, Currency (in
-      its currency), Percent, Duration, Labels (the plan's labels offered), Colour and Checklist take typing and
+      its currency), Percent, Duration, Labels (a new field holds no labels yet, so none are offered), Colour and Checklist take typing and
       picks as on a card; a Checkbox ticks; a Rating takes its stars out of its scale. A Phone, Email or Link that is
       refused says why under the box, as the agent tools word it ("{Name}: Write a phone number like +44 20 7946
       0958.", "Write an email address like sam@example.com", "Write a link that starts https://"); a Duration says

@@ -2,8 +2,16 @@
 
 // A custom field of a built-in kind (docs/specs/026-plan/item-types.md "Custom field kinds") where it is asked for
 // outside the card panel (New {Type}'s required fields): the built-in field's own control, a Person's people picker,
-// Labels' chips, Colour's picker and Checklist's rows. The card panel draws them through ItemFieldEditor.
-import { builtInFieldOfKind, type CustomFieldKind, type ItemFieldValue } from '@liveplanner/items';
+// Labels' chips (offering the labels the plan's cards carry in this field), Colour's picker and Checklist's rows. The
+// card panel draws them through ItemFieldEditor.
+import { useMemo } from 'react';
+import {
+  builtInFieldOfKind,
+  labelUsage,
+  type CustomFieldKind,
+  type ItemFieldValue,
+  type LabelUse,
+} from '@liveplanner/items';
 import { isHexColour } from '@liveplanner/project';
 import { ChecklistEditor } from './item-field-editors';
 import { LabelsEditor } from './LabelsEditor';
@@ -11,8 +19,11 @@ import { ColourSelect } from './ColourSwatches';
 import { PersonPicker } from './PersonPicker';
 import { usePlan } from './PlanContext';
 
+const NO_LABELS: readonly LabelUse[] = [];
+
 export function BuiltInKindField({
   id,
+  field,
   label,
   kind,
   value,
@@ -20,6 +31,8 @@ export function BuiltInKindField({
   multiple = false,
 }: {
   id: string;
+  // The field's id: a Labels field offers the labels the plan's cards carry in it.
+  field: string;
   // The field's name.
   label: string;
   kind: CustomFieldKind;
@@ -29,7 +42,14 @@ export function BuiltInKindField({
   multiple?: boolean;
 }) {
   const plan = usePlan();
-  switch (builtInFieldOfKind(kind)) {
+  const as = builtInFieldOfKind(kind);
+  const items = plan?.items;
+  // Worked out once per change of the plan's cards, never per keystroke, and only for a Labels field.
+  const suggestions = useMemo(
+    () => (as === 'labels' && items ? labelUsage(items.values(), field) : NO_LABELS),
+    [as, items, field],
+  );
+  switch (as) {
     case 'assignee':
       return (
         <PersonPicker
@@ -43,7 +63,15 @@ export function BuiltInKindField({
         />
       );
     case 'labels':
-      return <LabelsEditor id={id} value={value} disabled={false} onSave={onSave} />;
+      return (
+        <LabelsEditor
+          id={id}
+          value={value}
+          disabled={false}
+          suggestions={suggestions}
+          onSave={onSave}
+        />
+      );
     case 'color':
       return (
         <ColourSelect

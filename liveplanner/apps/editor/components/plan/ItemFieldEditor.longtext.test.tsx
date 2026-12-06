@@ -38,7 +38,7 @@ function empty(fields: Item['fields'], required = false) {
     statuses: [],
     people: [],
     canEdit: true,
-    labels: [],
+    labels: new Map(),
     onSave: vi.fn(),
     onPatch: vi.fn(),
     onOpenItem: vi.fn(),

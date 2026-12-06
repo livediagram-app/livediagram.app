@@ -336,17 +336,24 @@ underline?, strikethrough?, size? xs|sm|md|lg, color? #rrggbb, link? http(s)/mai
 
 ### Label usage
 
-- `labelUsage(items)` (`label-usage.ts`) → `LabelUse[]` `{ label, count }`: one pass over the cards, skipping
-  `isTrashed`, each card's labels deduplicated; sorted by count descending, then by lower-cased name, then code
+- `labelUsage(items, field = 'labels')` (`label-usage.ts`) → `LabelUse[]` `{ label, count }`: one pass over the
+  cards, skipping `isTrashed`, reading the field with `labelsIn(field, item)` (`item.ts`: the built-in's
+  `itemLabels`, else the custom field's strings), each card's labels deduplicated; sorted by count descending, then by lower-cased name, then code
   point. `planSpellingOf(text, uses)` → the first (most used) plan label equal to `text` case aside, else `text`.
+  `labelUsageByField(items, fields)` → `ReadonlyMap<field, LabelUse[]>`: the same, for several fields in one pass
+  (each card read once, a count map per field; every asked field present, empty when no card holds it).
+  `labelFieldsOf(types)` → `'labels'` then every custom field of kind `labels` across the types, each id once (a
+  custom field's id is shared by the types that have it, so one id is one pool; owner 2026-12-06, Work Tracker 1603).
   `matchLabels(uses, query, taken)` → `{ matches, creatable }`: the query trimmed, a leading `#` dropped, lower-cased;
   labels the card has (case aside) left out; with no query every label; else those starting with it, then those
   containing it, each in usage order; `creatable` when no plan or card label equals it.
 - Cost: measured 1.5 ms median (5.5 ms worst of 20, a loaded machine) for 2,000 cards of 12 labels from 300 names,
   12 ms for a full plan (`ITEMS_MAX`, 5,000 cards);
-  `matchLabels` over those 300 labels 0.03 ms median per keystroke. The host (`PlanSheetsHost`) memoises
-  `labelUsage` on the cards map and the open card, so it runs once per change of the cards while a card is open, never
-  per keystroke; `label-usage.test.ts` holds the full-plan case to a 250 ms budget.
+  `matchLabels` over those 300 labels 0.03 ms median per keystroke. The host (`PlanSheetsHost`, through `useItemPanelReads`) memoises
+  `labelUsageByField(items, labelFieldsOf([open card's type]))` on the cards map, the types and the open card's type,
+  so it runs once per change of the cards while a card is open (not again on moving to a card of the same type), never
+  per keystroke. Each Labels field adds about one built-in's worth: measured 3.6 ms median for the built-in alone, 6.8
+  ms for two fields and 13.4 ms for four over a full plan of 12 labels each; `label-usage.test.ts` holds the full-plan case to a 250 ms budget.
 
 ### Colour
 

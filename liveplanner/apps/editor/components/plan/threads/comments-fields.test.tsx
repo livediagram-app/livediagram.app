@@ -46,7 +46,7 @@ function panel(threads: CardThread[], type: ItemTypeDef = TASK) {
         types={[type]}
         statuses={[]}
         people={[]}
-        labels={[]}
+        labels={new Map()}
         canEdit
         onSave={noop}
         onPatch={noop}

@@ -3,7 +3,7 @@
 
 import type { CardSearchFilter } from './card-search';
 import type { Item } from './item';
-import { itemAssignee, itemStatus } from './item';
+import { itemAssignee, itemStatus, labelsIn } from './item';
 import { statusTitleCase } from './status-title-case';
 import { presetStatusName } from './preset-status-names';
 import type { IsDoneStatus } from './calculated-fields';
@@ -15,7 +15,6 @@ import {
   NO_LANE,
   cardLanes,
   fieldLane,
-  labelsIn,
   laneCalcOf,
   laneFieldOf,
   laneValue,

@@ -32,7 +32,7 @@ import {
   type ItemPerson,
   type ItemTypeDef,
   type LinkedGroup,
-  type LabelUse,
+  type LabelUsesByField,
   type BoardStatusTypes,
   hasBlocksFields,
   hiddenValueCount,
@@ -100,8 +100,8 @@ export type ItemPanelProps = {
   // The statuses this tab's boards use, by name, for the status picker.
   statuses: readonly { status: string; name: string }[];
   people: readonly ItemPerson[];
-  // The plan's labels with how many cards carry each (labelUsage): the Labels field's menu.
-  labels: readonly LabelUse[];
+  // Each Labels field's labels with how many cards carry each (labelUsageByField): that field's menu.
+  labels: LabelUsesByField;
   canEdit: boolean;
   // Archive, Trash and the type editor (ItemPanelMenu); absent: as canEdit.
   canRetire?: boolean;
