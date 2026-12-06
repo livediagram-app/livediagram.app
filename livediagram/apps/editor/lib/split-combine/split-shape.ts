@@ -5,6 +5,7 @@ import {
   elementSupportsText,
   isChip,
   isEventStormingNote,
+  isFixedSizeElement,
   isFlowchartLane,
   isFlowchartStep,
   isMindNode,
@@ -15,10 +16,31 @@ import {
   type ElementId,
   type Endpoint,
 } from '@livediagram/document';
+import { textWordsWidth } from '@liveworkspace/element-model/text-fit';
 import { splitItemsOffered } from './split-items';
 
 /** The gap between the grid's boxes, in canvas px. */
 export const SPLIT_GRID_GAP = 24;
+
+/** The widest a split or combine grows a box to keep a long word whole, in canvas px; past it a word wraps as usual. */
+export const MAX_WORD_FIT_WIDTH = 480;
+
+/**
+ * The width `box`'s type needs so no word of `texts` is cut across two rows, capped at MAX_WORD_FIT_WIDTH. One pass
+ * over the words, each measured once.
+ */
+export function wordFitWidth(box: ListBox, texts: readonly string[]): number {
+  let widest = 0;
+  for (const text of texts) {
+    for (const line of text.split('\n')) {
+      for (const word of line.split(' ')) {
+        if (word.length === 0) continue;
+        widest = Math.max(widest, textWordsWidth({ ...box, type: 'text', x: 0, label: word }));
+      }
+    }
+  }
+  return Math.min(widest, MAX_WORD_FIT_WIDTH);
+}
 
 /** What a split or combine must leave alone: a locked layer's elements, and any a collaborator holds. */
 export type Held = { has(id: ElementId): boolean };
@@ -83,10 +105,14 @@ export function splitShape(
   if (!source) return null;
   const items = splittable(source, held);
   if (!items || !isListBox(source, held)) return null;
-  const slots = gridSlots(source, items.length);
+  // Every box as wide as the original, or as its longest word needs (one width for all, so the grid stays even).
+  const width = isFixedSizeElement(source)
+    ? source.width
+    : Math.max(source.width, wordFitWidth(source, items));
+  const slots = gridSlots({ ...source, width }, items.length);
   const boxes: ListBox[] = items.map((label, i) => {
     const { richText: _richText, ...rest } = source;
-    const base = { ...rest, label, x: slots[i]!.x, y: slots[i]!.y } as ListBox;
+    const base = { ...rest, label, width, x: slots[i]!.x, y: slots[i]!.y } as ListBox;
     if (i === 0) return base;
     // A new box: the look and none of the original's own attachments.
     const {

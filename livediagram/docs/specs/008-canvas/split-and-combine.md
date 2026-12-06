@@ -35,7 +35,8 @@ The rules cut items that hold a comma of their own on one line ("Paris, France, 
 puts the box back, and writing one item per line keeps such commas.
 
 **The shapes.** One per item, the same kind, style, size, rotation and layer as the original, each taking its item as
-its whole label (rich-text runs are dropped: the formatting belonged to the whole list). They sit in a tidy grid where
+its whole label; when an item's longest word would not fit the original's width, every shape widens to fit it (one
+width for all, so the grid stays even; up to 480 px; a fixed-size element keeps its size), so no word is cut in two (rich-text runs are dropped: the formatting belonged to the whole list). They sit in a tidy grid where
 the original stood: `ceil(sqrt(N))` columns, rows filled left to right, `SPLIT_GRID_GAP` (24px) between them, the grid
 centred on the original's centre across and starting at its top. They take the original's place in the stacking
 order. The **first item keeps the original's id**, so its comments, note, link, action and attached badges stay with
@@ -61,7 +62,7 @@ half the shorter height of the row's first member joins that row, and each row r
 **The shape.** The first member in reading order is kept (its id, kind and look: a selection of different kinds or
 styles takes the first one's). Its label becomes every member's label in reading order, one per line, blanks left
 out; rich-text runs are dropped. It is sized to fit: at least as wide as the widest member and as its longest word
-needs (so no word is cut across two rows; up to 480 px, past which a word wraps as it would anyway), and at least as
+needs (so no word is cut in two; up to 480 px, past which a word wraps as it would anyway), and at least as
 tall as the lines need (estimated from the label's font size and the lines' widths, as text sizing to its words is), never
 smaller than it was. A fixed-size element keeps its size. It sits centred across the members'
 union, at the union's top. The other members go, with any badge, step number or pointer note riding them.

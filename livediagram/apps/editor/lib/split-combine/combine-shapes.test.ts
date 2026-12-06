@@ -6,8 +6,8 @@ import {
   type ShapeElement,
 } from '@livediagram/document';
 import { textWordsWidth } from '@liveworkspace/element-model/text-fit';
-import { COMBINE_MAX_WORD_WIDTH, combinable, combineShapes, readingOrder } from './combine-shapes';
-import { splitShape } from './split-shape';
+import { combinable, combineShapes, readingOrder } from './combine-shapes';
+import { MAX_WORD_FIT_WIDTH, splitShape } from './split-shape';
 
 // docs/specs/008-canvas/split-and-combine.md "Combine Shapes".
 const none = { has: () => false };
@@ -118,7 +118,7 @@ describe('combineShapes', () => {
       new Set(['c', 'd']),
       none,
     )!.elements[0] as ShapeElement;
-    expect(long.width).toBe(COMBINE_MAX_WORD_WIDTH);
+    expect(long.width).toBe(MAX_WORD_FIT_WIDTH);
   });
 
   it('keeps every arrow on the combined shape, dropping loops and duplicates it made', () => {

@@ -7,6 +7,7 @@ import {
   type Element,
   type ShapeElement,
 } from '@livediagram/document';
+import { textWordsWidth } from '@liveworkspace/element-model/text-fit';
 import { SPLIT_GRID_GAP, gridSlots, isListBox, splitShape, splittable } from './split-shape';
 
 // docs/specs/008-canvas/split-and-combine.md "Split into Shapes".
@@ -90,6 +91,26 @@ describe('splitShape', () => {
     expect(made[0]!.note).toBe('mine');
     expect(made[1]!.note).toBeUndefined();
     expect(made[1]!.commentThread).toBeUndefined();
+  });
+
+  it('widens every box to keep the longest word whole, one width for the grid, unless it is fixed size', () => {
+    const src = box('a', 'site, subscription', { width: 60 });
+    const out = splitShape([src], 'a', none, counter())!;
+    const made = out.elements as ShapeElement[];
+    const need = textWordsWidth({ ...src, type: 'text', x: 0, label: 'subscription' });
+    expect(need).toBeGreaterThan(60);
+    expect(made.map((b) => b.width)).toEqual([need, need]);
+    expect(made[1]!.x - made[0]!.x).toBe(need + SPLIT_GRID_GAP);
+    expect(made.map((b) => b.height)).toEqual([60, 60]);
+    const fixed = splitShape(
+      [box('f', 'site, subscription', { width: 60, fixedSize: true })],
+      'f',
+      none,
+      counter(),
+    )!;
+    expect((fixed.elements as ShapeElement[]).map((b) => b.width)).toEqual([60, 60]);
+    const wide = splitShape([box('w', 'a, b', { width: 300 })], 'w', none, counter())!;
+    expect((wide.elements as ShapeElement[]).map((b) => b.width)).toEqual([300, 300]);
   });
 
   it('keeps its place in the stacking order', () => {
