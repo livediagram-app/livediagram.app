@@ -38,6 +38,7 @@ import { remintTabElements, useTabImport } from './useTabImport';
 import { trackTabFolderTransition } from '@liveworkspace/workbench/hooks/persistence/tab-folder-reporting';
 import type { useToast } from '@/hooks/ui/useToast';
 import { toastName } from '@liveworkspace/workbench/lib/toast-name';
+import { linkTabFailure } from '@liveworkspace/workbench/lib/link-tab-failure';
 
 type TabActionsDeps = {
   tabs: Tab[];
@@ -195,13 +196,14 @@ export function useTabActions(deps: TabActionsDeps) {
       await apiLinkTab(ownerId, targetDesignId, source.id, designId);
       toast.success(`${toastName(source.name) ?? 'Tab'} added to ${target}`);
       track('Tab', 'Linked');
-    } catch {
+    } catch (err) {
       // Previously swallowed silently: the user clicked a destination
       // and nothing visible happened. The toast surfaces the failure
       // without forcing a modal; refresh still runs so the source
       // design's local state remains consistent with what landed.
       // Two names fill the line, so the try-again is left to the reader.
-      toast.error(`Could not add ${toastName(source.name) ?? 'the tab'} to ${target}.`);
+      // Items in two scopes say why (link-tab-failure.ts).
+      toast.error(linkTabFailure(err, toastName(source.name), target, 'design'));
     }
     refreshDesignList(ownerId);
   };

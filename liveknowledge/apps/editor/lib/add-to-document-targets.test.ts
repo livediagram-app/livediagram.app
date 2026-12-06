@@ -29,4 +29,19 @@ describe('addToDocumentTargets', () => {
     expect(addToDocumentTargets({ ...base, isOffline: true })).toEqual([]);
     expect(addToDocumentTargets({ ...base, workbench: true })).toEqual([]);
   });
+
+  // A shared tab stays in one scope (one-explorer-contracts.md "A shared tab stays in one scope").
+  it('offers only the documents of the same team, or your own from your own', () => {
+    const list = [
+      { id: 'here', ownerId: 'me', teamId: 'T' },
+      { id: 'same-team', ownerId: 'bob', teamId: 'T' },
+      { id: 'other-team', ownerId: 'me', teamId: 'U' },
+      { id: 'own', ownerId: 'me', teamId: null },
+      { id: 'own-too', ownerId: 'me' },
+    ];
+    const ids = (here: string) =>
+      addToDocumentTargets({ ...base, documentId: here, documentList: list }).map((d) => d.id);
+    expect(ids('here')).toEqual(['same-team']);
+    expect(ids('own')).toEqual(['own-too']);
+  });
 });

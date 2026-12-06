@@ -8,7 +8,9 @@ import { OFFLINE_OWNER_ID } from '@/lib/offline/offline-store';
 //   - a design you don't own (an Editor on someone else's link): the api refuses a tab that lives in no
 //     design of yours.
 // Offline designs are never destinations either.
-export function addToDesignTargets<D extends { id: string; ownerId: string }>(input: {
+export function addToDesignTargets<
+  D extends { id: string; ownerId: string; teamId?: string | null },
+>(input: {
   designId: string | null;
   designList: readonly D[];
   isOffline: boolean;
@@ -16,7 +18,21 @@ export function addToDesignTargets<D extends { id: string; ownerId: string }>(in
   isOwner: boolean;
 }): D[] {
   if (input.isOffline || input.workbench || !input.isOwner) return [];
+  // A shared tab stays in one scope (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "A shared tab stays
+  // in one scope"): only the designs of this one's team, or, for one of your own, your other own ones.
+  const here = input.designList.find((d) => d.id === input.designId);
   return input.designList.filter(
-    (d) => d.id !== input.designId && d.ownerId !== OFFLINE_OWNER_ID,
+    (d) =>
+      d.id !== input.designId && d.ownerId !== OFFLINE_OWNER_ID && (!here || sameScope(here, d)),
   );
+}
+
+// The same team, or both your own: the api refuses the rest (`different_scope`).
+function sameScope(
+  a: { ownerId: string; teamId?: string | null },
+  b: { ownerId: string; teamId?: string | null },
+): boolean {
+  const team = a.teamId ?? null;
+  if (team !== null || (b.teamId ?? null) !== null) return team === (b.teamId ?? null);
+  return a.ownerId === b.ownerId;
 }
