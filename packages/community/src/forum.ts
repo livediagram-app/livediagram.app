@@ -106,7 +106,7 @@ export const FORUM_POPULAR_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 const SORT_IDS: ReadonlySet<string> = new Set(FORUM_SORTS.map((s) => s.id));
 
 /** How an author is shown: a name and a colour, never an id. */
-export type ForumAuthor = { name: string; color: string };
+export type ForumAuthor = { name: string; color: string; team?: true };
 
 export type ForumReactions = {
   counts: Record<ForumReaction, number>;

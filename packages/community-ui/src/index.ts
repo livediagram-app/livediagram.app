@@ -3,7 +3,11 @@
 // `@liveworkspace/community-ui/share`.
 export { CommunityPostTile } from './tile/CommunityPostTile';
 export { CommunityPostTileSkeleton } from './tile/CommunityPostTileSkeleton';
-export { CommunityAuthorBadge, communityAuthorInitial } from './tile/CommunityAuthorBadge';
+export {
+  CommunityAuthorBadge,
+  CommunityTeamMark,
+  communityAuthorInitial,
+} from './tile/CommunityAuthorBadge';
 export { CommunityCopyCount, CommunityLikeCount, communityPlural } from './tile/CommunityCounts';
 export { communitySharedAgo } from './tile/shared-ago';
 export { formatCommunityCount } from './tile/format-count';

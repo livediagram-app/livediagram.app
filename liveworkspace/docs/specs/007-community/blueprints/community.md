@@ -247,7 +247,9 @@ idx_likes_post_created`, grouped by post and network and capped at 5 per network
 | `OPTIONS` any                                |            | `204`, `Allow-Methods: GET, PUT, DELETE, POST`, `Allow-Headers: Content-Type, X-Community-Key`, `Max-Age: 86400`, `Vary: Origin`; `Allow-Origin` only for an app's own origin |                                                                  |
 
 `CommunityPost`: `{ id, app, title, description, category, tags, likeCount, copyCount, publishedAt, updatedAt, shareCode,
-author: { name, color, picture }, anonymous, liked }`; an anonymous post's author is `COMMUNITY_ANONYMOUS_AUTHOR`.
+author: { name, color, picture, team? }, anonymous, liked }`; an anonymous post's author is `COMMUNITY_ANONYMOUS_AUTHOR`.
+`team: true` when the post's `owner` is in `COMMUNITY_TEAM_ACCOUNTS` and the post is not anonymous (`teamAccounts(env)`
+in `src/team.ts`, read per request, never stored); a Forum post's `author` (`{ name, color, team? }`) the same by `author_id`.
 Reads carry `Access-Control-Allow-Origin: *`; writes echo the `Origin` (with `Vary: Origin`) only when it is an app's
 own (`COMMUNITY_APP_ORIGINS`) or, in development, localhost. Edge entries are keyed `<origin><path>?app=<app>`.
 

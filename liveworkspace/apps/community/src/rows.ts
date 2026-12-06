@@ -12,6 +12,7 @@ import {
   type CommunityPost,
   type CommunityPostState,
 } from '@liveworkspace/community';
+import { NO_TEAM, teamMark, type TeamAccounts } from './team';
 
 export type PostRow = {
   id: string;
@@ -66,9 +67,15 @@ function parseTags(raw: string): string[] {
 }
 
 // Who a post shows: "Anonymous" when the author chose it, else how their app last showed them.
-function rowAuthor(row: PostRow): CommunityAuthor {
+// A team account's post wears the Team mark, unless it is anonymous: the mark would say who wrote it.
+function rowAuthor(row: PostRow, team: TeamAccounts): CommunityAuthor {
   if (row.anonymous) return COMMUNITY_ANONYMOUS_AUTHOR;
-  return { name: row.author_name, color: row.author_color, picture: row.author_picture };
+  return {
+    name: row.author_name,
+    color: row.author_color,
+    picture: row.author_picture,
+    ...teamMark(team, row.owner),
+  };
 }
 
 // A stored category its app no longer offers (livehuddle's retired `workshops`, say, which livediagram still
@@ -82,7 +89,11 @@ export function rowCategory(row: Pick<PostRow, 'app' | 'category'>): CommunityCa
 
 // The public shape: never the owner or the app's document id. `liked` comes from the caller's
 // community key.
-export function rowToPost(row: PostRow, liked: boolean): CommunityPost {
+export function rowToPost(
+  row: PostRow,
+  liked: boolean,
+  team: TeamAccounts = NO_TEAM,
+): CommunityPost {
   return {
     id: row.id,
     // Written only by the app routes, which name a known app.
@@ -96,7 +107,7 @@ export function rowToPost(row: PostRow, liked: boolean): CommunityPost {
     publishedAt: row.published_at,
     updatedAt: row.updated_at,
     shareCode: row.share_code,
-    author: rowAuthor(row),
+    author: rowAuthor(row, team),
     anonymous: row.anonymous === 1,
     liked,
   };

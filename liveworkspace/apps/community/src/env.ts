@@ -47,6 +47,9 @@ export interface Env {
   // `ai` asks the real check instead (a logged-in `wrangler dev` reaches Workers AI). Read only when ENVIRONMENT is
   // `development`.
   FORUM_CHECK_LOCAL?: string;
+  // The Team mark (community.md "The Team mark"): comma-separated account ids whose posts wear it. A secret, so the
+  // repo names no one. Unset marks no post.
+  COMMUNITY_TEAM_ACCOUNTS?: string;
 }
 
 // Each app's key by name, exhaustive over the apps, so a new app can never fall through to another's key.

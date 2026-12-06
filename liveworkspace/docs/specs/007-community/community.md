@@ -381,6 +381,22 @@ The Forum's telemetry follows the gallery's: on an app's address, in that app's 
 `·Opened·Topic`, `·Posted·Topic`, `·Posted·Reply`, `·Reacted·<Reaction>`, `·Marked·Answer`, `·Reported·<Reason>`); on
 liveworkspace.app, nothing.
 
+## The Team mark
+
+People who build the apps post in the Community under their own names, like anyone else, and their posts say so
+(owner, 2026-12-06): a small violet **Team** chip after the name, whose tooltip reads "Team: builds the apps". It shows
+on Forum topics and replies, and on gallery cards and post pages, so a reader always knows a post came from the people
+who make the apps and never mistakes it for a stranger's. The Community is never seeded with made-up people or posts:
+early content is the team's own, marked.
+
+- **Who.** The service's `COMMUNITY_TEAM_ACCOUNTS` secret, a comma-separated list of account ids. Unset or empty, no
+  post is marked. The list is a secret so the repo names no one.
+- **When.** Worked out on every read from the post's author (`author_id` for the Forum, `owner` for the gallery), never
+  stored, so adding or removing someone marks or unmarks every post they wrote at once, and nothing migrates.
+- **Anonymous gallery posts** are never marked: the mark would say who wrote them.
+- **Wire shape.** `ForumAuthor` and `CommunityAuthor` carry `team: true` on a marked post; every other post leaves it
+  out. No id is ever answered.
+
 ## What lives where
 
 The service holds the **listing**; the app holds the **document**.
@@ -581,6 +597,7 @@ deleted, so those links close at once. Only the gallery's card lags, by up to on
 | The service    | `APP_ORIGIN_<APP>` vars: where each app answers the sweep's door. Unset, that app is not swept      |
 | The service    | `ACCOUNTS_URL`, `INDEX_AUDIENCES` vars and the `ACCOUNTS` binding: the Forum's account check        |
 | The service    | The optional `[ai]` binding `AI`: the Forum's check. Without it every new Forum post waits Pending  |
+| The service    | `COMMUNITY_TEAM_ACCOUNTS` secret: the account ids whose posts wear the Team mark ("The Team mark")  |
 
 Without `COMMUNITY_KEY`, an app has no Community: it reports `communityEnabled: false`, and publishing
 answers 404. The service's own `COMMUNITY_ENABLED` (`false`, `0` or `off`) answers every route 404.

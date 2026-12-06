@@ -615,3 +615,30 @@ describe('when D1 is unavailable', () => {
     error.mockRestore();
   });
 });
+
+describe('the Team mark', () => {
+  it('marks a team account’s named posts, never an anonymous one', async () => {
+    db.env.COMMUNITY_TEAM_ACCOUNTS = 'user_author';
+    const { post: named } = await publish('d1');
+    const { post: anon } = await publish('d2', {
+      shareCode: 'CODE2',
+      input: { ...publishing().input, title: 'Quiet one', anonymous: true },
+    });
+    const list = (await (await call('/posts?app=livediagram.app')).json()) as CommunityListResponse;
+    const byId = new Map(list.posts.map((p) => [p.id, p]));
+    expect(byId.get(named!.id)!.author.team).toBe(true);
+    expect(byId.get(anon!.id)!.author).not.toHaveProperty('team');
+    const one = (await (
+      await call(`/posts/${named!.id}?app=livediagram.app`)
+    ).json()) as CommunityPostResponse;
+    expect(one.post.author.team).toBe(true);
+    expect(JSON.stringify(list)).not.toContain('user_author');
+  });
+
+  it('marks no one when the account is not on the list', async () => {
+    db.env.COMMUNITY_TEAM_ACCOUNTS = 'user_someone_else';
+    await publish('d1');
+    const list = (await (await call('/posts?app=livediagram.app')).json()) as CommunityListResponse;
+    expect(list.posts[0]!.author).not.toHaveProperty('team');
+  });
+});

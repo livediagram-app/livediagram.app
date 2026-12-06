@@ -35,6 +35,7 @@ import {
   listStartPosts,
 } from './posts';
 import { rowToPost, type PostRow } from './rows';
+import { teamAccounts } from './team';
 
 // Every app's posts (`/posts`) or their counts (`/facets`), under the same rules and caching as one app's.
 async function allAppsRead(
@@ -73,7 +74,8 @@ export async function withLikes(
     key,
     rows.map((r) => r.id),
   );
-  return rows.map((row) => rowToPost(row, liked.has(row.id)));
+  const team = teamAccounts(env);
+  return rows.map((row) => rowToPost(row, liked.has(row.id), team));
 }
 
 // Anonymous reads are the same for everyone, so a browser may keep them briefly; with a key the answer
@@ -124,7 +126,11 @@ export async function handlePublic(
       // answers it for a minute; no longer, so a post hidden after reports doesn't linger there.
       case 'featured':
         return edgeCached(env, ctx, appUrl(url, app), FEATURED_MAX_AGE_S, async () =>
-          json({ posts: (await listFeaturedPosts(env, app)).map((row) => rowToPost(row, false)) }),
+          json({
+            posts: (await listFeaturedPosts(env, app)).map((row) =>
+              rowToPost(row, false, teamAccounts(env)),
+            ),
+          }),
         );
       // Start With's Community tiles: every category's best of the month, asked once when a template picker opens.
       // The same for everyone, so the edge answers it for a minute, as the featured six.

@@ -30,6 +30,7 @@ import { readReport } from '../public-routes';
 import { forumAccountOf } from './account';
 import { checkedText, checkForumText } from './check';
 import { countAgainst, HOUR_MS } from './rate';
+import { teamAccounts } from '../team';
 import { readChecks } from './tally';
 import {
   deleteForumPost,
@@ -152,7 +153,7 @@ async function list(env: Env, url: URL, viewer: string | null): Promise<Response
     viewer && query.offset === 0 ? ownWaitingTopics(env, viewer, query) : [],
   ]);
   const body: ForumTopicsResponse = {
-    topics: [...own, ...rows].map((row) => topicSummary(row, viewer)),
+    topics: [...own, ...rows].map((row) => topicSummary(row, viewer, teamAccounts(env))),
     nextOffset,
   };
   return json(body, { headers: cacheHeaders(viewer) });
@@ -166,9 +167,10 @@ async function readTopic(env: Env, id: string, viewer: string | null): Promise<R
   const answer = replies.find((r) => r.id === row.answer_id && r.state === 'listed') ?? null;
   // The answer first, then the rest as they were written.
   const ordered = answer ? [answer, ...replies.filter((r) => r !== answer)] : replies;
+  const team = teamAccounts(env);
   const body: ForumTopicResponse = {
-    topic: forumTopic(row, viewer, reactions.get(row.id), answer !== null),
-    replies: ordered.map((r) => forumReply(r, viewer, reactions.get(r.id))),
+    topic: forumTopic(row, viewer, reactions.get(row.id), answer !== null, team),
+    replies: ordered.map((r) => forumReply(r, viewer, reactions.get(r.id), team)),
   };
   return json(body, { headers: cacheHeaders(viewer) });
 }
@@ -208,7 +210,10 @@ async function createTopic(
     now,
   );
   console.info('[forum] posted', { kind: 'topic', state: row.state });
-  return json({ topic: forumTopic(row, account) }, { status: 201 });
+  return json(
+    { topic: forumTopic(row, account, undefined, false, teamAccounts(env)) },
+    { status: 201 },
+  );
 }
 
 async function createReply(
@@ -250,7 +255,7 @@ async function createReply(
     now,
   );
   console.info('[forum] posted', { kind: 'reply', state: row.state });
-  return json({ reply: forumReply(row, account) }, { status: 201 });
+  return json({ reply: forumReply(row, account, undefined, teamAccounts(env)) }, { status: 201 });
 }
 
 // The caller's own post, or null: someone else's answers 404, as one that isn't there.
@@ -295,7 +300,9 @@ async function edit(
   console.info('[forum] edited', { state: after.state });
   const reactions = (await reactionsFor(env, [after.id], account)).get(after.id);
   return json({
-    post: isTopic ? forumTopic(after, account, reactions) : forumReply(after, account, reactions),
+    post: isTopic
+      ? forumTopic(after, account, reactions, false, teamAccounts(env))
+      : forumReply(after, account, reactions, teamAccounts(env)),
   });
 }
 

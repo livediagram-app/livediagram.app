@@ -1,6 +1,6 @@
 import type { ComponentType, ReactNode } from 'react';
 import { communityCategoryLabel, type CommunityPost } from '@liveworkspace/community';
-import { CommunityAuthorBadge } from './CommunityAuthorBadge';
+import { CommunityAuthorBadge, CommunityTeamMark } from './CommunityAuthorBadge';
 import { communitySharedAgo } from './shared-ago';
 import { COMMUNITY_DOT_GRID } from './surfaces';
 
@@ -102,7 +102,10 @@ export function CommunityPostTile({
           <span className="flex min-w-0 items-center gap-2">
             <CommunityAuthorBadge author={post.author} size={28} showName={false} />
             <span className="flex min-w-0 flex-col leading-tight">
-              <span className="truncate font-medium">{post.author.name}</span>
+              <span className="flex min-w-0 items-center gap-1.5">
+                <span className="truncate font-medium">{post.author.name}</span>
+                {post.author.team ? <CommunityTeamMark /> : null}
+              </span>
               <time
                 dateTime={new Date(post.publishedAt).toISOString()}
                 className="truncate text-[11px] text-slate-500 dark:text-slate-400"

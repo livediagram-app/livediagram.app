@@ -26,6 +26,7 @@ import {
 } from '@liveworkspace/community';
 import type { Env } from '../env';
 import { newPostId } from '../rows';
+import { NO_TEAM, teamMark, type TeamAccounts } from '../team';
 
 export type ForumRow = {
   id: string;
@@ -59,22 +60,27 @@ const TOPIC_EXTRAS = `(SELECT COUNT(*) FROM forum_posts r WHERE r.topic_id = t.i
   EXISTS (SELECT 1 FROM forum_posts a WHERE a.id = t.answer_id AND a.state = 'listed') AS answered`;
 const UNANSWERED = `NOT EXISTS (SELECT 1 FROM forum_posts a WHERE a.id = t.answer_id AND a.state = 'listed')`;
 
-const authorOf = (row: ForumRow): ForumAuthor => ({
+const authorOf = (row: ForumRow, team: TeamAccounts): ForumAuthor => ({
   name: row.author_name,
   color: row.author_color,
+  ...teamMark(team, row.author_id),
 });
 const categoryOf = (row: ForumRow) => (isForumCategory(row.category) ? row.category : 'general');
 const appOf = (row: ForumRow) => (isCommunityApp(row.app) ? row.app : null);
 const isOwn = (row: ForumRow, viewer: string | null) => viewer !== null && row.author_id === viewer;
 
-export function topicSummary(row: TopicRow, viewer: string | null): ForumTopicSummary {
+export function topicSummary(
+  row: TopicRow,
+  viewer: string | null,
+  team: TeamAccounts = NO_TEAM,
+): ForumTopicSummary {
   return {
     id: row.id,
     category: categoryOf(row),
     app: appOf(row),
     title: row.title,
     excerpt: forumExcerpt(row.body),
-    author: authorOf(row),
+    author: authorOf(row, team),
     replyCount: row.reply_count,
     answered: row.answered === 1,
     createdAt: row.created_at,
@@ -90,12 +96,13 @@ export function forumReply(
   row: ForumRow,
   viewer: string | null,
   reactions: ForumReactions = EMPTY_REACTIONS,
+  team: TeamAccounts = NO_TEAM,
 ): ForumReply {
   return {
     id: row.id,
     topicId: row.topic_id ?? '',
     body: row.body,
-    author: authorOf(row),
+    author: authorOf(row, team),
     createdAt: row.created_at,
     editedAt: row.edited_at,
     state: row.state,
@@ -109,9 +116,10 @@ export function forumTopic(
   viewer: string | null,
   reactions: ForumReactions = EMPTY_REACTIONS,
   answerListed = false,
+  team: TeamAccounts = NO_TEAM,
 ): ForumTopic {
   return {
-    ...forumReply(row, viewer, reactions),
+    ...forumReply(row, viewer, reactions, team),
     topicId: null,
     category: categoryOf(row),
     app: appOf(row),

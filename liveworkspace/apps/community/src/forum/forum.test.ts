@@ -932,3 +932,26 @@ describe('at scale', () => {
     expect(readMs).toBeLessThan(cpuBudgetMs(500));
   });
 });
+
+describe('the Team mark', () => {
+  it('marks a team account’s topics and replies, in the list and on the topic, and no one else’s', async () => {
+    env.COMMUNITY_TEAM_ACCOUNTS = ' user_ada , user_cal ';
+    const { topic } = await ask(ada, { author: { ...AUTHOR, team: false } });
+    expect(topic!.author.team).toBe(true);
+    const { reply: fromBea } = await reply(topic!.id, bea);
+    const { reply: fromCal } = await reply(topic!.id, cal);
+    expect(fromBea!.author).not.toHaveProperty('team');
+    expect(fromCal!.author.team).toBe(true);
+    expect((await list()).body.topics[0]!.author).toMatchObject({ name: 'Ada', team: true });
+    const { body } = await read(topic!.id);
+    expect(body!.topic.author.team).toBe(true);
+    expect(body!.replies.map((r) => r.author.team ?? false)).toEqual([false, true]);
+    expect(JSON.stringify(body)).not.toContain('user_');
+  });
+
+  it('marks no one without the secret, whatever the page sends', async () => {
+    const { topic } = await ask(ada, { author: { ...AUTHOR, team: true } });
+    expect(topic!.author).not.toHaveProperty('team');
+    expect((await list()).body.topics[0]!.author).not.toHaveProperty('team');
+  });
+});
