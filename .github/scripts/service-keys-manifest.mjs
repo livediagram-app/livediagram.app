@@ -220,6 +220,10 @@ const platform = [
   pair('liveknowledge-ai-key-secret', [h('liveknowledge-api', 'AI_KEY_SECRET', false, true)], {
     keep: "every knowledgebase's stored AI key is sealed under it",
   }),
+  pair('liveknowledge-chat-key', [h('liveknowledge-api', 'CHAT_KEY', false, true)], {
+    format: 'base64',
+    keep: "seals every connected Slack and Teams workspace's bot token",
+  }),
   pair('drive-token-key', [h('drive', 'DRIVE_TOKEN_KEY', false, true)], {
     format: 'base64',
     keep: 'seals every stored Drive refresh token',
@@ -286,6 +290,17 @@ const platform = [
     'GITHUB_APP_CLIENT_SECRET',
     'GITHUB_WEBHOOK_SECRET',
   ].map((name) => pasted('liveplanner-api', name, "liveplanner's GitHub App")),
+  pasted('liveknowledge-api', 'SLACK_CLIENT_ID', "liveknowledge's Slack app client id"),
+  pasted('liveknowledge-api', 'SLACK_CLIENT_SECRET', "that Slack app's client secret"),
+  pasted('liveknowledge-api', 'SLACK_SIGNING_SECRET', "that Slack app's signing secret"),
+  pasted('liveknowledge-api', 'TEAMS_APP_ID', "liveknowledge's Teams (Azure Bot) app id"),
+  pasted('liveknowledge-api', 'TEAMS_APP_PASSWORD', "that Teams app's client secret"),
+  pasted(
+    'liveknowledge-api',
+    'TEAMS_APP_TENANT',
+    "that Teams app's tenant, when it is single-tenant (optional)",
+  ),
+  pasted('liveknowledge-api', 'TEAMS_APP_LINK', "the Teams app's install link (optional)"),
 ];
 
 export const SECRETS = Object.freeze([...perApp, ...platform]);
