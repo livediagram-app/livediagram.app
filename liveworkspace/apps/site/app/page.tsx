@@ -8,6 +8,7 @@ import { Header } from '@/components/Header';
 import { ClosingActions, SignUpPromise } from '@/components/landing/AccountActions';
 import { Apps } from '@/components/landing/Apps';
 import { HeroActions } from '@/components/landing/HeroActions';
+import { HeroAppGrid } from '@/components/landing/HeroAppGrid';
 import { HubArt } from '@/components/landing/HubArt';
 import { Promises } from '@/components/landing/Promises';
 import { Together } from '@liveworkspace/marketing-site/components/together/Together';
@@ -35,6 +36,9 @@ const STEPS: Partial<Record<SiteId, string>> = {
   'liveknowledge.app': 'keep what you learn',
 };
 
+// The phone hero's count of the apps, in words.
+const COUNT_WORDS = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine'];
+
 // Every app is open source (each product's LICENSE). The second one changes for someone signed in (SignUpPromise).
 const PROMISES: { key: string; text: ReactNode }[] = [
   { key: 'open-source', text: 'Open source' },
@@ -55,22 +59,25 @@ export default function Home() {
             aria-hidden
             className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_60%_at_15%_0%,rgb(14_165_233/0.12),transparent_70%),radial-gradient(60%_60%_at_95%_30%,rgb(139_92_246/0.12),transparent_70%)] dark:bg-[radial-gradient(70%_60%_at_15%_0%,rgb(14_165_233/0.16),transparent_70%),radial-gradient(60%_60%_at_95%_30%,rgb(139_92_246/0.18),transparent_70%)]"
           />
-          <div className="relative mx-auto grid w-full max-w-7xl flex-1 content-center items-center gap-12 px-4 pt-14 pb-20 sm:px-6 sm:pt-20 lg:grid-cols-[1fr_1.05fr] lg:gap-8 lg:pt-24 lg:pb-28">
+          <div className="relative mx-auto grid w-full max-w-7xl flex-1 content-center items-center gap-12 px-4 pt-14 pb-6 sm:px-6 sm:pt-20 sm:pb-20 lg:grid-cols-[1fr_1.05fr] lg:gap-8 lg:pt-24 lg:pb-28">
             <div className="lw-rise text-center sm:text-left">
-              <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/70 py-1 pr-3.5 pl-1.5 text-sm font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300">
+              <p className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/70 py-1 pr-3.5 pl-1.5 text-[13px] font-medium sm:text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900/60 dark:text-slate-300">
                 <span className="flex size-6 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800">
                   <BrandMark accentColor={PLATFORM_SITE.accent} className="size-4" />
                 </span>
                 One free account, every app included
               </p>
-              <h1 className="mt-6 text-4xl leading-[1.05] font-semibold tracking-[-0.03em] text-slate-900 sm:text-6xl lg:text-[4.25rem] dark:text-white">
+              <h1 className="mt-6 text-[2.5rem] leading-[1.04] font-semibold tracking-[-0.03em] text-slate-900 sm:text-6xl lg:text-[4.25rem] dark:text-white">
                 Everything your team makes,{' '}
                 <span className="bg-gradient-to-r from-sky-600 via-indigo-500 to-violet-600 bg-clip-text text-transparent dark:from-sky-400 dark:via-indigo-300 dark:to-violet-400">
                   live
                 </span>{' '}
                 in one workspace.
               </h1>
-              <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed sm:mx-0 text-slate-600 sm:text-xl dark:text-slate-300">
+              <p className="mx-auto mt-5 max-w-xl text-lg leading-relaxed text-slate-600 sm:hidden dark:text-slate-300">
+                {COUNT_WORDS[apps.length] ?? apps.length} real-time apps that work as one.
+              </p>
+              <p className="mx-auto mt-6 hidden max-w-xl text-lg leading-relaxed sm:mx-0 sm:block text-slate-600 sm:text-xl dark:text-slate-300">
                 liveworkspace is a family of real-time apps.{' '}
                 {apps.map((app, i) => (
                   <Fragment key={app.id}>
@@ -87,12 +94,12 @@ export default function Home() {
                 ))}
                 .
               </p>
-              <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed sm:mx-0 text-slate-600 sm:text-xl dark:text-slate-300">
+              <p className="mx-auto mt-3 max-w-xl text-base leading-relaxed sm:mx-0 sm:mt-4 sm:text-xl text-slate-600 dark:text-slate-300">
                 One account opens them all, and every link opens straight into the work, with
                 everyone already in it.
               </p>
               <HeroActions />
-              <ul className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm sm:justify-start text-slate-500 dark:text-slate-400">
+              <ul className="mt-7 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm sm:mt-8 sm:gap-x-6 sm:justify-start text-slate-500 dark:text-slate-400">
                 {PROMISES.map((p) => (
                   <li key={p.key} className="flex items-center gap-1.5">
                     <span className="text-emerald-600 dark:text-emerald-400">
@@ -102,6 +109,7 @@ export default function Home() {
                   </li>
                 ))}
               </ul>
+              <HeroAppGrid apps={apps} steps={STEPS} />
             </div>
             <div className="lw-rise hidden [animation-delay:150ms] sm:block">
               <HubArt />

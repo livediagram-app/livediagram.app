@@ -41,6 +41,7 @@
 @source inline("dark:focus:ring-slate-400/30");
 @source inline("dark:from-emerald-500/10");
 @source inline("dark:from-sky-950/30");
+@source inline("dark:from-slate-500/15");
 @source inline("dark:hover:bg-brand-400");
 @source inline("dark:hover:bg-slate-800/40");
 @source inline("dark:hover:bg-slate-800/70");
@@ -57,4 +58,7 @@
 @source inline("dark:text-lime-200");
 @source inline("dark:text-orange-300");
 @source inline("dark:text-slate-950");
+@source inline("dark:to-cyan-500/5");
+@source inline("dark:to-sky-500/5");
+@source inline("dark:to-slate-500/5");
 @source inline("dark:to-slate-950/50");

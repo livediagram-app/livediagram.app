@@ -16,6 +16,7 @@ export {
 } from './catalogue';
 export { comparisonProblems, redirectProblems } from './check';
 export { COMPETITOR_LOOK, type CompetitorLook, lookOf } from './looks';
+export { COMPARED_TOOLS, type ComparedTool, type ComparingApp, comparedTools } from './directory';
 export type { Mark } from './components/mark';
 export { AlternativeCard } from './components/AlternativeCard';
 export { ComparisonArticle } from './components/ComparisonArticle';

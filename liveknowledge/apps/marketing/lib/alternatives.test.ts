@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { comparisonProblems } from '@liveworkspace/comparisons';
+import { COMPARED_TOOLS, comparisonProblems } from '@liveworkspace/comparisons';
 
 import { COMPARISONS } from './alternatives';
 
@@ -61,5 +61,15 @@ describe('the comparisons', () => {
   it('never call a competitor the best or the worst of anything', () => {
     const copy = JSON.stringify(COMPARISONS.alternatives);
     expect(copy).not.toMatch(/\b(?:best|worst|fastest|leading|unbeatable|only tool)\b/i);
+  });
+});
+
+// liveworkspace.app/compare lists every app's comparisons from the package's directory, so it must name this
+// list's tools, in this order (packages/comparisons/README.md).
+describe('the directory liveworkspace.app reads', () => {
+  it('names the same tools in the same order', () => {
+    expect(COMPARED_TOOLS.liveknowledge.map(({ slug, name }) => ({ slug, name }))).toEqual(
+      COMPARISONS.alternatives.map(({ slug, name }) => ({ slug, name })),
+    );
   });
 });

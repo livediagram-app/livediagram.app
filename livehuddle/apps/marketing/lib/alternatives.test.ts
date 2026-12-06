@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { comparisonProblems } from '@liveworkspace/comparisons';
+import { COMPARED_TOOLS, comparisonProblems } from '@liveworkspace/comparisons';
 import { THEMES } from '@livehuddle/document';
 import { TEMPLATES } from '@livehuddle/templates';
 
@@ -58,4 +58,14 @@ describe('the comparisons offer nothing that left livehuddle', () => {
       expect(GONE.filter((p) => p.test(text)).map(String)).toEqual([]);
     },
   );
+});
+
+// liveworkspace.app/compare lists every app's comparisons from the package's directory, so it must name this
+// list's tools, in this order (packages/comparisons/README.md).
+describe('the directory liveworkspace.app reads', () => {
+  it('names the same tools in the same order', () => {
+    expect(COMPARED_TOOLS.livehuddle.map(({ slug, name }) => ({ slug, name }))).toEqual(
+      COMPARISONS.alternatives.map(({ slug, name }) => ({ slug, name })),
+    );
+  });
 });

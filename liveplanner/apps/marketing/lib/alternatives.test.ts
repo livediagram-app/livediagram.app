@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { comparisonProblems } from '@liveworkspace/comparisons';
+import { COMPARED_TOOLS, comparisonProblems } from '@liveworkspace/comparisons';
 import { isBlankTemplate, isPlanTemplate, TEMPLATES } from '@liveplanner/templates';
 
 import { COMPARISONS } from './alternatives';
@@ -26,5 +26,15 @@ describe('counts on the comparisons', () => {
       Number(m[1]),
     );
     for (const n of counts) expect(n).toBe(plans.length);
+  });
+});
+
+// liveworkspace.app/compare lists every app's comparisons from the package's directory, so it must name this
+// list's tools, in this order (packages/comparisons/README.md).
+describe('the directory liveworkspace.app reads', () => {
+  it('names the same tools in the same order', () => {
+    expect(COMPARED_TOOLS.liveplanner.map(({ slug, name }) => ({ slug, name }))).toEqual(
+      COMPARISONS.alternatives.map(({ slug, name }) => ({ slug, name })),
+    );
   });
 });

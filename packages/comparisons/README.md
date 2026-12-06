@@ -11,6 +11,7 @@ packages/comparisons/src
 ├─ catalogue.ts                 lookups, the neighbours, JSON-LD, sitemap entries, social-card words
 ├─ check.ts                     what every app's list must hold, and what its redirects must not catch
 ├─ looks.ts                     each competitor's glyph and tone, for every app (COMPETITOR_LOOK)
+├─ directory.ts                 which tools each app is compared with, for liveworkspace.app/compare
 ├─ icons.tsx                    the glyphs, so the package needs no app's icon package
 └─ components/                  the hub, the article, the card, the table, the vs tiles, the FAQ
 
@@ -37,8 +38,10 @@ the app's `brand-*` Tailwind ramp, so the accent is the app's; each app's `globa
 | liveknowledge | Notion, Confluence, Slite, Guru, GitBook, Outline                          | [marketing-site.md](../../liveknowledge/docs/specs/019-marketing/marketing-site.md) |
 
 liveworkspace.app keeps none. Its old `/alternatives/<slug>` addresses redirect permanently (301) to the
-same slug on the app that answers it, and its `/alternatives` to `/compare`, a small page that points at
-each app's comparisons ([site.md](../../liveworkspace/docs/specs/010-site/site.md)).
+same slug on the app that answers it, and its `/alternatives` to `/compare`, a page that points at
+each app's comparisons ([site.md](../../liveworkspace/docs/specs/010-site/site.md)). It draws each app's tools from
+`COMPARED_TOOLS` (`src/directory.ts`): each tool's slug, name and the job it is compared at. Each app's
+`lib/alternatives.test.ts` holds its row to the app's list, same slugs and names in the same order.
 
 In the rules below, "us" is the app, and "document" is whatever that app calls the thing a person
 makes: a document (livediagram, livedocuments), a plan (liveplanner), a design (livedesign) or a knowledgebase
