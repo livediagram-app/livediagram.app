@@ -6,7 +6,10 @@ import { proOn } from '@liveworkspace/subscription-ui/flag';
 
 export type HeaderMenuName = 'Product' | 'Support';
 
-/** The pages a menu's rows lead to (Pricing only where Pro is on in the build). A section of a page is no page. */
+/**
+ * The pages a menu's rows lead to (Pricing only where Pro is on in the build). A section of a page is no page, and
+ * neither is another site (the GitHub repository).
+ */
 export const headerMenuPages = (menu: HeaderMenuName): readonly string[] =>
   menu === 'Support'
     ? ['/help', '/ai', '/status', '/telemetry']

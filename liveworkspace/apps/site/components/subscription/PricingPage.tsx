@@ -27,15 +27,15 @@ export function PricingPage() {
           title={
             <>
               {/* Each sentence keeps to its own line where both will not fit on one. */}
-              <span className="inline-block">Free for Everyone.</span>{' '}
-              <span className="inline-block">Pro When You Need More.</span>
+              <span className="inline-block">Every App, Free.</span>{' '}
+              <span className="inline-block">Pro for the Heavy Lifting.</span>
             </>
           }
-          lede="Every app is free to use. Pro raises the limits for you, and Pro for Teams raises them for a shared library."
+          lede="Every app is free to use, Pro raises the limits on features that cost us money to run. Support liveworkspace by subscribing to help keep the service going."
           art={<PricingHeroArt />}
           below={<PricingTiers account={session.state} />}
         >
-          <div className="mt-7 flex justify-center lg:justify-start">
+          <div className="mt-7 flex flex-wrap justify-center gap-3 lg:justify-start">
             <a
               href="#compare"
               className={buttonClassName({
@@ -45,6 +45,16 @@ export function PricingPage() {
               })}
             >
               <ButtonContent>See Limits</ButtonContent>
+            </a>
+            <a
+              href="#free"
+              className={buttonClassName({
+                variant: 'secondary',
+                size: 'cta',
+                className: 'shadow-sm',
+              })}
+            >
+              <ButtonContent>What&rsquo;s Free?</ButtonContent>
             </a>
           </div>
         </PageHero>
