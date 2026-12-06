@@ -1294,6 +1294,16 @@ export const FEATURE_ICONS: Record<string, ReactNode> = {
       <path d="M12.5 12h.01M20.5 12h.01M12.5 18h.01M20.5 18h.01" />
     </Glyph>
   ),
+  // One wide box on top fanning out into three small ones below: a list split into a box per item.
+  'split-and-combine': (
+    <Glyph>
+      <rect x="6" y="3" width="12" height="5" rx="1" />
+      <path d="M12 8v3M5 11h14M5 11v2M12 11v2M19 11v2" />
+      <rect x="2.5" y="13" width="5" height="5" rx="1" />
+      <rect x="9.5" y="13" width="5" height="5" rx="1" />
+      <rect x="16.5" y="13" width="5" height="5" rx="1" />
+    </Glyph>
+  ),
   // A bookmarked URL as a card: its preview, and the title under it.
   'link-cards': (
     <Glyph>

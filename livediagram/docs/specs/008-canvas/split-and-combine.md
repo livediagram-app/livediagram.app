@@ -13,8 +13,9 @@ the element can be split (below) and its text holds two or more items; otherwise
 
 **What can be split.** A shape that carries a text label (not a self-drawing data shape: charts, progress, code and
 the rest), a text element or a sticky note. Not a mind node or a flowchart step or lane (their place is their
-structure, which a split would break), not a chip riding a host (a badge, a step number, a pointer note), and not a
-locked element or one on a locked layer.
+structure, which a split would break), not an event-storming note (a lane holds it, and its kind is the notation), not
+a chip riding a host (a badge, a step number, a pointer note), and not a locked element, one on a locked layer or one a
+collaborator is holding.
 
 **The items.** The label's plain text, read left to right by one tokenizer (no regular expression with repeats):
 
@@ -61,12 +62,14 @@ half the shorter height of the row's first member joins that row, and each row r
 styles takes the first one's). Its label becomes every member's label in reading order, one per line, blanks left
 out; rich-text runs are dropped. It is sized to fit: at least as wide as the widest member and at least as tall as the
 lines need (estimated from the label's font size and the lines' widths, as text sizing to its words is), never
-smaller than it was. A fixed-size element (an event-storming note) keeps its size. It sits centred across the members'
+smaller than it was. A fixed-size element keeps its size. It sits centred across the members'
 union, at the union's top. The other members go, with any badge, step number or pointer note riding them.
 
-**Arrows.** Every arrow pinned to a member that goes is re-pinned to the kept shape at the same anchor. An arrow that
-now runs from the kept shape to itself, having joined two members, goes. Of arrows that now join the same two ends in
-the same direction, the first in stacking order stays and the rest go.
+**Arrows.** Every arrow pinned to a member that goes is re-pinned to the kept shape at the same anchor. A re-pinned
+arrow that now runs from the kept shape to itself (it joined two members) goes. A re-pinned arrow that joins the same
+two ends in the same direction as an arrow already there goes too: an arrow the combine did not touch always stays,
+and of re-pinned ones the first in stacking order stays. A free end or an end on another arrow counts as the same end
+only at the same point.
 
 **After.** The combined shape is selected.
 

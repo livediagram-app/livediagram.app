@@ -609,6 +609,18 @@ export const articles: Article[] = [
     parentSlug: 'collaborate',
     apps: ['livediagram'],
   },
+  // ---- Sub-articles: Selecting Many Elements ----
+  {
+    slug: 'split-and-combine',
+    title: 'Split and Combine Shapes',
+    description: 'Turn a box listing items into one box per item, or merge boxes into one.',
+    keywords:
+      'split combine merge separate explode break apart list items comma bullets one box per item consolidate join shapes',
+    category: 'Canvas',
+    categorySlug: 'canvas/selecting-and-grouping',
+    parentSlug: 'selecting-and-grouping',
+    apps: ['livediagram'],
+  },
   // ---- Sub-articles: Links ----
   {
     slug: 'link-cards',
