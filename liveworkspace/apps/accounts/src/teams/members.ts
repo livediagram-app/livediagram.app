@@ -60,11 +60,6 @@ export async function inviteMember(
   if ((counts?.open ?? 0) >= MAX_MEMBERS_PER_TEAM) return fail(409, 'member_limit_reached');
   const id = crypto.randomUUID();
   const decline = await newDeclineToken(id);
-  // The person invited sees it too, when the address is already a verified account's.
-  const invitee = await db
-    .prepare('SELECT id FROM "user" WHERE email = ? AND emailVerified = 1')
-    .bind(email)
-    .first<{ id: string }>();
   let written: D1Result[] = [];
   try {
     written = await db.batch([
@@ -106,7 +101,9 @@ export async function inviteMember(
           teamName: me.teamName,
           actor,
           at: now,
-          detail: { memberName: email, personId: invitee?.id ?? null, role },
+          // The address as typed, never the account that holds it (no personId): the audit log would otherwise
+          // turn any address into its owner's name and id (team-audit-log.md). team_joined names them.
+          detail: { memberName: email, role },
         },
         { sql: 'EXISTS (SELECT 1 FROM team_member WHERE id = ?)', args: [id] },
       ),
@@ -155,8 +152,7 @@ export async function resendInvitation(
   const row = await db
     .prepare(
       `SELECT m.id, m.userId, m.email, m.role, m.createdAt, m.clockStartedAt, m.declineTokenHashes,
-              COALESCE(ip.name, NULLIF(iu.name, '')) AS invitedByName,
-              (SELECT v.id FROM "user" v WHERE v.email = m.email AND v.emailVerified = 1) AS inviteeId
+              COALESCE(ip.name, NULLIF(iu.name, '')) AS invitedByName
        FROM team_member m LEFT JOIN "user" iu ON iu.id = m.invitedBy
        LEFT JOIN profile ip ON ip.owner_id = iu.id
        WHERE m.id = ? AND m.teamId = ? AND m.status = 'invited' AND ${UNEXPIRED}`,
@@ -171,7 +167,6 @@ export async function resendInvitation(
       clockStartedAt: number | null;
       declineTokenHashes: string;
       invitedByName: string | null;
-      inviteeId: string | null;
     }>();
   if (!row) return fail(404, 'invite_not_found');
   if (row.clockStartedAt !== null && row.clockStartedAt > now - RESEND_GAP_MS) {
@@ -200,7 +195,7 @@ export async function resendInvitation(
         teamName: me.teamName,
         actor,
         at: now,
-        detail: { memberName: row.email, personId: row.inviteeId, role: row.role, resent: '1' },
+        detail: { memberName: row.email, role: row.role, resent: '1' },
       },
       memberGuard(memberId, 'invited', now),
     ),

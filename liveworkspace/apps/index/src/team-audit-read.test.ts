@@ -261,6 +261,63 @@ describe('what it answers', () => {
     expect(namesCalls().flatMap((c) => (c.body as { ids: string[] }).ids)).not.toContain('deleted');
   });
 
+  it('never turns an invited address into its account: no subject, no personId, not asked of accounts, in JSON or CSV', async () => {
+    const ad = await admin();
+    // Rows as written before accounts stopped sending the invited account's id (the leak), then one as written now,
+    // and one whose invitee has since closed their account.
+    seed([
+      {
+        id: 'inv_old',
+        type: 'team_invite_sent',
+        subject: 'user_bea',
+        item: null,
+        title: 'Design',
+        detail: {
+          teamId: TEAM,
+          memberName: 'bea@example.com',
+          personId: 'user_bea',
+          role: 'member',
+        },
+        at: 3,
+      },
+      {
+        id: 'inv_new',
+        type: 'team_invite_sent',
+        item: null,
+        title: 'Design',
+        detail: { teamId: TEAM, memberName: 'cy@example.com', role: 'admin', resent: '1' },
+        at: 2,
+      },
+      {
+        id: 'inv_gone',
+        type: 'team_invite_sent',
+        subject: 'deleted',
+        item: null,
+        title: 'Design',
+        detail: { teamId: TEAM, memberName: null, personId: 'deleted', role: 'member' },
+        at: 1,
+      },
+    ]);
+    names = { user_ad: 'Ada', user_bea: 'Beatrice Real-Name' };
+    const { events } = await page(ad.auth);
+    expect(events.map((e) => [e.id, e.subject, e.detail])).toEqual([
+      ['inv_old', null, { teamId: TEAM, memberName: 'bea@example.com', role: 'member' }],
+      ['inv_new', null, { teamId: TEAM, memberName: 'cy@example.com', role: 'admin', resent: '1' }],
+      [
+        'inv_gone',
+        { id: 'deleted', name: null },
+        { teamId: TEAM, memberName: null, role: 'member' },
+      ],
+    ]);
+    expect(namesCalls().flatMap((c) => (c.body as { ids: string[] }).ids)).toEqual(['user_ad']);
+    const text = await (await read(ad.auth, '&format=csv')).text();
+    expect(text).not.toContain('user_bea');
+    expect(text).not.toContain('Beatrice');
+    expect(text.split('\r\n')[1]).toBe(
+      '1970-01-01T00:00:00.003Z,Invitation Sent,team_invite_sent,liveplanner,Ada,user_ad,bea@example.com,,Design,,teamId=team_rd; role=member',
+    );
+  });
+
   it('reads an empty log without asking accounts for names', async () => {
     const ad = await admin();
     expect(await page(ad.auth)).toEqual({ events: [], nextCursor: null });

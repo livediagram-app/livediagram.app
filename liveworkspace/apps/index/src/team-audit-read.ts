@@ -142,11 +142,19 @@ function parseDetail(text: string | null): Record<string, string | null> | null 
   }
 }
 
+// An invitation is about the address the admin typed, never the account that holds it: a row written before accounts
+// stopped sending its personId still holds that account's id, which the read neither names nor shows
+// (team-audit-log.md), so inviting an address can't turn it into a name and an account id.
+const addressOnly = (row: Row) => row.type === 'team_invite_sent';
+// A closed account's mark stays: it names no one.
+const subjectIdOf = (row: Row) =>
+  addressOnly(row) && row.subject_id !== ANONYMISED ? null : row.subject_id;
+
 // The people a page names (who did it and whom it is about), but the anonymised.
 const namedIds = (rows: readonly Row[]) => [
   ...new Set(
     rows
-      .flatMap((r) => [r.actor_id, r.subject_id])
+      .flatMap((r) => [r.actor_id, subjectIdOf(r)])
       .filter((id): id is string => !!id && id !== ANONYMISED),
   ),
 ];
@@ -163,13 +171,18 @@ function personOf(
 }
 
 function eventOf(row: Row, names: ReadonlyMap<string, string> | null): TeamAuditEvent {
-  const detail = parseDetail(row.detail);
+  const parsed = parseDetail(row.detail);
+  let detail = parsed;
+  if (parsed && addressOnly(row) && 'personId' in parsed) {
+    const { personId: _hidden, ...rest } = parsed;
+    detail = rest;
+  }
   return {
     id: row.id,
     type: row.type,
     app: row.app,
     actor: personOf(row.actor_id, names, row.actor_name),
-    subject: personOf(row.subject_id, names, detail?.memberName),
+    subject: personOf(subjectIdOf(row), names, detail?.memberName),
     itemId: row.item_id,
     title: row.title,
     detail,
@@ -206,7 +219,8 @@ function csvRow(event: TeamAuditEvent): string[] {
     event.app,
     event.actor?.name ?? '',
     event.actor?.id ?? '',
-    event.subject?.name ?? '',
+    // An invitation names no account: its About is the address typed.
+    event.subject ? (event.subject.name ?? '') : (event.detail?.memberName ?? ''),
     event.subject?.id ?? '',
     event.title,
     event.itemId ?? '',

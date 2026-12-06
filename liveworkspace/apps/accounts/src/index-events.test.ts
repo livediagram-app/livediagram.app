@@ -134,10 +134,12 @@ describe('team events', () => {
         actorId: ADA.id,
         actorName: 'Ada',
         title: 'Design',
-        detail: { teamId: id, memberName: 'bea@example.com', personId: BEA.id, role: 'admin' },
+        // BEA's address is a verified account's, yet the event names only the address typed: an admin inviting
+        // any address must not learn whose it is from the audit log.
+        detail: { teamId: id, memberName: 'bea@example.com', role: 'admin' },
       }),
       expect.objectContaining({
-        detail: expect.objectContaining({ memberName: 'new@example.com', personId: null }),
+        detail: { teamId: id, memberName: 'new@example.com', role: 'member' },
       }),
     ]);
   });
