@@ -3350,6 +3350,10 @@ export const COMPONENT_SCHEMAS: ComponentSchemas = {
           "string",
           "null"
         ]
+      },
+      "team": {
+        "const": true,
+        "type": "boolean"
       }
     },
     "required": [
