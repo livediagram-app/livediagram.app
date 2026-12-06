@@ -64,7 +64,7 @@
     "@liveworkspace/walkthrough": "workspace:*",
     "@liveworkspace/workbench": "workspace:*",
     "gifenc": "1.0.3",
-    "next": "^16.4.6",
+    "next": "^16.5.0",
     "prosemirror-commands": "^1.7.2",
     "prosemirror-gapcursor": "^1.4.1",
     "prosemirror-inputrules": "^1.7.0",
