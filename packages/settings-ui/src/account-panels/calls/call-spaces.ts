@@ -2,6 +2,7 @@
 
 // Settings › Calls' data (liveworkspace/docs/specs/004-index/item-calls.md "Your Calls Space"): the Spaces a person may
 // choose, and each one's preview. Plain helpers and one hook, apart from the panel so a test reads them alone.
+import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { useCallback, useEffect, useInsertionEffect, useRef, useState } from 'react';
 import { CALL_SPACES_LISTED, type Item } from '@liveworkspace/index-client';
 import { PREVIEWS_PATH } from '@liveworkspace/sites/workspace-proxy';
@@ -70,8 +71,10 @@ function previewLoader(
   const one = async (item: Wanted) => {
     const bearer = await token();
     if (!bearer || abort.signal.aborted) return;
-    const res = await fetch(spacePreviewUrl(item), {
-      headers: { authorization: `Bearer ${bearer}` },
+    const headers = new Headers({ authorization: `Bearer ${bearer}` });
+    // Named for this reader, so the browser's day-long copy is never another account's (previews.md).
+    const res = await fetch(await withPreviewReader(spacePreviewUrl(item), headers), {
+      headers,
       credentials: 'omit',
       signal: abort.signal,
     });

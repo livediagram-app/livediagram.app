@@ -104,7 +104,10 @@ describe('capturing a poster', () => {
     expect(await captureLivePoster('p 1', 'dark', ORIGIN)).toBe('data:image/webp;base64,AAAA');
     expect(fetched).toEqual([
       {
-        url: `${ORIGIN}/api/previews/items/p%201?appearance=dark`,
+        // Named for its reader (previews.md), so the copy it leaves is never another account's.
+        url: expect.stringMatching(
+          /\/api\/previews\/items\/p%201\?appearance=dark&for=[0-9a-f]{16}$/,
+        ),
         auth: 'Bearer at-ada',
         cache: 'no-cache',
       },
@@ -153,8 +156,10 @@ describe('capturing a poster', () => {
 
   it("defaults to this page's origin", async () => {
     await captureLivePoster('p1', 'light');
-    expect(fetched[0]!.url).toBe(
-      `${window.location.origin}/api/previews/items/p1?appearance=light`,
+    expect(fetched[0]!.url).toMatch(
+      new RegExp(
+        `^${window.location.origin}/api/previews/items/p1\\?appearance=light&for=[0-9a-f]{16}$`,
+      ),
     );
   });
 });

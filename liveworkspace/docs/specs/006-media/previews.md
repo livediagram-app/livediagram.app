@@ -87,10 +87,11 @@ and its own browser cache entry, so switching appearance shows the other half wi
   `for`, the reader's key (`previewReaderKey` in `@liveworkspace/media`: 16 hex characters of the SHA-256 of the
   token's `sub`, or the whole token when it has none, and the share code the request sends), and it is the key of the
   request's own headers. Otherwise (no `for`, or another reader's) the answer is `private, no-cache`: the browser
-  keeps the bytes but asks again every time, so nothing is shown that the service did not just allow. Every
-  Explorer, Settings › Calls and the live embed's snapshot send it; an address made elsewhere (a connection's
-  `preview`) is simply not kept. Keys are derived from what the request already carries, so a reader whose token is
-  renewed keeps the same key, and one day of caching still covers every reload.
+  keeps the bytes but asks again every time, so nothing is shown that the service did not just allow. Every Explorer
+  (each editor's and liveworkspace.app's), Settings › Calls, a connected tab's picture and the live embed's snapshot
+  send it (`withPreviewReader`, `@liveworkspace/media/preview-reader`); a page from before that sends none, and its
+  copy is simply not kept. Keys are derived from what the request already carries, so a reader whose token is renewed
+  keeps the same key, and one day of caching still covers every reload.
 - `404` with the same cache header: nothing to draw (an empty item, a tab with nothing on it). Version-keyed too.
   The Explorer's box then draws the item icon its rows and cards fall back to, as for an empty item, never a blank
   box (the same for a `503` or any other failure, and for a `200` the browser cannot draw as a picture: its `<img>`

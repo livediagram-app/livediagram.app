@@ -8,6 +8,7 @@
 // tab whose file the reader cannot open is `locked` (the card asks for access at once, with no Open to press); any
 // other refusal or failure is `none`: the card shows the logo alone, and Open still says why.
 import { useEffect, useRef, useState } from 'react';
+import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import {
   CONNECTION_LOCKED,
   IndexError,
@@ -66,7 +67,11 @@ async function ask(
   const headers = new Headers();
   const bearer = open.via === 'item' ? await workbench.api.currentBearer() : null;
   if (bearer) headers.set('Authorization', `Bearer ${bearer}`);
-  const res = await fetch(url, { headers });
+  // An item's picture is named for its reader (previews.md), so the browser's copy is never another account's.
+  const res = await fetch(
+    open.via === 'item' ? await withPreviewReader(url.toString(), headers) : url,
+    { headers },
+  );
   if (!res.ok) return NONE;
   const blob = await res.blob();
   if (blob.size === 0) return NONE;

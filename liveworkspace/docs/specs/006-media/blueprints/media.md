@@ -243,12 +243,12 @@ Accounts' side (`media-door.ts`, `handleMediaTeamMembers`): as `teams-deleted`; 
 
 Only `GET` and `HEAD` (`405`, `Allow: GET, HEAD`). A bad path is a `404 { error: 'not_found' }` with `no-store`.
 
-| Route                                        | Auth                                | Answers                                                                                                     | Cache                                                                                |
-| -------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `GET /items/:id?v=<updatedAt>[&appearance=]` | the caller's token or share headers | SVG; `400` an appearance not `light` or `dark` (before the index is asked); `404` empty or no access; `503` | `private, max-age=86400`; a public link's `private, max-age=30`; denied `no-store`   |
-| `GET /share/:code/image.svg[?tab=]`          | the code                            | SVG; `404`; `503`                                                                                           | `public, max-age=30, stale-while-revalidate=300`; public link `public, max-age=30`   |
-| `GET /share/:code/image.png`                 | the code                            | PNG; `302` brand card; `404`; `503`                                                                         | `public, max-age=300, stale-while-revalidate=3600`; public link `public, max-age=30` |
-| `GET /share/:code/card`                      | the code                            | `{ name }`; `404`; `503`                                                                                    | `no-store`                                                                           |
+| Route                                               | Auth                                | Answers                                                                                                     | Cache                                                                                                                                                      |
+| --------------------------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /items/:id?v=<updatedAt>[&appearance=][&for=]` | the caller's token or share headers | SVG; `400` an appearance not `light` or `dark` (before the index is asked); `404` empty or no access; `503` | with `for` the request's own reader key: `private, max-age=86400`, a public link's `private, max-age=30`; otherwise `private, no-cache`; denied `no-store` |
+| `GET /share/:code/image.svg[?tab=]`                 | the code                            | SVG; `404`; `503`                                                                                           | `public, max-age=30, stale-while-revalidate=300`; public link `public, max-age=30`                                                                         |
+| `GET /share/:code/image.png`                        | the code                            | PNG; `302` brand card; `404`; `503`                                                                         | `public, max-age=300, stale-while-revalidate=3600`; public link `public, max-age=30`                                                                       |
+| `GET /share/:code/card`                             | the code                            | `{ name }`; `404`; `503`                                                                                    | `no-store`                                                                                                                                                 |
 
 SVGs carry `Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline' https://fonts.googleapis.com;
 font-src https://fonts.gstatic.com; img-src data:; sandbox` and `nosniff`; the share doors add
@@ -378,43 +378,45 @@ index read per request (5 s), the app's door only on a miss (15 s), stores after
 
 ## Constants and configuration
 
-| Constant                                     | Value                                                | Where                              | Used by                   |
-| -------------------------------------------- | ---------------------------------------------------- | ---------------------------------- | ------------------------- |
-| `MEDIA_API_PATH`                             | `'/api/media'`                                       | `packages/media/src/wire.ts`       | routing                   |
-| `PREVIEWS_API_PATH`                          | `'/api/previews'`                                    | `packages/media/src/previews.ts`   | routing                   |
-| `MEDIA_APP_HEADER`                           | `'X-Media-App'`                                      | `wire.ts`                          | `callerApp`               |
-| `IMAGE_WIDTH_HEADER` / `IMAGE_HEIGHT_HEADER` | `'X-Image-Width'` / `'X-Image-Height'`               | `wire.ts`                          | upload                    |
-| `IMAGE_NAME_HEADER`                          | `'X-Image-Original-Name'`                            | `wire.ts`                          | upload                    |
-| `IMAGE_SHA256_HEADER`                        | `'X-Image-Sha256'`                                   | `wire.ts`                          | upload shortcut           |
-| `MEDIA_OWNER_HEADER`                         | `'X-Media-Owner'`                                    | `wire.ts`                          | bytes route               |
-| `MAX_IMAGE_BYTES`                            | `10 * 1024 * 1024`                                   | `packages/media/src/limits.ts`     | upload                    |
-| `ACCEPTED_IMAGE_TYPES`                       | png, jpeg, webp, gif                                 | `limits.ts`                        | upload                    |
-| `ORIGINAL_NAME_MAX`                          | `200`                                                | `limits.ts`                        | `originalNameOf`          |
-| `MEDIA_ID_MAX`                               | `200`                                                | `limits.ts`                        | every id                  |
-| `MEDIA_REFS_SYNC_MAX`                        | `500`                                                | `limits.ts`                        | `parseRefsSync`           |
-| `MEDIA_REFS_PER_DOCUMENT_MAX`                | `1000`                                               | `limits.ts`                        | `parseRefsSync`           |
-| `MEDIA_GUEST_PREFIX`                         | `'guest:'`                                           | `owner.ts`                         | guest owners              |
-| `MAX_JSON_BYTES`                             | `2 * 1024 * 1024`                                    | `apps/media/src/config.ts`         | `readJson`                |
-| `UNUSED_IMAGE_AGE_MS`                        | `30 * 24 * 60 * 60 * 1000`                           | `config.ts`                        | the sweep                 |
-| `SWEEP_PAGE`                                 | `1000`                                               | `config.ts`                        | the sweep                 |
-| `SWEEP_TRIPWIRE_RATIO` / `_MIN`              | `0.5` / `20`                                         | `config.ts`                        | `sweepTripped`            |
-| `INDEX_TIMEOUT_MS`                           | `5_000`                                              | `previews/access.ts`               | the index read            |
-| `DOOR_TIMEOUT_MS`                            | `15_000`                                             | `previews/door.ts`                 | the export door           |
-| `PREVIEW_ITEM_CACHE`                         | `'private, max-age=86400'`                           | `packages/media/src/previews.ts`   | item previews             |
-| `PREVIEW_PUBLIC_ITEM_CACHE`                  | `'private, max-age=30'`                              | `previews.ts`                      | public-link item previews |
-| `PREVIEW_DENIED_CACHE`                       | `'no-store'`                                         | `previews.ts`                      | denials                   |
-| `SHARE_IMAGE_CACHE`                          | `'public, max-age=30, stale-while-revalidate=300'`   | `previews.ts`                      | live images               |
-| `SHARE_CARD_CACHE`                           | `'public, max-age=300, stale-while-revalidate=3600'` | `previews.ts`                      | share cards               |
-| `PUBLIC_LINK_CACHE`                          | `'public, max-age=30'`                               | `previews.ts`                      | public links' doors       |
-| `BRAND_CARD_REDIRECT_CACHE`                  | `'public, max-age=300'`                              | `previews.ts`                      | the brand redirect        |
-| `BRAND_CARD_PATH`                            | `'/opengraph-image'`                                 | `previews.ts`                      | the brand redirect        |
-| `SHARE_CARD_WIDTH` / `_HEIGHT`               | `1200` / `630`                                       | `previews/share-card.ts`           | the card                  |
-| `SHARE_CARD_MARGIN`                          | `48`                                                 | `share-card.ts`                    | the card                  |
-| `SHARE_CARD_MAX_UPSCALE`                     | `2`                                                  | `share-card.ts`                    | the card                  |
-| `SHARE_CARD_TIMEOUT_MS`                      | `1500`                                               | `packages/media/src/share-page.ts` | the apps' share page head |
-| `GALLERY_USAGE_DOCUMENTS_MAX`                | `5000`                                               | `packages/media/src/usage.ts`      | the apps' gallery         |
-| `GALLERY_USAGE_LOOKUP_IDS`                   | `200`                                                | `packages/media/src/usage.ts`      | the apps' gallery         |
-| `GALLERY_USAGE_LOOKUPS_AT_ONCE`              | `4`                                                  | `packages/media/src/usage.ts`      | the apps' gallery         |
+| Constant                                     | Value                                                | Where                                  | Used by                       |
+| -------------------------------------------- | ---------------------------------------------------- | -------------------------------------- | ----------------------------- |
+| `MEDIA_API_PATH`                             | `'/api/media'`                                       | `packages/media/src/wire.ts`           | routing                       |
+| `PREVIEWS_API_PATH`                          | `'/api/previews'`                                    | `packages/media/src/previews.ts`       | routing                       |
+| `MEDIA_APP_HEADER`                           | `'X-Media-App'`                                      | `wire.ts`                              | `callerApp`                   |
+| `IMAGE_WIDTH_HEADER` / `IMAGE_HEIGHT_HEADER` | `'X-Image-Width'` / `'X-Image-Height'`               | `wire.ts`                              | upload                        |
+| `IMAGE_NAME_HEADER`                          | `'X-Image-Original-Name'`                            | `wire.ts`                              | upload                        |
+| `IMAGE_SHA256_HEADER`                        | `'X-Image-Sha256'`                                   | `wire.ts`                              | upload shortcut               |
+| `MEDIA_OWNER_HEADER`                         | `'X-Media-Owner'`                                    | `wire.ts`                              | bytes route                   |
+| `MAX_IMAGE_BYTES`                            | `10 * 1024 * 1024`                                   | `packages/media/src/limits.ts`         | upload                        |
+| `ACCEPTED_IMAGE_TYPES`                       | png, jpeg, webp, gif                                 | `limits.ts`                            | upload                        |
+| `ORIGINAL_NAME_MAX`                          | `200`                                                | `limits.ts`                            | `originalNameOf`              |
+| `MEDIA_ID_MAX`                               | `200`                                                | `limits.ts`                            | every id                      |
+| `MEDIA_REFS_SYNC_MAX`                        | `500`                                                | `limits.ts`                            | `parseRefsSync`               |
+| `MEDIA_REFS_PER_DOCUMENT_MAX`                | `1000`                                               | `limits.ts`                            | `parseRefsSync`               |
+| `MEDIA_GUEST_PREFIX`                         | `'guest:'`                                           | `owner.ts`                             | guest owners                  |
+| `MAX_JSON_BYTES`                             | `2 * 1024 * 1024`                                    | `apps/media/src/config.ts`             | `readJson`                    |
+| `UNUSED_IMAGE_AGE_MS`                        | `30 * 24 * 60 * 60 * 1000`                           | `config.ts`                            | the sweep                     |
+| `SWEEP_PAGE`                                 | `1000`                                               | `config.ts`                            | the sweep                     |
+| `SWEEP_TRIPWIRE_RATIO` / `_MIN`              | `0.5` / `20`                                         | `config.ts`                            | `sweepTripped`                |
+| `INDEX_TIMEOUT_MS`                           | `5_000`                                              | `previews/access.ts`                   | the index read                |
+| `DOOR_TIMEOUT_MS`                            | `15_000`                                             | `previews/door.ts`                     | the export door               |
+| `PREVIEW_ITEM_CACHE`                         | `'private, max-age=86400'`                           | `packages/media/src/previews.ts`       | item previews                 |
+| `PREVIEW_UNNAMED_READER_CACHE`               | `'private, no-cache'`                                | `packages/media/src/previews.ts`       | item previews, unnamed reader |
+| `PREVIEW_READER_PARAM`                       | `'for'`                                              | `packages/media/src/preview-reader.ts` | item previews' reader key     |
+| `PREVIEW_PUBLIC_ITEM_CACHE`                  | `'private, max-age=30'`                              | `previews.ts`                          | public-link item previews     |
+| `PREVIEW_DENIED_CACHE`                       | `'no-store'`                                         | `previews.ts`                          | denials                       |
+| `SHARE_IMAGE_CACHE`                          | `'public, max-age=30, stale-while-revalidate=300'`   | `previews.ts`                          | live images                   |
+| `SHARE_CARD_CACHE`                           | `'public, max-age=300, stale-while-revalidate=3600'` | `previews.ts`                          | share cards                   |
+| `PUBLIC_LINK_CACHE`                          | `'public, max-age=30'`                               | `previews.ts`                          | public links' doors           |
+| `BRAND_CARD_REDIRECT_CACHE`                  | `'public, max-age=300'`                              | `previews.ts`                          | the brand redirect            |
+| `BRAND_CARD_PATH`                            | `'/opengraph-image'`                                 | `previews.ts`                          | the brand redirect            |
+| `SHARE_CARD_WIDTH` / `_HEIGHT`               | `1200` / `630`                                       | `previews/share-card.ts`               | the card                      |
+| `SHARE_CARD_MARGIN`                          | `48`                                                 | `share-card.ts`                        | the card                      |
+| `SHARE_CARD_MAX_UPSCALE`                     | `2`                                                  | `share-card.ts`                        | the card                      |
+| `SHARE_CARD_TIMEOUT_MS`                      | `1500`                                               | `packages/media/src/share-page.ts`     | the apps' share page head     |
+| `GALLERY_USAGE_DOCUMENTS_MAX`                | `5000`                                               | `packages/media/src/usage.ts`          | the apps' gallery             |
+| `GALLERY_USAGE_LOOKUP_IDS`                   | `200`                                                | `packages/media/src/usage.ts`          | the apps' gallery             |
+| `GALLERY_USAGE_LOOKUPS_AT_ONCE`              | `4`                                                  | `packages/media/src/usage.ts`          | the apps' gallery             |
 
 | Setting                     | Production                                                                                | Staging                                                  |
 | --------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------- |

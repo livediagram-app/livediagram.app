@@ -8,6 +8,7 @@
     ".": "./src/index.ts",
     "./embed-read-only": "./src/embed-read-only.ts",
     "./oembed": "./src/oembed.ts",
+    "./preview-reader": "./src/preview-reader.ts",
     "./tier-limits": "./src/tier-limits.ts",
     "./walkthrough": "./src/walkthrough.ts"
   },

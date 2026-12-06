@@ -45,6 +45,7 @@
     "@liveworkspace/drive": "workspace:*",
     "@liveworkspace/icons": "workspace:*",
     "@liveworkspace/index-client": "workspace:*",
+    "@liveworkspace/media": "workspace:*",
     "@liveworkspace/settings": "workspace:*",
     "@liveworkspace/sites": "workspace:^",
     "@liveworkspace/subscription": "workspace:*",
