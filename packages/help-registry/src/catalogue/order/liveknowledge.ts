@@ -97,6 +97,7 @@ export const ORDER: readonly string[] = [
   'account-and-data/ai-keys',
   'account-and-data/google-drive',
   'account-and-data/email-notifications',
+  'account-and-data/phone-notifications',
   'privacy-and-security/data-privacy',
   'privacy-and-security/offline-mode',
   'privacy-and-security/what-we-collect',
