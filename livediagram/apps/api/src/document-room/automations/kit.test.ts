@@ -65,7 +65,7 @@ describe('the outline', () => {
     );
   });
 
-  it("names a team document's joined people, never an invitation, and never an address", async () => {
+  it("names a team document's joined people, never an invitation, never an address, and not its maker once they left the team", async () => {
     const w = await started();
     w.db.prepare('UPDATE document SET team_id = ?').run('team-1');
     people.team = [
@@ -77,7 +77,6 @@ describe('the outline', () => {
     expect(outline.people).toEqual([
       { id: BEN, name: 'Ben Okafor' },
       { id: 'user_cy', name: 'Someone' },
-      { id: ANA, name: 'The owner' },
     ]);
     expect(JSON.stringify(outline)).not.toContain('@');
   });

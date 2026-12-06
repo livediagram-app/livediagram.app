@@ -138,11 +138,12 @@ describe('intake-directory', () => {
 });
 
 describe('intake-members', () => {
-  it("takes the owner's and joined members' verified addresses", async () => {
+  it("takes a personal plan's owner's and a team plan's joined members' verified addresses", async () => {
     auth.emails.mockResolvedValue({ user_1: 'Owner@X.com' });
     auth.team.mockResolvedValue({
       team: { id: 't', name: 'T' },
       members: [
+        { userId: 'user_1', email: 'Owner@X.com', status: 'joined' },
         { userId: 'user_2', email: 'Joined@X.com', status: 'joined' },
         { userId: null, email: 'invited@x.com', status: 'invited' },
         { userId: 'user_3', email: 'pending@x.com', status: 'invited' },
@@ -151,9 +152,23 @@ describe('intake-members', () => {
     expect(await planMemberAddresses({} as never, 'user_1', 'team_1')).toEqual(
       new Set(['owner@x.com', 'joined@x.com']),
     );
+    expect(await planMemberAddresses({} as never, 'user_1', null)).toEqual(
+      new Set(['owner@x.com']),
+    );
     auth.emails.mockClear();
     expect(await planMemberAddresses({} as never, 'guest_1', null)).toEqual(new Set());
     expect(auth.emails).not.toHaveBeenCalled();
+  });
+
+  it("refuses a team plan's maker once they have left its team", async () => {
+    auth.emails.mockResolvedValue({ user_1: 'Owner@X.com' });
+    auth.team.mockResolvedValue({
+      team: { id: 't', name: 'T' },
+      members: [{ userId: 'user_2', email: 'Joined@X.com', status: 'joined' }],
+    });
+    expect(await planMemberAddresses({} as never, 'user_1', 'team_1')).toEqual(
+      new Set(['joined@x.com']),
+    );
   });
 
   it("says unavailable when accounts can't answer", async () => {

@@ -368,7 +368,11 @@ export async function joined(room: PlanRoom, planId: string, personId: string): 
   const meta = await readPlanMeta(env, planId);
   if (!meta) return;
   room.state.waitUntil(
-    notifyProjectJoin(env, { id: planId, ownerId: meta.ownerId, name: meta.name }, personId),
+    notifyProjectJoin(
+      env,
+      { id: planId, ownerId: meta.ownerId, name: meta.name, teamId: meta.teamId },
+      personId,
+    ),
   );
 }
 

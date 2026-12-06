@@ -242,7 +242,7 @@ describe('POST /api/internal/items/:id/notices', () => {
     await settle();
     expect(notifyDocumentJoin).toHaveBeenCalledWith(
       env,
-      { id: 'A', ownerId: USER, name: 'Plan' },
+      { id: 'A', ownerId: USER, name: 'Plan', teamId: null },
       OTHER,
     );
     expect(reportServerEvent).toHaveBeenCalledWith(env, 'Document', 'Joined', 'Participate');

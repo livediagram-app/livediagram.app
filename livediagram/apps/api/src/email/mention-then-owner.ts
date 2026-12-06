@@ -23,7 +23,12 @@ export async function mentionThenOwner(
   if (!owner || sent.includes(owner.id) || input.authorUserId === document.ownerId) return;
   await notifyNewComment(
     env,
-    { id: document.id, ownerId: document.ownerId, name: document.name },
+    {
+      id: document.id,
+      ownerId: document.ownerId,
+      name: document.name,
+      teamId: document.teamId ?? null,
+    },
     input.authorName,
   );
 }

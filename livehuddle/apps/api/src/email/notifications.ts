@@ -18,6 +18,7 @@ import { canvasesMadeBy, notifyRecipients, type NotifySetting } from '../livewor
 import { getParticipant } from '../liveworkspace/profiles';
 import { teamPeople } from '../liveworkspace/team-people';
 import type { DocumentEnv, Env } from '../types';
+import { indexGrants } from '../liveworkspace/push';
 import { emailEnabled, sendEmail } from './client';
 import {
   accessGrantedEmail,
@@ -45,11 +46,13 @@ async function recipient(env: Env, id: string, setting: NotifySetting): Promise<
 // the comment write. The comment text is deliberately NOT included.
 export async function notifyNewComment(
   env: DocumentEnv,
-  liveDoc: { id: string; ownerId: string; name: string },
+  liveDoc: { id: string; ownerId: string; name: string; teamId: string | null },
   commenterName: string | null,
   ai = false,
 ): Promise<void> {
   if (!emailEnabled(env) || !isAccountIdShape(liveDoc.ownerId)) return;
+  // Only while the owner may still read it: a team item's maker who left its team hears nothing.
+  if (!(await notifier.mayRead(env, liveDoc, liveDoc.ownerId))) return;
   const to = await recipient(env, liveDoc.ownerId, 'notifyComments');
   if (!to) return;
   // Throttle so a burst of comments is one email, not one per comment.
@@ -74,6 +77,7 @@ const notifier = createNotifier<Env, RenderedEmail>({
   allowance: (env) => accountsAllowance(accountCredentials(env)),
   nameOf: async (env, id) => (await getParticipant(env, id))?.name ?? null,
   teamPeople,
+  indexGrants,
   addresses: (env, ids) => accountAddresses(accountCredentials(env), ids),
   settings: { join: 'notifyDocumentJoin' },
   emails: {
@@ -116,6 +120,6 @@ export const notifyAccessGranted = (
 // notice, run inside the canvas's Durable Object). Opt-out (notifyDocumentJoin).
 export const notifyDocumentJoin = (
   env: DocumentEnv,
-  document: { id: string; ownerId: string; name: string },
+  document: { id: string; ownerId: string; name: string; teamId: string | null },
   joinerId: string,
 ): Promise<void> => notifier.notifyJoin(env, document, joinerId);

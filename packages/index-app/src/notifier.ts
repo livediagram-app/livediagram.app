@@ -27,6 +27,7 @@ import type {
   ApprovalNotice,
   Level,
 } from '@liveworkspace/index-client';
+import { createItemReaders, type ReadableItem } from './item-readers';
 import { claimNotice, claimNotices, type SenderAllowance } from './notify-claims';
 
 type ClaimsDb = Parameters<typeof claimNotices>[0];
@@ -66,6 +67,9 @@ export type NotifierDeps<E, M extends NotifierEmail = NotifierEmail> = {
   nameOf(env: E, personId: string): Promise<string | null>;
   /** A team's people (joined and invited), or null when it can't be read. */
   teamPeople(env: E, teamId: string): Promise<readonly TeamPerson[] | null>;
+  /** Whether the index grants this person the item with no team in hand (a share link they opened before): who else
+   *  may still hear of a team item they are not a member of. Absent, nobody outside the team. */
+  indexGrants?(env: E, itemId: string, personId: string): Promise<boolean>;
   /** The verified addresses of these accounts, whatever their switches (auth-client's accountAddresses), for the
    *  access granted email; an app without it sends none. */
   addresses?(env: E, ids: readonly string[]): Promise<Map<string, string>>;
@@ -174,7 +178,14 @@ export type AccountsNoticeInput<M extends NotifierEmail = NotifierEmail> = {
 export type Notifier<E, M extends NotifierEmail = NotifierEmail> = {
   notifyMilestone(env: E, ownerId: string): Promise<void>;
   notifyFirstShare(env: E, actorId: string): Promise<void>;
-  notifyJoin(env: E, item: NotifierItem & { ownerId: string }, joinerId: string): Promise<void>;
+  notifyJoin(
+    env: E,
+    item: NotifierItem & { ownerId: string; teamId: string | null },
+    joinerId: string,
+  ): Promise<void>;
+  /** Whether this person may read the item now (item-readers.ts): every app's own owner email asks it first, so a
+   *  team item's maker hears nothing once they leave or are removed from its team. */
+  mayRead(env: E, item: ReadableItem, personId: string): Promise<boolean>;
   notifyActionAssigned(env: E, input: ActionAssignedInput): Promise<void>;
   notifyMentions(env: E, input: MentionsInput): Promise<void>;
   /** Answers the ids of the people it emailed (the caller may fall back for anyone left out). */
@@ -189,6 +200,10 @@ export type Notifier<E, M extends NotifierEmail = NotifierEmail> = {
 export function createNotifier<E, M extends NotifierEmail = NotifierEmail>(
   deps: NotifierDeps<E, M>,
 ): Notifier<E, M> {
+  const itemReaders = createItemReaders<E>({
+    teamPeople: deps.teamPeople,
+    indexGrants: deps.indexGrants,
+  });
   const recipient = async (env: E, id: string, setting: string) =>
     (await deps.recipients(env, [id], setting)).get(id) ?? null;
 
@@ -242,6 +257,8 @@ export function createNotifier<E, M extends NotifierEmail = NotifierEmail>(
   }
 
   return {
+    mayRead: itemReaders.mayRead,
+
     // The owner just made an item: when it brings them to a milestone (the tenth), celebrate it once. The count is
     // the index's, asked only up to the milestone; the claim at accounts means a burst of creates sends one email.
     async notifyMilestone(env, ownerId) {
@@ -268,10 +285,12 @@ export function createNotifier<E, M extends NotifierEmail = NotifierEmail>(
 
     // A signed-in person opened one of an owner's items through a share link for the first time (the index's `joined`
     // notice, run inside the item's Durable Object). Never for a guest, never for the owner; throttled per item so a
-    // run of joins is one email.
+    // run of joins is one email. Only while the owner may still read the item: a team item's maker who left or was
+    // removed from its team hears nothing of who joins.
     async notifyJoin(env, item, joinerId) {
       if (!deps.enabled(env) || !deps.isAccount(joinerId) || joinerId === item.ownerId) return;
       if (!deps.isAccount(item.ownerId)) return;
+      if (!(await itemReaders.mayRead(env, item, item.ownerId))) return;
       const to = await recipient(env, item.ownerId, deps.settings.join);
       if (!to) return;
       const now = Date.now();

@@ -271,7 +271,11 @@ export async function joined(
   const meta = await readDocumentMeta(env, documentId);
   if (!meta) return;
   room.state.waitUntil(
-    notifyDocumentJoin(env, { id: documentId, ownerId: meta.ownerId, name: meta.name }, personId),
+    notifyDocumentJoin(
+      env,
+      { id: documentId, ownerId: meta.ownerId, name: meta.name, teamId: meta.teamId },
+      personId,
+    ),
   );
   // Someone Joined (docs/specs/013-workspace/automations.md): the same first time in through a link.
   if (hearsEvent(env, 'joined')) {

@@ -1,6 +1,7 @@
 // Who a Plan Members address takes mail from (docs/specs/026-plan/email-to-board.md "Which mail is taken" step 7):
-// the verified addresses of the plan's owner and of its team's joined members, asked of accounts on every message,
-// never kept. Unlike the notification reads, a fault here is said, so the message is refused rather than let in.
+// the verified address of a personal plan's owner, or those of a team plan's joined members, asked of accounts on
+// every message, never kept. A team plan's maker is one of its members like anyone else: once they leave or are
+// removed, their mail is refused (@liveworkspace/index-app item-readers.ts, the rule every notification follows). Unlike the notification reads, a fault here is said, so the message is refused rather than let in.
 import { accountEmails, isAccountId, readTeamPeople } from '@liveworkspace/auth-client';
 import { accountCredentials } from '../auth/accounts';
 import type { Env } from '../types';
@@ -15,7 +16,7 @@ export async function planMemberAddresses(
   if (!credentials) return 'unavailable';
   try {
     const [owners, team] = await Promise.all([
-      isAccountId(ownerId)
+      !teamId && isAccountId(ownerId)
         ? accountEmails(credentials, [ownerId])
         : Promise.resolve<Record<string, string>>({}),
       teamId ? readTeamPeople(credentials, teamId) : Promise.resolve(null),

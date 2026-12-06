@@ -25,8 +25,7 @@ import {
   type EmailPage,
 } from '../email/knowledge-templates';
 import type { RenderedEmail } from '../email/templates';
-import { requestGrant } from '../index-service';
-import { teamPeople } from '../person/notify';
+import { itemReaders } from '../person/push';
 import type { DocumentDTO, DocumentEnv } from '../types';
 import { claimMark, dropMark, marksOf, putMarks, reserveEmails } from './email-marks';
 import { REMIND_OWNERS_GAP_MS, REVIEW_EMAIL_GAP_MS } from './knowledge-review-timing';
@@ -64,8 +63,9 @@ const byOwner = (pages: readonly OwnedPage[]): Map<string, OwnedPage[]> => {
 
 /**
  * Who of these owners can still open the knowledgebase: an email names its pages, so someone who has left is told
- * nothing. The knowledgebase's own owner can; so can a joined member of its team (one read of the team); anyone
- * else is asked of the index, as when they were made a page's owner. A check that fails counts as no.
+ * nothing. The shared check (@liveworkspace/index-app item-readers.ts): a personal knowledgebase's owner; a team's
+ * joined members (its maker only while they are one, one read of the team); anyone else is asked of the index, as when
+ * they were made a page's owner. A check that fails counts as no.
  */
 export async function ownersWhoReach(
   env: DocumentEnv,
@@ -74,25 +74,7 @@ export async function ownersWhoReach(
 ): Promise<string[]> {
   const accounts = owners.filter(isAccountId);
   if (accounts.length === 0) return [];
-  const team = document.teamId ? await teamPeople(env, document.teamId) : null;
-  const joined = new Set(
-    (team ?? []).flatMap((p) => (p.status === 'joined' && p.userId ? [p.userId] : [])),
-  );
-  const reach: string[] = [];
-  for (const owner of accounts) {
-    if (owner === document.ownerId || joined.has(owner)) {
-      reach.push(owner);
-      continue;
-    }
-    const grant = await requestGrant(
-      env,
-      { kind: 'delegate', personId: owner, teams: [] },
-      document.id,
-      null,
-    ).catch(() => ({ ok: false }));
-    if (grant.ok) reach.push(owner);
-  }
-  return reach;
+  return itemReaders.readers(env, document, accounts);
 }
 
 // Send each of these owners their email, within what is left of the day. Answers who was emailed, and who was
