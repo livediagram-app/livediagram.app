@@ -70,8 +70,10 @@ import { handleDescribeStructure } from './knowledge-structure-route';
 import { handleDescribeDiagram } from './knowledge-diagram-route';
 import { handleSuggest, handleSuggestionRoutes } from './knowledge-suggestion-routes';
 
-/** How long a client may keep the summary (knowledgebase-home.md: "cached for a minute"). */
-const SUMMARY_MAX_AGE_SECONDS = 60;
+/** The summary is never kept by the browser (knowledgebase-home.md): Yours to Review and Waiting for Your Approval are
+ *  the caller's own, under an address the same for everyone, so a kept copy would show the next account signed in on
+ *  this browser the last one's. Home keeps its own per-account copy for a minute instead. */
+const SUMMARY_CACHE = 'private, no-store';
 
 export type KnowledgeRoute = {
   ctx: DocumentRouteContext;
@@ -105,7 +107,7 @@ async function handleSummary({ ctx, document, grant }: KnowledgeRoute): Promise<
   ]);
   return json(
     { pages: health.total, reviewEvery, health, recent, yoursToReview, awaitingApproval: awaiting },
-    { headers: { 'Cache-Control': `private, max-age=${SUMMARY_MAX_AGE_SECONDS}` } },
+    { headers: { 'Cache-Control': SUMMARY_CACHE } },
   );
 }
 

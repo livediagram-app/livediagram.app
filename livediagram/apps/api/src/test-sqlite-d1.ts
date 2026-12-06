@@ -335,7 +335,7 @@ function testDocumentRooms(
         await import('./email/notifications')
       ).notifyDocumentJoin(
         env,
-        { id: documentId, ownerId: meta.ownerId, name: meta.name },
+        { id: documentId, ownerId: meta.ownerId, name: meta.name, teamId: meta.teamId },
         personId,
       );
     },

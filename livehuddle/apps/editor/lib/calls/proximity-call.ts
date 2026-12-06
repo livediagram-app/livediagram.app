@@ -40,6 +40,7 @@ import {
   callMaximised,
   callPeers,
   callSelf,
+  onCallClosed,
   onCallHands,
   onCallLevels,
   onCallMaximised,
@@ -172,6 +173,9 @@ export class ProximityCall {
         if (this.hand.up) this.lowerHand();
       }),
       onStopShare((from) => this.onStopShare(from)),
+      // The room closed subscriptions it would no longer allow (meeting-rooms-and-stage.md "Trust"): they end here
+      // as a `not_heard` does, and are asked for again after the wait while still wanted.
+      onCallClosed((mids) => this.sfu?.closedByRoom(mids)),
       // The Space's owner's call minutes are used (call-minutes.md "When the minutes are used"): the call ends as
       // Leave does, and the dock reads Calls Paused.
       onCallMinutesUsed(() => this.stop()),

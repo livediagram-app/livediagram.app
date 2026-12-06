@@ -25,6 +25,8 @@ export const SNAPSHOT_GONE = 'The snapshot is gone';
 export const EMAIL_NOT_SET_UP = "Email isn't set up here";
 export const EMAIL_EMPTY = 'The email came out empty';
 export const EMAIL_NOBODY = 'Nobody started this run, so there is nobody to email';
+export const EMAIL_OWNER_GONE =
+  "The owner is not one of this item's people now (they left its team, or the team could not be read), so nothing was sent";
 export const EMAIL_COUNT_FAILED = "Couldn't count today's emails, so none was sent";
 export const NAME_EMPTY = 'The name came out empty';
 // `item`: what the app calls it ("document", "Space").
@@ -151,6 +153,14 @@ async function sendEmail(
   const words = emailToWords(to, ctx.names);
   if ('person' in to && !ctx.outline.people.some((p) => p.id === to.person))
     return { ok: false, text: 'The person is gone', gone: { kind: 'person', id: to.person } };
+  // The owner only while they are one of the item's people: a team item's maker who left its team is not
+  // (kit-outline outlinePeople), so they hear nothing more of it.
+  if (
+    'owner' in to &&
+    ctx.outline.ownerId &&
+    !ctx.outline.people.some((p) => p.id === ctx.outline.ownerId)
+  )
+    return failed(EMAIL_OWNER_GONE);
   const personId =
     'owner' in to ? ctx.outline.ownerId : 'trigger' in to ? ctx.event.by?.id : to.person;
   if (!personId) return failed(EMAIL_NOBODY);

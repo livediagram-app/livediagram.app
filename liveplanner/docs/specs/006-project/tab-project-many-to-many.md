@@ -80,6 +80,20 @@ way. `tabs` holds the body ([Per-tab storage](per-tab-storage.md)).
 Cross-plan realtime is not part of this: a plan open in another window shows another holder's write on
 reload, as it always did.
 
+### One team, or one person's own
+
+A shared tab never crosses a team's edge ([A shared tab stays in one scope](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md#a-shared-tab-stays-in-one-scope)): its
+holders are all plans of one team, or all personal plans of one owner, as the index has them now.
+
+- **Linking** refuses two plans in different scopes, 403 (`different_scope`), before anything is read or written.
+  - **Sending.** Before a drain sends a body or a join, it asks the index for the scopes of this plan and of the
+    holders it is about to call (`POST /app/item-scopes`, one call per drain, each answer kept a minute). A holder in
+    another scope is detached: dropped from `tab_shares` with whatever was waiting for it, sent a `leave` so it drops
+    this plan too, and logged (`[tab-shares] detached`). It is sent nothing of the tab, and each keeps its last copy as
+    an ordinary tab. So a link made before the rule, or one left behind when a plan moves into another team or out of
+    one, stops at the next write to the tab on either side.
+- When the index cannot be asked, the keys that needed its answer wait and are tried again like a failed send.
+
 ### Shared-tab notice
 
 `GET /api/projects/:id/shared-tabs` answers `{ sharedTabs: { tabs, projects } }`: how many of the plan's tabs

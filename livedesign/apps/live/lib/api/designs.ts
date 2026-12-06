@@ -1,5 +1,6 @@
 // Design-level calls: load, create and save-meta, the shared-tabs summary, the snapshot, and the room ticket. Listing,
 // copying, deleting and sharing designs are the index's (@liveworkspace/workbench/lib/index-client.ts, the shared Explorer).
+import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { isPasswordRefusal } from '@liveworkspace/workbench/lib/api/core';
 import {
   INDEX_GRANT_HEADER,
@@ -270,7 +271,8 @@ export async function apiFetchDesignThumbnailSvg(
   const qs = params.toString();
   const url = `${API_BASE}/previews/items/${encodeURIComponent(designId)}${qs ? `?${qs}` : ''}`;
   const headers = new Headers(await apiHeaders(ownerId, { share: opts.shareCode ?? null }));
-  const res = await apiFetch(url, { headers });
+  // Named for this reader, so the browser's day-long copy is never another account's (previews.md).
+  const res = await apiFetch(await withPreviewReader(url, headers), { headers });
   if (!res.ok) return null;
   return res.text();
 }

@@ -15,6 +15,20 @@ describe('askSignOut', () => {
     expect(init).toMatchObject({ method: 'POST', credentials: 'same-origin' });
   });
 
+  it("forgets this browser's phone notifications first, while the session still holds", async () => {
+    const order: string[] = [];
+    const fetchImpl = vi.fn<typeof fetch>(async () => {
+      order.push('sign-out');
+      return Response.json({ next: null });
+    });
+    const forgetPush = vi.fn(async () => {
+      order.push('forget push');
+    });
+    await askSignOut('/', { fetchImpl, forgetPush });
+    expect(order).toEqual(['forget push', 'sign-out']);
+    expect(forgetPush).toHaveBeenCalledWith(expect.any(Function));
+  });
+
   it('takes another API base', async () => {
     const fetchImpl = answer({ next: null });
     await askSignOut('/', { apiBase: '/x/api', fetchImpl });

@@ -100,7 +100,10 @@ describe('useConnectedPreview', () => {
     await waitFor(() => expect(result.current.state).toBe('ready'));
     expect(fetched).toEqual([
       {
-        url: 'http://localhost:3000/api/previews/items/p1?v=5&appearance=dark',
+        // Named for its reader (previews.md), so the browser's copy is never another account's.
+        url: expect.stringMatching(
+          /^http:\/\/localhost:3000\/api\/previews\/items\/p1\?v=5&appearance=dark&for=[0-9a-f]{16}$/,
+        ),
         auth: 'Bearer token',
       },
     ]);

@@ -18,11 +18,10 @@
 import { teamTargets, type TeamPerson } from '@liveworkspace/auth-client';
 import { getDesignMeta } from '../db';
 import { notifyActionAssigned } from '../email/notifications';
-import { requestGrant } from '../index-service';
 import { teamPeople } from '../accounts/notify';
 import { isAccountOwner } from '../accounts/client';
 import { getParticipant } from '../accounts/profiles';
-import { designUrl, elementUrl, pusher, pushItemOf, pushTag } from '../accounts/push';
+import { designUrl, elementUrl, itemReaders, pusher, pushItemOf, pushTag } from '../accounts/push';
 import { badRequest, forbidden, json, notFound } from '../responses';
 import { gateEdit, gateRead, readBody, requireOwner, type DesignRouteContext } from './context';
 
@@ -50,19 +49,8 @@ async function assigneeCanOpen(
   if (design.teamId === teamId) return true;
   const userId = assignee.userId;
   if (!userId) return false;
-  if (design.ownerId === userId) return true;
-  if (design.teamId) {
-    const theirs = await teamPeople(ctx.env, design.teamId);
-    if (theirs?.some((p) => p.userId === userId && p.status === 'joined')) return true;
-  }
-  const grant = await requestGrant(
-    ctx.env,
-    { kind: 'delegate', personId: userId, teams: [] },
-    design.id,
-    null,
-  );
-  // A link with a password still lets them in once they type it.
-  return grant.ok || grant.error === 'password_required';
+  // The shared check (item-readers.ts): a team design's maker only while they are one of its team's joined people.
+  return itemReaders.mayRead(ctx.env, design, userId);
 }
 
 export async function handleNotifyAction(ctx: DesignRouteContext, id: string): Promise<Response> {

@@ -11,7 +11,8 @@ Status: **built, not yet verified on a deployed Worker** ([blueprint](blueprints
 
 - An Editor marks a page **Required Reading** for **Everyone** or for **Chosen People**. Each person asked sees a
   banner on the page with **I've Read This** until they confirm.
-- **Everyone** is every joined member of the knowledgebase's team and its owner. A knowledgebase with no team counts
+- **Everyone** is every joined member of the knowledgebase's team (the person who made it only while they are one: once
+  they leave or are removed they are no longer counted or reminded). A knowledgebase with no team counts
   its owner and anyone else who opened the page and confirmed (decided: the index can't list everyone a personal
   knowledgebase is shared with, so they count once they confirm). Anyone signed in who reads the page is asked,
   member or not.

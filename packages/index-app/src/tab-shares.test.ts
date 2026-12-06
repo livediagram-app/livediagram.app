@@ -8,6 +8,7 @@ import {
   RETRY_MAX_MS,
   retryDelayMs,
 } from './outbox';
+import { SCOPE_CACHE_MS } from './tab-share-scopes';
 import { linkSharedTab, mayLinkTabs, type TabLinkAccess } from './tab-link';
 import {
   createTabShares,
@@ -19,6 +20,7 @@ import {
   type ShareDb,
   type ShareMessage,
   type SharedTabBody,
+  type TabSharesConfig,
 } from './tab-shares';
 import { nodeItemSql, nodeSql, nodeTransaction } from './test-sqlite';
 import { cpuBudgetMs, cpuNowMs } from '@liveworkspace/vitest-config/cpu-time';
@@ -51,7 +53,7 @@ const statsOf = (db: ShareDb, tab: SharedTabBody) =>
     .bind(tab.id, tab.data.length);
 
 // The env here is the item's database itself.
-const shares = createTabShares<ShareDb>({
+const shareConfig: TabSharesConfig<ShareDb> = {
   db: (db) => db,
   linkTable: 'item_tabs',
   itemColumn: 'item_id',
@@ -78,7 +80,8 @@ const shares = createTabShares<ShareDb>({
         .filter((id) => tab.data.includes(id))
         .map((id) => db.prepare('INSERT OR IGNORE INTO granted (image_id) VALUES (?)').bind(id)),
   },
-});
+};
+const shares = createTabShares<ShareDb>(shareConfig);
 
 type Item = { id: string; db: ShareDb; raw: DatabaseSync };
 
@@ -112,7 +115,13 @@ function world() {
     shareJoined: (tabId: string, member: string, seen: number) =>
       shares.recordJoin(get(from).db, from, tabId, member, seen),
   });
-  const edit: TabLinkAccess = { level: 'edit', tab: null, shareCode: null };
+  const edit: TabLinkAccess = {
+    level: 'edit',
+    tab: null,
+    shareCode: null,
+    team: null,
+    owner: 'ada',
+  };
   const link = (
     target: string,
     tabId: string,
@@ -346,6 +355,7 @@ describe('a tab shared between items', () => {
       sent: 0,
       failed: 0,
       more: false,
+      detached: 0,
     });
     expect(w.calls).toEqual([]);
     await shares.drain(w.get('A').db, 'A', w.send('A'), now + retryDelayMs(1));
@@ -425,12 +435,18 @@ describe('a tab shared between items', () => {
     );
     await db.batch(rows);
     const out = await shares.drain(db, 'A', w.send('A'));
-    expect(out).toEqual({ sent: DRAIN_SHARES, failed: 0, more: true });
+    expect(out).toEqual({ sent: DRAIN_SHARES, failed: 0, more: true, detached: 0 });
   });
 });
 
 describe('who may link a tab', () => {
-  const edit: TabLinkAccess = { level: 'edit', tab: null, shareCode: null };
+  const edit: TabLinkAccess = {
+    level: 'edit',
+    tab: null,
+    shareCode: null,
+    team: null,
+    owner: 'ada',
+  };
 
   it('is a person who edits the item as one of its own', () => {
     expect(mayLinkTabs(edit)).toBe(true);
@@ -446,8 +462,8 @@ describe('who may link a tab', () => {
     const w = world();
     withTab(w, 'A');
     withTab(w, 'B', '{}', 'own');
-    const viewer: TabLinkAccess = { level: 'view', tab: null, shareCode: null };
-    const linkEditor: TabLinkAccess = { level: 'edit', tab: null, shareCode: 'code' };
+    const viewer: TabLinkAccess = { ...edit, level: 'view' };
+    const linkEditor: TabLinkAccess = { ...edit, shareCode: 'code' };
     expect(await w.link('B', 't1', 'A', { source: null })).toMatchObject({ status: 403 });
     expect(await w.link('B', 't1', 'A', { source: viewer })).toMatchObject({ status: 403 });
     expect(await w.link('B', 't1', 'A', { source: linkEditor })).toMatchObject({ status: 403 });
@@ -494,6 +510,206 @@ describe('who may link a tab', () => {
     expect(await shares.holders(w.get('A').db, 'A', 't1')).toBe(MAX_TAB_HOLDERS);
     withTab(w, 'X', '{}', 'own');
     expect(await w.link('X', 't1', 'A')).toMatchObject({ status: 409, error: 'too_many_holders' });
+  });
+});
+
+// A shared tab stays in one scope (one-explorer-contracts.md "A shared tab stays in one scope"): the same team, or
+// the same person's own items, as the index has them.
+describe('a shared tab stays in one scope', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  const mine: TabLinkAccess = {
+    level: 'edit',
+    tab: null,
+    shareCode: null,
+    team: null,
+    owner: 'ada',
+  };
+  const teamT: TabLinkAccess = { ...mine, team: 'T' };
+  const teamU: TabLinkAccess = { ...mine, team: 'U' };
+
+  // The index as a drain asks it: each item's team and owner, changed by a test as a move would; `asked` counts calls.
+  function index(scopes: Record<string, { team: string | null; owner: string }>) {
+    const state = { asked: 0, down: false };
+    const lookup = async (ids: string[]) => {
+      state.asked += 1;
+      if (state.down) throw new Error('index unreachable');
+      return ids.filter((id) => scopes[id]).map((id) => ({ id, ...scopes[id]! }));
+    };
+    const scoped = createTabShares<ShareDb>({ ...shareConfig, scopes: () => lookup });
+    return { scopes, state, scoped };
+  }
+
+  it('refuses a link from one team into another, or between a team and someone’s own items', async () => {
+    const w = world();
+    withTab(w, 'A');
+    withTab(w, 'B', '{}', 'own');
+    const refused = { ok: false, status: 403, error: 'different_scope' };
+    expect(await w.link('B', 't1', 'A', { source: teamT, target: teamU })).toEqual(refused);
+    // Scenario: a team's tab into one's own canvas, and back.
+    expect(await w.link('B', 't1', 'A', { source: teamT, target: mine })).toEqual(refused);
+    expect(await w.link('B', 't1', 'A', { source: mine, target: teamT })).toEqual(refused);
+    // Two people's own items, and an owner the grant does not name.
+    expect(
+      await w.link('B', 't1', 'A', { source: mine, target: { ...mine, owner: 'bob' } }),
+    ).toEqual(refused);
+    expect(
+      await w.link('B', 't1', 'A', {
+        source: { ...mine, owner: null },
+        target: { ...mine, owner: null },
+      }),
+    ).toEqual(refused);
+    // Nothing was read or written.
+    expect(w.get('B').raw.prepare('SELECT COUNT(*) AS n FROM tabs').get()!.n).toBe(1);
+    expect(w.holders('A')).toEqual([]);
+  });
+
+  it('links within one team, and within one person’s own items', async () => {
+    const w = world();
+    withTab(w, 'A');
+    withTab(w, 'B', '{}', 'own');
+    withTab(w, 'C', '{}', 'own');
+    expect(
+      await w.link('B', 't1', 'A', { source: teamT, target: { ...teamT, owner: 'bob' } }),
+    ).toMatchObject({
+      ok: true,
+    });
+    expect(await w.link('C', 't1', 'A', { source: mine, target: mine })).toMatchObject({
+      ok: true,
+    });
+  });
+
+  it('keeps a same-scope share in step, asking the index once a minute at most', async () => {
+    const w = world();
+    withTab(w, 'A');
+    withTab(w, 'B', '{}', 'own');
+    await w.link('B', 't1', 'A', { source: teamT, target: teamT });
+    const { state, scoped } = index({
+      A: { team: 'T', owner: 'ada' },
+      B: { team: 'T', owner: 'bob' },
+    });
+    await w.save('A', '{"v":"x"}');
+    const now = Date.now();
+    expect(await scoped.drain(w.get('A').db, 'A', w.send('A'), now)).toMatchObject({
+      sent: 1,
+      detached: 0,
+    });
+    expect(w.dataOf('B')).toBe('{"v":"x"}');
+    await w.save('A', '{"v":"y"}');
+    await scoped.drain(w.get('A').db, 'A', w.send('A'), now + 1_000);
+    expect(w.dataOf('B')).toBe('{"v":"y"}');
+    expect(state.asked).toBe(1);
+  });
+
+  it('detaches a holder in another scope on the next drain, without sending it the tab', async () => {
+    // A link made before the rule: A is team T's, B is Ada's own.
+    const w = world();
+    withTab(w, 'A');
+    withTab(w, 'B', '{}', 'own');
+    await w.link('B', 't1', 'A');
+    const { scoped } = index({ A: { team: 'T', owner: 'ada' }, B: { team: null, owner: 'ada' } });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await w.save('A', '{"v":"secret"}');
+    w.calls.length = 0;
+    expect(await scoped.drain(w.get('A').db, 'A', w.send('A'))).toMatchObject({
+      sent: 0,
+      detached: 1,
+    });
+    // B heard only that A left, never the body, and each keeps its copy as an ordinary tab.
+    expect(w.calls).toEqual(['A->B:leave']);
+    expect(w.dataOf('B')).toBe('{"v":"from A"}');
+    expect(w.dataOf('A')).toBe('{"v":"secret"}');
+    expect(w.holders('A')).toEqual([]);
+    expect(w.holders('B')).toEqual([]);
+    expect(w.owed('A')).toBe(0);
+    expect(warn).toHaveBeenCalledWith('[tab-shares] detached', {
+      itemId: 'A',
+      to: 'B',
+      tabId: 't1',
+      reason: 'scope',
+    });
+    // B's own writes stay with B.
+    await w.save('B', '{"v":"mine"}');
+    expect(w.owed('B')).toBe(0);
+  });
+
+  it('detaches from the holder’s side too, when the holder writes first', async () => {
+    const w = world();
+    withTab(w, 'A');
+    withTab(w, 'B', '{}', 'own');
+    await w.link('B', 't1', 'A');
+    const { scoped } = index({ A: { team: 'T', owner: 'ada' }, B: { team: 'U', owner: 'ada' } });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    await w.save('B', '{"v":"from B"}');
+    await scoped.drain(w.get('B').db, 'B', w.send('B'));
+    expect(w.dataOf('A')).toBe('{"v":"from A"}');
+    expect(w.holders('A')).toEqual([]);
+    expect(w.holders('B')).toEqual([]);
+  });
+
+  it('catches an item moved into another team once its answer is a minute old', async () => {
+    const w = world();
+    withTab(w, 'A');
+    withTab(w, 'B', '{}', 'own');
+    await w.link('B', 't1', 'A');
+    const { scopes, state, scoped } = index({
+      A: { team: 'T', owner: 'ada' },
+      B: { team: 'T', owner: 'ada' },
+    });
+    vi.spyOn(console, 'warn').mockImplementation(() => {});
+    const now = Date.now();
+    await w.save('A', '{"v":"1"}');
+    await scoped.drain(w.get('A').db, 'A', w.send('A'), now);
+    expect(w.dataOf('B')).toBe('{"v":"1"}');
+    scopes.B = { team: 'U', owner: 'ada' };
+    await w.save('A', '{"v":"2"}');
+    expect(await scoped.drain(w.get('A').db, 'A', w.send('A'), now + SCOPE_CACHE_MS)).toMatchObject(
+      { sent: 0, detached: 1 },
+    );
+    expect(w.dataOf('B')).toBe('{"v":"1"}');
+    expect(state.asked).toBe(2);
+  });
+
+  it('sends nothing that needed the index while it cannot be asked, and sends once it can', async () => {
+    const w = world();
+    withTab(w, 'A');
+    withTab(w, 'B', '{}', 'own');
+    await w.link('B', 't1', 'A');
+    const { state, scoped } = index({
+      A: { team: null, owner: 'ada' },
+      B: { team: null, owner: 'ada' },
+    });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    state.down = true;
+    await w.save('A', '{"v":"x"}');
+    const now = Date.now();
+    expect(await scoped.drain(w.get('A').db, 'A', w.send('A'), now)).toMatchObject({
+      sent: 0,
+      failed: 1,
+    });
+    expect(w.dataOf('B')).toBe('{"v":"from A"}');
+    expect(w.owed('A')).toBe(1);
+    expect(warn).toHaveBeenCalledWith('[tab-shares] scopes unavailable', expect.anything());
+    state.down = false;
+    await scoped.drain(w.get('A').db, 'A', w.send('A'), now + retryDelayMs(1));
+    expect(w.dataOf('B')).toBe('{"v":"x"}');
+    expect(w.holders('A')).toEqual(['B']);
+  });
+
+  it('does not judge a holder the index does not know: its own gone drops it', async () => {
+    const w = world();
+    withTab(w, 'A');
+    withTab(w, 'B', '{}', 'own');
+    await w.link('B', 't1', 'A');
+    const { scoped } = index({ A: { team: 'T', owner: 'ada' } });
+    await w.save('A', '{"v":"x"}');
+    expect(await scoped.drain(w.get('A').db, 'A', w.send('A'))).toMatchObject({
+      sent: 1,
+      detached: 0,
+    });
+    expect(w.dataOf('B')).toBe('{"v":"x"}');
   });
 });
 
@@ -562,21 +778,21 @@ describe('ShareSchedule', () => {
     vi.spyOn(console, 'warn').mockImplementation(() => {});
     // A key failed: the next send is when its wait is over.
     due = 63_000;
-    await schedule.send(async () => ({ sent: 0, failed: 1, more: false }));
+    await schedule.send(async () => ({ sent: 0, failed: 1, more: false, detached: 0 }));
     expect(schedule.at).toBe(63_000);
     // A drain that throws tries again in a minute.
     await schedule.send(async () => {
       throw new Error('down');
     });
     expect(schedule.at).toBe(63_000);
-    await schedule.send(async () => ({ sent: 50, failed: 0, more: true }));
+    await schedule.send(async () => ({ sent: 50, failed: 0, more: true, detached: 0 }));
     expect(schedule.at).toBe(5_000);
     // Written while the send was in flight: on idle.
     due = 0;
-    await schedule.send(async () => ({ sent: 1, failed: 0, more: false }));
+    await schedule.send(async () => ({ sent: 1, failed: 0, more: false, detached: 0 }));
     expect(schedule.at).toBe(5_000);
     due = null;
-    await schedule.send(async () => ({ sent: 1, failed: 0, more: false }));
+    await schedule.send(async () => ({ sent: 1, failed: 0, more: false, detached: 0 }));
     expect(schedule.at).toBeNull();
     // After a wake: now, or when the earliest wait is over.
     due = 0;

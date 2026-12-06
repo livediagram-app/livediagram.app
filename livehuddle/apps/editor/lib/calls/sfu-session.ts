@@ -297,6 +297,26 @@ export class SfuSession {
     }
   }
 
+  /**
+   * The room closed these subscriptions at Realtime (meeting-rooms-and-stage.md "Trust"): each ends here as it would
+   * on a close of our own, and is held back as a `not_heard` is, then asked for again while still wanted. Nothing is
+   * asked of the api: Realtime closed them already. A mid this connection does not hold is ignored.
+   */
+  closedByRoom(mids: readonly string[]): void {
+    let ended = false;
+    for (const mid of mids) {
+      const key = this.byMid.get(mid);
+      const sub = key ? this.subscribed.get(key) : undefined;
+      if (!key || !sub) continue;
+      this.subscribed.delete(key);
+      this.byMid.delete(mid);
+      this.events.onTrackEnded(sub.locator.sessionId, sub.locator.trackName);
+      this.holdBack(key);
+      ended = true;
+    }
+    if (ended) this.events.onNotHeard?.();
+  }
+
   /** This browser's locator for one of its tracks (the microphone unless named), shared in its `call-track` op. */
   locator(trackToken: string, trackName: CallTrackName = CALL_TRACK_NAME): CallTrackLocator {
     return { sessionId: this.sessionId, trackName, token: trackToken };

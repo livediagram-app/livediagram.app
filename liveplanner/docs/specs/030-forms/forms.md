@@ -1112,7 +1112,11 @@ board settings, for switching back.
 - **Email**: the project's owner gets "New response to Bug Report", naming the card's title and its project, with
   **Open the board**. At most one email per form per 15 minutes: the next one sent says "And 4 more responses have
   arrived since the last email." Turned off with **Someone Fills In My Form** in Settings' email notifications;
-  never sent where email is not configured (a deployment without it).
+  never sent where email is not configured (a deployment without it). On a team project the owner is whoever made it,
+  and only while they may still read it: once they leave or are removed from the team, neither this email nor the
+  suspended-form one reaches them (the shared check in
+  [one-explorer-contracts.md](../../../../liveworkspace/docs/specs/004-index/one-explorer-contracts.md), "Who gets
+  what").
 
 ## The Summary
 

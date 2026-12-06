@@ -97,3 +97,47 @@ describe("the header's session", () => {
     expect(call).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('signing out', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("forgets this browser's phone notifications on its own door first, then ends the session", async () => {
+    const order: string[] = [];
+    const unsubscribe = vi.fn(async () => {
+      order.push('unsubscribe');
+      return true;
+    });
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: {
+        getRegistration: async () => ({
+          pushManager: {
+            getSubscription: async () => ({
+              endpoint: 'https://fcm.googleapis.com/x',
+              unsubscribe,
+            }),
+          },
+        }),
+      },
+    });
+    const fetchMock = vi.fn<typeof fetch>(async (url, init) => {
+      order.push(`${init?.method} ${url as string}`);
+      return Response.json({ removed: true });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    call.mockImplementation(async (path: string) => {
+      order.push(`call ${path}`);
+      return { ok: true, data: {} };
+    });
+    try {
+      const { signOut } = await import('./session');
+      expect(await signOut()).toBe(true);
+      expect(order).toEqual(['DELETE /api/account/push/devices', 'unsubscribe', 'call /sign-out']);
+      expect(JSON.parse(fetchMock.mock.calls[0]![1]!.body as string)).toEqual({
+        endpoint: 'https://fcm.googleapis.com/x',
+      });
+    } finally {
+      Reflect.deleteProperty(navigator, 'serviceWorker');
+    }
+  });
+});

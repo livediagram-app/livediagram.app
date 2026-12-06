@@ -1,6 +1,8 @@
 import { parseCallSession, type NudgeOp } from '@livehuddle/api-schema';
 import { unverifiedPerson } from '../calls/call-meter';
 import { openSessionToken } from '../calls/call-tokens';
+import { callsConfigured } from '../calls/calls-gate';
+import { severSession, type RealtimeEnv } from '../calls/realtime-api';
 import type { CallSessionHolder } from '../calls/room-calls';
 import { decideNudge } from '../room-nudge';
 import type { SessionAttachment } from '../room-session';
@@ -76,11 +78,34 @@ export async function noteCallSession(
     if (current.callSession === parsed.sessionId) {
       ws.serializeAttachment({ ...current, callSession: null });
     }
-    room.callMeter.left(parsed.sessionId);
+    room.callOrphans.left(parsed.sessionId);
     return;
   }
   ws.serializeAttachment({ ...current, callSession: parsed.sessionId });
-  room.callMeter.proved(parsed.sessionId, current.callSession ?? null);
+  // Held again (a reconnect): not closed. The session it replaced is, once nobody holds it (call-orphans.ts).
+  room.callOrphans.proved(parsed.sessionId, current.callSession ?? null);
+  room.callMeter.proved();
+}
+
+// The sessions an access change ends lose their call with them (meeting-rooms-and-stage.md "Trust"), before their
+// sockets close: each matching connection lets go of its call session (the hearing check then knows no such
+// subscriber), and the session is closed at Realtime at once, everything it publishes and receives, Pro on or off.
+export function endCallsOf(
+  room: DocumentRoom,
+  pick: (session: SessionAttachment) => boolean,
+): void {
+  for (const ws of room.state.getWebSockets()) {
+    const session = room.readSession(ws);
+    const sessionId = session?.callSession;
+    if (!sessionId || !pick(session)) continue;
+    try {
+      ws.serializeAttachment({ ...session, callSession: null });
+    } catch {
+      // The socket is going already: the session is closed below either way.
+    }
+    room.callOrphans.settled(sessionId);
+    room.state.waitUntil(severCall(room, sessionId));
+  }
 }
 
 // Who a session is to the call meter (calls/call-meter.ts; call-minutes.md "What counts"). Someone signed in to an
@@ -143,4 +168,26 @@ export function storedTabRev(
   if (row.rev === knownRev) return { rev: row.rev, data: null };
   const body = sql.exec<{ data: string }>('SELECT data FROM tabs WHERE id = ?', tabId).toArray()[0];
   return { rev: row.rev, data: body?.data ?? null };
+}
+
+// The room's Realtime secrets, or null on a deployment without them (a test's room, calls never configured).
+export function realtimeOf(room: DocumentRoom): RealtimeEnv | null {
+  const env = room.roomEnv;
+  return env && callsConfigured(env) ? (env as RealtimeEnv) : null;
+}
+
+// Close a call session at Realtime, everything it publishes and receives, and forget what it was granted. Never throws.
+export async function severCall(room: DocumentRoom, sessionId: string): Promise<void> {
+  await room.callGrants.drop(sessionId).catch(() => undefined);
+  const env = realtimeOf(room);
+  if (env) await severSession(env, sessionId);
+}
+
+/** A share link revoked or rescoped: its holders lose their call at Realtime with their sockets
+ *  (meeting-rooms-and-stage.md "Trust"). */
+export function endCallsOfChangedLink(room: DocumentRoom, op: unknown): void {
+  const { kind, code } = (op ?? {}) as { kind?: unknown; code?: unknown };
+  if ((kind === 'share-revoked' || kind === 'share-rescoped') && typeof code === 'string') {
+    endCallsOf(room, (session) => session.shareCode === code);
+  }
 }

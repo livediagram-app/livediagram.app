@@ -31,7 +31,7 @@ function wsOf(s: Socket): WebSocket {
   return ws;
 }
 
-function newRoom() {
+function newRoom(env: Record<string, unknown> = {}) {
   const sockets: Socket[] = [];
   const state = {
     acceptWebSocket: () => {},
@@ -51,6 +51,7 @@ function newRoom() {
     state as unknown as DurableObjectState,
     {
       REALTIME_APP_TOKEN: SECRET,
+      ...env,
     } as never,
   );
   const join = (id: string, role: 'edit' | 'participate' | 'view', key?: string) => {
@@ -95,7 +96,7 @@ function newRoom() {
     sockets.splice(sockets.indexOf(s), 1);
     room.webSocketClose(wsOf(s));
   };
-  return { room, join, say, walk, prove, drop };
+  return { room, join, say, walk, prove, drop, sockets };
 }
 
 const ops = (s: Socket): Frame[] => s.sent.map((raw) => JSON.parse(raw) as Frame);
@@ -208,5 +209,175 @@ describe('the room and the calls checks', () => {
     // The sharer's call says the screen is off: the stop is done with.
     say(sharer, { kind: 'call-track', tabId: 't', track: null, screen: null });
     expect(await room.callsHearing(DOC, 'S-ed', [screen])).toEqual(['heard']);
+  });
+});
+
+// docs/specs/012-collaboration/meeting-rooms-and-stage.md "Trust": a subscription is checked again while it stands, and
+// a session that loses access loses its call at Realtime, Pro on or off. Realtime is a stand-in fetch.
+describe('standing subscriptions and lost access', () => {
+  const REALTIME = {
+    REALTIME_APP_ID: 'app',
+    TURN_KEY_ID: 'turn',
+    TURN_KEY_API_TOKEN: 'turn-token',
+  };
+  // Every Realtime request: method and path after the app.
+  let realtime: string[];
+  beforeEach(() => {
+    realtime = [];
+    vi.spyOn(console, 'info').mockImplementation(() => {});
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async (url: string, init?: RequestInit) => {
+        const path = url.replace(/^.*\/apps\/app\/sessions\//, '');
+        realtime.push(`${init?.method ?? 'GET'} ${path}`);
+        if ((init?.method ?? 'GET') === 'GET') {
+          return Response.json({ tracks: [{ mid: '0' }, { mid: '1' }] });
+        }
+        return Response.json({ tracks: [] });
+      }),
+    );
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('closes the subscription of someone walked out of earshot, tells only them, and keeps the rest', async () => {
+    const { room, join, walk, prove } = newRoom(REALTIME);
+    const ed = join('ed', 'edit');
+    const pt = join('pt', 'participate');
+    const vw = join('vw', 'view');
+    await prove(ed, 'S-ed');
+    await prove(pt, 'S-pt');
+    await prove(vw, 'S-vw');
+    walk(ed, 100, 100);
+    walk(pt, 200, 100);
+    walk(vw, 150, 150);
+    await room.callsGranted(DOC, 'S-vw', [
+      { mid: '3', sessionId: 'S-ed', trackName: 'mic' },
+      { mid: '4', sessionId: 'S-pt', trackName: 'mic' },
+    ]);
+    await room.callsGranted(DOC, 'S-pt', [{ mid: '7', sessionId: 'S-ed', trackName: 'mic' }]);
+    for (const s of [ed, pt, vw]) s.sent.length = 0;
+    // The Editor walks far off: the Viewer and the Participant may no longer hear them.
+    walk(ed, 5000, 5000);
+    await room.callRecheck.run();
+    expect(realtime.sort()).toEqual(['PUT S-pt/tracks/close', 'PUT S-vw/tracks/close']);
+    const closed = (s: Socket) => ops(s).filter((f) => f.op?.kind === 'call-closed');
+    expect(closed(vw)).toEqual([
+      { kind: 'op', from: 'system', op: { kind: 'call-closed', mids: ['3'] } },
+    ]);
+    expect(closed(pt)).toEqual([
+      { kind: 'op', from: 'system', op: { kind: 'call-closed', mids: ['7'] } },
+    ]);
+    expect(closed(ed)).toEqual([]);
+    // The Viewer still hears the Participant: kept, and the layer switch still finds it.
+    expect(await room.callsGrantsOf(DOC, 'S-vw', ['3', '4'])).toEqual([
+      null,
+      { sessionId: 'S-pt', trackName: 'mic' },
+    ]);
+    // A step that flips nothing asks nothing of Realtime.
+    realtime.length = 0;
+    walk(pt, 210, 100);
+    await room.callRecheck.run();
+    expect(realtime).toEqual([]);
+  });
+
+  it('checks a grant recorded after a step it missed', async () => {
+    const { room, join, walk, prove } = newRoom(REALTIME);
+    const ed = join('ed', 'edit');
+    const vw = join('vw', 'view');
+    await prove(ed, 'S-ed');
+    await prove(vw, 'S-vw');
+    walk(ed, 100, 100);
+    walk(vw, 150, 150);
+    // The Viewer walks off while Realtime answers their subscribe; the check runs before the grant exists.
+    walk(vw, 5000, 5000);
+    await room.callRecheck.run();
+    expect(realtime).toEqual([]);
+    await room.callsGranted(DOC, 'S-vw', [{ mid: '3', sessionId: 'S-ed', trackName: 'mic' }]);
+    await room.callRecheck.run();
+    expect(realtime).toEqual(['PUT S-vw/tracks/close']);
+  });
+
+  it('severs a removed person’s call at once with Pro off, before their socket closes', async () => {
+    const { room, join, prove } = newRoom(REALTIME);
+    const vw = join('vw', 'view');
+    const ed = join('ed', 'edit');
+    vw.attachment = { ...vw.attachment, personTag: 'a'.repeat(64) };
+    await prove(vw, 'S-vw');
+    await prove(ed, 'S-ed');
+    await vi.waitFor(() => expect(vw.attachment.callSession).toBe('S-vw'));
+    expect(room.callMeter.on).toBe(false);
+    const closed: unknown[] = [];
+    (wsOf(vw) as unknown as { close: (...a: unknown[]) => void }).close = (...a) => closed.push(a);
+    (wsOf(ed) as unknown as { close: (...a: unknown[]) => void }).close = (...a) => closed.push(a);
+    const res = await room.fetch(
+      new Request('https://room/close-sessions', {
+        method: 'POST',
+        body: JSON.stringify({ match: 'person', personTag: 'a'.repeat(64) }),
+      }),
+    );
+    expect(res.status).toBe(204);
+    expect(closed).toEqual([[4005, 'access-changed']]);
+    // The hearing check knows no such subscriber now, and Realtime closes everything the session holds.
+    expect(vw.attachment.callSession).toBeNull();
+    expect(await room.callsHearing(DOC, 'S-vw', [mic('S-ed')])).toEqual(['unknown-session']);
+    await vi.waitFor(() => expect(realtime).toEqual(['GET S-vw', 'PUT S-vw/tracks/close']));
+    expect(ed.attachment.callSession).toBe('S-ed');
+  });
+
+  it('severs the calls a revoked share link admitted, and nobody else’s', async () => {
+    const { room, join, prove } = newRoom(REALTIME);
+    const visitor = join('vi', 'view');
+    const other = join('ot', 'view');
+    visitor.attachment = { ...visitor.attachment, shareCode: 'CODE2345' };
+    other.attachment = { ...other.attachment, shareCode: 'OTHER234' };
+    await prove(visitor, 'S-vi');
+    await prove(other, 'S-ot');
+    await vi.waitFor(() => expect(other.attachment.callSession).toBe('S-ot'));
+    for (const s of [visitor, other]) {
+      (wsOf(s) as unknown as { close: () => void }).close = () => {};
+    }
+    room.closeSessionsOfChangedLink({ kind: 'share-revoked', code: 'CODE2345' });
+    room.closeSessionsOfChangedLink({ kind: 'share-revoked' });
+    room.closeSessionsOfChangedLink({ kind: 'tab-saved', code: 'OTHER234' });
+    expect(visitor.attachment.callSession).toBeNull();
+    expect(other.attachment.callSession).toBe('S-ot');
+    await vi.waitFor(() => expect(realtime).toEqual(['GET S-vi', 'PUT S-vi/tracks/close']));
+  });
+
+  it('closes a dropped connection’s session after the grace with Pro off, unless it comes back', async () => {
+    const { room, join, prove, drop } = newRoom(REALTIME);
+    const vw = join('vw', 'view');
+    const again = join('vw2', 'view');
+    await prove(vw, 'S-vw');
+    await vi.waitFor(() => expect(vw.attachment.callSession).toBe('S-vw'));
+    drop(vw);
+    expect(room.callOrphans.due()).not.toBeNull();
+    room.callOrphans.alarm(Date.now() + 30_000);
+    await vi.waitFor(() => expect(realtime).toEqual(['GET S-vw', 'PUT S-vw/tracks/close']));
+    // A reconnect that proves its session in time keeps it.
+    realtime.length = 0;
+    await prove(again, 'S-vw2');
+    await vi.waitFor(() => expect(again.attachment.callSession).toBe('S-vw2'));
+    drop(again);
+    const back = join('vw3', 'view');
+    await prove(back, 'S-vw2');
+    room.callOrphans.alarm(Date.now() + 30_000);
+    expect(realtime).toEqual([]);
+  });
+
+  it('ends every call with the Space trashed', async () => {
+    const { room, join, prove } = newRoom(REALTIME);
+    const vw = join('vw', 'view');
+    await prove(vw, 'S-vw');
+    await vi.waitFor(() => expect(vw.attachment.callSession).toBe('S-vw'));
+    (wsOf(vw) as unknown as { close: () => void }).close = () => {};
+    await room.fetch(
+      new Request('https://room/broadcast', {
+        method: 'POST',
+        body: JSON.stringify({ op: { kind: 'document-trashed' } }),
+      }),
+    );
+    expect(vw.attachment.callSession).toBeNull();
+    await vi.waitFor(() => expect(realtime).toEqual(['GET S-vw', 'PUT S-vw/tracks/close']));
   });
 });

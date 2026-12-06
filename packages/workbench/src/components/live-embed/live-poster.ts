@@ -7,6 +7,7 @@ import {
   LIVE_POSTER_MAX_EDGE,
   isLivePoster,
 } from '@liveworkspace/element-model/live-item';
+import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { workbench } from '../../bindings';
 
 // An item's preview on this page's own address (@liveworkspace/media previews.ts previewItemPath).
@@ -65,10 +66,12 @@ export async function captureLivePoster(
   try {
     // Revalidated, never the browser's copy: the preview answers `private, max-age=86400` under one address, so a
     // cached read would hand back the file as it was up to a day ago (choosing again and "Kept fresh" both want now).
-    const res = await fetch(new URL(previewPath(itemId, appearance), origin), {
-      headers: { Authorization: `Bearer ${bearer}` },
-      cache: 'no-cache',
-    });
+    const headers = new Headers({ Authorization: `Bearer ${bearer}` });
+    // Named for this reader too, so the copy it leaves in the browser is never another account's (previews.md).
+    const res = await fetch(
+      new URL(await withPreviewReader(previewPath(itemId, appearance), headers), origin),
+      { headers, cache: 'no-cache' },
+    );
     if (!res.ok) return null;
     blob = await res.blob();
   } catch {

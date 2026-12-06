@@ -218,7 +218,7 @@ export async function writeTabSave(
       ctx.waitUntil?.(
         notifyNewComment(
           env,
-          { id, ownerId: existing.ownerId, name: existing.name },
+          { id, ownerId: existing.ownerId, name: existing.name, teamId: existing.teamId ?? null },
           writerParticipant?.name ?? null,
         ),
       );

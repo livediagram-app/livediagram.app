@@ -29,6 +29,7 @@ import { getParticipant } from '../person/profiles';
 import { getNotificationPrefs } from '../person/settings';
 import { claimCommentNotify } from '../document-room/document-content';
 import type { Env, DocumentEnv } from '../types';
+import { indexGrants } from '../person/push';
 import { emailEnabled, sendEmail } from './client';
 import {
   accessGrantedEmail,
@@ -52,11 +53,13 @@ const COMMENT_NOTIFY_THROTTLE_MS = 15 * 60 * 1000;
 // the comment write. The comment text is deliberately NOT included.
 export async function notifyNewComment(
   env: DocumentEnv,
-  liveDoc: { id: string; ownerId: string; name: string },
+  liveDoc: { id: string; ownerId: string; name: string; teamId: string | null },
   commenterName: string | null,
   ai = false,
 ): Promise<void> {
   if (!emailEnabled(env)) return;
+  // Only while the owner may still read it: a team item's maker who left its team hears nothing.
+  if (!(await notifier.mayRead(env, liveDoc, liveDoc.ownerId))) return;
   const to = await ownerEmail(env, liveDoc.ownerId);
   if (!to) return;
   const prefs = await getNotificationPrefs(env, liveDoc.ownerId);
@@ -83,6 +86,7 @@ const notifier = createNotifier<Env, RenderedEmail>({
   allowance: (env) => accountsAllowance(accountCredentials(env)),
   nameOf: async (env, id) => (await getParticipant(env, id))?.name ?? null,
   teamPeople,
+  indexGrants,
   addresses: (env, ids) => accountAddresses(accountCredentials(env), ids),
   settings: { join: 'notifyDocumentJoin' },
   emails: {
@@ -160,7 +164,7 @@ export const notifyAccessGranted = (
 // notice, run inside the document's Durable Object). Opt-out (notifyDocumentJoin).
 export const notifyDocumentJoin = (
   env: DocumentEnv,
-  document: { id: string; ownerId: string; name: string },
+  document: { id: string; ownerId: string; name: string; teamId: string | null },
   joinerId: string,
 ): Promise<void> => notifier.notifyJoin(env, document, joinerId);
 

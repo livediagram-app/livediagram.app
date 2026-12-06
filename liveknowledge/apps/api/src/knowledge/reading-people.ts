@@ -1,6 +1,6 @@
 // Who a Required Reading page is for (docs/specs/030-knowledgebase/required-reading.md "What it is"; blueprint
-// "Behaviour and state"): the chosen people, or for Everyone the team's joined members, the knowledgebase's owner and
-// everyone who confirmed, once each. The team is read through the platform and kept a minute a team in memory, so a
+// "Behaviour and state"): the chosen people, or for Everyone the team's joined members (a personal knowledgebase's
+// owner) and everyone who confirmed, once each. The team is read through the platform and kept a minute a team in memory, so a
 // page many people open in a minute reads it once.
 import { isAccountId } from '@liveworkspace/auth-client';
 import type { TeamPerson } from '@liveworkspace/auth-client';
@@ -67,7 +67,8 @@ export async function audienceOf(
       colors.set(person.userId, presenceColourOf(person.name, person.color));
     }
   }
-  add(document.ownerId);
+  // A personal knowledgebase's owner; a team's maker counts only as one of its joined members (item-readers.ts).
+  if (!document.teamId) add(document.ownerId);
   for (const id of confirmers) add(id);
   return { ids, names, colors };
 }

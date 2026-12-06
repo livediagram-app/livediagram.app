@@ -15,10 +15,10 @@ import { teamTargets, type NotifyTarget, type TeamPerson } from '@liveworkspace/
 import { levelAtLeast } from '@livediagram/api-schema';
 import { MENTIONS_MAX } from '@livediagram/document';
 import { documentRoom } from '../document-client';
-import { requestGrant, type ItemGrant } from '../index-service';
+import { type ItemGrant } from '../index-service';
 import { legacyDocumentIdOf } from '../legacy-request-forms';
 import { getParticipant } from '../liveworkspace/profiles';
-import { documentUrl, elementActionUrl, pushTag } from '../liveworkspace/push';
+import { documentUrl, elementActionUrl, itemReaders, pushTag } from '../liveworkspace/push';
 import { teamPeople } from '../liveworkspace/team-people';
 import { badRequest, forbidden, json, notFound } from '../responses';
 import { resolveDocumentGrant } from './document-grant';
@@ -34,8 +34,8 @@ const idOf = (value: unknown): string =>
   typeof value === 'string' && value.length <= ID_MAX ? value : '';
 
 // Can this person of `teamId` open the canvas (assigned-actions.md §4)? It is in the team's library (an invited
-// person gets in on accepting), they own it, they have joined its own team, or they opened it through a share link
-// before (the index, asked for them with no team). Someone invited with no account yet has no other way in.
+// person gets in on accepting), they own it (a personal canvas), they have joined its own team, or they opened it
+// through a share link before (the index, asked for them with no team). Someone invited with no account yet has no other way in.
 async function personCanOpen(
   ctx: RouteContext,
   grant: ItemGrant,
@@ -45,19 +45,12 @@ async function personCanOpen(
   if (grant.team === teamId) return true;
   const userId = person.userId;
   if (!userId) return false;
-  if (grant.owner === userId) return true;
-  if (grant.team) {
-    const theirs = await teamPeople(ctx.env, grant.team);
-    if (theirs?.some((p) => p.userId === userId && p.status === 'joined')) return true;
-  }
-  const asked = await requestGrant(
+  // The shared check (item-readers.ts): a team canvas's maker only while they are one of its team's joined people.
+  return itemReaders.mayRead(
     ctx.env,
-    { kind: 'delegate', personId: userId, teams: [] },
-    grant.item,
-    null,
+    { id: grant.item, ownerId: grant.owner ?? '', teamId: grant.team ?? null },
+    userId,
   );
-  // A link with a password still lets them in once they type it.
-  return asked.ok || asked.error === 'password_required';
 }
 
 // The caller's grant on the canvas, or null when they cannot open it (or it does not exist).

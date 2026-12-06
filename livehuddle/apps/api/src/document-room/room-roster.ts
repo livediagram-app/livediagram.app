@@ -20,8 +20,9 @@ export function dropSession(room: DocumentRoom, ws: WebSocket): void {
         room.bells.forget(presenceId);
         room.gameEvents.forget(presenceId);
       }
-      // A call session the connection held is closed at Realtime unless a new connection proves it (call-meter.ts).
-      if (leaving?.callSession) room.callMeter.dropped(leaving.callSession);
+      // A call session the connection held is closed at Realtime unless a new connection proves it, Pro on or off
+      // (call-orphans.ts).
+      if (leaving?.callSession) room.callOrphans.dropped(leaving.callSession);
       // Their last connection on a tab gone ends their visit there (docs/specs/012-collaboration/tab-attendance.md).
       noteAttendance(room, ws, leaving, null);
       // A call's Space tells the index who is left in it (room-item-call.ts).

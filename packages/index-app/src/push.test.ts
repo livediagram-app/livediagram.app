@@ -21,7 +21,9 @@ const person = (userId: string | null, status: 'joined' | 'invited' = 'joined'):
   status,
 });
 
+// The item's maker (`user_own`) is one of its team's joined people, as every team item's is until they leave.
 const TEAM = [
+  person('user_own'),
   person('user_ada'),
   person('user_bea'),
   person('user_cy'),
@@ -128,6 +130,26 @@ describe('pushComment', () => {
     ]);
     // The owner and team members need no index ask; an invited person isn't one of its readers until they join.
     expect(indexAsks).toEqual(['user_link', 'user_gone', 'user_dee']);
+  });
+
+  it("sends a team item's maker nothing once they left or were removed from its team", async () => {
+    const departed = TEAM.filter((p) => p.userId !== 'user_own');
+    const { pusher, sent, indexAsks } = setup({ team: departed });
+    await pusher.pushComment({}, { ...base, threadAuthorIds: ['user_bea'] });
+    expect(sent.map((n) => [n.userId, n.kind])).toEqual([['user_bea', 'threadReply']]);
+    // The index still has its say: a share link of theirs would let them in.
+    expect(indexAsks).toEqual(['user_own']);
+    const linked = setup({ team: departed, grants: ['user_own'] });
+    await linked.pusher.pushComment({}, base);
+    expect(linked.sent.map((n) => [n.userId, n.kind])).toEqual([['user_own', 'comment']]);
+  });
+
+  it("still sends a personal item's owner their comment with no team read", async () => {
+    const { pusher, sent, indexAsks, teamReads } = setup();
+    await pusher.pushComment({}, { ...base, item: { ...item, teamId: null } });
+    expect(sent.map((n) => [n.userId, n.kind])).toEqual([['user_own', 'comment']]);
+    expect(indexAsks).toEqual([]);
+    expect(teamReads()).toBe(0);
   });
 
   it('never reaches someone already looking at the item', async () => {

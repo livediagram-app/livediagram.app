@@ -247,6 +247,27 @@ Hearing is decided in each browser, from positions every walker already shares, 
 - **A refusal is never an error.** The track is refused alone (`not_heard`); the call asks again after 2 seconds
   while it still wants it, and proves its session again, so a refusal from a stale position heals itself. Each
   refusal is logged on the server and counted in the browser that met it, so false refusals show.
+- **Checked again while a subscription stands.** The room keeps, for each call session, which track it let it
+  receive on which `mid` (in its own storage, so a restart keeps it). When something the answer reads changes for
+  someone (they walk, a hand goes down, a let-speak is taken back, an Editor stops their share, a tab is saved), the
+  room asks the same question again for the subscriptions that person holds or feeds, at most once a second, and
+  closes at Cloudflare Realtime each one it would now refuse. The subscriber's browser is told (`call-closed`, by
+  `mid`) and treats the track as `not_heard`: it stops playing or showing it and asks again after its wait. A step
+  that changes no answer costs no request to Realtime. A subscription whose publisher no connection holds is left to
+  that session's own close (below). Only a pair the room places apart is closed: someone it cannot place (a hidden
+  tab not seen since the room last woke) keeps what was granted, so a quiet room never cuts an honest call. A grant
+  recorded after a step it missed is checked again as it is recorded.
+  So a modified browser that keeps a subscription after its owner walks into a closed room stops receiving it about
+  a second after the room hears the step.
+- **Losing access ends the call.** When the room ends someone's sessions because their access changed (a share
+  link revoked or rescoped, a password set, a team removal, the Space trashed or purged), it closes their call
+  session at Realtime at once, everything it publishes and receives, with Pro on or off. A connection that ends for
+  any other reason has its call session closed 30 seconds later unless a new connection proves it (a reconnect), Pro
+  on or off.
+- **A layer switch names only what the room granted.** `PUT calls/layer` switches a camera subscription by its
+  `mid` alone: the room says which publisher's camera it granted this session on that `mid`, and only that is asked
+  of Realtime. A `mid` the room never granted this session, or not a camera's, is answered `track_refused` in its
+  place and never reaches Realtime, so a layer switch can never bind a track the subscriber was not allowed.
 - The rooms, stage and hands arrange a meeting; the check stops listening in from elsewhere on the board. It cannot
   stop someone from walking their character into a room in plain sight, which everyone sees.
 

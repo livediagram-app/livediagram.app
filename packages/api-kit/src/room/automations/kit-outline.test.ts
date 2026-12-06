@@ -66,21 +66,35 @@ describe('outlinePeople', () => {
     expect(r.asked).toEqual(['team:t1']);
   });
 
-  it('reads a team that cannot be read as nobody', async () => {
-    expect(await outlinePeople(reads(null, 'Ada'), 'u1', 't1')).toEqual([
-      { id: 'u1', name: 'Ada' },
-    ]);
+  it('reads a team that cannot be read as nobody, its maker included', async () => {
+    expect(await outlinePeople(reads(null, 'Ada'), 'u1', 't1')).toEqual([]);
   });
 
-  it('keeps at most OUTLINE_PEOPLE_MAX of a team, then the owner', async () => {
+  it("leaves out a team item's maker once they have left or been removed from its team", async () => {
+    const r = reads([{ status: 'joined', userId: 'u2', name: 'Bo' }], 'Ada');
+    expect(await outlinePeople(r, 'u1', 't1')).toEqual([{ id: 'u2', name: 'Bo' }]);
+    expect(r.asked).toEqual(['team:t1']);
+  });
+
+  it('keeps at most OUTLINE_PEOPLE_MAX of a team, then its joined maker', async () => {
     const team = Array.from({ length: OUTLINE_PEOPLE_MAX + 5 }, (_, i) => ({
       status: 'joined',
       userId: `p${i}`,
       name: `P${i}`,
     }));
-    const people = await outlinePeople(reads(team, 'Ada'), 'u1', 't1');
+    const people = await outlinePeople(reads(team, 'Ada'), `p${OUTLINE_PEOPLE_MAX + 4}`, 't1');
     expect(people).toHaveLength(OUTLINE_PEOPLE_MAX + 1);
-    expect(people.at(-1)).toEqual({ id: 'u1', name: 'Ada' });
+    expect(people.at(-1)).toEqual({
+      id: `p${OUTLINE_PEOPLE_MAX + 4}`,
+      name: `P${OUTLINE_PEOPLE_MAX + 4}`,
+    });
+    expect(await outlinePeople(reads(team, 'Ada'), 'u1', 't1')).toHaveLength(OUTLINE_PEOPLE_MAX);
+    // A maker past the cap with no name is Someone.
+    const unnamed = team.map((p, i) =>
+      i === OUTLINE_PEOPLE_MAX + 4 ? { ...p, name: undefined } : p,
+    );
+    const last = await outlinePeople(reads(unnamed, 'Ada'), `p${OUTLINE_PEOPLE_MAX + 4}`, 't1');
+    expect(last.at(-1)).toEqual({ id: `p${OUTLINE_PEOPLE_MAX + 4}`, name: 'Someone' });
   });
 });
 

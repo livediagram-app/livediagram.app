@@ -2,8 +2,10 @@
 // meeting-rooms-and-stage.md "Trust", "Share roles"; video-and-screen-bubbles.md "Share roles"): where each walker last
 // said they stand, whose hand is up and who let it speak, whose screen an Editor stopped, and each tab's rooms and
 // stages as last saved. It answers the mint route's "may this session hear these tracks" (#483), a let-speak's "may
-// the sender let anyone speak" (#495), and keeps a stopped share from new viewers (#469). Memory only: a room that
-// restarts learns positions again from the next steps, and allows what it cannot place for ROOM_WAKE_GRACE_MS.
+// the sender let anyone speak" (#495), and keeps a stopped share from new viewers (#469). It also says which standing
+// subscriptions a change has made unheard (the recheck, call-recheck.ts), and touches whoever a change concerns. Memory
+// only: a room that restarts learns positions again from the next steps, and allows what it cannot place for
+// ROOM_WAKE_GRACE_MS.
 import {
   CALL_SCREEN_TRACK_NAME,
   parseAvatarHand,
@@ -27,6 +29,7 @@ import {
   type Placed,
   type TabCalls,
 } from './call-hearing';
+import type { CallGrant } from './call-grants';
 
 // The longest seat id the room keeps for a walker: an element id's.
 const SEAT_ID_MAX = 64;
@@ -51,6 +54,9 @@ export type RoomCallsHost = {
   sessions: () => Iterable<CallSessionHolder>;
   // A tab's stored revision, with its JSON when that differs from `knownRev`; null when the room holds no such tab.
   readTab: (tabId: string, knownRev: number | null) => { rev: number; data: string | null } | null;
+  // Something the hearing answer reads changed for this presence (null: for everyone), so the subscriptions they
+  // hold or feed are checked again (call-recheck.ts).
+  touch?: (presenceId: string | null) => void;
 };
 
 /** The room's answer for one track: a hearing verdict, a share an Editor stopped, a subscriber it cannot name, or
@@ -102,6 +108,7 @@ export class RoomCalls {
       avatar?: { x?: unknown; y?: unknown; seatedOn?: unknown } | null;
     } | null;
     const at = o?.avatar;
+    this.touchWalker(from);
     if (typeof o?.tabId !== 'string' || !at || !finite(at.x) || !finite(at.y)) {
       this.placed.delete(from);
       return;
@@ -110,6 +117,15 @@ export class RoomCalls {
     const seatedOn =
       typeof at.seatedOn === 'string' && at.seatedOn.length <= SEAT_ID_MAX ? at.seatedOn : null;
     this.placed.set(from, { tabId: o.tabId, at: { x: at.x, y: at.y, seatedOn } });
+  }
+
+  // A walker moved or left: their own subscriptions, and those of every hand they let speak (whose reach rides on
+  // the letter still standing where they may), are checked again.
+  private touchWalker(from: string): void {
+    const touch = this.host.touch;
+    if (!touch) return;
+    touch(from);
+    for (const [hand, letter] of this.letBy) if (letter.id === from) touch(hand);
   }
 
   /** A hand going up or down; down forgets who let it speak. */
@@ -121,7 +137,7 @@ export class RoomCalls {
       return;
     }
     this.raised.delete(from);
-    this.letBy.delete(from);
+    if (this.letBy.delete(from)) this.host.touch?.(from);
   }
 
   /** A sharer's `call-track`: once it names no screen, or a new one, a stop an Editor sent is done with. */
@@ -142,8 +158,9 @@ export class RoomCalls {
     const parsed = parseAvatarLetSpeak(op);
     const world = this.world();
     if (!parsed || !mayLetSpeakNow(world, from)) return false;
-    if (!parsed.on) this.letBy.delete(parsed.targetId);
-    else if (this.raised.has(parsed.targetId)) {
+    if (!parsed.on) {
+      if (this.letBy.delete(parsed.targetId)) this.host.touch?.(parsed.targetId);
+    } else if (this.raised.has(parsed.targetId)) {
       this.letBy.set(parsed.targetId, { id: from, key: world.keys.get(from) ?? null });
     }
     return true;
@@ -152,11 +169,14 @@ export class RoomCalls {
   /** An Editor stopped `targetId`'s share: no new viewer of that screen until their call says it is off. */
   stopShare(targetId: string): void {
     const screen = this.screens.get(targetId);
-    if (screen !== undefined) this.stopped.set(targetId, screen);
+    if (screen === undefined) return;
+    this.stopped.set(targetId, screen);
+    this.host.touch?.(targetId);
   }
 
   /** A session left: its position, hand and stop go with it. */
   forget(presenceId: string): void {
+    this.touchWalker(presenceId);
     this.placed.delete(presenceId);
     this.raised.delete(presenceId);
     this.letBy.delete(presenceId);
@@ -179,6 +199,44 @@ export class RoomCalls {
       if (ask.trackName === CALL_SCREEN_TRACK_NAME && this.stopped.has(publisher)) return 'stopped';
       return hearingVerdict(world, subscriber, publisher);
     });
+  }
+
+  /**
+   * The recheck (meeting-rooms-and-stage.md "Trust"): of the subscriptions the room granted, by subscriber session and
+   * `mid`, the ones the hearing answer would refuse now, by subscriber session. With `touched`, only grants whose
+   * subscriber or publisher is in it are asked about; null asks about every one. A subscriber or publisher no
+   * connection holds is skipped: closing its session is the orphans' (call-orphans.ts).
+   */
+  recheck(
+    grants: ReadonlyMap<string, ReadonlyMap<string, CallGrant>>,
+    touched: ReadonlySet<string> | null,
+  ): Map<string, string[]> {
+    const closing = new Map<string, string[]>();
+    if (grants.size === 0 || touched?.size === 0) return closing;
+    const bySession = new Map<string, string>();
+    for (const s of this.host.sessions()) {
+      if (s.callSession) bySession.set(s.callSession, s.presenceId);
+    }
+    let world: HearingWorld | null = null;
+    for (const [subscriberSession, mine] of grants) {
+      const subscriber = bySession.get(subscriberSession);
+      if (subscriber === undefined) continue;
+      const mids: string[] = [];
+      for (const [mid, grant] of mine) {
+        const publisher = bySession.get(grant.sessionId);
+        if (publisher === undefined) continue;
+        if (touched && !touched.has(subscriber) && !touched.has(publisher)) continue;
+        if (grant.trackName === CALL_SCREEN_TRACK_NAME && this.stopped.has(publisher)) {
+          mids.push(mid);
+          continue;
+        }
+        world ??= this.world();
+        // Only 'apart' closes: 'unplaced' (a hidden tab not seen since the room woke) keeps what was granted.
+        if (hearingVerdict(world, subscriber, publisher) === 'apart') mids.push(mid);
+      }
+      if (mids.length > 0) closing.set(subscriberSession, mids);
+    }
+    return closing;
   }
 
   private world(): HearingWorld {

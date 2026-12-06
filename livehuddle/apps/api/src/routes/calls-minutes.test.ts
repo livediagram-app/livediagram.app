@@ -48,6 +48,11 @@ vi.mock('../document-client', () => ({
       room.hearings += 1;
       return asks.map(() => (room.paused ? 'minutes-used' : 'heard'));
     },
+    // What the room granted (meeting-rooms-and-stage.md "Trust"): the camera on mid 1, for the layer switch.
+    callsGranted: async () => {},
+    callsReleased: async () => {},
+    callsGrantsOf: async (_subscriber: string, mids: string[]) =>
+      mids.map((mid) => (mid === '1' ? { sessionId: 'pub1', trackName: 'cam' } : null)),
   }),
 }));
 const { callsPayer, handleCallRoutes } = await import('./calls');

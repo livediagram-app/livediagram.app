@@ -35,9 +35,11 @@ const TEAM_AUDIT_SWEEP_MS = 60_000;
 
 const COLUMNS =
   'team_id, id, type, app, actor_id, actor_name, subject_id, item_id, title, detail, occurred_at';
-// From the event `e` (the team's id selected first, as `team_id`).
+// From the event `e` (the team's id selected first, as `team_id`). An invitation is about the address typed, never the
+// account behind it (team-audit-log.md): no subject for it, whatever its detail says.
 const FROM_EVENT = `e.id, e.type, e.app, e.actor_id, e.actor_name,
-  json_extract(e.detail, '$.personId'), e.item_id, e.title, e.detail, e.occurred_at`;
+  CASE WHEN e.type = 'team_invite_sent' THEN NULL ELSE json_extract(e.detail, '$.personId') END,
+  e.item_id, e.title, e.detail, e.occurred_at`;
 
 const itemTypes: ReadonlySet<string> = new Set(TEAM_AUDIT_ITEM_TYPES);
 const accountTypes: ReadonlySet<string> = new Set(TEAM_AUDIT_ACCOUNT_TYPES);

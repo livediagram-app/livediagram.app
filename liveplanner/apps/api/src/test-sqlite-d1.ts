@@ -287,7 +287,11 @@ function testPlanRooms(
       if (!meta) return;
       await (
         await import('./email/notifications')
-      ).notifyProjectJoin(env, { id: planId, ownerId: meta.ownerId, name: meta.name }, personId);
+      ).notifyProjectJoin(
+        env,
+        { id: planId, ownerId: meta.ownerId, name: meta.name, teamId: meta.teamId },
+        personId,
+      );
     },
     takeTitle: async (planId: string, title: string) =>
       (await import('./plan-room/plan-content')).takePlanTitle(env, planId, title),

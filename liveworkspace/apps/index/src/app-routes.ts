@@ -5,6 +5,7 @@
 import { isKnowledgeSourceApp, SUMMARY_MAX_BYTES, type App } from '@liveworkspace/index-client';
 import { callerApp } from './auth';
 import { handleCommunityStates } from './community-states';
+import { handleItemScopes } from './item-scopes';
 import { calendarFeedByToken } from './calendar-feeds';
 import { handleAppConnection } from './connection-doors';
 import { handleSheetChanged } from './sheet-sources';
@@ -49,6 +50,11 @@ export async function handleApp(
   if (segments[1] === 'community' && segments[2] === 'states' && segments.length === 3) {
     if (request.method !== 'POST') return notFound();
     return handleCommunityStates(request, env, app);
+  }
+  // /app/item-scopes: the team and owner of some of the app's items, for a shared tab's drain (item-scopes.ts).
+  if (segments[1] === 'item-scopes' && segments.length === 2) {
+    if (request.method !== 'POST') return notFound();
+    return handleItemScopes(request, env, app);
   }
   // /app/people/:id/count (notices.ts).
   if (segments[1] === 'people') return handleAppPeople(request, env, app, segments);

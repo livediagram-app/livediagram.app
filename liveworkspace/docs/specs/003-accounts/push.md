@@ -47,8 +47,11 @@ The app checks each of these before it asks accounts to send (`createPusher` in 
 
 - **Accounts only.** Never a guest, never the person who did it. Comments and assignments made with an API token
   (an AI tool, a script) send no phone notification: a scripted burst never buzzes anyone's phone.
-- **Only someone who can read the item.** Its owner, the joined people of its team, or someone the index grants it
-  with no team in hand (a share link they opened before; a link with a password counts). An invited person who has
+- **Only someone who can read the item.** The owner of a personal item, the joined people of a team item's team, or
+  someone the index grants it with no team in hand (a share link they opened before; a link with a password counts).
+  A team item's maker is one of its team's people like anyone else: once they leave or are removed, the item's
+  `ownerId` no longer reaches them (the shared "may this person read this item now" check, `createItemReaders`,
+  [one-explorer-contracts.md](../004-index/one-explorer-contracts.md) "Who gets what"). An invited person who has
   not joined, someone removed from the team, or someone whose link was turned off hears nothing. This follows the
   share roles: an Editor, a Participant and a Viewer can all read, so all can be told; nobody without one is.
 - **A mention only from inside the team.** As for the email: the item is a team's, the author one of its joined
@@ -95,11 +98,37 @@ app is its own subscription), which the list shows with its own app, so either c
 createdAt, lastSentAt }] }`, newest first. `publicKey` is the deployment's VAPID public key, what the browser subscribes with;
   null when phone notifications are off here (then `POST` answers `503 push_not_configured`).
 - **Removing** is `DELETE /api/account/push/devices/<id>`, the person's own devices only (`404` otherwise).
+- **Removing this browser's** is `DELETE /api/account/push/devices` `{ endpoint }`, answered `200 { removed: true }`:
+  the device with that push service endpoint, only when it is the caller's (`404 not_found` otherwise, so nobody
+  learns or removes another account's device by its endpoint; `400 invalid_endpoint` for an address that is no push
+  service's). What signing out sends ([Signing out](#signing-out)).
 - **Both doors.** These answer the session on liveworkspace.app (a write from its own origin) and the app's bearer
   on an app's address and in the editors (through `/api/workspace/account/*`), like the profile.
 - **Gone devices.** A push service that answers `404` or `410` has dropped the subscription, and the device is
   removed. One whose stored keys no longer encrypt is removed too.
 - **Closing an account** removes its devices with it (`ON DELETE CASCADE`).
+
+### Signing out
+
+A push subscription belongs to the browser, not to the session, so without this a browser kept getting the last
+person's notifications after they signed out, and the next person to use it saw them. Every sign-out
+([accounts.md "Signing out"](accounts.md#signing-out)) first runs `forgetPushDevice`
+(`@liveworkspace/auth-client/push-sign-out`), one helper for every page:
+
+1. It reads this address's subscription (`serviceWorker.getRegistration('/')`, then `pushManager.getSubscription()`).
+   None (the common case, and every browser that never turned phone notifications on): it does nothing more, with no
+   request and without registering the worker.
+2. It asks accounts to remove the device by its endpoint (`DELETE /push/devices` `{ endpoint }`), while the session
+   still holds: through the app's bearer door (`/api/workspace/account`) with a token the app's `POST
+/api/auth/token` answers, asked only now that there is a subscription (`askSignOut` does this for an editor, a
+   marketing page and the Explorer on an app's address), or the session door on liveworkspace.app. It waits at most 3 seconds (`PUSH_FORGET_TIMEOUT_MS`), and a refusal or no answer
+   never holds the sign-out.
+3. It unsubscribes the browser, whatever accounts answered, and forgets which device was this one (the Settings
+   list's This Device mark). An unsubscribed endpoint is dead at its push service, so a row accounts could not
+   remove goes at the next send (the `404` or `410` above).
+
+No server-side backstop: `push_device` does not record the session that registered a row, and tying the two would
+take a migration, so the end of a session leaves rows alone and the browser's own unsubscribe is what stops delivery.
 
 ## Sending
 

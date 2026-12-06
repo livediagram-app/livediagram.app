@@ -1,11 +1,19 @@
 // The phone notification routes (liveworkspace/docs/specs/003-accounts/push.md "The API"):
 //   - the person's own devices, on both doors (the session on liveworkspace.app, the app's bearer on its address and in
-//     the editors): GET /push/devices, POST /push/devices, DELETE /push/devices/<id>;
+//     the editors): GET /push/devices, POST /push/devices, DELETE /push/devices/<id>, and DELETE /push/devices
+//     `{ endpoint }`, this browser's own as it signs out;
 //   - an app's server asking for notifications to go, by its client credentials: POST /internal/push.
 import type { Env } from '../env.ts';
 import type { SettingsApp } from '../settings.ts';
 import { deliverPush, readNotifications, vapidKeysOf } from './deliver.ts';
-import { listDevices, readRegistration, registerDevice, removeDevice } from './devices.ts';
+import {
+  isPushEndpoint,
+  listDevices,
+  readRegistration,
+  registerDevice,
+  removeDevice,
+  removeDeviceByEndpoint,
+} from './devices.ts';
 
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { 'cache-control': 'no-store' } });
@@ -42,6 +50,13 @@ export async function pushDeviceRoutes(
     const registration = readRegistration(await readBody(request));
     if ('error' in registration) return error(400, registration.error);
     return json({ device: await registerDevice(db, userId, registration) }, 201);
+  }
+  if (!id && method === 'DELETE') {
+    // This browser's device, by its push service endpoint (push.md "Signing out"): the caller's own only.
+    const { endpoint } = await readBody(request);
+    if (!isPushEndpoint(endpoint)) return error(400, 'invalid_endpoint');
+    if (!(await removeDeviceByEndpoint(db, userId, endpoint))) return error(404, 'not_found');
+    return json({ removed: true });
   }
   if (id && method === 'DELETE') {
     if (!DEVICE_ID.test(id) || !(await removeDevice(db, userId, id)))

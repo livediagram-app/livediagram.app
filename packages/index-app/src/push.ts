@@ -19,6 +19,7 @@ import {
   type PushNotification,
   type TeamPerson,
 } from '@liveworkspace/auth-client';
+import { cachedTeamPeople, joinedAccounts, readsWithoutIndex } from './item-readers';
 
 /** What a room's env carries when the request runs inside the item's room: the person tags of the sessions that
  *  have said hello, sha256(`<itemId>:<personId>`) as each app's personTagFor makes them. */
@@ -132,6 +133,8 @@ export function freshCommentsInThreads<C extends ThreadComment>(
 }
 
 export function createPusher<E>(deps: PusherDeps<E>): Pusher<E> {
+  // A team's people, held a few seconds (item-readers.ts): a burst of saves reads accounts once.
+  const teamPeople = cachedTeamPeople(deps.teamPeople);
   // What one call reads, read once however many comments it covers: each team's people and each index ask.
   type Reads = {
     team(teamId: string | null): Promise<readonly TeamPerson[] | null>;
@@ -144,7 +147,7 @@ export function createPusher<E>(deps: PusherDeps<E>): Pusher<E> {
       team(teamId) {
         if (!teamId) return Promise.resolve(null);
         let read = teams.get(teamId);
-        if (!read) teams.set(teamId, (read = deps.teamPeople(env, teamId)));
+        if (!read) teams.set(teamId, (read = teamPeople(env, teamId)));
         return read;
       },
       grants(itemId, personId) {
@@ -157,20 +160,19 @@ export function createPusher<E>(deps: PusherDeps<E>): Pusher<E> {
     };
   }
 
-  // Who of these may read the item: the owner, its team's joined people, and anyone the index grants it. One team read
-  // and one index ask a person outside the team, whatever the count.
+  // Who of these may read the item now (item-readers.ts): a personal item's owner, a team item's joined people (its
+  // maker only while they are one), and anyone the index grants it. One team read and one index ask a person outside
+  // the team, whatever the count.
   async function readers(
     reads: Reads,
     item: PushItem,
     ids: readonly string[],
     team: readonly TeamPerson[] | null,
   ) {
-    const joined = new Set(
-      team?.filter((p) => p.status === 'joined' && p.userId).map((p) => p.userId!),
-    );
+    const joined = joinedAccounts(team);
     const checks = await Promise.all(
       ids.map(async (id) =>
-        id === item.ownerId || joined.has(id) ? true : reads.grants(item.id, id),
+        readsWithoutIndex(item, joined, id) ? true : reads.grants(item.id, id),
       ),
     );
     return ids.filter((_, i) => checks[i]);

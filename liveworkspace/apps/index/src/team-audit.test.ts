@@ -244,6 +244,26 @@ describe("a team's own events, from accounts", () => {
     expect(count()).toBe(1);
   });
 
+  it('logs an invitation about the address alone, even from an accounts that still sends the account id', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: START });
+    const invite = {
+      id: 'team_invite_sent:m1',
+      type: 'team_invite_sent',
+      actorId: 'user_ac',
+      actorName: 'Ada',
+      title: 'Guild',
+      detail: {
+        teamId: 'team_ac',
+        memberName: 'bea@example.com',
+        personId: 'user_ac2',
+        role: 'member',
+      },
+      at: START,
+    };
+    expect((await sendAccountEvents([invite])).status).toBe(204);
+    expect(log('team_ac').map((r) => [r.type, r.subject_id])).toEqual([['team_invite_sent', null]]);
+  });
+
   it('anonymises who did it and whom it is about when their account closes, and drops a closed team', async () => {
     const changed = {
       id: 'team_role_changed:team_ac:user_ac3:1',

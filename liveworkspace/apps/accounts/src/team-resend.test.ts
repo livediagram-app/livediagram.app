@@ -161,6 +161,8 @@ describe('resending an invitation', () => {
       [`team_invite_sent:${memberId}:${at}`, '1'],
     ]);
     expect(events()[1]!.detail).toMatchObject({ memberName: BEA.email, role: 'member' });
+    // Bea's address is her verified account's, yet neither event names the account (team-audit-log.md).
+    expect(events().map((e) => e.detail.personId)).toEqual([undefined, undefined]);
   });
 
   it('runs the reminders again from the new start, and keeps the newest four decline hashes', async () => {

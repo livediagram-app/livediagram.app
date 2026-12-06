@@ -38,6 +38,7 @@ import { documentHasTab } from '../db/tabs';
 import { callsMode } from '../calls/calls-mode';
 import { CallsModeWatch } from '../calls/calls-mode-watch';
 import { RoomCalls, type HearingAnswer, type HearingAsk } from '../calls/room-calls';
+import type { CallGrant, CallGrantEntry } from '../calls/call-grants';
 import type { CallAdmission, CallMinutesReading, CallsPayer } from '../calls/call-meter';
 import {
   ItemDb,
@@ -90,7 +91,10 @@ import {
 import { restoreRoom } from './room-restore';
 import * as rpc from './room-rpc';
 import {
+  newCallGrants,
   newCallMeter,
+  newCallOrphans,
+  newCallRecheck,
   newFacilitator,
   newInternalRoom,
   newParticipantWrites,
@@ -117,7 +121,8 @@ import { alarm, armAlarm, purge } from './room-lifecycle';
 import { roomMessage } from './room-message';
 import { broadcastSystemOp, sequenceMutation } from '@liveworkspace/index-app/room/sessions/order';
 import { sendTo } from '@liveworkspace/index-app/room/sessions/sockets';
-import { callSessions, storedTabRev } from './room-call-sessions';
+import * as callsRpc from './room-calls-rpc';
+import { callSessions, endCallsOfChangedLink, storedTabRev } from './room-call-sessions';
 import {
   broadcastPresence,
   clearAgentsFor,
@@ -335,11 +340,17 @@ export class DocumentRoom extends DurableObject<Env> {
     now: () => Date.now(),
     sessions: () => callSessions(this),
     readTab: (tabId, knownRev) => storedTabRev(this, tabId, knownRev),
+    touch: (presenceId) => this.callRecheck.touch(presenceId),
   });
   // The Space's Call Minutes meter (docs/specs/012-collaboration/call-minutes.md "The meter"; calls/call-meter.ts):
   // with Pro on, one minute spent from the owner's month for each person in a call, at the start of each minute.
   // With Pro off it does nothing: no storage, no alarm, no request.
   readonly callMeter = newCallMeter(this);
+  // What the room let each call session receive, the hearing check again while those stand, and the sessions no
+  // connection holds, closed once their grace runs out, Pro on or off (meeting-rooms-and-stage.md "Trust").
+  readonly callGrants = newCallGrants(this);
+  readonly callOrphans = newCallOrphans(this);
+  readonly callRecheck = newCallRecheck(this);
   // The sample streams, walking characters and cursors (docs/specs/015-api/api.md "A busy room bounds its
   // presence fan-out"): sent to a character's tab only, and coalesced per socket in a busy room.
   readonly presenceRelay = new PresenceRelay<WebSocket, AvatarRelaySession>({
@@ -678,6 +689,7 @@ export class DocumentRoom extends DurableObject<Env> {
   }
 
   closeSessionsOfChangedLink(op: unknown): void {
+    endCallsOfChangedLink(this, op);
     closeSessionsOfChangedLink(this, op);
   }
 
@@ -746,37 +758,36 @@ export class DocumentRoom extends DurableObject<Env> {
     dropSession(this, ws);
   }
 
-  // The mint route's question (docs/specs/012-collaboration/meeting-rooms-and-stage.md "Trust", #483): may this call
-  // session receive these tracks now? One answer per track.
-  async callsHearing(
+  // ---------- RPC, the calls routes' questions to the room (room-calls-rpc.ts)
+
+  callsHearing(
     documentId: string,
-    subscriberSession: string,
+    subscriber: string,
     asks: HearingAsk[],
   ): Promise<HearingAnswer[]> {
-    this.bindDocument(documentId);
-    // The owner's month of call minutes is used: nobody may receive anything (the route answers 429).
-    if (this.callMeter.paused) return asks.map(() => 'minutes-used');
-    return this.calls.hearing(subscriberSession, asks);
+    return callsRpc.hearing(this, documentId, subscriber, asks);
   }
-
-  // The calls routes' question for a publish, a renegotiation and a layer switch, asked only with Pro on: is the
-  // Space's owner's month of call minutes used? (A subscribe learns the same from callsHearing, in its one call.)
-  async callsPaused(documentId: string): Promise<boolean> {
-    this.bindDocument(documentId);
-    return this.callMeter.paused;
+  callsGranted(documentId: string, subscriber: string, grants: CallGrantEntry[]): Promise<void> {
+    return callsRpc.granted(this, documentId, subscriber, grants);
   }
-
-  // The mint route's question before a session (docs/specs/012-collaboration/call-minutes.md "A join is admitted
-  // first"): has the Space's owner call minutes left? Asked only with Pro on.
-  async callsAdmit(documentId: string, owner: CallsPayer): Promise<CallAdmission> {
-    this.bindDocument(documentId);
-    return this.callMeter.admit(owner);
+  callsReleased(documentId: string, subscriber: string, mids: string[]): Promise<void> {
+    return callsRpc.released(this, documentId, subscriber, mids);
   }
-
-  // The owner's month of call minutes as the room knows it (the minutes read). Null with Pro off.
-  async callMinutes(documentId: string, owner: CallsPayer): Promise<CallMinutesReading | null> {
-    this.bindDocument(documentId);
-    return this.callMeter.read(owner);
+  callsGrantsOf(
+    documentId: string,
+    subscriber: string,
+    mids: string[],
+  ): Promise<(CallGrant | null)[]> {
+    return callsRpc.grantsOf(this, documentId, subscriber, mids);
+  }
+  callsPaused(documentId: string): Promise<boolean> {
+    return callsRpc.paused(this, documentId);
+  }
+  callsAdmit(documentId: string, owner: CallsPayer): Promise<CallAdmission> {
+    return callsRpc.admit(this, documentId, owner);
+  }
+  callMinutes(documentId: string, owner: CallsPayer): Promise<CallMinutesReading | null> {
+    return callsRpc.minutes(this, documentId, owner);
   }
 
   noteMultiplayer(): void {

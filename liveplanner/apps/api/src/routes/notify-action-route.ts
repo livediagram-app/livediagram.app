@@ -18,11 +18,10 @@
 import { teamTargets, type TeamPerson } from '@liveworkspace/auth-client';
 import { getProjectMeta } from '../db';
 import { notifyActionAssigned } from '../email/notifications';
-import { requestGrant } from '../index-service';
 import { teamPeople } from '../person/notify';
 import { isAccountId } from '@liveworkspace/auth-client';
 import { getParticipant } from '../person/profiles';
-import { elementUrl, pusher, pushItemOf, pushTag } from '../person/push';
+import { elementUrl, itemReaders, pusher, pushItemOf, pushTag } from '../person/push';
 import { appBaseUrl } from '../email/client';
 import { badRequest, forbidden, json, notFound } from '../responses';
 import { gateEdit, gateRead, readBody, requireOwner, type PlanRouteContext } from './context';
@@ -51,19 +50,8 @@ async function assigneeCanOpen(
   if (plan.teamId === teamId) return true;
   const userId = assignee.userId;
   if (!userId) return false;
-  if (plan.ownerId === userId) return true;
-  if (plan.teamId) {
-    const theirs = await teamPeople(ctx.env, plan.teamId);
-    if (theirs?.some((p) => p.userId === userId && p.status === 'joined')) return true;
-  }
-  const grant = await requestGrant(
-    ctx.env,
-    { kind: 'delegate', personId: userId, teams: [] },
-    plan.id,
-    null,
-  );
-  // A link with a password still lets them in once they type it.
-  return grant.ok || grant.error === 'password_required';
+  // The shared check (item-readers.ts): a team plan's maker only while they are one of its team's joined people.
+  return itemReaders.mayRead(ctx.env, plan, userId);
 }
 
 export async function handleNotifyAction(ctx: PlanRouteContext, id: string): Promise<Response> {

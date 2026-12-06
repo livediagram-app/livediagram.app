@@ -76,6 +76,10 @@ export function isPushDeviceApp(value: unknown): value is PushDeviceApp {
 // public key, POST registers this browser, DELETE `<id>` removes one.
 export const PUSH_DEVICES_PATH = '/push/devices';
 
+// Where a site's page keeps which listed device is this browser (its id and endpoint), so the Settings list can mark
+// This Device; cleared when the browser unsubscribes, from Settings or on signing out.
+export const PUSH_THIS_DEVICE_KEY = 'liveworkspace:push-device:v1';
+
 // The push-only service worker each site serves at its root (no fetch handler: load-recovery.md keeps no offline
 // copy), and the scope it registers under.
 export const PUSH_WORKER_PATH = '/push-worker.js';

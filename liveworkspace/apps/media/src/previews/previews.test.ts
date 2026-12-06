@@ -1,5 +1,6 @@
 // Previews over HTTP (liveworkspace/docs/specs/006-media/previews.md): the index's access rule, freshness by its `updatedAt`, the
 // app's export door on a miss, public links asked every time, the share doors and the card, and the purge.
+import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import worker from '../index';
 import type { Env } from '../env';
@@ -101,6 +102,12 @@ async function get(path: string, headers: Record<string, string> = {}) {
 }
 
 const asPerson = { Authorization: 'Bearer person' };
+// An access token as accounts mints it: only its `sub` (and that it is one) matters to the reader's key.
+const jwt = (sub: string, iat = 1) =>
+  ['eyJhbGciOiJFUzI1NiJ9', btoa(JSON.stringify({ sub, iat })).replace(/=+$/, ''), 'sig'].join('.');
+// The URL naming the reader these headers are, as every Explorer asks (preview-reader.ts).
+const named = (path: string, headers: Record<string, string> = asPerson) =>
+  withPreviewReader(path, new Headers(headers));
 
 describe('an item preview', () => {
   it('draws the reader’s appearance on its own key, asking the app for that half', async () => {
@@ -141,7 +148,7 @@ describe('an item preview', () => {
 
   it('draws on a miss through the app door, then serves from the bucket while fresh', async () => {
     people.set('I1', { item: item(), tabId: null, publicCode: null });
-    const first = await get('/items/I1?v=100', asPerson);
+    const first = await get(await named('/items/I1?v=100'), asPerson);
     expect(first.status).toBe(200);
     expect(first.headers.get('Content-Type')).toContain('image/svg+xml');
     expect(first.headers.get('Cache-Control')).toBe('private, max-age=86400');
@@ -185,7 +192,7 @@ describe('an item preview', () => {
 
   it('asks nothing for an item the summary says is empty, and keeps an empty answer', async () => {
     people.set('E', { item: item({ id: 'E', summary: { empty: true } }) });
-    const empty = await get('/items/E', asPerson);
+    const empty = await get(await named('/items/E'), asPerson);
     expect(empty.status).toBe(404);
     expect(empty.headers.get('Cache-Control')).toBe('private, max-age=86400');
     expect(doorCalls).toHaveLength(0);
@@ -196,6 +203,45 @@ describe('an item preview', () => {
     expect((await get('/items/N', asPerson)).status).toBe(404);
     // Nothing to draw is remembered until the item changes.
     expect(doorCalls).toHaveLength(1);
+  });
+
+  it('is kept by the browser only under a URL naming its reader, never handed to the next one', async () => {
+    // The leak: a URL is a browser's whole cache key, and what it shows depends on who asks.
+    people.set('I1', { item: item(), tabId: null, publicCode: null });
+    const ada = { Authorization: `Bearer ${jwt('user_ada')}` };
+    const bea = { Authorization: `Bearer ${jwt('user_bea')}` };
+    const adaUrl = await named('/items/I1?v=100', ada);
+    expect(adaUrl).toMatch(/^\/items\/I1\?v=100&for=[0-9a-f]{16}$/);
+    // Ada's token renewed (a new token, the same subject) keeps her key, so a reload still reads the day-long copy.
+    expect(await named('/items/I1?v=100', { Authorization: `Bearer ${jwt('user_ada', 2)}` })).toBe(
+      adaUrl,
+    );
+    expect(await named('/items/I1?v=100', bea)).not.toBe(adaUrl);
+    // Another share code is another reader too.
+    expect(await named('/items/I1?v=100', { ...ada, 'X-Share-Code': 'CODE' })).not.toBe(adaUrl);
+
+    // Only the index's own people get through in this harness: answer both as the person it knows.
+    const asked = async (url: string, headers: Record<string, string>) => {
+      const res = await worker.fetch(
+        new Request(`https://liveworkspace.app/api/previews${url}`, {
+          headers: { ...headers, Authorization: 'Bearer person' },
+        }),
+        db.env,
+        ctx,
+      );
+      await Promise.all(pending.splice(0));
+      return res.headers.get('Cache-Control');
+    };
+    const personUrl = await named('/items/I1?v=100');
+    expect(await asked(personUrl, {})).toBe('private, max-age=86400');
+    // No key, or another reader's key on this reader's request: asked again every time, never kept as is.
+    expect(await asked('/items/I1?v=100', {})).toBe('private, no-cache');
+    expect(await asked(adaUrl, {})).toBe('private, no-cache');
+    expect(await asked(personUrl, { 'X-Share-Code': 'CODE' })).toBe('private, no-cache');
+    // Through a public link, named: the short rule; unnamed: asked again.
+    people.set('P', { item: item({ id: 'P' }), tabId: null, publicCode: 'POST' });
+    expect(await asked(await named('/items/P'), {})).toBe('private, max-age=30');
+    expect(await asked('/items/P', {})).toBe('private, no-cache');
   });
 
   it('draws a link confined to one tab as that tab', async () => {

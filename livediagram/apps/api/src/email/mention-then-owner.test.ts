@@ -39,7 +39,7 @@ describe('mentionThenOwner', () => {
     await mentionThenOwner(env, document, input([owner, priya]));
     expect(notifyNewComment).toHaveBeenCalledWith(
       env,
-      { id: 'd1', ownerId: 'user_owner', name: 'Roadmap' },
+      { id: 'd1', ownerId: 'user_owner', name: 'Roadmap', teamId: 'team-1' },
       'Anna',
     );
   });

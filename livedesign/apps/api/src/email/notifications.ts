@@ -29,6 +29,7 @@ import { getParticipant } from '../accounts/profiles';
 import { getNotificationPrefs } from '../accounts/settings';
 import { claimCommentNotify } from '../design-room/design-content';
 import type { Env, DesignEnv } from '../types';
+import { indexGrants } from '../accounts/push';
 import { emailEnabled, sendEmail } from './client';
 
 // At most one "new comment" email per design per this window (docs/specs/014-identity/transactional-email.md #1), so a
@@ -52,11 +53,13 @@ import {
 // the comment write. The comment text is deliberately NOT included.
 export async function notifyNewComment(
   env: DesignEnv,
-  liveDoc: { id: string; ownerId: string; name: string },
+  liveDoc: { id: string; ownerId: string; name: string; teamId: string | null },
   commenterName: string | null,
   ai = false,
 ): Promise<void> {
   if (!emailEnabled(env)) return;
+  // Only while the owner may still read it: a team item's maker who left its team hears nothing.
+  if (!(await notifier.mayRead(env, liveDoc, liveDoc.ownerId))) return;
   const to = await emailOf(env, liveDoc.ownerId);
   if (!to) return;
   const prefs = await getNotificationPrefs(env, liveDoc.ownerId);
@@ -83,6 +86,7 @@ const notifier = createNotifier<Env, RenderedEmail>({
   allowance: (env) => accountsAllowance(accountCredentials(env)),
   nameOf: async (env, id) => (await getParticipant(env, id))?.name ?? null,
   teamPeople,
+  indexGrants,
   addresses: (env, ids) => accountAddresses(accountCredentials(env), ids),
   settings: { join: 'notifyDesignJoin' },
   emails: {
@@ -134,7 +138,7 @@ export const notifyAccessGranted = (
 // notice, run inside the design's Durable Object). Opt-out (notifyDesignJoin).
 export const notifyDesignJoin = (
   env: DesignEnv,
-  design: { id: string; ownerId: string; name: string },
+  design: { id: string; ownerId: string; name: string; teamId: string | null },
   joinerId: string,
 ): Promise<void> => notifier.notifyJoin(env, design, joinerId);
 

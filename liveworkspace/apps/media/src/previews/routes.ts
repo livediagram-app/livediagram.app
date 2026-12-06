@@ -1,8 +1,9 @@
 // /api/previews (liveworkspace/docs/specs/006-media/previews.md "The addresses"): every app's item pictures, for browsers, on
 // liveworkspace.app and (forwarded by each app's router) on every app's own origin.
 //
-//   GET /api/previews/items/:id?v=&appearance=  the Explorer's preview, for whoever the index lets read the item,
-//                                               in the reader's appearance
+//   GET /api/previews/items/:id?v=&appearance=&for=  the Explorer's preview, for whoever the index lets read the
+//                                               item, in the reader's appearance; kept by the browser only when
+//                                               `for` names the reader the request is (preview-reader.ts)
 //   GET /api/previews/share/:code/image.svg     the live image, the code its only credential
 //   GET /api/previews/share/:code/image.png     the share card
 //   GET /api/previews/share/:code/card          { name }, for the app's share page head
@@ -15,6 +16,7 @@ import {
   PREVIEW_DENIED_CACHE,
   PREVIEW_ITEM_CACHE,
   PREVIEW_PUBLIC_ITEM_CACHE,
+  PREVIEW_UNNAMED_READER_CACHE,
   PUBLIC_LINK_CACHE,
   SHARE_CARD_CACHE,
   SHARE_IMAGE_CACHE,
@@ -22,6 +24,7 @@ import {
   type SharePreviewCard,
   type SharePreviewDoor,
 } from '@liveworkspace/media';
+import { PREVIEW_READER_PARAM, previewReaderKey } from '@liveworkspace/media/preview-reader';
 import type { Env } from '../env';
 import { reachItem, reachLink, type PreviewItem } from './access';
 import { shareCardPng } from './share-card-png';
@@ -100,8 +103,16 @@ async function itemPreview(request: Request, env: Env, url: URL, id: string, def
   const item = await reachItem(env, request, id);
   if (item === 'unavailable') return unavailable();
   if (item === 'denied') return denied();
-  // A public link's picture must not outlive its post in a browser: no day-long cache for it.
-  const cache = item.publicCode ? PREVIEW_PUBLIC_ITEM_CACHE : PREVIEW_ITEM_CACHE;
+  // What it shows depends on who asks, and a browser keeps it by its URL alone: kept only under a URL naming this
+  // reader, else asked again every time (previews.md "Only for the reader it names"). A public link's picture must not
+  // outlive its post in a browser: no day-long cache for it.
+  const named =
+    url.searchParams.get(PREVIEW_READER_PARAM) === (await previewReaderKey(request.headers));
+  const cache = !named
+    ? PREVIEW_UNNAMED_READER_CACHE
+    : item.publicCode
+      ? PREVIEW_PUBLIC_ITEM_CACHE
+      : PREVIEW_ITEM_CACHE;
   // The summary already says the first tab has nothing to draw: no call at all.
   if (item.empty && item.tabId === null) return answer(404, cache);
   const d = await drawing(env, subjectOf(item, item.tabId, appearance), defer);

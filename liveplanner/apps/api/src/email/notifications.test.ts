@@ -10,6 +10,13 @@ vi.mock('../person/settings', () => ({ getNotificationPrefs: vi.fn() }));
 vi.mock('../plan-room/plan-content', () => ({
   claimCommentNotify: vi.fn(),
 }));
+// Whether a team item's maker is still one of its team's joined people (the shared item-readers check) is read
+// from accounts, and the index is asked for anyone outside the team.
+vi.mock('../person/notify', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('../person/notify')>()),
+  teamPeople: vi.fn(),
+}));
+vi.mock('../person/push', () => ({ indexGrants: vi.fn() }));
 vi.mock('./client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./client')>()),
   sendEmail: vi.fn(),
@@ -19,16 +26,19 @@ import { claimFormEmail } from '../db';
 import { ownerEmail } from '../person/account-app';
 import { getNotificationPrefs } from '../person/settings';
 import { claimCommentNotify } from '../plan-room/plan-content';
+import type { TeamPerson } from '@liveworkspace/auth-client';
+import { teamPeople } from '../person/notify';
+import { indexGrants } from '../person/push';
 import { sendEmail } from './client';
 import { commentNotificationEmail, formResponseEmail } from './templates';
-import { notifyNewComment, notifyFormResponse } from './notifications';
+import { notifyFormResponse, notifyFormSuspended, notifyNewComment } from './notifications';
 
 // A fake EMAIL binding: only its presence matters here, since sendEmail itself is mocked.
 const env = {
   EMAIL: { send: vi.fn(async () => ({ messageId: 'm' })) },
   APP_BASE_URL: 'https://app.test',
 } as unknown as PlanEnv;
-const liveDoc = { id: 'd1', ownerId: 'u1', name: 'Roadmap' };
+const liveDoc = { id: 'd1', ownerId: 'u1', name: 'Roadmap', teamId: null };
 const allowAll = { notifyComments: true, notifyFormResponses: true };
 
 afterEach(() => vi.clearAllMocks());
@@ -146,5 +156,72 @@ describe('the form response email (docs/specs/030-forms/forms.md "Hearing about 
     vi.mocked(ownerEmail).mockResolvedValue(null);
     await notifyFormResponse(env, liveDoc, form, 'Crash');
     expect(sendEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe('a team item\'s maker (one-explorer-contracts.md "Who gets what")', () => {
+  const teamDoc = { ...liveDoc, teamId: 'team_1' };
+  const joined = (userId: string) =>
+    ({
+      id: `m_${userId}`,
+      userId,
+      email: `${userId}@x.test`,
+      name: null,
+      role: 'member',
+      status: 'joined',
+    }) as TeamPerson;
+  // A fresh env each time: the team read is held a few seconds per env.
+  const fresh = () => ({ ...env }) as typeof env;
+
+  it('hears of a new comment while a joined member of its team', async () => {
+    vi.mocked(ownerEmail).mockResolvedValue('owner@x.com');
+    vi.mocked(getNotificationPrefs).mockResolvedValue(allowAll);
+    vi.mocked(claimCommentNotify).mockResolvedValue(true);
+    vi.mocked(sendEmail).mockResolvedValue({ sent: true });
+    vi.mocked(teamPeople).mockResolvedValue([joined('u1')]);
+    await notifyNewComment(fresh(), teamDoc, 'Anna');
+    expect(sendEmail).toHaveBeenCalledOnce();
+    expect(indexGrants).not.toHaveBeenCalled();
+  });
+
+  it('hears nothing once they left or were removed from the team', async () => {
+    vi.mocked(ownerEmail).mockResolvedValue('owner@x.com');
+    vi.mocked(getNotificationPrefs).mockResolvedValue(allowAll);
+    vi.mocked(claimCommentNotify).mockResolvedValue(true);
+    vi.mocked(sendEmail).mockResolvedValue({ sent: true });
+    vi.mocked(teamPeople).mockResolvedValue([joined('user_other')]);
+    vi.mocked(indexGrants).mockResolvedValue(false);
+    await notifyNewComment(fresh(), teamDoc, 'Anna');
+    expect(sendEmail).not.toHaveBeenCalled();
+    expect(indexGrants).toHaveBeenCalledWith(expect.anything(), 'd1', 'u1');
+  });
+
+  it("hears of no form response or suspended form once they left, with the card's title kept from them", async () => {
+    vi.mocked(ownerEmail).mockResolvedValue('owner@x.com');
+    vi.mocked(getNotificationPrefs).mockResolvedValue(allowAll);
+    vi.mocked(claimFormEmail).mockResolvedValue({ send: true, heldBefore: 0 });
+    vi.mocked(teamPeople).mockResolvedValue([joined('user_other')]);
+    vi.mocked(indexGrants).mockResolvedValue(false);
+    const e = fresh();
+    await notifyFormResponse(e, teamDoc, { code: 'c'.repeat(22), heading: 'Bug Report' }, 'Secret');
+    await notifyFormSuspended(e, teamDoc, 'Bug Report');
+    expect(sendEmail).not.toHaveBeenCalled();
+    // Nothing of the owner was even looked up, and the throttle was not spent.
+    expect(ownerEmail).not.toHaveBeenCalled();
+    expect(claimFormEmail).not.toHaveBeenCalled();
+    // One accounts read for the burst: the team is held a few seconds.
+    expect(teamPeople).toHaveBeenCalledOnce();
+  });
+
+  it('still hears of a form response and a suspended form while a joined member', async () => {
+    vi.mocked(ownerEmail).mockResolvedValue('owner@x.com');
+    vi.mocked(getNotificationPrefs).mockResolvedValue(allowAll);
+    vi.mocked(claimFormEmail).mockResolvedValue({ send: true, heldBefore: 0 });
+    vi.mocked(sendEmail).mockResolvedValue({ sent: true });
+    vi.mocked(teamPeople).mockResolvedValue([joined('u1')]);
+    const e = fresh();
+    await notifyFormResponse(e, teamDoc, { code: 'c'.repeat(22), heading: 'Bug Report' }, 'Crash');
+    await notifyFormSuspended(e, teamDoc, 'Bug Report');
+    expect(sendEmail).toHaveBeenCalledTimes(2);
   });
 });

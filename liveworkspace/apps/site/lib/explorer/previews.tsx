@@ -11,7 +11,7 @@
 // settled requests are shared), and kept as blob URLs in a page-wide cache of PREVIEW_CACHE_MAX, least recently
 // used out (each URL revoked as it goes). A preview whose box is mounted is never the one to go: the cache grows to
 // hold every mounted box (up to PREVIEW_CACHE_CEILING), so a grid of more than PREVIEW_CACHE_MAX cards does not evict
-// and refetch its own pictures in a loop, and shrinks back as boxes unmount. The answer is `private, max-age=86400` keyed by `?v=<updatedAt>`, so a
+// and refetch its own pictures in a loop, and shrinks back as boxes unmount. The answer is `private, max-age=86400` keyed by `?v=<updatedAt>` and the reader (`for`), so a
 // reload reads from the browser's cache. Same-origin, so no CORS preflight per item. Each is drawn in the reader's
 // appearance (previews.md "GET /api/previews/items/:id"), part of its address, so switching appearance asks for the
 // other half and never shows the old one meanwhile.
@@ -26,6 +26,7 @@ import {
 } from 'react';
 import type { Item } from '@liveworkspace/index-client';
 import { ItemIcon, type RenderThumbnail } from '@liveworkspace/explorer';
+import { withPreviewReader } from '@liveworkspace/media/preview-reader';
 import { PREVIEWS_PATH } from '@liveworkspace/sites/workspace-proxy';
 import type { Appearance } from '@liveworkspace/ui/appearance-store';
 import { getResolvedAppearance } from '../appearance/appearance-store';
@@ -141,7 +142,8 @@ async function fetchPreview(url: string, shareCode: string | null): Promise<Entr
     const headers = new Headers();
     if (token) headers.set('Authorization', `Bearer ${token}`);
     if (shareCode) headers.set('X-Share-Code', shareCode);
-    const res = await fetch(url, { headers });
+    // Named for this reader, so the browser's day-long copy is never another account's (previews.md).
+    const res = await fetch(await withPreviewReader(url, headers), { headers });
     if (!res.ok) return { status: 'none' };
     return { status: 'ready', src: URL.createObjectURL(await res.blob()) };
   } finally {

@@ -238,7 +238,11 @@ function testDesignRooms(
       if (!meta) return;
       await (
         await import('./email/notifications')
-      ).notifyDesignJoin(env, { id: designId, ownerId: meta.ownerId, name: meta.name }, personId);
+      ).notifyDesignJoin(
+        env,
+        { id: designId, ownerId: meta.ownerId, name: meta.name, teamId: meta.teamId },
+        personId,
+      );
     },
     takeTitle: async (designId: string, title: string) =>
       (await import('./design-room/design-content')).takeDesignTitle(env, designId, title),

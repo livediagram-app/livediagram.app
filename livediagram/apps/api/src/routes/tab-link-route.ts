@@ -26,7 +26,17 @@ import { resolveDocumentGrant } from './document-grant';
 
 function accessOf(ctx: RouteContext, documentId: string): TabLinkAccess | null {
   const grant = grantOn(ctx, documentId);
-  return grant ? { level: grant.role, tab: grant.tabScope, shareCode: grant.shareCode } : null;
+  // The item's team and owner as the index's grant names them: a link stays in one scope (tab-link.ts).
+  const claims = ctx.grant;
+  return grant && claims
+    ? {
+        level: grant.role,
+        tab: grant.tabScope,
+        shareCode: grant.shareCode,
+        team: claims.team,
+        owner: claims.owner ?? null,
+      }
+    : null;
 }
 
 export async function handleTabLink(ctx: DocumentRouteContext): Promise<Response | null> {
@@ -66,7 +76,7 @@ export async function handleTabLink(ctx: DocumentRouteContext): Promise<Response
   if (out.ok) return json({ tab: out.tab });
   if ('response' in out) return out.response;
   if (out.status === 400) return badRequest(out.error);
-  if (out.status === 403) return forbidden();
+  if (out.status === 403 && out.error === 'forbidden') return forbidden();
   if (out.status === 404) return notFound();
   return json({ error: out.error }, { status: out.status });
 }

@@ -2,7 +2,7 @@
 // "Maximised"): what each person's camera and screen bubble draws, your own under SELF_MEDIA_ID, and the bubble this
 // viewer opened large. Part of the calls store (calls-store.ts), which re-exports it; memory only.
 import { useSyncExternalStore } from 'react';
-import { parseCallStopShare } from '@livehuddle/api-schema';
+import { parseCallClosed, parseCallStopShare } from '@livehuddle/api-schema';
 import { createListeners } from '@liveworkspace/workbench/lib/listeners';
 
 /** What a bubble shows. */
@@ -15,6 +15,7 @@ export type CallMediaStreams = { readonly video?: MediaStream; readonly screen?:
 
 const mediaListeners = createListeners();
 const stopShareListeners = new Set<(from: string) => void>();
+const callClosedListeners = new Set<(mids: string[]) => void>();
 const maximisedListeners = createListeners();
 let media: ReadonlyMap<string, CallMediaStreams> = new Map();
 let maximised: CallMaximised | null = null;
@@ -102,4 +103,21 @@ export function shareStoppedNotice(editorName: string | null | undefined): strin
 export function onStopShare(listener: (from: string) => void): () => void {
   stopShareListeners.add(listener);
   return () => stopShareListeners.delete(listener);
+}
+
+/**
+ * The room closed some of this browser's subscriptions at Realtime: it may no longer hear them (meeting-rooms-and-
+ * stage.md "Trust"). The room's own word alone (`from` 'system'); handed to the running call, which ends each track.
+ */
+export function receiveCallClosed(from: string, op: unknown): void {
+  if (from !== 'system') return;
+  const closed = parseCallClosed(op);
+  if (!closed) return;
+  for (const listener of callClosedListeners) listener(closed.mids);
+}
+
+/** Subscribe to the room's closes of your subscriptions (the running call). */
+export function onCallClosed(listener: (mids: string[]) => void): () => void {
+  callClosedListeners.add(listener);
+  return () => callClosedListeners.delete(listener);
 }

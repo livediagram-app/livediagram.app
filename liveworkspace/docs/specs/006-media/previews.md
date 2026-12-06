@@ -62,7 +62,7 @@ to liveworkspace ([accounts.md](../003-accounts/accounts.md#when-the-accounts-si
 reaches the previews service over its `WORKSPACE_MEDIA` service binding (`liveworkspace-media`, `-staging` on staging),
 the pasted link's embed (`/oembed`) too; without one (a local run) it fetches `PREVIEWS_ORIGIN`.
 
-### `GET /api/previews/items/:id?v=<updatedAt>[&appearance=light|dark]`
+### `GET /api/previews/items/:id?v=<updatedAt>[&appearance=light|dark][&for=<reader key>]`
 
 The Explorer's preview, for any app's item. The caller sends what the index takes (`Authorization: Bearer` with an
 access or guest token, `X-Share-Code` and `X-Share-Password` for an item reached through a link). The platform asks
@@ -81,6 +81,17 @@ and its own browser cache entry, so switching appearance shows the other half wi
 
 - `200 image/svg+xml`, `Cache-Control: private, max-age=86400`: the URL changes when the item does. Reached
   through a public link (a Community post's), `private, max-age=30`, so the picture can't outlive the post.
+- **Only for the reader it names.** What a preview shows depends on who asks (the whole drawing, a public link's
+  redacted one, or nothing), and a browser keeps an answer by its URL alone, so a copy kept for one person would be
+  handed to the next one signed in on the same browser. So the cache rules above apply only when the URL carries
+  `for`, the reader's key (`previewReaderKey` in `@liveworkspace/media`: 16 hex characters of the SHA-256 of the
+  token's `sub`, or the whole token when it has none, and the share code the request sends), and it is the key of the
+  request's own headers. Otherwise (no `for`, or another reader's) the answer is `private, no-cache`: the browser
+  keeps the bytes but asks again every time, so nothing is shown that the service did not just allow. Every Explorer
+  (each editor's and liveworkspace.app's), Settings › Calls, a connected tab's picture and the live embed's snapshot
+  send it (`withPreviewReader`, `@liveworkspace/media/preview-reader`); a page from before that sends none, and its
+  copy is simply not kept. Keys are derived from what the request already carries, so a reader whose token is renewed
+  keeps the same key, and one day of caching still covers every reload.
 - `404` with the same cache header: nothing to draw (an empty item, a tab with nothing on it). Version-keyed too.
   The Explorer's box then draws the item icon its rows and cards fall back to, as for an empty item, never a blank
   box (the same for a `503` or any other failure, and for a `200` the browser cannot draw as a picture: its `<img>`

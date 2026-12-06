@@ -25,7 +25,9 @@ marketing site sends a signed-in person on). Someone not signed in is sent to `/
 - A signed-out visitor sees the marketing site. A person with no knowledgebases sees the hero and one card: **Make Your First
   Knowledgebase**, with Import beside it.
 - The numbers come from the index (the list of knowledgebases) and one summary read per knowledgebase (`GET .../summary`: page count,
-  verified counts, recent pages), fetched in parallel, at most 12, cached for a minute.
+  verified counts, recent pages), fetched in parallel, at most 12. Never kept by the browser (`Cache-Control:
+private, no-store`): Yours to Review and Waiting for Your Approval are the reader's own, under an address that is
+  the same for everyone, so a kept answer would show the last person signed in on this browser theirs.
 
 ## As built
 

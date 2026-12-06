@@ -43,7 +43,7 @@ const as = (person: string) => ({ Authorization: `Bearer guest:${person}` });
 // The index's grants, signed by a stand-in (`G.<claims>`): `person` edits the document it names (`level` and
 // `shareCode`, a link's, for the access tests).
 const grantOf = (item: string, person = OWNER, level = 'edit') =>
-  `G.${btoa(JSON.stringify({ item, sub: person, level, tab: null, team: null, exp: 9e9 }))}`;
+  `G.${btoa(JSON.stringify({ item, sub: person, level, tab: null, team: null, owner: person, exp: 9e9 }))}`;
 beforeEach(() => {
   setGrantVerifierForTests(async (token: string) =>
     token.startsWith('G.') ? (JSON.parse(atob(token.slice(2))) as GrantClaims) : null,
@@ -77,6 +77,15 @@ beforeEach(() => {
         level,
         tabId: null,
         expiresAt: 9e12,
+      });
+    }
+    // A shared tab's drain asks each holder's scope (tab-share-scopes.ts): the owner's own, as `ownerOf` says.
+    if (path.endsWith('/app/item-scopes')) {
+      const { ids } = await req.json<{ ids: string[] }>();
+      return Response.json({
+        scopes: ids
+          .filter((id) => ownerOf(id) !== null)
+          .map((id) => ({ id, team: null, owner: ownerOf(id) })),
       });
     }
     return Response.json({ ok: true });

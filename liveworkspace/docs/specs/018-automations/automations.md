@@ -162,6 +162,7 @@ minute), and nothing else of a call.
 | **Revert to Snapshot**      | puts the whole item back to a chosen snapshot, for everyone ([below](#revert-to-snapshot))                  |
 | **Send Email**              | emails the item's owner, whoever started the rule, a chosen person, or typed-in addresses                   |
 |                             | (one that could not be sent to is named on the step's line and the rest still go; none sent fails the step) |
+|                             | (a team item's owner only while they are one of its team's joined members; once they left, the step fails)  |
 | **Post to Slack**           | posts the message through one of the item's Slack connections                                               |
 | **Post to Microsoft Teams** | the same, as a card in a Teams channel                                                                      |
 | **Send to Webhook**         | sends a signed JSON event to one of the item's own-service connections                                      |

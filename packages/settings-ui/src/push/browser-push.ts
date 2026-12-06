@@ -2,7 +2,7 @@
 // can take them, and subscribing and unsubscribing through the site's push-only service worker. Nothing here runs on
 // page load: the worker is registered only when someone turns phone notifications on, and read back only while the
 // Settings panel shows them.
-import { PUSH_WORKER_PATH } from '@liveworkspace/settings/push';
+import { PUSH_THIS_DEVICE_KEY, PUSH_WORKER_PATH } from '@liveworkspace/settings/push';
 import { deviceName } from '../profile/SecurityRows';
 
 /** What this browser can do: take them now, needs the app on the Home Screen first (an iPhone or iPad in Safari),
@@ -108,7 +108,7 @@ export async function subscribeThisBrowser(
 }
 
 // Which of the listed devices is this browser: its id and endpoint, kept per site so the list can mark This Device.
-const THIS_DEVICE_KEY = 'liveworkspace:push-device:v1';
+const THIS_DEVICE_KEY = PUSH_THIS_DEVICE_KEY;
 
 type ThisDevice = { id: string; endpoint: string };
 

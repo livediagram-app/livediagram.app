@@ -66,6 +66,15 @@ const indexFetch = async (input: RequestInfo | URL, init?: RequestInit) => {
       expiresAt: 9e12,
     });
   }
+  // A shared tab's drain asks each holder's scope (tab-share-scopes.ts): the owner's own, as `ownerOf` says.
+  if (path.endsWith('/app/item-scopes')) {
+    const { ids } = await req.json<{ ids: string[] }>();
+    return Response.json({
+      scopes: ids
+        .filter((id) => ownerOf(id) !== null)
+        .map((id) => ({ id, team: null, owner: ownerOf(id) })),
+    });
+  }
   return Response.json({ ok: true });
 };
 beforeEach(() => {

@@ -1,7 +1,7 @@
 // The item as a rule's run reads it, the same in every product room (liveworkspace/docs/specs/002-architecture/
 // architecture.md "One room, five products"; each product's blueprint automations.md "The kit": outline, tabUrl):
-// its name, link, owner, tabs and people. The people are the owner and, for a team's item, the team's joined
-// accounts: who Send Email may name and Who Did It may check. No address is read here; Send Email resolves one when
+// its name, link, owner, tabs and people. The people are a personal item's owner, or a team item's joined accounts
+// (its maker only while they are one): who Send Email may name and Who Did It may check. No address is read here; Send Email resolves one when
 // it sends. The product hands in its own reads: the stored outline, its link, the team and the owner's profile.
 
 // The most people an outline names: a team past it keeps its first (the picker and Who Did It read no more).
@@ -43,18 +43,25 @@ export interface OutlineReads {
   ownerName(ownerId: string): Promise<string | null | undefined>;
 }
 
-/** The owner and the team's joined accounts, the team first and at most OUTLINE_PEOPLE_MAX of it. */
+/** A personal item's owner, or a team item's joined accounts (at most OUTLINE_PEOPLE_MAX, its maker kept past the
+ *  cap). A team item's maker is one of its people only while they are joined: once they leave or are removed, Send
+ *  Email to the owner reaches nobody (one-explorer-contracts.md "Who gets what"). A team that can't be read is
+ *  nobody. */
 export async function outlinePeople(
   reads: OutlineReads,
   ownerId: string,
   teamId: string | null,
 ): Promise<RoomItemOutline['people']> {
-  const team = teamId ? ((await reads.team(teamId)) ?? []) : [];
-  const joined = team.filter((p) => p.status === 'joined' && p.userId);
   const named = new Map<string, string>();
+  if (!teamId) {
+    if (ownerId) named.set(ownerId, (await reads.ownerName(ownerId)) ?? 'The owner');
+    return [...named].map(([id, name]) => ({ id, name }));
+  }
+  const team = (await reads.team(teamId)) ?? [];
+  const joined = team.filter((p) => p.status === 'joined' && p.userId);
   for (const p of joined.slice(0, OUTLINE_PEOPLE_MAX)) named.set(p.userId!, p.name ?? 'Someone');
-  if (ownerId && !named.has(ownerId))
-    named.set(ownerId, (await reads.ownerName(ownerId)) ?? 'The owner');
+  const maker = ownerId && !named.has(ownerId) ? joined.find((p) => p.userId === ownerId) : null;
+  if (maker) named.set(ownerId, maker.name ?? 'Someone');
   return [...named].map(([id, name]) => ({ id, name }));
 }
 

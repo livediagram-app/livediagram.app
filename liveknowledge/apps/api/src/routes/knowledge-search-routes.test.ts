@@ -322,13 +322,15 @@ describe('GET pages/:tab/backlinks', () => {
 
 describe('GET summary', () => {
   it.each(EVERY_ROLE)(
-    'answers %s the counts and the recent pages, cacheable for a minute',
+    // Never kept by the browser: Yours to Review is per caller under one shared address, so a kept copy would show
+    // the next account signed in on this browser the last one's.
+    'answers %s the counts and the recent pages, never kept by the browser',
     async (who) => {
       const kit = await knowledgeKit();
       await kit.call('editor', 'POST', '/api/documents/kb/pages/deploys/verify');
       const res = await kit.call(who, 'GET', '/api/documents/kb/summary');
       expect(res.status).toBe(200);
-      expect(res.headers.get('Cache-Control')).toBe('private, max-age=60');
+      expect(res.headers.get('Cache-Control')).toBe('private, no-store');
       const summary = await body<{ pages: number; health: object; recent: { tab: string }[] }>(res);
       expect(summary.pages).toBe(3);
       expect(summary.health).toEqual({ verified: 1, reviewDue: 0, neverVerified: 2, total: 3 });

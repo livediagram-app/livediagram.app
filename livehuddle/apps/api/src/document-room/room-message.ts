@@ -215,6 +215,9 @@ export function roomMessage(
       noteFollow(room, ws, session, sender, msg.op);
       return;
     }
+    // A save may have moved a room's walls or a stage: every standing subscription is checked again
+    // (meeting-rooms-and-stage.md "Trust"; the recheck reads the tab as stored, once a second at most).
+    if (opKind === 'tab-saved') room.callRecheck.touch(null);
     // Presence ops relay unordered (ephemeral, no catch-up). Mutation
     // ops get a monotonic seq within the epoch and land in the catch-up
     // log so a reconnecting peer can replay the delta (docs/specs/012-collaboration/realtime-conflict-resolution.md, Level 1).

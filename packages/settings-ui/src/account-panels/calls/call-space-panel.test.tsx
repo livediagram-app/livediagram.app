@@ -173,7 +173,10 @@ describe('CallSpacePanel', () => {
     await waitFor(() => expect(container.querySelectorAll('img')).toHaveLength(1));
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0]! as [string, RequestInit];
-    expect(url).toMatch(/^\/api\/previews\/items\/a\?v=10&appearance=(light|dark)$/);
+    // Named for its reader (previews.md), so the browser's copy is never another account's.
+    expect(url).toMatch(
+      /^\/api\/previews\/items\/a\?v=10&appearance=(light|dark)&for=[0-9a-f]{16}$/,
+    );
     expect(new Headers(init.headers).get('authorization')).toBe('Bearer tok');
     unmount();
     expect(URL.revokeObjectURL).toHaveBeenCalledTimes(1);

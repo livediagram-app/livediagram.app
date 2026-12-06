@@ -50,6 +50,9 @@ export type SharePreviewCard = { name: string };
 export const PREVIEW_ITEM_CACHE = 'private, max-age=86400';
 // The same through a public link (a Community post's): it must not outlive the post in a browser.
 export const PREVIEW_PUBLIC_ITEM_CACHE = 'private, max-age=30';
+// An item's preview whose URL does not name its reader (no `for`, or another reader's, preview-reader.ts): the browser
+// keeps the bytes but asks again every time, so a copy kept for one person is never shown to the next one.
+export const PREVIEW_UNNAMED_READER_CACHE = 'private, no-cache';
 // No access, or no such item: never kept.
 export const PREVIEW_DENIED_CACHE = 'no-store';
 // The live image stays close to live without the service drawing on every view.

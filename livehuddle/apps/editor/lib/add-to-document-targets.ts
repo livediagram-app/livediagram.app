@@ -7,14 +7,30 @@ import { OFFLINE_OWNER_ID } from '@/lib/offline/offline-store';
 //   - a document you don't own (an Editor on someone else's link): the api refuses a tab that lives in no
 //     document of yours.
 // Offline documents are never destinations either.
-export function addToDocumentTargets<D extends { id: string; ownerId: string }>(input: {
+export function addToDocumentTargets<
+  D extends { id: string; ownerId: string; teamId?: string | null },
+>(input: {
   documentId: string | null;
   documentList: readonly D[];
   isOffline: boolean;
   isOwner: boolean;
 }): D[] {
   if (input.isOffline || !input.isOwner) return [];
+  // A shared tab stays in one scope (liveworkspace/docs/specs/004-index/one-explorer-contracts.md "A shared tab stays
+  // in one scope"): only the documents of this one's team, or, for one of your own, your other own ones.
+  const here = input.documentList.find((d) => d.id === input.documentId);
   return input.documentList.filter(
-    (d) => d.id !== input.documentId && d.ownerId !== OFFLINE_OWNER_ID,
+    (d) =>
+      d.id !== input.documentId && d.ownerId !== OFFLINE_OWNER_ID && (!here || sameScope(here, d)),
   );
+}
+
+// The same team, or both your own: the api refuses the rest (`different_scope`).
+function sameScope(
+  a: { ownerId: string; teamId?: string | null },
+  b: { ownerId: string; teamId?: string | null },
+): boolean {
+  const team = a.teamId ?? null;
+  if (team !== null || (b.teamId ?? null) !== null) return team === (b.teamId ?? null);
+  return a.ownerId === b.ownerId;
 }

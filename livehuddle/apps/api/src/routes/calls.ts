@@ -8,6 +8,7 @@
 import {
   CALL_SCREEN_TRACK_NAME,
   CALL_TRACK_NAME,
+  CALL_TRACK_REFUSED,
   CALL_VIDEO_TRACK_NAME,
   isCallLayer,
   isCallTrackName,
@@ -19,6 +20,7 @@ import {
   type CallSessionMinutes,
   type CallSessionResponse,
   type CallSubscribeLocator,
+  type CallTracksResponse,
   type CallsErrorCode,
 } from '@livehuddle/api-schema';
 import { callsGate } from '../calls/calls-gate';
@@ -42,6 +44,7 @@ import {
   type RealtimeEnv,
   type RealtimeRemoteTrack,
 } from '../calls/realtime-api';
+import type { CallGrant, CallGrantEntry } from '../calls/call-grants';
 import type { HearingAnswer, HearingAsk } from '../calls/room-calls';
 import { splitByHearing, withRefusals } from '../calls/subscribe-hearing';
 import { documentRoom } from '../document-client';
@@ -278,6 +281,25 @@ async function mintSession(
 
 /** Asks the Space's room which tracks a call session may hear (calls/room-calls.ts). */
 type Hearing = (subscriberSession: string, asks: HearingAsk[]) => Promise<HearingAnswer[]>;
+/** Tells the Space's room what Realtime accepted for a subscriber (calls/call-grants.ts). */
+type Granted = (subscriberSession: string, grants: CallGrantEntry[]) => Promise<void>;
+/** Asks the Space's room what a subscriber was granted on each mid (calls/call-grants.ts). */
+type GrantsOf = (subscriberSession: string, mids: string[]) => Promise<(CallGrant | null)[]>;
+
+// What Realtime accepted of a subscribe, as grants: each allowed locator whose answer names a mid and no error.
+// The room keeps them, to close one once its subscriber may no longer hear it (meeting-rooms-and-stage.md "Trust").
+function grantsOf(
+  allowed: readonly CallSubscribeLocator[],
+  answer: { tracks: readonly { mid?: string; errorCode?: string }[] },
+): CallGrantEntry[] {
+  const out: CallGrantEntry[] = [];
+  allowed.forEach((locator, i) => {
+    const t = answer.tracks[i];
+    if (!t?.mid || t.errorCode) return;
+    out.push({ mid: t.mid, sessionId: locator.sessionId, trackName: locator.trackName });
+  });
+  return out;
+}
 
 /**
  * Asks the Space's room whether its owner's month of call minutes is used. Null where nothing is metered (Pro off,
@@ -300,6 +322,7 @@ async function tracks(
   level: AccessLevel,
   mode: Exclude<CallsMode, 'off'>,
   hearing: Hearing,
+  granted: Granted,
   paused: Paused,
 ): Promise<Response> {
   const session = await provenSession(env, documentId, body);
@@ -347,7 +370,17 @@ async function tracks(
     if (allowed.length === 0) return json(withRefusals(locators, refused, null, forged));
     const tracks = allowed.map(remoteTrack);
     return upstream(
-      () => newTracks(env, session.sessionId, { tracks }),
+      async () => {
+        const answer = await newTracks(env, session.sessionId, { tracks });
+        // Recorded before the browser hears of them, so the room can close any it would refuse later. A room that
+        // cannot record them closes nothing it was not told of; the subscribe itself already passed the check.
+        try {
+          await granted(session.sessionId, grantsOf(allowed, answer));
+        } catch (error) {
+          console.warn('[calls] grants unrecorded', String(error));
+        }
+        return answer;
+      },
       (answer) => json(withRefusals(locators, refused, answer, forged)),
     );
   }
@@ -355,50 +388,75 @@ async function tracks(
 }
 
 // `layer`: switch this session's camera subscriptions between the small and the large layer (a maximise or a
-// restore), with Realtime's `tracks/update`. Camera tracks only: nothing else is published in layers.
+// restore), with Realtime's `tracks/update`. Camera tracks only: nothing else is published in layers. Only each
+// entry's mid and layer are read: the room says which camera it granted this session on that mid, and only that one
+// is named to Realtime (meeting-rooms-and-stage.md "Trust"), so a browser can never bind a track it was not granted.
+// A mid granted nothing, or no camera, is answered `track_refused` in its place.
 async function layer(
   env: RealtimeEnv,
   documentId: string,
   body: Record<string, unknown>,
   mode: Exclude<CallsMode, 'off'>,
   paused: Paused,
+  grantsOfMids: GrantsOf,
 ): Promise<Response> {
   const session = await provenSession(env, documentId, body);
   if (!session) return invalid();
   const raw = body.tracks;
   if (!Array.isArray(raw) || raw.length === 0 || raw.length > MAX_SUBSCRIBE_BATCH) return invalid();
-  const tracks: (RealtimeRemoteTrack & { mid: string })[] = [];
+  const asked: { mid: string; layer: CallLayer }[] = [];
   for (const entry of raw as unknown[]) {
-    const t = entry as {
-      mid?: unknown;
-      sessionId?: unknown;
-      trackName?: unknown;
-      layer?: unknown;
-    } | null;
-    if (
-      !t ||
-      !isMid(t.mid) ||
-      !isId(t.sessionId) ||
-      t.trackName !== CALL_VIDEO_TRACK_NAME ||
-      !isCallLayer(t.layer)
-    ) {
+    const t = entry as { mid?: unknown; trackName?: unknown; layer?: unknown } | null;
+    // The browser still names the track; anything but a camera is no layer switch.
+    if (!t || !isMid(t.mid) || t.trackName !== CALL_VIDEO_TRACK_NAME || !isCallLayer(t.layer)) {
       return invalid();
     }
-    const chosen: CallLayer = t.layer;
-    tracks.push({
-      location: 'remote',
-      mid: t.mid,
-      sessionId: t.sessionId,
-      trackName: t.trackName,
-      simulcast: simulcastFor(chosen),
-    });
+    asked.push({ mid: t.mid, layer: t.layer });
   }
   const off = mediaRefused(mode, [CALL_VIDEO_TRACK_NAME]);
   if (off) return off;
   if (paused && (await paused())) return minutesUsed();
+  let granted: (CallGrant | null)[];
+  try {
+    granted = await grantsOfMids(
+      session.sessionId,
+      asked.map((a) => a.mid),
+    );
+  } catch (error) {
+    // Unanswered: nothing is switched (a bubble keeps the layer it has), never one the room cannot vouch for.
+    console.warn('[calls] grants unanswered', String(error));
+    return refuse(502, 'calls_upstream');
+  }
+  const tracks: (RealtimeRemoteTrack & { mid: string })[] = [];
+  asked.forEach((a, i) => {
+    const g = granted[i];
+    if (!g || g.trackName !== CALL_VIDEO_TRACK_NAME) return;
+    tracks.push({
+      location: 'remote',
+      mid: a.mid,
+      sessionId: g.sessionId,
+      trackName: g.trackName,
+      simulcast: simulcastFor(a.layer),
+    });
+  });
+  // Each refused mid answered in its place, in the order asked.
+  const placed = (answer: CallTracksResponse | null): CallTracksResponse => {
+    let next = 0;
+    return {
+      ...(answer?.sessionDescription ? { sessionDescription: answer.sessionDescription } : {}),
+      requiresImmediateRenegotiation: answer?.requiresImmediateRenegotiation ?? false,
+      tracks: asked.map((a, i) => {
+        const g = granted[i];
+        if (g && g.trackName === CALL_VIDEO_TRACK_NAME) return answer?.tracks[next++] ?? {};
+        console.warn('[calls] layer refused');
+        return { mid: a.mid, errorCode: CALL_TRACK_REFUSED };
+      }),
+    };
+  };
+  if (tracks.length === 0) return json(placed(null));
   return upstream(
     () => updateTracks(env, session.sessionId, tracks),
-    (answer) => json(answer),
+    (answer) => json(placed(answer)),
   );
 }
 
@@ -484,11 +542,15 @@ export async function handleCallRoutes(ctx: RouteContext): Promise<Response | nu
       grant.level,
       gate.mode,
       (subscriber, asks) => documentRoom(env, documentId).callsHearing(subscriber, asks),
+      (subscriber, grants) => documentRoom(env, documentId).callsGranted(subscriber, grants),
       paused,
     );
   }
-  if (gate.open && segments[4] === 'layer')
-    return layer(realtime, documentId, body, gate.mode, paused);
+  if (gate.open && segments[4] === 'layer') {
+    return layer(realtime, documentId, body, gate.mode, paused, (subscriber, mids) =>
+      documentRoom(env, documentId).callsGrantsOf(subscriber, mids),
+    );
+  }
   const session = await provenSession(realtime, documentId, body);
   if (!session) return invalid();
   if (segments[4] === 'renegotiate') {
@@ -513,7 +575,16 @@ export async function handleCallRoutes(ctx: RouteContext): Promise<Response | nu
   if (body.sdp !== undefined && !isSdp(body.sdp)) return invalid();
   const sdp = body.sdp;
   return upstream(
-    () => closeTracks(realtime, session.sessionId, mids, sdp),
+    async () => {
+      const answer = await closeTracks(realtime, session.sessionId, mids, sdp);
+      // The room forgets them, so a later recheck never closes a mid the browser has since reused.
+      try {
+        await documentRoom(env, documentId).callsReleased(session.sessionId, mids);
+      } catch (error) {
+        console.warn('[calls] grants unreleased', String(error));
+      }
+      return answer;
+    },
     (answer) => json(answer),
   );
 }
