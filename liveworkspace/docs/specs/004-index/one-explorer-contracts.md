@@ -1114,6 +1114,35 @@ send the other holder fails waits a minute, doubling, at most an hour, and is pa
 (`[tab-shares] parked`); the next write to the tab replaces it. The other holder is called only when a key is due,
 never every minute.
 
+### A shared tab stays in one scope
+
+A tab shared between items never crosses from one team into another, or between a team and someone's own items:
+its holders are all items of one team, or all personal items of one owner. Each item's **scope** is the index's:
+its team when it has one, else its owner.
+
+- **Linking** (`@liveworkspace/index-app` `linkSharedTab`) compares the scopes the two grants carry (`team`,
+  `owner`) and refuses a link between items in different scopes with `403 {error: "different_scope"}`, before it
+  reads or writes anything. A grant on a personal item that does not name its owner (one signed before grants
+  named it) is refused the same way. The editor's Add to row offers only items in the same scope as the one the tab
+  is in, and its error toast says why when the api refuses one anyway.
+- **Sending.** Before a drain sends a `body` or a `join` to another holder, it asks the index for the scopes of
+  this item and of every holder the drain is about to call, in one `POST /app/item-scopes`, and keeps each answer
+  for a minute (`SCOPE_CACHE_MS`), so a drain makes at most one index call however many messages it sends, and
+  none while its answers are fresh. A holder whose scope is not this item's is **detached**: its `tab_shares` row
+  and everything waiting for it about that tab are dropped, it is sent a `leave` (best effort) so it drops this
+  item in turn, and the room logs `[tab-shares] detached` with both items and the tab. Nothing of the tab is sent
+  to it. Both keep the copy they hold as an ordinary tab of their own, no longer in step. This catches a link made
+  before the rule, a personal item that changed owner, and an item moved into another team (or out of one) within
+  a minute of the move, the next time either side writes the tab; while neither writes, nothing crosses.
+- An item the index does not know (purged, or another app's) is not judged here: the holder's own `gone` drops it.
+  When the index cannot be asked, the drain sends nothing that needed the answer: those keys wait and are tried
+  again like a failed send. An app with no index key (local tests) skips the check.
+- The holder receiving a body does not ask again: every holder runs the same check before it sends.
+
+`POST /app/item-scopes` takes `{ids}` (1 to 50 item ids, `ITEM_SCOPES_MAX`) with the app's key and answers
+`{scopes: [{id, team, owner}]}` for those of the ids that are items of the calling app, in the Trash or not; an id
+it does not know, or another app's, is left out. Read only.
+
 ## The migration's handoff
 
 For a browser's Local only documents from the old livediagram.app ([docs/migration.md](../../../../docs/migration.md)
