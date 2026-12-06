@@ -8,7 +8,7 @@ const BLOCK = '.article-flow > *';
 
 /**
  * Clears a selection held in the read-only writing when a press lands off the writing. `within` is the page's
- * scroller: a press outside it reaches here only through a React portal (the reading selection bar, a popover) and
+ * scroller: a press outside it reaches here only through a React portal (the selection menu, a popover) and
  * acts on the words, so it keeps them.
  */
 export function releaseReadSelection(target: EventTarget | null, within?: Element | null): void {

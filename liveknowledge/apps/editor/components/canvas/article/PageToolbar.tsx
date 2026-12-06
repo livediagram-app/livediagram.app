@@ -71,6 +71,7 @@ import {
   tableCommandBlock,
   type TableCommandName,
 } from '@/lib/article/article-table-commands';
+import { NO_NOTE_IN_TABLE } from '@/lib/page-notes/reading-pick';
 import { Button, Divider, LinkField, ToolbarPopover } from './page-toolbar-menus';
 import { TablePanel } from './page-toolbar-table';
 import { usePageToolbarPlacement } from '@liveworkspace/workbench/components/canvas/article/page-toolbar-placement';
@@ -506,6 +507,3 @@ export function PageToolbar({
     </>
   );
 }
-
-// A margin note sits beside a line of the writing, never in a table's cell.
-const NO_NOTE_IN_TABLE = 'Not available in a table';

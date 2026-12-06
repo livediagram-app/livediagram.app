@@ -22,7 +22,7 @@ export function PageKnowledgeSlots({ slots }: { slots: PageSlots }) {
   if (!store) return null;
   return (
     <>
-      {/* Comments on the writing: closed notes' words plain, detached markers out, the reading selection bar. */}
+      {/* Comments on the writing: closed notes' words plain, detached markers out, the note rows of the selection menu. */}
       <PageNotesLook />
       {createPortal(<PageIconHead />, slots.head)}
       {createPortal(
