@@ -18,6 +18,9 @@ import { isListBox, type Held, type ListBox } from './split-shape';
 // Room above and below the lines beyond the box's padding, in canvas px, so the estimate never clips a descender.
 const COMBINE_TEXT_ROOM = 16;
 
+/** The widest a combine grows a box to keep a long word whole, in canvas px; a longer word wraps as it would anyway. */
+export const COMBINE_MAX_WORD_WIDTH = 480;
+
 /** The members of `elements` a combine would merge, in reading order, or null when fewer than two qualify. */
 export function combinable(elements: readonly Element[], held: Held): ListBox[] | null {
   const boxes = elements.filter((el): el is ListBox => isListBox(el, held));
@@ -55,6 +58,19 @@ function neededHeight(box: ListBox, label: string, width: number): number {
     rows += Math.max(1, Math.ceil(need / Math.max(1, width)));
   }
   return Math.ceil(rows * px * LABEL_LINE_HEIGHT + 2 * padding + COMBINE_TEXT_ROOM);
+}
+
+// The width the label's longest word needs in `box`'s type, so no word is cut across two rows (capped). One pass over
+// the words, each measured once.
+function widestWordWidth(box: ListBox, label: string): number {
+  let widest = 0;
+  for (const line of label.split('\n')) {
+    for (const word of line.split(' ')) {
+      if (word.length === 0) continue;
+      widest = Math.max(widest, textWordsWidth({ ...box, type: 'text', x: 0, label: word }));
+    }
+  }
+  return Math.min(widest, COMBINE_MAX_WORD_WIDTH);
 }
 
 const endKey = (ep: Endpoint) =>
@@ -96,7 +112,9 @@ export function combineShapes(
   const right = Math.max(...members.map((m) => m.x + m.width));
   const top = Math.min(...members.map((m) => m.y));
   const fixed = isFixedSizeElement(kept);
-  const width = fixed ? kept.width : Math.max(...members.map((m) => m.width));
+  const width = fixed
+    ? kept.width
+    : Math.max(...members.map((m) => m.width), widestWordWidth(kept, label));
   const height = fixed ? kept.height : Math.max(kept.height, neededHeight(kept, label, width));
   const { richText: _richText, ...plain } = kept;
   const merged = {

@@ -5,7 +5,8 @@ import {
   type Element,
   type ShapeElement,
 } from '@livediagram/document';
-import { combinable, combineShapes, readingOrder } from './combine-shapes';
+import { textWordsWidth } from '@liveworkspace/element-model/text-fit';
+import { COMBINE_MAX_WORD_WIDTH, combinable, combineShapes, readingOrder } from './combine-shapes';
 import { splitShape } from './split-shape';
 
 // docs/specs/008-canvas/split-and-combine.md "Combine Shapes".
@@ -99,6 +100,25 @@ describe('combineShapes', () => {
       none,
     )!.elements[0] as ShapeElement;
     expect([kept.width, kept.height]).toEqual([50, 50]);
+  });
+
+  it('widens to keep its longest word whole, up to a cap', () => {
+    const out = combineShapes(
+      [box('a', 'site', 0, 0, { width: 60 }), box('b', 'subscription now', 100, 0, { width: 60 })],
+      new Set(['a', 'b']),
+      none,
+    )!;
+    const merged = out.elements[0] as ShapeElement;
+    const need = textWordsWidth({ ...merged, type: 'text', x: 0, label: 'subscription' });
+    expect(need).toBeGreaterThan(60);
+    expect(merged.width).toBe(need);
+    expect(merged.x + merged.width / 2).toBe(80);
+    const long = combineShapes(
+      [box('c', 'x'.repeat(200), 0, 0), box('d', 'y', 0, 100)],
+      new Set(['c', 'd']),
+      none,
+    )!.elements[0] as ShapeElement;
+    expect(long.width).toBe(COMBINE_MAX_WORD_WIDTH);
   });
 
   it('keeps every arrow on the combined shape, dropping loops and duplicates it made', () => {

@@ -60,8 +60,9 @@ half the shorter height of the row's first member joins that row, and each row r
 
 **The shape.** The first member in reading order is kept (its id, kind and look: a selection of different kinds or
 styles takes the first one's). Its label becomes every member's label in reading order, one per line, blanks left
-out; rich-text runs are dropped. It is sized to fit: at least as wide as the widest member and at least as tall as the
-lines need (estimated from the label's font size and the lines' widths, as text sizing to its words is), never
+out; rich-text runs are dropped. It is sized to fit: at least as wide as the widest member and as its longest word
+needs (so no word is cut across two rows; up to 480 px, past which a word wraps as it would anyway), and at least as
+tall as the lines need (estimated from the label's font size and the lines' widths, as text sizing to its words is), never
 smaller than it was. A fixed-size element keeps its size. It sits centred across the members'
 union, at the union's top. The other members go, with any badge, step number or pointer note riding them.
 
