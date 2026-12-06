@@ -161,3 +161,11 @@ export function itemLabels(item: Pick<Item, 'fields'>): string[] {
   const l = item.fields['labels'];
   return Array.isArray(l) ? l.filter((x): x is string => typeof x === 'string') : [];
 }
+
+// A Labels field's labels: the built-in's, or a custom Labels field's (docs/specs/026-plan/item-types.md "Custom field
+// kinds").
+export function labelsIn(fieldId: string, item: Pick<Item, 'fields'>): string[] {
+  if (fieldId === 'labels') return itemLabels(item);
+  const v = item.fields[fieldId];
+  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x !== '') : [];
+}

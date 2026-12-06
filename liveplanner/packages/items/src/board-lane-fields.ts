@@ -4,7 +4,7 @@
 import { builtInFieldLabel } from './built-in-field-labels';
 import { itemColourOf } from './item-colour';
 import type { Item, ItemFieldValue, ItemPerson, ItemMove } from './item';
-import { itemLabels, itemTitle } from './item';
+import { itemTitle, labelsIn } from './item';
 import {
   cardKey,
   fieldCardIds,
@@ -216,14 +216,6 @@ export function laneCalcOf(
     const def = customFieldOf(typeIn(types, item.type), id);
     return def ? (read(def, item) ?? undefined) : undefined;
   };
-}
-
-// A Labels field's labels: the built-in's, or a custom Labels field's (docs/specs/026-plan/item-types.md "Custom field
-// kinds").
-export function labelsIn(fieldId: string, item: Pick<Item, 'fields'>): string[] {
-  if (fieldId === 'labels') return itemLabels(item);
-  const v = item.fields[fieldId];
-  return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string' && x !== '') : [];
 }
 
 // A field lane's field as several-values.ts reads it.
