@@ -376,14 +376,14 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
         a: (
           <>
             Yes, in liveplanner, livediagram’s sister app for planning work. Send a sticky, a shape
-            or a comment thread to a plan as a card, or select a roadmap and choose Make Plan Cards:
+            or a comment thread to a plan as a card, or select a roadmap and send it to a plan:
             shapes become cards, arrows say which card waits on which, and lanes become columns.
             Each shape then wears a chip that shows its card’s progress. See{' '}
             <a href="/help/collaboration/make-plan-cards/">making plan cards</a>.
           </>
         ),
         aText:
-          'Yes, in liveplanner, livediagram’s sister app for planning work. Send a sticky, a shape or a comment thread to a plan as a card, or select a roadmap and choose Make Plan Cards: shapes become cards, arrows say which card waits on which, and lanes become columns. Each shape then wears a chip that shows its card’s progress. See making plan cards.',
+          'Yes, in liveplanner, livediagram’s sister app for planning work. Send a sticky, a shape or a comment thread to a plan as a card, or select a roadmap and send it to a plan: shapes become cards, arrows say which card waits on which, and lanes become columns. Each shape then wears a chip that shows its card’s progress. See making plan cards.',
       },
       {
         q: 'Can a canvas do things on its own?',
