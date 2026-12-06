@@ -301,14 +301,14 @@ describe('runs over the owner’s month', () => {
   it('refuses Run Rule once the month is used, in the tier’s numbers until the 1st', async () => {
     await on();
     const rule = await manual();
-    fake.spent.set(`${ME}:automationRuns`, 500);
+    fake.spent.set(`${ME}:automationRuns`, 250);
     const used = await runNow(rule);
     expect(used.status).toBe(429);
     expect(await used.json()).toEqual({
       error: 'automation_runs_used',
       limit: 'automationRunsPerMonth',
-      used: 500,
-      max: 500,
+      used: 250,
+      max: 250,
     });
     expect(Number(used.headers.get('Retry-After'))).toBeGreaterThan(0);
     // The rule stays on, and the Audit Trail says it once.
@@ -321,7 +321,7 @@ describe('runs over the owner’s month', () => {
     await on();
     await w.rule({});
     await w.rule({ name: 'Second' });
-    fake.spent.set(`${ME}:automationRuns`, 500);
+    fake.spent.set(`${ME}:automationRuns`, 250);
     for (const title of ['One', 'Two']) {
       const c = await w.make('A', { title });
       await w.send('POST', `/api/projects/A/items/${c.id}/move`, { status: 'done' });
@@ -335,11 +335,11 @@ describe('runs over the owner’s month', () => {
     await on();
     const manualRule = await manual();
     const call = await hook(await w.rule({ name: 'Hook', trigger: { kind: 'incoming_webhook' } }));
-    fake.spent.set(`${ME}:automationRuns`, 500);
+    fake.spent.set(`${ME}:automationRuns`, 250);
     expect((await runNow(manualRule)).status).toBe(429);
     const month = await call();
     expect(month.status).toBe(429);
-    expect(await month.json()).toMatchObject({ error: 'automation_runs_used', max: 500 });
+    expect(await month.json()).toMatchObject({ error: 'automation_runs_used', max: 250 });
     ranToday(1000);
     const day = await call();
     expect(day.status).toBe(429);

@@ -6,10 +6,8 @@
 import { AGENT_HEADERS } from '../changesets/front-door';
 import { pageCount } from '@liveknowledge/document';
 import {
-  countPages,
   knowledgePagesMax,
   knowledgeTierInfo,
-  pagesRefused,
   pageTreeConflict,
   workerTierOf,
 } from '../knowledge/tier-limits';
@@ -372,15 +370,8 @@ async function documentRequest(ctx: DocumentRouteContext): Promise<Response> {
             return payloadTooLarge();
           }
         }
-        // A knowledgebase made with its pages (tiers.md): the fixed bound, then its creator's Knowledgebase Pages
-        // over all of theirs, since the creator owns it. Asked only with Pro on.
-        const pages = pageCount(body.tabs);
-        if (pages > knowledgePagesMax()) return pageTreeConflict('page_limit');
-        if (pages > 0) {
-          const tier = await workerTierOf(env, { ownerId: owner, teamId: ctx.grant?.team ?? null });
-          const over = await countPages(tier, body.id, pages);
-          if (over) return pagesRefused(tier, over);
-        }
+        // A knowledgebase made with its pages (tiers.md): the fixed bound, the same on every tier.
+        if (pageCount(body.tabs) > knowledgePagesMax()) return pageTreeConflict('page_limit');
       }
       // A create is the index's item made a moment ago (or, for an API client, by the worker on its behalf): its
       // grant must be for this document, at edit. A document already started is a re-commit of its owner's own id, never

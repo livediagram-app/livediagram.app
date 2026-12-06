@@ -11,18 +11,16 @@ import { formatClock } from './timeline';
  *  they may take one. */
 export type LimitReader = { tier: Tier | null; upgradeTo: Exclude<Tier, 'free'> | null };
 
-/** "You have 5 walkthroughs, the most Free keeps. Delete one to record another, or keep as many as you like with
- *  Pro." */
+/** "You have 5 walkthroughs, the most Free keeps. Delete one to record another, or keep up to 250 with Pro." */
 export function storedLimitSentence(stored: number, reader: LimitReader): string {
   const count = stored === 1 ? '1 walkthrough' : `${stored} walkthroughs`;
   const most = reader.tier
     ? `the most ${TIER_NAMES[reader.tier]} keeps`
     : 'the most you can keep here';
   const kept = formatTierLimit(limitRow('walkthroughsStored'), reader.upgradeTo ?? 'free');
-  const offer =
-    reader.upgradeTo && kept === 'Unlimited'
-      ? `, or keep as many as you like with ${TIER_NAMES[reader.upgradeTo]}`
-      : '';
+  const offer = reader.upgradeTo
+    ? `, or keep up to ${kept} with ${TIER_NAMES[reader.upgradeTo]}`
+    : '';
   return `You have ${count}, ${most}. Delete one to record another${offer}.`;
 }
 

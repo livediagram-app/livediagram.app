@@ -159,7 +159,7 @@ The count lives in one instance of the app's existing item room Durable Object p
 
 That is Pro off. **With Pro on** (Work Tracker 1588; [subscription](../019-subscription/subscription.md) "Credits
 first, ceilings behind"), a question that spends someone's AI credits meets the month's credits, not the 30: the same
-count holds an abuse ceiling of **1,000 a person a day** (`BUILT_IN_CEILING_PER_PERSON_PER_DAY`), a whole Pro month,
+count holds an abuse ceiling of **500 a person a day** (`BUILT_IN_CEILING_PER_PERSON_PER_DAY`), a whole Pro month,
 which no one meets in normal use. At it the question is refused, `429 ask_built_in_limit`, with no figure: "Built-in
 AI has done all it can for you today. Try again tomorrow, or use your own AI key." A question on a guest's item, which
 spends nobody's credits, keeps the 30. Every operation that asks on Ask's rules (Send to Knowledge Base's summary,

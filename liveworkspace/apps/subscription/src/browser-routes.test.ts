@@ -239,6 +239,7 @@ describe('/me', () => {
     });
     await asApp(db.env, '/spend', { owner: 'p:user_ada', meter: 'aiCredits', amount: 12 });
     await asApp(db.env, '/spend', { owner: 't:team_2', meter: 'callMinutes', amount: 30 });
+    await subscribe(db.env, 't:team_1', NOW);
     await asApp(db.env, '/gauge', {
       owner: 't:team_1',
       gauge: 'publicRoadmaps',
@@ -260,7 +261,7 @@ describe('/me', () => {
       periodEnd: NOW + 30 * DAY,
       usage: { aiCredits: { used: 12 }, rules: { used: 7 } },
     });
-    expect(body.teams[0]).toMatchObject({ tier: 'free', usage: { publicRoadmaps: { used: 1 } } });
+    expect(body.teams[0]).toMatchObject({ tier: 'team', usage: { publicRoadmaps: { used: 1 } } });
     // Ada is a member of Platform, not one of its admins: its tier, state, seats, limits and how much is used are
     // hers to see. What it pays, and when it renews or lapses, are its admins'.
     expect(body.teams[1]).toEqual({
@@ -436,7 +437,7 @@ describe('/owner', () => {
     await subscribe(db.env, 'p:user_ada', NOW);
     const paid = await view('p:user_ada');
     expect(paid).toMatchObject({ tier: 'pro', action: 'manage' });
-    expect(paid.limits?.automationRules).toBe(500);
+    expect(paid.limits?.automationRules).toBeNull();
   });
 
   it("offers a team's admin the same, and tells its other members to ask one", async () => {

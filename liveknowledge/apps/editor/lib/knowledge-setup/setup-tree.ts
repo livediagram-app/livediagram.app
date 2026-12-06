@@ -9,9 +9,7 @@ import {
 } from '@liveknowledge/document';
 import type { KnowledgeSetupPage } from '@liveknowledge/api-schema';
 import { SETUP_MAX_TITLE_CHARS } from '@liveknowledge/knowledge';
-import { TIER_NAMES } from '@liveworkspace/subscription';
-import { pagesTierOf } from '@/lib/knowledge-import/import-trim';
-import { openPagesBound, openPagesMax } from '@/lib/knowledge-tier';
+import { openPagesMax } from '@/lib/knowledge-tier';
 
 export type ReviewPage = KnowledgeSetupPage & { ticked: boolean };
 
@@ -74,12 +72,7 @@ export function setupLimitText(refusal: PageTreeRefusal): string {
     : `${pagesHeldWords()}, and these would pass that. Untick some pages to make room.`;
 }
 
-/** What holds the pages: the owner's limit across their knowledgebases, or the one knowledgebase's bound. */
+/** What holds the pages: the one knowledgebase's bound. */
 export function pagesHeldWords(): string {
-  const account = openPagesBound()?.account;
-  if (!account) return `A knowledgebase holds at most ${MAX_KNOWLEDGEBASE_PAGES} pages`;
-  const tier = pagesTierOf(account.limit);
-  const name = tier ? TIER_NAMES[tier] : 'Your plan';
-  const across = account.whose === 'yours' ? 'your Knowledgebases' : 'this team’s Knowledgebases';
-  return `${name} holds ${account.limit.toLocaleString('en-US')} pages across ${across}`;
+  return `A knowledgebase holds at most ${MAX_KNOWLEDGEBASE_PAGES} pages`;
 }

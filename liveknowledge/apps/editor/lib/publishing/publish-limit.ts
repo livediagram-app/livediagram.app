@@ -1,7 +1,13 @@
 // Public Knowledgebases in Publish to the Web (docs/specs/030-knowledgebase/publishing.md "Tiers", "What the dialog
 // shows"; Pro on only): a refused publish's numbers, and the notice's one sentence. The numbers are the api's.
 import { PUBLISH_LIMIT_REACHED, type PublishLimitBody } from '@liveknowledge/api-schema';
-import { TIER_LIMITS, TIER_NAMES, type PaidTier, type Tier } from '@liveworkspace/subscription';
+import {
+  firstTierWith,
+  TIER_LIMITS,
+  TIER_NAMES,
+  type PaidTier,
+  type Tier,
+} from '@liveworkspace/subscription';
 import { ApiError } from '@liveworkspace/workbench/lib/api/api-error';
 
 /** A publish the owner's tier refused: what is used and the most it allows. `guest`: Free's, with no offer. */
@@ -23,10 +29,19 @@ const tierOf = (max: number): Tier | null =>
   null;
 
 /**
- * "You have 1 public Knowledgebase, the most Free publishes. Unpublish one to publish this, or publish up to 10 with
- * Pro." `offer` is the tier an upgrade would move to, for someone who may take it; null words the plain limit.
+ * A tier that publishes none (Free, owner 2026-12-06): "Publishing to the web comes with Pro. Pro publishes as many as
+ * you like." At a counted limit: "You have 10 public Knowledgebases, the most X publishes. Unpublish one to publish
+ * this, or publish as many as you like with Y." `offer` is the tier an upgrade would move to, for someone who may take it; null words the plain limit.
  */
 export function publishLimitSentence(max: number, offer: PaidTier | null): string {
+  if (max === 0) {
+    const head = `Publishing to the web comes with ${TIER_NAMES[firstTierWith('publicKnowledgebases')]}.`;
+    if (!offer) return head;
+    const most = TIER_LIMITS[offer].publicKnowledgebases;
+    return most === null
+      ? `${head} ${TIER_NAMES[offer]} publishes as many as you like.`
+      : `${head} ${TIER_NAMES[offer]} publishes up to ${count(most)}.`;
+  }
   const tier = tierOf(max);
   const noun = max === 1 ? 'Knowledgebase' : 'Knowledgebases';
   const most = tier ? `the most ${TIER_NAMES[tier]} publishes` : 'the most it publishes';

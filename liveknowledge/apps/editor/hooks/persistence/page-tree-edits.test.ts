@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  forgetKnowledgeTiersForTests,
-  setKnowledgeTier,
-  setOpenPagesBound,
-} from '@/lib/knowledge-tier';
+import { forgetKnowledgeTiersForTests, setKnowledgeTier } from '@/lib/knowledge-tier';
 import type { Element, Tab } from '@liveknowledge/document';
 import {
   deletedPageMessage,
@@ -34,8 +30,7 @@ describe('withPageAddedTo', () => {
     expect(withPageAddedTo(TABS, tab('n'), 'gone')).toBe(TABS);
   });
   it('holds to the open knowledgebase’s limit, not only the fixed 500', () => {
-    setKnowledgeTier('kb', { pagesMax: 500, pagesLimit: 500, historyDays: 30 });
-    setOpenPagesBound('kb', { max: TABS.length, account: { limit: 500, whose: 'yours' } });
+    setKnowledgeTier('kb', { pagesMax: TABS.length, historyDays: 30 });
     expect(withPageAddedTo(TABS, tab('n'))).toBe(TABS);
     expect(withPageDuplicated(TABS, 'e', tab('n'))).toBe(TABS);
     forgetKnowledgeTiersForTests();
@@ -108,12 +103,9 @@ describe('what a person reads', () => {
   });
   it('says why the tree refuses', () => {
     expect(pageTreeRefusalText('page_limit')).toBe('A knowledgebase holds 500 pages at most.');
-    // At the owner's Knowledgebase Pages, the notice's own words.
-    setKnowledgeTier('kb', { pagesMax: 500, pagesLimit: 500, historyDays: 30 });
-    setOpenPagesBound('kb', { max: 3, account: { limit: 500, whose: 'yours' } });
-    expect(pageTreeRefusalText('page_limit')).toBe(
-      'You have 500 pages, the most Free holds across your Knowledgebases.',
-    );
+    // The open knowledgebase's own bound.
+    setKnowledgeTier('kb', { pagesMax: 3, historyDays: 30 });
+    expect(pageTreeRefusalText('page_limit')).toBe('A knowledgebase holds 3 pages at most.');
     forgetKnowledgeTiersForTests();
     expect(pageTreeRefusalText('depth_limit')).toBe('Pages nest 8 levels deep at most.');
     expect(pageTreeRefusalText('own_subtree')).toBe('A page cannot move inside its own subpages.');

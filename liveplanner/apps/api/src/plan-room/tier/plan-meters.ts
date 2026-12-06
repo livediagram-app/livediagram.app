@@ -44,8 +44,10 @@ export async function monthFull(
   planId: string,
   meter: string,
   month: string,
-  limit: number,
+  // Null: unlimited, never full.
+  limit: number | null,
 ): Promise<boolean> {
+  if (limit === null) return false;
   const row = await env.PLAN_DB.prepare(
     'SELECT used FROM plan_meters WHERE plan_id = ? AND meter = ? AND period = ?',
   )

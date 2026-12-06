@@ -129,7 +129,7 @@ describe('the month’s credits are used', () => {
     const notice = await screen.findByTestId('photo-credits-used');
     expect(notice.textContent).toContain('This Month’s 50 AI Credits Are Used');
     expect(notice.textContent).toContain(
-      `They come back on ${FIRST}. This photo is being read on this device instead. Pro has 1,000 a month.`,
+      `They come back on ${FIRST}. This photo is being read on this device instead. Pro has 500 a month.`,
     );
     expect(screen.getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
     expect(screen.queryByTestId('photo-credits')).toBeNull();

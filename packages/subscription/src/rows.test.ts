@@ -18,7 +18,8 @@ describe('the comparison', () => {
     expect(LIMIT_ROWS.map((row) => row.key).sort()).toEqual(Object.keys(TIER_LIMITS.free).sort());
     for (const row of LIMIT_ROWS) {
       expect(LIMIT_GROUPS).toContain(row.group);
-      expect(row.info.endsWith('.')).toBe(true);
+      expect(row.info.length, row.key).toBeGreaterThan(0);
+      for (const point of row.info) expect(point.endsWith('.'), `${row.key}: ${point}`).toBe(true);
     }
     expect(new Set(LIMIT_ROWS.map((row) => row.group))).toEqual(new Set(LIMIT_GROUPS));
   });
@@ -56,18 +57,25 @@ describe('the comparison', () => {
   it('writes each cell of the comparison', () => {
     const cell = (key: LimitKey, tier: 'free' | 'pro' | 'team') =>
       formatTierLimit(limitRow(key), tier);
-    expect(cell('automationRunsPerMonth', 'free')).toBe('500 a month');
-    expect(cell('automationRunsPerMonth', 'team')).toBe('5,000 a member');
-    expect(cell('automationRules', 'pro')).toBe('500');
-    expect(cell('automationRules', 'team')).toBe('250 a member');
-    expect(cell('emailToBoardPerMonth', 'pro')).toBe('10,000 a month');
-    expect(cell('formResponsesPerMonth', 'free')).toBe('500 a month');
-    expect(cell('knowledgebasePages', 'team')).toBe('5,000 a member');
+    expect(cell('automationRunsPerMonth', 'free')).toBe('250 a month');
+    expect(cell('automationRunsPerMonth', 'pro')).toBe('5,000 a month');
+    expect(cell('automationRunsPerMonth', 'team')).toBe('2,500 a member');
+    expect(cell('automationRules', 'free')).toBe('25');
+    expect(cell('automationRules', 'pro')).toBe('Unlimited');
+    expect(cell('automationRules', 'team')).toBe('Unlimited');
+    expect(cell('emailToBoardPerMonth', 'free')).toBe('100 a month');
+    expect(cell('emailToBoardPerMonth', 'pro')).toBe('Unlimited');
+    expect(cell('formResponsesPerMonth', 'free')).toBe('100 a month');
+    expect(cell('formResponsesPerMonth', 'team')).toBe('5,000 a member');
+    expect(cell('publicRoadmaps', 'free')).toBe('Not included');
     expect(cell('publicRoadmaps', 'team')).toBe('Unlimited');
-    expect(cell('publicKnowledgebases', 'free')).toBe('1');
-    expect(cell('publicKnowledgebases', 'pro')).toBe('10');
+    expect(cell('publicKnowledgebases', 'free')).toBe('Not included');
+    expect(cell('publicKnowledgebases', 'pro')).toBe('Unlimited');
     expect(cell('publicKnowledgebases', 'team')).toBe('Unlimited');
-    expect(cell('aiCreditsPerMonth', 'pro')).toBe('1,000 a month');
+    expect(cell('aiCreditsPerMonth', 'pro')).toBe('500 a month');
+    expect(cell('imageStorageBytes', 'pro')).toBe('25 GB');
+    expect(cell('imageStorageBytes', 'team')).toBe('25 GB a member');
+    expect(cell('walkthroughsStored', 'pro')).toBe('250');
     expect(cell('aiCreditsPerMonth', 'team')).toBe('500 a member');
     expect(cell('callMinutesPerMonth', 'team')).toBe('2,500 a member');
     expect(cell('imageStorageBytes', 'free')).toBe('500 MB');
@@ -96,7 +104,7 @@ describe('the comparison', () => {
   });
 
   it('writes usage against a limit, or alone against none', () => {
-    expect(formatUsage(limitRow('automationRules'), 42, 500)).toBe('42 of 500');
+    expect(formatUsage(limitRow('automationRules'), 42, 25)).toBe('42 of 25');
     expect(formatUsage(limitRow('imageStorageBytes'), 120_000_000, 500_000_000)).toBe(
       '120 MB of 500 MB',
     );
@@ -105,7 +113,9 @@ describe('the comparison', () => {
 
   it('Automation Runs is every app’s, counted over the account, and there is no Webhook Deliveries row', () => {
     expect(limitRow('automationRunsPerMonth').apps).toEqual(ROW_APPS);
-    expect(limitRow('automationRunsPerMonth').info).toContain('across all your items in every app');
+    expect(limitRow('automationRunsPerMonth').info).toContain(
+      'Counted across all your items, in every app.',
+    );
     expect(LIMIT_ROWS.some((row) => row.label === 'Webhook Deliveries')).toBe(false);
   });
 

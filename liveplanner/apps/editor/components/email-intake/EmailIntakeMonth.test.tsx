@@ -55,7 +55,7 @@ const BASE: EmailIntakesResponse = {
   ],
 };
 
-async function open(who: Who, over: Partial<EmailIntakesResponse>, used = 500) {
+async function open(who: Who, over: Partial<EmailIntakesResponse>, used = 100) {
   client.readEmailIntakes.mockResolvedValue({ ...BASE, owner: ownerOf(who), ...over });
   const service = proService(who, { emailToBoard: { used } });
   render(
@@ -85,13 +85,13 @@ const DAY = new Intl.DateTimeFormat(undefined, {
   timeZone: 'UTC',
 }).format(Date.UTC(new Date().getUTCFullYear(), new Date().getUTCMonth() + 1, 1));
 const UNTIL = `More are turned away until ${DAY}, and the sender is told.`;
-const FULL = { month: { limit: 500, full: true } };
+const FULL = { month: { limit: 100, full: true } };
 
 describe('Email to Board’s month', () => {
   it('counts the owner’s emails this month to the owner', async () => {
-    await open('owner', { month: { limit: 500, full: false } }, 12);
+    await open('owner', { month: { limit: 100, full: false } }, 12);
     const meter = await screen.findByRole('meter', { name: 'Emails to boards this month' });
-    expect(meter.getAttribute('aria-valuetext')).toBe('12 of 500');
+    expect(meter.getAttribute('aria-valuetext')).toBe('12 of 100');
     expect(document.querySelector('[data-email-intake-month] [data-callout]')).toBeNull();
     expect(screen.queryByRole('button', { name: /Upgrade/ })).toBeNull();
   });
@@ -103,7 +103,7 @@ describe('Email to Board’s month', () => {
       expect(within(notice).getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy(),
     );
     expect(notice.textContent).toContain(
-      `This month’s 500 emails to your boards have become cards. ${UNTIL} Pro takes 10,000 a month.`,
+      `This month’s 100 emails to your boards have become cards. ${UNTIL} Pro takes as many as you like.`,
     );
     const asked = vi.fn((e: Event) => (e as CustomEvent<string>).detail);
     window.addEventListener(workbench.openSettingsEvent, asked);
@@ -115,12 +115,12 @@ describe('Email to Board’s month', () => {
   });
 
   it('says the month is used as soon as the owner’s count reaches it, before any mail is refused', async () => {
-    await open('owner', { month: { limit: 500, full: false } }, 500);
+    await open('owner', { month: { limit: 100, full: false } }, 100);
     const notice = await theNotice();
     expect(notice.textContent).toContain(
-      `This month’s 500 emails to your boards have become cards. ${UNTIL}`,
+      `This month’s 100 emails to your boards have become cards. ${UNTIL}`,
     );
-    expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('500 of 500');
+    expect(screen.getByRole('meter').getAttribute('aria-valuetext')).toBe('100 of 100');
   });
 
   it('at the limit points a team’s member at an admin', async () => {
@@ -148,7 +148,7 @@ describe('Email to Board’s month', () => {
   it('reads again while an address is on, so a month found used shows its notice', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     try {
-      await open('collaborator', { month: { limit: 500, full: false } });
+      await open('collaborator', { month: { limit: 100, full: false } });
       expect(document.querySelector('[data-email-intake-month]')).toBeNull();
       client.readEmailIntakes.mockResolvedValue({
         ...BASE,
@@ -177,6 +177,13 @@ describe('Email to Board’s month', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+
+  it('shows no month at all where the tier takes as many as you like', async () => {
+    await open('owner', { month: { limit: null, full: false } }, 4000);
+    await screen.findByRole('textbox', { name: 'Board address' });
+    expect(document.querySelector('[data-email-intake-month]')).toBeNull();
+    expect(screen.queryByRole('meter')).toBeNull();
   });
 
   it('with Pro off shows no meter and asks the service nothing', async () => {

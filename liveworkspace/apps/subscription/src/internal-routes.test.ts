@@ -86,7 +86,7 @@ describe('entitlement', () => {
     expect(got).toMatchObject({ owner: 'p:user_ada', tier: 'free', seats: 1 });
     expect(got.limits).toMatchObject({
       automationRules: 25,
-      automationRunsPerMonth: 500,
+      automationRunsPerMonth: 250,
       historyDays: 7,
       trashDays: 7,
     });
@@ -96,7 +96,7 @@ describe('entitlement', () => {
     await subscribe(db.env, 'p:user_ada', NOW);
     expect(await post<Entitlement>('/entitlement', { owner: 'p:user_ada' })).toMatchObject({
       tier: 'pro',
-      limits: { automationRules: 500, historyDays: null, trashDays: 30 },
+      limits: { automationRules: null, historyDays: null, trashDays: 30 },
     });
     expect((await post<Entitlement>('/entitlement', { owner: 't:team_1' })).tier).toBe('free');
   });
@@ -109,7 +109,7 @@ describe('entitlement', () => {
       limits: {
         aiCreditsPerMonth: 3000,
         callMinutesPerMonth: 15_000,
-        automationRules: 1500,
+        automationRules: null,
         publicRoadmaps: null,
       },
     });
@@ -181,17 +181,17 @@ describe('spend', () => {
     });
   });
 
-  it("spends Free's 500 automation runs, then refuses the next", async () => {
-    expect(await spend('p:user_ada', 'automationRuns', 500)).toEqual({
+  it("spends Free's 250 automation runs, then refuses the next", async () => {
+    expect(await spend('p:user_ada', 'automationRuns', 250)).toEqual({
       ok: true,
-      used: 500,
-      limit: 500,
+      used: 250,
+      limit: 250,
       tier: 'free',
     });
     expect(await spend('p:user_ada', 'automationRuns')).toEqual({
       ok: false,
-      used: 500,
-      limit: 500,
+      used: 250,
+      limit: 250,
       tier: 'free',
     });
   });
@@ -213,14 +213,14 @@ describe('spend', () => {
   it("spends at the owner's tier: Pro's limit, and a team's pooled by its seats", async () => {
     await subscribe(db.env, 'p:user_ada', NOW);
     await subscribe(db.env, 't:team_1', NOW, { seats: 4 });
-    expect(await spend('p:user_ada', 'aiCredits', 1000)).toMatchObject({
+    expect(await spend('p:user_ada', 'aiCredits', 500)).toMatchObject({
       ok: true,
-      limit: 1000,
+      limit: 500,
       tier: 'pro',
     });
     expect(await spend('p:user_ada', 'aiCredits')).toMatchObject({
       ok: false,
-      used: 1000,
+      used: 500,
       tier: 'pro',
     });
     expect(await spend('t:team_1', 'callMinutes', 1000)).toMatchObject({
@@ -228,9 +228,9 @@ describe('spend', () => {
       limit: 10_000,
       tier: 'team',
     });
-    // Automation runs, emails and form responses pool by member too.
-    expect(await spend('t:team_1', 'automationRuns', 5)).toMatchObject({ ok: true, limit: 20_000 });
-    expect(await spend('t:team_1', 'emailToBoard')).toMatchObject({ ok: true, limit: 20_000 });
+    // Automation runs and form responses pool by member too; emails to boards have no limit on Pro for Teams.
+    expect(await spend('t:team_1', 'automationRuns', 5)).toMatchObject({ ok: true, limit: 10_000 });
+    expect(await spend('t:team_1', 'emailToBoard')).toMatchObject({ ok: true, limit: null });
     expect(await spend('t:team_1', 'formResponses')).toMatchObject({ ok: true, limit: 20_000 });
   });
 
@@ -300,7 +300,7 @@ describe('spend', () => {
     expect(await status('/spend', { owner: 'p:user_ada', meter: 'aiCredits' })).toBe(400);
     expect(await status('/spend', { owner: 'p:user_ada', meter: 'rules', amount: 1 })).toBe(400);
     await subscribe(db.env, 'p:user_ada', NOW);
-    expect((await spend('p:user_ada', 'aiCredits', SPEND_AMOUNT_MAX)).ok).toBe(true);
+    expect((await spend('p:user_ada', 'callMinutes', SPEND_AMOUNT_MAX)).ok).toBe(true);
   });
 
   it('is one statement on the way through, well inside a CPU budget', async () => {
@@ -324,18 +324,21 @@ describe('gauges', () => {
   const add = (key: string, owner = 'p:user_ada') =>
     gauge({ owner, gauge: 'publicRoadmaps', op: 'add', key });
 
-  it('adds up to the limit and refuses the next, recording nothing', async () => {
-    expect(await add('board-1')).toEqual({ ok: true, used: 1, limit: 1, tier: 'free' });
-    expect(await add('board-2')).toEqual({ ok: false, used: 1, limit: 1, tier: 'free' });
+  // Public roadmaps are Pro's alone (owner, 2026-12-06): Free holds none, Pro and Pro for Teams any number.
+  it('refuses every add on a tier that holds none, recording nothing', async () => {
+    expect(await add('board-1')).toEqual({ ok: false, used: 0, limit: 0, tier: 'free' });
+    expect(db.sql.prepare('SELECT key FROM gauge_entries').all()).toEqual([]);
+  });
+
+  it('answers an entry already there as a success that changes nothing', async () => {
+    await subscribe(db.env, 'p:user_ada', NOW);
+    await add('board-1');
+    expect(await add('board-1')).toEqual({ ok: true, used: 1, limit: null, tier: 'pro' });
     expect(db.sql.prepare('SELECT key FROM gauge_entries').all()).toEqual([{ key: 'board-1' }]);
   });
 
-  it('answers an entry already there as a success that changes nothing, even at the limit', async () => {
-    await add('board-1');
-    expect(await add('board-1')).toEqual({ ok: true, used: 1, limit: 1, tier: 'free' });
-  });
-
   it('frees room when an entry is removed, and removing one never there is fine', async () => {
+    await subscribe(db.env, 'p:user_ada', NOW);
     await add('board-1');
     expect(await gauge({ gauge: 'publicRoadmaps', op: 'remove', key: 'board-1' })).toMatchObject({
       ok: true,
@@ -352,7 +355,7 @@ describe('gauges', () => {
     await subscribe(db.env, 'p:user_ada', NOW);
     await subscribe(db.env, 't:team_1', NOW);
     for (let i = 0; i < 10; i++) expect((await add(`board-${i}`)).ok).toBe(true);
-    expect(await add('board-10')).toEqual({ ok: false, used: 10, limit: 10, tier: 'pro' });
+    expect(await add('board-10')).toEqual({ ok: true, used: 11, limit: null, tier: 'pro' });
     for (let i = 0; i < 12; i++) await add(`board-${i}`, 't:team_1');
     expect(await add('board-12', 't:team_1')).toEqual({
       ok: true,
@@ -366,15 +369,14 @@ describe('gauges', () => {
     await subscribe(db.env, 'p:user_ada', NOW, { state: 'cancelling', period_end: NOW + DAY });
     for (let i = 0; i < 4; i++) await add(`board-${i}`);
     vi.setSystemTime(NOW + DAY);
-    expect(await add('board-9')).toEqual({ ok: false, used: 4, limit: 1, tier: 'free' });
+    expect(await add('board-9')).toEqual({ ok: false, used: 4, limit: 0, tier: 'free' });
     expect(await add('board-0')).toMatchObject({ ok: true, used: 4 });
   });
 
   it('never passes the limit under concurrent adds', async () => {
-    await subscribe(db.env, 'p:user_ada', NOW);
     const results = await Promise.all(Array.from({ length: 25 }, (_, i) => add(`board-${i}`)));
-    expect(results.filter((result) => result.ok)).toHaveLength(10);
-    expect(db.sql.prepare('SELECT COUNT(*) AS n FROM gauge_entries').get()).toEqual({ n: 10 });
+    expect(results.filter((result) => result.ok)).toHaveLength(0);
+    expect(db.sql.prepare('SELECT COUNT(*) AS n FROM gauge_entries').get()).toEqual({ n: 0 });
   });
 
   it('holds nothing of what media counts: Image Storage and Walkthroughs Stored are not gauges here', async () => {
@@ -418,8 +420,12 @@ describe('item counts', () => {
       tier: 'free',
     });
     expect(await count({ meter: 'rules', item: 'doc-1', used: 3 })).toMatchObject({ used: 10 });
-    await count({ meter: 'pages', item: 'kb-1', used: 30 });
-    expect(await usage()).toEqual({ rules: { used: 10 }, pages: { used: 30 } });
+    // Knowledgebase Pages is retired: an older api's count is taken, and kept nowhere.
+    expect(await count({ meter: 'pages', item: 'kb-1', used: 30 })).toMatchObject({
+      ok: true,
+      limit: null,
+    });
+    expect(await usage()).toEqual({ rules: { used: 10 } });
   });
 
   it('refuses a count that grows past the limit when adding, and records any other', async () => {
@@ -454,11 +460,17 @@ describe('item counts', () => {
     });
   });
 
-  it("counts against the owner's tier, a team's pooled by its seats", async () => {
+  it("counts against the owner's tier: a team's rules have no limit", async () => {
     await subscribe(db.env, 't:team_1', NOW, { seats: 4 });
     expect(
-      await count({ owner: 't:team_1', meter: 'pages', item: 'kb-1', used: 20_000, adding: true }),
-    ).toEqual({ ok: true, used: 20_000, limit: 20_000, tier: 'team' });
+      await count({
+        owner: 't:team_1',
+        meter: 'rules',
+        item: 'plan-1',
+        used: 20_000,
+        adding: true,
+      }),
+    ).toEqual({ ok: true, used: 20_000, limit: null, tier: 'team' });
   });
 
   it('drops an item counted at zero, and says what the rest hold', async () => {

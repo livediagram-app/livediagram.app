@@ -72,7 +72,7 @@ describe('UsageMeter', () => {
         limit={TIER_LIMITS.pro.imageStorageBytes}
       />,
     );
-    expect(screen.getByText('312 MB of 50 GB')).toBeTruthy();
+    expect(screen.getByText('312 MB of 25 GB')).toBeTruthy();
     expect(container.querySelector<HTMLElement>('.bg-brand-600')!.style.width).toBe('2%');
   });
 

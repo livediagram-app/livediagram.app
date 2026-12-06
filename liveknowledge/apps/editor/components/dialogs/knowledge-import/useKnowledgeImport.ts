@@ -56,7 +56,7 @@ export function useKnowledgeImport(
     (await import('@/lib/knowledge-import/run-import')).runImport,
 ) {
   const [state, setState] = useState<KnowledgeImportState>({ step: 'pick', error: null });
-  // The owner's Knowledgebase Pages where they are this person's to see, else the knowledgebase's fixed bound.
+  // The knowledgebase's fixed page bound, the same on every tier.
   const bounds = usePagesBoundOf();
   const boundOf = useRef(bounds);
   useEffect(() => {
@@ -89,8 +89,7 @@ export function useKnowledgeImport(
           existingPages,
           parentDepth: destination.kind === 'new' ? 0 : pageDepth(tabs, destination.pageId),
           ...(archive.bytes !== null ? { archiveBytes: archive.bytes } : {}),
-          // The knowledgebase's own limits, so there is one source for them. With Pro on the pages are bound by
-          // the owner's Knowledgebase Pages too (tiers.md): their limit less what their other knowledgebases hold.
+          // The knowledgebase's own limits, so there is one source for them: the same on every tier (tiers.md).
           limits: { pages: bound?.max ?? openPagesMax(), depth: MAX_PAGE_DEPTH },
           ...(trimmed ? { trimToRoom: true } : {}),
         });

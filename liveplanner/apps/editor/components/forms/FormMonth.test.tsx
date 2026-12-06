@@ -36,13 +36,13 @@ const linkOf = (who: Who, over: Partial<FormLinkResponse> = {}): FormLinkRespons
   unseen: 0,
   suspendedAt: null,
   canPublish: true,
-  month: { limit: 500, full: true },
+  month: { limit: 100, full: true },
   owner: ownerOf(who),
   ...over,
 });
 
-// The owner has used 500 of this month's responses, over every form they own.
-const USED = { formResponses: { used: 500 } };
+// The owner has used 100 of this month's responses, over every form they own.
+const USED = { formResponses: { used: 100 } };
 
 function bar(
   who: Who,
@@ -82,12 +82,12 @@ describe('a form whose month is full', () => {
       screen
         .getByRole('meter', { name: 'Form responses this month' })
         .getAttribute('aria-valuetext'),
-    ).toBe('500 of 500');
+    ).toBe('100 of 100');
     await waitFor(() =>
       expect(within(notice()).getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy(),
     );
     expect(notice().textContent).toContain(
-      `Your forms have taken Free’s 500 responses for the month. This form takes responses again on ${DAY}, or now with 10,000 a month on Pro.`,
+      `Your forms have taken Free’s 100 responses for the month. This form takes responses again on ${DAY}, or now with 10,000 a month on Pro.`,
     );
     fireEvent.click(within(notice()).getByRole('button', { name: 'View Responses' }));
     expect(onOpenResponses).toHaveBeenCalled();
@@ -100,7 +100,7 @@ describe('a form whose month is full', () => {
       expect(within(notice()).getByRole('button', { name: 'Ask an Admin' })).toBeTruthy(),
     );
     expect(notice().textContent).toContain(
-      'This team’s forms have taken Free’s 500 responses for the month.',
+      'This team’s forms have taken Free’s 100 responses for the month.',
     );
     expect(notice().textContent).not.toContain('or now with');
     expect(within(notice()).queryByRole('button', { name: /Upgrade/ })).toBeNull();
@@ -124,8 +124,8 @@ describe('a form whose month is full', () => {
   });
 
   it('below the limit still reads Accepting Responses, with no notice in the bar', async () => {
-    const { calls } = bar('owner', { month: { limit: 500, full: false } }, vi.fn(), {
-      formResponses: { used: 499 },
+    const { calls } = bar('owner', { month: { limit: 100, full: false } }, vi.fn(), {
+      formResponses: { used: 99 },
     });
     await waitFor(() => expect(calls.some((c) => c.path.startsWith('/owner'))).toBe(true));
     expect(screen.getByText('Accepting Responses')).toBeTruthy();
@@ -133,11 +133,11 @@ describe('a form whose month is full', () => {
   });
 
   it('reads Paused as soon as the owner’s count reaches the limit, before any response is turned away', async () => {
-    bar('owner', { month: { limit: 500, full: false } });
+    bar('owner', { month: { limit: 100, full: false } });
     await settled();
     expect(screen.getByText('Paused')).toBeTruthy();
     expect(notice().textContent).toContain(
-      'Your forms have taken Free’s 500 responses for the month.',
+      'Your forms have taken Free’s 100 responses for the month.',
     );
   });
 
@@ -153,10 +153,10 @@ describe('a form whose month is full', () => {
 
 describe('the month’s meter in Share Form and Settings', () => {
   it('counts the owner’s month while there is room, with no notice', async () => {
-    const service = proService('owner', { formResponses: { used: 120 } });
+    const service = proService('owner', { formResponses: { used: 40 } });
     render(
       withPro(
-        <FormMonth link={linkOf('owner', { month: { limit: 500, full: false } })} />,
+        <FormMonth link={linkOf('owner', { month: { limit: 100, full: false } })} />,
         service.fetcher,
       ),
     );
@@ -164,7 +164,7 @@ describe('the month’s meter in Share Form and Settings', () => {
       (await screen.findByRole('meter', { name: 'Form responses this month' })).getAttribute(
         'aria-valuetext',
       ),
-    ).toBe('120 of 500');
+    ).toBe('40 of 100');
     expect(screen.queryByRole('status')).toBeNull();
   });
 
@@ -172,7 +172,7 @@ describe('the month’s meter in Share Form and Settings', () => {
     const service = proService('collaborator');
     const { container } = render(
       withPro(
-        <FormMonth link={linkOf('collaborator', { month: { limit: 500, full: false } })} />,
+        <FormMonth link={linkOf('collaborator', { month: { limit: 100, full: false } })} />,
         service.fetcher,
       ),
     );

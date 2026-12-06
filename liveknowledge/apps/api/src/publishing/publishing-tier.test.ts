@@ -1,6 +1,6 @@
 // Public Knowledgebases (docs/specs/030-knowledgebase/publishing.md "Tiers"; blueprint publishing.md P28 to P32): with
 // Pro on, the knowledgebases an OWNER has published at once, counted by the subscription service's gauge over all of
-// theirs and limited by their tier; with Pro off, as many as they like.
+// theirs: Pro only, so Free holds none and Pro and Pro for Teams any number; with Pro off, as many as they like.
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PublishingState, PublishLimitBody } from '@liveknowledge/api-schema';
 import { ItemTier, type Tier, subscriptionClientOf } from '@liveworkspace/subscription';
@@ -34,6 +34,7 @@ vi.mock('./published-snapshot', async (original) => {
 
 const PUBLISHING = '/api/documents/kb/publishing';
 const ME = `p:${OWNER}`;
+const PRO = { [ME]: 'pro' } as const;
 const GAUGE = 'publicKnowledgebases';
 let kit: Kit;
 let fake: FakeSubscription;
@@ -80,9 +81,9 @@ function ownedBy(owner: string) {
   kit.db.sql.exec(
     "INSERT INTO test_share_links (code, document_id, role, tab_id, created_at) VALUES ('EDIT', 'kb', 'edit', NULL, 1)",
   );
-  return (method: string, payload?: unknown) =>
+  return (method: string, payload?: unknown, query = '') =>
     handleDocuments(
-      makeTestRouteContext(method, PUBLISHING, {
+      makeTestRouteContext(method, `${PUBLISHING}${query}`, {
         env: kit.db.env,
         owner: 'user_e',
         accountUserId: 'user_e',
@@ -120,63 +121,64 @@ describe('with Pro off', () => {
 });
 
 describe('the owner’s public knowledgebases', () => {
-  it('refuses a publish past Free’s 1 with the limit, and publishes nothing', async () => {
+  it('refuses a publish on Free, which holds none, with the limit, and publishes nothing', async () => {
     await world({});
-    hold('other-kb');
     const over = await publish();
     expect(over.status).toBe(409);
     expect(await over.json<PublishLimitBody>()).toEqual({
       error: 'publish_limit_reached',
       message: expect.any(String),
       limit: 'publicKnowledgebases',
-      used: 1,
-      max: 1,
+      used: 0,
+      max: 0,
     });
-    expect(await state()).toMatchObject({ published: false, usage: { limit: 1 }, owner: ME });
+    expect(await state()).toMatchObject({ published: false, usage: { limit: 0 }, owner: ME });
     expect((await state('?root=deploys')).published).toBe(false);
     expect(mark()).toBeUndefined();
     expect(await front()).toBe(404);
     // Unpublishing what is not published gives back nothing it held.
     expect((await kit.call('editor', 'DELETE', PUBLISHING)).status).toBe(200);
-    expect(counted()).toEqual(['other-kb']);
+    expect(counted()).toEqual([]);
   });
 
-  it('counts the first, never a change to it, and gives the place back on Unpublish', async () => {
-    await world({});
+  it('counts the first on Pro, never a change to it, and gives the place back on Unpublish', async () => {
+    await world(PRO);
     const first = await (await publish()).json<PublishingState>();
-    expect(first).toMatchObject({ published: true, usage: { used: 1, limit: 1 }, owner: ME });
+    expect(first).toMatchObject({ published: true, usage: { used: 1, limit: null }, owner: ME });
     expect(counted()).toEqual(['kb']);
     expect(mark()).toBe(1);
     const adds = gaugeCalls();
     expect((await publish({ noindex: true })).status).toBe(200);
     expect(gaugeCalls()).toBe(adds);
     // A preview of a section asks nothing; the dialog's first read counts again.
-    expect((await state('?root=deploys')).usage).toEqual({ limit: 1 });
+    expect((await state('?root=deploys')).usage).toEqual({ limit: null });
     expect(gaugeCalls()).toBe(adds);
-    expect((await state()).usage).toEqual({ used: 1, limit: 1 });
+    expect((await state()).usage).toEqual({ used: 1, limit: null });
     const down = await (await kit.call('editor', 'DELETE', PUBLISHING)).json<PublishingState>();
-    expect(down).toMatchObject({ published: false, usage: { limit: 1 }, owner: ME });
+    expect(down).toMatchObject({ published: false, usage: { limit: null }, owner: ME });
     expect(counted()).toEqual([]);
   });
 
-  it('publishes up to 10 on Pro and any number for a team on Pro for Teams', async () => {
+  it('publishes any number on Pro and for a team on Pro for Teams', async () => {
     await world({ [ME]: 'pro', 't:team_1': 'team' });
     hold('a', 'b', 'c');
     expect(await (await publish()).json<PublishingState>()).toMatchObject({
-      usage: { used: 4, limit: 10 },
+      usage: { used: 4, limit: null },
     });
     kit.db.sql.exec("UPDATE document SET team_id = 'team_1'");
     expect(await state()).toMatchObject({ usage: { used: 1, limit: null }, owner: 't:team_1' });
   });
 
-  it('keeps a site from before answering until its first count, then holds it to the limit', async () => {
-    await world({});
+  it('keeps a site from before answering until its first count, then holds it to the owner’s tier', async () => {
+    await world(PRO);
     await publish();
     uncount();
-    hold('other-kb');
+    // The owner is back on Free, which holds none.
+    hold();
+    fake.set(ME, 'free');
     // Never counted: it answers.
     expect(await front()).toBe(200);
-    // Its first count finds the owner full: it holds no place and comes down, its snapshot kept.
+    // Its first count finds no place on Free: it holds none and comes down, its snapshot kept.
     expect(await state()).toMatchObject({
       published: false,
       site: null,
@@ -185,17 +187,17 @@ describe('the owner’s public knowledgebases', () => {
     expect(mark()).toBe(0);
     expect(await front()).toBe(404);
     expect((await state('?root=deploys')).published).toBe(false);
-    // Publish asks for its place again, refused while the owner is full.
+    // Publish asks for its place again, refused while the owner is on Free.
     expect((await publish()).status).toBe(409);
-    // Room again: the next count takes it back, on the same address.
-    hold();
-    expect(await state()).toMatchObject({ published: true, usage: { used: 1, limit: 1 } });
+    // On Pro again: the next count takes it back, on the same address.
+    fake.set(ME, 'pro');
+    expect(await state()).toMatchObject({ published: true, usage: { used: 1, limit: null } });
     expect(mark()).toBe(1);
     expect(await front()).toBe(200);
   });
 
-  it('takes a refused site back with Publish once the owner has room', async () => {
-    await world({});
+  it('takes a refused site back with Publish once the owner has a place for it', async () => {
+    await world(PRO);
     await publish();
     kit.db.sql.exec('UPDATE published_site SET counted = 0');
     hold();
@@ -205,23 +207,24 @@ describe('the owner’s public knowledgebases', () => {
   });
 
   it('publishes uncounted while the service is out of reach, and counts it later', async () => {
-    await world({}, { SUBSCRIPTION_URL: 'https://down.test' });
+    await world(PRO, { SUBSCRIPTION_URL: 'https://down.test' });
     const reach = fake.fetcher.fetch;
     fake.fetcher.fetch = async () => {
       throw new Error('down');
     };
     const res = await (await publish()).json<PublishingState>();
-    expect(res).toMatchObject({ published: true, usage: { limit: 1 }, owner: ME });
+    // The tier unread answers Free's figures, yet the publish is let through, to be counted later.
+    expect(res).toMatchObject({ published: true, usage: { limit: 0 }, owner: ME });
     expect(res.usage!.used).toBeUndefined();
     expect(mark()).toBeNull();
     fake.fetcher.fetch = reach;
     vi.spyOn(Date, 'now').mockReturnValue(Date.now() + 10 * 60_000);
-    expect((await state()).usage).toEqual({ used: 1, limit: 1 });
+    expect((await state()).usage).toEqual({ used: 1, limit: null });
     expect(mark()).toBe(1);
   });
 
   it('fails as the api’s own fault when the service refuses its request, and publishes nothing', async () => {
-    await world({});
+    await world(PRO);
     const reach = fake.fetcher.fetch;
     fake.fetcher.fetch = async (input, init) =>
       new URL(input).pathname.endsWith('/gauge')
@@ -242,7 +245,7 @@ describe('the owner’s public knowledgebases', () => {
   });
 
   it('gives the place back when the address is taken, so it counts against no other', async () => {
-    await world({});
+    await world(PRO);
     await kit.db.env.DOCUMENT_ROOM.get(
       kit.db.env.DOCUMENT_ROOM.idFromName('~kb-site:taken'),
     ).siteAddress({ kind: 'claim', documentId: 'other-kb' });
@@ -254,7 +257,7 @@ describe('the owner’s public knowledgebases', () => {
   });
 
   it('gives the place back when the publish fails after it was claimed', async () => {
-    await world({});
+    await world(PRO);
     failWrite = true;
     await expect(publish()).rejects.toThrow('the write failed');
     expect(counted()).toEqual([]);
@@ -266,17 +269,42 @@ describe('the owner’s public knowledgebases', () => {
 });
 
 describe('a knowledgebase with no account behind it', () => {
-  it('holds a guest’s to Free’s 1 in itself, naming no owner and asking the service nothing', async () => {
+  it('refuses a guest’s, held to Free’s none in itself, naming no owner and asking the service nothing', async () => {
     await world({});
     const as = ownedBy('guest_9');
     const res = await as('PUT', body());
+    expect(res.status).toBe(409);
     expect(await res.json()).toMatchObject({
-      published: true,
-      usage: { used: 1, limit: 1 },
+      error: 'publish_limit_reached',
+      limit: 'publicKnowledgebases',
+      used: 0,
+      max: 0,
       guest: true,
     });
-    expect((await (await as('GET')).json<PublishingState>()).owner).toBeUndefined();
-    expect(await (await as('DELETE')).json()).toMatchObject({ usage: { used: 0, limit: 1 } });
+    const read = await (await as('GET')).json<PublishingState>();
+    expect(read).toMatchObject({ published: false, usage: { used: 0, limit: 0 }, guest: true });
+    expect(read.owner).toBeUndefined();
+    expect(await (await as('DELETE')).json()).toMatchObject({ usage: { used: 0, limit: 0 } });
+    expect(fake.to('gauge')).toEqual([]);
+  });
+
+  it('lets a guest’s site from before Pro answer until its first count, which takes it down', async () => {
+    await world();
+    const as = ownedBy('guest_9');
+    expect((await as('PUT', body())).status).toBe(200);
+    proEnv(kit.db.env, fake);
+    // A preview of a section counts nothing: the site from before still answers.
+    expect(await (await as('GET', undefined, '?root=deploys')).json()).toMatchObject({
+      published: true,
+      usage: { used: 1, limit: 0 },
+      guest: true,
+    });
+    // The dialog's first read counts it against Free's none: it comes down.
+    expect(await (await as('GET')).json()).toMatchObject({
+      published: false,
+      usage: { used: 0, limit: 0 },
+      guest: true,
+    });
     expect(fake.to('gauge')).toEqual([]);
   });
 
@@ -300,7 +328,7 @@ describe('the room’s own paths', () => {
   const sql = () => nodeItemSql(kit.db.sql);
 
   it('counts the site in the daily upkeep, gives it back on purge, and asks nothing with Pro off', async () => {
-    await world({});
+    await world(PRO);
     await publish();
     uncount();
     fake.gauges.clear();
@@ -322,15 +350,14 @@ describe('the room’s own paths', () => {
   });
 
   it('moves the place to the new owner, holding none there past their limit', async () => {
-    await world({});
+    await world({ [ME]: 'pro', 't:team_1': 'team' });
     await publish();
     expect(counted()).toEqual(['kb']);
-    // To a team with room: off the person's count, onto the team's.
+    // To a team on Pro for Teams: off the person's count, onto the team's.
     await moveSiteGauge(roomTier({ ownerId: OWNER, teamId: 'team_1' }), sql(), 'kb', ME);
     expect(counted()).toEqual([]);
     expect(counted('t:team_1')).toEqual(['kb']);
-    // To a team that is full: it holds no place there.
-    fake.gauges.set(`t:team_2:${GAUGE}`, new Set(['other']));
+    // To a team on Free, which holds none: it holds no place there.
     await moveSiteGauge(roomTier({ ownerId: OWNER, teamId: 'team_2' }), sql(), 'kb', 't:team_1');
     expect(counted('t:team_1')).toEqual([]);
     expect(mark()).toBe(0);
@@ -341,7 +368,7 @@ describe('the room’s own paths', () => {
   });
 
   it('logs and carries on when the count fails', async () => {
-    await world({});
+    await world(PRO);
     await publish();
     const broken = {
       on: true,

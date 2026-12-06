@@ -36,11 +36,12 @@ export function useAutomationsTier(): AutomationsTier | null {
 }
 
 /** The owner's rules over everything they own against their tier's, for the owner and the owning team alone (from
- *  their summary); null for anyone else and with Pro off. */
+ *  their summary); null for anyone else, with Pro off, and where the tier holds any number (Pro). */
 export function ownerRules(tier: AutomationsTier | null): { used: number; limit: number } | null {
   const summary = tier?.item.on ? tier.item.summary : null;
-  if (!summary) return null;
-  return { used: summary.usage.rules?.used ?? 0, limit: summary.limits.automationRules };
+  const limit = summary?.limits.automationRules ?? null;
+  if (!summary || limit === null) return null;
+  return { used: summary.usage.rules?.used ?? 0, limit };
 }
 
 /** The owner's month of automation runs, for the owner and the owning team alone; null for anyone else and with Pro

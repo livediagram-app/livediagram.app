@@ -6,8 +6,9 @@ import { ProBadge } from './ProBadge';
 import { meterFraction, meterState, usageWords, type MeterState } from './usage';
 
 export type UsageMeterProps = {
-  /** Which limit this counts against: its row words the numbers ("205 of 250 today", "312 MB of 500 MB"). */
-  limitKey: LimitKey;
+  /** Which limit this counts against: its row words the numbers ("205 of 250 today", "312 MB of 500 MB"). Absent for
+   *  a fixed bound that is no tier's (a knowledgebase's pages), which gives its own `label` and `words`. */
+  limitKey?: LimitKey;
   used: number;
   /** The owner's limit, from their owner view or entitlement. `null` is unlimited: the count alone, with no bar. */
   limit: number | null;
@@ -78,10 +79,10 @@ export function UsageMeter({
   className,
 }: UsageMeterProps) {
   if (!proOn()) return null;
-  const row = limitRow(limitKey);
-  const name = label ?? row.label;
+  const row = limitKey ? limitRow(limitKey) : null;
+  const name = label ?? row?.label ?? '';
   const state = meterState(used, limit);
-  const words = given ?? usageWords(row, used, limit);
+  const words = given ?? (row ? usageWords(row, used, limit) : '');
   const { box, bar, end } = LAYOUT[layout];
   // A sliver always shows once anything is used, so 3 of 1,500 does not read as nothing.
   const filled = meterFraction(used, limit);

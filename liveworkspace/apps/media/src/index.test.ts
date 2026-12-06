@@ -271,8 +271,9 @@ describe('uploads', () => {
     expect((await uploaded(jpeg(), { type: 'image/jpeg' })).deduped).toBe(true);
   });
 
-  it('holds each owner to the gallery caps across every app', async () => {
-    const capped = { ...db.env, IMAGE_MAX_PER_OWNER: '2' };
+  it('holds each owner to the byte cap across every app, never to a count', async () => {
+    // Three 40-byte images fill 120 bytes; how many there are never matters (owner, 2026-12-06).
+    const capped = { ...db.env, IMAGE_MAX_BYTES_PER_OWNER: '120' };
     const send = async (seed: number, sha?: boolean) =>
       call(
         '/app/images?owner=user_1',
@@ -293,13 +294,14 @@ describe('uploads', () => {
       );
     expect((await send(1)).status).toBe(200);
     expect((await send(2)).status).toBe(200);
-    const full = await send(3);
+    expect((await send(3)).status).toBe(200);
+    const full = await send(4);
     expect(full.status).toBe(403);
     expect(await full.json()).toEqual({
       error: 'gallery_full',
-      reason: 'count',
-      limit: 2,
-      current: 2,
+      reason: 'bytes',
+      limit: 120,
+      current: 120,
     });
     // A file the owner already has still answers by its hash: it adds nothing.
     expect((await send(1, true)).status).toBe(200);

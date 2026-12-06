@@ -332,7 +332,7 @@ describe('the words', () => {
     expect(creditsLeftWords(12, 50)).toBe('38 of 50 left this month');
     expect(creditsLeftWords(60, 50)).toBe('0 of 50 left this month');
     expect(creditsUsedTitle(50)).toBe('This Month’s 50 AI Credits Are Used');
-    expect(creditsOffer('pro')).toBe('Pro has 1,000 a month.');
+    expect(creditsOffer('pro')).toBe('Pro has 500 a month.');
     expect(creditsOffer('team')).toBe('Pro for Teams has 500 a member a month.');
     expect(CREDITS_USED_PLAIN).not.toMatch(/\d|Pro|Free/);
   });

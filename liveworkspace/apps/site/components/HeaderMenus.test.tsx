@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { PUBLIC_REPO_URL } from '@liveworkspace/sites/security';
 import { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -74,7 +75,7 @@ describe('HeaderMenus', () => {
     ]);
   });
 
-  it('opens Support with Help, Build with AI, Status and Telemetry, current under a subpath', () => {
+  it('opens Support with Help, Build with AI, Status, Telemetry and the GitHub repository, current under a subpath', () => {
     state.path = '/help/livediagram';
     act(() => root.render(<HeaderMenus />));
     const rows = open('Support');
@@ -83,8 +84,15 @@ describe('HeaderMenus', () => {
       '/ai',
       '/status',
       '/telemetry',
+      PUBLIC_REPO_URL,
     ]);
-    expect(rows.map((row) => row.getAttribute('aria-current'))).toEqual(['page', null, null, null]);
+    expect(rows.map((row) => row.getAttribute('aria-current'))).toEqual([
+      'page',
+      null,
+      null,
+      null,
+      null,
+    ]);
   });
 
   it('lists Build with AI in Support, current on /ai', () => {
@@ -102,7 +110,9 @@ describe('HeaderMenus', () => {
     act(() => root.render(<HeaderMenus />));
     for (const name of ['Product', 'Support'] as const) {
       const hrefs = open(name).map((row) => row.getAttribute('href')!);
-      expect(hrefs.filter((href) => !href.includes('#'))).toEqual(headerMenuPages(name));
+      expect(hrefs.filter((href) => href.startsWith('/') && !href.includes('#'))).toEqual(
+        headerMenuPages(name),
+      );
       act(() => trigger(name).click());
     }
   });

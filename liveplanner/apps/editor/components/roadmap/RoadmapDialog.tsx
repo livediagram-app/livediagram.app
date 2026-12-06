@@ -32,7 +32,11 @@ import { RoadmapLimitReached } from './roadmap-limit';
 import { tierUsage, usePlanTier } from '@/components/tier/plan-tier';
 import { useTierReread } from '@/components/tier/use-tier-reread';
 import { GuestLimitNote } from '@/components/tier/GuestLimitNote';
-import { roadmapSwapConfirm, type RoadmapHolder } from '@/components/tier/tier-words';
+import {
+  roadmapGuestSentence,
+  roadmapSwapConfirm,
+  type RoadmapHolder,
+} from '@/components/tier/tier-words';
 import { RoadmapLimit } from './RoadmapLimit';
 import { defaultRoadmapSettings, settingsReady } from './roadmap-defaults';
 import type { RoadmapScope } from './roadmap-gate';
@@ -395,7 +399,9 @@ export function RoadmapDialog({
   // The owner (or the owning team) then has it from their own subscription.
   const ownUsage = tier.on ? tierUsage(tier, 'publicRoadmaps') : null;
   const limitMax = refused?.max ?? usage?.limit ?? null;
-  const limitUsed = refused?.used ?? usage?.used ?? ownUsage?.used;
+  // A tier that publishes none (Free) is at its limit with nothing counted.
+  const limitUsed =
+    refused?.used ?? usage?.used ?? ownUsage?.used ?? (limitMax === 0 ? 0 : undefined);
   const atLimit =
     tier.on &&
     state === 'draft' &&
@@ -559,11 +565,14 @@ export function RoadmapDialog({
             max={limitMax}
             holder={holder}
             busy={busy || makingForm}
-            onSwap={other && settings && settingsReady(settings) ? setSwapping : undefined}
+            // No swap where the tier publishes none: unpublishing another frees no place.
+            onSwap={
+              limitMax > 0 && other && settings && settingsReady(settings) ? setSwapping : undefined
+            }
           />
         ) : null}
         {guestAtLimit ? (
-          <GuestLimitNote sentence="This plan has its one public roadmap. Sign in to keep this plan as your own." />
+          <GuestLimitNote sentence={roadmapGuestSentence(refused?.max ?? guestUsage?.limit ?? 1)} />
         ) : null}
         {(state === 'draft' || state === 'published') && board && settings && data ? (
           <RoadmapSettingsForm

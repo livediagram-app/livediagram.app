@@ -51,10 +51,10 @@ export function PricingComparison({ account }: { account: AccountKnown }) {
             id="compare-title"
             className="text-2xl font-semibold tracking-tight text-slate-900 sm:text-3xl dark:text-white"
           >
-            Every Limit, Side by Side
+            Free and Pro, Compared
           </h2>
           <p className="mt-2 text-base leading-relaxed text-pretty text-slate-600 dark:text-slate-300">
-            What each tier includes. The limits are the same in every app.
+            What each plan includes and how far it goes, the same in every app.
           </p>
         </div>
         {account === 'out' ? (
@@ -62,7 +62,7 @@ export function PricingComparison({ account }: { account: AccountKnown }) {
             href={signInHref('/pricing')}
             className="relative touch-target-y text-[13px] font-semibold text-slate-700 underline decoration-slate-300 underline-offset-4 transition-colors hover:text-slate-900 hover:decoration-slate-500 dark:text-slate-200 dark:decoration-slate-600 dark:hover:text-white dark:hover:decoration-slate-400"
           >
-            Sign In to See Your Own Usage
+            Compare Your Usage
           </a>
         ) : account === 'in' ? (
           <span className="text-[13px] text-slate-500 dark:text-slate-400">

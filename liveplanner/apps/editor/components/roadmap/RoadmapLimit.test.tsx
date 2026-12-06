@@ -92,13 +92,26 @@ describe('Publish Roadmap at the owner’s limit', () => {
     expect(panel()!.getAttribute('role')).toBe('status');
     expect(panel()!.querySelector('svg')).toBeNull();
     expect(panel()!.textContent).toContain(
-      'Free publishes 1 roadmap, and “Product Roadmap” is using it. Pro publishes 10.',
+      'Free publishes 1 roadmap, and “Product Roadmap” is using it. Pro publishes as many as you like.',
     );
     expect(panel()!.textContent).toContain(
       'Visitors and votes on a published roadmap are never limited.',
     );
     // Never held off by numbers read a while ago: the owner may have upgraded since, and the api decides.
     expect(publish()).toHaveProperty('disabled', false);
+  });
+
+  it('on Free, which publishes none, says roadmaps come with Pro and offers no swap', async () => {
+    await open(
+      'owner',
+      { roadmaps: [], usage: { used: 0, limit: 0 } },
+      { publicRoadmaps: { used: 0 } },
+    );
+    await waitFor(() => expect(panel()).not.toBeNull());
+    expect(panel()!.textContent).toContain(
+      'Public roadmaps come with Pro. Pro publishes as many as you like.',
+    );
+    expect(screen.queryByRole('button', { name: 'Publish This One Instead' })).toBeNull();
   });
 
   it('in a plan with none out, where the api gives no count, reads the owner’s own count', async () => {
@@ -117,7 +130,7 @@ describe('Publish Roadmap at the owner’s limit', () => {
       roadmaps: [PRODUCT],
       boards: [BOARD, OTHER],
       forms: [],
-      usage: { used: 1, limit: 10 },
+      usage: { used: 1, limit: null },
       owner: ownerOf('owner'),
     });
     window.dispatchEvent(new Event('focus'));

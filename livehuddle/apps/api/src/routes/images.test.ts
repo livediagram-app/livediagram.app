@@ -156,10 +156,11 @@ describe('handleImages', () => {
 
   it("passes the service's refusals on: a full gallery, bytes that aren't the declared type", async () => {
     await uploaded();
-    media.env.IMAGE_MAX_PER_OWNER = '1';
+    media.env.IMAGE_MAX_BYTES_PER_OWNER = '1';
     const full = await upload(OTHER_PNG);
     expect(full.status).toBe(403);
-    expect(await full.json()).toMatchObject({ error: 'gallery_full', reason: 'count', limit: 1 });
+    expect(await full.json()).toMatchObject({ error: 'gallery_full', reason: 'bytes', limit: 1 });
+    delete media.env.IMAGE_MAX_BYTES_PER_OWNER;
     const fake = await upload(new Uint8Array([1, 2, 3, 4]), { owner: 'user_bob' });
     expect(fake.status).toBe(415);
   });

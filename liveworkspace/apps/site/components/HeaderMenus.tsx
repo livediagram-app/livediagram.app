@@ -29,7 +29,7 @@ const prepare = () => void HeaderMenuSurface.preload();
 const ChevronIcon = lucideGlyph(lucideChevronDown, 16);
 
 const TRIGGER =
-  'relative touch-target-y inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-2.5 py-1.5 text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600 aria-expanded:bg-slate-100 aria-expanded:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:aria-expanded:bg-slate-800 dark:aria-expanded:text-white';
+  'relative touch-target-y inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-1.5 text-slate-600 sm:px-2.5 transition-colors hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-600 aria-expanded:bg-slate-100 aria-expanded:text-slate-900 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white dark:aria-expanded:bg-slate-800 dark:aria-expanded:text-white';
 
 function HeaderMenu({ menu }: { menu: HeaderMenuName }) {
   const path = usePathname();
@@ -71,10 +71,10 @@ function HeaderMenu({ menu }: { menu: HeaderMenuName }) {
   );
 }
 
-/** Product and Support, side by side on the bar. Hidden below 768px, where the footer lists every link. */
+/** Product and Support, side by side on the bar, on a phone too (owner, 2026-12-06), closer together there. */
 export function HeaderMenus() {
   return (
-    <div className="flex items-center gap-1 max-md:hidden">
+    <div className="flex items-center sm:gap-1">
       <HeaderMenu menu="Product" />
       <HeaderMenu menu="Support" />
     </div>

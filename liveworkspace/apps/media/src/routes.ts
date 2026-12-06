@@ -370,18 +370,6 @@ function galleryFull(
   limits: PayerLimits | null,
 ) {
   const whose = limits ? { owner: limits.storageOwner } : {};
-  if (caps.maxImages !== null && totals.count >= caps.maxImages) {
-    return json(
-      {
-        error: 'gallery_full',
-        reason: 'count',
-        limit: caps.maxImages,
-        current: totals.count,
-        ...whose,
-      },
-      { status: 403 },
-    );
-  }
   if (caps.maxBytes !== null && totals.bytes + incoming > caps.maxBytes) {
     return json(
       {
@@ -438,13 +426,10 @@ async function upload(
     if (known) return answer(known, true);
   }
 
-  const caps: Caps = limits
-    ? { maxImages: null, maxBytes: limits.imageStorageBytes }
-    : {
-        maxImages: parsePositiveCap(env.IMAGE_MAX_PER_OWNER),
-        maxBytes: parsePositiveCap(env.IMAGE_MAX_BYTES_PER_OWNER),
-      };
-  if (caps.maxImages !== null || caps.maxBytes !== null) {
+  const caps: Caps = {
+    maxBytes: limits ? limits.imageStorageBytes : parsePositiveCap(env.IMAGE_MAX_BYTES_PER_OWNER),
+  };
+  if (caps.maxBytes !== null) {
     const full = galleryFull(caps, await ownerTotals(env, owner), declaredLength, limits);
     if (full) return full;
   }

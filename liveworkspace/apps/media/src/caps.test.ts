@@ -1,5 +1,5 @@
-// The gallery caps as deployed (liveworkspace/docs/specs/006-media/media.md "Uploads", step 4): 500 images and
-// 1 GiB a person, the same in production and staging, each read by parsePositiveCap as the Worker reads it.
+// The gallery cap as deployed (liveworkspace/docs/specs/006-media/media.md "Uploads", step 4): 1 GiB a person, the
+// same in production and staging, read by parsePositiveCap as the Worker reads it. No count cap (owner, 2026-12-06).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parsePositiveCap } from './env';
@@ -19,13 +19,9 @@ const valueIn = (text: string, name: string) =>
   new RegExp(`^${name} = "([^"]*)"$`, 'm').exec(text)?.[1];
 
 describe('gallery caps', () => {
-  it.each(['vars', 'env.staging.vars'])('holds 500 images and 1 GiB a person in [%s]', (header) => {
+  it.each(['vars', 'env.staging.vars'])('holds 1 GiB a person, and no count, in [%s]', (header) => {
     const vars = table(header);
-    expect(parsePositiveCap(valueIn(vars, 'IMAGE_MAX_PER_OWNER'))).toBe(500);
+    expect(valueIn(vars, 'IMAGE_MAX_PER_OWNER')).toBeUndefined();
     expect(parsePositiveCap(valueIn(vars, 'IMAGE_MAX_BYTES_PER_OWNER'))).toBe(1024 ** 3);
-  });
-
-  it('leaves room for 500 full-window screenshots (up to 1.1 MB each) under the byte cap', () => {
-    expect(500 * 1.1 * 1024 * 1024).toBeLessThan(1024 ** 3);
   });
 });

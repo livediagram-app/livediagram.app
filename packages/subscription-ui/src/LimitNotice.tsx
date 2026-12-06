@@ -29,7 +29,7 @@ export type LimitNoticeProps = {
   limit?: number | null;
   /** What happened, in one sentence, in place of the row's own: "Daily limit reached: rules run again tomorrow." */
   sentence?: string;
-  /** What the higher tier gives, in place of the row's own: "Pro runs 10,000 a month." Shown only to someone who may
+  /** What the higher tier gives, in place of the row's own: "Pro runs 5,000 a month." Shown only to someone who may
    *  upgrade. */
   offer?: string;
   /** Also nudge from 80% of the limit, quietly and once a day, someone on Free who may upgrade (default true). */

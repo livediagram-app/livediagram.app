@@ -52,21 +52,18 @@ async function pickStructure(
     { pagesHeldWords, reviewPages, setupLimitRefusal },
     { setupStructure, structureSuggestion },
     { pageCount },
-    { whenOpenPagesBound },
   ] = await Promise.all([
     import('@/components/setup/create-structure'),
     import('@/lib/knowledge-setup/setup-tree'),
     import('@liveknowledge/knowledge'),
     import('@liveknowledge/document'),
-    import('@/lib/knowledge-tier'),
   ]);
   const structure = setupStructure(id);
   if (!structure) return;
   const suggestion = structureSuggestion(structure);
   const pages = reviewPages(suggestion.pages);
-  // The owner's Knowledgebase Pages first (tiers.md): a structure that would pass them makes nothing, and says why,
-  // rather than pages the server would refuse to keep. Asked once the owner's usage has come, or after a moment.
-  await whenOpenPagesBound(4000);
+  // The knowledgebase's page bound first (tiers.md): a structure that would pass it makes nothing, and says why,
+  // rather than pages the server would refuse to keep.
   const over = setupLimitRefusal(pages, {
     existing: pageCount(chrome.get().tabs),
     replacing: true,

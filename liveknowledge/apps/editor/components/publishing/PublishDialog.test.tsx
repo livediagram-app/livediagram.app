@@ -281,14 +281,18 @@ describe('at the owner’s tier’s limit (Pro on)', () => {
 
   it('says so above What to Publish while every one the tier allows is published', async () => {
     api.apiPublishingState.mockResolvedValue(
-      state({ usage: { used: 1, limit: 1 }, owner: 'p:user_me' }),
+      state({ usage: { used: 0, limit: 0 }, owner: 'p:user_me' }),
     );
     await open();
-    expect(limit()!.textContent).toContain(
-      'You have 1 public Knowledgebase, the most Free publishes. Unpublish one to publish this.',
-    );
+    expect(limit()!.textContent).toContain('Publishing to the web comes with Pro.');
     // Publish stays on: the numbers may be from before an upgrade.
     expect((button('Publish') as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('says so on Free before any press, even with no count', async () => {
+    api.apiPublishingState.mockResolvedValue(state({ usage: { limit: 0 }, owner: 'p:user_me' }));
+    await open();
+    expect(limit()!.textContent).toContain('Publishing to the web comes with Pro.');
   });
 
   it('shows nothing below the limit, while published, or with no count', async () => {
@@ -312,8 +316,8 @@ describe('at the owner’s tier’s limit (Pro on)', () => {
       new ApiError('publish', 409, 'publish_limit_reached', {
         error: 'publish_limit_reached',
         limit: 'publicKnowledgebases',
-        used: 1,
-        max: 1,
+        used: 0,
+        max: 0,
       }),
     );
     await open();

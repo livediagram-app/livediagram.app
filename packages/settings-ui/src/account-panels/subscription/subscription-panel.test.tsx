@@ -299,10 +299,10 @@ describe('Settings › Subscription, your tier', () => {
     const change = (key: string) =>
       card.querySelector(`[data-lapsed-change="${key}"]`)!.textContent;
     expect(change('runs')).toBe(
-      'Automation Runs500 a month across all your items again, down from 10,000. Rules that send to Slack, Teams or a webhook stay on.Lower Limit',
+      'Automation Runs250 a month across all your items again, down from 5,000. Rules that send to Slack, Teams or a webhook stay on.Lower Limit',
     );
     expect(change('rules')).toBe(
-      'Automation Rules25 across all your items, down from 500. Every rule stays; new ones wait until you are under.Lower Limit',
+      'Automation Rules25 across all your items, down from unlimited. Every rule stays; new ones wait until you are under.Lower Limit',
     );
     // Over Free's storage: every image stays, and uploads wait.
     expect(change('images')).toBe(
@@ -324,7 +324,7 @@ describe('Settings › Subscription, your tier', () => {
     await ready(tier);
     const card = tier.querySelector('[data-back-on-free]') as HTMLElement;
     expect(card.querySelector('[data-lapsed-change="images"]')!.textContent).toBe(
-      'Image Storage500 MB again, down from 50 GB. Every image stays.Lower Limit',
+      'Image Storage500 MB again, down from 25 GB. Every image stays.Lower Limit',
     );
     fireEvent.click(within(card).getByRole('button', { name: 'Dismiss' }));
     expect(tier.querySelector('[data-back-on-free]')).toBeNull();
@@ -611,17 +611,17 @@ describe('Settings › Subscription, your usage', () => {
     const runs = within(line('automationRunsPerMonth')).getByRole('meter', {
       name: 'Automation Runs',
     });
-    expect(runs.getAttribute('aria-valuetext')).toBe('205 of 500 this month');
+    expect(runs.getAttribute('aria-valuetext')).toBe('205 of 250 this month');
     // Counted across every item, none named, with the limit on Pro beside it, which needs no key above the list.
     expect(usage.textContent).not.toContain('The grey figure');
     expect(line('automationRunsPerMonth').textContent).toContain('Every app');
     expect(line('automationRunsPerMonth').textContent).not.toContain('per item');
-    expect(line('automationRunsPerMonth').textContent).toContain('10,000 a month on Pro');
+    expect(line('automationRunsPerMonth').textContent).toContain('5,000 a month on Pro');
     // Not counted: the limit in words.
     const history = LIMIT_ROWS.find((row) => row.key === 'historyDays')!;
     expect(within(line('historyDays')).queryByRole('meter')).toBeNull();
     expect(line('historyDays').textContent).toContain(formatTierLimit(history, 'free'));
-    // Free's 500 a month, none taken yet: a meter like the rest.
+    // Free's 100 a month, none taken yet: a meter like the rest.
     expect(
       within(line('formResponsesPerMonth')).getByRole('meter', { name: 'Form Responses' }),
     ).toBeTruthy();
@@ -631,17 +631,23 @@ describe('Settings › Subscription, your usage', () => {
   it('on Pro: Pro’s limits and no grey figures', async () => {
     const { tier, usage } = await panel({
       me: meResponse({
-        personal: summary(ME, 'pro', { usage: { emailToBoard: { used: 40 } } }),
+        personal: summary(ME, 'pro', {
+          usage: { automationRuns: { used: 40 }, emailToBoard: { used: 40 } },
+        }),
       }),
     });
     await ready(tier);
     expect(usage.textContent).not.toContain('on Pro');
     expect(usage.textContent).not.toContain('The grey figure');
-    const hooks = usage.querySelector('[data-usage-row="emailToBoardPerMonth"]') as HTMLElement;
-    expect(within(hooks).getByRole('meter').getAttribute('aria-valuetext')).toBe(
-      '40 of 10,000 this month',
+    const runs = usage.querySelector('[data-usage-row="automationRunsPerMonth"]') as HTMLElement;
+    expect(within(runs).getByRole('meter').getAttribute('aria-valuetext')).toBe(
+      '40 of 5,000 this month',
     );
-    expect(within(hooks).queryByRole('button')).toBeNull();
+    expect(within(runs).queryByRole('button')).toBeNull();
+    // Unlimited on Pro: the count alone, no meter to fill.
+    const hooks = usage.querySelector('[data-usage-row="emailToBoardPerMonth"]') as HTMLElement;
+    expect(within(hooks).queryByRole('meter')).toBeNull();
+    expect(hooks.textContent).toContain('40 this month');
   });
 });
 
@@ -677,7 +683,7 @@ describe('Settings › Subscription, Show Usage For (Work Tracker 1553)', () => 
     expect(usage.textContent).toContain(
       'Items in your personal library count toward these limits.',
     );
-    expect(runs(usage)).toBe('205 of 500 this month');
+    expect(runs(usage)).toBe('205 of 250 this month');
 
     // A team the person is only a member of: its usage all the same.
     fireEvent.change(select, { target: { value: 'team_north' } });
@@ -690,7 +696,7 @@ describe('Settings › Subscription, Show Usage For (Work Tracker 1553)', () => 
     expect(usage.textContent).toContain(
       'Everything in North’s library counts toward these limits, shared by everyone in it.',
     );
-    expect(runs(usage)).toBe('12 of 500 this month');
+    expect(runs(usage)).toBe('12 of 250 this month');
     // On Free, what Pro for Teams allows beside each row.
     expect(usage.textContent).toContain('on Pro for Teams');
 

@@ -434,15 +434,15 @@ export const LANDING_SECTIONS: LandingSection[] = [
     label: 'liveworkspace',
     title: 'Part of liveworkspace',
     description:
-      'Embed a diagram from livediagram, a board from liveplanner, a document from livedocuments, a design from livedesign or a Space from livehuddle, and the page shows it as it is now. One account opens every app, and a knowledgebase is shared like everything else, with Editor, Participant and Viewer roles. Publish one, or a section of it, as a public site anyone can read, keep one Offline, or mirror it to Google Drive.',
+      'Embed a diagram from livediagram, a board from liveplanner, a document from livedocuments, a design from livedesign or a Space from livehuddle, and the page shows it as it is now. One account opens every app, and a knowledgebase is shared like everything else, with Editor, Participant and Viewer roles. With Pro, publish one, or a section of it, as a public site anyone can read, keep one Offline, or mirror it to Google Drive.',
     points: [
       'Live embeds from five apps',
       'Editor, Participant and Viewer roles',
-      'Publish to the web for anyone to read',
+      'Publish to the web with Pro, for anyone to read',
     ],
     art: <WorkspaceArt />,
     metaDescription:
-      'Live embeds from five apps, Editor, Participant and Viewer roles, Publish to the Web, Automations, calls, Offline and the Google Drive mirror.',
+      'Live embeds from five apps, Editor, Participant and Viewer roles, Publish to the Web with Pro, Automations, calls, Offline and the Google Drive mirror.',
     items: [
       {
         title: 'Live Embeds From Five Apps',

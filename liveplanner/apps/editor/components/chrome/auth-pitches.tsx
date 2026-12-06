@@ -62,7 +62,7 @@ export const ACCOUNT_PITCH_ROWS: readonly PitchRow[] = [
     tone: 'amber',
     icon: PAGE,
     title: 'Still free',
-    line: 'Every feature works on Free. No trial, no card.',
+    line: 'Almost every feature works on Free. No trial, no card.',
   },
 ];
 

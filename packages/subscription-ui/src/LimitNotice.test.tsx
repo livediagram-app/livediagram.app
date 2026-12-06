@@ -37,7 +37,7 @@ describe('LimitNotice', () => {
     const notice = screen.getByRole('status');
     expect(notice.getAttribute('data-callout')).toBe('warning');
     expect(notice.textContent).toContain(`this month’s limit of ${LIMIT} is reached`);
-    expect(notice.textContent).toContain('Pro gives you 10,000 a month.');
+    expect(notice.textContent).toContain('Pro gives you 5,000 a month.');
     expect(screen.getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Ask an Admin' })).toBeNull();
   });
@@ -51,7 +51,7 @@ describe('LimitNotice', () => {
       />,
     );
     expect(screen.getByRole('status').textContent).toContain(
-      'Pro for Teams gives the team 5,000 a member.',
+      'Pro for Teams gives the team 2,500 a member.',
     );
     expect(screen.getByRole('button', { name: 'Upgrade Team' })).toBeTruthy();
   });
@@ -88,7 +88,7 @@ describe('LimitNotice', () => {
       />,
     );
     const notice = screen.getByRole('status');
-    expect(notice.textContent).toContain('this month’s limit of 10,000 is reached');
+    expect(notice.textContent).toContain('this month’s limit of 5,000 is reached');
     expect(notice.querySelector('button')).toBeNull();
   });
 
@@ -153,11 +153,11 @@ describe('LimitNotice', () => {
         used={LIMIT}
         owner={ownerView(ME, 'upgrade')}
         sentence="Daily limit reached: rules run again tomorrow."
-        offer="Pro runs 10,000 a month."
+        offer="Pro runs 5,000 a month."
       />,
     );
     expect(screen.getByRole('status').textContent).toContain(
-      'Daily limit reached: rules run again tomorrow. Pro runs 10,000 a month.',
+      'Daily limit reached: rules run again tomorrow. Pro runs 5,000 a month.',
     );
   });
 
@@ -190,18 +190,18 @@ describe('LimitNotice', () => {
 
   it('nudges from 80% once a day, only someone on Free who may upgrade', () => {
     const { unmount } = render(
-      <LimitNotice limitKey="automationRunsPerMonth" used={405} owner={ownerView(ME, 'upgrade')} />,
+      <LimitNotice limitKey="automationRunsPerMonth" used={205} owner={ownerView(ME, 'upgrade')} />,
     );
     const nudge = screen.getByRole('status');
     expect(nudge.getAttribute('data-callout')).toBe('info');
-    expect(nudge.textContent).toContain('95 left this month.');
+    expect(nudge.textContent).toContain('45 left this month.');
     expect(screen.getByRole('button', { name: 'See Pro' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }));
     expect(screen.queryByRole('status')).toBeNull();
     unmount();
     // Not again today, in this browser.
     render(
-      <LimitNotice limitKey="automationRunsPerMonth" used={410} owner={ownerView(ME, 'upgrade')} />,
+      <LimitNotice limitKey="automationRunsPerMonth" used={210} owner={ownerView(ME, 'upgrade')} />,
     );
     expect(screen.queryByRole('status')).toBeNull();
   });
@@ -210,19 +210,19 @@ describe('LimitNotice', () => {
     const { container, rerender } = render(
       <LimitNotice
         limitKey="automationRunsPerMonth"
-        used={405}
+        used={205}
         owner={ownerView(GARDEN, 'ask_admin')}
       />,
     );
     expect(container.innerHTML).toBe('');
     rerender(
-      <LimitNotice limitKey="automationRunsPerMonth" used={405} owner={ownerView(ME, 'none')} />,
+      <LimitNotice limitKey="automationRunsPerMonth" used={205} owner={ownerView(ME, 'none')} />,
     );
     expect(container.innerHTML).toBe('');
     rerender(
       <LimitNotice
         limitKey="automationRunsPerMonth"
-        used={405}
+        used={205}
         owner={ownerView(ME, 'upgrade')}
         near={false}
       />,

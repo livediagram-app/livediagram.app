@@ -100,7 +100,7 @@ describe('TeamPlan', () => {
     });
     expect(list.getAttribute('data-usage-list')).toBe(GARDEN);
     const runs = list.querySelector('[data-usage-row="automationRunsPerMonth"]') as HTMLElement;
-    expect(runs.textContent).toContain('40 of 500');
+    expect(runs.textContent).toContain('40 of 250');
     expect(runs.textContent).toContain('a member on Pro for Teams');
     expect(screen.getByText(/counts toward these limits, shared by everyone/)).toBeTruthy();
   });

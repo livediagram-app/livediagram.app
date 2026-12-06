@@ -65,7 +65,7 @@ export type EmailIntakesResponse = {
   types: EmailIntakeType[];
   // With Pro on: the owner's monthly limit of emails to boards over every plan they own, whether this plan found
   // their month (UTC) used, and that owner. What they used is theirs alone.
-  month?: { limit: number; full: boolean };
+  month?: { limit: number | null; full: boolean };
   owner?: TierOwner;
 };
 

@@ -79,7 +79,7 @@ export const FAQ_CATEGORIES: FaqCategory[] = [
     items: [
       {
         q: 'Is it really free?',
-        a: 'Yes. Every feature works on the free plan, with no trial and no card. Paid plans raise a few limits.',
+        a: 'Yes. Almost every feature works on the free plan, with no trial and no card. Pro adds public roadmaps and raises a few limits.',
       },
       {
         q: 'How is it free? What is the catch?',

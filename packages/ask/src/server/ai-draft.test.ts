@@ -3,6 +3,7 @@
 // alone.
 import { describe, expect, it, vi } from 'vitest';
 import type { ModelRequest } from '@liveworkspace/ai';
+import { BUILT_IN_CEILING_PER_PERSON_PER_DAY } from '@liveworkspace/subscription';
 import { openAiDraft } from './ai-draft';
 
 const REQUEST: ModelRequest = {
@@ -132,7 +133,7 @@ describe('openAiDraft on AI credits (019 "Credits first, ceilings behind")', () 
       message:
         'Built-in AI has done all it can for you today. Try again tomorrow, or use your own AI key.',
     });
-    expect(spend).toHaveBeenCalledWith('acc_1', 0, 1000);
+    expect(spend).toHaveBeenCalledWith('acc_1', 0, BUILT_IN_CEILING_PER_PERSON_PER_DAY);
     expect((await refusalOf(await open({ spend, credits: paid, ceiling: 'Own.' })))?.message).toBe(
       'Own.',
     );

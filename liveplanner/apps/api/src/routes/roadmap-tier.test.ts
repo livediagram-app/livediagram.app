@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { RoadmapErrorBody, RoadmapResponse, RoadmapsResponse } from '@liveplanner/api-schema';
 import { presetSetup } from '@liveplanner/items';
+import { TIER_LIMITS } from '@liveworkspace/subscription';
 import { identityOf } from '../plan-room/automations/test-automation-world';
 import { endRepeatWorld, OWNER } from '../plan-room/test-repeat-world';
 import { fakeSubscription, setPlanOwner, type FakeSubscription } from '../plan-room/tier/test-tier';
@@ -8,7 +9,8 @@ import { roadmapsOf } from '../roadmap/roadmap-store';
 import { roadmapWorld, settingsOf, type RoadmapWorld } from './roadmap-test-world';
 
 // Public roadmaps an owner may hold (docs/specs/026-plan/public-roadmap.md "Tiers"): with Pro on, the plan's OWNER's
-// tier's, counted by the subscription service's gauge over all their plans; with Pro off, as many as they like.
+// tier's, counted by the subscription service's gauge over all their plans; with Pro off, as many as they like. Free
+// publishes none and Pro as many as it likes (owner, 2026-12-06).
 vi.mock(
   '../auth/accounts',
   async () => (await import('../plan-room/test-accounts-mock')).accountsMock,
@@ -53,12 +55,18 @@ const plan = () => w.plans.get('A')!;
 const read = (code: string) => w.raw(new Request(`https://api.test/api/roadmaps/A/${code}`));
 // As if every roadmap was published before Pro: no row was ever counted.
 const uncount = () => plan().db.prepare('UPDATE roadmaps SET counted = NULL').run();
+// No tier has a number of roadmaps between none and unlimited, so how places are held at a limit is shown as if Free
+// published one (a guest's plan reads the same figures).
+const freeAllowsOne = () => {
+  TIER_LIMITS.free.publicRoadmaps = 1;
+};
 
 beforeEach(() => {
   vi.spyOn(console, 'info').mockImplementation(() => undefined);
   vi.spyOn(console, 'warn').mockImplementation(() => undefined);
 });
 afterEach(() => {
+  TIER_LIMITS.free.publicRoadmaps = 0;
   vi.useRealTimers();
   vi.restoreAllMocks();
   endRepeatWorld();
@@ -79,7 +87,23 @@ describe('with Pro off', () => {
 });
 
 describe('the owner’s roadmaps', () => {
-  it('refuses the publish past Free’s 1 with the limit, and never a settings change', async () => {
+  it('refuses every publish on Free, which publishes none', async () => {
+    await world({});
+    const over = await publish('b1');
+    expect(over.status).toBe(409);
+    expect(await over.json<RoadmapErrorBody>()).toEqual({
+      error: 'roadmap_limit_reached',
+      limit: 'publicRoadmaps',
+      used: 0,
+      max: 0,
+    });
+    expect(await roadmapsOf(w.planEnv(), 'A')).toHaveLength(0);
+    expect(counted()).toEqual([]);
+    expect(await list()).toMatchObject({ usage: { used: 0, limit: 0 }, owner: ME });
+  });
+
+  it('refuses the publish past a limit of one with the limit, and never a settings change', async () => {
+    freeAllowsOne();
     await world({});
     expect((await publish('b1')).status).toBe(201);
     const over = await publish('b2');
@@ -99,20 +123,20 @@ describe('the owner’s roadmaps', () => {
   });
 
   it('gives the place back on Unpublish', async () => {
-    await world({});
+    await world({ [ME]: 'pro' });
     await publish('b1');
     expect(counted()).toEqual(['A:b1']);
     await w.as('owner', 'DELETE', '/roadmaps/b1');
     expect(counted()).toEqual([]);
     expect((await publish('b2')).status).toBe(201);
-    expect((await list()).usage).toEqual({ used: 1, limit: 1 });
+    expect((await list()).usage).toEqual({ used: 1, limit: null });
   });
 
-  it('allows more on Pro, and none are limited for a team on Pro for Teams', async () => {
+  it('allows as many as you like on Pro, and on Pro for Teams', async () => {
     await world({ [ME]: 'pro', 't:team_1': 'team' });
     expect((await publish('b1')).status).toBe(201);
     expect((await publish('b2')).status).toBe(201);
-    expect((await list()).usage).toEqual({ used: 2, limit: 10 });
+    expect((await list()).usage).toEqual({ used: 2, limit: null });
     setPlanOwner(plan().db, 'A', OWNER, 'team_1');
     expect(await list()).toMatchObject({ usage: { limit: null }, owner: 't:team_1' });
   });
@@ -120,10 +144,9 @@ describe('the owner’s roadmaps', () => {
   it('holds a Free team’s plan to Free though its owner and the person publishing have Pro', async () => {
     await world({ [ME]: 'pro', 'p:user_2abcdefghijklmnopqrstuvwxyz1': 'pro' });
     setPlanOwner(plan().db, 'A', OWNER, 'team_1');
-    expect((await w.as('team', 'PUT', '/roadmaps/b1', settingsOf())).status).toBe(201);
-    const over = await w.as('team', 'PUT', '/roadmaps/b2', settingsOf());
+    const over = await w.as('team', 'PUT', '/roadmaps/b1', settingsOf());
     expect(over.status).toBe(409);
-    expect(counted('t:team_1')).toEqual(['A:b1']);
+    expect(counted('t:team_1')).toEqual([]);
     expect(counted()).toEqual([]);
   });
 
@@ -153,7 +176,23 @@ describe('the owner’s roadmaps', () => {
     expect(headed.status).toBe(409);
   });
 
+  it('takes every roadmap down, rows and links kept, when the owner moves to Free', async () => {
+    await world({ [ME]: 'pro' });
+    const first = (await (await publish('b1')).json<RoadmapResponse>()).roadmap.code;
+    uncount();
+    fake.gauges.clear();
+    fake.set(ME, 'free');
+    plan().restart();
+    const listed = await list();
+    expect(listed.roadmaps).toEqual([]);
+    expect(listed.usage).toEqual({ used: 0, limit: 0 });
+    expect(counted()).toEqual([]);
+    expect((await read(first)).status).toBe(404);
+    expect(await roadmapsOf(w.planEnv(), 'A')).toHaveLength(1);
+  });
+
   it('counts the roadmaps a plan had before, oldest first: within the limit none comes down, past it the oldest stay', async () => {
+    freeAllowsOne();
     await world({ [ME]: 'pro' });
     const first = (await (await publish('b1')).json<RoadmapResponse>()).roadmap.code;
     const second = (await (await publish('b2')).json<RoadmapResponse>()).roadmap.code;
@@ -222,6 +261,7 @@ describe('the owner’s roadmaps', () => {
   });
 
   it('moves the places to the new owner when the plan moves: the oldest take what the new owner has', async () => {
+    freeAllowsOne();
     await world({ [ME]: 'pro' });
     const first = (await (await publish('b1')).json<RoadmapResponse>()).roadmap.code;
     const second = (await (await publish('b2')).json<RoadmapResponse>()).roadmap.code;
@@ -235,6 +275,7 @@ describe('the owner’s roadmaps', () => {
   });
 
   it('never serves two on a limit of one by deleting a board, publishing another and undoing the delete', async () => {
+    freeAllowsOne();
     await world({});
     const first = (await (await publish('b1')).json<RoadmapResponse>()).roadmap.code;
     // Board b1 is deleted from the canvas; b2 is published in its place.
@@ -278,13 +319,12 @@ describe('the owner’s roadmaps', () => {
 
   it('publishes again straight after an upgrade, and lists the place once it is held', async () => {
     await world({});
-    await publish('b1');
-    expect((await publish('b2')).status).toBe(409);
+    expect((await publish('b1')).status).toBe(409);
     // The owner pays. Nothing forgets what it remembered of them (the room's minute, the client's): the publish is
     // the service's to count, and its answer says the tier moved, so the list reads the limits again.
     fake.tiers.set(ME, 'pro');
-    expect((await publish('b2')).status).toBe(201);
-    expect((await list()).usage).toEqual({ used: 2, limit: 10 });
+    expect((await publish('b1')).status).toBe(201);
+    expect((await list()).usage).toEqual({ used: 1, limit: null });
   });
 
   it('asks about a roadmap over the limit once a minute at most, however often the list is read', async () => {
@@ -304,19 +344,28 @@ describe('the owner’s roadmaps', () => {
   it('counts a guest’s plan in the plan alone, against Free, and never asks the service', async () => {
     await world({});
     setPlanOwner(plan().db, 'A', 'guest_abc');
-    const first = (await (await publish('b1')).json<RoadmapResponse>()).roadmap.code;
-    const over = await publish('b2');
+    const over = await publish('b1');
     expect(over.status).toBe(409);
     expect(await over.json<RoadmapErrorBody>()).toEqual({
       error: 'roadmap_limit_reached',
       limit: 'publicRoadmaps',
-      used: 1,
-      max: 1,
+      used: 0,
+      max: 0,
       guest: true,
     });
     const listed = await list();
-    expect(listed).toMatchObject({ usage: { used: 1, limit: 1 }, guest: true });
+    expect(listed).toMatchObject({ usage: { used: 0, limit: 0 }, guest: true });
     expect(listed.owner).toBeUndefined();
+    expect(fake.calls).toEqual([]);
+  });
+
+  it('counts a guest’s plan in the plan alone at a limit of one', async () => {
+    freeAllowsOne();
+    await world({});
+    setPlanOwner(plan().db, 'A', 'guest_abc');
+    const first = (await (await publish('b1')).json<RoadmapResponse>()).roadmap.code;
+    const over = await publish('b2');
+    expect(await over.json<RoadmapErrorBody>()).toMatchObject({ used: 1, max: 1, guest: true });
     expect((await read(first)).status).toBe(200);
     expect(fake.calls).toEqual([]);
   });

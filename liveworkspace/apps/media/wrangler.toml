@@ -39,9 +39,8 @@ globs = ["**/*.ttf", "**/*.otf"]
 # Pro (liveworkspace/docs/specs/019-subscription/subscription.md "The flag"): off by default, so there are no tiers and
 # nothing asks the subscription service. "true" turns it on, with SUBSCRIPTION_KEY set (wrangler secret put).
 PRO_ENABLED = "false"
-# Per person, across every app: 500 images and 1 GB (a full-window screenshot is 0.3 to 1.1 MB, so 1 GB holds
-# the 500 with room to spare).
-IMAGE_MAX_PER_OWNER = "500"
+# Per person, across every app: 1 GB of images, however many (a full-window screenshot is 0.3 to 1.1 MB). Images are
+# never capped by how many (owner, 2026-12-06).
 IMAGE_MAX_BYTES_PER_OWNER = "1073741824"
 # Walkthroughs (liveworkspace/docs/specs/006-media/walkthroughs.md "Limits"), per person across every app: 50, and 1 GB
 # of recordings (25 ten-minute videos at the recorder's bit rate, far more with the camera off).
@@ -105,7 +104,6 @@ workers_dev = false
 PRO_ENABLED = "false"
 # Staging's own subscription service, for when Pro is on.
 SUBSCRIPTION_URL = "https://staging.liveworkspace.app/api/subscription"
-IMAGE_MAX_PER_OWNER = "500"
 IMAGE_MAX_BYTES_PER_OWNER = "1073741824"
 WALKTHROUGH_MAX_PER_OWNER = "50"
 WALKTHROUGH_MAX_BYTES_PER_OWNER = "1073741824"

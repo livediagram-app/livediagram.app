@@ -177,7 +177,7 @@ describe('the pricing page, signed out', () => {
     // Largest Image is the same on every tier, so it is not compared (owner, 2026-11-23).
     expect(table.querySelector('[data-limit-row="imageMaxBytes"]')).toBeNull();
     expect(within(table).queryByRole('columnheader', { name: 'Your Usage Now' })).toBeNull();
-    const link = screen.getByRole('link', { name: 'Sign In to See Your Own Usage' });
+    const link = screen.getByRole('link', { name: 'Compare Your Usage' });
     expect(link.getAttribute('href')).toContain(encodeURIComponent('/pricing'));
   });
 });
@@ -222,7 +222,7 @@ describe('the pricing page, signed in', () => {
       within(
         table.querySelector('[data-limit-row="automationRunsPerMonth"]') as HTMLElement,
       ).getAllByRole('cell')[0]!.textContent,
-    ).toBe('205 of 500 this month');
+    ).toBe('205 of 250 this month');
     expect(
       within(card('free')).getByRole('link', { name: 'Compare the Limits' }).getAttribute('href'),
     ).toBe('#compare');

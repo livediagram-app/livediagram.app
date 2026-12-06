@@ -239,9 +239,10 @@ With `PRO_ENABLED` off the table above stands. With it on ([subscription.md](../
 | Limit               | Free      | Pro        | Pro for Teams | In place of                                         |
 | ------------------- | --------- | ---------- | ------------- | --------------------------------------------------- |
 | Walkthrough Length  | 5 minutes | 30 minutes | 30 minutes    | `WALKTHROUGH_MAX_MS`                                |
-| Walkthroughs Stored | 5         | no limit   | no limit      | `WALKTHROUGH_MAX_PER_OWNER` (per person, every app) |
+| Walkthroughs Stored | 5         | 250        | 250 a person  | `WALKTHROUGH_MAX_PER_OWNER` (per person, every app) |
 
-The 50 per item stays as a safety cap, and so does `WALKTHROUGH_MAX_BYTES_PER_OWNER`. As for pictures
+The 50 per item stays as a safety cap. `WALKTHROUGH_MAX_BYTES_PER_OWNER` applies only with Pro off: with it on
+the count is the one limit, never a size (owner, 2026-12-06), so a person never meets a hidden 1 GiB. As for pictures
 ([media.md](media.md) "With Pro on"), the two limits follow two rules. **Walkthroughs Stored is the recorder's own
 tier's, always**, on whoever's item they record: what a person keeps is theirs in every app. **Walkthrough Length is
 the better** of the recorder's own and the item's owner's, for a recording made on that item: the app's door names
@@ -253,8 +254,8 @@ longest the caller may record on this item, how many they have stored, how many 
 scope whose tier set the length (`owner`) and the scope whose tier set how many are kept (`storedOwner`, always the
 recorder's own). The recorder stops at `maxMs` and the dock counts against it ("4:12 / 5:00"); with Pro off, or from a
 door that sends no limits, it uses `WALKTHROUGH_MAX_MS`. With `stored` at `storedLimit` the Record button gives way to
-a notice: "You have 5 walkthroughs, the most Free keeps. Delete one to record another, or keep as many as you like
-with Pro." A recording that stopped at the length limit says, once saved, "Saved at 5:00" over "Your walkthrough
+a notice: "You have 5 walkthroughs, the most Free keeps. Delete one to record another, or keep up to 250 with
+Pro." A recording that stopped at the length limit says, once saved, "Saved at 5:00" over "Your walkthrough
 reached Free's 5 minutes and is saved in full. Pro records up to 30 minutes." The offer (**See Pro**, **Upgrade to
 Pro**) is only for someone who may upgrade the owner named. While a tier above records longer, the list's foot says so
 before anything is recorded and after, over Record Walkthrough (owner, 2026-11-22): "Free records up to 5 minutes.
@@ -430,7 +431,7 @@ controls have room (owner, 2026-11-17). It lists every walkthrough the person re
 - **With Pro on, what the person's tier keeps** (owner, 2026-11-22), over the cards: the shared usage meter, Stored
   and "3 of 5" (the count alone where the tier keeps any number), then one quiet line, "Each up to 5 minutes. Your
   walkthroughs in every app count here.", in the tier's own figures. On Free a ProNote follows: "Free keeps 5
-  walkthroughs of up to 5 minutes. Pro keeps any number, up to 30 minutes." with See Pro. The figures come with the
+  walkthroughs of up to 5 minutes. Pro keeps 250, up to 30 minutes." with See Pro. The figures come with the
   list: `GET /app/walkthroughs?owner=` also answers `limits` (`{ maxMs, stored, storedLimit, owner, storedOwner }`,
   the person's own tier, never an item's), which each app's door passes on for `?mine=1`. With Pro off there are no
   `limits` and nothing is drawn. The Image Gallery shows the same for Image Storage ([media.md](media.md) "With Pro

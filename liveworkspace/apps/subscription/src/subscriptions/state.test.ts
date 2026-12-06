@@ -367,7 +367,7 @@ describe('what a row is worth', () => {
       expect(entitlementAt('p:user_ada', row, NOW)).toMatchObject({
         tier: 'pro',
         seats: 1,
-        limits: { aiCreditsPerMonth: 1000, ownAiKey: true },
+        limits: { aiCreditsPerMonth: 500, ownAiKey: true },
       });
     }
   });
@@ -380,7 +380,7 @@ describe('what a row is worth', () => {
       limits: {
         aiCreditsPerMonth: 2500,
         callMinutesPerMonth: 12_500,
-        automationRunsPerMonth: 25_000,
+        automationRunsPerMonth: 12_500,
         publicRoadmaps: null,
       },
     });

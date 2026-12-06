@@ -77,8 +77,9 @@ the interface says "Publish to the Web", "public site" and "Published", never "P
 
 With Pro off nothing here applies: an owner publishes as many knowledgebases as they hold. With
 [Pro on](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) the knowledgebases an owner has
-published at once, over all their knowledgebases, are limited by the **owner's tier** (Free 1, Pro 10, Pro for Teams
-unlimited; owner, 2026-11-22): a team's for a knowledgebase in a team's library, otherwise the owning person's
+published at once, over all their knowledgebases, are limited by the **owner's tier**: publishing is Pro's (owner,
+2026-12-06; Free 1 and Pro 10 before), so Free publishes none and Pro and Pro for Teams any number. A site published
+on Free before keeps its place and keeps answering. It is a team's for a knowledgebase in a team's library, otherwise the owning person's
 ([tiers.md](tiers.md) "Public Knowledgebases").
 
 - **Publish** asks the subscription service for one more (its `publicKnowledgebases` gauge, keyed by the
@@ -112,14 +113,12 @@ unlimited; owner, 2026-11-22): a team's for a knowledgebase in a team's library,
 
 ### What the dialog shows
 
-Only with Pro on. A knowledgebase not published, while its owner has published every knowledgebase their tier
-allows (the state's `usage`, or a refused Publish's own numbers), shows a notice above What to Publish: "You have 1
-public Knowledgebase, the most Free publishes. Unpublish one to publish this, or publish up to 10 with Pro." Its
-button is **Upgrade to Pro** for the owner or a team admin. A team's other members read the sentence without its
-offer, "...Unpublish one to publish this.", with **Ask an Admin**; anyone else reads it with no button (the shared
-LimitNotice). On Pro the sentence names Pro and offers nothing more: "You have 10 public Knowledgebases, the most
-Pro publishes. Unpublish one to publish this." A guest's knowledgebase holds at most its own one site, so it never
-meets the limit. Publish stays on: the numbers may be from before an upgrade, so a press asks the api, which answers with the
+Only with Pro on. A knowledgebase not published on Free (the state's `usage` limit of 0, or a refused Publish's own
+numbers) shows a notice above What to Publish before any press: "Publishing to the web comes with Pro. Pro publishes
+as many as you like." Its button is **Upgrade to Pro** for the owner or a team admin. A team's other members read
+"Publishing to the web comes with Pro." with **Ask an Admin**; anyone else reads it with no button (the shared
+LimitNotice). A guest's knowledgebase reads the same, with no button. At a counted limit (a tier that publishes some,
+none today) it reads "You have 10 public Knowledgebases, the most X publishes. Unpublish one to publish this." Publish stays on: the numbers may be from before an upgrade, so a press asks the api, which answers with the
 limit when it still holds.
 
 ## What goes public, and what never does

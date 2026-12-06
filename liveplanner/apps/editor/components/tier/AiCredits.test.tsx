@@ -114,7 +114,7 @@ describe('Describe a Rule', () => {
     const notice = await screen.findByRole('status');
     expect(draft).toHaveBeenCalledTimes(1);
     expect(notice.textContent).toMatch(STARTS);
-    expect(notice.textContent).toContain('Pro has 1,000 a month.');
+    expect(notice.textContent).toContain('Pro has 500 a month.');
     await waitFor(() =>
       expect(within(notice).getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy(),
     );

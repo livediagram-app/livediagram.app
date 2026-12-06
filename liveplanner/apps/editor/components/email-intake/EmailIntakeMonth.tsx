@@ -17,16 +17,19 @@ export function EmailIntakeMonth({
   month,
 }: {
   tier: PlanTier;
-  month: { limit: number; full: boolean };
+  month: { limit: number | null; full: boolean };
 }) {
   // The clock as it first drew: the day the month starts again.
   const [now] = useState(() => Date.now());
   const usage = tierUsage(tier, 'emailToBoard');
+  // Unlimited (Pro, owner 2026-12-06): no month to count against.
+  if (month.limit === null) return null;
+  const limit = month.limit;
   // Used once a message was refused (the plan remembers it), or as soon as the owner's own count reaches the limit:
   // the owner never sees a full meter with no word of the mail that follows.
   const full = month.full || (!!usage && usage.used >= usage.limit);
   if (!usage && !full) return null;
-  const words = emailsSpentWords(usage?.limit ?? month.limit, tier.voice, now);
+  const words = emailsSpentWords(usage?.limit ?? limit, tier.voice, now);
   return (
     <div className="flex flex-col gap-2" data-email-intake-month="">
       {usage ? (
@@ -43,8 +46,8 @@ export function EmailIntakeMonth({
       {full && tier.settled ? (
         <LimitNotice
           limitKey="emailToBoardPerMonth"
-          used={usage?.limit ?? month.limit}
-          limit={usage?.limit ?? month.limit}
+          used={usage?.limit ?? limit}
+          limit={usage?.limit ?? limit}
           owner={tier.owner}
           sentence={words.sentence}
           offer={words.offer}

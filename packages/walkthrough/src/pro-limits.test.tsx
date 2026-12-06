@@ -80,7 +80,7 @@ describe('the Walkthroughs list at the stored limit', () => {
     const notice = await screen.findByRole('status');
     await waitFor(() =>
       expect(notice.textContent).toContain(
-        'You have 5 walkthroughs, the most Free keeps. Delete one to record another, or keep as many as you like with Pro.',
+        'You have 5 walkthroughs, the most Free keeps. Delete one to record another, or keep up to 250 with Pro.',
       ),
     );
     expect(screen.getByRole('button', { name: 'Upgrade to Pro' })).toBeTruthy();

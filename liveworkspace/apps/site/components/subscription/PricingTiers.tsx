@@ -39,8 +39,8 @@ const EDGE: Record<Tier, string> = {
 
 const PITCH: Record<Tier, string> = {
   free: 'Everything you need to plan, draw, write and meet together.',
-  pro: 'Higher limits for your personal library, one plan across all of our apps.',
-  team: 'The highest limits, pooled across everyone in a team’s library.',
+  pro: 'Higher limits for the features that cost us money to run, across your entire personal library.',
+  team: 'Higher limits for the features that cost us money to run, for everybody in your team.',
 };
 
 /**

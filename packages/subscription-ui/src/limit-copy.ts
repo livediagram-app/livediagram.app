@@ -41,7 +41,7 @@ export function nearLimitSentence(row: LimitRow, used: number, limit: number): s
   return `${row.label}: ${left} left${period ? ` ${period}` : ''}.`;
 }
 
-/** What the tier above gives for this row, for someone who may upgrade: "Pro gives you 10,000 a month." Null where the
+/** What the tier above gives for this row, for someone who may upgrade: "Pro gives you 5,000 a month." Null where the
  *  owner already has that tier, or it gives no more. */
 export function offerSentence(row: LimitRow, view: OwnerView): string | null {
   const tier = upgradeTier(view);

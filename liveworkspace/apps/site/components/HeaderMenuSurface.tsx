@@ -6,12 +6,14 @@ import {
   lucideChartLine,
   lucideCircleHelp,
   lucideColumns2,
+  lucideGitFork,
   lucideHeartPulse,
   lucideLayoutGrid,
   lucideSparkles,
   lucideTag,
   lucideUsers,
 } from '@liveworkspace/icons/lucide';
+import { PUBLIC_REPO_URL } from '@liveworkspace/sites/security';
 import { proOn } from '@liveworkspace/subscription-ui/flag';
 import { lucideGlyph, useClickOutside, useMenu, type MenuButton } from '@liveworkspace/ui';
 import { isCurrent, type HeaderMenuName } from './header-menu-pages';
@@ -80,6 +82,13 @@ const SUPPORT_ROWS: Row[] = [
     hint: 'What we count, and why',
     icon: lucideGlyph(lucideChartLine, 16),
   },
+  // The one public repository every app is built in (owner, 2026-12-06): another site, so no page of this one.
+  {
+    href: PUBLIC_REPO_URL,
+    label: 'GitHub Repository',
+    hint: 'Our open source code',
+    icon: lucideGlyph(lucideGitFork, 16),
+  },
 ];
 
 export type HeaderMenuSurfaceProps = {
@@ -109,7 +118,7 @@ export function HeaderMenuSurface({
     <div
       ref={attach}
       {...surfaceProps}
-      className="absolute top-full left-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] animate-fade-in rounded-xl border border-(--account-line) bg-(--account-surface) p-1.5 shadow-lg shadow-slate-900/10 motion-reduce:animate-none"
+      className="absolute top-full left-0 z-50 mt-2 w-72 max-w-[calc(100vw-2rem)] max-sm:fixed max-sm:inset-x-4 max-sm:top-[4.25rem] max-sm:mt-0 max-sm:w-auto max-sm:max-w-none animate-fade-in rounded-xl border border-(--account-line) bg-(--account-surface) p-1.5 shadow-lg shadow-slate-900/10 motion-reduce:animate-none"
     >
       {rows.map((row) => (
         <a

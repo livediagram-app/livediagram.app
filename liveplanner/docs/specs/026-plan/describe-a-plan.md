@@ -203,7 +203,7 @@ The platform's rule ([ai-keys.md "In the apps"](../../../../liveworkspace/docs/s
   anyone's, so the credit is always the person's own, never a team's. Under its AI line the dialog says "A draft uses
   1 AI credit." beside a meter of the person's credits left this month. With none left (their own usage, or the
   refusal) it shows "This month's AI credits are used. They start again on 1 December.", for someone on Free also
-  "Pro has 1,000 a month." with **Upgrade to Pro**, and Draft Plan is off.
+  "Pro has 500 a month." with **Upgrade to Pro**, and Draft Plan is off.
 
 ## Telemetry
 

@@ -15,7 +15,6 @@ export const LIMIT_GROUPS = [
   'AI',
   'Storage and History',
   'Recording and Calls',
-  'Knowledgebases',
 ] as const;
 export type LimitGroup = (typeof LIMIT_GROUPS)[number];
 
@@ -44,8 +43,8 @@ export type LimitRow = {
   group: LimitGroup;
   /** The apps it applies to, in ROW_APPS order. */
   apps: readonly RowApp[];
-  /** One sentence for someone who does not know the feature. */
-  info: string;
+  /** What it counts, for someone who does not know the feature: a few short points, one line each. */
+  info: readonly string[];
   unit: RowUnit;
   /** "a day" or "a month", after the number. */
   per?: 'a day' | 'a month';
@@ -62,7 +61,12 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     label: 'Automation Runs',
     group: 'Automation',
     apps: EVERY_APP,
-    info: 'Runs are counted across all your items in every app: each run that does something counts as one, and so does each message it sends to Slack, Teams or a webhook. A rule whose conditions do not match costs nothing.',
+    info: [
+      'Each run that does something counts as one.',
+      'So does each message a run sends to Slack, Teams or a webhook.',
+      'A rule whose conditions don’t match costs nothing.',
+      'Counted across all your items, in every app.',
+    ],
     unit: 'count',
     per: 'a month',
     usage: 'automationRuns',
@@ -72,7 +76,10 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     label: 'Automation Rules',
     group: 'Automation',
     apps: EVERY_APP,
-    info: 'How many automation rules you can hold at once, across all your plans, diagrams, documents, designs and knowledgebases.',
+    info: [
+      'How many automation rules you can hold at once.',
+      'Counted across your plans, diagrams, documents, designs and knowledgebases.',
+    ],
     unit: 'count',
     usage: 'rules',
   },
@@ -81,7 +88,7 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     label: 'Email to Board',
     group: 'Automation',
     apps: ['liveplanner'],
-    info: "Emails sent to a board's address that become cards, across all your plans.",
+    info: ['Emails sent to a board’s address that become cards.', 'Counted across all your plans.'],
     unit: 'count',
     per: 'a month',
     usage: 'emailToBoard',
@@ -91,7 +98,10 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     label: 'Form Responses',
     group: 'Publishing',
     apps: ['liveplanner'],
-    info: 'How many responses your forms take each month, across all your plans.',
+    info: [
+      'Each answer to one of your forms counts as one response.',
+      'Counted across all your plans, each month.',
+    ],
     unit: 'count',
     per: 'a month',
     usage: 'formResponses',
@@ -101,7 +111,11 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     label: 'Public Roadmaps',
     group: 'Publishing',
     apps: ['liveplanner'],
-    info: 'Boards published as a public page that anyone can view and vote on.',
+    info: [
+      'Publish a board as a public page.',
+      'Anyone can view it and vote, without an account.',
+      'Visitors and votes are never limited.',
+    ],
     unit: 'count',
     usage: 'publicRoadmaps',
   },
@@ -110,7 +124,11 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     label: 'Public Knowledgebases',
     group: 'Publishing',
     apps: ['liveknowledge'],
-    info: 'Knowledgebases published to the web as a public site that anyone can read and search.',
+    info: [
+      'Publish a knowledgebase as a public site.',
+      'Anyone can read and search it, without an account.',
+      'Readers and searches are never limited.',
+    ],
     unit: 'count',
     usage: 'publicKnowledgebases',
   },
@@ -121,7 +139,12 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     // Built-in AI in every app spends them: Ask AI everywhere, and each app's own drafts, steps and reads (Work Tracker
     // 1588: they are the limit people meet, the daily caps only abuse ceilings).
     apps: EVERY_APP,
-    info: 'Built-in AI spends them in every app, most requests one credit, such as an Ask AI question or drafting a rule or a plan from a description. They are the limit: no daily cap stops you first. Your own AI key spends none.',
+    info: [
+      'Built-in AI spends them, in every app.',
+      'Most requests cost one credit, such as an Ask question or a drafted rule.',
+      'No daily cap stops you before your credits run out.',
+      'Your own AI key spends none.',
+    ],
     unit: 'count',
     per: 'a month',
     usage: 'aiCredits',
@@ -131,15 +154,27 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     label: 'Bring Your Own AI',
     group: 'AI',
     apps: ['liveknowledge'],
-    info: "Use your own Claude or OpenAI key for AI, in your own work or your team's. It is free on every plan and spends no AI credits.",
+    info: [
+      'Use your own Claude or OpenAI key for AI.',
+      'Set it for your own work or your team’s.',
+      'Free on every plan, and it spends no AI credits.',
+    ],
     unit: 'free',
+  },
+  {
+    key: 'aiKnowledgeHistoryDays',
+    label: 'AI Knowledge History',
+    group: 'AI',
+    apps: ['liveknowledge'],
+    info: ['What AI agents read and asked in your knowledgebases.', 'How far back you can look.'],
+    unit: 'days',
   },
   {
     key: 'imageStorageBytes',
     label: 'Image Storage',
     group: 'Storage and History',
     apps: EVERY_APP,
-    info: 'The total size of the images you have uploaded, across every app.',
+    info: ['The total size of the images you upload.', 'Counted across every app.'],
     unit: 'bytes',
     usage: 'imageStorageBytes',
   },
@@ -148,7 +183,7 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     label: 'Largest Image',
     group: 'Storage and History',
     apps: EVERY_APP,
-    info: 'The largest single image you can upload.',
+    info: ['The largest single image you can upload.'],
     unit: 'bytes',
     compared: false,
   },
@@ -157,7 +192,10 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     label: 'Version History and Snapshots',
     group: 'Storage and History',
     apps: EVERY_APP,
-    info: 'How long earlier versions and snapshots are kept so you can go back to them.',
+    info: [
+      'Earlier versions and snapshots of your work.',
+      'How long they’re kept, so you can go back to them.',
+    ],
     unit: 'days',
   },
   {
@@ -165,7 +203,11 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     label: 'Trash',
     group: 'Storage and History',
     apps: EVERY_APP,
-    info: 'How long something you delete waits in the Trash, so you can restore it, before it is removed for good.',
+    info: [
+      'What you delete waits in the Trash.',
+      'Restore it any time before then.',
+      'After that, it’s removed for good.',
+    ],
     unit: 'days',
   },
   {
@@ -173,7 +215,7 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     label: 'Walkthrough Length',
     group: 'Recording and Calls',
     apps: WALKTHROUGH_APPS,
-    info: 'The longest one recorded walkthrough can run.',
+    info: ['The longest one recorded walkthrough can run.'],
     unit: 'duration',
   },
   {
@@ -181,7 +223,7 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     label: 'Walkthroughs Stored',
     group: 'Recording and Calls',
     apps: WALKTHROUGH_APPS,
-    info: 'How many recorded walkthroughs you can keep at once.',
+    info: ['How many recorded walkthroughs you can keep at once.'],
     unit: 'count',
     usage: 'walkthroughsStored',
   },
@@ -190,27 +232,14 @@ export const LIMIT_ROWS: readonly LimitRow[] = [
     label: 'Call Minutes',
     group: 'Recording and Calls',
     apps: ['livehuddle'],
-    info: 'Counted only while two or more people are in a livehuddle call: each of them, for each minute. Being in a Space alone counts nothing.',
+    info: [
+      'Counted while two or more people are in a livehuddle call.',
+      'Each person counts for each minute.',
+      'Being in a Space alone counts nothing.',
+    ],
     unit: 'count',
     per: 'a month',
     usage: 'callMinutes',
-  },
-  {
-    key: 'knowledgebasePages',
-    label: 'Knowledgebase Pages',
-    group: 'Knowledgebases',
-    apps: ['liveknowledge'],
-    info: 'How many pages you can hold at once, across all your Knowledgebases.',
-    unit: 'count',
-    usage: 'pages',
-  },
-  {
-    key: 'aiKnowledgeHistoryDays',
-    label: 'AI Knowledge History',
-    group: 'Knowledgebases',
-    apps: ['liveknowledge'],
-    info: 'How far back you can see what AI agents read and asked.',
-    unit: 'days',
   },
 ];
 

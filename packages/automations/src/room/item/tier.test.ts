@@ -168,6 +168,11 @@ describe('the Rules list', () => {
       runsPerDay: 1000,
       rulesMax: 50,
     });
+    // A guest's item whose tier holds any number of rules keeps the item's own bound.
+    expect(automationLimitsOf({ guest: true, limit: () => null as never })).toEqual({
+      runsPerDay: 1000,
+      rulesMax: 50,
+    });
   });
 });
 
@@ -295,7 +300,7 @@ describe('rules over the owner’s total', () => {
     expect(await rulesOverLimit(store, null, 50, 'i')).toBeNull();
     expect(await rulesAtLimit(store, null, 10, 'i')).toBeNull();
     const over = { ok: true, used: 30, limit: 25, tier: 'free' as const };
-    const within = { ok: true, used: 30, limit: 500, tier: 'pro' as const };
+    const within = { ok: true, used: 30, limit: 250, tier: 'pro' as const };
     const refused = { ok: false, used: 25, limit: 25, tier: 'free' as const };
     const counting = (answers: unknown[], moved: boolean) => ({
       count: vi.fn(() => Promise.resolve(answers.shift() as typeof over)),
@@ -343,7 +348,7 @@ describe('runs over the owner’s month', () => {
   it('with the month used, runs nothing, says so once a rule a day, and keeps the rule on', async () => {
     const w = proWorld();
     const rule = w.rule({ trigger: { kind: 'joined' } });
-    fake.spent.set(`${ME}:automationRuns`, 500);
+    fake.spent.set(`${ME}:automationRuns`, 250);
     expect(await fire(w)).toMatchObject([{ result: 'skipped', reason: RUNS_USED }]);
     vi.setSystemTime(Date.now() + 61_000);
     expect(await fire(w)).toHaveLength(1);
@@ -370,7 +375,7 @@ describe('runs over the owner’s month', () => {
     // Every rule acts on each of the 3 events: 30 runs, 30 spends.
     expect(await wake(3)).toBe(3 * n);
     // The month runs out partway: the first refusal stops every later ask in the wake, whatever is queued.
-    fake.spent.set(`${ME}:automationRuns`, 500 - 5);
+    fake.spent.set(`${ME}:automationRuns`, 250 - 5);
     expect(await wake(3)).toBe(6);
     const lines = listRuns<ItemRun>(w.sql, { limit: 200 }).filter((r) => r.reason === RUNS_USED);
     // One line a rule a day (every rule met the used month on a later event), never one a trigger.
@@ -391,7 +396,7 @@ describe('runs over the owner’s month', () => {
   it('refuses Run Rule with the month used in the tier’s numbers, until the first of next month', async () => {
     const w = proWorld();
     w.rule({ id: 'by-hand', trigger: { kind: 'manual' } });
-    fake.spent.set(`${ME}:automationRuns`, 500);
+    fake.spent.set(`${ME}:automationRuns`, 250);
     const url = new URL('https://app.example/api/documents/item-1/automations/by-hand/run');
     const response = await handleItemAutomationRoutes({
       engine: w.engine,
@@ -405,8 +410,8 @@ describe('runs over the owner’s month', () => {
     expect(await response!.json()).toEqual({
       error: 'automation_runs_used',
       limit: 'automationRunsPerMonth',
-      used: 500,
-      max: 500,
+      used: 250,
+      max: 250,
     });
     expect(Number(response!.headers.get('Retry-After'))).toBe(
       (Date.UTC(2027, 1, 1) - Date.now()) / 1000,
@@ -520,7 +525,7 @@ describe('spends', () => {
   it('spends a run for each message, and holds back one past the month: the run is Skipped', async () => {
     const w = proWorld();
     // The run's own takes the 500th; its message has none left.
-    fake.spent.set(`${ME}:automationRuns`, 499);
+    fake.spent.set(`${ME}:automationRuns`, 249);
     w.rule({
       trigger: { kind: 'joined' },
       steps: [{ kind: 'notify', via: 'slack', webhook: 'c1', text: 'Hi' }],

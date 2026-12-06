@@ -99,11 +99,11 @@ export const MEDIA_USAGE_OWNERS_MAX = 60;
 export type MediaUsageResponse = { usage: Partial<Record<OwnerScope, Record<MediaCount, number>>> };
 
 /**
- * Standing counts an owner holds over every item they own (their automation rules, their knowledgebases' pages):
+ * Standing counts an owner holds over every item they own (their automation rules):
  * each item tells the service its own count, and the service sums them. A count that grows is refused, atomically,
  * when it would take the owner's total past the limit; one that does not grow is always recorded.
  */
-export const ITEM_METERS = ['rules', 'pages'] as const;
+export const ITEM_METERS = ['rules'] as const;
 export type ItemMeter = (typeof ITEM_METERS)[number];
 
 export function isItemMeter(value: unknown): value is ItemMeter {
@@ -112,7 +112,6 @@ export function isItemMeter(value: unknown): value is ItemMeter {
 
 export const ITEM_METER_LIMIT = {
   rules: 'automationRules',
-  pages: 'knowledgebasePages',
 } as const satisfies Record<ItemMeter, keyof Limits>;
 
 export type UsageKey = SpendMeter | Gauge | MediaCount | ItemMeter;

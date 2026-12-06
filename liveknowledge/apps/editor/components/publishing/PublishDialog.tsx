@@ -152,9 +152,9 @@ function PublishDialog({ session, onClose }: { session: AskSession; onClose: () 
     (preview?.pages.length ?? 0) > 0;
 
   // At the owner's tier's limit (Pro on): the state's count, or a refused publish's own numbers. Publish stays on, so
-  // a press after an upgrade asks the api again.
+  // a press after an upgrade asks the api again. A tier that publishes none (Free) says so before any press.
   const limitMax = refused?.max ?? state?.usage?.limit ?? null;
-  const limitUsed = refused?.used ?? state?.usage?.used;
+  const limitUsed = refused?.used ?? state?.usage?.used ?? (limitMax === 0 ? 0 : undefined);
   const atLimit =
     !published && limitMax !== null && limitUsed !== undefined && limitUsed >= limitMax;
 

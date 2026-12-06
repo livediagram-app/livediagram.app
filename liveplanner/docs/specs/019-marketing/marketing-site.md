@@ -106,7 +106,7 @@ A project works without signing in, and that stays the headline ("no sign-up wal
 
 ## Not yet present
 
-- No `/pricing` page. Every feature works on the free plan ([03](../002-project-scope/business-model-and-licence.md)); the platform's tiers, which only raise limits, are priced on liveworkspace.app.
+- No `/pricing` page. Almost every feature works on the free plan, public roadmaps being Pro's ([03](../002-project-scope/business-model-and-licence.md)); the platform's tiers, which only raise limits, are priced on liveworkspace.app.
 
 ## SEO and metadata
 

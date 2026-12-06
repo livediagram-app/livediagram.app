@@ -114,6 +114,8 @@ export function lapsedChanges(summary: SubscriptionSummary, had: PaidTier): Laps
   };
   const before = (key: LimitKey): string => {
     const value = TIER_LIMITS[had][key];
+    // Automation Rules has none on a paid tier (subscription.md "Tiers and limits").
+    if (value === null) return 'unlimited';
     if (typeof value !== 'number') return '';
     // A team's pooled figure is for one member: its seats multiplied it.
     const amount = formatAmount(limitRow(key), value);

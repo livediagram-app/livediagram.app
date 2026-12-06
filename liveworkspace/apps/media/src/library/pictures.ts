@@ -23,12 +23,9 @@ export async function copyPictures(
   const copies = new Map<string, string>();
   // With Pro on the gallery copied into holds what its own tier stores (media.md "With Pro on").
   const limits = await ownLimits(env, to);
-  const caps: Caps = limits
-    ? { maxImages: null, maxBytes: limits.imageStorageBytes }
-    : {
-        maxImages: parsePositiveCap(env.IMAGE_MAX_PER_OWNER),
-        maxBytes: parsePositiveCap(env.IMAGE_MAX_BYTES_PER_OWNER),
-      };
+  const caps: Caps = {
+    maxBytes: limits ? limits.imageStorageBytes : parsePositiveCap(env.IMAGE_MAX_BYTES_PER_OWNER),
+  };
   for (const id of ids) {
     const row = await getImage(env, id);
     if (!row || row.owner !== from) continue;

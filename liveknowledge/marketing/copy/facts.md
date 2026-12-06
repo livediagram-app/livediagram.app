@@ -60,8 +60,8 @@ livedocuments, livedesign and livehuddle.
 
 ## Price and licence
 
-Open source (MIT), and free to start, with every feature on Free. Pro raises a
-few limits; don't claim there is no paid tier, and don't lead with Pro. Ask can
+Open source (MIT), and free to start, with almost every feature on Free. Pro adds
+Publish to the Web and raises a few limits; don't claim there is no paid tier, and don't lead with Pro. Ask can
 run on the team's own AI key, free on every plan, and that usage is paid to its
 provider.
 

@@ -23,7 +23,12 @@ export function subscribedGains(tier: PaidTier): readonly Gain[] {
     },
     {
       key: 'rules',
-      lead: `${amount(tier, 'automationRules')} automation rules${perMember ? ' for each member' : ''}`,
+      // Pro's rules are unlimited (owner, 2026-12-06), and never counted for each member: only a limit that is
+      // a number can be said as one.
+      lead:
+        TIER_LIMITS[tier].automationRules === null
+          ? 'Unlimited automation rules'
+          : `${amount(tier, 'automationRules')} automation rules`,
       rest: `, up from ${amount('free', 'automationRules')}.`,
     },
     {

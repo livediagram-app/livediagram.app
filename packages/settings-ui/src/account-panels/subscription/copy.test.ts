@@ -11,14 +11,14 @@ describe('lapsedChanges', () => {
   it('says a team’s pooled limits, Image Storage among them, were a member’s', () => {
     const changes = lapsedChanges(summary(GARDEN, 'free'), 'team');
     expect(what(changes, 'images')).toBe(
-      '500 MB again, down from 50 GB a member. Every image stays.',
+      '500 MB again, down from 25 GB a member. Every image stays.',
     );
-    expect(what(changes, 'rules')).toContain('down from 250 a member.');
+    expect(what(changes, 'rules')).toContain('down from unlimited.');
   });
 
   it('says a person’s Pro figures as they were', () => {
     const changes = lapsedChanges(summary(ME, 'free'), 'pro');
-    expect(what(changes, 'images')).toBe('500 MB again, down from 50 GB. Every image stays.');
+    expect(what(changes, 'images')).toBe('500 MB again, down from 25 GB. Every image stays.');
   });
 
   // Work Tracker 1582.

@@ -1,4 +1,4 @@
-// Items' standing counts (subscription.md "Meters"): an owner's automation rules and knowledgebase pages, counted
+// Items' standing counts (subscription.md "Meters"): an owner's automation rules (knowledgebase pages until 2026-12-06), counted
 // where each item lives and told here, one row an item, so the owner's total is the sum over every item they own.
 // A count that grows because someone adds is refused, in the one statement that writes it, when it would take the
 // owner's total past their limit; any other count (a delete, an item that changed owner, a count told again) is

@@ -99,14 +99,14 @@ describe('betterLimits', () => {
   it('never lowers what a paying uploader keeps in a Free owner’s item', () => {
     const limits = betterLimits(pro, entitlement('p:user_bo', 'free'));
     expect(limits.imageStorageBytes).toBe(TIER_LIMITS.pro.imageStorageBytes);
-    expect(limits.walkthroughsStored).toBeNull();
+    expect(limits.walkthroughsStored).toBe(TIER_LIMITS.pro.walkthroughsStored);
     expect(limits.storageOwner).toBe('p:user_ada');
   });
 
   it('lets a Pro uploader keep their own in a Free owner’s item, and offers to them', () => {
     const limits = betterLimits(pro, entitlement('p:user_bo', 'free'));
     expect(limits.imageMaxBytes).toBe(TIER_LIMITS.pro.imageMaxBytes);
-    expect(limits.walkthroughsStored).toBeNull();
+    expect(limits.walkthroughsStored).toBe(TIER_LIMITS.pro.walkthroughsStored);
     expect(limits.owner).toBe('p:user_ada');
   });
 

@@ -53,8 +53,8 @@ An owner is written as the index writes a scope: `p:<accountId>` for a person, `
 rule holds in every app, from one helper (`itemPayer` in `@liveworkspace/subscription`):
 
 - It gets **Free's limits**, held to that one item, since there is no account to count them against: Automation Rules
-  and Knowledgebase Pages for that one item, Public Roadmaps for that one plan and Public Knowledgebases for that one
-  knowledgebase are enforced there against Free's figure. The monthly counts (Automation Runs, Email to Board, Form
+  for that one item is enforced there against Free's figure, and Public Roadmaps and Public Knowledgebases, which Free
+  does not include, are refused there. The monthly counts (Automation Runs, Email to Board, Form
   Responses) are not counted for it: the fixed per-item bounds (1,000 runs a day, the hourly form and email caps)
   are all it has.
 - It is **never sent to the subscription service**: no entitlement is read for it, nothing is spent, no gauge is
@@ -106,38 +106,42 @@ walkthrough belongs to whoever recorded it, in every app, so their storage count
 
 A limit of "none" means unlimited. Days are UTC days and months are UTC calendar months.
 
-| Limit                              | Legacy (flag off)  | Free    | Pro     | Pro for Teams          |
-| ---------------------------------- | ------------------ | ------- | ------- | ---------------------- |
-| Automation Runs, a month           | not counted        | 500     | 10,000  | 5,000 a member, pooled |
-| Automation Rules                   | not counted        | 25      | 500     | 250 a member, pooled   |
-| Email to Board, a month            | not counted        | 500     | 10,000  | 5,000 a member, pooled |
-| Form Responses, a month            | not counted        | 500     | 10,000  | 5,000 a member, pooled |
-| Public Roadmaps                    | not counted        | 1       | 10      | none                   |
-| Public Knowledgebases              | not counted        | 1       | 10      | none                   |
-| AI Credits, a month                | not counted        | 50      | 1,000   | 500 a member, pooled   |
-| Image Storage                      | 1 GiB              | 500 MB  | 50 GB   | 50 GB a member, pooled |
-| Largest Image                      | 10 MB              | 25 MB   | 25 MB   | 25 MB                  |
-| Version History and Snapshots kept | 30 days, five kept | 7 days  | none    | none                   |
-| Trash                              | 30 days            | 7 days  | 30 days | 30 days                |
-| Walkthrough Length                 | 10 minutes         | 5 min   | 30 min  | 30 min                 |
-| Walkthroughs Stored                | 50                 | 5       | none    | none                   |
-| Call Minutes, a month              | not counted        | 1,000   | 5,000   | 2,500 a member, pooled |
-| Knowledgebase Pages                | not counted        | 500     | 10,000  | 5,000 a member, pooled |
-| AI Knowledge History               | 90 days            | 30 days | 1 year  | 1 year                 |
-| Bring Your Own AI                  | free               | free    | free    | free                   |
+| Limit                              | Legacy (flag off)  | Free         | Pro     | Pro for Teams          |
+| ---------------------------------- | ------------------ | ------------ | ------- | ---------------------- |
+| Automation Runs, a month           | not counted        | 250          | 5,000   | 2,500 a member, pooled |
+| Automation Rules                   | not counted        | 25           | none    | none                   |
+| Email to Board, a month            | not counted        | 100          | none    | none                   |
+| Form Responses, a month            | not counted        | 100          | 10,000  | 5,000 a member, pooled |
+| Public Roadmaps                    | not counted        | not included | none    | none                   |
+| Public Knowledgebases              | not counted        | not included | none    | none                   |
+| AI Credits, a month                | not counted        | 50           | 500     | 500 a member, pooled   |
+| Image Storage                      | 1 GiB              | 500 MB       | 25 GB   | 25 GB a member, pooled |
+| Largest Image                      | 10 MB              | 25 MB        | 25 MB   | 25 MB                  |
+| Version History and Snapshots kept | 30 days, five kept | 7 days       | none    | none                   |
+| Trash                              | 30 days            | 7 days       | 30 days | 30 days                |
+| Walkthrough Length                 | 10 minutes         | 5 min        | 30 min  | 30 min                 |
+| Walkthroughs Stored                | 50                 | 5            | 250     | 250 a person           |
+| Call Minutes, a month              | not counted        | 1,000        | 5,000   | 2,500 a member, pooled |
+| AI Knowledge History               | 90 days            | 30 days      | 1 year  | 1 year                 |
+| Bring Your Own AI                  | free               | free         | free    | free                   |
 
 - **Account-wide** (owner, 2026-11-22): every count is the owner's over everything they own in every app, never an
   item's. **Automation Runs** counts each run that does something (a No Match costs nothing) and each message a run
-  sends through a connection (Slack, Teams, Send to Webhook), so Free's 500 cover what Webhook Deliveries counted
-  before. **Automation Rules** and **Knowledgebase Pages** are standing counts: what every item holds now.
+  sends through a connection (Slack, Teams, Send to Webhook), so Free's 250 cover what Webhook Deliveries counted
+  before. **Automation Rules** is a standing count: what every item holds now.
+- **What Pro changes** (owner, 2026-12-06): Pro raises the limits on what costs us to run (AI credits, runs,
+  responses, storage, recording, calls). Automation Rules, Email to Board and the public pages it opens (Public
+  Roadmaps and Public Knowledgebases, which Free does not include) are unlimited on Pro and Pro for Teams. An
+  owner's pages over all their knowledgebases are not limited on any tier; one knowledgebase's 500 pages is a fixed
+  bound, as before Pro.
 - **Fixed per-item bounds** stay on every tier, beside the account's counts and never on the pricing page: 1,000 runs
   a day and 50 rules an item (the legacy caps), the pages one knowledgebase holds, and the hourly form and email
   caps. They are abuse bounds, and their refusals carry no upgrade.
 - **Per member, pooled:** the team's limit is the per-member figure times its seats, shared by everyone. Seats are
   the team's joined members, never fewer than 3 and never more than 200, the most people a team holds.
-  **Image Storage** pools too (owner, 2026-12-01): 50 GB a seat, so three seats keep 150 GB, five 250 GB and ten
-  500 GB. A team that holds more than its pool (fewer seats, or the flat 250 GB it had before) keeps every image;
-  only new uploads wait until it is under.
+  **Image Storage** pools too (owner, 2026-12-01; 25 GB a seat from 2026-12-06): three seats keep 75 GB, five 125 GB
+  and ten 250 GB. Storage is bytes only, never a count of images. A team that holds more than its pool (fewer seats,
+  or a larger figure it had before) keeps every image; only new uploads wait until it is under.
 - **Bring Your Own AI** is free on every tier (owner, 2026-11-22): your own Claude or OpenAI key, set in your own
   work or a team's, runs the AI that takes one and spends no AI credits.
 - **An AI operation costs what its work does** ("What an AI operation costs" below): most cost one credit, the
@@ -145,9 +149,11 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
 - **liveknowledge's built-in AI** (owner, 2026-11-22) stays on every tier: with Pro on, each built-in question,
   conflict check, page draft or setup suggestion spends the owner's AI credits, and a team's own key spends none
   (liveknowledge/docs/specs/030-knowledgebase/tiers.md).
-- **Public Knowledgebases** (owner, 2026-11-22): the knowledgebases an owner has published to the web at once,
-  counted as Public Roadmaps are (liveknowledge/docs/specs/030-knowledgebase/publishing.md "Tiers"). Every other
-  part of Publish to the Web works on every tier.
+- **Public Roadmaps and Public Knowledgebases are Pro's** (owner, 2026-12-06): Free publishes none, Pro and Pro for
+  Teams any number. Each is still counted as a gauge, so a Free owner's Publish is refused with the offer; one
+  published while it was Free's 1 keeps answering ("An owner over a new limit keeps what they have"). The comparison
+  reads "Not included" for Free (liveknowledge/docs/specs/030-knowledgebase/publishing.md "Tiers",
+  liveplanner/docs/specs/026-plan/public-roadmap.md "Tiers").
 - **With Pro on, AI credits are the limit people meet** (Work Tracker 1588): a built-in AI operation that spends
   credits meets its month's credits first, never a fixed daily cap. Its daily caps become abuse ceilings, set so a
   Pro month of credits can be spent ("Credits first, ceilings behind" below). The hourly caps, and the caps that
@@ -173,7 +179,8 @@ A limit of "none" means unlimited. Days are UTC days and months are UTC calendar
   ([one-explorer-contracts.md](../004-index/one-explorer-contracts.md) "How long the Trash keeps an item").
 - **Walkthrough Length** on Pro is recorded at a lower video bit rate, so thirty minutes fits one upload
   ([walkthroughs.md](../006-media/walkthroughs.md) "Thirty minutes in one upload"). **Walkthroughs Stored** counts a
-  person's own, in every app; an item still takes at most 50.
+  person's own, in every app (250 on Pro, owner 2026-12-06, with no size cap beside it); an item still takes at
+  most 50.
 - GitHub in automations is free on every tier. Automation runs are the gate.
 
 ### What an AI operation costs
@@ -227,9 +234,9 @@ before Pro become **abuse ceilings**: bounds no one meets in normal use, there s
 out of reach, which lets a spend through unmetered) or a script cannot run built-in AI without end.
 
 - **The ceilings** (`BUILT_IN_CEILING_PER_PERSON_PER_DAY` and `BUILT_IN_CEILING_PER_ITEM_PER_DAY` in
-  `@liveworkspace/subscription`): a cap per person a day is lifted to 1,000, a whole Pro month of credits, so a
+  `@liveworkspace/subscription`): a cap per person a day is lifted to 500, a whole Pro month of credits, so a
   person could spend their month in one day and still not meet it; a cap per item a day (a knowledgebase's built-in
-  questions, a plan's or a space's AI steps and rule drafts) is lifted to 5,000, five Pro months, room for a busy
+  questions, a plan's or a space's AI steps and rule drafts) is lifted to 2,500, five Pro months, room for a busy
   team. A cap already higher stays.
 - **Only where credits are spent.** A ceiling replaces a cap only when the operation spends someone's credits: Pro
   on, built-in AI, and an item with a payer. A guest's item, which spends nobody's, keeps the daily cap, and with
@@ -340,9 +347,10 @@ on its usual sweep.
   Worker keeps no copy: when a person reads their usage it asks media for every owner in one call, so the figure
   shown can never drift from the one enforced, whatever changed it (an upload, a delete, a release, a sweep, a
   copy, a guest signing up, an account deleted). If media cannot answer, those two figures are left out.
-- **Item counts** (Automation Rules, Knowledgebase Pages) are counted where each item lives and told to the Worker,
-  one count an item, which sums them over everything the owner holds. A count that grows because someone adds (a
-  rule, a page, an import) is refused, in the one statement that writes it, when it would take the owner's total past
+- **Item counts** (Automation Rules) are counted where each item lives and told to the Worker, one count an item,
+  which sums them over everything the owner holds. Knowledgebase Pages was one until 2026-12-06: the Worker still
+  answers a `pages` count from an api deployed before then with a yes, counting nothing. A count that grows because
+  someone adds (a rule, an import) is refused, in the one statement that writes it, when it would take the owner's total past
   their limit; any other (a delete, an item that moved to another owner, a count told again) is recorded whatever the
   total. An item that moves owner takes its counts with it. Counts heal on their own: each item's room tells its
   counts again, never refused, the first time someone opens it after the room wakes (only where the number differs
@@ -487,15 +495,18 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   keeps "Free Plan".
   Joining or making a team reads the subscription again with the renewed token, so the badge shows at once.
 - **The upgrade dialog:** Subscribe For Just Me or A Team, and the comparison of every limit by tier beside your
-  usage now, grouped (Automation; Publishing; AI; Storage and History; Recording and Calls; Knowledgebases),
-  each row with the logos of the apps it applies to and an explanation. A limit shared by several apps shows each of
+  usage now, grouped (Automation; Publishing; AI, AI Knowledge History among it; Storage and History; Recording and Calls),
+  each row with the logos of the apps it applies to and an explanation: its info button opens a card with the
+  limit's illustration, its name and a few short points on what it counts (owner, 2026-12-06). A limit shared by several apps shows each of
   their logos, a small block of them, never liveworkspace's own; each logo names its app in a tooltip, and the line
   under the row's name says "Every app", "Every app but livehuddle", or the apps by name (owner, 2026-11-22). Its header is the [dialog hero header](../004-index/dialog-hero-header.md) with the Upgrade art, title and
   sentence read first at every width; the price sits among the header's actions on a wide screen, and on a phone in the footer, beside the button that buys it.
 - **The pricing page** on liveworkspace.app: the three tiers and the same comparison, with your usage when signed in.
   It opens with an illustrated hero (the shared marketing PageHero, its art beside the words: three tiers rising,
-  each a step up from the last, every app's tile on the first): "Pricing", "Free for Everyone. Pro When You Need
-  More.", the lede, and See Limits, which scrolls to the comparison. The tier cards sit in the same hero band, under the words and art, with no rule
+  each a step up from the last, every app's tile on the first): "Pricing", "Every App, Free. Pro for the Heavy
+  Lifting." (owner, 2026-12-06), the lede "Every app is free to use, Pro raises the limits on features that cost us money
+  to run. Support liveworkspace by subscribing to help keep the service going." (owner, 2026-12-06), See Limits, which scrolls to the comparison, and What's Free? beside it (owner,
+  2026-12-06), which scrolls to Everything Else Is Completely Free (`#free`). The tier cards sit in the same hero band, under the words and art, with no rule
   between them: one hero. Both Pro cards, for Individuals and for Teams, carry the solid Pro badge beside their name.
   Signed in, Pro for Teams' card holds one button, Get Pro for Teams, and nothing else of the person's teams (owner,
   2026-12-01): it opens **Choose a Team**, a centred modal with the [dialog hero header](../004-index/dialog-hero-header.md),
@@ -506,15 +517,18 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   Pro for Teams straight to the checkout, Manage Billing for a subscribed team they run, or Ask an Admin. Create a New
   Team, under the list (the modal's only action with no team yet), opens the Explorer's own New Team dialog in its
   place; the team made comes back chosen in Choose a Team, ready for its checkout, without leaving the page. Signed
-  out, the card's button goes to sign in and comes back to the page, as Get Pro does. Every Limit,
-  Side by Side is a section of its own below them, in a band of its own with its own heading and lede, so the
-  comparison reads apart from the hero and the cards. Its lede is "What each tier includes. The limits are the same in
-  every app." (own keys are not its subject, owner 2026-11-23), and signed in, the line beside it says "Comparing your
+  out, the card's button goes to sign in and comes back to the page, as Get Pro does. Free and Pro,
+  Compared (owner, 2026-12-06) is a section of its own below them, in a band of its own with its own heading and lede, so the
+  comparison reads apart from the hero and the cards. Its lede is "What each plan includes and how far it goes, the
+  same in every app." (own keys are not its subject, owner 2026-11-23), and signed in, the line beside it says "Comparing your
   personal usage", with no name.
   Under the comparison, **Everything Else Is Completely Free** says that anything the table does not list is free for everyone,
-  on every tier (owner, 2026-11-22), with a closed **See Some Examples** accordion (the shared FaqItem) of a few
-  examples, never the whole list: unlimited documents in every app (no tier counts them), working together live with share roles, every template, import and export, Offline,
-  Google Drive, comments, the MCP server and CLI, Community, and Publish to the Web.
+  on every tier (owner, 2026-11-22), and shows Free at its best (owner, 2026-12-06): open, never behind an accordion,
+  a grid of illustrated cards. It leads with **Every App, Unlimited Items**, each app's mark, name and pitch (no tier
+  counts items) and Free's promises (no card to sign up, no trial that runs out, export your work any time); then a
+  card each, with its own drawing, for working together live (cursors, comments, share roles), every template, import
+  and export, Offline, Google Drive, and AI assistants and scripts (the MCP server and CLI). Examples,
+  never the whole list, and never a Pro-only feature: Publish to the Web is Pro's, so it is not among them.
   Its cards name the paid tiers Pro (for Individuals) and Pro (for Teams), so the difference reads in the heading;
   everywhere else they are Pro and Pro for Teams. The page sells limits, not webhooks: an app's own webhooks are
   retired in favour of automations, whose Send to Webhook, Slack and Teams steps spend Automation Runs.
@@ -538,7 +552,7 @@ Designed on the owner's canvas (2026-11-20). All of it is absent with the flag o
   dismissed, and does not come back on a reload.
 - **You're Back on Free:** when a person opens Subscription within 30 days of their paid tier ending, a card over
   their tier says Pro has ended and nothing was deleted, and lists what works differently now with where each
-  stands: Automation Runs (Lower Limit), Image Storage (Uploads Paused when over Free's storage,
+  stands: Automation Runs (Lower Limit), Automation Rules (Lower Limit, down from unlimited), Image Storage (Uploads Paused when over Free's storage,
   otherwise Lower Limit) and Version History and Snapshots (Lower Limit). Go Pro Again opens the upgrade dialog;
   Dismiss ends it for good. The service says it: the summary of an owner whose paid tier ended in the last 30 days
   carries when it ended (`endedAt`) and the tier it was, from the subscription's own row, so every browser says the
