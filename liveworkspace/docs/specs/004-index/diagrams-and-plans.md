@@ -6,7 +6,9 @@ a Gantt, but no picture of them. With these links a diagram becomes plan cards, 
 that stays live.
 
 - **Make Plan Cards** (livediagram, [make-plan-cards.md](../../../../livediagram/docs/specs/013-workspace/make-plan-cards.md)):
-  shapes become cards, arrows become Blocked By, lanes become columns or labels, dates become Start and Due.
+  shapes become cards, arrows become Blocked By, lanes become columns or labels, dates become Start and Due. A
+  selection reaches it through Send to Plan on the selection toolbar (one entry for both), and its preview can also
+  make one card with a checklist instead.
 - **View As Diagram** (liveplanner, [view-as-diagram.md](../../../../liveplanner/docs/specs/026-plan/view-as-diagram.md)):
   a board, or the cards its filter shows, drawn as a livediagram diagram in a connected tab: cards as boxes, Blocked By
   as arrows, columns as lanes, the critical path highlighted, redrawn as the plan changes.

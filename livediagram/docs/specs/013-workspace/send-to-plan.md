@@ -9,8 +9,12 @@ livediagram's own.
 - **A sticky or a shape with text**: the element menu's **Resources** category, **Send to Plan** ("A card in one of
   your plans"), below Add Note; for a Participant or a Viewer, whose session has no element menu, a **Send to Plan**
   button on the selection toolbar beside Comments. The words are the element's label.
-- **A selection of several**: the selection's toolbar, **Send to Plan**: one card each, or one card with a checklist.
-  Elements with no words are left out; a selection with none has no entry.
+- **A selection of several**: the selection's toolbar, **Send to Plan**. With two or more shapes or stickies with words
+  it opens [Make Plan Cards](make-plan-cards.md)' preview read from the selection (arrows become Blocked By, lanes and
+  dates count, earlier cards update), which offers One Card Each or One Card with a Checklist (Work Tracker 1594): one
+  entry, not two. A selection with fewer (one shape beside a text or an arrow, words only in texts and arrows) opens the
+  picker: one card each, or one card with a checklist. Elements with no words are left out; a selection with none has no
+  entry.
 - **A comment thread**: the thread's header, **Send to Plan** beside Resolve. The words are the thread's first comment,
   and its mention names the assignee.
 

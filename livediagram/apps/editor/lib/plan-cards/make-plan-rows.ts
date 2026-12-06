@@ -7,10 +7,15 @@ import {
   PLAN_MAKE_LABEL_MAX,
   PLAN_MAKE_TEXT_MAX,
   PLAN_MAKE_TITLE_MAX,
+  PLAN_SEND_CHECKLIST_MAX,
+  PLAN_SEND_LABEL_MAX,
+  PLAN_SEND_TEXT_MAX,
+  PLAN_SEND_TITLE_MAX,
   planSendRef,
   type PlanMakeAsk,
   type PlanMakeCard,
   type PlanSend,
+  type PlanSendAsk,
 } from '@liveworkspace/index-client';
 
 /** One shape as the app read it: its words, the lane it sits in, its dates, the shapes it waits on. */
@@ -217,4 +222,60 @@ export function makeAsk({
     });
   const trash = [...removedTicked];
   return { board, column, source, cards, ...(trash.length ? { trash } : {}) };
+}
+
+/** The preview's Cards choice: a card a shape (Make Plan Cards' own), or one card with a checklist (Send to Plan's). */
+export type CardsMode = 'each' | 'checklist';
+
+/** Rows one card's checklist holds: Send to Plan's cap on a checklist and on a card's places. */
+export const CHECKLIST_ROWS_MAX = PLAN_SEND_CHECKLIST_MAX;
+
+const cut = (s: string, max: number) => (s.length > max ? s.slice(0, max) : s);
+
+/**
+ * One Card with a Checklist (make-plan-cards.md "The preview" step 2): the ticked shapes, in the list's order, as one
+ * Send to Plan card titled from the first, every shape a checklist row and a place of the card. No Blocked By, lanes,
+ * dates or trash: a checklist's rows are one card. Null with nothing ticked or more rows than a checklist holds.
+ */
+export function checklistAsk({
+  shapes,
+  ticked,
+  board,
+  column,
+  source,
+  again = false,
+}: {
+  shapes: readonly MakeShape[];
+  ticked: ReadonlySet<string>;
+  board: string;
+  column: string;
+  source: PlanMakeAsk['source'];
+  // Send again although a ticked shape already has a live card in this plan.
+  again?: boolean;
+}): PlanSendAsk | null {
+  const rows = shapes.filter((s) => ticked.has(s.element));
+  const first = rows[0];
+  if (!first || rows.length > CHECKLIST_ROWS_MAX) return null;
+  const label = cut(source.label.trim(), PLAN_SEND_LABEL_MAX);
+  return {
+    board,
+    column,
+    cards: [
+      {
+        title: cut(first.title, PLAN_SEND_TITLE_MAX),
+        checklist: rows.map((s) => cut(s.title, PLAN_SEND_TITLE_MAX)),
+        places: rows.map((s) => ({
+          app: 'livediagram',
+          itemId: source.itemId,
+          kind: 'element',
+          tabId: source.tabId,
+          elementId: s.element,
+          part: null,
+          label,
+          text: cut(s.text.trim(), PLAN_SEND_TEXT_MAX),
+        })),
+      },
+    ],
+    ...(again ? { again: true } : {}),
+  };
 }
