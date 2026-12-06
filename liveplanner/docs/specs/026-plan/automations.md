@@ -1583,8 +1583,8 @@ With Pro on:
   (Pro for Teams or Free), whatever its members hold themselves; any other plan takes its owning person's. A
   collaborator, an Editor link and an agent's token all run on the owner's limits. Every limit is checked on the
   server: nothing a browser or a token sends names a tier.
-- **Automation Runs** are the owner's, a month, over every item they own in every app (owner, 2026-11-22): Free 500,
-  Pro 10,000, Pro for Teams 5,000 a member, pooled (019 "Tiers and limits"). Each run that does something spends one,
+- **Automation Runs** are the owner's, a month, over every item they own in every app (owner, 2026-11-22): Free 250
+  (owner, 2026-12-06), Pro 5,000, Pro for Teams 2,500 a member, pooled (019 "Tiers and limits"). Each run that does something spends one,
   once its trigger and conditions have matched and before its first action, so a No Match costs nothing; a run going
   on after a Wait spent when it started. Each message a run sends (Send to Webhook, Send to Slack, Send to Teams)
   spends one more before it is sent, and only for a message the index will take (the index is asked first, nothing
@@ -1596,8 +1596,8 @@ With Pro on:
   own request, the run goes on (the 1,000 a day still bounds it). A wake told the month is used asks no more.
 - **The fixed bounds** hold on every tier and offer no upgrade: 1,000 runs a plan a UTC day (the "Daily limit
   reached" line, 429 `automation_budget_spent`) and 50 rules a plan.
-- **Automation Rules** are the owner's total over every item they own in every app, on or off: Free 25, Pro 500, Pro
-  for Teams 250 a member, pooled. New Rule, Duplicate, a template and an agent's `add` ask the subscription service
+- **Automation Rules** are the owner's total over every item they own in every app, on or off: Free 25; Pro and Pro
+  for Teams any number, where only runs are limited (owner, 2026-12-06). New Rule, Duplicate, a template and an agent's `add` ask the subscription service
   first and are refused at the total (409 `automation_rules_full`, `limit` `automationRules`, `used` the owner's
   total); where the service refuses the request itself the rule is added, held by the plan's own 50. An owner over a
   lower limit (their subscription ended)
@@ -1651,7 +1651,7 @@ answered, and what is offered follows the plan's **owner**, never the person loo
   bar with Refresh; at the foot on a phone) reads
   the owner's runs this month over everything they own ("Runs This Month", a bar, "205 of 500"), with the solid Pro
   badge after it when the owner has Pro. From 80% of the month a Free owner sees, dismissable, "45 automation runs
-  left this month. Pro gives you 10,000 a month." with **See Pro**. With the month used the meter is amber and
+  left this month. Pro gives you 5,000 a month." with **See Pro**. With the month used the meter is amber and
   everyone sees "This month's automation runs are used. Rules run again on 1 December.", the owner also the offer.
   Anyone else sees no meter. With Pro off the meter is Runs Today against the plan's 1,000, as before; past the 1,000
   everyone sees "Daily limit reached: rules run again tomorrow."

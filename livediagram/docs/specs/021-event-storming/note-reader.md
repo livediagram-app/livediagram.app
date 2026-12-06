@@ -170,7 +170,7 @@ Status: being built, local only, with the rest of Pro
 ([Subscription](../../../../liveworkspace/docs/specs/019-subscription/subscription.md)).
 
 With Pro on (the api worker's `PRO_ENABLED`), reading a photo spends AI credits of the month's AI Credits (Free 50,
-Pro 1,000, Pro for Teams 500 a member, pooled): **one for every 24 notes or part of 24, one at least**
+Pro 500, Pro for Teams 500 a member, pooled): **one for every 24 notes or part of 24, one at least**
 (`photoReadCredits` in `@liveworkspace/subscription`, the platform's table in
 [Subscription](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) "What an AI operation costs").
 A note is read six to a request, so 24 notes is four requests: a 10-note photo is 1 credit, 30 notes 2, the 400
@@ -296,7 +296,7 @@ read is counted:
   for this read. For the diagram's owner or the owning team it also says what is left ("38 of 50 left this month"),
   in the numbers the api answered. A collaborator and a guest read the cost alone.
 - **Used.** In place of "AI is resting for today": **This Month's 50 AI Credits Are Used**, "They come back on 1
-  December. This photo is being read on this device instead.", then for the owner or a team admin "Pro has 1,000 a
+  December. This photo is being read on this device instead.", then for the owner or a team admin "Pro has 500 a
   month." with **Upgrade to Pro** (Upgrade Team for a team), and for a team's member **Ask an Admin**. Everyone
   else reads "This month's AI credits are used. This photo is being read on this device instead." with no number,
   no offer and nothing about the owner's tier.

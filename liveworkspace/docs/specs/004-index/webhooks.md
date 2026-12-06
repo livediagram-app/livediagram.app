@@ -95,7 +95,7 @@ connection; the address, secret, retries, pausing and Recent Deliveries are the 
 A connection sends only what a rule tells it to: nothing in an item sends through one by itself. With Pro on
 ([subscription.md](../019-subscription/subscription.md) "Tiers and limits"), every message a rule sends through a
 connection costs one of the **Automation Runs** of the item's owner (the person, or the team for a team's item), in
-every app, beside the run's own (owner, 2026-11-22). There is no Webhook Deliveries limit: Free's 500 runs a month
+every app, beside the run's own (owner, 2026-11-22). There is no Webhook Deliveries limit: Free's 250 runs a month
 cover the messages too. A guest's item counts nothing (its per-item bounds hold). With Pro off nothing is counted,
 asked or shown.
 

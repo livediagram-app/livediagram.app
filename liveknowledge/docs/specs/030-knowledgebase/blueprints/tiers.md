@@ -16,33 +16,19 @@ answers the legacy figure and nothing asks the subscription service.
 
 ## Pages
 
-Spec "Knowledgebase Pages" (2026-11-22: the owner's pages over every knowledgebase, a standing item count).
+Spec "Pages" (owner, 2026-12-06: an owner's pages over all their knowledgebases are not limited).
 
 - `knowledgePagesMax()`, in `src/knowledge/tier-limits.ts`, is the fixed per-knowledgebase bound,
   `MAX_KNOWLEDGEBASE_PAGES` (500), on every tier. The package's checks (`pageAddRefusal`, `pageTreeRefusal`,
   `tabListRefusal`, `tabParentRefusal`) take `max` as an argument, which defaults to 500; `pageTreeConflict(reason)`
-  answers their refusal, with no tier fields.
-- `countPages(tier, documentId, pages)` tells the service the knowledgebase's new count (ItemTier's
-  `count('pages', documentId, pages, true)` in the room, `WorkerTier.count` on the Worker) and answers null (let
-  through), `{ used, max }` at the owner's limit, or `'unavailable'` when the service refused the request.
-  `pagesRefused(tier, refused)` answers it: 409 `page_limit` with `tierRefusal('knowledgebasePages')`, or 503.
-  Called by the tab save of a new page (`tab-put-route.ts`), the agent's add (`knowledge-agent-routes.ts`), a
-  changeset that makes a page (`changesets/submit.ts`), the seeded create (`documents.ts`, the creator's tier),
-  the Trash's restore (`page-trash-routes.ts`) and Automations' Add Tab (`kit-add-tab.ts`, the room's tier).
-- A page to the Trash (`document-subresource-routes.ts` DELETE) tells the new count with `WorkerTier.recount`, in
-  `waitUntil`.
-- `settleItemCounts(room)` (`document-room/item-counts.ts`) tells the room's page count (`pageCount` over
-  `readStoredPagesSync`) and rule count with ItemTier's `settle`: in the background on a session's join
-  (`room-fetch.ts`) and in the daily upkeep (`maintain`). Never throws.
-- The document's read adds `knowledgeTier: { pagesMax, pagesLimit?, historyDays, owner?, guest? }` with Pro on.
-- The editor: `lib/use-pages-bound.ts` (`usePagesBoundOf`) works out what bounds the open knowledgebase from
-  `pagesMax` and, for the owner or the owning team, `tierUsage(tier, 'pages')` from their own subscription
-  (`pagesBound` in `lib/knowledge-import/import-trim.ts`: `limit - (used - existing)`, or the fixed bound when less).
-  `PageTreeLimit` (the meter from 80%, then LimitNotice at the owner's limit, or a plain Callout at the fixed bound)
-  closes `PageTreeSidebar`. The import plan takes the bound's `max` as its `pages` limit and, once the person chooses
-  Import First N, `trimToRoom`; `import-trim.ts` words the offer and the finished step's note (`ImportTrimOffer.tsx`).
-  The page tree's own add checks (New Page, Add Subpage) keep to the fixed bound: an add past the owner's limit is
-  refused by the save.
+  answers their refusal, with no tier fields. Nothing tells the subscription service a page count.
+- `settleItemCounts(room)` (`document-room/item-counts.ts`) tells the room's rule count with ItemTier's `settle`: in
+  the background on a session's join (`room-fetch.ts`) and in the daily upkeep (`maintain`). Never throws.
+- The document's read adds `knowledgeTier: { pagesMax, historyDays, owner?, guest? }` with Pro on.
+- The editor: `lib/use-pages-bound.ts` (`usePagesBound`) answers `{ max: pagesMax }`; `openPagesMax()`
+  (`lib/knowledge-tier.ts`) is the open knowledgebase's `pagesMax`. `PageTreeLimit` draws the meter (no limit key)
+  and the fixed bound's callout; `ImportTrimNotice` and `ImportTrimmedNote` word an import over the bound, with no
+  offer.
 
 ## Built-in AI credits
 

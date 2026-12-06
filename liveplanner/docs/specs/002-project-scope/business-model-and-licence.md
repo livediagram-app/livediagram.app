@@ -17,7 +17,7 @@ Third-party components keep their own licences. The MIT, Apache and other permis
 
 These are the claims the product makes about itself, and each holds without anyone reading the code:
 
-- **Free to use.** Every feature works on Free, with smaller limits on a few ([Subscription](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) "Tiers and limits"). Pro raises limits; it never takes a feature away from someone who had it.
+- **Free to use.** Almost every feature works on Free (public roadmaps are Pro's, owner 2026-12-06), with smaller limits on a few ([Subscription](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) "Tiers and limits"). Pro raises limits; it never takes a feature away from someone who had it.
 - **No trackers and no ads.** No third-party analytics, advertising or tracking scripts; product telemetry is anonymous and published on the public dashboard ([Telemetry](../017-telemetry/telemetry.md)).
 - **Real-time collaboration** for everyone, signed in or not ([Auth + guest access](../014-identity/auth-and-guest-access.md)).
 - **Your data is yours to take.** Projects export in open formats, and the Privacy Policy says what is stored and why.

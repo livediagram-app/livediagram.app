@@ -245,8 +245,9 @@ code. Anything else is `400 roadmap_invalid`. Every answer is `no-store`.
 ## Tiers
 
 With Pro off nothing here applies: a person publishes as many roadmaps as they have boards. With [Pro on](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) the
-roadmaps an owner has published at once, over all their plans, are limited by the **owner's tier** (Free 1, Pro 10,
-Pro for Teams unlimited): a team's for a plan in a team's library, otherwise the owning person's.
+roadmaps an owner has published at once, over all their plans, are limited by the **owner's tier**: public roadmaps
+are Pro's (owner, 2026-12-06; Free 1 and Pro 10 before), so Free publishes none and Pro and Pro for Teams any
+number. One published on Free before keeps its place and keeps answering. It is a team's for a plan in a team's library, otherwise the owning person's.
 
 - **Publish** asks the subscription service for one more before it makes the link. At the limit it is refused with
   **409** `roadmap_limit_reached`, carrying `limit` (`publicRoadmaps`), `used` and `max`, and nothing is published.
@@ -286,15 +287,17 @@ Roadmap**. Publish Roadmap stays on: the numbers may be from before an upgrade, 
 answers with the limit when it still holds. The list is read again when the owner's tier changes and when the
 window is looked at again, so the panel goes by itself after an upgrade, with no reload.
 
-In a guest's plan the panel is a single note in its place: "This plan has its one public roadmap. Sign in to keep
-this plan as your own." with **Sign In**. No offer and nothing about a tier.
+In a guest's plan, held to Free's none, the panel is a single note in its place: "Public roadmaps come with Pro. Sign
+in to keep this plan as your own." with **Sign In**. No offer.
 
-- It says who holds the place. One roadmap of this plan: "Free publishes 1 roadmap, and "Product Roadmap" is using
-  it." A board of another of the owner's plans (the list is this plan's alone, so it cannot be named): "Free publishes
-  1 roadmap, and a board in another plan is using it. Unpublish it there to publish this board."
-- The owner (or an admin of the owning team) also reads what the tier above publishes ("Pro publishes 10.") with
-  **Upgrade to Pro**; another member of the team is pointed at an admin with **Ask an Admin**.
-- **Publish This One Instead** is offered only when exactly one roadmap of this plan holds a place. After a confirm
+- On Free it shows before any press, whatever is published: "Public roadmaps come with Pro." The owner (or an admin
+  of the owning team) also reads "Pro publishes as many as you like." with **Upgrade to Pro**; another member of the
+  team is pointed at an admin with **Ask an Admin**; anyone else reads the sentence alone.
+- At a counted limit (a tier that publishes some, none today) it says who holds the place, "X publishes 1 roadmap,
+  and "Product Roadmap" is using it.", or for a board of another plan, "...a board in another plan is using it.
+  Unpublish it there to publish this board."
+- **Publish This One Instead** is offered only when exactly one roadmap of this plan holds a place, and never on
+  Free, where unpublishing frees no place. After a confirm
   that names it ("Unpublish “Product Roadmap” and publish this board?", with **Publish Instead**), that roadmap is unpublished (its link stops at once) and this board is published with the settings
   chosen. With several of this plan's out, or the place held by another plan, the panel says to unpublish one.
 - It ends "Visitors and votes on a published roadmap are never limited."

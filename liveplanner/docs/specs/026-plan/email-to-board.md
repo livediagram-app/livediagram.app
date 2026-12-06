@@ -192,8 +192,8 @@ Every answer is `no-store`.
 
 With Pro off nothing here applies: nothing is counted and the hourly rates above are the only limits. With
 [Pro on](../../../../liveworkspace/docs/specs/019-subscription/subscription.md) each email made into a card spends one
-of the plan's **owner's** Email to Board for the UTC month (Free 500, Pro 10,000, Pro for Teams 5,000 a member,
-pooled), over every plan the owner has (owner, 2026-11-22): a team's for a plan in a team's library, never the
+of the plan's **owner's** Email to Board for the UTC month (Free 100; Pro and Pro for Teams unlimited, owner
+2026-12-06), over every plan the owner has (owner, 2026-11-22): a team's for a plan in a team's library, never the
 sender's or the person who turned the address on.
 
 - The spend is made after the address's rates and before the card is made: a refused or dropped message, or one the
@@ -216,11 +216,11 @@ sender's or the person who turned the address on.
 ### What the dialog shows
 
 Only with Pro on, once any address of the plan is on: to the owner or a member of the owning team, a meter, **Emails
-to boards this month**, of the owner's month over every plan they own ("12 of 500"). Once the `GET` says the month is
+to boards this month**, of the owner's month over every plan they own ("12 of 100"); on Pro, with nothing to count against, none. Once the `GET` says the month is
 used, or the meter's own count reaches the limit (so the owner never sees a full meter with no word of the mail that
-follows), a notice says "This month's 500 emails to your boards have become cards. More are turned away until 1
+follows), a notice says "This month's 100 emails to your boards have become cards. More are turned away until 1
 December, and the sender is told." (a team reads "this team's boards"). The plan's owner (or an admin of the owning
-team) also reads "Pro takes 10,000 a month." with **Upgrade to Pro**; another member of the team is pointed at an
+team) also reads "Pro takes as many as you like." with **Upgrade to Pro**; another member of the team is pointed at an
 admin with **Ask an Admin**; anyone else reads "This plan's owner has used this month's emails to boards. More are
 turned away until 1 December, and the sender is told." with no number. **See All Limits**, a quiet link under the
 notice for the owner and the owning team, opens Settings at Subscription. While any address is on, the dialog reads

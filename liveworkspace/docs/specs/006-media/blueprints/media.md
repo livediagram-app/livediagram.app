@@ -61,9 +61,8 @@ Scope, by file:
    `400 { error: 'invalid_document' }`. Every answer with an image below (deduped or new) first records the ref
    `(app, document, image)` with `INSERT OR IGNORE` (`claimRef`).
    3a. `X-Image-Sha256` (64 hex): the owner's image with that hash answers `200 { image, deduped: true }` unread.
-4. Caps (`IMAGE_MAX_PER_OWNER`, `IMAGE_MAX_BYTES_PER_OWNER`, each null when unset, blank, 0 or not a number): count
-   at the cap, or bytes plus the declared length over it, is `403 { error: 'gallery_full', reason: 'count' | 'bytes',
-limit, current }`.
+4. Cap (`IMAGE_MAX_BYTES_PER_OWNER`, null when unset, blank, 0 or not a number; never a count of images): bytes plus
+   the declared length over it is `403 { error: 'gallery_full', reason: 'bytes', limit, current }`.
 5. A picture's `X-Image-Width` and `X-Image-Height` positive integers, else `400 invalid_dimensions`; a PDF's are
    not read and it is stored 0 by 0.
 6. `X-Image-Original-Name`: percent-decoded when it decodes, cut to `ORIGINAL_NAME_MAX` (200) code points; null when
@@ -328,8 +327,8 @@ R2 (`MEDIA`, `liveworkspace-media`): image bytes at `<uuid>` (`customMetadata { 
 
 ## Performance and limits
 
-Per-owner caps (both environments): 500 images, 1,073,741,824 bytes (1 GiB). A full gallery is at most 1 GiB of R2
-storage a person (about $0.015 a month at R2's standard rate). One D1 statement checks both caps at
+Per-owner cap (both environments): 1,073,741,824 bytes (1 GiB), however many images. A full gallery is at most 1 GiB of R2
+storage a person (about $0.015 a month at R2's standard rate). One D1 statement checks the cap at
 insert. The gallery's usage looks up every distinct document in batches of 200 ids, 4 at a time, up to
 5,000 documents. Measured over a fake index answering in 50 ms: 200 documents are 1 request (52 ms, 1.0 ms CPU),
 1,000 are 5 in 2 rounds (104 ms, 1.3 ms CPU) and 5,000 are 25 in 7 rounds (366 ms, 9.5 ms CPU). A ref sync is three statements per document, and one per unconfirmed entry, in one batch. The sweep is bounded by pages of 1000. Previews: one
@@ -424,7 +423,6 @@ index read per request (5 s), the app's door only on a miss (15 s), stores after
 | R2 `MEDIA`                  | `liveworkspace-media`                                                                     | `liveworkspace-media-staging`                            |
 | Service `INDEX`             | `liveworkspace-index`                                                                     | `liveworkspace-index-staging`                            |
 | Cron                        | `41 3 * * *`                                                                              | `41 3 * * *`                                             |
-| `IMAGE_MAX_PER_OWNER`       | `500`                                                                                     | `500`                                                    |
 | `IMAGE_MAX_BYTES_PER_OWNER` | `1073741824`                                                                              | `1073741824`                                             |
 | `INDEX_URL`                 | `https://www.liveworkspace.app/api/index`                                                 | `https://staging.liveworkspace.app/api/index`            |
 | `APP_ORIGIN_LIVEDIAGRAM`    | `https://www.livediagram.app`                                                             | `https://staging.livediagram.app`                        |

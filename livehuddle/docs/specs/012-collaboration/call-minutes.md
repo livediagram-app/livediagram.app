@@ -123,10 +123,10 @@ the reader's locale writes it.
   **See Pro**; a team's member on Free gets **Ask an Admin**. Nobody else sees the section. livehuddle has no
   per-Space settings dialog; Collaborators is the Space's own dialog about the people in it. The limit is the subscription service's own answer
   as the page holds it (the reader's own or their team's subscription, else the owner's view), and the count the
-  larger of the api's and the subscription's: an upgrade from the dialog shows "5 of 10,000" at once, not after the
+  larger of the api's and the subscription's: an upgrade from the dialog shows "5 of 5,000" at once, not after the
   api's minute of cached entitlement.
 - **In a call, running low.** Above the Call dock, once a month, only for the owner or a team admin: "80 call
-  minutes left this month. Pro has 10,000." with **See Pro** and a close. An owner already on a paid tier reads "80
+  minutes left this month. Pro has 5,000." with **See Pro** and a close. An owner already on a paid tier reads "80
   call minutes left this month. They start again on 1 December." with no offer.
 - **Used.** The Call dock's first button reads **Calls Paused**, and its hover card says until when. A call that was
   running when the minutes ran out opens a dialog, and a press of Calls Paused opens it again. That press also asks

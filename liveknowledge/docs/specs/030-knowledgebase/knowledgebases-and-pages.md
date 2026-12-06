@@ -52,7 +52,7 @@ Web](publishing.md)): its "public site", never its "Public".
 - Templates are templates of writing only (meeting notes, a design doc, a status report and the like), with Blank Page.
 - A knowledgebase is shared, found, archived, deleted, restored, snapshotted, mirrored to Drive and kept Offline exactly as
   every app's item is; liveknowledge adds nothing to those.
-- **Limits:** 500 pages a knowledgebase (`MAX_KNOWLEDGEBASE_PAGES`; with Pro on, the owner's tier's, [Tiers](tiers.md)), 8 levels deep (`MAX_PAGE_DEPTH`). At a limit the control is disabled
+- **Limits:** 500 pages a knowledgebase (`MAX_KNOWLEDGEBASE_PAGES`, the same on every tier, [Tiers](tiers.md)), 8 levels deep (`MAX_PAGE_DEPTH`). At a limit the control is disabled
   with a tooltip that says why. Both are checked on the server as well.
 
 ## The page tree
@@ -182,7 +182,7 @@ and the two never mix: a page is never listed in the Explorer, and a knowledgeba
   among its subpages. When that parent is no longer in the knowledgebase (deleted for good, or itself in the Trash),
   the page comes back at the top level, and a toast says so ("Restored Release Process at the top level: its parent
   page is gone"). A restore past the page limit is refused and says why, in the tree's words: the knowledgebase's own
-  500 pages, or the notice's words at the owner's Knowledgebase Pages (tiers.md). Everyone with the knowledgebase open
+  500 pages (tiers.md). Everyone with the knowledgebase open
   sees the pages come back.
 - **Delete Forever** removes the page and its subpages for good, after a confirmation ("Delete Release Process
   forever?", "This cannot be undone.", its button Delete Forever, destructive). **Empty Trash** does the same to

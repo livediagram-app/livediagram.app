@@ -57,24 +57,24 @@ account deletion and the guest merge (`apps/api/src/db/account.ts`,
 
 ## Domain and naming
 
-| Term             | Identifier                                 | Meaning                                                                                |
-| ---------------- | ------------------------------------------ | -------------------------------------------------------------------------------------- |
-| Image element    | `ImageElement` (`type: 'image'`)           | Boxed element that shows one bitmap                                                    |
-| Image id         | `ImageElement.imageId: string \| null`     | The media service's image id; a `data:` URI offline; null = empty                      |
-| Placeholder      | `imageId === null`                         | The empty, dashed state awaiting a pick                                                |
-| Media service    | `mediaClient(env)` (`MediaClient`)         | liveworkspace's image store; null without `MEDIA_KEY`                                  |
-| Media owner      | `mediaOwner(owner)`                        | The owner as the service knows them: an account id as is, a guest as `mediaGuestOwner` |
-| Gallery          | `media.list(mediaOwner(owner))`            | Every image one owner has uploaded, in any app                                         |
-| Image summary    | `ImageSummary` (`imageSummary`)            | Wire DTO of one gallery row; the service's `app` dropped                               |
-| Owner memo       | `mediaImageOwner`, `image_owners`          | Whose each image is, as the service answered; `''` = unknown to the service            |
-| Dedupe key       | `(owner, sha256)` in the service           | SHA-256 of the uploaded (pre-strip) bytes, per owner, across apps                      |
-| Caps             | `IMAGE_MAX_PER_OWNER`, `IMAGE_MAX_BYTES_…` | The service's per-person count and byte ceilings, across apps                          |
-| Metadata strip   | `stripJpegMetadata` (service)              | Byte-level removal of APPn and COM segments from a JPEG                                |
-| Reference        | row of `image_refs` naming the id          | A tab places the image; see the index blueprint                                        |
-| Retention sweep  | the service's sweep                        | Daily reaping of images no document in any app places                                  |
-| Embed budget     | `IMAGE_EMBED_BUDGET_BYTES`                 | Raw bytes one server-side snapshot may inline                                          |
-| Export image map | `ExportImageMap`                           | `imageId → { href, image }` prefetched for a client export                             |
-| Images available | `mediaClient(env) !== null`                | The deployment has `MEDIA_KEY`                                                         |
+| Term             | Identifier                             | Meaning                                                                                |
+| ---------------- | -------------------------------------- | -------------------------------------------------------------------------------------- |
+| Image element    | `ImageElement` (`type: 'image'`)       | Boxed element that shows one bitmap                                                    |
+| Image id         | `ImageElement.imageId: string \| null` | The media service's image id; a `data:` URI offline; null = empty                      |
+| Placeholder      | `imageId === null`                     | The empty, dashed state awaiting a pick                                                |
+| Media service    | `mediaClient(env)` (`MediaClient`)     | liveworkspace's image store; null without `MEDIA_KEY`                                  |
+| Media owner      | `mediaOwner(owner)`                    | The owner as the service knows them: an account id as is, a guest as `mediaGuestOwner` |
+| Gallery          | `media.list(mediaOwner(owner))`        | Every image one owner has uploaded, in any app                                         |
+| Image summary    | `ImageSummary` (`imageSummary`)        | Wire DTO of one gallery row; the service's `app` dropped                               |
+| Owner memo       | `mediaImageOwner`, `image_owners`      | Whose each image is, as the service answered; `''` = unknown to the service            |
+| Dedupe key       | `(owner, sha256)` in the service       | SHA-256 of the uploaded (pre-strip) bytes, per owner, across apps                      |
+| Caps             | `IMAGE_MAX_BYTES_PER_OWNER`            | The service's per-person byte ceiling, across apps; no count cap                       |
+| Metadata strip   | `stripJpegMetadata` (service)          | Byte-level removal of APPn and COM segments from a JPEG                                |
+| Reference        | row of `image_refs` naming the id      | A tab places the image; see the index blueprint                                        |
+| Retention sweep  | the service's sweep                    | Daily reaping of images no document in any app places                                  |
+| Embed budget     | `IMAGE_EMBED_BUDGET_BYTES`             | Raw bytes one server-side snapshot may inline                                          |
+| Export image map | `ExportImageMap`                       | `imageId → { href, image }` prefetched for a client export                             |
+| Images available | `mediaClient(env) !== null`            | The deployment has `MEDIA_KEY`                                                         |
 
 Banned synonyms: "asset", "upload" as a noun for the stored row (say image), "photo" in code, "GC"
 (say retention sweep), "thumbnail" for a gallery tile (thumbnail is the document snapshot).

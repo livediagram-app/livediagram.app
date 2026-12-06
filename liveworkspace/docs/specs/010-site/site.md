@@ -38,14 +38,14 @@ Every page has the same header: the liveworkspace wordmark, with the site switch
 
 - **Product**: Our Apps (`/#apps`), Pricing (with Pro on), Comparison (`/compare`) and Community (`/community`,
   every app's posts).
-- **Support**: Help (`/help`, the help centre's All Apps view), Build with AI (`/ai`), Status (`/status`) and
-  Telemetry (`/telemetry`).
+- **Support**: Help (`/help`, the help centre's All Apps view), Build with AI (`/ai`), Status (`/status`),
+  Telemetry (`/telemetry`) and GitHub Repository (the public repository, "Our open source code"; owner, 2026-12-06).
 - **Sign In, or the account menu**, stays on the bar, never inside a menu.
 
 Each menu opens on click, Enter, Space or Down Arrow (the shared menu button), its rows an icon, a name and a
 one-line hint, as the account menu's are; a row for the page you are on is marked as current. Only the two buttons
-load with the page: the open menu's code is fetched as a pointer or focus reaches a button. Below 768px (a phone or a narrow window) only the wordmark and the account control show; the footer has the
-rest. The
+load with the page: the open menu's code is fetched as a pointer or focus reaches a button. Both menus show at every width (owner, 2026-12-06), closer together on a phone, where an open menu spans the
+screen under the bar so it never runs off the edge. The
 Appearance toggle is never in the header: it is on the rail. The sign-in pages served under an app's own
 address wear that app's logo in place of the wordmark, linking to the app's home, with that app highlighted in the
 switcher (`HeaderLogo`), so the person stays in the app they came from; the page's first render, before it knows its
