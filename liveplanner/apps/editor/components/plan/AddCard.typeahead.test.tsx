@@ -58,7 +58,7 @@ function Board({ onSave }: { onSave: (field: string, value: unknown) => void }) 
           types={ITEM_TYPES}
           statuses={[]}
           people={[]}
-          labels={[]}
+          labels={new Map()}
           canEdit
           onSave={onSave}
           onPatch={noop}

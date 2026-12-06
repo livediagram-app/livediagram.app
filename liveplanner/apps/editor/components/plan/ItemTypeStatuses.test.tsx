@@ -278,7 +278,7 @@ describe('the item panel’s Status', () => {
     statuses: STATUSES,
     people: [],
     canEdit: true,
-    labels: [],
+    labels: new Map(),
     onSave: vi.fn(),
     onPatch: vi.fn(),
     onOpenItem: vi.fn(),

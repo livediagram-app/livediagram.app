@@ -65,7 +65,7 @@ function panel(
       types={types}
       statuses={[]}
       people={[]}
-      labels={[]}
+      labels={new Map()}
       canEdit
       onSave={noop}
       onPatch={noop}

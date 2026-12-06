@@ -495,7 +495,7 @@ describe('in the item panel, by share role', () => {
     statuses: [],
     people: [SAM],
     canEdit,
-    labels: [],
+    labels: new Map(),
     onSave: vi.fn(),
     onPatch: vi.fn(),
     onOpenItem: vi.fn(),

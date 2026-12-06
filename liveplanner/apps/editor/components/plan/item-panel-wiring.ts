@@ -8,12 +8,14 @@ import { useMemo } from 'react';
 import {
   isArchived,
   itemTitle,
-  labelUsage,
+  labelFieldsOf,
+  labelUsageByField,
   linkedCardsOf,
   newItemId,
   requiredFieldEmptied,
   typeIn,
   type Item,
+  type LabelUsesByField,
 } from '@liveplanner/items';
 import { duplicateItem } from './duplicate-item';
 import { copyCardLink } from './copy-card-link';
@@ -24,6 +26,8 @@ import { linkExistingCard } from './link-existing';
 import type { PlanContextValue } from './PlanContext';
 import type { ItemPanelProps } from './ItemPanel';
 import { track } from '@/lib/telemetry';
+
+const NO_LABEL_USES: LabelUsesByField = new Map();
 
 // What the panel reads for the card `openId`: one pass over the items each, only while a card is shown, and again
 // only when the items or the card change, never per keystroke.
@@ -47,8 +51,17 @@ export function useItemPanelReads(
     const open = openId ? ctx.items.get(openId) : undefined;
     return open ? linkedCardsOf(open, ctx.items, ctx.types) : [];
   }, [openId, ctx.items, ctx.types]);
-  // The plan's labels with their counts, for the Labels field's menu.
-  const labels = useMemo(() => (openId ? labelUsage(ctx.items.values()) : []), [openId, ctx.items]);
+  // Each of the open card's Labels fields with its labels and their counts, for that field's menu: one pass over the
+  // items for all of them (the built-in and each custom one), each field its own pool (item-types.md "Custom field
+  // kinds"). Only the open card's type's fields, so a plan's other Labels fields cost nothing here.
+  const openType = openId ? ctx.items.get(openId)?.type : undefined;
+  const labels: LabelUsesByField = useMemo(
+    () =>
+      openType === undefined
+        ? NO_LABEL_USES
+        : labelUsageByField(ctx.items.values(), labelFieldsOf([typeIn(ctx.types, openType)])),
+    [openType, ctx.items, ctx.types],
+  );
   return { statuses, trail, linkedGroups, labels };
 }
 

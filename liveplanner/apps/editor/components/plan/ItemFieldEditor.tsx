@@ -27,6 +27,7 @@ import {
   type ItemAssistant,
   type ItemPerson,
   type ItemTypeDef,
+  type LabelUsesByField,
   type LabelUse,
 } from '@liveplanner/items';
 import {
@@ -105,8 +106,9 @@ export type ItemFieldContext = {
   statuses: readonly { status: string; name: string }[];
   people: readonly ItemPerson[];
   canEdit: boolean;
-  // Every label the plan's cards carry, with how many carry it, most used first (labelUsage): the label menu's.
-  labels: readonly LabelUse[];
+  // Each Labels field's labels the plan's cards carry in it, with how many carry each, most used first
+  // (labelUsageByField): the label menu's, by field id. A field missing from it offers none.
+  labels: LabelUsesByField;
   // Whether the save landed (false: refused), so a text field can go back to what is saved.
   onSave: (field: string, value: ItemFieldValue | undefined) => void | Promise<boolean>;
   onPatch: (patch: ItemPatch) => void;
@@ -118,6 +120,7 @@ export const fieldId = (item: Item, f: string) => `item-${item.id}-${f}`;
 
 const NO_ITEMS: ReadonlyMap<string, Item> = new Map();
 const NO_ASSISTANTS: readonly ItemAssistant[] = [];
+const NO_LABELS: readonly LabelUse[] = [];
 
 export function ItemFieldEditor({ f, ctx }: { f: string; ctx: ItemFieldContext }) {
   const { item, type, canEdit, onSave } = ctx;
@@ -307,7 +310,7 @@ export function ItemFieldEditor({ f, ctx }: { f: string; ctx: ItemFieldContext }
           id={id}
           value={value}
           disabled={disabled}
-          suggestions={ctx.labels}
+          suggestions={ctx.labels.get(f) ?? NO_LABELS}
           onSave={save}
         />
       );

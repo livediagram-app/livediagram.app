@@ -482,7 +482,7 @@ describe('in the item panel', () => {
           statuses: [],
           people: [SAM],
           canEdit: true,
-          labels: [],
+          labels: new Map(),
           onSave: vi.fn(),
           onPatch: vi.fn(),
           onOpenItem: vi.fn(),

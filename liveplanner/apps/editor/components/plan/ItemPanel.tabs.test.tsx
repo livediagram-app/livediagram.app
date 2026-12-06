@@ -59,7 +59,7 @@ function panel(types: readonly ItemTypeDef[] = ITEM_TYPES, canEdit = true, type 
         types={types}
         statuses={[]}
         people={[]}
-        labels={[]}
+        labels={new Map()}
         canEdit={canEdit}
         onSave={noop}
         onPatch={noop}

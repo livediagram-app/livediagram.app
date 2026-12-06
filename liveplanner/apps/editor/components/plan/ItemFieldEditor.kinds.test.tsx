@@ -70,7 +70,7 @@ function ctx(item: Item, over: Partial<ItemFieldContext> = {}): ItemFieldContext
     statuses: [],
     people: [SAM],
     canEdit: true,
-    labels: [{ label: 'Web', count: 1 }],
+    labels: new Map([['f-areas', [{ label: 'Web', count: 1 }]]]),
     onSave: vi.fn(),
     onPatch: vi.fn(),
     onOpenItem: vi.fn(),
@@ -387,23 +387,57 @@ describe('New {Type}’s required fields', () => {
   it('asks a Person, Labels, Colour and Checklist with their built-in controls', () => {
     const onSave = vi.fn();
     render(
-      <BuiltInKindField id="r" label="Reviewer" kind="person" value={undefined} onSave={onSave} />,
+      <BuiltInKindField
+        id="r"
+        field="f-x"
+        label="Reviewer"
+        kind="person"
+        value={undefined}
+        onSave={onSave}
+      />,
     );
     fireEvent.click(screen.getByRole('button', { name: /^Reviewer:/ }));
     fireEvent.click(screen.getByRole('option', { name: 'Sam Lee' }));
     expect(onSave).toHaveBeenCalledWith(SAM);
     cleanup();
-    render(<BuiltInKindField id="r" label="F" kind="labels" value={['Web']} onSave={onSave} />);
+    render(
+      <BuiltInKindField
+        id="r"
+        field="f-x"
+        label="F"
+        kind="labels"
+        value={['Web']}
+        onSave={onSave}
+      />,
+    );
     expect(screen.getByText('Web')).toBeTruthy();
     cleanup();
-    render(<BuiltInKindField id="r" label="F" kind="colour" value="#0D9488" onSave={onSave} />);
+    render(
+      <BuiltInKindField
+        id="r"
+        field="f-x"
+        label="F"
+        kind="colour"
+        value="#0D9488"
+        onSave={onSave}
+      />,
+    );
     expect(screen.getByRole('button', { name: /Teal/ })).toBeTruthy();
     cleanup();
-    render(<BuiltInKindField id="r" label="F" kind="checklist" value={[]} onSave={onSave} />);
+    render(
+      <BuiltInKindField id="r" field="f-x" label="F" kind="checklist" value={[]} onSave={onSave} />,
+    );
     expect(screen.getByRole('textbox')).toBeTruthy();
     cleanup();
     const { container } = render(
-      <BuiltInKindField id="r" label="F" kind="text" value={undefined} onSave={onSave} />,
+      <BuiltInKindField
+        id="r"
+        field="f-x"
+        label="F"
+        kind="text"
+        value={undefined}
+        onSave={onSave}
+      />,
     );
     expect(container.textContent).toBe('');
   });

@@ -7,7 +7,7 @@
 // The kinds that need a real card (Link to Card, Calculated, Image, Comments, Votes, Time Spent) keep the still
 // preview, saying so.
 import { isComposingKey } from '@liveworkspace/ui';
-import { useMemo, useState, type FocusEvent, type KeyboardEvent } from 'react';
+import { useState, type FocusEvent, type KeyboardEvent } from 'react';
 import {
   PHONE_HINT,
   PULL_REQUEST_HINT,
@@ -15,7 +15,6 @@ import {
   isEmailAddress,
   isPhoneNumber,
   isTimeSpent,
-  labelUsage,
   type CustomFieldDef,
   type CustomFieldKind,
   type Item,
@@ -24,7 +23,7 @@ import {
   type ItemPatch,
   type ItemPerson,
   type ItemTypeDef,
-  type LabelUse,
+  type LabelUsesByField,
 } from '@liveplanner/items';
 import type { NewField } from './AddFieldShape';
 import { CustomFieldPreview } from './CustomFieldKindParts';
@@ -43,7 +42,8 @@ const TRY_ID = 'try-it';
 const FIELD_ID = 'try-it-field';
 const NOBODY: ItemPerson = { id: TRY_ID, name: '', color: '#64748b' };
 const NO_PEOPLE: readonly ItemPerson[] = [];
-const NO_LABELS: readonly LabelUse[] = [];
+// A field not yet added holds no labels, so its label menu offers none (item-types.md "Custom field kinds").
+const NO_LABELS: LabelUsesByField = new Map();
 const NO_STATUSES: readonly { status: string; name: string }[] = [];
 
 // The kinds that need a real card: a linked card, a worked-out value, an upload, threads, votes, a timer.
@@ -125,12 +125,6 @@ function Sandbox({ def, required }: { def: CustomFieldDef; required: boolean }) 
   const [fields, setFields] = useState<ItemFields>({});
   const [problem, setProblem] = useState<string | null>(null);
   const plan = usePlan();
-  const items = plan?.items;
-  // The plan's labels to pick from (read only), worked out once per change of its cards and only for Labels.
-  const labels = useMemo(
-    () => (def.kind === 'labels' && items ? labelUsage(items.values()) : NO_LABELS),
-    [def.kind, items],
-  );
   const type: ItemTypeDef = {
     id: TRY_ID,
     label: 'Example card',
@@ -158,7 +152,7 @@ function Sandbox({ def, required }: { def: CustomFieldDef; required: boolean }) 
     statuses: NO_STATUSES,
     people: plan?.people ?? NO_PEOPLE,
     canEdit: true,
-    labels,
+    labels: NO_LABELS,
     onSave: (f, value) => {
       setFields((prev) => withValue(prev, f, value));
       return Promise.resolve(true);

@@ -76,7 +76,7 @@ function panel(item: Item, role: 'editor' | 'participant' | 'viewer' = 'editor')
         types={TYPES}
         statuses={[]}
         people={[]}
-        labels={[]}
+        labels={new Map()}
         canEdit={role !== 'viewer'}
         canRetire={role === 'editor'}
         onSave={vi.fn()}

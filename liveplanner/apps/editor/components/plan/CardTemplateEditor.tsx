@@ -9,7 +9,8 @@ import {
   CARD_TEMPLATE_NAME_MAX,
   builtInFieldOfKind,
   customFieldOf,
-  labelUsage,
+  labelFieldsOf,
+  labelUsageByField,
   type CardTemplate,
   type ItemFields,
   type ItemTypeDef,
@@ -69,9 +70,14 @@ export function CardTemplateEditor({
     nameRef.current?.focus();
     nameRef.current?.select();
   }, [fresh, template.id]);
-  // The Labels menu's suggestions: the plan's labels with their counts, once per editor open, never per keystroke.
+  // Each Labels field's suggestions: the labels the plan's cards carry in it with their counts, once per editor open,
+  // never per keystroke.
   const planItems = plan?.items;
-  const labels = useMemo(() => (planItems ? labelUsage(planItems.values()) : []), [planItems]);
+  const planTypes = plan?.types;
+  const labels = useMemo(
+    () => labelUsageByField(planItems?.values() ?? [], labelFieldsOf(planTypes ?? [type])),
+    [planItems, planTypes, type],
+  );
   const item = templateItem(type, template);
   const setFields = (fields: ItemFields) => onChange({ ...template, fields });
   const ctx: ItemFieldContext = {

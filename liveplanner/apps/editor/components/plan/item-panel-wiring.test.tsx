@@ -33,8 +33,11 @@ const story: ItemTypeDef = {
   newTitle: 'New story',
   glyph: 'task',
   color: '#7c3aed',
-  fields: ['title', 'status', 'parent', 'sev'],
-  custom: [{ id: 'sev', label: 'Severity', kind: 'text', required: true }],
+  fields: ['title', 'status', 'parent', 'sev', 'f-area'],
+  custom: [
+    { id: 'sev', label: 'Severity', kind: 'text', required: true },
+    { id: 'f-area', label: 'Area', kind: 'labels' },
+  ],
   statuses: ['todo', 'done'],
 };
 const card = (id: string, extra: Record<string, unknown> = {}): Item => ({
@@ -51,7 +54,9 @@ const card = (id: string, extra: Record<string, unknown> = {}): Item => ({
 });
 
 function ctxOf(extra: Partial<PlanContextValue> = {}) {
-  const items = new Map([card('a'), card('b', { parent: 'a' })].map((i) => [i.id, i]));
+  const items = new Map(
+    [card('a', { 'f-area': ['Checkout'] }), card('b', { parent: 'a' })].map((i) => [i.id, i]),
+  );
   return {
     items,
     types: [story],
@@ -85,14 +90,21 @@ describe('useItemPanelReads', () => {
       { status: 'done', name: 'Done' },
     ]);
     expect(open.trail.map((i) => i.id)).toEqual(['a']);
-    expect(open.labels).toEqual([{ label: 'ux', count: 2 }]);
+    // Each Labels field its own pool (item-types.md "Custom field kinds"): the built-in's and the Area field's.
+    expect(open.labels).toEqual(
+      new Map([
+        ['labels', [{ label: 'ux', count: 2 }]],
+        ['f-area', [{ label: 'Checkout', count: 1 }]],
+      ]),
+    );
     const none = renderHook(() => useItemPanelReads(ctx, undefined, [])).result.current;
-    expect([none.trail, none.linkedGroups, none.labels]).toEqual([[], [], []]);
+    expect([none.trail, none.linkedGroups]).toEqual([[], []]);
+    expect(none.labels.size).toBe(0);
   });
 });
 
 describe('itemPanelProps', () => {
-  const reads = { statuses: [], trail: [], linkedGroups: [], labels: [] };
+  const reads = { statuses: [], trail: [], linkedGroups: [], labels: new Map() };
 
   it('saves a field, clears one, and never empties a required one', async () => {
     const ctx = ctxOf();

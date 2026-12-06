@@ -287,7 +287,7 @@ describe('the Blocked By control', () => {
       type: TYPES.find((t) => t.id === 'task')!,
       statuses: [],
       people: [],
-      labels: [],
+      labels: new Map(),
       canEdit,
       onSave: vi.fn(),
       onPatch: vi.fn(),
