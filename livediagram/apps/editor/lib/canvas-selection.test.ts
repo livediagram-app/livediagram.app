@@ -176,16 +176,27 @@ describe('deriveCanvasSelection', () => {
     expect(s.multiToolbarBounds).toEqual({ x: 0, y: 0, width: 100, height: 80 });
   });
 
-  it('suppresses the floating toolbar in read-only / locked-tab modes', () => {
-    const els: Element[] = [arrow('a'), arrow('b')];
-    const ro = derive({ elements: els, multiSelectedIds: new Set(['a', 'b']), readOnly: true });
-    expect(ro.showMultiToolbar).toBe(false);
-    const locked = derive({
-      elements: els,
-      multiSelectedIds: new Set(['a', 'b']),
-      tabLocked: true,
-    });
-    expect(locked.showMultiToolbar).toBe(false);
+  it('shows the floating toolbar read-only (its sends alone), never in paint mode or on a locked tab', () => {
+    const els: Element[] = [box('a'), box('b'), box('c')];
+    const all = new Set(['a', 'b', 'c']);
+    // A Participant's or a Viewer's: MultiSelectionToolbar's readOnly holds only Send to Plan and Send to Knowledge.
+    const ro = derive({ elements: els, multiSelectedIds: all, readOnly: true });
+    expect(ro.showMultiToolbar).toBe(true);
+    expect(ro.showUnionResize).toBe(false);
+    expect(
+      derive({ elements: els, multiSelectedIds: all, readOnly: true, isPaintMode: true })
+        .showMultiToolbar,
+    ).toBe(false);
+    expect(
+      derive({ elements: els, multiSelectedIds: all, readOnly: true, tabLocked: true })
+        .showMultiToolbar,
+    ).toBe(false);
+    expect(derive({ elements: els, multiSelectedIds: all, tabLocked: true }).showMultiToolbar).toBe(
+      false,
+    );
+    expect(
+      derive({ elements: els, multiSelectedIds: new Set(['a']), readOnly: true }).showMultiToolbar,
+    ).toBe(false);
   });
 
   it('pluses follow the element kind and the mode / lock gates', () => {

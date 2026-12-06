@@ -218,8 +218,10 @@ export function deriveCanvasSelection(input: {
     multiSelectedIds.size > 1
       ? unionRects(elements.filter((el) => multiSelectedIds.has(el.id)).map(selectionExtent))
       : null;
+  // Read-only too (a Participant or a Viewer): theirs holds only the sends, as their single popover does
+  // (MultiSelectionToolbar's readOnly; docs/specs/013-workspace/make-plan-cards.md "Who sees what").
   const showMultiToolbar =
-    !!multiToolbarBounds && multiSelectedIds.size > 1 && !isPaintMode && !tabLocked && !readOnly;
+    !!multiToolbarBounds && multiSelectedIds.size > 1 && !isPaintMode && !tabLocked;
 
   return {
     multiPrimaryId,

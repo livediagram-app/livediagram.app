@@ -20,7 +20,7 @@ vi.mock('@liveworkspace/workbench/components/send-to-plan/send-menu-item', () =>
 }));
 
 import { SelectionSendToPlanButton } from './SelectionSendToPlanButton';
-import { MultiSelectionToolbar } from '@/components/canvas/MultiSelectionToolbar';
+import { MultiSelectionToolbar, multiToolbarActs } from '@/components/canvas/MultiSelectionToolbar';
 import { onMakePlanCards } from '@/lib/plan-cards/make-entry';
 import { box } from '@/lib/plan-cards/test-elements';
 
@@ -91,10 +91,28 @@ describe('SelectionSendToPlanButton', () => {
       await screen.findAllByRole('button', { name: 'Send selected elements to a plan' }),
     ).toHaveLength(1);
     expect(screen.queryByRole('button', { name: /Make plan cards/i })).toBeNull();
-    // A Participant's or a Viewer's: none of those, the same one entry.
-    rerender(<MultiSelectionToolbar {...props} />);
+    expect(screen.getByRole('button', { name: 'Delete selected elements' })).toBeTruthy();
+    // A Participant's or a Viewer's (readOnly): the same one entry, and nothing that edits.
+    rerender(<MultiSelectionToolbar {...props} readOnly />);
     fireEvent.click(await send());
     expect(asked).toHaveBeenCalledWith({ only: ['a', 'b'] });
+    for (const name of [
+      'More actions',
+      'Duplicate selected elements',
+      'Export selected elements',
+      'Lock selected elements',
+      'Delete selected elements',
+    ])
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
     off();
+  });
+
+  it('shows the read-only toolbar only while a send applies', () => {
+    expect(multiToolbarActs(false, [])).toBe(true);
+    expect(multiToolbarActs(true, two)).toBe(true);
+    expect(multiToolbarActs(true, [box('a', ''), box('b', '')])).toBe(false);
+    may.value = false;
+    expect(multiToolbarActs(true, two)).toBe(false);
   });
 });
