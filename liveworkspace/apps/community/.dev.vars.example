@@ -22,3 +22,6 @@ INDEX_AUDIENCES=http://localhost/api
 # A local run never spends real Workers AI checks: in development the Forum lists posts as if checked. Set `ai` to
 # ask the real check from a logged-in `wrangler dev`.
 # FORUM_CHECK_LOCAL=ai
+
+# The Team mark (community.md "The Team mark"): comma-separated account ids whose posts wear it. Unset marks none.
+# COMMUNITY_TEAM_ACCOUNTS=
