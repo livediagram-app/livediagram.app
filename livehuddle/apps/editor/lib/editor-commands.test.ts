@@ -287,6 +287,13 @@ describe('canvas tool commands', () => {
     ]);
   });
 
+  it('offers neither to a session held walking (a Participant, a Viewer)', () => {
+    for (const isReadOnly of [true, false]) {
+      const got = ids({ ...base, isReadOnly, canvasTool: 'avatar', alwaysWalks: true });
+      expect(got.filter((id) => id.startsWith('tool:'))).toEqual([]);
+    }
+  });
+
   it('names them Edit and Walk', () => {
     const name = (ctx: CommandContext, id: string) =>
       buildEditorCommands(ctx, handlers()).find((c) => c.id === id)?.name;

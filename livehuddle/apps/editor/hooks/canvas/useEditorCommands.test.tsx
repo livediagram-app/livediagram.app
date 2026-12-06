@@ -17,6 +17,7 @@ vi.mock('@liveworkspace/workbench/hooks/ui/useIsMobileViewport', () => ({
 vi.mock('@/lib/telemetry', () => ({ track: vi.fn() }));
 
 const { useEditorCommands } = await import('./useEditorCommands');
+const { resolveEditorCapabilities } = await import('@/lib/editor-capabilities');
 const { createSelectionStore } = await import('@liveworkspace/workbench/lib/selection-store');
 const { SelectionStoreProvider } =
   await import('@liveworkspace/workbench/hooks/canvas/useSelectionStore');
@@ -42,6 +43,7 @@ function editor(over: Record<string, unknown> = {}) {
     canUndo: true,
     canRedo: false,
     canvasTool: 'select',
+    can: resolveEditorCapabilities({ level: 'edit', adderKey: null }),
     undo: vi.fn(),
     redo: vi.fn(),
     ...over,
@@ -51,6 +53,23 @@ function editor(over: Record<string, unknown> = {}) {
 const ids = (items: { id: string }[] | undefined) => (items ?? []).map((i) => i.id);
 
 describe('useEditorCommands', () => {
+  // docs/specs/008-canvas/avatar-mode.md: a Participant and a Viewer are always walking, with no way out, so Search
+  // offers them neither side of the Edit | Walk toggle; an Editor gets the side not in force.
+  it.each([
+    ['edit', 'select', ['tool:avatar']],
+    ['edit', 'avatar', ['tool:select']],
+    ['participate', 'avatar', []],
+    ['view', 'avatar', []],
+  ] as const)('a %s session walking with %s gets %j', (level, canvasTool, tools) => {
+    ctx = editor({
+      isReadOnly: level !== 'edit',
+      canvasTool,
+      can: resolveEditorCapabilities({ level, adderKey: null }),
+    });
+    const { result } = run();
+    expect(ids(result.current.commandItems).filter((id) => id.startsWith('tool:'))).toEqual(tools);
+  });
+
   it('offers the selection commands once something is selected, while search is open', () => {
     ctx = editor();
     const { result } = run();
