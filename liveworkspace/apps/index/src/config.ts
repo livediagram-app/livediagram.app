@@ -60,6 +60,8 @@ export const KIT_CREATE_TIMEOUT_MS = 20_000;
 export const KIT_RUN_RETRY_AFTER_S = 60;
 export const CONNECTION_CONFIRM_GRACE_MS = 60 * 60 * 1000;
 export const CONNECTION_SWEEP_MAX = 200;
+// IDX61: connected tabs out of step with their target's Trash, settled per state per 15-minute run (connection-trash.ts).
+export const CONNECTION_SETTLE_MAX = 100;
 export const CONNECTION_OPEN_RETRY_AFTER_S = 60;
 
 // How long a person past their day's Request Access limit is asked to wait (access-requests.ts): their oldest try

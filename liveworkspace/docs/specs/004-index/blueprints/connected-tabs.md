@@ -41,6 +41,7 @@ Built in five parts, each its own PR that leaves main working, nothing reachable
 | `liveworkspace/apps/index/migrations/0035_linked_tabs.sql`          | `connections.linked`                           | 1429 |
 | `packages/index-app/src/connected-tabs.ts` (`removeConnectedTabOf`) | the app's door that takes a linked tab away    | 1429 |
 | `packages/workbench/src/components/link-tabs/`                      | the pickers' option and the link after a send  | 1429 |
+| `liveworkspace/apps/index/src/connection-trash.ts`                  | tabs following their target's Trash, the sweep | 1599 |
 
 ## Domain and naming
 
@@ -167,10 +168,53 @@ event: a tab that never appeared is not news.
   Shared with me rows (`hostedPassStatements`, two statements a chunk, in `purgeRows` and an account's purge). The
   passes' visitors leave when their grant lapses (`GRANT_LIFETIME_S`); no app is called, so a purge of thousands of
   items stays bounded.
-- Purging the target deletes its passes with its links and sets the rows' `target_item_id` to null: they stay,
-  opening `410 connection_target_gone`, until their tab is removed or their host purged (at most
-  `CONNECTIONS_PER_ITEM` a host).
+- Purging the target deletes its passes with its links. Its rows whose tab is out of the host (hidden by the
+  Trash, below) go in the purge's own batch (`goneConnectionsStatement`, one statement a chunk); a row whose tab is
+  still in a host (a target purged straight from where it lived) has its `target_item_id` set to null and is settled
+  by the sweep below, which removes the tab and then the row.
 - `GET /items/:id/share` marks a pass `connection: { hostItemId, hostApp, hostTitle }` for the Share dialog.
+
+### Following the target's Trash (`connection-trash.ts`, Work Tracker 1599)
+
+Spec "When the file goes to the Trash". No new column: a row's state is read from what it already holds.
+
+| State                     | Row                                                                |
+| ------------------------- | ------------------------------------------------------------------ |
+| In its host               | `host_tab_id` set, the target live                                 |
+| To hide                   | `host_tab_id` set, the target in the Trash                         |
+| Hidden                    | `host_tab_id` null, `confirmed_at` set, the target in the Trash    |
+| To show                   | `host_tab_id` null, `confirmed_at` set, the target live (restored) |
+| To clear                  | `target_item_id` null (purged)                                     |
+| On its way in (unchanged) | `confirmed_at` null (a reverse waiting for its app, a linked row)  |
+
+- **Hiding** (`hideConnectedTabs(env, targetIds)`): the target's rows with a tab, at most `CONNECTION_SETTLE_MAX` a
+  call, read with their host's app. Each is claimed first (`host_tab_id` to null where it still holds that tab), so
+  the tab delete's own outbox key (`connection_left`, which names the old tab) matches no row at the index's removal
+  door and never deletes the connection or its pass. Then the host app's removal door, `DELETE
+<app>/api/internal/items/:host/connected-tabs/:connection` (`itemConnectedTabPath`, the app's key), the same door a
+  linked pair's removal calls. `204` or `404` (no tab held it, the item not started) is done; anything else puts the
+  tab id back (where the row is still null), so the sweep retries it. `APP_CALL_CONCURRENCY` calls at once.
+- **Showing** (`showConnectedTabs(env, targetIds)`): the target's hidden rows, while the target is live. Each through
+  the host app's reverse-write door, `POST <app>/api/internal/items/:host/connected-tabs` (`itemConnectedTabsPath`)
+  with `ConnectedTabWrite { name: target title, connection: { id, app: target app, itemId: target } }`,
+  `CONNECTION_REVERSE_TIMEOUT_MS`. A tab id sets `host_tab_id` (where still null); the door's idempotence by
+  connection id answers the tab already there when the hide never landed. `409` (the host's `CONNECTIONS_PER_ITEM`)
+  deletes the row and its pass (`dropStatements`, an `unshared` event, the target's app told `revoke`); anything else
+  is left for the sweep. No pass is made or changed (#572).
+- **Clearing** (`clearGoneConnections(env)`): rows whose target was purged. One holding a tab has it removed through
+  the removal door first (claimed and put back as hiding does); the row goes once its tab has (`dropStatements`: its
+  pass went with the target's links).
+- **When.** `afterTrashed` (an Explorer or editor Delete, a Space made by Call) hides in `waitUntil`; `afterRestored`
+  shows in `waitUntil`; an Explorer Delete Forever and Empty Trash clear in `waitUntil` after their purge. The empty
+  sweep moves items without `afterTrashed`, and every call may fail, so the 15-minute cron
+  (`settleConnectedTabs`, beside the unconfirmed sweep) runs all three over every row in each state, at most
+  `CONNECTION_SETTLE_MAX` (100) a state a run, the longest waiting first (`created_at`). The same sweep clears every
+  dead tab made before this rule.
+- **The app's side.** The removal door's `removeConnectedTabOf`, given the app's `insertTab`, replaces an item's last
+  tab: an empty tab named `defaultTabName(1)` ("Tab 1", `@liveworkspace/model-core`) goes in at the end, then the
+  connected tab is deleted, so the door answers `removed` and never `409` (a linked pair's removal too). The room
+  sends its outline op as for any removal, and each editor's stranded-tab check lands a session whose open tab went
+  on its first tab (`setActiveId(tabs[0].id)`, already in every editor).
 
 ### Each app (part 3)
 
@@ -373,9 +417,10 @@ connection }`, `CONNECTION_REVERSE_TIMEOUT_MS`): a tab id sets `host_tab_id` and
   failure logged: the pair's row is already gone, so the tab left behind opens as a copy's would, offering Remove).
 - **The app's removal door** (`packages/index-app` `internal.ts`, `handlers.disconnectedTab`): a connection id, else
   `400`. `removeConnectedTabOf(db, item, connection, { linkTable, itemColumn })` finds the tab in this item holding it;
-  each app deletes it with its own `deleteTabRow` (`keepLast`, so an item's last tab stays) and, when one went, sends
-  its tab outline as the reverse write does. `204` removed, `404` nothing held it (or the item not started), `409`
-  the last tab, `503` a failure. The delete's own outbox key then tells the index, which finds nothing left: `204`.
+  each app deletes it with its own `deleteTabRow` (`keepLast`; an item's last tab is first given an empty tab beside
+  it, `insertTab`, Work Tracker 1599) and, when one went, sends its tab outline as the reverse write does. `204`
+  removed, `404` nothing held it (or the item not started), `409` the last tab (an app passing no `insertTab`), `503`
+  a failure. The delete's own outbox key then tells the index, which finds nothing left: `204`.
 - **The pickers** (`packages/workbench` `components/link-tabs/`): `useLinkTabs({ sourceId, targetId, enabled })`
   reads `linkedTabs` once per picked destination (aborted on a change; none for a new file), holds the switch (on by
   default) and answers `finish(destinationId)`, which the picker calls after its send succeeded: `linkTabs`, then
@@ -480,6 +525,12 @@ a Connect File one). Migration `0010_connections.sql`, local only (`wrangler d1 
 - Opening: one indexed read of the row joined to its link and target (and the grant's link when it came through
   one), and one grant check against the index's own cached key.
 - The sweep: one indexed read and one batch of three statements, at most 200 rows, every 15 minutes.
+- Following the Trash: one indexed read of the target's rows (`connections_target`, at most a few per file) and one
+  app call per host, `APP_CALL_CONCURRENCY` at once, off the response path. The settle sweep: three reads of at most
+  `CONNECTION_SETTLE_MAX` rows each, every 15 minutes, and a call per row only while a row is out of step. Its hide
+  read starts from the items in the Trash (`items_trashed_at`, then `connections_target`), its clear read from
+  `connections_target`; its show read scans `connections` (measured locally on 100,000 connections: hide 4 ms, show
+  2 ms, clear under 1 ms a run).
 - Purges: two statements more per chunk of items, whatever the number of connections.
 - Each app's summary reads `tabs.connection` beside `name`, a column under 200 bytes, parsed only when not null; the
   tab body is never read for it.
@@ -497,6 +548,7 @@ a Connect File one). Migration `0010_connections.sql`, local only (`wrangler d1 
 | `liveworkspace/apps/index/src/connections.test.ts`      | making (each refusal; roles: a link Editor or Viewer of the host, and a link Editor of the target, may not), both ways (made, unreached, the caps), Connect Again, opening (item, link, gone, removed, copies, scoped and public grants, agents, the limit), taking back |
 | `liveworkspace/apps/index/src/beside.test.ts`           | making beside it: who may (a guest, an agent, a host Viewer), the limit, the template door's call and folder, a failed door, a refused connection purging the made item, both ways                                                                                       |
 | `liveworkspace/apps/index/src/connection-doors.test.ts` | the confirm and removal doors (wrong app, host, tab; twice), the pair kept, the sweep, purges of host and target, the Share dialog's mark                                                                                                                                |
+| `liveworkspace/apps/index/src/connection-trash.test.ts` | trash hides in every host both ways, a failed host retried by the sweep, a late `connection_left` keeping the row, restore shows (no Connect Again, no pass made, a deleted pass stays deleted, a full host drops), purge and Empty Trash clear, old dead tabs cleared   |
 
 | `packages/index-app/src/connected-tabs.test.ts` | the reverse write (appended once, the cap, a fresh id), the column, what a save keeps, the confirm call, the removal's outbox key (written only for a connected tab that left) and its drain (sent, retried, unreadable dropped), the door's answers |
 | `packages/index-app/src/tab-shares.test.ts` | a connected tab is never shared into another item |
@@ -509,7 +561,7 @@ only an Editor removes or connects).
 
 `CONNECTIONS_PER_ITEM` 50, `CONNECTION_DEFAULT_LEVEL` `'edit'`, `CONNECTION_ID_PREFIX` `'cn_'`,
 `TAB_CONNECTION_TEXT_MAX` 512 (`packages/index-client` `connections.ts`). `CONNECTION_REVERSE_TIMEOUT_MS` 5000,
-`CONNECTION_CONFIRM_GRACE_MS` one hour, `CONNECTION_SWEEP_MAX` 200, `CONNECTION_OPEN_RETRY_AFTER_S` 60
+`CONNECTION_CONFIRM_GRACE_MS` one hour, `CONNECTION_SWEEP_MAX` 200, `CONNECTION_SETTLE_MAX` 100, `CONNECTION_OPEN_RETRY_AFTER_S` 60
 (`liveworkspace/apps/index/src/config.ts`). One new binding, `CONNECTION_OPEN_LIMITER` (60 a minute; namespace 1109,
 staging 2109). No new secret: the reverse write uses each app's `INDEX_KEY`, as revocations do.
 
@@ -522,6 +574,9 @@ staging 2109). No new secret: the reverse write uses each app's `INDEX_KEY`, as 
 - `IDX26`: a connected tab's name follows the target's title on open, unless an Editor named it: then its `targetName`
   follows instead, and the name stays.
 - `IDX27`: a connection unconfirmed an hour after it was made is swept with its pass, at most 200 every 15 minutes.
+- `IDX61`: a connected tab leaves its hosts when its target goes to the Trash and comes back, at the end of the bar
+  and named after the file, when it is restored; hosts the move missed are settled every 15 minutes, at most 100 rows
+  a state a run (Work Tracker 1599).
 - `IDX36`: a connected tab opens its file only on a person's press of Open on its page, under the preview; selecting
   the tab, or showing it any other way, waits, ready.
 - `IDX38`: a connected tab's page asks the index where it leads once per connection per page (`useConnectedPreview`,

@@ -190,7 +190,7 @@ A connected tab that opens nothing says why, in place of the target, with what c
 
 | Why                                                      | Shown                                                       |
 | -------------------------------------------------------- | ----------------------------------------------------------- |
-| The target is in the Trash, or gone                      | "This file is no longer there." Remove                      |
+| The target just went, its host not told yet (moments)    | "This file is no longer there." Remove                      |
 | Its pass was deleted (from the target's Share) or lapsed | "This connection's link was removed." Connect Again, Remove |
 | The tab came with a copy, an export or an import         | "Connect this copy to <name>." Connect Again, Remove        |
 | The host is offline (an offline item, or no network)     | "Connected files open when you are online."                 |
@@ -226,7 +226,7 @@ tab, and sees the card once they have joined:
 | Opening                              | "Opening <name> in <app>…", the logo turning | none                      |
 | Opened in a new tab (another app)    | "<name> is open in a new tab."               | Open Again                |
 | Opened in place (the same app)       | the target itself; no card                   | none                      |
-| The target in the Trash, or gone     | "This file is no longer there."              | Remove Tab                |
+| The target just went, host not told  | "This file is no longer there."              | Remove Tab                |
 | Its pass deleted or lapsed           | "This connection's link was removed."        | Connect Again, Remove Tab |
 | A copy's, an export's or an import's | "Connect this copy to <name>."               | Connect Again, Remove Tab |
 | Offline                              | "Connected files open when you are online."  | none                      |
@@ -301,9 +301,7 @@ removed. Undoing the removal brings the tab back without its pass; it
 offers Connect Again.
 
 Moving the host to the Trash keeps its connections; purging it deletes them and their passes. Moving the target to
-the Trash leaves its connected tabs saying so; purging it deletes its passes with its links, and its connections stay
-behind saying the file is no longer there until their tabs are removed (or their host is purged), so the tab says why
-rather than reading as a copy's.
+the Trash takes its tab out of every host ([When the file goes to the Trash](#when-the-file-goes-to-the-trash)).
 
 Undoing a removal never restores access (Work Tracker #572): a grace period before the pass goes would leave a live
 share link nobody can see. The tab comes back offering Connect Again. Reverting the host to a snapshot that held the
@@ -312,6 +310,41 @@ tab does the same: the tab comes back connected, never as an empty tab, and offe
 
 A pass can also be deleted from the target's Share dialog, where it is listed as "Connected from <host>" (the host
 app's logo and the host's title, on the pass under its link): the connected tab then offers Connect Again.
+
+## When the file goes to the Trash
+
+A connected tab follows its file in and out of the Trash, in every host, both ways and in every app (Work Tracker
+1599; owner, 2026-12-06): deleting a file never leaves a dead tab to clean up by hand, in place after place.
+
+- **Into the Trash.** Moving the target to the Trash (Delete in any Explorer or editor, a Space made by Call whose
+  call ended) takes its connected tab out of every item it was connected to, at once; an empty item tidied away by
+  the daily clean-up takes it out at the next sweep (below). Everyone
+  with a host open sees the tab go, as when someone removes a tab. The connection and its pass stay on the index,
+  unused while the file is in the Trash (a file in the Trash opens for no one). A host whose open tab it was lands on
+  its first tab, as when anyone removes the open tab: never a blank view, and nothing opens by itself, so no reload
+  loops. A host whose only tab it was is given an empty tab first (named as any first tab, "Tab 1"), so it is never
+  left with none.
+- **Back out of the Trash.** Restoring the target puts its connected tab back in every host still holding its
+  connection, at the end of the tab bar, loose, named after the file, still connected: no Connect Again. It opens as
+  before: through its pass, if the pass is still there, else offering Connect Again. A restore never makes a pass or
+  widens one (#572): a pass deleted while the file was in the Trash stays deleted. A host that has since reached its
+  50 connected tabs cannot take the tab back: that connection and its pass are deleted, which only takes access away.
+  The tab's place, folder and own name are not kept: it comes back as a newly connected tab does.
+- **Purged.** Purging the target (Delete Forever, Empty Trash, or its Trash days running out: 7 on Free, 30 on Pro)
+  deletes its connections and their passes for good; a tab still in a host (one purged straight from where it lived)
+  is removed from it, as the Trash would have done.
+- **The other way round.** The rule is the file's, not the side's: when the host goes to the Trash its own connected
+  tabs stay in it, and its tab in every item it is connected to (a both-ways pair's tab back, a linked tab) goes and
+  comes back with it, as above.
+- **Who sees it.** No one: the tab is gone from the host while its file is in the Trash, for every role alike (Editor,
+  Participant and Viewer, a tab-scoped link, a Community visitor). Whoever may move the target to the Trash or restore
+  it (its owner, or its team's) takes the tab out or puts it back; no host's role is asked, as for any tab the index
+  writes (the reverse tab).
+- **Out of reach.** The index tells each host's app when the file moves. A host app out of reach then, and every
+  connected tab left over from before this rule (a tab saying "This file is no longer there"), is caught up by the
+  index's sweep every 15 minutes, which retries until the host's app answers. A host open offline hears it with the
+  rest of the item's changes once it is back online. Until a host is told, its tab says "This file is no longer there."
+  with Remove, as before.
 
 ## Telemetry
 

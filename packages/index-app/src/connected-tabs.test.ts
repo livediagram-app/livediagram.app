@@ -374,6 +374,67 @@ describe('removing a linked tab (Connect as tabs)', () => {
   });
 });
 
+describe('removing the last tab (Work Tracker 1599)', () => {
+  // The app's own delete, keeping an item's last tab as deleteTabRow does.
+  const keepLastDelete = (raw: DatabaseSync) => async (tabId: string) => {
+    const { n } = raw.prepare("SELECT COUNT(*) AS n FROM item_tabs WHERE item_id = 'A'").get() as {
+      n: number;
+    };
+    if (n <= 1) return 'last';
+    raw.prepare('DELETE FROM item_tabs WHERE tab_id = ?').run(tabId);
+    raw.prepare('DELETE FROM tabs WHERE id = ?').run(tabId);
+    return { id: tabId };
+  };
+  const insertTab =
+    (db: ReturnType<typeof item>['db']) => (tabId: string, name: string, orderIndex: number) => [
+      db.prepare("INSERT INTO tabs (id, name, data) VALUES (?, ?, '{}')").bind(tabId, name),
+      db
+        .prepare('INSERT INTO item_tabs (item_id, tab_id, order_index) VALUES (?, ?, ?)')
+        .bind('A', tabId, orderIndex),
+    ];
+
+  it('gives an item whose only tab it is an empty Tab 1, then removes it', async () => {
+    const { raw, db, append, rows } = item();
+    await append();
+    const outcome = await removeConnectedTabOf(db, 'A', CONNECTION.id, {
+      linkTable: 'item_tabs',
+      itemColumn: 'item_id',
+      insertTab: insertTab(db),
+      newId: () => 'blank',
+      deleteTab: keepLastDelete(raw),
+    });
+    expect(outcome).toBe('removed');
+    expect(rows()).toEqual([{ id: 'blank', name: 'Tab 1', order_index: 1, connection: null }]);
+  });
+
+  it('adds nothing when the item has other tabs', async () => {
+    const { raw, db, append, rows } = item();
+    await append({ name: 'Other', connection: other(1) });
+    await append();
+    const outcome = await removeConnectedTabOf(db, 'A', CONNECTION.id, {
+      linkTable: 'item_tabs',
+      itemColumn: 'item_id',
+      insertTab: insertTab(db),
+      deleteTab: keepLastDelete(raw),
+    });
+    expect(outcome).toBe('removed');
+    expect(rows().map((r) => (r as { id: string }).id)).toEqual(['t1']);
+  });
+
+  it('keeps the last tab for an app that gives no insertTab', async () => {
+    const { raw, db, append, rows } = item();
+    await append();
+    expect(
+      await removeConnectedTabOf(db, 'A', CONNECTION.id, {
+        linkTable: 'item_tabs',
+        itemColumn: 'item_id',
+        deleteTab: keepLastDelete(raw),
+      }),
+    ).toBe('last');
+    expect(rows()).toHaveLength(1);
+  });
+});
+
 describe("the index's removal door", () => {
   const send = (connectionId: string, disconnectedTab?: InternalItemHandlers['disconnectedTab']) =>
     handleInternalItems(

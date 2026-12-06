@@ -47,6 +47,12 @@ export async function removeConnectedDesignTab(
   return removeConnectedTabOf(env.DESIGN_DB, designId, connectionId, {
     linkTable: 'design_tabs',
     itemColumn: 'design_id',
+    // An item whose only tab it is gets an empty one first, stored as the reverse write stores one, so a file moved
+    // to the Trash never leaves a dead tab behind (connected-tabs.md "When the file goes to the Trash").
+    insertTab: (tabId, name, orderIndex) =>
+      tabWriteStatements(env, designId, { id: tabId, name, elements: [] }, orderIndex, {
+        advance: true,
+      }),
     deleteTab: (tabId) => deleteTabRow(env, designId, tabId, { keepLast: true }),
   });
 }

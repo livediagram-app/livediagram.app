@@ -21,6 +21,7 @@ import {
   conflict,
 } from '../http';
 import { purgeRows, drainTombstonesSoon } from '../purge';
+import { clearGoneConnections, settleSoon } from '../connection-trash';
 import { type ItemRow, type Access, getItemRow } from '../rows';
 import { eventStatements } from '../events';
 import { itemHistory } from '../history';
@@ -229,6 +230,8 @@ async function deleteItem(ctx: RouteContext, id: string): Promise<Response> {
     });
     touchItem(ctx.drive, row);
     ctx.waitUntil(drainTombstonesSoon(env, [row.id]));
+    // Its connected tabs still in a host (purged straight from where it lived) are taken out.
+    ctx.waitUntil(settleSoon(clearGoneConnections(env)));
     console.info('[index] purged', { app: row.app });
     return noContent();
   }

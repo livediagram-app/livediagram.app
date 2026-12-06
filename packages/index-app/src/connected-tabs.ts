@@ -12,6 +12,7 @@ import {
   type IndexAppClient,
   type TabConnection,
 } from '@liveworkspace/index-client';
+import { defaultTabName } from '@liveworkspace/model-core/tab-names';
 import { CONNECTION_LEFT_KIND, type OutboxTable } from './outbox';
 
 // The schema step each app appends to its item's SQLite (a plain ALTER, run once by the schema's version row): every
@@ -129,18 +130,34 @@ export async function connectedTabIdOf(
 }
 
 // The removal: the tab found, then the app's own delete (`deleteTabRow`, keeping an item's last tab), whose outbox
-// key tells the index it left (the index finds nothing left to remove).
+// key tells the index it left (the index finds nothing left to remove). Given the app's `insertTab`, an item whose last
+// tab it is gets an empty tab first, at the end, named as any first tab ("Tab 1"), and the connected tab then goes:
+// a file moved to the Trash, or a linked pair removed, never leaves a dead tab behind (connected-tabs.md "When the
+// file goes to the Trash", Work Tracker 1599).
 export async function removeConnectedTabOf(
   db: ConnectionDb,
   itemId: string,
   connectionId: string,
-  config: Pick<ConnectedTabAppend, 'linkTable' | 'itemColumn'> & {
-    deleteTab: (tabId: string) => Promise<unknown>;
-  },
+  config: Pick<ConnectedTabAppend, 'linkTable' | 'itemColumn'> &
+    Partial<Pick<ConnectedTabAppend, 'insertTab' | 'newId'>> & {
+      deleteTab: (tabId: string) => Promise<unknown>;
+    },
 ): Promise<Exclude<DisconnectedTabOutcome, 'not_found'>> {
   const tabId = await connectedTabIdOf(db, itemId, connectionId, config);
   if (!tabId) return 'absent';
-  const deleted = await config.deleteTab(tabId);
+  let deleted = await config.deleteTab(tabId);
+  if (deleted === 'last' && config.insertTab) {
+    const { linkTable, itemColumn } = config;
+    const row = await db
+      .prepare(
+        `SELECT COALESCE(MAX(order_index) + 1, 0) AS next FROM ${linkTable} WHERE ${itemColumn} = ?1`,
+      )
+      .bind(itemId)
+      .first<{ next: number }>();
+    const blankId = (config.newId ?? (() => crypto.randomUUID()))();
+    await db.batch(config.insertTab(blankId, defaultTabName(1), row?.next ?? 0));
+    deleted = await config.deleteTab(tabId);
+  }
   if (deleted === 'last') return 'last';
   return deleted ? 'removed' : 'absent';
 }
