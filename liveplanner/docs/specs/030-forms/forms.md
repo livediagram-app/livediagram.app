@@ -714,7 +714,7 @@ number).
 ### The Forms tour
 
 A guided tour, as [Plan's](../026-plan/plan-tour.md) is (`components/tour/FormTourHost.tsx`, its steps in
-`form-tour-steps.ts`), started from the footer's **Start Forms Tour** button, left of Search
+`form-tour-steps.ts`), started from the footer's **Start Forms Tour** button, left of Tools
 ([Editor tours](../007-editor/editor-tour.md) "Where it appears"). It is on offer while an Editor has a Form tab open
 and the editor is ready (hydrated, no start panel, not read-only, not locked, not embedded), until it is taken: then
 it is off the button until Settings' **Forms Tour** row is on again. A press while another tour is on screen does

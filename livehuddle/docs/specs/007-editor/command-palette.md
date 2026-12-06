@@ -26,7 +26,9 @@ forks, no drifted telemetry):
 - **History:** Undo, Redo, offered only when `canUndo` / `canRedo`, and not while walking ([Avatar mode](../008-canvas/avatar-mode.md#no-editing-chrome-while-walking)).
 - **View:** Fit to screen.
 - **Edit and Walk** (`tool:select`, `tool:avatar`): the two sides of the
-  [Edit | Walk toggle](../008-canvas/avatar-mode.md#the-edit--walk-toggle), the one not in force. There are no other
+  [Edit | Walk toggle](../008-canvas/avatar-mode.md#the-edit--walk-toggle), the one not in force, for an Editor
+  alone: a Participant and a Viewer are [always walking](../013-workspace/share-roles.md#always-walking) with no
+  toggle, so they get neither (`CommandContext.alwaysWalks`). There are no other
   tool commands: Hand, Eraser and Format Painter left with the Selection Mode picker (owner, 2026-11-06); the Format
   Painter left livehuddle on 2026-11-27 ([Format Painter and Clear Styles](../002-project-scope/not-in-livehuddle.md#format-painter-and-clear-styles)).
 - **Cleanup:** Auto-align (Auto Layout's commands left livehuddle in Work Tracker #423 part 4): its one home,
@@ -38,8 +40,8 @@ forks, no drifted telemetry):
 ## Read-only visitors
 
 The registry previously returned nothing for read-only views. Now it returns
-the **view-safe subset** (fit to screen, export, Collaborators, and
-Edit and Walk); mutating commands stay editor-only. `CommandContext` carries `isReadOnly` so the gating lives
+the **view-safe subset** (fit to screen, export, Collaborators, and, for an Editor whose session is read-only, Edit and
+Walk); mutating commands stay editor-only. `CommandContext` carries `isReadOnly` so the gating lives
 in the pure builder where it's unit-tested.
 
 ## Unchanged on purpose

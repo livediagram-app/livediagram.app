@@ -185,7 +185,8 @@ editor; `@liveworkspace/settings-ui`, `push/`):
   Screen; then open it from its new icon and turn these on there. A browser that has blocked notifications must be
   allowed in its settings; a browser with no Web Push can't; a deployment with no VAPID key has phone notifications
   off. Signed in only: like API Tokens, the section shows only where the host offers an account's tools, so a guest or
-  a signed-out person sees none.
+  a signed-out person sees none. No host draws a Phone section of its own: the panel adds it over its own door (an
+  editor's is the app's bearer through its router), so every editor shows it where it shows API Tokens.
 - **The four switches**, one per kind, worded as the email ones.
 - **Devices**, newest first, each with when it last got a notification (or when it was added) and the logo of the app it was turned on in,
   this browser's marked
