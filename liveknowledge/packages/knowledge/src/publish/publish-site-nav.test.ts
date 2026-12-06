@@ -121,6 +121,11 @@ describe('the tree read once', () => {
     expect(outlineOf('<h2 id="e"><br></h2><h3 id="k">Kept</h3><h2 id="o">Open')).toEqual([
       { id: 'k', text: 'Kept', level: 3 },
     ]);
+    // A tag nested to survive one pass of stripping leaves no `<` behind.
+    expect(outlineOf('<h2 id="n">a<scr<script>ipt>b</h2>')).toEqual([
+      { id: 'n', text: 'aiptb', level: 2 },
+    ]);
+    expect(outlineOf('<h2 id="m"><scr<b>ipt>alert(1)</h2>')[0]!.text).not.toMatch(/[<>]/);
     expect(readingMinutes('<p>word</p>')).toBe(1);
     expect(readingMinutes(`<p>${'word '.repeat(1000)}</p>`)).toBe(5);
   });

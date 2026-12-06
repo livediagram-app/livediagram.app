@@ -141,10 +141,13 @@ export function outlineOf(html: string): { id: string; text: string; level: 2 | 
     const close = html.indexOf(`</h${level}>`, idEnd);
     if (idEnd < 0 || close < 0) break;
     const tagEnd = html.indexOf('>', idEnd);
-    // The writing escaped both: the id is kept as written, the text read back without its tags.
+    // The writing escaped both: the id is kept as written, the text read back without its tags. Its own
+    // `<` and `>` arrive as entities, so any left after the tags go is a broken tag's (`<scr<b>ipt>`)
+    // and is dropped too: the text goes back into the page as HTML.
     const text = html
       .slice(tagEnd + 1, close)
       .replace(/<[^>]*>/g, '')
+      .replace(/[<>]/g, '')
       .trim();
     if (text) out.push({ id: html.slice(open + 8, idEnd), text, level: level === '2' ? 2 : 3 });
     at = close;
