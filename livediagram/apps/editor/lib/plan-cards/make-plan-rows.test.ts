@@ -7,7 +7,14 @@ import {
   type PlanSend,
 } from '@liveworkspace/index-client';
 import { describe, expect, it } from 'vitest';
-import { defaultLaneMode, makeAsk, makePreview, type MakeShape } from './make-plan-rows';
+import {
+  checklistAsk,
+  CHECKLIST_ROWS_MAX,
+  defaultLaneMode,
+  makeAsk,
+  makePreview,
+  type MakeShape,
+} from './make-plan-rows';
 
 // docs/specs/013-workspace/make-plan-cards.md "The preview" and "Making again": each shape a row saying where it lands
 // and what it waits on; a shape sent before updates its card; links that would close a loop are counted and left out;
@@ -150,5 +157,63 @@ describe('makeAsk', () => {
     expect(asLabels.cards[0]!.labels).toEqual(['doing']);
     expect(asLabels.trash).toBeUndefined();
     expect(asLabels.cards[2]!.blockedBy).toEqual(['b']);
+  });
+});
+
+// One Card with a Checklist (make-plan-cards.md "The preview" step 2).
+describe('checklistAsk', () => {
+  const source = { itemId: 'D', tabId: 't1', label: '  Roadmap  ' };
+  const s = (element: string, blockedBy: string[] = []) => ({
+    element,
+    title: `Title ${element}`,
+    text: ` Words ${element} `,
+    lane: 'Doing',
+    due: '2026-12-05',
+    blockedBy,
+  });
+
+  it('makes one card of the ticked shapes in order, no links, lanes or dates', () => {
+    const ask = checklistAsk({
+      shapes: [s('a'), s('b', ['a']), s('c')],
+      ticked: new Set(['b', 'c']),
+      board: 'b1',
+      column: 'To Do',
+      source,
+    })!;
+    expect(ask).toEqual({
+      board: 'b1',
+      column: 'To Do',
+      cards: [
+        {
+          title: 'Title b',
+          checklist: ['Title b', 'Title c'],
+          places: [
+            {
+              app: 'livediagram',
+              itemId: 'D',
+              kind: 'element',
+              tabId: 't1',
+              elementId: 'b',
+              part: null,
+              label: 'Roadmap',
+              text: 'Words b',
+            },
+            expect.objectContaining({ elementId: 'c', text: 'Words c' }),
+          ],
+        },
+      ],
+    });
+  });
+
+  it('sends again when asked, and is null with nothing ticked or past 50 rows', () => {
+    const base = { board: 'b', column: 'c', source };
+    expect(
+      checklistAsk({ ...base, shapes: [s('a')], ticked: new Set(['a']), again: true }),
+    ).toMatchObject({ again: true });
+    expect(checklistAsk({ ...base, shapes: [s('a')], ticked: new Set() })).toBeNull();
+    const many = Array.from({ length: CHECKLIST_ROWS_MAX + 1 }, (_, i) => s(`e${i}`));
+    expect(
+      checklistAsk({ ...base, shapes: many, ticked: new Set(many.map((m) => m.element)) }),
+    ).toBeNull();
   });
 });

@@ -5,7 +5,7 @@ import {
 } from '@liveworkspace/workbench/components/chrome/TabMenu';
 import { MenuActionRow } from '@liveworkspace/workbench/components/primitives/PortalMenu';
 import { AddTabToDocumentDialog } from '@/components/dialogs/TabOrganiseDialogs';
-import { MakePlanCardsIcon } from '@/components/plan-cards/MakePlanCardsButton';
+import { MakePlanCardsIcon } from '@/components/plan-cards/MakePlanCardsIcon';
 import { useSplitViewContext } from '@/components/split/SplitViewContext';
 
 // The tab menu (liveworkspace/docs/specs/022-interface-design/action-parity.md "The tab menu"): the workbench's one

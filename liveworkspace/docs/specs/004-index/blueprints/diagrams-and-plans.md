@@ -16,6 +16,9 @@ livediagram editor ── POST /api/index/items/:plan/plan-makes {board, column,
         of the old, trash moves; loops left out (blockingCycleOf); relay + history as the person
    ◀─ {cards: [{element, id, title, column, done, made}], skipped}
    index inserts plan_sends rows for the made cards → 201 {sends, made, updated, trashed, skipped}
+   One Card with a Checklist (the preview's Cards choice): no plan-makes; Send to Plan's own
+   POST /api/index/items/:plan/plan-sends {board, column, cards: [{title, checklist, places}]} (≤ 50 places),
+   one plan_sends row a place, no Blocked By, no trash
 
 View As Diagram
 liveplanner editor ── POST /api/index/items/:plan/plan-views {board, filter?, name} ─▶ index
